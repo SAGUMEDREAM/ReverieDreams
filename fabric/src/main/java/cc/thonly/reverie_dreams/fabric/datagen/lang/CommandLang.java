@@ -71,6 +71,13 @@ public interface CommandLang {
         builder.add("command.touhou.teleport.unknown", "未知的地标：%s");
         builder.add("command.touhou.teleport.no_safe_position", "无法在地标「%s」附近找到安全落点！");
         builder.add("command.touhou.teleport.failed", "传送失败！");
+        builder.add("command.touhou.teleport.loading", "正在准备地标「%s」附近的区块…");
+        builder.add("command.touhou.teleport.timeout", "目标区块加载超时，请稍后重试。");
+        builder.add("command.touhou.pregenerate.started", "开始预生成 %s 个区块。");
+        builder.add("command.touhou.pregenerate.busy", "已有预生成任务正在运行。");
+        builder.add("command.touhou.pregenerate.done", "预生成完成：%s 个区块已就绪。");
+        builder.add("command.touhou.pregenerate.cancelled", "已取消预生成。");
+        builder.add("command.touhou.pregenerate.failed", "预生成中止：已完成 %s/%s 个区块。");
         builder.add("command.touhou.teleport.success", "已传送至地标「%s」（%s, %s, %s）");
     }
 }

@@ -3,6 +3,8 @@ package cc.thonly.reverie_dreams.world.gen.feature;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.dream.DreamArchipelagoLayout;
 import cc.thonly.reverie_dreams.world.dream.DreamFloatingRockShape;
+import cc.thonly.reverie_dreams.world.dream.DreamNightmarePalette;
+import cc.thonly.reverie_dreams.world.dream.DreamNightmareRegions;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -50,8 +52,11 @@ public class FloatingSphereFeature extends Feature<FloatingSphereFeatureConfig> 
                     || !world.getBlockState(pos).isAir())
                 return false;
         }
+        var state = block.defaultBlockState();
+        if (protectDreamScenes && DreamNightmareRegions.at(world.getSeed(), center.getX(), center.getZ()))
+            state = DreamNightmarePalette.apply(state);
         for (BlockPos offset : shape.blocks())
-            world.setBlock(center.offset(offset), block.defaultBlockState(), Block.UPDATE_KNOWN_SHAPE);
+            world.setBlock(center.offset(offset), state, Block.UPDATE_KNOWN_SHAPE);
         return true;
     }
 }

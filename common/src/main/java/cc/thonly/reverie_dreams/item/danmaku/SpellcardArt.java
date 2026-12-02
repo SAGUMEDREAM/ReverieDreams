@@ -20,7 +20,7 @@ public final class SpellcardArt {
     }
 
     /**
-     * The standalone item definition for a card with dedicated artwork.
+     * The standalone dyeItem definition for a card with dedicated artwork.
      */
     public static @Nullable Identifier itemModel(@Nullable Identifier pattern) {
         return pattern == null ? null : Models.BY_PATTERN.get(pattern);

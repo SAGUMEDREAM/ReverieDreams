@@ -60,7 +60,7 @@ public class CuisineAquaticEntity extends AbstractFish implements GeoEntity {
     }
 
     @Override public ItemStack getBucketItemStack() {
-        // Runtime lookup only: item and entity factories may reference one another during registration.
+        // Runtime lookup only: dyeItem and entity factories may reference one another during registration.
         return new ItemStack(RDAquaticItems.bucket(this.species));
     }
 

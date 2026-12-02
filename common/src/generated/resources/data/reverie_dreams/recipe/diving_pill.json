@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "reverie_dreams:herbal_powder",
+    "reverie_dreams:dried_herbs",
+    "minecraft:kelp"
+  ],
+  "result": {
+    "count": 2,
+    "id": "reverie_dreams:diving_pill"
+  }
+}

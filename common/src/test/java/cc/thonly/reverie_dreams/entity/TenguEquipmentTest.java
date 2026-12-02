@@ -57,7 +57,7 @@ class TenguEquipmentTest {
                 assertNotNull(stream);
                 var model=JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("model");
                 assertEquals("minecraft:model",model.get("type").getAsString());
-                assertEquals("reverie_dreams:item/tengu_shield"+suffix,model.get("model").getAsString());
+                assertEquals("reverie_dreams:dyeItem/tengu_shield"+suffix,model.get("model").getAsString());
             }
         }
     }

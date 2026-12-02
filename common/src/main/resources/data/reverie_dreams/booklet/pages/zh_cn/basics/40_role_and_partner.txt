@@ -5,15 +5,15 @@ category=reverie_dreams:basics
 ### EndSection: PageInfo
 
 ### Align: Center
-<green>角色伙伴（Role）</>是本 Mod 中的随从类实体，其功能类似于 Touhou Little Maid 模组中的女仆单位。
+<green>角色伙伴（Role）</>是可以陪你冒险、战斗和干活的随从单位（玩法类似 Touhou Little Maid）。
 ### Align: Left
-角色伙伴具备背包、战斗、工作以及互动等多种功能。通常情况下，每个角色伙伴都需要一位主人，玩家可以通过喂食蛋糕来完成驯服并建立主从关系。
+喂食蛋糕即可收服野生角色伙伴；她们拥有独立背包，可以帮忙战斗、耕作、下厨或照料店铺。
 ### Align: Center
-在生存模式下，玩家可以在<yellow><item 'reverie_dreams:gensokyo_altar'></></>中合成各类东方 Project 角色卡，以此召唤对应的角色伙伴。
+在<yellow><item 'reverie_dreams:gensokyo_altar'></></>中合成角色卡，即可在生存模式下召唤对应的东方角色。
 ### Align: Left
-当角色伙伴死亡时，会掉落<yellow><item 'reverie_dreams:role_archive'></></>。玩家可以在<yellow><item 'reverie_dreams:gensokyo_altar'></></>中摆放该物品，并在配方中围绕两圈钻石，以重新复活对应角色。
+若角色伙伴不幸阵亡，会掉落<yellow><item 'reverie_dreams:role_archive'></></>，放在<yellow><item 'reverie_dreams:gensokyo_altar'></></>中央并用两圈钻石即可复活她。
 ### Align: Center
-其他操作说明：
+常用操作：
 ### Align: Center
 - 鼠标右键 - 触发日常对话
 - Shift + 鼠标左键（空手） - 停止攻击目标

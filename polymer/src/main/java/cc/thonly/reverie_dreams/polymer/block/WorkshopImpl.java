@@ -21,7 +21,7 @@ import java.util.*;
 import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopRackBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
-/** Actual item components and the native layout are shared; no polling inventory scans. */
+/** Actual dyeItem components and the native layout are shared; no polling inventory scans. */
 public final class WorkshopImpl implements FactoryBlock,PolymerTexturedBlock,BSMMParticleBlock {
     private final BaseFactoryBlock carrier;
     public WorkshopImpl(BaseFactoryBlock carrier){this.carrier=carrier;}

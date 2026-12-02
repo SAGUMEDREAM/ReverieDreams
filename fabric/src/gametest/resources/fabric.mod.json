@@ -18,7 +18,17 @@
       "cc.thonly.reverie_dreams.fabric.gametest.SettlementTaskGameTest",
       "cc.thonly.reverie_dreams.fabric.gametest.EntityAdditionsGameTest",
       "cc.thonly.reverie_dreams.fabric.gametest.PlayerTrajectoryGameTest",
-      "cc.thonly.reverie_dreams.fabric.gametest.NPCUiGameTest"
+      "cc.thonly.reverie_dreams.command.CommandTouhouGameTest",
+      "cc.thonly.reverie_dreams.fabric.gametest.NPCUiGameTest",
+      "cc.thonly.reverie_dreams.fabric.gametest.HerbalMedicineGameTest",
+      "cc.thonly.reverie_dreams.fabric.gametest.ItemColorGameTest",
+      "cc.thonly.reverie_dreams.fabric.gametest.DreamTravelGameTest",
+      "cc.thonly.reverie_dreams.fabric.gametest.DreamAccessGameTest",
+      "cc.thonly.reverie_dreams.fabric.gametest.DreamStepGameTest",
+      "cc.thonly.reverie_dreams.fabric.gametest.DreamSanctuaryGameTest",
+      "cc.thonly.reverie_dreams.fabric.gametest.DreamExplorationGameTest",
+      "cc.thonly.reverie_dreams.fabric.gametest.DreamNightmareWorldGameTest",
+      "cc.thonly.reverie_dreams.fabric.gametest.DreamNightmareGameplayGameTest"
     ],
     "fabric-client-gametest": [
       "cc.thonly.reverie_dreams.fabric.gametest.BoardClientGameTest",
@@ -27,6 +37,9 @@
       "cc.thonly.reverie_dreams.fabric.gametest.HerbDryingTrayUiClientGameTest"
     ]
   },
+  "mixins": [
+    "dream-travel-tests.mixins.json"
+  ],
   "depends": {
     "reverie_dreams": "*",
     "fabric-gametest-api-v1": "*"

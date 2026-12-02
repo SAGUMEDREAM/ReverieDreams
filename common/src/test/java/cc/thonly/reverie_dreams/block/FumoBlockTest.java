@@ -220,7 +220,7 @@ class FumoBlockTest {
         assertTrue(FumoBlockEventHandlers.onRightClickBlock(player, InteractionHand.MAIN_HAND, BlockPos.ZERO, Direction.UP).consumesAction());
         assertEquals(1, level.writes, "Repeated clicks at the same angle must not cycle the state");
         assertTrue(FumoBlockEventHandlers.onRightClickBlock(player, InteractionHand.OFF_HAND, BlockPos.ZERO, Direction.UP).consumesAction());
-        assertEquals(1, level.writes, "The offhand must not rotate a second time or use its item");
+        assertEquals(1, level.writes, "The offhand must not rotate a second time or use its dyeItem");
     }
 
     @Test

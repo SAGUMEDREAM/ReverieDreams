@@ -113,7 +113,7 @@ public class RDIngredientItems {
 
     public static ItemDelegate registerIngredient(String name, Function<Item.Properties, Item> factory, Item.Properties settings) {
         ItemDelegate item = RDItems.registerSimpleItem(name, factory, settings);
-//        registerComponent(item);
+//        registerComponent(dyeItem);
 
         INGREDIENTS.add(item);
         return item;
@@ -144,9 +144,9 @@ public class RDIngredientItems {
         return itemDelegate;
     }
 
-//    public static void registerComponent(Item item) {
+//    public static void registerComponent(Item dyeItem) {
 //        DefaultItemComponentEvents.MODIFY.register(context -> {
-//            context.modify(item, builder -> builder.set(RDDataComponents.INGREDIENT_ITEM_TYPE, Unit.INSTANCE));
+//            context.modify(dyeItem, builder -> builder.set(RDDataComponents.INGREDIENT_ITEM_TYPE, Unit.INSTANCE));
 //        });
 //    }
 

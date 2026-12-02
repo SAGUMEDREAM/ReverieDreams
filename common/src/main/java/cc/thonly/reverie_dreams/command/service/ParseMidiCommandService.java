@@ -50,9 +50,9 @@ public final class ParseMidiCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("parse_nbs_midi")
+                .requires(PermissionPredicates.isGameMasters())
                 .then(Commands.argument("file_name", StringArgumentType.string())
                         .suggests(SUGGESTIONS)
-                        .requires(PermissionPredicates.isGameMasters())
                         .executes(ParseMidiCommandService::execute)
                 );
     }

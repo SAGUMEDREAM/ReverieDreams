@@ -49,7 +49,7 @@ public class RDBeverageItems {
     public static ItemDelegate FIRE_RAT_FUR = registerBeverageItem("fire_rat_fur", 0, 0.0f);
     public static ItemDelegate GYOKURO_TEA = registerBeverageItem("gyokuro_tea", 0, 0.0f);
     public static ItemDelegate MOON_ROCKET = registerBeverageItem("moon_rocket", 0, 0.0f);
-    public static ItemDelegate MILK = registerBeverageItem("milk", beverageClearEffectFactory(2, 1.6f), new Item.Properties());
+    public static ItemDelegate MILK = registerBeverageItem("milk", beverageEatFactory(2, 1.6f), new Item.Properties());
     public static ItemDelegate RED_GRAPEFRUIT_JUICE = registerBeverageItem("red_grapefruit_juice", 2, 0.8f);
     public static ItemDelegate SODA = registerBeverageItem("soda", 1, 0.2f);
     public static ItemDelegate ICEBERG_MAPLE_FROZEN_LEMON = registerBeverageItem("iceberg_maple_frozen_lemon", 2, 0.6f);

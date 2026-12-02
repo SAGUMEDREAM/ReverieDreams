@@ -91,7 +91,7 @@ public class DanmakuLaserRenderer extends EntityRenderer<DanmakuLaserEntity, Dan
     }
 
     private static void travelingStrips(PoseStack.Pose pose, VertexConsumer vertices, float r, float length, int color) {
-        // The active band of the 32px item texture is rows 12 through 19.
+        // The active band of the 32px dyeItem texture is rows 12 through 19.
         for (int face : new int[]{1, -1}) {
             float v0 = face > 0 ? 12f / 32f : 20f / 32f;
             float v1 = face > 0 ? 20f / 32f : 12f / 32f;

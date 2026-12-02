@@ -30,7 +30,10 @@ public final class DreamChestLoot {
     public static final ResourceKey<LootTable> GARDEN = key("garden_reward");
     public static final ResourceKey<LootTable> ARCHIVE = key("archive_reward");
     public static final ResourceKey<LootTable> ARCHIVE_ALCOVE = key("archive_alcove_reward");
-    public static final List<ResourceKey<LootTable>> TABLES = List.of(SUPPLY, CRYSTAL, GARDEN, ARCHIVE, ARCHIVE_ALCOVE);
+    public static final ResourceKey<LootTable> SANCTUARY = key("sanctuary_reward");
+    public static final ResourceKey<LootTable> NIGHTMARE = key("nightmare_reward");
+    public static final ResourceKey<LootTable> NIGHTMARE_ALCOVE = key("nightmare_alcove_reward");
+    public static final List<ResourceKey<LootTable>> TABLES = List.of(SUPPLY, CRYSTAL, GARDEN, ARCHIVE, ARCHIVE_ALCOVE, SANCTUARY, NIGHTMARE, NIGHTMARE_ALCOVE);
 
     private static ResourceKey<LootTable> key(String name) {
         return ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("reverie_dreams", "chest/dream/" + name));
@@ -50,6 +53,15 @@ public final class DreamChestLoot {
     }
 
     public static void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output, HolderLookup.Provider registries) {
+        output.accept(NIGHTMARE, reward(3, 5)
+                .withPool(once().add(stack(RDItems.NIGHTMARE_CRYSTAL, 2, 2, 1)))
+                .withPool(once().add(stack(Items.AMETHYST_SHARD, 2, 2, 1))));
+        output.accept(NIGHTMARE_ALCOVE, reward(2, 3)
+                .withPool(once().add(LootItem.lootTableItem(RDItems.NIGHTMARE_CRYSTAL)))
+                .withPool(once().add(stack(Items.BOOK, 1, 2, 1))));
+        output.accept(SANCTUARY, reward(4, 6)
+                .withPool(once().add(LootItem.lootTableItem(RDItems.DREAM_STEP)))
+                .withPool(once().add(stack(Items.BREAD, 2, 3, 1))));
         output.accept(SUPPLY, table()
                 .withPool(once().add(stack(Items.BREAD, 2, 4, 3)).add(stack(Items.BAKED_POTATO, 3, 5, 2)))
                 .withPool(once().add(stack(Items.TORCH, 6, 10, 1)))

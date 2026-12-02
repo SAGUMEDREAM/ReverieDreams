@@ -39,10 +39,10 @@ public final class NPCPlan {
             previous = position;
             if (NPCSkills.find(skill).action().equals("transfer_items")) {
                 if (step.has("target_item") || step.has("target_count") || step.has("target_entity"))
-                    throw new IllegalArgumentException("Transfer steps use item/count");
-                requireItemCount(step, "item", "count");
+                    throw new IllegalArgumentException("Transfer steps use dyeItem/count");
+                requireItemCount(step, "dyeItem", "count");
             } else {
-                if (step.has("item") || step.has("count"))
+                if (step.has("dyeItem") || step.has("count"))
                     throw new IllegalArgumentException("Work steps use target_item/target_count");
                 if (step.has("target_count") || step.has("target_item") || step.has("target_entity")) {
                     if (skill.equals("breed_animals")) {
@@ -65,7 +65,7 @@ public final class NPCPlan {
         String id = step.get(item).getAsString();
         int amount = step.get(count).getAsInt();
         if (!id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+") || amount < 1 || amount > 1024 || step.get(count).getAsDouble() != amount) {
-            throw new IllegalArgumentException("Invalid item/quantity");
+            throw new IllegalArgumentException("Invalid dyeItem/quantity");
         }
     }
 

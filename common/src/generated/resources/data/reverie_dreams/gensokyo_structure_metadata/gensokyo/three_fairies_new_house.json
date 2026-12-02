@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "content_version": 5,
+  "actors_version": 1,
+  "content_sha256": "60d3751ffea1f4ba071dd76418ab730410afd1fad28c66b06e1d88b9435e4095",
+  "source_sha256": "60d3751ffea1f4ba071dd76418ab730410afd1fad28c66b06e1d88b9435e4095",
+  "size": [
+    124,
+    138,
+    126
+  ],
+  "function_points": [
+    {
+      "id": "root_stair",
+      "pos": [
+        79,
+        15,
+        84
+      ]
+    },
+    {
+      "id": "main_room_entrance",
+      "pos": [
+        71,
+        52,
+        69
+      ]
+    }
+  ],
+  "template_sha256": "01f6bf40db6b67b6910561aef63ebe11351bdfcdd5c5ae3262170f8c6ab11951"
+}

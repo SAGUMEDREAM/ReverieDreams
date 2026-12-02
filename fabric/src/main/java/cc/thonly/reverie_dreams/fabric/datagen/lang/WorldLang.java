@@ -10,6 +10,8 @@ import net.minecraft.util.Util;
 
 public interface  WorldLang {
     static void add(TranslationBuilder builder) {
+        builder.add(Util.makeDescriptionId("biome", RDBuiltinBiomes.DREAM.identifier()), "梦境");
+        builder.add(Util.makeDescriptionId("biome", RDBuiltinBiomes.NIGHTMARE.identifier()), "黯梦");
         builder.add(Util.makeDescriptionId("biome", MapleForestRegion.MAPLE_FOREST.identifier()), "枫树森林");
         builder.add(Util.makeDescriptionId("biome", RDBuiltinBiomes.GENSOKYO_PLAINS.identifier()), "幻想乡平原");
         builder.add("biome.reverie_dreams.gensokyo_forest", "幻想乡森林");

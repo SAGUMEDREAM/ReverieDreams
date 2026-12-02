@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/pointed_dripstone",
+  "textures": {
+    "cross": "reverie_dreams:block/sulfur_spike_down_middle"
+  }
+}

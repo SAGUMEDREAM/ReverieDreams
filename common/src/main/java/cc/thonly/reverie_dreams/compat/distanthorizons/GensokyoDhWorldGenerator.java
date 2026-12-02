@@ -58,6 +58,11 @@ public final class GensokyoDhWorldGenerator implements IDhApiWorldGenerator {
     private final int skyLight;
     private final ConcurrentHashMap<BlockState, IDhApiBlockStateWrapper> blockWrappers = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Holder<Biome>, IDhApiBiomeWrapper> biomeWrappers = new ConcurrentHashMap<>();
+    private GensokyoLodScheduler scheduler;
+    private synchronized GensokyoLodScheduler scheduler() {
+        if (scheduler == null) scheduler = new GensokyoLodScheduler(sampler.generationPriority());
+        return scheduler;
+    }
     private DhWorldGenerator delegate;
     private boolean delegateUnavailable;
 
@@ -102,18 +107,19 @@ public final class GensokyoDhWorldGenerator implements IDhApiWorldGenerator {
                                                IDhApiFullDataSource dataSource,
                                                EDhApiDistantGeneratorMode generatorMode,
                                                ExecutorService executor, Consumer<IDhApiFullDataSource> resultConsumer) {
-        int sectionWidth = 64 << detailLevel;
-        int minX = sectionX << (detailLevel + DETAIL_OFFSET);
-        int minZ = sectionZ << (detailLevel + DETAIL_OFFSET);
-        if (detailLevel == 0 && !this.outsideMap(minX, minZ, sectionWidth) && chunkGenAllowed(generatorMode)) {
-            DhWorldGenerator chunkGenerator = this.delegate();
-            if (chunkGenerator != null) {
-                return chunkGenerator.generateLod(chunkX, chunkZ, sectionX, sectionZ, detailLevel, dataSource,
-                        generatorMode, executor, resultConsumer);
+        var dispatch = scheduler();
+        return dispatch.submit(() -> {
+            int sectionWidth = 64 << detailLevel;
+            int minX = sectionX << (detailLevel + DETAIL_OFFSET);
+            int minZ = sectionZ << (detailLevel + DETAIL_OFFSET);
+            if (detailLevel == 0 && !this.outsideMap(minX, minZ, sectionWidth) && chunkGenAllowed(generatorMode)) {
+                DhWorldGenerator chunkGenerator = this.delegate();
+                if (chunkGenerator != null)
+                    return chunkGenerator.generateLod(chunkX, chunkZ, sectionX, sectionZ, detailLevel, dataSource,
+                            generatorMode, dispatch.executor(), resultConsumer);
             }
-        }
-        return CompletableFuture.runAsync(
-                () -> this.generate(minX, minZ, detailLevel, dataSource, resultConsumer), executor);
+            return CompletableFuture.runAsync(() -> this.generate(minX, minZ, detailLevel, dataSource, resultConsumer), dispatch.executor());
+        });
     }
 
     /**
@@ -157,6 +163,7 @@ public final class GensokyoDhWorldGenerator implements IDhApiWorldGenerator {
         var biomesAtZ = new IDhApiBiomeWrapper[(width + samplesPerQuart - 1) / samplesPerQuart];
 
         for (int columnX = 0; columnX < width; columnX++) {
+            if (Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException("LOD cancelled");
             int blockX = minX + (columnX << detailLevel) + columnCenterOffset;
             for (int columnZ = 0; columnZ < width; columnZ++) {
                 int blockZ = minZ + (columnZ << detailLevel) + columnCenterOffset;
@@ -242,6 +249,7 @@ public final class GensokyoDhWorldGenerator implements IDhApiWorldGenerator {
     @Override
     public void close() {
         synchronized (this) {
+            if (scheduler != null) { scheduler.close(); scheduler = null; }
             if (this.delegate != null) {
                 this.delegate.close();
                 // DH 重启 LOD 队列时也会关闭覆盖生成器；下次使用时再重建委托。

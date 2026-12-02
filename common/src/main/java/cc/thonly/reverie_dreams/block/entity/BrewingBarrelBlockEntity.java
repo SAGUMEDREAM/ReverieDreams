@@ -117,7 +117,7 @@ public class BrewingBarrelBlockEntity extends BlockEntity {
         }
         if (!itemStack.is(Items.GLASS_BOTTLE)) {
             if (livingEntity instanceof Player player) {
-                player.sendOverlayMessage(Component.literal("message.reverie_dreams.no_bottle"));
+                player.sendOverlayMessage(Component.translatable("message.reverie_dreams.no_bottle"));
             }
             return false;
         }

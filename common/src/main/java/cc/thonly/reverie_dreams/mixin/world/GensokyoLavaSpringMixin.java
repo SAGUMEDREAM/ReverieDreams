@@ -14,8 +14,9 @@ import net.minecraft.tags.FluidTags;
 public abstract class GensokyoLavaSpringMixin {
     @Inject(method = "place", at = @At("HEAD"), cancellable = true)
     private void reverie_dream$noRandomLava(FeaturePlaceContext<SpringConfiguration> context, CallbackInfoReturnable<Boolean> cir) {
-        if (context.config().state.is(FluidTags.LAVA)
-                && context.level().getLevel().getChunkSource().getGenerator() instanceof GensokyoChunkGenerator)
+        if (context.level().getLevel().getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator
+                && (context.config().state.is(FluidTags.LAVA)
+                || context.config().state.is(FluidTags.WATER)&&generator.protectsOldHellSpring(context.origin())))
             cir.setReturnValue(false);
     }
 }

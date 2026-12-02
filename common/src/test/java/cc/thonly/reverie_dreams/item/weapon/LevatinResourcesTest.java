@@ -43,7 +43,7 @@ class LevatinResourcesTest {
 
     @Test void allFiveProductionModelsDecodeUsingTheActualMinecraftCuboidParser() throws Exception {
         for (String suffix : List.of("", "_staff", "_flame", "_staff_gui", "_flame_gui")) {
-            try (var reader = Files.newBufferedReader(ROOT.resolve("common/src/main" + ASSETS + "models/item/levatin" + suffix + ".json"))) {
+            try (var reader = Files.newBufferedReader(ROOT.resolve("common/src/main" + ASSETS + "models/dyeItem/levatin" + suffix + ".json"))) {
                 var model = CuboidModel.fromStream(reader);
                 assertNotNull(model);
                 assertTrue(model.geometry() != null || model.parent() != null);

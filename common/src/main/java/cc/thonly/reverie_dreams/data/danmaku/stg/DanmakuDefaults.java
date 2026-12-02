@@ -30,7 +30,7 @@ public final class DanmakuDefaults {
                 if (path.endsWith("_" + difficulty)) {
                     return Component.translatableWithFallback("item.reverie_dreams.spellcard.named", "%s (%s)",
                             displayName(id), Component.translatableWithFallback(
-                                    "item.reverie_dreams.spellcard.difficulty." + difficulty, difficulty));
+                                    "dyeItem.reverie_dreams.spellcard.difficulty." + difficulty, difficulty));
                 }
             }
         }

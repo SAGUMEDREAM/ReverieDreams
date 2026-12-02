@@ -18,7 +18,7 @@ public abstract class StructureUpdatePlayerMixin {
         ServerPlayer player = (ServerPlayer) (Object) this;
         double px = relative.contains(Relative.X) ? player.getX() + x : x, pz = relative.contains(Relative.Z) ? player.getZ() + z : z;
         if (StructureUpdateGate.blocks(target, new ChunkPos((int) Math.floor(px) >> 4, (int) Math.floor(pz) >> 4).pack())) {
-            player.sendSystemMessage(Component.literal("该地标正在维护，请等待结构任务完成后再进入。"));
+            player.sendSystemMessage(Component.literal("该区域正在维护更新中，请稍后再试。"));
             ci.setReturnValue(false);
         }
     }
@@ -33,6 +33,6 @@ public abstract class StructureUpdatePlayerMixin {
         var spawn = safe.getRespawnData();
         var pos = spawn.pos();
         player.teleportTo(safe, pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5, Set.of(), 0, 0, true);
-        player.sendSystemMessage(Component.literal("登录位置处于未完成的地标维护区，已暂时返回主世界安全出生点。"));
+        player.sendSystemMessage(Component.literal("当前所在区域正在维护中，已暂时将你送回主世界出生点。"));
     }
 }

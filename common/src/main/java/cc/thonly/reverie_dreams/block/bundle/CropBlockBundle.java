@@ -63,7 +63,7 @@ public final class CropBlockBundle {
     }
 
     /**
-     * 构建并注册作物 block 与 item
+     * 构建并注册作物 block 与 dyeItem
      */
     public Entry build() {
         String name = this.identifier.getPath();

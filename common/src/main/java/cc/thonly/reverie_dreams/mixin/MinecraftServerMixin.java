@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.mixin;
 
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltInDimensions;
+import cc.thonly.reverie_dreams.world.dream.DreamGeneratorUpgrade;
+import net.minecraft.core.registries.Registries;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoFeature;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoRegenerator;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader;
@@ -49,6 +51,7 @@ public class MinecraftServerMixin {
     private void reverie_dreams$processGensokyoRegeneration(CallbackInfo ci) {
         MinecraftServer server = (MinecraftServer) (Object) this;
         GensokyoMapLoader.configureSharedCache(Platform.getGameFolder(), server.getWorldPath(LevelResource.ROOT));
+        cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoWorldLayoutGuard.beforeLevels(server);
         GensokyoRegenerator.processPending(server);
         cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateGate.restore(server);
     }
@@ -82,7 +85,8 @@ public class MinecraftServerMixin {
     )
     private Set<Map.Entry<ResourceKey<LevelStem>, LevelStem>> reverie_dreams$filterGensokyoLevel(
             Registry<LevelStem> registry) {
-        Set<Map.Entry<ResourceKey<LevelStem>, LevelStem>> entries = registry.entrySet();
+        Set<Map.Entry<ResourceKey<LevelStem>, LevelStem>> entries = DreamGeneratorUpgrade.entries(
+                registry.entrySet(), ((MinecraftServer) (Object) this).registryAccess().lookupOrThrow(Registries.BIOME));
         if (GensokyoFeature.isEnabled()) {
             return entries;
         }

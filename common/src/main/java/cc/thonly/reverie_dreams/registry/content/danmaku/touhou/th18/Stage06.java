@@ -145,7 +145,7 @@ final class Stage06 {
         return timeline(emitters, 3600);
     }
 
-    // BossCard6 has HP gates at the boss. The item advances through four timed sections with the same deadline.
+    // BossCard6 has HP gates at the boss. The dyeItem advances through four timed sections with the same deadline.
     private static DanmakuPattern asylum(boolean hard) {
         var emitters = new ArrayList<DanmakuEmitter>();
         for (int phase = 0; phase < 4; phase++) {

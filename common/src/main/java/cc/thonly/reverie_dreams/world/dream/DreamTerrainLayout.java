@@ -401,7 +401,8 @@ public final class DreamTerrainLayout {
         for (Island island : islands(seed, cellX, cellZ)) {
             if (chunkX * 16 <= island.maxX && chunkX * 16 + 15 >= island.minX
                     && chunkZ * 16 <= island.maxZ && chunkZ * 16 + 15 >= island.minZ)
-                island.emit(chunkX, chunkZ, sink);
+                island.emit(chunkX, chunkZ, DreamNightmareRegions.cell(seed, cellX, cellZ)
+                        ? (pos, state) -> sink.accept(pos, DreamNightmarePalette.apply(state)) : sink);
         }
     }
 

@@ -4,10 +4,13 @@ import cc.thonly.reverie_dreams.restaurant.Settlement;
 import cc.thonly.reverie_dreams.restaurant.SettlementParty;
 import cc.thonly.reverie_dreams.restaurant.SettlementRewards;
 import cc.thonly.reverie_dreams.world.dream.DreamSleepAnchor;
+import cc.thonly.reverie_dreams.world.dream.DreamStepState;
+import cc.thonly.reverie_dreams.item.prop.DreamStepItem;
 import cc.thonly.reverie_dreams.world.trading_card.ITradingCardPlayer;
 import cc.thonly.reverie_dreams.world.trading_card.TradingCardManager;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
@@ -25,11 +28,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ServerPlayer.class)
-public abstract class ServerPlayerEntityMixin extends Player implements ITradingCardPlayer, DreamSleepAnchor, SettlementParty {
+public abstract class ServerPlayerEntityMixin extends Player implements ITradingCardPlayer, DreamSleepAnchor, DreamStepState, SettlementParty {
     @Unique
     private TradingCardManager reverie_dreams$tradingCardManager;
     @Unique
     private BlockPos reverie_dreams$dreamSleepAnchor;
+    @Unique
+    private GlobalPos reverie_dreams$dreamEntryBed;
+    @Unique
+    private boolean reverie_dreams$loadingSleepData;
+    @Unique
+    private boolean reverie_dreams$usedDreamStep;
 
     public ServerPlayerEntityMixin(Level world, GameProfile profile) {
         super(world, profile);
@@ -41,21 +50,49 @@ public abstract class ServerPlayerEntityMixin extends Player implements ITrading
         this.reverie_dreams$tradingCardManager = new TradingCardManager(serverPlayer);
     }
 
+    @Inject(method = "readAdditionalSaveData", at = @At("HEAD"))
+    private void reverie_dreams$beginReadSleepData(ValueInput view, CallbackInfo ci) {
+        // Vanilla wakes a saved sleeper during this read; that must not start another trip.
+        this.reverie_dreams$loadingSleepData = true;
+    }
+
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     public void read(ValueInput view, CallbackInfo ci) {
         this.reverie_dreams$tradingCardManager.read(view);
         this.reverie_dreams$dreamSleepAnchor = view.read("ReverieDreamSleepAnchor", BlockPos.CODEC).orElse(null);
+        this.reverie_dreams$dreamEntryBed = view.read("ReverieDreamEntryBed", GlobalPos.CODEC).orElse(null);
+        this.reverie_dreams$usedDreamStep = view.getBooleanOr("ReverieDreamStepUsed", false);
+        this.reverie_dreams$loadingSleepData = false;
     }
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     public void write(ValueOutput view, CallbackInfo ci) {
         this.reverie_dreams$tradingCardManager.write(view);
         view.storeNullable("ReverieDreamSleepAnchor", BlockPos.CODEC, this.reverie_dreams$dreamSleepAnchor);
+        view.storeNullable("ReverieDreamEntryBed", GlobalPos.CODEC, this.reverie_dreams$dreamEntryBed);
+        view.putBoolean("ReverieDreamStepUsed", this.reverie_dreams$usedDreamStep);
     }
 
     @Inject(method = "restoreFrom", at = @At("TAIL"))
     private void reverie_dreams$restoreSleepAnchor(ServerPlayer previous, boolean keepEverything, CallbackInfo ci) {
         this.reverie_dreams$dreamSleepAnchor = ((DreamSleepAnchor) previous).reverie_dreams$getDreamSleepAnchor();
+        this.reverie_dreams$dreamEntryBed = ((DreamSleepAnchor) previous).reverie_dreams$getDreamEntryBed();
+        this.reverie_dreams$usedDreamStep = ((DreamStepState) previous).reverie_dreams$hasUsedDreamStep();
+    }
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void reverie_dreams$recoverDreamStep(CallbackInfo ci) {
+        DreamStepItem.recoverOnLanding((ServerPlayer) (Object) this);
+    }
+
+    @Override
+    public boolean reverie_dreams$hasUsedDreamStep() {
+        return this.reverie_dreams$usedDreamStep;
+    }
+
+    @Override
+    public void reverie_dreams$setUsedDreamStep(boolean used) {
+        this.reverie_dreams$usedDreamStep = used;
     }
 
     @Override
@@ -66,6 +103,21 @@ public abstract class ServerPlayerEntityMixin extends Player implements ITrading
     @Override
     public void reverie_dreams$setDreamSleepAnchor(BlockPos pos) {
         this.reverie_dreams$dreamSleepAnchor = pos == null ? null : pos.immutable();
+    }
+
+    @Override
+    public GlobalPos reverie_dreams$getDreamEntryBed() {
+        return this.reverie_dreams$dreamEntryBed;
+    }
+
+    @Override
+    public void reverie_dreams$setDreamEntryBed(GlobalPos pos) {
+        this.reverie_dreams$dreamEntryBed = pos == null ? null : GlobalPos.of(pos.dimension(), pos.pos().immutable());
+    }
+
+    @Override
+    public boolean reverie_dreams$isLoadingSleepData() {
+        return this.reverie_dreams$loadingSleepData;
     }
 
     @Override

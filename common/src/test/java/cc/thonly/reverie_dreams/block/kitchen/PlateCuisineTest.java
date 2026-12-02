@@ -97,7 +97,7 @@ class PlateCuisineTest {
         return plate.useItemOn(stack,plate.defaultBlockState(),f.world,BlockPos.ZERO,f.player,hand,null);
     }
     InteractionResult emptyHand(Fixture f) {
-        // Match vanilla's item-first dispatch, including when the main hand is empty.
+        // Match vanilla's dyeItem-first dispatch, including when the main hand is empty.
         var state=plate.defaultBlockState();
         var hit=new BlockHitResult(Vec3.ZERO,Direction.UP,BlockPos.ZERO,false);
         var result=state.useItemOn(ItemStack.EMPTY,f.world,f.player,InteractionHand.MAIN_HAND,hit);
@@ -106,13 +106,13 @@ class PlateCuisineTest {
 
     @Test void emptyMainHandCanEjectNonFoodThroughItemUseCallback() throws Exception {
         var f=fixture();var stack=new ItemStack(Items.STICK);
-        stack.set(DataComponents.CUSTOM_NAME,Component.literal("Display item"));
+        stack.set(DataComponents.CUSTOM_NAME,Component.literal("Display dyeItem"));
         place(f,stack,InteractionHand.MAIN_HAND);
         var hit=new BlockHitResult(Vec3.ZERO,Direction.UP,BlockPos.ZERO,false);
         var result=plate.defaultBlockState().useItemOn(ItemStack.EMPTY,f.world,f.player,InteractionHand.MAIN_HAND,hit);
         assertTrue(result.consumesAction());assertTrue(f.contents.stack.isEmpty());
         assertEquals(1,f.world.drops);assertTrue(f.world.dropped.getItem().is(Items.STICK));
-        assertEquals(Component.literal("Display item"),f.world.dropped.getItem().get(DataComponents.CUSTOM_NAME));
+        assertEquals(Component.literal("Display dyeItem"),f.world.dropped.getItem().get(DataComponents.CUSTOM_NAME));
     }
 
     @Test void heldItemEjectsExistingContentsWithoutBeingConsumedOrReplacingThem() throws Exception {

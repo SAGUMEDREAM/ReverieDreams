@@ -15,14 +15,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.io.IOException;
 
-/** Keep item-only transforms after datagen without changing any placed block model. */
+/** Keep dyeItem-only transforms after datagen without changing any placed block model. */
 final class DecorationItemDisplays {
     private static final JsonObject MANIFEST = load();
     private static JsonObject load() {
         try (var reader = new InputStreamReader(Objects.requireNonNull(DecorationItemDisplays.class.getResourceAsStream(
                 "/reverie_dreams/datagen/decoration_item_displays.json")), StandardCharsets.UTF_8)) {
             return JsonParser.parseReader(reader).getAsJsonObject();
-        } catch (IOException error) { throw new IllegalStateException("Decoration item displays", error); }
+        } catch (IOException error) { throw new IllegalStateException("Decoration dyeItem displays", error); }
     }
     private static Identifier replacement(Item item) {
         var id = BuiltInRegistries.ITEM.getKey(item);

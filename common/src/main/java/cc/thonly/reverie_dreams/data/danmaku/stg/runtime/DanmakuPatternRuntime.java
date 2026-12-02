@@ -128,7 +128,7 @@ public final class DanmakuPatternRuntime {
     }
 
     /**
-     * Local-space moves can use any entity as their source, with no player-item dependency.
+     * Local-space moves can use any entity as their source, with no player-dyeItem dependency.
      */
     public static DanmakuPatternRuntime startFromFacing(ServerLevel world, Entity source, DanmakuPattern pattern) {
         SpellCastOrigin origin = SpellCastOrigin.fromBody(world, source);

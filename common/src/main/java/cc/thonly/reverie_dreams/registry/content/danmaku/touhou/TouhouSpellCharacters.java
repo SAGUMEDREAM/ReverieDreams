@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class TouhouSpellCharacters {
     private static final String ENTITY = "entity.reverie_dreams.";
-    private static final String CUSTOM = "item.reverie_dreams.spellcard.character.";
+    private static final String CUSTOM = "dyeItem.reverie_dreams.spellcard.character.";
 
     private TouhouSpellCharacters() {
     }

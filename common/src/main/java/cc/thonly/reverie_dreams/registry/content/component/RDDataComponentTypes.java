@@ -133,12 +133,12 @@ public class RDDataComponentTypes {
             registerDataComponentType("cheque_amount", Codec.INT);
 
     /**
-     * Rounds currently stored in a magazine item or loaded into a weapon.
+     * Rounds currently stored in a magazine dyeItem or loaded into a weapon.
      */
     public static final RegistrySupplier<DataComponentType<Integer>> MAGAZINE_ROUNDS =
             registerDataComponentType("magazine_rounds", Codec.INT);
 
-    /** Per-use trigger mode; synchronized for prediction, never saved in item NBT. */
+    /** Per-use trigger mode; synchronized for prediction, never saved in dyeItem NBT. */
     public static final RegistrySupplier<DataComponentType<Unit>> LUNAR_TRIGGER_HELD =
             registerTransientDataComponentType("lunar_trigger_held", Unit.CODEC);
 

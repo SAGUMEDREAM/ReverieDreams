@@ -20095,6 +20095,23 @@
       "properties": {},
       "defaults": {}
     },
+    "reverie_dreams:dream_resonance": {
+      "properties": {
+        "lit": [
+          "false",
+          "true"
+        ],
+        "note": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      "defaults": {
+        "lit": "false",
+        "note": "1"
+      }
+    },
     "reverie_dreams:dream_stone": {
       "properties": {},
       "defaults": {}
@@ -24972,6 +24989,21 @@
         "facing": "north"
       }
     },
+    "reverie_dreams:netherworld_barrier": {
+      "properties": {
+        "axis": [
+          "x",
+          "z"
+        ]
+      },
+      "defaults": {
+        "axis": "x"
+      }
+    },
+    "reverie_dreams:nightmare_knot": {
+      "properties": {},
+      "defaults": {}
+    },
     "reverie_dreams:noren_black": {
       "properties": {
         "facing": [
@@ -25763,6 +25795,20 @@
     "reverie_dreams:point_block": {
       "properties": {},
       "defaults": {}
+    },
+    "reverie_dreams:potent_sulfur": {
+      "properties": {
+        "potent_sulfur_state": [
+          "continuous",
+          "dormant",
+          "dry",
+          "erupting",
+          "wet"
+        ]
+      },
+      "defaults": {
+        "potent_sulfur_state": "dry"
+      }
     },
     "reverie_dreams:power_block": {
       "properties": {},
@@ -27307,6 +27353,34 @@
       },
       "defaults": {
         "facing": "north"
+      }
+    },
+    "reverie_dreams:sulfur": {
+      "properties": {},
+      "defaults": {}
+    },
+    "reverie_dreams:sulfur_spike": {
+      "properties": {
+        "thickness": [
+          "base",
+          "frustum",
+          "middle",
+          "tip",
+          "tip_merge"
+        ],
+        "vertical_direction": [
+          "down",
+          "up"
+        ],
+        "waterlogged": [
+          "false",
+          "true"
+        ]
+      },
+      "defaults": {
+        "thickness": "tip",
+        "vertical_direction": "up",
+        "waterlogged": "false"
       }
     },
     "reverie_dreams:super_cooking_pot": {

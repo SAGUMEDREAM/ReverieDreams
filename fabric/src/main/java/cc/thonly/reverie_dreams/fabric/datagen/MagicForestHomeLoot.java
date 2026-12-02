@@ -4,6 +4,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import java.util.List;
 import java.util.function.BiConsumer;
 
@@ -31,9 +32,11 @@ final class MagicForestHomeLoot {
     static void generateLoot(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> out) {
         for (Home home : HOMES) for (Gift g : home.gifts)
             out.accept(home.key(g), LootTable.lootTable()
-                    .withPool(ChestLootTableProvider.supplies(g.first,1,3))
-                    .withPool(ChestLootTableProvider.supplies(g.second,1,3))
-                    .withPool(ChestLootTableProvider.supplies(g.third,1,2)));
+                    .withPool(ChestLootTableProvider.supplies(g.first,1,2))
+                    .withPool(ChestLootTableProvider.supplies(g.second,1,2)
+                            .when(LootItemRandomChanceCondition.randomChance(.75F)))
+                    .withPool(ChestLootTableProvider.supplies(g.third,1,1)
+                            .when(LootItemRandomChanceCondition.randomChance(.4F))));
     }
 
 }

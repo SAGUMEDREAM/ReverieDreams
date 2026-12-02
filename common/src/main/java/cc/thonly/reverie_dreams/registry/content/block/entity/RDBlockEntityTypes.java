@@ -38,6 +38,7 @@ public class RDBlockEntityTypes {
                     .toArray(BlockDelegate[]::new));
     public static final RegistrySupplier<BlockEntityType<DanmakuCraftingTableBlockEntity>> DANMAKU_CRAFTING_TABLE = registerBlockEntity("danmaku_crafting_table", DanmakuCraftingTableBlockEntity::new, RDBlocks.DANMAKU_CRAFTING_TABLE);
     public static final RegistrySupplier<BlockEntityType<StrengthenTableBlockEntity>> STRENGTH_TABLE = registerBlockEntity("strength_table", StrengthenTableBlockEntity::new, RDBlocks.STRENGTH_TABLE);
+    public static final RegistrySupplier<BlockEntityType<ReactorBeaconBlockEntity>> REACTOR_BEACON = registerBlockEntity("reactor_beacon", ReactorBeaconBlockEntity::new, RDBlocks.REACTOR_BEACON);
     public static final RegistrySupplier<BlockEntityType<GensokyoAltarBlockEntity>> GENSOKYO_ALTAR = registerBlockEntity("gensokyo_altar", GensokyoAltarBlockEntity::new, RDBlocks.GENSOKYO_ALTAR);
     public static final RegistrySupplier<BlockEntityType<RecordPlayerBlockEntity>> RECORD_PLAYER = registerBlockEntity("record_player", RecordPlayerBlockEntity::new, RDBlocks.RECORD_PLAYER);
     public static final RegistrySupplier<BlockEntityType<MusicBlockEntity>> MUSIC_BLOCK = registerBlockEntity("music_block", MusicBlockEntity::new, RDBlocks.MUSIC_BLOCK);

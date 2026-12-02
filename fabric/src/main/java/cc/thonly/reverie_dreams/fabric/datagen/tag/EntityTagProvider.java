@@ -37,6 +37,7 @@ public class EntityTagProvider extends FabricTagsProvider.EntityTypeTagsProvider
 
         TagAppender<EntityType<?>, EntityType<?>> yokai = valueLookupBuilder(RDEntityTypeTags.YOKAI);
         yokai.add(RDEntityTypes.YOUKAI_CAT.value(), RDEntityTypes.YOUKAI_TANUKI.value(), RDEntityTypes.YOUKAI_FOX.value());
+        yokai.add(RDEntityTypes.YOUKAI_RABBIT.value(), RDEntityTypes.LEGACY_MOON_RABBIT.value());
         yokai.add(RDEntityTypes.MAID_YOUSEI.value());
         yokai.add(RDEntityTypes.SUNFLOWER_YOUSEI.value());
         yokai.add(RDEntityTypes.YOUSEI.value());

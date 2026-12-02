@@ -19,26 +19,26 @@ final class MoriyaShrineLoot {
     static void generateLoot(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output,
                          HolderLookup.Provider registries) {
         output.accept(key("moriya_shrine", "rest_stop"), cache(registries, SUPPLY, RDCuisineItems.WARM_RICE_BALL)
-                .withPool(supplies(Items.GOLDEN_CARROT, 3, 6)));
+                .withPool(supplies(Items.GOLDEN_CARROT, 1, 3)));
         output.accept(key("moriya_shrine", "shore_rations"), cache(registries, SUPPLY, RDBeverageItems.BLESSING_WIND)
-                .withPool(supplies(RDCuisineItems.RICE_BALL, 3, 6)));
+                .withPool(supplies(RDCuisineItems.RICE_BALL, 1, 3)));
         output.accept(key("moriya_shrine", "wayside_offerings"), cache(registries, SUPPLY, RDItems.EXORCISM_PAPER)
-                .withPool(supplies(RDWorkshopItems.OMAMORI, 2, 4)));
+                .withPool(supplies(RDWorkshopItems.OMAMORI, 1, 2)));
         output.accept(key("moriya_shrine", "wind_rites"), cache(registries, CACHE, RDItems.BOUNDARY_OFUDA)
-                .withPool(supplies(RDItems.EXORCISM_PAPER, 6, 12))
-                .withPool(book(registries, 20, 30)));
+                .withPool(supplies(RDItems.EXORCISM_PAPER, 2, 5))
+                .withPool(book(registries, 12, 22)));
         output.accept(key("moriya_shrine", "autumn_festival"), cache(registries, CACHE, RDBeverageItems.BLESSING_WIND)
-                .withPool(supplies(Items.GOLDEN_APPLE, 1, 2))
-                .withPool(supplies(RDItems.POWER, 4, 8)));
+                .withPool(supplies(Items.GOLDEN_APPLE, 1, 1))
+                .withPool(supplies(RDItems.POWER, 2, 4)));
         output.accept(key("moriya_shrine", "pillar_repairs"), cache(registries, CACHE, RDItems.SILVER_INGOT)
-                .withPool(supplies(Items.IRON_INGOT, 6, 12))
-                .withPool(bonus(RDItems.WIND_BLESSING_CANE, .15F)));
+                .withPool(supplies(Items.IRON_INGOT, 2, 5))
+                .withPool(bonus(RDItems.WIND_BLESSING_CANE, 0.0375F)));
         output.accept(key("moriya_shrine", "iron_ring_offering"), cache(registries, TREASURY, RDItems.UPGRADED_HEALTH_FRAGMENT)
-                .withPool(supplies(RDItems.SILVER_COIN, 2, 4))
-                .withPool(book(registries, 28, 38)));
+                .withPool(supplies(RDItems.SILVER_COIN, 1, 2))
+                .withPool(book(registries, 20, 30)));
         output.accept(key("moriya_shrine", "sanae_cache"), cache(registries, TREASURY, RDItems.WIND_BLESSING_CANE)
-                .withPool(supplies(RDBeverageItems.BLESSING_WIND, 2, 4))
-                .withPool(book(registries, 30, 40)));
+                .withPool(supplies(RDBeverageItems.BLESSING_WIND, 1, 2))
+                .withPool(book(registries, 22, 30)));
     }
 
     private static ResourceKey<LootTable> key(String structure, String theme) {

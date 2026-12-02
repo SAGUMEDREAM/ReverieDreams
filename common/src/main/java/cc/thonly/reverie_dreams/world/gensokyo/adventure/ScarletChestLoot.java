@@ -22,6 +22,7 @@ import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer
 import net.minecraft.world.level.storage.loot.functions.*;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.providers.number.*;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 
 import java.util.function.BiConsumer;
 
@@ -34,60 +35,61 @@ public final class ScarletChestLoot {
     }
 
     public static void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output, HolderLookup.Provider registry) {
-        output.accept(key("supply"), base(3, 7)
+        output.accept(key("supply"), base(2, 4)
                 .withPool(once()
-                        .add(stack(Items.BREAD, 3, 6).setWeight(2))
-                        .add(stack(Items.BAKED_POTATO, 3, 6))
-                        .add(stack(Items.COOKED_CHICKEN, 2, 4))
-                        .add(stack(RDCuisineItems.SCARLET_DEVILS_CAKE, 1, 2)))
-                .withPool(once()
-                        .add(stack(Items.TORCH, 8, 14).setWeight(2))
-                        .add(stack(Items.LADDER, 6, 10))
-                        .add(stack(Items.ARROW, 6, 12))
-                        .add(stack(RDBeverageItems.SCARLET_DEVIL_MANSION_BLACK_TEA, 1, 2))));
+                        .add(stack(Items.BREAD, 2, 4).setWeight(2))
+                        .add(stack(Items.BAKED_POTATO, 2, 4))
+                        .add(stack(Items.COOKED_CHICKEN, 1, 2))
+                        .add(stack(RDCuisineItems.SCARLET_DEVILS_CAKE, 1, 1)))
+                .withPool(once().when(LootItemRandomChanceCondition.randomChance(.65F))
+                        .add(stack(Items.TORCH, 4, 8).setWeight(2))
+                        .add(stack(Items.LADDER, 3, 5))
+                        .add(stack(Items.ARROW, 3, 6))
+                        .add(stack(RDBeverageItems.SCARLET_DEVIL_MANSION_BLACK_TEA, 1, 1))));
 
-        output.accept(key("guard"), base(8, 16)
+        output.accept(key("guard"), base(3, 7)
                 .withPool(once()
-                        .add(stack(RDItems.FAIRY_DUST, 2, 5))
-                        .add(stack(Items.IRON_INGOT, 2, 4))
-                        .add(stack(RDItems.EXORCISM_PAPER, 3, 6))
-                        .add(stack(RDItems.BOMB_FRAGMENT, 1, 2)))
-                .withPool(once()
+                        .add(stack(RDItems.FAIRY_DUST, 1, 3))
+                        .add(stack(Items.IRON_INGOT, 1, 2))
+                        .add(stack(RDItems.EXORCISM_PAPER, 2, 3))
+                        .add(stack(RDItems.BOMB_FRAGMENT, 1, 1)))
+                .withPool(once().when(LootItemRandomChanceCondition.randomChance(.35F))
                         .add(LootItem.lootTableItem(Items.SHIELD))
                         .add(LootItem.lootTableItem(Items.CROSSBOW))
                         .add(LootItem.lootTableItem(AncientIronEquipment.SWORD))
                         .add(LootItem.lootTableItem(AncientIronEquipment.BOOTS))
-                        .add(stack(Items.SPECTRAL_ARROW, 6, 10))));
+                        .add(stack(Items.SPECTRAL_ARROW, 3, 5))));
 
-        output.accept(key("secret"), base(12, 24)
-                .withPool(once().add(enchantedBook(registry, 12, 18)))
+        output.accept(key("secret"), base(4, 9)
+                .withPool(once().when(LootItemRandomChanceCondition.randomChance(.4F)).add(enchantedBook(registry, 10, 18)))
                 .withPool(once()
                         .add(LootItem.lootTableItem(AncientIronEquipment.SPEAR))
                         .add(LootItem.lootTableItem(AncientIronEquipment.PICKAXE))
-                        .add(stack(RDItems.UPGRADED_HEALTH_FRAGMENT, 1, 2))
-                        .add(stack(RDItems.POWER, 4, 6))
-                        .add(stack(Items.DIAMOND, 1, 2))));
+                        .add(stack(RDItems.UPGRADED_HEALTH_FRAGMENT, 1, 1))
+                        .add(stack(RDItems.POWER, 2, 3))
+                        .add(stack(Items.DIAMOND, 1, 1))));
 
-        output.accept(key("heart"), base(24, 36)
-                .withPool(once().add(LootItem.lootTableItem(RDItems.UPGRADED_HEALTH)))
-                .withPool(once().add(enchantedBook(registry, 20, 28)))
-                .withPool(once().add(stack(RDItems.BOMB_FRAGMENT, 3, 5)))
+        output.accept(key("heart"), base(8, 14)
+                .withPool(once().when(LootItemRandomChanceCondition.randomChance(.2F)).add(LootItem.lootTableItem(RDItems.UPGRADED_HEALTH)))
+                .withPool(once().when(LootItemRandomChanceCondition.randomChance(.45F)).add(enchantedBook(registry, 18, 26)))
+                .withPool(once().add(stack(RDItems.BOMB_FRAGMENT, 1, 2)))
                 .withPool(once()
-                        .add(stack(RDItems.FAIRY_DUST, 6, 10))
-                        .add(stack(RDItems.POWER, 6, 10))
-                        .add(stack(Items.DIAMOND, 2, 3))));
+                        .add(stack(RDItems.FAIRY_DUST, 2, 4))
+                        .add(stack(RDItems.POWER, 2, 4))
+                        .add(stack(Items.DIAMOND, 1, 1))));
 
         output.accept(key("library"), LootTable.lootTable().setParamSet(LootContextParamSets.CHEST)
-                .withPool(once()
+                .withPool(once().when(LootItemRandomChanceCondition.randomChance(.45F))
                         .add(researchBook(registry, Enchantments.FIRE_PROTECTION))
                         .add(researchBook(registry, Enchantments.RESPIRATION))
                         .add(researchBook(registry, Enchantments.UNBREAKING))
                         .add(researchBook(registry, Enchantments.PROTECTION)))
-                .withPool(once()
+                .withPool(once().when(LootItemRandomChanceCondition.randomChance(.35F))
                         .add(elementalBlueprint(DanmakuTypes.FIREBALL))
                         .add(elementalBlueprint(DanmakuTypes.BUBBLE))
                         .add(elementalBlueprint(DanmakuTypes.LEAF)))
-                .withPool(once().add(stack(RDItems.DANMAKU_CORE, 1, 2))));
+                .withPool(once().when(LootItemRandomChanceCondition.randomChance(.2F)).add(stack(RDItems.DANMAKU_CORE, 1, 1)))
+                .withPool(once().add(stack(Items.PAPER, 1, 2))));
     }
 
     private static LootTable.Builder base(int min, int max) {

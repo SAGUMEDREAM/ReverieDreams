@@ -11,7 +11,7 @@ import cc.thonly.reverie_dreams.block.entity.WorkshopStationBlockEntity;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Items;
 
-/** Shared local-space placements for native BER and Polymer item displays. */
+/** Shared local-space placements for native BER and Polymer dyeItem displays. */
 public final class WorkshopDisplays {
     public record Part(ItemStack stack,double x,double y,double z,float scale,float yaw,float pitch){}
     private WorkshopDisplays(){}

@@ -17,6 +17,7 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 public interface EntityLang {
     static void add(HolderLookup.Provider registries, TranslationBuilder builder) {
         builder.add(RDEntityTypes.DREAM_COCOON.value(), "梦茧");
+        builder.add(RDEntityTypes.NIGHTMARE_GUARDIAN.value(), "黯梦守卫");
         addEntity(builder, RDEntityTypes.FUMO_SELLER_VILLAGER, "Fumo贩卖商人", "Fumo贩卖商人刷怪蛋");
         addEntity(builder, RDEntityTypes.KILLER_BEE, "杀人蜂", "杀人蜂刷怪蛋");
         addEntity(builder, RDEntityTypes.GHOST, "幽灵", "幽灵刷怪蛋");

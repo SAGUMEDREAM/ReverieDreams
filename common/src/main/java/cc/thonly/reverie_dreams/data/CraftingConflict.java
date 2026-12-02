@@ -36,7 +36,7 @@ import java.util.stream.Stream;
 @ToString
 public class CraftingConflict implements SerializableProvider<CraftingConflict>, RegistryEntryOwnerBindable<CraftingConflict> {
     public static final Codec<CraftingConflict> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Identifier.CODEC.fieldOf("item").forGetter((entry) -> BuiltInRegistries.ITEM.getKey(entry.item)),
+            Identifier.CODEC.fieldOf("dyeItem").forGetter((entry) -> BuiltInRegistries.ITEM.getKey(entry.item)),
             Codec.list(Identifier.CODEC).fieldOf("values").forGetter((entry) -> {
                 List<Identifier> identifiers = new ArrayList<>();
                 for (FoodProperty foodProperty : entry.foodProperties) {

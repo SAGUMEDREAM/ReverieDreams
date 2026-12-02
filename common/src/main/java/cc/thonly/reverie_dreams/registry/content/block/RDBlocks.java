@@ -17,6 +17,8 @@ import cc.thonly.reverie_dreams.block.decor.ZabutonBlock;
 import cc.thonly.reverie_dreams.block.decor.TeaSetBlock;
 import cc.thonly.reverie_dreams.block.decor.RakedGravelBlock;
 import cc.thonly.reverie_dreams.block.dream.FootstepMossBlock;
+import cc.thonly.reverie_dreams.block.dream.DreamResonanceBlock;
+import cc.thonly.reverie_dreams.block.dream.NightmareKnotBlock;
 import cc.thonly.reverie_dreams.block.dream.MirrorBridgeBlock;
 import cc.thonly.reverie_dreams.block.exterior.EngawaBlock;
 import cc.thonly.reverie_dreams.block.exterior.TsukubaiBlock;
@@ -26,6 +28,7 @@ import cc.thonly.reverie_dreams.block.props.*;
 import cc.thonly.reverie_dreams.block.redstone.*;
 import cc.thonly.reverie_dreams.item.ItemTypeGroup;
 import cc.thonly.reverie_dreams.registry.MCBuiltInRegistries;
+import cc.thonly.reverie_dreams.registry.content.ItemColor;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.delegate.BlockDelegate;
 import cc.thonly.reverie_dreams.registry.delegate.ItemDelegate;
@@ -72,6 +75,10 @@ import net.minecraft.world.level.material.MapColor;
 public class RDBlocks {
     public static final Set<Holder<Block>> BLOCKS = new LinkedHashSet<>();
     public static final Set<Holder<Block>> HOLDERS = new LinkedHashSet<>(128);
+    public static final BlockDelegate NETHERWORLD_BARRIER = registerBlock("netherworld_barrier",
+            NetherworldBarrierBlock::new,
+            BlockBehaviour.Properties.of().noCollision().noOcclusion().strength(0.3F)
+                    .lightLevel(state -> 11).sound(SoundType.GLASS));
     public static final BlockDelegate BLUE_MUSHROOM = registerBlock("blue_mushroom", p -> new MagicMushroomBlock(
             MagicMushroomBootstrap.HUGE_BLUE, p), BlockBehaviour.Properties.ofFullCopy(Blocks.BROWN_MUSHROOM).mapColor(MapColor.COLOR_BLUE));
     public static final BlockDelegate PURPLE_MUSHROOM = registerBlock("purple_mushroom", p -> new MagicMushroomBlock(
@@ -90,6 +97,9 @@ public class RDBlocks {
     public static final BlockDelegate STRENGTH_TABLE = registerBlock("strength_table",
             StrengthenTableBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.SMITHING_TABLE));
+
+    public static final BlockDelegate REACTOR_BEACON = registerBlock("reactor_beacon",
+            ReactorBeaconBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.BEACON));
 
     public static final BlockDelegate GENSOKYO_ALTAR = registerBlock("gensokyo_altar",
             GensokyoAltarBlock::new,
@@ -120,6 +130,12 @@ public class RDBlocks {
     public static final DecorativeBlockBundle DREAM_STONE_BRICK = DecorativeBlockBundle.create("dream_stone_brick").map(properties -> properties.sound(SoundType.STONE)).build();
     public static final BlockDelegate FOOTSTEP_MOSS = registerBlock("footstep_moss", FootstepMossBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.MOSS_CARPET));
+    public static final BlockDelegate DREAM_RESONANCE = registerBlock("dream_resonance", DreamResonanceBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).noLootTable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+    public static final BlockDelegate NIGHTMARE_KNOT = registerBlock("nightmare_knot", NightmareKnotBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.CRYING_OBSIDIAN).strength(2.0F, 1200.0F).noLootTable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
     public static final RegistrySupplier<Block> MIRROR_BRIDGE = MCBuiltInRegistries.BLOCK.register("mirror_bridge",
             () -> new MirrorBridgeBlock(BlockBehaviour.Properties.of().setId(keyOf("mirror_bridge"))
                     .strength(-1.0F, 3600000.0F).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
@@ -291,6 +307,7 @@ public class RDBlocks {
             BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL).noOcclusion().sound(SoundType.WOOL)
     );
 
+    public static final Identifier ZABUTON_COLOR_KEY = ReverieDreams.id("zabuton");
     public static final Map<DyeColor, BlockDelegate> ZABUTONS = registerZabutons();
 
     public static final BlockDelegate CHABUDAI = registerBlock("chabudai",
@@ -478,6 +495,7 @@ public class RDBlocks {
     }
 
     public static void initialize() {
+        RDSulfurBlocks.initialize();
         RDJapaneseLivingBlocks.initialize();
         RDJapaneseSet2Blocks.initialize();
         RDJapaneseShrineBlocks.initialize();
@@ -488,9 +506,11 @@ public class RDBlocks {
     private static Map<DyeColor, BlockDelegate> registerZabutons() {
         Map<DyeColor, BlockDelegate> blocks = new EnumMap<>(DyeColor.class);
         for (DyeColor color : DyeColor.values()) {
-            blocks.put(color, registerBlock(color.getName() + "_zabuton", settings -> new ZabutonBlock(color, settings),
+            BlockDelegate block = registerBlock(color.getName() + "_zabuton", settings -> new ZabutonBlock(color, settings),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)
-                            .mapColor(color.getMapColor()).noOcclusion().sound(SoundType.WOOL)));
+                            .mapColor(color.getMapColor()).noOcclusion().sound(SoundType.WOOL));
+            blocks.put(color, block);
+            ItemColor.fromDyeColor(color).view(BlockDelegate.class).register(ZABUTON_COLOR_KEY, block);
         }
         return Collections.unmodifiableMap(blocks);
     }

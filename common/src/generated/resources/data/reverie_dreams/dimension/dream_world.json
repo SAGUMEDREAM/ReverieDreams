@@ -1,7 +1,11 @@
 {
   "type": "reverie_dreams:dream_world",
   "generator": {
-    "type": "minecraft:flat",
+    "type": "reverie_dreams:dream",
+    "biome_source": {
+      "dream": "reverie_dreams:dream",
+      "nightmare": "reverie_dreams:nightmare"
+    },
     "settings": {
       "biome": "reverie_dreams:dream",
       "features": true,

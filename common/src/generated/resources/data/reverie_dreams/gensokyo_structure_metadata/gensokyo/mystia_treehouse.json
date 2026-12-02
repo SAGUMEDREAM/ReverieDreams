@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "content_version": 1,
+  "actors_version": 1,
+  "content_sha256": "a3394978420e83d0eb30da65e87a73da3fb9b649ac63682bf01c145d821c21d4",
+  "source_sha256": "a3394978420e83d0eb30da65e87a73da3fb9b649ac63682bf01c145d821c21d4",
+  "size": [
+    55,
+    57,
+    57
+  ],
+  "function_points": [
+    {
+      "id": "entrance",
+      "pos": [
+        10,
+        0,
+        39
+      ]
+    }
+  ],
+  "template_sha256": "ac3f56d77c06cc3e090d585465dec0cf4d76ada994daf77679994d071eecd12f"
+}

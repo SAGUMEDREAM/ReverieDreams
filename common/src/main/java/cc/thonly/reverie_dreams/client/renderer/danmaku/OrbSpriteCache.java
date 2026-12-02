@@ -82,7 +82,7 @@ public final class OrbSpriteCache {
         for (var quad : layer.prepareQuadList()) {
             var material = quad.materialInfo();
             if (material.itemRenderType() != Sheets.cutoutItemSheet() || material.lightEmission() != 0) {
-                // Keep any translucent item in Minecraft's original sorting and compositing path.
+                // Keep any translucent dyeItem in Minecraft's original sorting and compositing path.
                 return null;
             }
             Vector3f normal = local.last().transformNormal(quad.direction().getUnitVec3f(), new Vector3f());

@@ -18,7 +18,8 @@ import net.minecraft.world.level.Level;
 
 public class SwordOfHisou extends SwordItem {
     public static final ToolMaterial HISOU = new ToolMaterial(RDBlockTags.EMPTY, 1200, 7.5f, 4.0f, 12, RDItemTags.PEACH);
-    private static final float LIGHTNING_CHANCE = 0.08F;
+    private static final float LIGHTNING_CHANCE = 0.11F;
+    private static final float WIND_CHANCE = 0.15F;
 
     public SwordOfHisou(float attackDamage, float attackSpeed, Properties settings) {
         super(HISOU, attackDamage, attackSpeed, settings);
@@ -53,7 +54,7 @@ public class SwordOfHisou extends SwordItem {
                 );
             }
 
-            if (serverLevel.isRaining() && serverLevel.getRandom().nextFloat() < 0.15F) {
+            if (serverLevel.isRaining() && serverLevel.getRandom().nextFloat() < WIND_CHANCE) {
                 if (serverLevel.isThundering()) {
                     target.setRemainingFireTicks(2 * 20);
                     serverLevel.playSound(

@@ -87,7 +87,7 @@ public class RecipeItemTag {
             }
             this.invalidateCache();
         } else {
-            log.error("Can't read item tag id {} ", itemTagKey.location());
+            log.error("Can't read dyeItem tag id {} ", itemTagKey.location());
         }
         return this;
     }

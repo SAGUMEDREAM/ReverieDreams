@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "content_version": 1,
+  "actors_version": 1,
+  "content_sha256": "f1e958f0835744db125feaf6b6af9a9dd40d06d8d96ecbcf9c553ccd639f1e4c",
+  "source_sha256": "4098c4680fc764812aa8b3882f8361eaa52b2cfdb299cca1763e0d34b5a85f76",
+  "size": [
+    80,
+    109,
+    79
+  ],
+  "function_points": [
+    {
+      "id": "daily_rations",
+      "pos": [
+        34,
+        17,
+        33
+      ]
+    },
+    {
+      "id": "incense_offerings",
+      "pos": [
+        44,
+        17,
+        33
+      ]
+    },
+    {
+      "id": "taoist_scriptures",
+      "pos": [
+        33,
+        17,
+        36
+      ]
+    },
+    {
+      "id": "alchemy_materials",
+      "pos": [
+        45,
+        17,
+        36
+      ]
+    },
+    {
+      "id": "futo_rituals",
+      "pos": [
+        34,
+        17,
+        44
+      ]
+    },
+    {
+      "id": "tojiko_relics",
+      "pos": [
+        44,
+        17,
+        44
+      ]
+    },
+    {
+      "id": "seiga_secrets",
+      "pos": [
+        37,
+        17,
+        45
+      ]
+    },
+    {
+      "id": "danmaku_study",
+      "pos": [
+        42,
+        17,
+        31
+      ]
+    },
+    {
+      "id": "prince_treasury",
+      "pos": [
+        41,
+        17,
+        44
+      ]
+    },
+    {
+      "id": "entrance",
+      "pos": [
+        49,
+        17,
+        38
+      ]
+    }
+  ],
+  "template_sha256": "f1e958f0835744db125feaf6b6af9a9dd40d06d8d96ecbcf9c553ccd639f1e4c"
+}

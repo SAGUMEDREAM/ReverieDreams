@@ -18,7 +18,7 @@ import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12
 
 /** TH12 stage06.ecl: Hijiri Byakuren's Normal and Hard spell-practice entries. */
 final class Stage06 {
-    private static final String BYAKUREN = "item.reverie_dreams.spellcard.character.hijiri_byakuren";
+    private static final String BYAKUREN = "dyeItem.reverie_dreams.spellcard.character.hijiri_byakuren";
     private static final Identifier BUTTERFLY = ReverieDreams.id("butterfly");
     private static final Identifier STAR = ReverieDreams.id("star");
     private static final Identifier BACILLUS = ReverieDreams.id("bacillus");

@@ -102,7 +102,7 @@ class OniModelTest {
     }
 
     @Test void clubItemDisplayTransformsPlaceActualHandleCenterAtPalm() throws Exception {
-        var resources = Path.of("../common/src/main/resources/assets/reverie_dreams/models/item");
+        var resources = Path.of("../common/src/main/resources/assets/reverie_dreams/models/dyeItem");
         for (String name : Set.of("iron_bar", "oni_iron_bar")) {
             var item = JsonParser.parseString(Files.readString(resources.resolve(name + ".json"))).getAsJsonObject();
             var handle = item.getAsJsonArray("elements").get(0).getAsJsonObject();

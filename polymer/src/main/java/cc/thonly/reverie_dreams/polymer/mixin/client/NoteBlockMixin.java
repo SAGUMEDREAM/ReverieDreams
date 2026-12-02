@@ -23,8 +23,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(NoteBlock.class)
 public class NoteBlockMixin {
     @Inject(method = "updateShape", cancellable = true, at = @At("HEAD"))
-    public void neighborUpdateInject(BlockState state, LevelReader world, ScheduledTickAccess tickView, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random, CallbackInfoReturnable<BlockState> cir) {
-        if (world.isClientSide()) {
+    public void neighborUpdateInject(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random, CallbackInfoReturnable<BlockState> cir) {
+        if (level.isClientSide()) {
             if (!PlatformContext.hasPolymer()) {
                 return;
             }
@@ -34,8 +34,8 @@ public class NoteBlockMixin {
     }
 
     @Inject(method = "useWithoutItem", cancellable = true, at = @At("HEAD"))
-    public void onUseInject(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir) {
-        if (world.isClientSide()) {
+    public void onUseInject(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult, CallbackInfoReturnable<InteractionResult> cir) {
+        if (level.isClientSide()) {
             if (!PlatformContext.hasPolymer()) {
                 return;
             }

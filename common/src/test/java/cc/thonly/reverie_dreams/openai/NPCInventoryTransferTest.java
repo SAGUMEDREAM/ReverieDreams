@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class NPCInventoryTransferTest {
     @BeforeAll static void bootstrap() {
         SharedConstants.tryDetectVersion(); Bootstrap.bootStrap();
-        // 26.1 binds default item components during data loading, after Bootstrap.
+        // 26.1 binds default dyeItem components during data loading, after Bootstrap.
         // This container test needs only real stack-size prototypes, not a running data-pack loader.
         for (var item : new Item[]{Items.WHEAT, Items.DIAMOND}) {
             if (!item.builtInRegistryHolder().areComponentsBound()) item.builtInRegistryHolder().bindComponents(

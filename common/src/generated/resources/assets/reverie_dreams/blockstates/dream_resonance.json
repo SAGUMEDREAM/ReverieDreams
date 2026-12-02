@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "reverie_dreams:block/dream_resonance"
+    },
+    "lit=true": {
+      "model": "reverie_dreams:block/dream_resonance_lit"
+    }
+  }
+}

@@ -20,6 +20,8 @@ import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTemplates;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDMedicineItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDWorkshopItems;
 import cc.thonly.reverie_dreams.registry.tag.RDItemTags;
 import cc.thonly.reverie_dreams.util.item.ItemStackTemplateHelper;
 import com.google.common.collect.ImmutableList;
@@ -35,6 +37,7 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.recipes.SmithingTransformRecipeBuilder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -65,9 +68,51 @@ public class RDRecipeGenerator extends RecipeProvider {
         super(registries, exporter);
     }
 
+    private void buildMedicines() {
+        var herbs = RDWorkshopItems.DRIED_HERBS;
+        var powder = RDWorkshopItems.HERBAL_POWDER;
+        shapeless(RecipeCategory.MISC, RDMedicineItems.HERBAL_SALVE.asItem(), 2)
+                .requires(powder.asItem())
+                .requires(Items.SLIME_BALL)
+                .unlockedBy("has_herbal_powder", has(powder.asItem()))
+                .save(output);
+        shapeless(RecipeCategory.MISC, RDMedicineItems.ANTIDOTE_POWDER.asItem(), 2)
+                .requires(powder.asItem())
+                .requires(Items.CHARCOAL)
+                .unlockedBy("has_herbal_powder", has(powder.asItem()))
+                .save(output);
+        shapeless(RecipeCategory.MISC, RDMedicineItems.CLARITY_PILL.asItem(), 2)
+                .requires(powder.asItem())
+                .requires(Items.AMETHYST_SHARD)
+                .unlockedBy("has_herbal_powder", has(powder.asItem()))
+                .save(output);
+        shapeless(RecipeCategory.MISC, RDMedicineItems.WARMING_MEDICINE.asItem(), 2)
+                .requires(herbs.asItem())
+                .requires(Items.BLAZE_POWDER)
+                .unlockedBy("has_dried_herbs", has(herbs.asItem()))
+                .save(output);
+        shapeless(RecipeCategory.MISC, RDMedicineItems.COOLING_SALVE.asItem(), 2)
+                .requires(powder.asItem())
+                .requires(Items.CLAY_BALL)
+                .requires(Items.KELP)
+                .unlockedBy("has_herbal_powder", has(powder.asItem()))
+                .save(output);
+        shapeless(RecipeCategory.MISC, RDMedicineItems.DIVING_PILL.asItem(), 2)
+                .requires(powder.asItem())
+                .requires(herbs.asItem())
+                .requires(Items.KELP)
+                .unlockedBy("has_herbal_powder", has(powder.asItem()))
+                .save(output);
+    }
+
     @Override
     public void buildRecipes() {
+        SmithingTransformRecipeBuilder.smithing(Ingredient.of(Items.AMETHYST_SHARD), Ingredient.of(RDItems.DREAM_STEP.asItem()),
+                        Ingredient.of(RDItems.NIGHTMARE_CRYSTAL.asItem()), RecipeCategory.TOOLS, RDItems.DIRECTED_DREAM_STEP.asItem())
+                .unlocks("has_nightmare_crystal", has(RDItems.NIGHTMARE_CRYSTAL.asItem()))
+                .save(output, "reverie_dreams:directed_dream_step");
         this.buildStarterRecipes();
+        this.buildMedicines();
         this.buildCombatAndRoleRecipes();
         this.buildTrajectoryTemplates();
         this.buildUtilityItemRecipes();

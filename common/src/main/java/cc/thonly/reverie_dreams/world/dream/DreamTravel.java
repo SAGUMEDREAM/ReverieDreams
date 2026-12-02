@@ -1,0 +1,128 @@
+package cc.thonly.reverie_dreams.world.dream;
+
+import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.Relative;
+import net.minecraft.world.entity.vehicle.DismountHelper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.EnumSet;
+import java.util.Optional;
+
+/** Normal dream travel; the entry bed is separate from the spool's bed inside the dream. */
+public final class DreamTravel {
+    private static final int[] HEIGHT_OFFSETS = {0, 1, -1, 2, -2};
+
+    public static boolean enter(ServerPlayer player, BlockPos entryBed) {
+        if (!player.level().dimension().equals(Level.OVERWORLD)) return false;
+        ServerLevel dream = player.level().getServer().getLevel(RDBuiltinLevels.DREAM_WORLD);
+        if (dream == null) return blocked(player);
+        Optional<BlockPos> arrival = DreamStationAccess.findArrival(dream);
+        if (arrival.isEmpty()) return blocked(player);
+        Vec3 destination = Vec3.atBottomCenterOf(arrival.get());
+        if (!isSafe(player, dream, destination)) return blocked(player);
+        GlobalPos entry = GlobalPos.of(player.level().dimension(), entryBed.immutable());
+        if (!teleport(player, dream, destination)) return false;
+        ((DreamSleepAnchor) player).reverie_dreams$setDreamEntryBed(entry);
+        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 5));
+        return true;
+    }
+
+    public static boolean wake(ServerPlayer player) {
+        if (!player.level().dimension().equals(RDBuiltinLevels.DREAM_WORLD)) return false;
+        ServerLevel overworld = player.level().getServer().overworld();
+        GlobalPos entry = ((DreamSleepAnchor) player).reverie_dreams$getDreamEntryBed();
+        Optional<Vec3> destination = Optional.empty();
+        if (entry != null && entry.dimension().equals(Level.OVERWORLD)) {
+            destination = findBedExit(player, overworld, entry.pos());
+        }
+        var respawn = player.getRespawnConfig();
+        if (destination.isEmpty() && respawn != null && respawn.respawnData().dimension().equals(Level.OVERWORLD)) {
+            BlockPos pos = respawn.respawnData().pos();
+            destination = respawn.forced() ? findSafeLanding(player, overworld, pos, 3)
+                    : findBedExit(player, overworld, pos);
+        }
+        if (destination.isEmpty()) {
+            destination = findSafeLanding(player, overworld, overworld.getRespawnData().pos(), 8);
+        }
+        if (destination.isEmpty()) return blocked(player);
+        return teleport(player, overworld, destination.get());
+    }
+
+    private static Optional<Vec3> findBedExit(ServerPlayer player, ServerLevel level, BlockPos head) {
+        if (!level.getWorldBorder().isWithinBounds(head) || level.isOutsideBuildHeight(head)) return Optional.empty();
+        loadArea(level, head, 4);
+        var state = level.getBlockState(head);
+        if (!(state.getBlock() instanceof BedBlock) || state.getValue(BedBlock.PART) != BedPart.HEAD) {
+            return Optional.empty();
+        }
+        var foot = level.getBlockState(head.relative(state.getValue(BedBlock.FACING).getOpposite()));
+        if (!foot.is(state.getBlock()) || foot.getValue(BedBlock.PART) != BedPart.FOOT
+                || foot.getValue(BedBlock.FACING) != state.getValue(BedBlock.FACING)) {
+            return Optional.empty();
+        }
+        return findSafeLanding(player, level, head, 3);
+    }
+
+    /** Bounded search using vanilla's floor/hazard checks plus the player's actual standing dimensions. */
+    public static Optional<Vec3> findSafeLanding(ServerPlayer player, ServerLevel level, BlockPos center, int radius) {
+        if (!level.getWorldBorder().isWithinBounds(center) || level.isOutsideBuildHeight(center)) return Optional.empty();
+        loadArea(level, center, radius + 1);
+        for (int ring = 0; ring <= radius; ring++) {
+            for (int dx = -ring; dx <= ring; dx++) {
+                for (int dz = -ring; dz <= ring; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
+                    for (int dy : HEIGHT_OFFSETS) {
+                        BlockPos pos = center.offset(dx, dy, dz);
+                        if (level.isOutsideBuildHeight(pos) || level.isOutsideBuildHeight(pos.above())) continue;
+                        Vec3 candidate = DismountHelper.findSafeDismountLocation(player.getType(), level, pos, true);
+                        if (candidate != null && isSafe(player, level, candidate)) return Optional.of(candidate);
+                    }
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static boolean isSafe(ServerPlayer player, ServerLevel level, Vec3 pos) {
+        var box = player.getDimensions(Pose.STANDING).makeBoundingBox(pos);
+        return level.getWorldBorder().isWithinBounds(box) && level.noCollision(player, box)
+                && !level.containsAnyLiquid(box);
+    }
+
+    private static void loadArea(ServerLevel level, BlockPos center, int radius) {
+        for (int x = (center.getX() - radius) >> 4; x <= (center.getX() + radius) >> 4; x++) {
+            for (int z = (center.getZ() - radius) >> 4; z <= (center.getZ() + radius) >> 4; z++) {
+                level.getChunk(x, z);
+            }
+        }
+    }
+
+    private static boolean teleport(ServerPlayer player, ServerLevel level, Vec3 pos) {
+        if (!player.teleportTo(level, pos.x, pos.y, pos.z, EnumSet.noneOf(Relative.class),
+                player.getYRot(), player.getXRot(), true)) return false;
+        player.fallDistance = 0;
+        player.setDeltaMovement(Vec3.ZERO);
+        level.sendParticles(ParticleTypes.HEART, pos.x, pos.y + 1, pos.z, 5, 0.5, 0.5, 0.5, 0.1);
+        return true;
+    }
+
+    private static boolean blocked(ServerPlayer player) {
+        player.sendSystemMessage(Component.translatable("block.minecraft.bed.obstructed"), true);
+        return false;
+    }
+
+    private DreamTravel() {
+    }
+}

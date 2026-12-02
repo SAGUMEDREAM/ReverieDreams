@@ -5526,6 +5526,10 @@
       "color": "#606060"
     },
     {
+      "id": "reverie_dreams:dream_resonance",
+      "color": "#6d3699"
+    },
+    {
       "id": "reverie_dreams:dream_stone",
       "color": "#606060"
     },
@@ -6478,6 +6482,14 @@
       "color": "#000000"
     },
     {
+      "id": "reverie_dreams:netherworld_barrier",
+      "color": "#000000"
+    },
+    {
+      "id": "reverie_dreams:nightmare_knot",
+      "color": "#151515"
+    },
+    {
       "id": "reverie_dreams:noren_black",
       "color": "#dcdcdc"
     },
@@ -6652,6 +6664,10 @@
     {
       "id": "reverie_dreams:point_block",
       "color": "#606060"
+    },
+    {
+      "id": "reverie_dreams:potent_sulfur",
+      "color": "#d7cd42"
     },
     {
       "id": "reverie_dreams:power_block",
@@ -6996,6 +7012,14 @@
     {
       "id": "reverie_dreams:sudare",
       "color": "#7b663e"
+    },
+    {
+      "id": "reverie_dreams:sulfur",
+      "color": "#c5c52c"
+    },
+    {
+      "id": "reverie_dreams:sulfur_spike",
+      "color": "#c5c52c"
     },
     {
       "id": "reverie_dreams:super_cooking_pot",

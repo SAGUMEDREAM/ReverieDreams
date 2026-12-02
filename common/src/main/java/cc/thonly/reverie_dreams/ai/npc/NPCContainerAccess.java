@@ -86,7 +86,7 @@ public final class NPCContainerAccess {
                 continue;
             JsonObject slot = new JsonObject();
             slot.addProperty("slot", i);
-            slot.addProperty("item", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+            slot.addProperty("dyeItem", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
             slot.addProperty("count", stack.getCount());
             inventory.add(slot);
         }
@@ -109,7 +109,7 @@ public final class NPCContainerAccess {
         JsonObject result = new JsonObject();
         result.addProperty("moved", moved);
         result.addProperty("remaining", count - moved);
-        result.addProperty("item", itemId.toString());
+        result.addProperty("dyeItem", itemId.toString());
         result.addProperty("direction", direction);
         return result.toString();
     }

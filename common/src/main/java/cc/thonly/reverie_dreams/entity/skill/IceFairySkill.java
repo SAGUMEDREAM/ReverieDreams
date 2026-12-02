@@ -42,6 +42,7 @@ import net.minecraft.world.phys.Vec3;
  * </ul>
  * 所有状态数据放在 {@link SkillContainer#getDataMap()} 中，技能实例本身保持无状态。</p>
  */
+@SuppressWarnings("resource")
 public class IceFairySkill extends Skill<IceFairy> {
     public static final Identifier KEY = ReverieDreams.id("ice_fairy");
     private static final String STATE_KEY = "IceFairySkillState";

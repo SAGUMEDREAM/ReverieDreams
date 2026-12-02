@@ -41,6 +41,13 @@ public final class DreamArchipelagoFeature extends Feature<NoneFeatureConfigurat
                         terrainBlocks[0]++;
                     }
                 });
+        DreamAccessLayout.forEachBlockInChunk(world.getSeed(), Math.floorDiv(context.origin().getX(), 16),
+                Math.floorDiv(context.origin().getZ(), 16), (pos, state) -> {
+                    if (pos.getY() >= world.getMinY() && pos.getY() < world.getMaxY()) {
+                        world.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                        terrainBlocks[0]++;
+                    }
+                });
         return !blocks.isEmpty() || terrainBlocks[0] > 0;
     }
 }

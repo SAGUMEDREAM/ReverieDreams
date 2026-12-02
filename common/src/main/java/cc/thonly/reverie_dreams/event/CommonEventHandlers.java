@@ -7,6 +7,8 @@ import cc.thonly.reverie_dreams.entity.npc.NPCSimpleEntity;
 import cc.thonly.reverie_dreams.item.prop.MusicalInstrumentItem;
 import cc.thonly.reverie_dreams.item.prop.TenguCameraItem;
 import cc.thonly.reverie_dreams.item.weapon.YukaFlowerUmbrella;
+import cc.thonly.reverie_dreams.item.beverage.BeverageConsumeContext;
+import cc.thonly.reverie_dreams.item.beverage.BeverageSpecialEffects;
 import cc.thonly.reverie_dreams.registry.content.BeverageProperties;
 import cc.thonly.reverie_dreams.registry.content.FoodProperties;
 import cc.thonly.reverie_dreams.registry.content.RDEnchantments;
@@ -394,17 +396,31 @@ public class CommonEventHandlers {
     }
 
     public static void onFinishBeverageItem(ItemStack itemStack, Level level, LivingEntity livingEntity, CallbackInfoReturnable<ItemStack> cir) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
         List<BeverageProperty> drinkProperties = BeverageProperties.get(itemStack);
-        if (!drinkProperties.isEmpty() && (itemStack.has(RDDataComponentTypes.DRINK_ITEM_TYPE.value()) || itemStack.has(DataComponents.FOOD))) {
-            if (livingEntity instanceof NPCSimpleEntity npc && !npc.canFeed()) {
-                return;
-            }
-            drinkProperties.forEach(property -> {
-                property.use((ServerLevel) level, livingEntity, itemStack);
-            });
-            if (livingEntity instanceof ServerPlayer serverPlayer && !drinkProperties.contains(BeverageProperties.ALCOHOL_FREE)) {
-                SimpleTriggerFactory.create(SimpleTriggerKeys.HAVING_DRINK).trigger(serverPlayer);
-            }
+        boolean isDrinkItem = itemStack.has(RDDataComponentTypes.DRINK_ITEM_TYPE.value()) || itemStack.has(DataComponents.FOOD);
+        if (!isDrinkItem) {
+            return;
+        }
+        if (livingEntity instanceof NPCSimpleEntity npc && !npc.canFeed()) {
+            return;
+        }
+        if (drinkProperties.isEmpty() && !itemStack.has(RDDataComponentTypes.DRINK_ITEM_TYPE.value())) {
+            return;
+        }
+
+        BeverageConsumeContext ctx = new BeverageConsumeContext();
+        for (BeverageProperty property : drinkProperties) {
+            BeverageProperties.collectTipsyFromProperty(property, ctx);
+            property.collect(serverLevel, livingEntity, itemStack, ctx);
+        }
+        BeverageSpecialEffects.apply(serverLevel, livingEntity, itemStack, ctx);
+        ctx.applyTo(serverLevel, livingEntity);
+
+        if (livingEntity instanceof ServerPlayer serverPlayer && !drinkProperties.contains(BeverageProperties.ALCOHOL_FREE)) {
+            SimpleTriggerFactory.create(SimpleTriggerKeys.HAVING_DRINK).trigger(serverPlayer);
         }
     }
 

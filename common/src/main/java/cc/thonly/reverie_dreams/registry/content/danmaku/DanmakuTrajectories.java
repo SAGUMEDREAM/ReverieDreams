@@ -12,7 +12,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * One-shot item volley patterns. Spellcard STG patterns live in the separate
+ * One-shot dyeItem volley patterns. Spellcard STG patterns live in the separate
  * {@code DanmakuPattern} runtime and must not be mixed into this registry.
  */
 public class DanmakuTrajectories {

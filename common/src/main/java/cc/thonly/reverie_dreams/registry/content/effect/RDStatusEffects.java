@@ -19,9 +19,11 @@ public class RDStatusEffects {
     public static final MobEffectDelegate BACK_OF_LIFE = register("back_of_life", BackOfLifeEffect::new);
     public static final MobEffectDelegate KANJU_KUSURI = register("kanju_kansuri", KanjuKusuriEffect::new);
     public static final MobEffectDelegate ANTI_ALCOHOL = register("anti_alcohol", AntiAlcohol::new);
+    public static final MobEffectDelegate TIPSY = register("tipsy", TipsyEffect::new);
 
     public static void initialize() {
-        EFFECTS.addAll(List.of(EMPTY, ELIXIR_OF_LIFE, MENTAL_DISORDER, BACK_OF_LIFE, KANJU_KUSURI, ANTI_ALCOHOL));
+        RDMedicineEffects.initialize();
+        EFFECTS.addAll(List.of(EMPTY, ELIXIR_OF_LIFE, MENTAL_DISORDER, BACK_OF_LIFE, KANJU_KUSURI, ANTI_ALCOHOL, TIPSY));
     }
 
     public static MobEffectDelegate register(String name, Supplier<MobEffect> supplier) {

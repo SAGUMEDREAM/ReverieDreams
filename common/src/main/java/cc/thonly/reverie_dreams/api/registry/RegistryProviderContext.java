@@ -13,7 +13,7 @@ public interface RegistryProviderContext {
     <T> T register(RegistryProviderLookup<T> registry, Identifier key, T value);
 
     // 向双向注册表注册一个新对象
-    <K, V> V register(cc.thonly.reverie_dreams.registry.impl.BiRegistryProvider<K, V> registry, K key, V value);
+    <K, V> V register(cc.thonly.reverie_dreams.registry.impl.CustomRegistryProvider<K, V> registry, K key, V value);
 
     // 注册对象并标记为内置内容（通常不会被重载覆盖）
     <T> T registerForBuiltin(RegistryProviderLookup<T> registry, Identifier key, T value);
@@ -25,7 +25,7 @@ public interface RegistryProviderContext {
     <T> RegistryProviderLookup<T> lookup(ResourceKey<? extends Registry<T>> key);
 
     // 通过 Identifier 获取双向注册表实例
-    <K, V> BiRegistryProvider<K, V> biLookup(Identifier key, Class<K> kClass, Class<V> vClass);
+    <K, V> CustomRegistryProvider<K, V> biLookup(Identifier key, Class<K> kClass, Class<V> vClass);
 
     // 冻结注册表（停止触发构建逻辑，但不会阻止注册）
     <T> void freeze(RegistryProviderLookup<T> registry);

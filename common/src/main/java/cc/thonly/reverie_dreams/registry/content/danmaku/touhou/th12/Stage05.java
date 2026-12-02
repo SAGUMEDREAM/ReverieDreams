@@ -17,7 +17,7 @@ import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12
 /** TH12 stage05.ecl: Nazrin's midboss and Shou Toramaru's boss entries, Normal and Hard. */
 final class Stage05 {
     private static final String NAZRIN = "nazrin";
-    private static final String SHOU = "item.reverie_dreams.spellcard.character.toramaru_shou";
+    private static final String SHOU = "dyeItem.reverie_dreams.spellcard.character.toramaru_shou";
     private static final int GOLD = 0xE8B55C;
     private static final int BLUE = 0x6388DB;
     private static final int PURPLE = 0x8B7EE8;

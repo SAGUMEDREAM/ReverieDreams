@@ -65,7 +65,7 @@ public abstract class LunarScopeHandMixin {
         ItemStack visible = hand == InteractionHand.MAIN_HAND ? mainHandItem : offHandItem;
         if (visible.getItem() instanceof WeaponOfTheMoon && minecraft.player != null
                 && ItemStack.isSameItem(visible, minecraft.player.getItemInHand(hand))) {
-            // Gun recoil and reload have their own motion; vanilla lowers the entire held item on use.
+            // Gun recoil and reload have their own motion; vanilla lowers the entire held dyeItem on use.
             ci.cancel();
         }
     }

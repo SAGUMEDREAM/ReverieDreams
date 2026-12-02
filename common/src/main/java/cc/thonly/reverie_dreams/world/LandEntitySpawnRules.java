@@ -105,26 +105,28 @@ public final class LandEntitySpawnRules {
             return false;
         if (reason == EntitySpawnReason.NATURAL && !playerSettlementAllows(level, pos))
             return false;
+        boolean dream = isDream(level);
         boolean lowDensity = isLowDensity(level, pos);
-        if (lowDensity || isDream(level)) {
+        if (lowDensity || dream) {
             return naturalSurface(level, pos) && hasRoomForFairy(type, level, pos)
-                    && random.nextFloat() < (lowDensity ? 0.43F : 0.6F);
+                    && random.nextFloat() < (dream ? 0.1F : 0.43F);
         }
         return isNaturalGround(level, pos) && SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, type)
                 && hasRoomForFairy(type, level, pos);
     }
 
     public static boolean hasRoomForFairy(EntityType<?> type, ServerLevelAccessor level, BlockPos pos) {
-        AABB area = new AABB(pos).inflate(10, 12, 10);
         boolean dream = isDream(level);
+        int radius = dream ? 48 : 10;
+        AABB area = new AABB(pos).inflate(radius, 12, radius);
         if (dream) {
-            // Flying between island tiers must not free another spawn slot in this column.
+            // One island shares its quota across spread-out landings and all flying heights.
             area = new AABB(area.minX, level.getMinY(), area.minZ,
                     area.maxX, level.getMaxY() + 1, area.maxZ);
         }
         var nearby = level.getEntitiesOfClass(BaseYousei.class, area, Entity::isAlive);
-        int specialLimit = dream || isLowDensity(level, pos) ? 2 : 3;
-        return nearby.size() < 6 && (type == RDEntityTypes.YOUSEI.value()
+        int specialLimit = dream ? 1 : isLowDensity(level, pos) ? 2 : 3;
+        return nearby.size() < (dream ? 4 : 6) && (type == RDEntityTypes.YOUSEI.value()
                 || nearby.stream().filter(entity -> entity.getType() != RDEntityTypes.YOUSEI.value()).count() < specialLimit);
     }
 

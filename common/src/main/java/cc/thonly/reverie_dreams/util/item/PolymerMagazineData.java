@@ -38,8 +38,8 @@ public final class PolymerMagazineData {
 
     private static boolean isMagazineLine(Component line) {
         if (line.getContents() instanceof TranslatableContents translation
-                && (translation.getKey().equals("item.tooltip.magazine.loaded")
-                || translation.getKey().equals("item.tooltip.magazine.rounds")))
+                && (translation.getKey().equals("dyeItem.tooltip.magazine.loaded")
+                || translation.getKey().equals("dyeItem.tooltip.magazine.rounds")))
             return true;
         return line.getSiblings().stream().anyMatch(PolymerMagazineData::isMagazineLine);
     }

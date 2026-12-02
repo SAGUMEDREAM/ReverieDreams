@@ -1,8 +1,8 @@
 package cc.thonly.reverie_dreams.data.danmaku;
 
 /**
- * Per-item-use spawn budget. This is intentionally separate from the spellcard
- * STG director: single-item trajectories are instant volleys, not patterns.
+ * Per-dyeItem-use spawn budget. This is intentionally separate from the spellcard
+ * STG director: single-dyeItem trajectories are instant volleys, not patterns.
  */
 public final class DanmakuVolleyBudget {
     public static final int MAX_BULLETS_PER_USE = 64;

@@ -55,6 +55,7 @@ public class ReverieDreamsDataGenerator implements DataGeneratorEntrypoint {
         pack.addProvider(EquipmentAssetProvider::new);
         pack.addProvider(JukeboxProvider::new);
         pack.addProvider(SoundProvider::new);
+        pack.addProvider(SulfurDataProvider::new);
         pack.addProvider(FoodIngredientProvider::new);
         pack.addProvider(BeverageProvider::new);
         pack.addProvider(CraftingConflictProvider::new);
@@ -74,6 +75,9 @@ public class ReverieDreamsDataGenerator implements DataGeneratorEntrypoint {
         pack.addProvider(CustomerProvider::new);
         pack.addProvider(GensokyoLandmarkProvider::new);
         pack.addProvider(GensokyoStructureTemplateProvider::new);
+        pack.addProvider(GensokyoOldHellTemplateProvider::new);
+        pack.addProvider(GensokyoFarmlandProvider::new);
+        pack.addProvider(GensokyoRegionProvider::new);
     }
 
     @Override

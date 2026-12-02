@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.function.Consumer;
 
-/** RabbitUnit-only moving item displays; generic humanoids retain their original holder defaults. */
+/** RabbitUnit-only moving dyeItem displays; generic humanoids retain their original holder defaults. */
 public final class RabbitUnitEquipmentHolder<A extends AnimatedEntity> extends EquippedHumanoidHolder<RabbitUnit, A> {
     private final ItemDisplayElement[][] parts = new ItemDisplayElement[2][2];
     private final ItemStack[][] partStacks = {{ItemStack.EMPTY, ItemStack.EMPTY}, {ItemStack.EMPTY, ItemStack.EMPTY}};
@@ -56,7 +56,7 @@ public final class RabbitUnitEquipmentHolder<A extends AnimatedEntity> extends E
                 this.updateElement(viewer, bone, pose);
                 var tracker = bone.element().dataTrackerOrDefault(viewer);
                 var metadata = new LinkedHashMap<Integer, SynchedEntityData.DataValue<?>>();
-                // Include the complete carrier/item snapshot as well as changes back to vanilla defaults.
+                // Include the complete carrier/dyeItem snapshot as well as changes back to vanilla defaults.
                 var changed = tracker.getChangedEntries();
                 if (changed != null) for (var entry : changed) metadata.put(entry.id(), entry);
                 var dirty = tracker.getDirtyEntries();

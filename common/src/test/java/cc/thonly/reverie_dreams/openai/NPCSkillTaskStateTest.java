@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.openai;
 
 import cc.thonly.reverie_dreams.entity.npc.work.NPCPlan;
 
+import cc.thonly.reverie_dreams.ai.npc.NPCSkillTask;
 import com.google.gson.JsonParser;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
@@ -28,7 +29,7 @@ class NPCSkillTaskStateTest {
         assertTrue(JsonParser.parseString(restored("").context()).getAsJsonObject().get("model_reflection_enabled").getAsBoolean());
     }
     @Test void ownerPausedProductionKeepsItsPauseAndVerifiedCountersAcrossReload() {
-        var task = restored("smelt", "paused", ",\"manually_paused\":true,\"progress\":{\"item\":\"minecraft:iron_ingot\",\"goal\":32,\"baseline\":0,\"held\":12,\"produced\":12,\"basis\":\"verified_production_and_available_inventory\"}");
+        var task = restored("smelt", "paused", ",\"manually_paused\":true,\"progress\":{\"dyeItem\":\"minecraft:iron_ingot\",\"goal\":32,\"baseline\":0,\"held\":12,\"produced\":12,\"basis\":\"verified_production_and_available_inventory\"}");
         var out = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
         task.save(out);
         var again = new NPCSkillTask();
@@ -81,7 +82,7 @@ class NPCSkillTaskStateTest {
     }
 
     @Test void preservesQuantityBaselineAndBlockedState() {
-        var task = restored("farm", "blocked", ",\"progress\":{\"item\":\"minecraft:wheat\",\"goal\":32,\"baseline\":64,\"held\":80}");
+        var task = restored("farm", "blocked", ",\"progress\":{\"dyeItem\":\"minecraft:wheat\",\"goal\":32,\"baseline\":64,\"held\":80}");
         var data = JsonParser.parseString(task.context()).getAsJsonObject();
         assertEquals(16, data.getAsJsonObject("progress").get("acquired").getAsInt());
         assertEquals("blocked", data.get("phase").getAsString());
@@ -89,7 +90,7 @@ class NPCSkillTaskStateTest {
     }
 
     @Test void invalidSavedObjectiveStopsInsteadOfExecuting() {
-        var task = restored(",\"progress\":{\"item\":\"unknown:missing\",\"goal\":32,\"baseline\":0,\"held\":0}");
+        var task = restored(",\"progress\":{\"dyeItem\":\"unknown:missing\",\"goal\":32,\"baseline\":0,\"held\":0}");
         assertFalse(task.active());
         assertEquals("failed", JsonParser.parseString(task.context()).getAsJsonObject().get("phase").getAsString());
     }
@@ -109,7 +110,7 @@ class NPCSkillTaskStateTest {
     @Test void preservesPendingNextStepInsteadOfRewindingPlan() {
         var steps = JsonParser.parseString("""
                 [{"skill":"go_to","x":1,"y":64,"z":2},
-                 {"skill":"deposit_items","x":4,"y":64,"z":2,"item":"minecraft:wheat","count":32}]
+                 {"skill":"deposit_items","x":4,"y":64,"z":2,"dyeItem":"minecraft:wheat","count":32}]
                 """).getAsJsonArray();
         var plan = new NPCPlan("Deliver wheat", steps);
         assertTrue(plan.advance());
@@ -117,6 +118,4 @@ class NPCSkillTaskStateTest {
         var data = JsonParser.parseString(task.context()).getAsJsonObject();
         assertTrue(task.active());
         assertEquals(1, data.getAsJsonObject("plan").get("cursor").getAsInt());
-        assertTrue(data.get("pending_step").getAsBoolean());
-    }
-}
+        assertTr

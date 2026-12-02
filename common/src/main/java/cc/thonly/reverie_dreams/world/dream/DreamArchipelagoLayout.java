@@ -3,6 +3,8 @@ package cc.thonly.reverie_dreams.world.dream;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.world.dream.scene.DreamIslandScenes;
 import cc.thonly.reverie_dreams.world.dream.scene.DreamScene;
+import cc.thonly.reverie_dreams.world.dream.scene.DreamSanctuaryScene;
+import cc.thonly.reverie_dreams.world.dream.scene.DreamNightmareScene;
 import cc.thonly.reverie_dreams.world.dream.scene.IslandType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -68,7 +70,7 @@ public final class DreamArchipelagoLayout {
             connect(result, Direction.WEST, MODULES.get(1), Direction.EAST);
             connect(result, Direction.SOUTH, MODULES.get(2), Direction.NORTH);
             connect(result, Direction.EAST, MODULES.get(3), Direction.WEST);
-            return Map.copyOf(result);
+            return Collections.unmodifiableMap(result);
         }
 
         private static void connect(Map<BlockPos, BlockState> result, Direction out, Module destination, Direction in) {
@@ -216,10 +218,22 @@ public final class DreamArchipelagoLayout {
         int[][] sites = {{-152, -152}, {152, -152}, {152, 152}, {-152, 152}};
         for (int i = 0; i < sites.length; i++) {
             IslandType kind = kinds.get(i);
-            DreamScene scene = rotate(DreamIslandScenes.create(kind, random.nextLong()), Rotation.values()[random.nextInt(4)]);
+            long sceneSeed = random.nextLong();
+            Rotation rotation = Rotation.values()[random.nextInt(4)];
+            boolean starter = cellX == 0 && cellZ == 0;
+            boolean sanctuary = starter ? i == 0 : i == 3 && Math.floorMod(mix(seed ^ cellX * 714349L ^ cellZ * 913957L), 3) == 0;
+            boolean nightmare = DreamNightmareRegions.cell(seed, cellX, cellZ);
+            DreamScene original = nightmare && i == 0 ? DreamNightmareScene.create(sceneSeed)
+                    : sanctuary ? DreamSanctuaryScene.create(sceneSeed) : DreamIslandScenes.create(kind, sceneSeed);
+            if (nightmare && i != 0) {
+                Map<BlockPos, BlockState> echo = new LinkedHashMap<>();
+                original.blocks().forEach((pos, state) -> echo.put(pos, DreamNightmarePalette.apply(state)));
+                original = new DreamScene("nightmare_" + original.id(), echo, original.landing(), original.exits(), original.lootChests());
+            }
+            DreamScene scene = rotate(original, rotation);
             BlockPos origin = new BlockPos(shiftX + sites[i][0] + random.nextInt(21) - 10, heights.get(i),
                     shiftZ + sites[i][1] + random.nextInt(21) - 10);
-            Module module = new Module("wild_" + i + "_" + kind.name().toLowerCase(Locale.ROOT), origin, scene);
+            Module module = new Module("wild_" + i + "_" + (nightmare ? original.id() : sanctuary ? "suspended_sanctuary" : kind.name().toLowerCase(Locale.ROOT)), origin, scene);
             modules.add(module);
             scene.blocks().forEach((pos, state) -> blocks.put(origin.offset(pos), state));
             BlockPos min = origin.offset(scene.min()), max = origin.offset(scene.max());
@@ -230,7 +244,8 @@ public final class DreamArchipelagoLayout {
         blocks.forEach((pos, state) -> chunks.computeIfAbsent(chunkKey(Math.floorDiv(pos.getX(), 16),
                 Math.floorDiv(pos.getZ(), 16)), ignored -> new ArrayList<>()).add(new Placement(pos, state)));
         chunks.replaceAll((key, value) -> List.copyOf(value));
-        return new Cluster(List.copyOf(modules), Map.copyOf(blocks), Map.copyOf(chunks), List.copyOf(reserved));
+        // BlockPos hashes collide heavily in MapN's flat table for these large horizontal scenes.
+        return new Cluster(List.copyOf(modules), Collections.unmodifiableMap(blocks), Map.copyOf(chunks), List.copyOf(reserved));
     }
 
     static DreamScene rotate(DreamScene scene, Rotation rotation) {

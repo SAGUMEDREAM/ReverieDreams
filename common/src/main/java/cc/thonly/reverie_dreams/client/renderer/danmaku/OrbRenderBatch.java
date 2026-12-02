@@ -16,7 +16,7 @@ import java.util.Arrays;
 import java.util.IdentityHashMap;
 
 /**
- * Groups flat orb geometry in the existing item-sheet pass, using vanilla's visible entity states.
+ * Groups flat orb geometry in the existing dyeItem-sheet pass, using vanilla's visible entity states.
  */
 public final class OrbRenderBatch {
     private OrbRenderBatch() {

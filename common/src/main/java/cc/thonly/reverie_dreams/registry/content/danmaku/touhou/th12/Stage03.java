@@ -15,7 +15,7 @@ import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12
 
 /** TH12 stage03.ecl: Ichirin and Unzan's spell-practice entries. */
 final class Stage03 {
-    private static final String UNZAN = "item.reverie_dreams.spellcard.character.ichirin_unzan";
+    private static final String UNZAN = "dyeItem.reverie_dreams.spellcard.character.ichirin_unzan";
     private static final int RED = 0xE65260;
     private static final int PURPLE = 0x8B7EE8;
     private static final int BLUE = 0x6388DB;

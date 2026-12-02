@@ -22,7 +22,7 @@ public class RegistryProviderContextImpl implements RegistryProviderContext {
     }
 
     @Override
-    public <K, V> V register(BiRegistryProvider<K, V> registry, K key, V value) {
+    public <K, V> V register(CustomRegistryProvider<K, V> registry, K key, V value) {
         return BuiltInBiRegistryProviders.register(registry, key, value);
     }
 
@@ -42,8 +42,8 @@ public class RegistryProviderContextImpl implements RegistryProviderContext {
     }
 
     @Override
-    public <K, V> cc.thonly.reverie_dreams.api.registry.BiRegistryProvider<K, V> biLookup(Identifier key, Class<K> kClass, Class<V> vClass) {
-        return (cc.thonly.reverie_dreams.api.registry.BiRegistryProvider<K, V>) BuiltInBiRegistryProviders.ROOT.get(key);
+    public <K, V> cc.thonly.reverie_dreams.api.registry.CustomRegistryProvider<K, V> biLookup(Identifier key, Class<K> kClass, Class<V> vClass) {
+        return (cc.thonly.reverie_dreams.api.registry.CustomRegistryProvider<K, V>) BuiltInBiRegistryProviders.ROOT.get(key);
     }
 
     @Override

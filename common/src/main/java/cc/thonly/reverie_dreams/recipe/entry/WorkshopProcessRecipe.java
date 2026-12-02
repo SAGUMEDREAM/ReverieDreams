@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 
-/** A single consumed item. Work is clicks for grinding, active ticks for drying. */
+/** A single consumed dyeItem. Work is clicks for grinding, active ticks for drying. */
 public final class WorkshopProcessRecipe extends BaseRecipe {
     public static final Codec<WorkshopProcessRecipe> CODEC=RecordCodecBuilder.create(i->i.group(
             Codec.STRING.fieldOf("ingredient").forGetter(WorkshopProcessRecipe::ingredient),

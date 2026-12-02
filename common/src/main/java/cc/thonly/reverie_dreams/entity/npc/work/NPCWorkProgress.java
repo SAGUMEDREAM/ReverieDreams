@@ -71,7 +71,7 @@ public final class NPCWorkProgress {
 
     public JsonObject save() {
         JsonObject data = new JsonObject();
-        data.addProperty("item", item);
+        data.addProperty("dyeItem", item);
         data.addProperty("goal", goal);
         data.addProperty("baseline", baseline);
         data.addProperty("held", held);
@@ -83,7 +83,7 @@ public final class NPCWorkProgress {
     }
 
     public static NPCWorkProgress load(JsonObject data) {
-        NPCWorkProgress result = new NPCWorkProgress(data.get("item").getAsString(),
+        NPCWorkProgress result = new NPCWorkProgress(data.get("dyeItem").getAsString(),
                 data.get("goal").getAsInt(), data.get("baseline").getAsInt());
         result.sample(data.get("held").getAsInt());
         String basis = data.has("basis") ? data.get("basis").getAsString() : "net_inventory_gain_since_task_start";

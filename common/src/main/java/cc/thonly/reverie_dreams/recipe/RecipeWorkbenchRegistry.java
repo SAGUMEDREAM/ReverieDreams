@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.recipe;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.block.entity.BrewingBarrelBlockEntity;
 import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.recipe.entry.BrewingBarrelRecipe;
 import cc.thonly.reverie_dreams.recipe.entry.DanmakuRecipe;
@@ -91,15 +92,19 @@ public class RecipeWorkbenchRegistry {
             Block first = self.getBlock().getFirst();
             BaseRecipeType<BrewingBarrelRecipe> recipeType = self.getRecipeType();
             BrewingBarrelRecipe recipeById = recipeType.getRecipeById(recipeId);
-            ItemStack itemStack = first.asItem().getDefaultInstance();
-            SimpleContainer inventory = new SimpleContainer(5);
-            for (IngredientStack material : recipeById.getMaterials()) {
-                inventory.addItem(material.build().copy());
+            if (recipeById == null || recipeById.getMaterials().size() > BrewingBarrelBlockEntity.SIZE) {
+                return ItemStack.EMPTY;
             }
-            try (ProblemReporter.ScopedCollector logging = new ProblemReporter.ScopedCollector(RDBlockEntityTypes.DANMAKU_CRAFTING_TABLE::toString, LogUtils.getLogger())) {
+            List<IngredientStack> materials = recipeById.getMaterials();
+            ItemStack itemStack = first.asItem().getDefaultInstance();
+            SimpleContainer inventory = new SimpleContainer(BrewingBarrelBlockEntity.SIZE);
+            for (int slot = 0; slot < materials.size(); slot++) {
+                inventory.setItem(slot, materials.get(slot).build().copy());
+            }
+            try (ProblemReporter.ScopedCollector logging = new ProblemReporter.ScopedCollector(RDBlockEntityTypes.BREWING_BARREL::toString, LogUtils.getLogger())) {
                 TagValueOutput output = TagValueOutput.createWithContext(logging, registryAccess);
                 ContainerHelper.saveAllItems(output, inventory.getItems());
-                itemStack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(RDBlockEntityTypes.DANMAKU_CRAFTING_TABLE.value(), output.buildResult()));
+                itemStack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(RDBlockEntityTypes.BREWING_BARREL.value(), output.buildResult()));
             }
             return itemStack;
         }));

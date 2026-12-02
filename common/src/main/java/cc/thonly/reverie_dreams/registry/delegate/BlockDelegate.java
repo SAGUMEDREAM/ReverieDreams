@@ -29,6 +29,10 @@ public class BlockDelegate implements Holder<Block>, DeferredSupplier<Block>, It
         return new BlockDelegate(supplier);
     }
 
+    public static BlockDelegate of(Holder<Block> holder) {
+        return new BlockDelegate(new HolderDelegate<>(holder));
+    }
+
     @Override
     public Item asItem() {
         return this.supplier.get().asItem();

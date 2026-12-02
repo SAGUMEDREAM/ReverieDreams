@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwingAnimationType;
 
 /**
- * Vanilla held-item transforms for NPCs, which reuse AvatarRenderState without a
+ * Vanilla held-dyeItem transforms for NPCs, which reuse AvatarRenderState without a
  * player animation manager. Keep this independent of ItemInHandLayer: player
  * animation mixins (notably Bendable Cuboids) may assume that manager is present.
  */

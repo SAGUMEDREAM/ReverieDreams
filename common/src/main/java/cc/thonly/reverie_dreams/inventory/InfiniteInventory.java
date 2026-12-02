@@ -580,7 +580,7 @@ public class InfiniteInventory implements Container, StackedContentsCompatible {
         public static final Codec<Entry> CODEC =
                 RecordCodecBuilder.create(instance ->
                         instance.group(Codec.INT.fieldOf("index").forGetter(Entry::index),
-                                SerializableProvider.ITEM_STACK_CODEC.optionalFieldOf("item").forGetter(Entry::itemStack),
+                                SerializableProvider.ITEM_STACK_CODEC.optionalFieldOf("dyeItem").forGetter(Entry::itemStack),
                                 Codec.INT.fieldOf("count").forGetter(Entry::count)
                         ).apply(instance, Entry::new)
                 );

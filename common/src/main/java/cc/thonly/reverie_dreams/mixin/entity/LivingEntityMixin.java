@@ -11,6 +11,7 @@ import cc.thonly.reverie_dreams.registry.content.effect.RDStatusEffects;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.dream.DreamStationAccess;
 import cc.thonly.reverie_dreams.world.dream.DreamSleepAnchor;
+import cc.thonly.reverie_dreams.world.dream.DreamTravel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -21,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -37,7 +39,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BedBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
@@ -171,6 +172,11 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
 
     @Inject(method = "stopSleeping", at = @At(value = "TAIL"))
     public void wakeUp(CallbackInfo ci) {
+        BlockPos sleptAt = this.tempSleepPosition;
+        this.tempSleepPosition = null;
+        if ((Object) this instanceof DreamSleepAnchor anchor && anchor.reverie_dreams$isLoadingSleepData()) {
+            return;
+        }
         MinecraftServer server = this.level().getServer();
         if (server == null) {
             return;
@@ -184,16 +190,11 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
         if (dreamWorld == null) {
             return;
         }
-        ServerLevel overworld = server.overworld();
-        if (serverWorld.equals(dreamWorld) && this.tempSleepPosition != null && (Object) this instanceof Player) {
-            LevelData.RespawnData respawnData = overworld.getRespawnData();
-            BlockPos spawnPos = respawnData.globalPos().pos();
-            this.teleportTo(server.overworld(), spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5,
-                    EnumSet.noneOf(Relative.class), this.getYRot(), this.getXRot(), true);
-            serverWorld.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.0, this.getZ(), 5, 0.5, 0.5, 0.5, 0.1);
+        if (serverWorld.equals(dreamWorld) && sleptAt != null && (Object) this instanceof ServerPlayer player) {
+            DreamTravel.wake(player);
             return;
         }
-        Optional.ofNullable(this.tempSleepPosition).ifPresent(pos -> {
+        Optional.ofNullable(sleptAt).ifPresent(pos -> {
             Tuple<Boolean, BlockPos> bedHead = DreamPillowItem.getBedHead(serverWorld, pos);
             if (
                     bedHead.getA() &&
@@ -202,6 +203,10 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
             ) {
                 BedBlockEntityDreamPillow bedBlockEntityDataModifier = (BedBlockEntityDreamPillow) bedBlockEntity;
                 if (bedBlockEntityDataModifier.reverie_dreams$hasDreamPillow()) {
+                    if ((Object) this instanceof ServerPlayer player) {
+                        DreamTravel.enter(player, bedHead.getB());
+                        return;
+                    }
                     this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 5));
                     Optional<BlockPos> station = DreamStationAccess.findArrival(dreamWorld);
                     if (station.isPresent()) {

@@ -6,7 +6,7 @@ category=booklet:main_page
 ### EndSection: PageInfo
 ### Align: Center
 ### Header: Welcome
-欢迎游玩梦隐的幻想乡，本页面将帮助您作为游玩本模组的指南导航
+欢迎游玩《梦隐的幻想乡》，在这里可以快速查阅模组的基础玩法。
 <nl>
 当前版本为 %reverie_dreams:version%
 <nl>

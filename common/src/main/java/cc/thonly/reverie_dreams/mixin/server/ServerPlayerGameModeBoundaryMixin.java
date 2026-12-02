@@ -19,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Player-only boundary protection: block breaking, block placement/item use,
- * and item use on blocks are all prevented outside the fixed Gensokyo map.
+ * Player-only boundary protection: block breaking, block placement/dyeItem use,
+ * and dyeItem use on blocks are all prevented outside the fixed Gensokyo map.
  * The context flag lets Level.setBlock distinguish these actions from world
  * generation and non-player writes.
  */

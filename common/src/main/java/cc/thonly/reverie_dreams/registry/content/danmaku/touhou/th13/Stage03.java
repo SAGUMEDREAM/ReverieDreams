@@ -127,7 +127,7 @@ final class Stage03 {
     // (8 -> 24, ins_700/701/711 with 14 px width, 64f duration, -0.09 rad sweep, BossCard3_at
     // 1001-1023); H/L doubles the ring offset by half a step (at_h 1083-1116). Between cycles
     // 11 volleys of small accelerating aimed clusters rise from 32 px rings (BossCard3_at3
-    // 1050-1081, counts 3/8/8/12 growing +1/+2). Desire-spirit item drops (@at2) are decorative.
+    // 1050-1081, counts 3/8/8/12 growing +1/+2). Desire-spirit dyeItem drops (@at2) are decorative.
     private static DanmakuPattern desireHarvest(boolean hard) {
         var emitters = new ArrayList<DanmakuEmitter>();
         var lasers = new ArrayList<DanmakuLaser>();

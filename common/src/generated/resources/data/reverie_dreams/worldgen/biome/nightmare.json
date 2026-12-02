@@ -1,0 +1,50 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000
+      }
+    },
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:ash"
+        },
+        "probability": 0.002
+      }
+    ],
+    "minecraft:visual/fog_color": "#686177",
+    "minecraft:visual/water_fog_color": "#4f486a"
+  },
+  "carvers": [],
+  "downfall": 0.0,
+  "effects": {
+    "foliage_color": "#b4b5a5",
+    "grass_color": "#979b87",
+    "water_color": "#686183"
+  },
+  "features": [
+    [
+      "reverie_dreams:dream_world_grid",
+      "reverie_dreams:floating_dream_stone_placed",
+      "reverie_dreams:floating_dream_crystal_placed",
+      "reverie_dreams:dream_archipelago"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 0.4
+}

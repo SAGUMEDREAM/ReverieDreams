@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.Mth;
 
 /**
- * Per-item trajectory parameters. The trajectory registry still decides which
+ * Per-dyeItem trajectory parameters. The trajectory registry still decides which
  * behavior runs; this record only stores the numbers that behavior needs.
  *
  * <p>All numeric fields use {@code -1} as "use the built-in default". This keeps

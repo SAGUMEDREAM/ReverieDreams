@@ -266,7 +266,7 @@ class LevatinTest {
             InitTooltips.appendLevatinTooltip(player.main, null, TooltipDisplay.DEFAULT, player, lines::add, TooltipFlag.NORMAL);
             assertEquals(1, lines.size());
             assertEquals(Component.translatable("item.reverie_dreams.levatin.form",
-                    Component.translatable("item.reverie_dreams.levatin.form." + form)).getString(), lines.getFirst().getString());
+                    Component.translatable("dyeItem.reverie_dreams.levatin.form." + form)).getString(), lines.getFirst().getString());
             player.main.set(DataComponents.ITEM_MODEL, Levatin.FLAME_MODEL);
         }
         var unrelated = new ArrayList<Component>();

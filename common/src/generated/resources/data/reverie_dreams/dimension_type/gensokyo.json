@@ -30,7 +30,7 @@
     "minecraft:gameplay/piglins_zombify": false,
     "minecraft:gameplay/respawn_anchor_works": false,
     "minecraft:visual/cloud_color": "#ccffffff",
-    "minecraft:visual/cloud_height": 1500.0,
+    "minecraft:visual/cloud_height": 1116.0,
     "minecraft:visual/fog_color": "#c0d8ff",
     "minecraft:visual/sky_color": "#78a7ff"
   },
@@ -39,9 +39,9 @@
   "has_ceiling": false,
   "has_ender_dragon_fight": false,
   "has_skylight": true,
-  "height": 1536,
+  "height": 1280,
   "infiniburn": "#minecraft:infiniburn_overworld",
-  "logical_height": 1536,
+  "logical_height": 1280,
   "min_y": 0,
   "monster_spawn_block_light_limit": 0,
   "monster_spawn_light_level": {

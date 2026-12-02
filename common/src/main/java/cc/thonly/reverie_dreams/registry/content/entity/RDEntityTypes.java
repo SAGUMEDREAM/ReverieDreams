@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.registry.content.entity;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.entity.*;
+import cc.thonly.reverie_dreams.entity.monster.NightmareGuardian;
 import cc.thonly.reverie_dreams.entity.aquatic.AquaticSpecies;
 import cc.thonly.reverie_dreams.entity.aquatic.CuisineAquaticEntity;
 import cc.thonly.reverie_dreams.entity.elemental.FireElementalEntity;
@@ -55,6 +56,9 @@ public class RDEntityTypes {
     private static final int DANMAKU_RANGE = 4;
     private static final int DANMAKU_RATE = 10;
     private static final int YOUKAI_RABBIT_EGG_COLOR = 0xD590A9;
+    public static final RegistrySupplier<EntityType<NightmareGuardian>> NIGHTMARE_GUARDIAN = registerEntity("nightmare_guardian",
+            () -> EntityType.Builder.of(NightmareGuardian::new, MobCategory.MONSTER).sized(0.6F, 1.99F)
+                    .noLootTable().clientTrackingRange(8), NightmareGuardian::createGuardianAttributes);
 
     public static Set<ItemDelegate> getSpawnEggItemView() {
         return new LinkedHashSet<>(SPAWN_EGG_ITEM_LIST);

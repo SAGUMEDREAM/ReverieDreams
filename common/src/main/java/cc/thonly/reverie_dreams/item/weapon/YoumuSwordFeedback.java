@@ -40,7 +40,7 @@ public final class YoumuSwordFeedback {
     }
 
     public static MutableComponent text(String key, Object... args) {
-        return Component.translatable("item.reverie_dreams.youmu." + key, args);
+        return Component.translatable("dyeItem.reverie_dreams.youmu." + key, args);
     }
 
     public static Component chargeText(long held, boolean counter) {

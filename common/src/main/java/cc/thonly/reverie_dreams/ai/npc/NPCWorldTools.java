@@ -40,12 +40,12 @@ public final class NPCWorldTools {
                         "key", Map.of("type", "string", "maxLength", 64), "text", Map.of("type", "string", "maxLength", 256))),
                 tool("recall_memory", "Recall only the current player's saved statements and server-observed shared events.", Map.of()),
                 tool("forget_memory", "Forget a saved statement at the current player's request. Key '*' clears all statements/events for this player only.", Map.of("key", Map.of("type", "string"))),
-                tool("search_items", "Search registered IDs and actual localized item names. Ambiguous names return candidates; use an exact ID for actions. Offset paginates 8 results.", Map.of("query", Map.of("type", "string", "maxLength", 128), "offset", Map.of("type", "integer", "minimum", 0)), List.of("query")),
-                tool("lookup_item", "Resolve an item ID/name and query currently loaded vanilla, third-party and mod custom recipes, 8 per page. Empty results do not prove unobtainability. Never guess ingredients.", Map.of("item", Map.of("type", "string"), "offset", Map.of("type", "integer", "minimum", 0)), List.of("item")),
+                tool("search_items", "Search registered IDs and actual localized dyeItem names. Ambiguous names return candidates; use an exact ID for actions. Offset paginates 8 results.", Map.of("query", Map.of("type", "string", "maxLength", 128), "offset", Map.of("type", "integer", "minimum", 0)), List.of("query")),
+                tool("lookup_item", "Resolve an dyeItem ID/name and query currently loaded vanilla, third-party and mod custom recipes, 8 per page. Empty results do not prove unobtainability. Never guess ingredients.", Map.of("dyeItem", Map.of("type", "string"), "offset", Map.of("type", "integer", "minimum", 0)), List.of("dyeItem")),
                 tool("lookup_recipe", "Read the exact loaded recipe ID with actual serialized ingredients, output and known workstations.", Map.of("recipe", Map.of("type", "string"))),
                 tool("usage_status", "Read this player's daily requests/token quotas and remaining shared capacity. Does not contact the provider or reveal credentials.", Map.of()),
-                tool("equip_item", "Equip an actual inventory item in main/off hand, swapping the previous item back without discarding it.", Map.of(
-                        "item", Map.of("type", "string"), "hand", Map.of("type", "string", "enum", List.of("main", "off")))),
+                tool("equip_item", "Equip an actual inventory dyeItem in main/off hand, swapping the previous dyeItem back without discarding it.", Map.of(
+                        "dyeItem", Map.of("type", "string"), "hand", Map.of("type", "string", "enum", List.of("main", "off")))),
                 tool("inspect_work", "Diagnose a work skill at a nearby site before starting. Returns blockers, not proof of production.", Map.of(
                         "skill", Map.of("type", "string"), "x", Map.of("type", "number"), "y", Map.of("type", "number"), "z", Map.of("type", "number"))),
                 tool("authorize_container", "Only on the owner's explicit request, authorize or revoke this chest/barrel. Owner must stand within 6 blocks to grant access.", Map.of(
@@ -54,7 +54,7 @@ public final class NPCWorldTools {
                         "x", Map.of("type", "integer"), "y", Map.of("type", "integer"), "z", Map.of("type", "integer"))),
                 tool("transfer_items", "Move real items to/from an authorized chest/barrel within 3 blocks. Walk to observed walk_x/y/z first. Returns exact moved/remaining quantities.", Map.of(
                         "x", Map.of("type", "integer"), "y", Map.of("type", "integer"), "z", Map.of("type", "integer"),
-                        "direction", Map.of("type", "string", "enum", List.of("deposit", "withdraw")), "item", Map.of("type", "string"),
+                        "direction", Map.of("type", "string", "enum", List.of("deposit", "withdraw")), "dyeItem", Map.of("type", "string"),
                         "count", Map.of("type", "integer", "minimum", 1, "maximum", 1024))),
                 tool("list_skills", "List persistent skills in this character's preference order. Preferences never override the owner's explicit goal or grant new skills.", Map.of()),
                 tool("behavior_profile", "Read this character's grounded gameplay behavior, feedback style and recovery policy. Mod adaptations are not canon numeric abilities.", Map.of()),
@@ -71,7 +71,7 @@ public final class NPCWorldTools {
                                 "x", Map.of("type", "number"), "y", Map.of("type", "number"), "z", Map.of("type", "number"),
                                 "target_item", Map.of("type", "string"), "target_count", Map.of("type", "integer", "minimum", 1, "maximum", 1024),
                                 "target_entity", Map.of("type", "string"),
-                                "item", Map.of("type", "string"), "count", Map.of("type", "integer", "minimum", 1, "maximum", 1024)),
+                                "dyeItem", Map.of("type", "string"), "count", Map.of("type", "integer", "minimum", 1, "maximum", 1024)),
                         List.of("skill", "x", "y", "z")),
                 tool("follow", "Follow the player who owns you.", Map.of()),
                 tool("stay", "Stop moving and wait here.", Map.of()),
@@ -91,7 +91,7 @@ public final class NPCWorldTools {
                 "x", Map.of("type", "number"), "y", Map.of("type", "number"), "z", Map.of("type", "number"),
                 "target_item", Map.of("type", "string"), "target_count", Map.of("type", "integer", "minimum", 1, "maximum", 1024),
                 "target_entity", Map.of("type", "string"),
-                "item", Map.of("type", "string"), "count", Map.of("type", "integer", "minimum", 1, "maximum", 1024));
+                "dyeItem", Map.of("type", "string"), "count", Map.of("type", "integer", "minimum", 1, "maximum", 1024));
     }
 
     private static Map<String, Object> tool(String name, String description, Map<String, Object> properties, List<String> required) {
@@ -137,7 +137,7 @@ public final class NPCWorldTools {
         if (name.equals("search_items"))
             return NPCKnowledge.search(args.get("query").getAsString(), args.has("offset") ? args.get("offset").getAsInt() : 0);
         if (name.equals("lookup_item"))
-            return NPCKnowledge.lookup(npc, args.get("item").getAsString(), args.has("offset") ? args.get("offset").getAsInt() : 0);
+            return NPCKnowledge.lookup(npc, args.get("dyeItem").getAsString(), args.has("offset") ? args.get("offset").getAsInt() : 0);
         if (name.equals("lookup_recipe"))
             return NPCKnowledge.recipe(npc, args.get("recipe").getAsString());
         if (name.equals("usage_status"))
@@ -161,12 +161,12 @@ public final class NPCWorldTools {
         }
         String result = switch (name) {
             case "equip_item" -> {
-                var id = Identifier.tryParse(args.get("item").getAsString());
+                var id = Identifier.tryParse(args.get("dyeItem").getAsString());
                 String hand = args.get("hand").getAsString();
                 if (id == null || !BuiltInRegistries.ITEM.containsKey(id) || !(hand.equals("main") || hand.equals("off")))
-                    yield "Failed: invalid item or hand.";
+                    yield "Failed: invalid dyeItem or hand.";
                 yield NPCInventoryTransfer.equip(npc.getInventory(), BuiltInRegistries.ITEM.getValue(id), hand.equals("main") ? 22 : 23)
-                        ? "Equipped the requested inventory item." : "Failed: requested item is not in the usable inventory.";
+                        ? "Equipped the requested inventory dyeItem." : "Failed: requested dyeItem is not in the usable inventory.";
             }
             case "inspect_work" -> {
                 var pos = position(args);
@@ -183,7 +183,7 @@ public final class NPCWorldTools {
                 if (args.get("count").getAsDouble() != args.get("count").getAsInt())
                     yield "Failed: count must be an integer.";
                 yield npc.getContainerAccess().transfer(npc, player, position(args), args.get("direction").getAsString(),
-                        args.get("item").getAsString(), args.get("count").getAsInt());
+                        args.get("dyeItem").getAsString(), args.get("count").getAsInt());
             }
             case "task_status" -> npc.getSkillTask().context();
             case "start_skill" -> npc.getSkillTask().start(npc, player, args);
@@ -280,7 +280,7 @@ public final class NPCWorldTools {
         for (int slot = 0; slot < npc.getInventory().getContainerSize(); slot++) {
             var stack = npc.getInventory().getItem(slot);
             if (!stack.isEmpty()) {
-                inventory.add(Map.of("item", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), "count", stack.getCount()));
+                inventory.add(Map.of("dyeItem", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), "count", stack.getCount()));
             }
         }
         state.add("inventory", ChatProvider.GSON.toJsonTree(inventory));

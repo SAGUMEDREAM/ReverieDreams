@@ -2,8 +2,11 @@ package cc.thonly.reverie_dreams.world.dream.scene;
 
 import cc.thonly.reverie_dreams.block.decor.ChabudaiBlock;
 import cc.thonly.reverie_dreams.block.decor.TatamiBlock;
+import cc.thonly.reverie_dreams.block.dream.DreamResonanceBlock;
+import cc.thonly.reverie_dreams.registry.content.ItemColor;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
+import cc.thonly.reverie_dreams.registry.delegate.BlockDelegate;
 import cc.thonly.reverie_dreams.world.dream.DreamChestLoot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -269,6 +272,12 @@ public final class DreamIslandScenes {
         // The reward sits on the upper shelf beside the lit path, never below a floating bridge.
         b.fill(3, 0, -7, 6, 0, -4, RDWoodBlocks.GINKGO_BUNDLE.planks().defaultBlockState());
         b.chest(5, 1, -6, Direction.SOUTH, DreamChestLoot.CRYSTAL);
+        // A low-to-high chord beside the path, with all three notes within reach from the paving.
+        for(int note=1;note<=3;note++) {
+            int x=-8+note*4;
+            b.fill(x,0,-8,x,note-1,-8,Blocks.CALCITE.defaultBlockState());
+            b.set(x,note,-8,RDBlocks.DREAM_RESONANCE.defaultBlockState().setValue(DreamResonanceBlock.NOTE,note));
+        }
         return b.finish(new BlockPos(-13, 1, 0));
     }
 
@@ -404,7 +413,8 @@ public final class DreamIslandScenes {
     private static void teaTable(Builder b, int x, int z, DyeColor cushionColor) {
         BlockState table = RDBlocks.CHABUDAI.defaultBlockState().setValue(ChabudaiBlock.HAS_TEA_SET, true);
         b.set(x, 1, z, table);
-        BlockState cushion = RDBlocks.ZABUTONS.get(cushionColor).defaultBlockState();
+        BlockState cushion = ItemColor.fromDyeColor(cushionColor).view(BlockDelegate.class)
+                .get(RDBlocks.ZABUTON_COLOR_KEY).defaultBlockState();
         b.set(x - 2, 1, z, facing(cushion, Direction.EAST));
         b.set(x + 2, 1, z, facing(cushion, Direction.WEST));
         b.set(x, 1, z + 2, facing(cushion, Direction.NORTH));

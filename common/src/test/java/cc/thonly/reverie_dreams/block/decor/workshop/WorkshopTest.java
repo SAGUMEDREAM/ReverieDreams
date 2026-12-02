@@ -178,7 +178,7 @@ class WorkshopTest {
             assertTrue(f.desk.useItemOn(held,f.world.state,f.world,BlockPos.ZERO,f.player,hand,null).consumesAction());assertEquals(2,held.getCount());
             assertEquals(WorkshopDeskBlock.Accessory.INKSTONE,f.world.state.getValue(WorkshopDeskBlock.ACCESSORY));
             retrieve(f);assertEquals(1,f.player.inventory.received);assertEquals(WorkshopDeskBlock.Accessory.NONE,f.world.state.getValue(WorkshopDeskBlock.ACCESSORY));
-            // Second click opens the drawer; the cleared state has no item to give again.
+            // Second click opens the drawer; the cleared state has no dyeItem to give again.
             f.desk.useWithoutItem(f.world.state,f.world,BlockPos.ZERO,f.player,hit());assertEquals(1,f.player.inventory.received);
         }
     }

@@ -24,19 +24,19 @@ class LunarArsenalResourcesTest {
         for (var type : LunarWeaponType.values()) for (var id : new String[]{type.itemPath(), type.magazinePath()}) {
             var definition = json(ASSETS + "items/" + id + ".json").getAsJsonObject("model");
             assertEquals("minecraft:model", definition.get("type").getAsString());
-            assertEquals("reverie_dreams:item/" + id, definition.get("model").getAsString());
-            var parsed = CuboidModel.fromStream(new StringReader(json(ASSETS + "models/item/" + id + ".json").toString()));
+            assertEquals("reverie_dreams:dyeItem/" + id, definition.get("model").getAsString());
+            var parsed = CuboidModel.fromStream(new StringReader(json(ASSETS + "models/dyeItem/" + id + ".json").toString()));
             assertNotNull(parsed);
             if (id.equals(LunarWeaponType.RIFLE.itemPath())) {
-                assertEquals("reverie_dreams:item/weapon_of_the_moon", parsed.parent().toString());
-                assertNotNull(CuboidModel.fromStream(new StringReader(json(ASSETS + "models/item/weapon_of_the_moon.json").toString())).geometry());
+                assertEquals("reverie_dreams:dyeItem/weapon_of_the_moon", parsed.parent().toString());
+                assertNotNull(CuboidModel.fromStream(new StringReader(json(ASSETS + "models/dyeItem/weapon_of_the_moon.json").toString())).geometry());
             } else assertNotNull(parsed.geometry(), id);
         }
     }
 
     @Test void newModelsKeepOneConsistentTexelDensityAndClassicCubeRotations() throws Exception {
         int bitmapWidth;
-        try (var stream = getClass().getClassLoader().getResourceAsStream(ASSETS + "textures/item/lunar_arsenal.png")) {
+        try (var stream = getClass().getClassLoader().getResourceAsStream(ASSETS + "textures/dyeItem/lunar_arsenal.png")) {
             assertNotNull(stream);
             var image = ImageIO.read(stream);
             assertEquals(image.getWidth(), image.getHeight());
@@ -44,8 +44,8 @@ class LunarArsenalResourcesTest {
         }
         for (var type : LunarWeaponType.values()) for (var id : new String[]{type.itemPath(), type.magazinePath()}) {
             if (id.equals(LunarWeaponType.RIFLE.itemPath())) continue;
-            var model = json(ASSETS + "models/item/" + id + ".json");
-            assertEquals("reverie_dreams:item/lunar_arsenal", model.getAsJsonObject("textures").get("0").getAsString());
+            var model = json(ASSETS + "models/dyeItem/" + id + ".json");
+            assertEquals("reverie_dreams:dyeItem/lunar_arsenal", model.getAsJsonObject("textures").get("0").getAsString());
             for (var entry : model.getAsJsonArray("elements")) {
                 var e = entry.getAsJsonObject();
                 var from = e.getAsJsonArray("from"); var to = e.getAsJsonArray("to");
@@ -104,11 +104,11 @@ class LunarArsenalResourcesTest {
             var language = json(ASSETS + "lang/" + locale + ".json");
             Set<String> names = new HashSet<>();
             for (var type : LunarWeaponType.values()) for (var id : new String[]{type.itemPath(), type.magazinePath()}) {
-                String key = "item.reverie_dreams." + id;
+                String key = "dyeItem.reverie_dreams." + id;
                 assertTrue(names.add(language.get(key).getAsString()), locale + ':' + id);
                 assertFalse(language.get(key + ".description").getAsString().isBlank());
             }
-            assertFalse(language.get("item.reverie_dreams.lunar_weapon.controls").getAsString().isBlank());
+            assertFalse(language.get("dyeItem.reverie_dreams.lunar_weapon.controls").getAsString().isBlank());
         }
     }
 

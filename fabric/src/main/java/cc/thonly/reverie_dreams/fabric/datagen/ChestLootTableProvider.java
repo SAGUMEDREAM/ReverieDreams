@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.entries.EmptyLootItem;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction;
@@ -63,21 +64,46 @@ public class ChestLootTableProvider extends SimpleFabricLootTableSubProvider {
     }
 
     private void generateLoot(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output, HolderLookup.Provider registries) {
+        output.accept(getKey("gensokyo/old_hell_supplies"), LootTable.lootTable()
+                .withPool(supplies(Items.BREAD, 2, 4))
+                .withPool(supplies(Items.TORCH, 4, 8))
+                .withPool(supplies(Items.COAL, 1, 3)));
+        output.accept(getKey("gensokyo/old_capital_rest"),LootTable.lootTable()
+                .withPool(supplies(Items.BREAD,1,2)).withPool(supplies(Items.TORCH,2,4)));
+        output.accept(getKey("gensokyo/old_capital_teahouse"),LootTable.lootTable()
+                .withPool(supplies(RDCuisineItems.WARM_RICE_BALL,1,3))
+                .withPool(supplies(RDBeverageItems.GREEN_TEA,1,2)));
+        output.accept(getKey("gensokyo/old_capital_workshop"),LootTable.lootTable()
+                .withPool(supplies(Items.WHEAT,3,6))
+                .withPool(supplies(cc.thonly.reverie_dreams.registry.content.item.RDWorkshopItems.DRIED_HERBS,2,4))
+                .withPool(supplies(Items.PAPER,2,4)));
+        output.accept(getKey("gensokyo/old_capital_storehouse"),LootTable.lootTable()
+                .withPool(supplies(Items.COAL,3,6)).withPool(supplies(Items.COPPER_INGOT,2,4))
+                .withPool(supplies(Items.TORCH,4,8)));
+        output.accept(getKey("gensokyo/furnace_walkway"),LootTable.lootTable()
+                .withPool(supplies(Items.COPPER_INGOT,4,8)).withPool(supplies(Items.IRON_INGOT,1,3))
+                .withPool(supplies(Items.GLOWSTONE_DUST,2,4)));
         DreamChestLoot.generate(output, registries);
         MagicForestHomeLoot.generateLoot(output);
         HouseOfEternityLoot.generate(output, registries);
+        ThreeFairiesLoot.generate(output);
         CastleSanctuaryLoot.generate(output, registries);
         IceAndCuriosLoot.generate(output, registries);
+        ShinreibyouLoot.generate(output, registries);
+        MyourenTempleLoot.generate(output, registries);
         MoriyaShrineLoot.generateLoot(output, registries);
         cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletChestLoot.generate(output,registries);
         output.accept(HakureiShrineLoot.PILGRIM_SUPPLIES, LootTable.lootTable()
-                .withPool(supplies(RDCuisineItems.WARM_RICE_BALL, 1, 3))
-                .withPool(supplies(RDBeverageItems.GREEN_TEA, 1, 2))
-                .withPool(supplies(Items.TORCH, 2, 5)));
+                .withPool(supplies(RDCuisineItems.WARM_RICE_BALL, 1, 2))
+                .withPool(supplies(RDBeverageItems.GREEN_TEA, 1, 1)
+                        .when(LootItemRandomChanceCondition.randomChance(.65F)))
+                .withPool(supplies(Items.TORCH, 2, 4)
+                        .when(LootItemRandomChanceCondition.randomChance(.7F))));
         output.accept(HakureiShrineLoot.WARDING_SUPPLIES, LootTable.lootTable()
-                .withPool(supplies(RDItems.EXORCISM_PAPER, 2, 4))
-                .withPool(supplies(Items.PAPER, 2, 5))
-                .withPool(supplies(RDItems.FAIRY_DUST, 1, 2)));
+                .withPool(supplies(RDItems.EXORCISM_PAPER, 1, 2))
+                .withPool(supplies(Items.PAPER, 1, 3))
+                .withPool(supplies(RDItems.FAIRY_DUST, 1, 1)
+                        .when(LootItemRandomChanceCondition.randomChance(.4F))));
         output.accept(DREAM_CHEST,
                 LootTable.lootTable()
                          .withPool(LootPool.lootPool().setRolls(UniformGenerator.between(3, 7))

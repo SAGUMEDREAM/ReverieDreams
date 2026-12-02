@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The frame data stored on an old spellcard item. Each cast gets its own working copy.
+ * The frame data stored on an old spellcard dyeItem. Each cast gets its own working copy.
  */
 public final class LegacySpellcardDefinition {
     private static final Codec<List<List<SpellCardFrameConfig>>> FRAMES_CODEC =

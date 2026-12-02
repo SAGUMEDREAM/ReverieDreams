@@ -16,7 +16,7 @@ class LunarBulletVisualTest {
     }
     @Test void everyBulletFaceRetainsOneTexelPerModelUnit() throws Exception {
         for (String kind:new String[]{"standard","pellet","sniper"}) {
-            var model=resource("models/item/lunar_bullet_"+kind+".json");
+            var model=resource("models/dyeItem/lunar_bullet_"+kind+".json");
             for (var value:model.getAsJsonArray("elements")) {
                 var e=value.getAsJsonObject();double[] size=new double[3];
                 for(int axis=0;axis<3;axis++)size[axis]=e.getAsJsonArray("to").get(axis).getAsDouble()-e.getAsJsonArray("from").get(axis).getAsDouble();
@@ -35,9 +35,9 @@ class LunarBulletVisualTest {
         int index=0;
         for(String kind:new String[]{"pellet","standard","sniper"}) {
             String name="lunar_bullet_"+kind;
-            assertEquals("reverie_dreams:item/"+name,resource("items/"+name+".json").getAsJsonObject("model").get("model").getAsString());
+            assertEquals("reverie_dreams:dyeItem/"+name,resource("items/"+name+".json").getAsJsonObject("model").get("model").getAsString());
             double low=Double.POSITIVE_INFINITY,high=Double.NEGATIVE_INFINITY;
-            for(var value:resource("models/item/"+name+".json").getAsJsonArray("elements")) {
+            for(var value:resource("models/dyeItem/"+name+".json").getAsJsonArray("elements")) {
                 var e=value.getAsJsonObject();low=Math.min(low,e.getAsJsonArray("from").get(2).getAsDouble());high=Math.max(high,e.getAsJsonArray("to").get(2).getAsDouble());
             }
             assertEquals(new int[]{2,6,10}[index++],high-low);

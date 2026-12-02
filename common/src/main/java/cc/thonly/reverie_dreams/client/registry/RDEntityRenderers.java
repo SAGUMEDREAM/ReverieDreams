@@ -14,10 +14,12 @@ import net.minecraft.client.renderer.entity.BeeRenderer;
 import net.minecraft.client.renderer.entity.CowRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.renderer.entity.SkeletonRenderer;
 import net.minecraft.world.entity.EntityType;
 
 public class RDEntityRenderers {
     public static void initialize() {
+        EntityRendererRegistry.register(RDEntityTypes.NIGHTMARE_GUARDIAN, SkeletonRenderer::new);
         // EmptyRenderer
         for (NPCRoleType npcRole : BuiltInRegistryProviders.NPC_ROLE_TYPE) {
             RegistrySupplier<EntityType<NPCSimpleRedirectEntity>> entityType = npcRole.getEntityType();

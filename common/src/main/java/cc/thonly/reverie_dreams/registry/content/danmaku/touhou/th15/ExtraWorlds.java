@@ -158,7 +158,7 @@ final class ExtraWorlds {
         var red = KUNAI.shot(2, 2f, 350);
         var companion = BALL.shot(6, 2f, 285); // st07bs2:162,196,230, all three companion phases
         for (int stage = 0; stage < 3; stage++) {
-            // The shared-health HP gates become time gates for an item cast; both sources stay visible.
+            // The shared-health HP gates become time gates for an dyeItem cast; both sources stay visible.
             int start = 94 + 2360 * stage;
             int end = start + 2259;
             float turn = (end - start) * (stage == 0 ? 1.3f : 1f);

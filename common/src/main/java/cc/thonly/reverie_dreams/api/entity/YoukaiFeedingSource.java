@@ -5,7 +5,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Server-owned provenance on a dropped item, never on the reusable inventory stack.
+ * Server-owned provenance on a dropped dyeItem, never on the reusable inventory stack.
  */
 public interface YoukaiFeedingSource {
     @Nullable UUID reverie_dreams$getYoukaiFeeder();

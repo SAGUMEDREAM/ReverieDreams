@@ -1,6 +1,9 @@
 package cc.thonly.reverie_dreams.world.gensokyo.road;
 
 import com.google.gson.JsonObject;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -11,8 +14,6 @@ import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.util.Base64;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.zip.GZIPInputStream;
 import java.util.Arrays;
 
@@ -20,12 +21,13 @@ import java.util.Arrays;
  * Immutable sparse road columns, carried inside the ordinary map checkpoint.
  */
 public final class GensokyoRoadNetwork {
-    public static final GensokyoRoadNetwork EMPTY = new GensokyoRoadNetwork(Map.of(), 0);
-    private final Map<Long, Columns> chunks;
+    public static final GensokyoRoadNetwork EMPTY = new GensokyoRoadNetwork(Long2ObjectMaps.emptyMap(), 0);
+    private final Long2ObjectMap<Columns> chunks;
     private final int size;
 
-    private GensokyoRoadNetwork(Map<Long, Columns> chunks, int size) {
-        this.chunks = Map.copyOf(chunks);
+    private GensokyoRoadNetwork(Long2ObjectMap<Columns> chunks, int size) {
+        // Packed X/Z keys collide under Long.hashCode; mix all 64 bits for feature hot paths.
+        this.chunks = Long2ObjectMaps.unmodifiable(new Long2ObjectOpenHashMap<>(chunks));
         this.size = size;
     }
 
@@ -44,7 +46,7 @@ public final class GensokyoRoadNetwork {
             int count = in.readInt();
             if (count < 0 || count > 1_000_000 || count != object.get("columns").getAsInt())
                 throw new IllegalArgumentException("Invalid road network column count");
-            Map<Long, Columns> chunks = new HashMap<>();
+            Long2ObjectMap<Columns> chunks = new Long2ObjectOpenHashMap<>();
             int previous = -1;
             for (int i = 0; i < count; i++) {
                 int index = in.readInt();

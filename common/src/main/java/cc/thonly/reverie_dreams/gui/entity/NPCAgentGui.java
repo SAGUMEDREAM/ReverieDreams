@@ -74,7 +74,7 @@ public final class NPCAgentGui extends SimpleGui {
 
     private Component target(JsonObject objective) {
         boolean offspring = string(objective, "basis", "").equals("verified_offspring");
-        Identifier id = Identifier.tryParse(objective.get("item").getAsString());
+        Identifier id = Identifier.tryParse(objective.get("dyeItem").getAsString());
         if (id == null)
             return text("none");
         return offspring ? BuiltInRegistries.ENTITY_TYPE.getValue(id).getDescription()
@@ -149,12 +149,12 @@ public final class NPCAgentGui extends SimpleGui {
                 button.addLoreLine(text("site", step.get("x").getAsInt(), step.get("y").getAsInt(), step.get("z").getAsInt()));
                 if (step.has("target_count")) {
                     var objective = new JsonObject();
-                    objective.add("item", step.get(step.has("target_entity") ? "target_entity" : "target_item"));
+                    objective.add("dyeItem", step.get(step.has("target_entity") ? "target_entity" : "target_item"));
                     objective.addProperty("basis", step.has("target_entity") ? "verified_offspring" : "verified_production_and_available_inventory");
                     button.addLoreLine(text("planned_quantity", target(objective), step.get("target_count").getAsInt()));
-                } else if (step.has("item")) {
+                } else if (step.has("dyeItem")) {
                     var objective = new JsonObject();
-                    objective.add("item", step.get("item"));
+                    objective.add("dyeItem", step.get("dyeItem"));
                     button.addLoreLine(text("planned_quantity", target(objective), step.get("count").getAsInt()));
                 }
                 setSlot(18 + i, button);

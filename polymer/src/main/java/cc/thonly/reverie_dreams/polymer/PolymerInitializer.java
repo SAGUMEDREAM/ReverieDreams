@@ -21,7 +21,7 @@ import cc.thonly.reverie_dreams.polymer.item.PolymerTHGuideBookItem;
 import cc.thonly.reverie_dreams.item.base.ColoredSpawnEggItem;
 import cc.thonly.reverie_dreams.recipe.RecipeManager;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
-import cc.thonly.reverie_dreams.registry.content.advancements.RDCriteriaTriggers;
+import cc.thonly.reverie_dreams.registry.content.advancement.RDCriteriaTriggers;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.content.effect.RDPotions;
@@ -161,14 +161,14 @@ public class PolymerInitializer {
         PolymerResourcePackUtils.markAsRequired();
         ResourcePackExtras.forDefault().addBridgedModelsFolder(
                 ReverieDreams.id("block"),
-                ReverieDreams.id("item"),
+                ReverieDreams.id("dyeItem"),
                 ReverieDreams.id("entity"),
                 ReverieDreams.id("font"),
                 ReverieDreams.id("mob_effect")
         );
         ResourcePackExtras.forDefault().addBridgedModelsFolder(
                 polymerifyId("block"),
-                polymerifyId("item"),
+                polymerifyId("dyeItem"),
                 polymerifyId("entity"),
                 polymerifyId("font"),
                 ReverieDreams.id("mob_effect")

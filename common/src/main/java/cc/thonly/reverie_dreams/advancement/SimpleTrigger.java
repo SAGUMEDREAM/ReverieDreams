@@ -1,7 +1,7 @@
 package cc.thonly.reverie_dreams.advancement;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.registry.content.advancements.RDCriteriaTriggers;
+import cc.thonly.reverie_dreams.registry.content.advancement.RDCriteriaTriggers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.Criterion;

@@ -89,6 +89,11 @@
       ],
       "map": "reverie_dreams:gensokyo"
     },
-    "map": "reverie_dreams:gensokyo"
+    "map": "reverie_dreams:gensokyo",
+    "vertical_layout": {
+      "height": 1280,
+      "min_y": 0,
+      "sea_level": 640
+    }
   }
 }

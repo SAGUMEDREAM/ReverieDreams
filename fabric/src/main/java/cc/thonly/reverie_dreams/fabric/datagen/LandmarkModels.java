@@ -53,7 +53,7 @@ final class LandmarkModels {
         MultiVariant amount2 = plainVariant(TexturedModel.FLOWERBED_2.create(block, generator.modelOutput));
         MultiVariant amount3 = plainVariant(TexturedModel.FLOWERBED_3.create(block, generator.modelOutput));
         MultiVariant amount4 = plainVariant(TexturedModel.FLOWERBED_4.create(block, generator.modelOutput));
-        // Vanilla's flower bed item icon samples item/<name>; this landmark only ships a block sprite.
+        // Vanilla's flower bed dyeItem icon samples dyeItem/<name>; this landmark only ships a block sprite.
         var itemModel = ModelTemplates.FLAT_ITEM.create(ReverieDreams.id("item/" + name),
                 new TextureMapping().put(TextureSlot.LAYER0, TextureMapping.getBlockTexture(block)),
                 generator.modelOutput);

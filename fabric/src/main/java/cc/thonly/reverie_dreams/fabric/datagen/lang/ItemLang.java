@@ -25,6 +25,21 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider.Transl
 
 public interface ItemLang {
     static void add(TranslationBuilder builder) {
+        builder.add("message.reverie_dreams.medicine.full_health", "生命已满，无需用药");
+        builder.add("message.reverie_dreams.medicine.already_healing", "药草正在起效，无需重复用药");
+        builder.add("item.reverie_dreams.herbal_salve", "药草膏");
+        builder.add("tooltip.reverie_dreams.herbal_salve", "使用2秒，8秒内恢复2颗心；不受饱食度影响，恢复不可叠加");
+        builder.add("item.reverie_dreams.antidote_powder", "止毒散");
+        builder.add("tooltip.reverie_dreams.antidote_powder", "使用2秒，解除中毒并防止再次中毒15秒；保留其他效果");
+        builder.add("item.reverie_dreams.clarity_pill", "清心丸");
+        builder.add("tooltip.reverie_dreams.clarity_pill", "使用2秒，解除失明、黑暗和反胃；保留其他效果");
+        builder.add("item.reverie_dreams.warming_medicine", "温身药");
+        builder.add("tooltip.reverie_dreams.warming_medicine", "使用2秒，清除冻结进度并防止冻结3分钟");
+        builder.add("item.reverie_dreams.cooling_salve", "清凉膏");
+        builder.add("tooltip.reverie_dreams.cooling_salve", "使用2秒，立即灭火；1分钟内着火时间最多2秒，不抵御火焰或岩浆伤害");
+        builder.add("item.reverie_dreams.diving_pill", "潜水丸");
+        builder.add("tooltip.reverie_dreams.diving_pill", "使用2秒，2分钟内氧气消耗减半；仍会溺水");
+
         builder.add(AncientIronEquipment.HELMET, "远古铁头盔");
         builder.add(AncientIronEquipment.CHESTPLATE, "远古铁胸甲");
         builder.add(AncientIronEquipment.LEGGINGS, "远古铁护腿");
@@ -148,6 +163,9 @@ public interface ItemLang {
         builder.add(RDItems.DREAM_MIRROR.asItem(), "回景镜");
         builder.add(RDItems.DREAM_COCOON.asItem(), "梦茧");
         builder.add(RDItems.DREAM_SPOOL.asItem(), "缝梦梭");
+        builder.add(RDItems.DREAM_STEP.asItem(), "踏梦结");
+        builder.add(RDItems.NIGHTMARE_CRYSTAL.asItem(), "魇晶");
+        builder.add(RDItems.DIRECTED_DREAM_STEP.asItem(), "定向踏梦结");
         builder.add(RDItems.TENGU_SHIELD.asItem(), "天狗手盾");
         builder.add(RDItems.TENGU_CAMERA.asItem(), "天狗相机");
         builder.add(RDItems.HIMEKAIDOU_HATATES_PHONE.asItem(), "姬海棠果的手机");

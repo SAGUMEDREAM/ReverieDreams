@@ -45,7 +45,7 @@ public final class RabbitUnitEquipment {
                 actor.combatActionElapsedTicks() + partialTick, actor.getMainArm());
     }
 
-    /** A render-only vanilla carrier, never an entity equipment replacement or registered item. */
+    /** A render-only vanilla carrier, never an entity equipment replacement or registered dyeItem. */
     public static ItemStack carrier(ItemStack source, Part part) {
         LunarWeaponType type = type(source);
         if (type == null) return source;

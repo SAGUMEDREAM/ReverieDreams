@@ -25,6 +25,14 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 import java.util.Map;
+import java.util.HashMap;
+import java.util.UUID;
+import java.util.ArrayList;
+import java.util.concurrent.CompletableFuture;
+import cc.thonly.reverie_dreams.server.DelayedTask;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkLoads;
+import net.minecraft.world.level.ChunkPos;
 
 /**
  * Teleports the executing player to a registered Gensokyo landmark.
@@ -39,6 +47,47 @@ import java.util.Map;
 public final class TeleportLandmarkCommandService implements CommandService {
     private static final int SEARCH_RADIUS = 8;
     private static final int MAX_DESCENT = 32;
+    private static final Map<UUID, Request> PENDING = new HashMap<>();
+
+    private static final class Request {
+        final CommandSourceStack source;
+        final ServerPlayer player;
+        final ServerLevel target;
+        final GensokyoLandmark landmark;
+        final GensokyoChunkLoads loads;
+        final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> origin;
+        CompletableFuture<?> ready;
+        final long deadline = System.nanoTime() + 120_000_000_000L;
+        boolean closed;
+        Request(CommandSourceStack source, ServerPlayer player, ServerLevel target, GensokyoLandmark landmark) {
+            this.source=source; this.player=player; this.target=target; this.landmark=landmark;
+            this.origin=player.level().dimension(); this.loads=new GensokyoChunkLoads(target);
+        }
+        void close() {
+            if (closed) return;
+            closed=true;
+            loads.close();
+            PENDING.remove(player.getUUID(), this);
+        }
+        void poll() {
+            if (closed) return;
+            if (player.hasDisconnected() || !player.isAlive() || !player.level().dimension().equals(origin)) { close(); return; }
+            if (System.nanoTime() >= deadline) { source.sendFailure(Component.translatable("command.touhou.teleport.timeout")); close(); return; }
+            if (!ready.isDone()) { DelayedTask.create(source.getServer(), 1, this::poll); return; }
+            try {
+                ready.join();
+                perform(source, player, target, landmark);
+            } catch (Exception failure) {
+                source.sendFailure(Component.translatable("command.touhou.teleport.failed"));
+                org.slf4j.LoggerFactory.getLogger(TeleportLandmarkCommandService.class).warn("Landmark loading failed", failure);
+            } finally { close(); }
+        }
+    }
+
+    public static void stopped(net.minecraft.server.MinecraftServer server) {
+        for (var request : java.util.List.copyOf(PENDING.values()))
+            if (request.source.getServer() == server) request.close();
+    }
 
     private static final SuggestionProvider<CommandSourceStack> LANDMARK_SUGGESTIONS =
             (context, builder) -> {
@@ -79,7 +128,29 @@ public final class TeleportLandmarkCommandService implements CommandService {
             return 0;
         }
 
-        BlockPos landing = findLanding(gensokyo, landmark.x(), landmark.z());
+        Request previous = PENDING.get(player.getUUID());
+        if (previous != null) previous.close();
+        Request request = new Request(source, player, gensokyo, landmark);
+        PENDING.put(player.getUUID(), request);
+        source.sendSuccess(() -> Component.translatable("command.touhou.teleport.loading", landmark.displayName()), false);
+        try {
+            var futures = new ArrayList<CompletableFuture<?>>();
+            futures.add(((GensokyoChunkGenerator) gensokyo.getChunkSource().getGenerator()).prepareAuthoredStructures(gensokyo));
+            for (int x=(landmark.x()-SEARCH_RADIUS)>>4; x<=((landmark.x()+SEARCH_RADIUS)>>4); x++)
+                for (int z=(landmark.z()-SEARCH_RADIUS)>>4; z<=((landmark.z()+SEARCH_RADIUS)>>4); z++)
+                    futures.add(request.loads.load(new ChunkPos(x,z)));
+            request.ready = CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
+            request.poll();
+        } catch (Exception failure) {
+            request.close();
+            source.sendFailure(Component.translatable("command.touhou.teleport.failed"));
+            return 0;
+        }
+        return 1;
+    }
+
+    private static int perform(CommandSourceStack source, ServerPlayer player, ServerLevel gensokyo, GensokyoLandmark landmark) {
+        BlockPos landing = findLanding(gensokyo, landmark);
         if (landing == null) {
             source.sendFailure(Component.translatable(
                     "command.touhou.teleport.no_safe_position", landmark.displayName()));
@@ -102,6 +173,11 @@ public final class TeleportLandmarkCommandService implements CommandService {
             return 0;
         }
 
+        // The installer may have been idle outside this dimension; protect the first view immediately.
+        ((GensokyoChunkGenerator) gensokyo.getChunkSource().getGenerator()).generationPriority().players(
+                gensokyo.players().stream().mapToLong(p -> p.chunkPosition().pack()).toArray(),
+                source.getServer().getPlayerList().getViewDistance() + 2);
+
         source.sendSuccess(() -> Component.translatable(
                 "command.touhou.teleport.success",
                 landmark.displayName(),
@@ -111,21 +187,24 @@ public final class TeleportLandmarkCommandService implements CommandService {
     }
 
     /** Closest-first ring search around the landmark centre. */
-    private static BlockPos findLanding(ServerLevel level, int centerX, int centerZ) {
+    private static BlockPos findLanding(ServerLevel level, GensokyoLandmark landmark) {
+        int centerX=landmark.x(),centerZ=landmark.z();
+        Integer targetY=landmark.seaLevelOffset().map(offset->Math.addExact(
+                ((GensokyoChunkGenerator)level.getChunkSource().getGenerator()).mapData().seaLevel(),offset)).orElse(null);
         for (int radius = 0; radius <= SEARCH_RADIUS; radius++) {
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) {
                         continue;
                     }
-                    BlockPos landing = landingInColumn(level, centerX + dx, centerZ + dz);
+                    BlockPos landing = landingInColumn(level, centerX + dx, centerZ + dz,targetY);
                     if (landing != null) {
                         return landing;
                     }
                 }
             }
         }
-        return topOfLandmarkColumn(level, centerX, centerZ);
+        return targetY==null?topOfLandmarkColumn(level, centerX, centerZ):null;
     }
 
     private static BlockPos topOfLandmarkColumn(ServerLevel level, int x, int z) {
@@ -137,12 +216,11 @@ public final class TeleportLandmarkCommandService implements CommandService {
         return new BlockPos(x, y, z);
     }
 
-    private static BlockPos landingInColumn(ServerLevel level, int x, int z) {
-        BlockPos column = new BlockPos(x, 0, z);
-        // Structures are placed after the surface pass; force generation first.
-        level.getChunkAt(column);
-        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        int bottom = Math.max(level.getMinY(), top - MAX_DESCENT);
+    private static BlockPos landingInColumn(ServerLevel level, int x, int z,Integer targetY) {
+        // All search columns were requested asynchronously and remain ticketed.
+        if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) return null;
+        int top = targetY==null?level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z):Math.min(level.getMaxY()-1,targetY+8);
+        int bottom = Math.max(level.getMinY(), targetY==null?top-MAX_DESCENT:targetY-8);
         for (int y = top; y >= bottom; y--) {
             BlockPos candidate = new BlockPos(x, y, z);
             if (isSafeLanding(level, candidate)) {

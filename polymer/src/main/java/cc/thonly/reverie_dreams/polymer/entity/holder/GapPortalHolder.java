@@ -11,7 +11,7 @@ import org.joml.Matrix4f;
 import cc.thonly.reverie_dreams.registry.content.item.RDEntityHolderItems;
 
 /**
- * Polymer-side animation for the portal item display. The real client renderer
+ * Polymer-side animation for the portal dyeItem display. The real client renderer
  * uses a custom geometry layer; vanilla clients get this rotating billboard.
  */
 public class GapPortalHolder extends ElementHolder {

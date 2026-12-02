@@ -85,7 +85,7 @@ GensokyoChunkGenerator
 - 方块模型预览：读取 Mojang blockstate/model JSON + 纹理，显示选中方块的 3D 模型；3D 锚点结构也按 NBT 方块逐块渲染
 - BlockState 编辑：方块属性面板读取 Mojang blockstate 的 variants/multipart，生成 `namespace:id[prop=value,...]`；`surface_palette` 与 `underground.json` 都支持完整状态，旧纯方块 ID 自动按 defaultBlockState 解析。属性修改可撤销/协作同步；3D 地形表面和地下方块仍用颜色/图集近似，方块预览显示精确模型。
 - 方块属性元数据由 datagen 的 `block_states.json` 提供（id → properties/defaults），`blocks.json` 仍只含 id/颜色；两者分离，避免属性数据和颜色资源互相干扰。
-- 游戏内测试命令：`/touhou gensokyo blockstate minecraft:oak_stairs[facing=east,half=top]`（dev + gamemaster），用于验证 Java 侧 blockstate 解析。
+- 游戏内校验命令 `/touhou world gensokyo blockstate check minecraft:oak_stairs[facing=east,half=top]` 用于验证 Java 侧 blockstate 解析。幻想乡功能启用后，具有 gamemaster 权限即可使用。
 - 地下编辑：切片 Y + 笔刷 Y 下限/上限，支持一次落笔覆盖任意 Y 范围（单次最多 256 格）；2D 切片或 3D 悬空切片均可编辑；稀疏覆盖空气/方块，运行时会应用到区块生成。3D 地下模式 Shift+滚轮调整切片 Y；PageUp/PageDown 调切片，Shift+PageUp/PageDown 移动整段范围。
 - 原版 feature 装饰：dev 环境区块生成时按群系运行原版 feature（树木、花草、矿石、湖泊等），随后重新应用稀疏地下覆盖，保证编辑器数据优先；结构仍由锚点安装器负责，生产环境不生成。
 - 3D 地形分块网格：地形按 32×32 网格块缓存，笔刷只重建受影响的块；图层/调色板/全图参数变化仍全量重建，避免大地图每一笔都重建整张地形。3D 拾取使用本地格坐标，适配降采样的大地图。
@@ -138,7 +138,7 @@ GensokyoChunkGenerator
 - 地图项目：新建空白地图（单边 1–32768，总格数 ≤134,217,728，12800×10240 可用）、调整地图尺寸（裁剪/扩展，自动备份）、重新载入、60 秒自动保存开关。大地图会占用大量浏览器/Java 内存，建议先用小图验证。
 - 大地图渐进加载：先读取 1/16 概览并立即显示（12800×10240 实测约 8 秒），随后后台顺序加载完整 heightmap/biomes/surfaces，完成后解锁编辑/保存（同图实测约 2 分 18 秒）。完整加载期间显示“加载细节”，禁止编辑，避免把概览数据写回地图。服务端提供 `/api/layers/:name/overview` 与 `/api/layers/:name/tile`；当前完整细节使用整层后台加载，因为测试环境逐瓦片请求反而更慢。
 - 地图备份：保存/新建/恢复前自动备份到 `map_source/gensokyo/backups/`，保留最近 20 份；可手动创建和恢复
-- 安全重新生成幻想乡维度：编辑器地图页的“安全重新生成维度”按钮或 `/touhou gensokyo regenerate confirm` 只写入待处理标记；下次启动时在创建维度之前把旧 `world/dimensions/reverie_dreams/gensokyo` 整体移动到 `world/backups/gensokyo-regenerate-*`，再由当前 map.json 重新生成。启动前会检查 `playerdata`，如果有玩家的存档位置仍在幻想乡，会暂停并保留标记，避免把玩家生成到新地形里。命令 `/touhou gensokyo status|cancel` 可查看或取消。该功能由 `GensokyoFeature.ENABLED` 控制（当前 true，所有环境注册），需要 gamemaster 权限。
+- 安全重新生成幻想乡维度：编辑器地图页的“安全重新生成维度”按钮或 `/touhou world gensokyo regenerate confirm` 只写入待处理标记；下次启动时在创建维度之前把旧 `world/dimensions/reverie_dreams/gensokyo` 整体移动到 `world/backups/gensokyo-regenerate-*`，再由当前 map.json 重新生成。启动前会检查 `playerdata`，如果有玩家的存档位置仍在幻想乡，会暂停并保留标记，避免把玩家生成到新地形里。使用 `/touhou world gensokyo regenerate status` 查看状态，使用 `/touhou world gensokyo regenerate cancel` 取消计划。该功能由 `GensokyoFeature.ENABLED` 控制（当前 true，所有环境注册），需要 gamemaster 权限。
 - 多人协作（MVP）：SSE 在线列表、2D/3D 远程光标、地形和地下覆盖同步、结构/出生点/调色板/地形全局参数同步、事件回放、保存/重置通知。
 - 地形协作锁：笔刷等待申请成功再绘制，拖动沿途申请，5 秒续租、20 秒过期；服务端整笔校验持锁状态，拒绝无锁、过期锁、越界提交。确认提交后才释放锁；失败会回滚本地预览。矩形、地形粘贴、地形撤销/重做也走此流程。
 - 保存版本协议：保存前 `POST /api/save/begin` 携带 `baseRevision`；服务端校验当前 live revision，并用 60 秒保存会话把 `map.json`、三个 `.bin` 图层和 `underground.json` 先写入 `.save-staging/<token>`，`POST /api/save/commit` 时统一替换。提交期间拒绝新的地形/元数据操作；并发保存、过期 revision、保存期间被他人修改都会返回 409 并丢弃 staging。保存成功后 revision +1，并广播统一 checkpoint。
@@ -236,7 +236,7 @@ node world-editor-web/heightmap-import.mjs `
 3. 重新构建/重启客户端
 4. 让所有玩家离开幻想乡
 5. 点“安全重新生成维度”（世界目录默认 `fabric/runs/world`），或游戏内执行
-   `/touhou gensokyo regenerate confirm`
+   `/touhou world gensokyo regenerate confirm`
 6. 完全重启服务器/客户端
 
 下次启动时，日志会出现类似：

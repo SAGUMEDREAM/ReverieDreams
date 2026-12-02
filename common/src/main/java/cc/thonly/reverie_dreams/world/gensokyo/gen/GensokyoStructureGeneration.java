@@ -18,6 +18,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.BlockAttachedEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,6 +41,17 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
     private final ServerLevel level;
     private final List<Plan> plans = new ArrayList<>();
     private final GensokyoMapData mapData;
+    private GensokyoChunkIndex<Plan> chunkPlans;
+    private final ArrayDeque<Finalization> finalization = new ArrayDeque<>();
+    private final Map<Plan, Integer> unfinished = new IdentityHashMap<>();
+    private final Map<TemplateKey, TemplateBlocks> templateBlocks = new java.util.concurrent.ConcurrentHashMap<>();
+    private record Finalization(Plan plan, int x, int z) {}
+    private final Map<TemplateKey, Integer> templateUseCounts = new HashMap<>();
+    private record TemplateKey(Identifier id, String revision, float scale, Mirror mirror, Rotation rotation) {}
+    private record TemplateBlocks(List<StructureTemplate.StructureBlockInfo> blocks,
+                                  List<StructureTemplate.StructureEntityInfo> entities) {}
+    private GensokyoVillageDecorations villageDecorations;
+    private GensokyoFarmlands farmlands;
     private cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletAdventure adventure;
     private cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateService updates;
 
@@ -104,6 +116,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
                 }
             }
         }
+        resetFinalization();
     }
 
     public void tickAdventure() {
@@ -123,7 +136,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
         LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
         if (chunk == null || !level.areEntitiesLoaded(chunk.getPos().pack()))
             return false;
-        for (Plan plan : plans) {
+        for (Plan plan : chunkPlans.at(chunkX, chunkZ)) {
             if (plan.bounds.isInside(pos) && GensokyoStructureChunkState.has(chunk, plan.blocksKey()))
                 return !needsNeighborSupport || neighborsReady(plan, chunkX, chunkZ);
         }
@@ -136,17 +149,31 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
         for (var anchor : map.anchors())
             if ("template".equalsIgnoreCase(anchor.type()) && anchor.template() != null)
                 plans.add(new Plan(anchor));
+        var houses = GensokyoVillageJigsaw.resolve(level, map.anchors());
+        for (var anchor : houses)
+            plans.add(new Plan(anchor));
+        villageDecorations = new GensokyoVillageDecorations(level, map, houses, bounds());
+        farmlands = new GensokyoFarmlands(level, map, bounds().values());
+        for (var anchor : farmlands.anchors()) plans.add(new Plan(anchor));
+        templateUseCounts.clear();
+        for (Plan plan : plans) templateUseCounts.merge(plan.templateKey(), 1, Integer::sum);
+        chunkPlans = new GensokyoChunkIndex<>(plans, plan -> plan.bounds);
+        resetFinalization();
     }
 
     public boolean reserved(BlockPos pos) {
-        for (Plan p : plans)
+        if(GensokyoOldHellTerrain.reserved(mapData,pos)) return true;
+        if(farmlands!=null && farmlands.reserved(pos)) return true;
+        if(villageDecorations!=null && villageDecorations.reserved(pos)) return true;
+        for (Plan p : chunkPlans.at(pos.getX() >> 4, pos.getZ() >> 4))
             if (p.bounds.isInside(pos))
                 return true;
         return false;
     }
 
     public void generate(ChunkAccess chunk) {
-        for (Plan plan : plans) {
+        farmlands.generate(chunk);
+        for (Plan plan : chunkPlans.at(chunk.getPos().x(), chunk.getPos().z())) {
             if (!plan.intersects(chunk.getPos()) || GensokyoStructureChunkState.has(chunk, plan.blocksKey()))
                 continue;
             Piece piece = plan.prepare().join().get(chunk.getPos().pack());
@@ -155,50 +182,52 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
             GensokyoStructureChunkState.mark(chunk, plan.blocksKey());
             GensokyoStructureChunkState.mark(chunk, plan.revision.marker(plan.anchor.id().toString()));
         }
+        villageDecorations.generate(chunk);
     }
 
     /**
      * Main-thread decoration pass. Never loads a chunk, and never writes its structural blocks.
      */
-    public boolean finishReady(long deadline) {
-        boolean complete = true;
+    private void resetFinalization() {
+        finalization.clear();
+        unfinished.clear();
         for (Plan plan : plans) {
-            if (updates().paused(plan.anchor.id().toString())) {
-                complete = false;
-                continue;
-            }
-            boolean planComplete = true;
-            for (int cx = plan.bounds.minX() >> 4; cx <= plan.bounds.maxX() >> 4; cx++)
-                for (int cz = plan.bounds.minZ() >> 4; cz <= plan.bounds.maxZ() >> 4; cz++) {
-                    if (System.nanoTime() >= deadline)
-                        return false;
-                    LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
-                    if (chunk == null || !GensokyoStructureChunkState.has(chunk, plan.blocksKey())) {
-                        planComplete = false;
-                        continue;
-                    }
-                    if (GensokyoStructureChunkState.has(chunk, plan.entitiesKey()))
-                        continue;
-                    if (!neighborsReady(plan, cx, cz)) {
-                        planComplete = false;
-                        continue;
-                    }
-                    var future = plan.prepare();
-                    if (!future.isDone()) {
-                        planComplete = false;
-                        continue;
-                    }
-                    Piece piece = future.join().get(chunk.getPos().pack());
-                    if (piece == null || piece.spawnEntities(level, plan))
-                        GensokyoStructureChunkState.mark(chunk, plan.entitiesKey());
-                    else
-                        planComplete = false;
+            int count = 0;
+            for (int x = plan.bounds.minX() >> 4; x <= plan.bounds.maxX() >> 4; x++)
+                for (int z = plan.bounds.minZ() >> 4; z <= plan.bounds.maxZ() >> 4; z++) {
+                    finalization.addLast(new Finalization(plan, x, z));
+                    count++;
                 }
-            if (planComplete)
-                level.getDataStorage().computeIfAbsent(cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapInstallState.TYPE).markInstalled(plan.anchor.id().toString());
-            complete &= planComplete;
+            unfinished.put(plan, count);
         }
-        return complete;
+    }
+
+    public boolean finishReady(long deadline) {
+        // Each deferred chunk is visited at most once per call; keep progress across ticks.
+        int remaining = finalization.size();
+        while (remaining-- > 0 && System.nanoTime() < deadline) {
+            Finalization task = finalization.removeFirst();
+            Plan plan = task.plan();
+            LevelChunk chunk = level.getChunkSource().getChunkNow(task.x(), task.z());
+            boolean done = false;
+            if (!updates().paused(plan.anchor.id().toString()) && chunk != null
+                    && GensokyoStructureChunkState.has(chunk, plan.blocksKey())) {
+                done = GensokyoStructureChunkState.has(chunk, plan.entitiesKey());
+                if (!done && neighborsReady(plan, task.x(), task.z())) {
+                    var future = plan.prepare();
+                    if (future.isDone()) {
+                        Piece piece = future.join().get(chunk.getPos().pack());
+                        done = piece == null || piece.spawnEntities(level, plan);
+                        if (done) GensokyoStructureChunkState.mark(chunk, plan.entitiesKey());
+                    }
+                }
+            }
+            if (!done) finalization.addLast(task);
+            else if (unfinished.compute(plan, (ignored, count) -> count - 1) == 0)
+                level.getDataStorage().computeIfAbsent(cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapInstallState.TYPE)
+                        .markInstalled(plan.anchor.id().toString());
+        }
+        return finalization.isEmpty();
     }
 
     private boolean neighborsReady(Plan plan, int cx, int cz) {
@@ -207,7 +236,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
                 LevelChunk neighbor = level.getChunkSource().getChunkNow(cx + dx, cz + dz);
                 if (neighbor == null || !level.areEntitiesLoaded(neighbor.getPos().pack()))
                     return false;
-                for (Plan other : plans)
+                for (Plan other : chunkPlans.at(cx + dx, cz + dz))
                     if (other.intersects(neighbor.getPos()) && !GensokyoStructureChunkState.has(neighbor, other.blocksKey()))
                         return false;
             }
@@ -217,14 +246,6 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
     /**
      * Explicit repair of loaded legacy chunks. Normal loading never repaints an edited old building.
      */
-    public void repair(Identifier anchorId) {
-        try {
-            updates().enqueue(anchorId.toString(), true, false);
-        } catch (java.io.IOException e) {
-            throw new java.io.UncheckedIOException(e);
-        }
-    }
-
     public List<Identifier> anchors() {
         return plans.stream().map(p -> p.anchor.id()).toList();
     }
@@ -237,10 +258,21 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
     }
 
     public void reloadCatalogue() {
+        templateBlocks.clear();
         plans.clear();
         for (var anchor : mapData.anchors())
             if ("template".equalsIgnoreCase(anchor.type()) && anchor.template() != null)
                 plans.add(new Plan(anchor));
+        var houses = GensokyoVillageJigsaw.resolve(level, mapData.anchors());
+        for (var anchor : houses)
+            plans.add(new Plan(anchor));
+        villageDecorations = new GensokyoVillageDecorations(level, mapData, houses, bounds());
+        farmlands = new GensokyoFarmlands(level, mapData, bounds().values());
+        for (var anchor : farmlands.anchors()) plans.add(new Plan(anchor));
+        templateUseCounts.clear();
+        for (Plan plan : plans) templateUseCounts.merge(plan.templateKey(), 1, Integer::sum);
+        chunkPlans = new GensokyoChunkIndex<>(plans, plan -> plan.bounds);
+        resetFinalization();
         adventure = null;
     }
 
@@ -332,7 +364,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
                     LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
                     if (chunk == null)
                         return false;
-                    for (Plan other : plans)
+                    for (Plan other : chunkPlans.at(cx, cz))
                         if (other.intersects(chunk.getPos()) && !GensokyoStructureChunkState.has(chunk, other.blocksKey()))
                             return false;
                 }
@@ -354,43 +386,40 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
             }
         }
 
+        private TemplateKey templateKey() {
+            return new TemplateKey(anchor.template(), revision.metadata().contentSha256(), anchor.scale(), mirror, rotation);
+        }
+
         Map<Long, Piece> compile() {
-            var manager = level.getStructureManager();
-            StructureTemplate template = manager.get(anchor.template()).orElseThrow(() -> new IllegalStateException("Missing fixed template " + anchor.template()));
-            if (Math.abs(anchor.scale() - 1) > 1e-5)
-                template = GensokyoMapInstaller.scaledTemplate(level, template, anchor.scale());
-            if (template == null)
-                throw new IllegalStateException("Could not scale fixed template " + anchor.template());
-            var access = (StructureTemplateAccessor) (Object) template;
+            TemplateKey templateKey = templateKey();
+            TemplateBlocks base = templateUseCounts.getOrDefault(templateKey, 0) > 1
+                    ? templateBlocks.computeIfAbsent(templateKey, ignored -> compileTemplate()) : compileTemplate();
             Map<Long, Builder> builders = new HashMap<>();
-            if (access.reverie$getPalettes().size() != 1)
-                throw new IllegalStateException("Fixed templates require a deterministic single palette");
             var addedChests = cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletAdventure.newTreasurePositions(level, anchor);
-            for (var info : access.reverie$getPalettes().getFirst().blocks()) {
-                BlockPos pos = transform(info.pos());
+            for (var info : base.blocks()) {
+                BlockPos pos = info.pos().offset(anchor.pos());
                 if (anchor.integrity() < 1 && RandomSource.create(net.minecraft.util.Mth.getSeed(pos) ^ level.getSeed()).nextFloat() > anchor.integrity())
                     continue;
                 long chunk = chunkKey(pos.getX() >> 4, pos.getZ() >> 4);
                 Builder builder = builders.computeIfAbsent(chunk, k -> new Builder());
                 int packed = (pos.getY() << 8) | ((pos.getZ() & 15) << 4) | (pos.getX() & 15);
                 builder.positions.add(packed);
-                builder.states.add((addedChests.contains(pos) ? net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState() : info.state()).mirror(mirror).rotate(rotation));
                 CompoundTag sourceTag = info.nbt();
+                BlockState state = addedChests.contains(pos) ? net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState().mirror(mirror).rotate(rotation) : info.state();
+                builder.states.add(state);
                 if (addedChests.contains(pos)) {
                     sourceTag = new CompoundTag();
                     sourceTag.putString("id", "minecraft:chest");
                 }
                 if (sourceTag != null) {
                     CompoundTag tag = sourceTag.copy();
-                    tag.putInt("x", pos.getX());
-                    tag.putInt("y", pos.getY());
-                    tag.putInt("z", pos.getZ());
+                    tag.putInt("x", pos.getX()); tag.putInt("y", pos.getY()); tag.putInt("z", pos.getZ());
                     builder.blockEntities.put(packed, tag);
                 }
             }
             addExteriorTerrainRepairs(builders);
             int index = 0;
-            for (var source : access.reverie$getEntities()) {
+            for (var source : base.entities()) {
                 Vec3 pos = transform(source.pos);
                 BlockPos blockPos = transform(source.blockPos);
                 CompoundTag tag = source.nbt.copy();
@@ -415,8 +444,40 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
             builders.forEach((chunk, b) -> result.put(chunk, new Piece(chunk, b.positions.toIntArray(), b.states.toArray(BlockState[]::new),
                     Map.copyOf(b.blockEntities), List.copyOf(b.entities), Set.copyOf(b.terrainRepairs))));
             // The compact per-chunk representation owns copied NBT; retain no giant template object.
-            manager.remove(anchor.template());
             return Map.copyOf(result);
+        }
+
+        private TemplateBlocks compileTemplate() {
+            var manager = level.getStructureManager();
+            var template = manager.get(anchor.template()).orElseThrow(() -> new IllegalStateException("Missing fixed template " + anchor.template()));
+            if (Math.abs(anchor.scale() - 1) > 1e-5) template = GensokyoMapInstaller.scaledTemplate(level, template, anchor.scale());
+            if (template == null) throw new IllegalStateException("Could not scale fixed template " + anchor.template());
+            var access = (StructureTemplateAccessor) (Object) template;
+            if (access.reverie$getPalettes().size() != 1) throw new IllegalStateException("Fixed templates require a deterministic single palette");
+            var blocks = new ArrayList<StructureTemplate.StructureBlockInfo>();
+            var states = new IdentityHashMap<BlockState, BlockState>();
+            for (var info : access.reverie$getPalettes().getFirst().blocks()) {
+                BlockState state = info.state();
+                CompoundTag tag = info.nbt();
+                if (state.is(net.minecraft.world.level.block.Blocks.JIGSAW)) {
+                    if (tag == null) throw new IllegalStateException("Jigsaw without final_state: " + anchor.template());
+                    try {
+                        state = net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(
+                                level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK),
+                                tag.getStringOr("final_state", "minecraft:air"), false).blockState();
+                    } catch (com.mojang.brigadier.exceptions.CommandSyntaxException failure) {
+                        throw new IllegalStateException("Invalid jigsaw final_state in " + anchor.template(), failure);
+                    }
+                    tag = null;
+                }
+                blocks.add(new StructureTemplate.StructureBlockInfo(
+                        StructureTemplate.transform(info.pos(), mirror, rotation, BlockPos.ZERO),
+                        states.computeIfAbsent(state, value -> value.mirror(mirror).rotate(rotation)), tag == null ? null : tag.copy()));
+            }
+            var entities = access.reverie$getEntities().stream().map(entity ->
+                    new StructureTemplate.StructureEntityInfo(entity.pos, entity.blockPos, entity.nbt.copy())).toList();
+            manager.remove(anchor.template());
+            return new TemplateBlocks(List.copyOf(blocks), entities);
         }
 
         private void addExteriorTerrainRepairs(Map<Long, Builder> builders) {
@@ -493,6 +554,12 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
                         chunk.setBlockEntity(entity);
                     } else
                         chunk.setBlockEntityNbt(nbt.copy());
+                } else if (state.hasBlockEntity() && chunk.getBlockEntity(pos) == null) {
+                    // ProtoChunk stores states only; create optional defaults for rendering.
+                    // Multi-block decorations may return null for their non-controller cells.
+                    var entity = ((EntityBlock) state.getBlock()).newBlockEntity(pos, state);
+                    if (entity != null)
+                        chunk.setBlockEntity(entity);
                 }
             }
             chunk.markUnsaved();

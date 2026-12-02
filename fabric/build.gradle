@@ -55,7 +55,10 @@ dependencies {
     compileOnly("maven.modrinth:ti3tgKQn:${bil_fabric_version_id}")
     compileOnly("eu.pb4:booklet:${booklet_version}")
     // YSM
+    // Sparkle Morpher
     compileOnly("maven.modrinth:jQtfvgHC:8wyElIa7") // Sparkle Morpher 2.3.2, Fabric 26.1.2
+    // Fox Model Loader
+
     compileOnly files('libs/camera-obscura-1.2.3+26.1.jar')
     implementation include("eu.pb4:sgui:[${sgui_fabric_version}]")
 //    implementation files('libs/camera-obscura-2.0.0-beta.1+26.1-release.jar')

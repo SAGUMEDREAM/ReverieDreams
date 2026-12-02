@@ -13,7 +13,7 @@ import net.minecraft.world.entity.EntityType;
 
 /**
  * Polymer fallback for the cursed decoy: vanilla clients only receive a marker
- * entity, while the doll model is rendered through a virtual item display.
+ * entity, while the doll model is rendered through a virtual dyeItem display.
  */
 public record CursedDecoyImpl(CursedDecoyEntity source) implements PolymerEntity, PolymerHolderEntity {
     public CursedDecoyImpl {

@@ -141,8 +141,8 @@ DanmakuDirector（服务端唯一 tick 调度）
 ## 4. 使用方式
 
 - 命令：
-  - `/touhou get_pattern_card <pattern>` 获得图案符卡
-  - `/touhou cast_pattern <pattern>` 直接以自己为中心施放图案
+  - `/touhou danmaku give pattern <pattern>` 获得图案符卡
+  - `/touhou danmaku cast <pattern>` 直接以自己为中心施放图案
 - 物品组件：符卡物品（`reverie_dreams:spellcard`）带 `danmaku_pattern` 组件时，右键施放对应图案；
   旧符卡（`spell_card_component`）仍然走旧 `SpellcardRenderer`。
 - 创造模式物品栏「弹幕」页会列出全部图案卡。

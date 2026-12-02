@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "reverie_dreams:nightmare_crystal",
+  "base": "reverie_dreams:dream_step",
+  "result": {
+    "id": "reverie_dreams:directed_dream_step"
+  },
+  "template": "minecraft:amethyst_shard"
+}

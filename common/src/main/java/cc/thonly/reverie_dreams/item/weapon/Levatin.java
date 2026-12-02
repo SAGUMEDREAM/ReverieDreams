@@ -92,7 +92,7 @@ public class Levatin extends SwordItem {
 
     public static MutableComponent formDescription(ItemStack stack) {
         return Component.translatable("item.reverie_dreams.levatin.form",
-                Component.translatable("item.reverie_dreams.levatin.form." + (isFlameForm(stack) ? "flame" : "staff")));
+                Component.translatable("dyeItem.reverie_dreams.levatin.form." + (isFlameForm(stack) ? "flame" : "staff")));
     }
 
     @Override

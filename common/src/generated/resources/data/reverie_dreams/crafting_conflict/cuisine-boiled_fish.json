@@ -1,5 +1,5 @@
 {
-  "item": "reverie_dreams:cuisine/boiled_fish",
+  "dyeItem": "reverie_dreams:cuisine/boiled_fish",
   "values": [
     "reverie_dreams:meat",
     "reverie_dreams:sweet",

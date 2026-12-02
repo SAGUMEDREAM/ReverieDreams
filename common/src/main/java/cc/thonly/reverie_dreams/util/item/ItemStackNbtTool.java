@@ -22,7 +22,7 @@ public interface ItemStackNbtTool {
     static Optional<ItemStack> fromNbt(RegistryAccess registryAccess, CompoundTag compoundTag) {
         RegistryOps<Tag> ops = registryAccess.createSerializationContext(NbtOps.INSTANCE);
         return ItemStack.CODEC.parse(ops, compoundTag).resultOrPartial((error) -> {
-            LOGGER.log(Level.SEVERE, String.format("Tried to load invalid item: '%s'", error));
+            LOGGER.log(Level.SEVERE, String.format("Tried to load invalid dyeItem: '%s'", error));
         });
     }
 }

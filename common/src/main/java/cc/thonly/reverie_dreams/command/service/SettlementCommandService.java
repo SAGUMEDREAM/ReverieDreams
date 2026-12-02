@@ -76,7 +76,7 @@ public final class SettlementCommandService implements CommandService {
                                         .then(Commands.argument("source_box", BlockPosArgument.blockPos())
                                                 .then(Commands.argument("destination_site", IdentifierArgument.id())
                                                         .then(Commands.argument("destination_box", BlockPosArgument.blockPos())
-                                                                .then(Commands.argument("item", ItemArgument.item(commandContext))
+                                                                .then(Commands.argument("dyeItem", ItemArgument.item(commandContext))
                                                                         .then(Commands.argument("count", IntegerArgumentType.integer(1))
                                                                                 .executes(this::executeHaul)))))))))
                 .then(Commands.literal("task")
@@ -177,7 +177,7 @@ public final class SettlementCommandService implements CommandService {
         BlockPos sourceBox = BlockPosArgument.getBlockPos(context, "source_box");
         Identifier destinationSite = IdentifierArgument.getId(context, "destination_site");
         BlockPos destinationBox = BlockPosArgument.getBlockPos(context, "destination_box");
-        var item = ItemArgument.getItem(context, "item").item().value();
+        var item = ItemArgument.getItem(context, "dyeItem").item().value();
         int count = IntegerArgumentType.getInteger(context, "count");
         boolean queued = SettlementPilotData.queueHaul(
                 carrier, sourceSite, sourceBox, destinationSite, destinationBox, item, count);

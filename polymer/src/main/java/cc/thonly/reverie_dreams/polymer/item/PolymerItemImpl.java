@@ -94,10 +94,10 @@ public class PolymerItemImpl implements PolymerItem, PolymerClientDecoded {
     public void modifyBasePolymerItemStack(ItemStack out, ItemStack stack, PacketContext context, HolderLookup.Provider lookup) {
         PolymerItem.super.modifyBasePolymerItemStack(out, stack, context, lookup);
         if (this.item instanceof WeaponOfTheMoon weapon) {
-            // Vanilla clients use the replacement item's durability bar for ammunition.
+            // Vanilla clients use the replacement dyeItem's durability bar for ammunition.
             out.set(DataComponents.MAX_DAMAGE, weapon.capacity());
             out.set(DataComponents.DAMAGE, weapon.capacity() - weapon.getRounds(stack));
-            // A vanilla consumable can hold use without the bow item's hard-coded drawing pose.
+            // A vanilla consumable can hold use without the bow dyeItem's hard-coded drawing pose.
             out.set(DataComponents.CONSUMABLE, new Consumable(3600, weapon.getUseAnimation(stack),
                     Holder.direct(SoundEvents.EMPTY), false, List.of()));
         }

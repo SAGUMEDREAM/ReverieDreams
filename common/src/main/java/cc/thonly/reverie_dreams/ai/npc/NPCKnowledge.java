@@ -56,10 +56,10 @@ public final class NPCKnowledge {
     public static String lookup(NPCSimpleEntity npc, String requested, int offset) {
         var candidates = matches(requested);
         if (candidates.isEmpty())
-            return "Failed: no registered item matches this ID/name. Try search_items with a shorter name.";
+            return "Failed: no registered dyeItem matches this ID/name. Try search_items with a shorter name.";
         var best = candidates.getFirst();
         if (best.rank > 2 || candidates.size() > 1 && candidates.get(1).rank == best.rank) {
-            return search(requested, 0); // Ambiguity is a result, never silently pick an item.
+            return search(requested, 0); // Ambiguity is a result, never silently pick an dyeItem.
         }
         JsonObject result = item(best.item);
         result.addProperty("recipe_scope", "Currently loaded vanilla/third-party server recipes and mod custom recipes. Special recipes without resolvable outputs may be omitted; no result does not prove unobtainability.");
@@ -127,7 +127,7 @@ public final class NPCKnowledge {
 
     private static JsonObject item(Item item) {
         JsonObject data = new JsonObject();
-        data.addProperty("item", BuiltInRegistries.ITEM.getKey(item).toString());
+        data.addProperty("dyeItem", BuiltInRegistries.ITEM.getKey(item).toString());
         data.add("names", ChatProvider.GSON.toJsonTree(NPCItemNames.of(item)));
         data.addProperty("max_stack_size", new ItemStack(item).getMaxStackSize());
         return data;

@@ -38,6 +38,7 @@ public class DecorationCreativeTab implements ItemGroupContentHelper {
     /** Leaves are shared with their existing tabs; other entries also define general-tab exclusions. */
     public static Set<Item> getItems() {
         Set<Item> items = new LinkedHashSet<>();
+        cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks.ALL.forEach(block -> items.add(block.asItem()));
 
         // Building materials, grouped by wood/stone family.
         for (WoodBundle wood : WoodBundle.INSTANCES) {
@@ -102,6 +103,7 @@ public class DecorationCreativeTab implements ItemGroupContentHelper {
         });
 
         // Lighting and garden decorations.
+        add(items, RDBlocks.NETHERWORLD_BARRIER);
         add(items, RDBlocks.CHOCHIN, RDBlocks.ANDON, RDBlocks.STONE_LANTERN,
                 RDBlocks.RAKED_GRAVEL, RDBlocks.STEPPING_STONE, RDBlocks.TSUKUBAI,
                 RDBlocks.YOTSUME_GAKI, RDBlocks.BAMBOO_FENCE);

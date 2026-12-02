@@ -72,11 +72,11 @@ public class DanmakuType implements SerializableProvider<DanmakuType>, RegistryE
      */
     private final int speedVersion;
     /**
-     * Number of shots before the item breaks; also a per-type power budget.
+     * Number of shots before the dyeItem breaks; also a per-type power budget.
      */
     private final int durability;
     /**
-     * Per-use cooldown; independent from the item's legacy display component.
+     * Per-use cooldown; independent from the dyeItem's legacy display component.
      */
     private final int cooldownTicks;
     /**
@@ -172,28 +172,50 @@ public class DanmakuType implements SerializableProvider<DanmakuType>, RegistryE
         this.itemHolder = ItemDelegate.of(itemSupplier);
     }
 
-    @SuppressWarnings({"deprecation", "OptionalGetWithoutIsPresent"})
     public Supplier<List<Tuple<Item, ItemStackTemplate>>> getColorPairs() {
-        List<Tuple<Item, ItemStackTemplate>> pairList = new LinkedList<>();
-        ItemStackTemplate defaultStack = new ItemStackTemplate(this.itemHolder.asItem());
-        for (Map.Entry<Item, Long> itemLongEntry : ItemColor.getView().entrySet()) {
-            Item dyeItem = itemLongEntry.getKey();
-            ItemStackTemplate template = new ItemStackTemplate(defaultStack.item(), defaultStack.count(), defaultStack.components());
-            int color = itemLongEntry.getValue().intValue();
+        return () -> {
+            List<Tuple<Item, ItemStackTemplate>> pairList = new LinkedList<>();
+            for (ItemColor itemColor : BuiltInBiRegistryProviders.ITEM_COLOR.values()) {
+                pairList.add(new Tuple<>(itemColor.dyeItem().value(), this.getColoredTemplate(itemColor)));
+            }
+            return pairList;
+        };
+    }
+
+    /** Shared template; create a stack before applying instance-specific changes. */
+    @SuppressWarnings("OptionalGetWithoutIsPresent")
+    public ItemStackTemplate getColoredTemplate(ItemColor itemColor) {
+        return itemColor.view(ColorDanmakuTypeItemStackTemplate.class).getOrCreate(this.id, () -> {
+            int color = itemColor.color().intValue();
+            ItemStackTemplate template = new ItemStackTemplate(this.itemHolder.asItem());
+
             Component hoverName = ItemStackTemplateHelper.getHoverName(template);
             Style style = hoverName.getStyle().withColor(brighten(color, 1.25f));
             Component colored = hoverName.copy().setStyle(style);
-            String gid = "%s_%s_%s".formatted(template.item().unwrapKey().get().identifier(), dyeItem.builtInRegistryHolder().key().identifier(), color);
+
+            String gid = "%s_%s_%s".formatted(
+                    template.item().unwrapKey().get().identifier(),
+                    itemColor.dyeItem().unwrapKey().get().identifier(),
+                    color
+            );
+
             UUID uuid = UUID.nameUUIDFromBytes(gid.getBytes(StandardCharsets.UTF_8));
+
             ItemStackTemplateHelper.modify(template, (old, modifier) -> {
                 modifier.set(DataComponents.ITEM_NAME, colored);
-                modifier.set(DataComponents.DYED_COLOR, new DyedItemColor(itemLongEntry.getValue().intValue()));
-                modifier.set(DataComponents.USE_COOLDOWN, new UseCooldown(0.5f, Optional.of(Identifier.parse(uuid.toString()))));
+                modifier.set(DataComponents.DYED_COLOR, new DyedItemColor(color));
+                modifier.set(
+                        DataComponents.USE_COOLDOWN,
+                        new UseCooldown(
+                                0.5f,
+                                Optional.of(Identifier.parse(uuid.toString()))
+                        )
+                );
             });
-            pairList.add(new Tuple<>(dyeItem, template));
-        }
-        return () -> pairList;
+            return new ColorDanmakuTypeItemStackTemplate(template);
+        }).template();
     }
+
 
     private int brighten(int color, float factor) {
         int r = (color >> 16) & 0xFF;
@@ -235,5 +257,9 @@ public class DanmakuType implements SerializableProvider<DanmakuType>, RegistryE
     @Override
     public Codec<DanmakuType> getCodec() {
         return CODEC;
+    }
+
+    public record ColorDanmakuTypeItemStackTemplate(ItemStackTemplate template) {
+
     }
 }

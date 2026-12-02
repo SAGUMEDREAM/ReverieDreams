@@ -34,7 +34,7 @@ public class SpellCardCharacterTagProvider extends AbstractCustomRegistryTagProv
                 continue;
             }
             // entity.reverie_dreams.yuyuko -> yuyuko
-            // item.reverie_dreams.spellcard.character.inaba_tewi -> inaba_tewi
+            // dyeItem.reverie_dreams.spellcard.character.inaba_tewi -> inaba_tewi
             String characterPath = characterKey.substring(characterKey.lastIndexOf('.') + 1);
             var appender = appenders.computeIfAbsent(characterPath, path -> {
                 TagKey<DanmakuPattern> tag = TagKey.create(BuiltInRegistryProviders.DANMAKU_PATTERN.key(), ReverieDreams.id(path));

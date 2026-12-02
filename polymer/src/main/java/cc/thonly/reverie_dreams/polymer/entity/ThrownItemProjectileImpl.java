@@ -18,7 +18,7 @@ public record ThrownItemProjectileImpl(ThrowableItemProjectile projectile) imple
     @Override
     public void modifyRawTrackedData(List<SynchedEntityData.DataValue<?>> data, ServerPlayer player, boolean initial) {
         if (initial) {
-            // The server's default item differs from the snowball client's default.
+            // The server's default dyeItem differs from the snowball client's default.
             var item = ThrowableItemProjectile.DATA_ITEM_STACK;
             data.removeIf(value -> value.id() == item.id());
             data.add(SynchedEntityData.DataValue.create(item, projectile.getItem().copy()));

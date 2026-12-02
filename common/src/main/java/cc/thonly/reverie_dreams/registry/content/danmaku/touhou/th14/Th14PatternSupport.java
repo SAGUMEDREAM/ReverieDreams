@@ -50,7 +50,7 @@ final class Th14PatternSupport {
     }
 
     private static String characterKey(String owner) {
-        return owner.startsWith("item.") ? owner : "entity.reverie_dreams." + owner;
+        return owner.startsWith("dyeItem.") ? owner : "entity.reverie_dreams." + owner;
     }
 
     static int ticks(int frames) {

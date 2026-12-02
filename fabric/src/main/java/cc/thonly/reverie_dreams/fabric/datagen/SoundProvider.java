@@ -15,6 +15,12 @@ public class SoundProvider extends AbstractSoundProvider {
 
     @Override
     public void configured() {
+        SulfurDataProvider.source().getAsJsonObject("sounds").entrySet().forEach(entry -> {
+            var id = net.minecraft.resources.Identifier.fromNamespaceAndPath("reverie_dreams", entry.getKey());
+            add(id, new cc.thonly.reverie_dreams.fabric.datagen.entry.SoundEventBuilder(id) {
+                @Override public com.google.gson.JsonElement toObject() { return entry.getValue().deepCopy(); }
+            });
+        });
         this.addWithRecords(RDJukeboxSongs.HR01_01, null);
         this.addWithRecords(RDJukeboxSongs.HR02_08, null);
         this.addWithRecords(RDJukeboxSongs.HR03_01, null);

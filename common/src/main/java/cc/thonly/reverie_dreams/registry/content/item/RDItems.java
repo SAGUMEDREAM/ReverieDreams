@@ -139,6 +139,13 @@ public class RDItems {
             new Item.Properties().stacksTo(16));
     public static final ItemDelegate DREAM_SPOOL = registerItem("dream_spool", DreamSpoolItem::new,
             new Item.Properties().stacksTo(1));
+    public static final ItemDelegate DREAM_STEP = registerItem("dream_step", DreamStepItem::new,
+            new Item.Properties().durability(128).rarity(Rarity.UNCOMMON).repairable(DREAM_CRYSTAL_FRAGMENT.asItem()));
+    public static final ItemDelegate NIGHTMARE_CRYSTAL = registerItem("nightmare_crystal", Item::new,
+            new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final ItemDelegate DIRECTED_DREAM_STEP = registerItem("directed_dream_step", props -> new DreamStepItem(props, true),
+            new Item.Properties().durability(128).rarity(Rarity.RARE).repairable(DREAM_CRYSTAL_FRAGMENT.asItem())
+                    .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
     public static final ItemDelegate TENGU_SHIELD = registerItem("tengu_shield", props -> new TenguShieldItem(props
             .stacksTo(1)
             .durability(600)
@@ -206,7 +213,7 @@ public class RDItems {
     public static final ItemDelegate YUKA_FLOWER_UMBRELLA = registerItem("yuka_flower_umbrella", props -> new YukaFlowerUmbrella(1f, -2.4f, props), new Item.Properties());
     public static final ItemDelegate MAPLE_LEAF_FAN = registerItem("maple_leaf_fan", props -> new MapleLeafFan(1f, -2.4f, props), new Item.Properties());
     public static final ItemDelegate IBUKIHO = registerItem("ibukiho", props -> new Ibukiho(1f, -2.4f, props.useCooldown(130f).fireResistant().food(new FoodProperties.Builder().alwaysEdible().saturationModifier(-4f).build(), Consumable.builder().consumeSeconds(3f).soundAfterConsume(SoundEvents.GENERIC_DRINK).build())), new Item.Properties());
-    public static final ItemDelegate SWORD_OF_HISOU = registerItem("sword_of_hisou", props -> new SwordOfHisou(1.5f, -2.4f, props), new Item.Properties());
+    public static final ItemDelegate SWORD_OF_HISOU = registerItem("sword_of_hisou", props -> new SwordOfHisou(2.5f, -2.4f, props), new Item.Properties());
     public static final ItemDelegate MANPOZUCHI = registerItem("manpozuchi", props -> new ManpozuchiItem(3.5f, -2.5f, props), new Item.Properties());
     public static final ItemDelegate NUE_TRIDENT = registerItem("nue_trident", props -> new NueTrident(3.5f, -2.8f, props), new Item.Properties());
     public static final ItemDelegate TRUMPET_GUN = registerItem("trumpet_gun", props -> new TrumpetGun(props.stacksTo(1).durability(150).repairable(Items.GOLD_BLOCK)), new Item.Properties());
@@ -297,6 +304,7 @@ public class RDItems {
     public static void initialize() {
         cc.thonly.reverie_dreams.item.AncientIronEquipment.initialize();
         RDWorkshopItems.initialize();
+        RDMedicineItems.initialize();
         AliasManager.register(Registries.ITEM, ReverieDreams.id("danmaku_recipe_creator"), DANMAKU_SHAPE_CREATOR.getId());
         AliasManager.register(Registries.ITEM, ReverieDreams.id("spell_card_template"), SPELL_CARD_TEMPLATE.getId());
         AliasManager.register(Registries.ITEM, ReverieDreams.id("weapon_of_the_moon"), ReverieDreams.id(LunarWeaponType.RIFLE.itemPath()));

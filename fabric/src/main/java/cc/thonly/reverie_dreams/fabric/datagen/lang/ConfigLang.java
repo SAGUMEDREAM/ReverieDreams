@@ -5,8 +5,8 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider.Transl
 
 public interface ConfigLang {
     static void add(TranslationBuilder builder) {
-        builder.add("restaurant.reverie_dreams.guest_generic", "顾客类型：通用（无专属顾客配置）");
-        builder.add("restaurant.reverie_dreams.guest_defined", "顾客类型：专属配置（保留个人喜好与评价）");
+        builder.add("restaurant.reverie_dreams.guest_generic", "顾客类型：通用");
+        builder.add("restaurant.reverie_dreams.guest_defined", "顾客类型：专属档案");
         builder.add(RDBlocks.MYSTIA_BELL.asBlock(), "夜雀钟");
         builder.add(RDBlocks.MENU_BOOK.asBlock(), "菜单本");
         builder.add("restaurant.reverie_dreams.owner_only", "只有放置者或创造模式玩家能管理这家店。");
@@ -38,7 +38,7 @@ public interface ConfigLang {
         builder.add("restaurant.reverie_dreams.open", "敲钟开店");
         builder.add("restaurant.reverie_dreams.close", "敲钟打烊（当前订单可完成）");
         builder.add("restaurant.reverie_dreams.remove", "点击下架；已接订单保留原菜单");
-        builder.add("restaurant.reverie_dreams.add", "点击上架；只设置菜单，不消耗物品");
+        builder.add("restaurant.reverie_dreams.add", "点击上架（不会消耗手中物品）");
         builder.add("restaurant.reverie_dreams.menu_limit", "菜品和饮品各最多上架128种。");
         builder.add("restaurant.reverie_dreams.foods", "菜品目录");
         builder.add("restaurant.reverie_dreams.drinks", "饮品目录");
@@ -51,7 +51,7 @@ public interface ConfigLang {
         builder.add("restaurant.reverie_dreams.help", "菜单本设置菜品；夜雀钟绑定菜单并控制开店、打烊。");
         builder.add("restaurant.reverie_dreams.apply", "应用搜索");
         builder.add("restaurant.reverie_dreams.no_order", "顾客当前没有可提交的订单，请确认店铺营业及菜单设置。");
-        builder.add("restaurant.reverie_dreams.off_menu", "这件物品不在当前订单的菜单中，没有消耗物品。");
+        builder.add("restaurant.reverie_dreams.off_menu", "当前订单不需要这件物品。");
         builder.add("gui.reverie_dreams.task_reason.restaurant_closed", "等待营业的夜雀钟及有效菜单");
         builder.add("gui.reverie_dreams.task_reason.restaurant_no_preference", "菜单暂无符合客人口味的菜品或饮品");
         builder.add("gui.reverie_dreams.task_reason.restaurant_unloaded", "店铺区块未加载，订单计时暂停");
@@ -145,15 +145,15 @@ public interface ConfigLang {
         builder.add("text.autoconfig.reverie_dreams.option.chestSortClaimEmptyChests", "分类时认领空箱");
         builder.add("text.autoconfig.reverie_dreams.option.chestSortClaimEmptyChests.@Tooltip", "允许将未挂分类展示框的空箱作为新的分类箱。关闭后仍可使用已有同类物品的箱子和展示框指定的箱子。");
         builder.add("text.autoconfig.reverie_dreams.option.chestSortReserveFood", "分类时保留的食物数量");
-        builder.add("text.autoconfig.reverie_dreams.option.chestSortReserveFood.@Tooltip", "NPC 普通背包中每种食物保留的数量，默认16，0表示不保留。装备槽不参与分类；从输入箱搬运的货物不受此保留数影响。");
+        builder.add("text.autoconfig.reverie_dreams.option.chestSortReserveFood.@Tooltip", "分类时 NPC 背包中每种食物保留的数量（默认 16，0 为不保留，不影响装备栏和输入箱货物）。");
         builder.add("text.autoconfig.reverie_dreams.option.chestSortReserveTools", "分类时保留的耐久物品数量");
-        builder.add("text.autoconfig.reverie_dreams.option.chestSortReserveTools.@Tooltip", "NPC 普通背包中每种有耐久度物品保留的数量，默认1，0表示不保留。身上装备及主副手始终不会被分类存走。");
+        builder.add("text.autoconfig.reverie_dreams.option.chestSortReserveTools.@Tooltip", "分类时 NPC 背包中每种耐久物品保留的数量（默认 1，0 为不保留，不会存走穿戴装备和手持物）。");
         builder.add("text.autoconfig.reverie_dreams.option.chestSortCategoryTags", "展示框分类标签白名单");
         builder.add("text.autoconfig.reverie_dreams.option.chestSortCategoryTags.@Tooltip", "类别模式按此列表顺序选择样本所属的第一个标签；只接收同标签物品。没有匹配标签时退回按物品分类。最多64个物品标签ID。");
-        builder.add("gui.reverie_dreams.storage.help.item", "把物品放进箱子上的展示框，即可指定分类。");
+        builder.add("gui.reverie_dreams.storage.help.dyeItem", "把物品放进箱子上的展示框，即可指定分类。");
         builder.add("gui.reverie_dreams.storage.help.rotation", "每旋转2次切换：物品 → 类别 → 输入 → 溢出。");
         builder.add("gui.reverie_dreams.storage.help.range", "使用配置的工作半径；装备不动，只从输入箱取货。");
-        builder.add("message.reverie_dreams.storage.mode.item", "物品分类：接收 %s；再旋转2次切换模式。");
+        builder.add("message.reverie_dreams.storage.mode.dyeItem", "物品分类：接收 %s；再旋转2次切换模式。");
         builder.add("message.reverie_dreams.storage.mode.category", "类别分类：以 %s 为样本，按标签白名单分类。");
         builder.add("message.reverie_dreams.storage.mode.input", "输入箱（标记：%s）：取出可分类物品并配送。");
         builder.add("message.reverie_dreams.storage.mode.overflow", "溢出箱（标记：%s）：正常分类箱无空间时接收物品。");
@@ -202,7 +202,7 @@ public interface ConfigLang {
         builder.add("text.autoconfig.reverie_dreams.option.apiKey", "AI 对话 API 密钥");
         builder.add("text.autoconfig.reverie_dreams.option.apiKey.@Tooltip", "设置 AI 对话接口的访问密钥。");
         builder.add("text.autoconfig.reverie_dreams.option.aiProxyUrl", "AI 代理地址");
-        builder.add("text.autoconfig.reverie_dreams.option.aiProxyUrl.@Tooltip", "留空直连；支持 socks5://主机:端口、http://主机:端口、https://主机:端口。HTTPS 表示加密连接到代理本身；不支持账号密码认证。保存后对下一次 AI 请求生效，仅影响 AI 请求。");
+        builder.add("text.autoconfig.reverie_dreams.option.aiProxyUrl.@Tooltip", "留空即直连；支持 socks5://、http:// 或 https:// 代理地址（不支持带账号密码的代理），保存后对后续 AI 请求生效。");
         builder.add("text.autoconfig.reverie_dreams.option.model", "AI 对话模型");
         builder.add("text.autoconfig.reverie_dreams.option.model.@Tooltip", "设置 AI 对话使用的模型名称。");
         builder.add("text.autoconfig.reverie_dreams.option.chatType", "AI 接口类型");
@@ -218,15 +218,15 @@ public interface ConfigLang {
         builder.add("reverie_dreams.midnightlib.title", "配置页面");
         builder.add("reverie_dreams.key.stg_camera", "STG射击视角模式");
         builder.add("text.autoconfig.reverie_dreams.option.aiDailyRequests", "全服每日 AI 请求上限");
-        builder.add("text.autoconfig.reverie_dreams.option.aiDailyRequests.@Tooltip", "按存档保存，UTC 零点重置；每轮 HTTP 单独计数，0 表示禁用。");
+        builder.add("text.autoconfig.reverie_dreams.option.aiDailyRequests.@Tooltip", "按存档保存的每日全服 AI 请求上限（UTC 零点重置，0 为禁用）。");
         builder.add("text.autoconfig.reverie_dreams.option.aiPlayerDailyRequests", "每位玩家每日 AI 请求上限");
-        builder.add("text.autoconfig.reverie_dreams.option.aiPlayerDailyRequests.@Tooltip", "按存档保存，UTC 零点重置；每轮 HTTP 单独计数，0 表示禁用。");
+        builder.add("text.autoconfig.reverie_dreams.option.aiPlayerDailyRequests.@Tooltip", "按存档保存的每位玩家每日 AI 请求上限（UTC 零点重置，0 为禁用）。");
         builder.add("text.autoconfig.reverie_dreams.option.aiBackgroundDailyRequests", "全服每日后台分析请求上限");
-        builder.add("text.autoconfig.reverie_dreams.option.aiBackgroundDailyRequests.@Tooltip", "按存档保存，UTC 零点重置；每轮 HTTP 单独计数，0 表示禁用。");
+        builder.add("text.autoconfig.reverie_dreams.option.aiBackgroundDailyRequests.@Tooltip", "按存档保存的每日后台 AI 思考上限（UTC 零点重置，0 为禁用）。");
         builder.add("text.autoconfig.reverie_dreams.option.aiDailyTokenBudget", "全服每日 AI Token 预算");
-        builder.add("text.autoconfig.reverie_dreams.option.aiDailyTokenBudget.@Tooltip", "按存档保存，UTC 零点重置；请求前预留输入字节数加回复上限，收到用量后结算，失败保留预留量；0 表示禁用。");
+        builder.add("text.autoconfig.reverie_dreams.option.aiDailyTokenBudget.@Tooltip", "按存档保存的每日全服 Token 预算（UTC 零点重置，0 为禁用）。");
         builder.add("text.autoconfig.reverie_dreams.option.aiPlayerDailyTokenBudget", "每位玩家每日 AI Token 预算");
-        builder.add("text.autoconfig.reverie_dreams.option.aiPlayerDailyTokenBudget.@Tooltip", "按存档保存，UTC 零点重置；请求前预留输入字节数加回复上限，收到用量后结算，失败保留预留量；0 表示禁用。");
+        builder.add("text.autoconfig.reverie_dreams.option.aiPlayerDailyTokenBudget.@Tooltip", "按存档保存的每位玩家每日 Token 预算（UTC 零点重置，0 为禁用）。");
         builder.add("config.jade.plugin_reverie_dreams.kitchenware_data_provider", "厨具信息");
         builder.add("config.jade.plugin_reverie_dreams.music_block_data_provider", "播放信息");
         builder.add("config.jade.plugin_reverie_dreams.gensokyo_altar_data_provider", "合成信息");
@@ -259,7 +259,7 @@ public interface ConfigLang {
         builder.add("reverie_dreams.fumo.audio.listening", "正在分析所选设备的音频。");
         builder.add("reverie_dreams.fumo.audio.output_windows_only", "输出回环目前支持 Windows；其他系统可选择输入设备。");
         builder.add("reverie_dreams.fumo.audio.list_error", "读取设备列表失败，可检查设备后重试。");
-        builder.add("reverie_dreams.fumo.audio.hint", "选择一个输入或输出设备。仅本机分析节拍，静音时恢复原状。");
+        builder.add("reverie_dreams.fumo.audio.hint", "选择一个输入或输出设备；仅在本地检测音乐节拍。");
         builder.add("reverie_dreams.radio.title", "网络电台");
         builder.add("reverie_dreams.radio.enabled", "允许网络播放：%s");
         builder.add("reverie_dreams.radio.occlusion", "墙壁遮挡衰减：%s");
@@ -271,12 +271,12 @@ public interface ConfigLang {
         builder.add("reverie_dreams.radio.playing", "正在播放网络音频");
         builder.add("reverie_dreams.radio.reconnecting", "连接中断，正在自动重连…");
         builder.add("reverie_dreams.radio.closed", "播放已停止");
-        builder.add("reverie_dreams.radio.traffic", "每个320k音频流约144MB/小时；不同链接同时播放会分别耗流量。默认关闭。离开范围、静音、暂停或退出会断开；文件续播定位可能重新读取此前内容。");
+        builder.add("reverie_dreams.radio.traffic", "每个 320k 音频流约耗 144MB/小时流量（默认关闭，离开范围或静音即断开）。");
         builder.add("reverie_dreams.radio.disabled_hint", "唱片机已启动；请在模组设置 → 客户端设置 → 网络电台开启本机播放。");
         builder.add("reverie_dreams.radio.finished", "音频已播放完，关闭后再开可重新播放");
         builder.add("text.autoconfig.reverie_dreams.option.enableAquaticSpawn", "水产生物自然生成");
-        builder.add("text.autoconfig.reverie_dreams.option.enableAquaticSpawn.@Tooltip", "允许新增水产生物按群系、水深和密度限制自然生成。关闭后不影响已有生物及水桶放生。");
+        builder.add("text.autoconfig.reverie_dreams.option.enableAquaticSpawn.@Tooltip", "允许新增水产生物在对应水域与群系中自然生成（关闭不影响已有的）。");
         builder.add("text.autoconfig.reverie_dreams.option.aquaticLocalPopulationLimit", "附近水产生物总量上限");
-        builder.add("text.autoconfig.reverie_dreams.option.aquaticLocalPopulationLimit.@Tooltip", "水平48格、垂直16格范围内，达到该数量后阻止新增水产生物自然生成；包含水桶放生个体。0为禁止自然生成。不清除已有生物。");
+        builder.add("text.autoconfig.reverie_dreams.option.aquaticLocalPopulationLimit.@Tooltip", "周围（水平48格、垂直16格）水产生物上限，达到后暂停自然生成（0 为禁止）。");
     }
 }

@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * Shared JSON geometry helpers for atlas-based Japanese furniture models.
  * Every cuboid face samples a 16x16 material tile from the caller's atlas,
- * and the item display transforms are derived from the geometry bounds.
+ * and the dyeItem display transforms are derived from the geometry bounds.
  */
 final class JapaneseModelKit {
     static final List<String> SIDES = List.of("north", "south", "east", "west", "up", "down");

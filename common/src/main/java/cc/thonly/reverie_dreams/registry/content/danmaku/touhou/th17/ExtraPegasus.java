@@ -161,7 +161,7 @@ final class ExtraPegasus {
         return t.build();
     }
 
-    // Preserve the ordered HP/time-gate colors for item casts: pink, blue, red, ochre, pink.
+    // Preserve the ordered HP/time-gate colors for dyeItem casts: pink, blue, red, ochre, pink.
     private static DanmakuPattern deeds() {
         var t = new EclSpellTimeline(7200, 0, 0);
         var sprites = new EclBulletSprite[]{NEEDLE, SCALE, SCALE, RICE, SCALE};

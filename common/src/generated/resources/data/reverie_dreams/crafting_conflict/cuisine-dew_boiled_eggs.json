@@ -1,5 +1,5 @@
 {
-  "item": "reverie_dreams:cuisine/dew_boiled_eggs",
+  "dyeItem": "reverie_dreams:cuisine/dew_boiled_eggs",
   "values": [
     "reverie_dreams:meat",
     "reverie_dreams:aquatic_products",

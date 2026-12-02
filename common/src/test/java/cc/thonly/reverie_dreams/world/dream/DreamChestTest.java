@@ -65,7 +65,7 @@ class DreamChestTest {
                     assertTrue(seeds.add(seed));
                     assertEquals(seed, DreamChestLoot.seed(world, pos.immutable(), table));
                 }
-        assertEquals(250, seeds.size());
+        assertEquals(5 * 10 * DreamChestLoot.TABLES.size(), seeds.size());
     }
 
     @Test void oldScenesNeedNoLootAndNeverAcquireAnImplicitReward() {

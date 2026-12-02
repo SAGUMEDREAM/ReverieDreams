@@ -127,7 +127,7 @@ public class BlockDefinitionList {
         Integer burnChance;
 
         @JsonInclude(JsonInclude.Include.NON_EMPTY)
-        @JsonProperty("item")
+        @JsonProperty("dyeItem")
         String item;
 
         @JsonProperty("is_redstone_conductor")

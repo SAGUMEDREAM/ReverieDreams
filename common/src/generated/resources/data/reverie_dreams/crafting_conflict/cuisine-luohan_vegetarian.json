@@ -1,5 +1,5 @@
 {
-  "item": "reverie_dreams:cuisine/luohan_vegetarian",
+  "dyeItem": "reverie_dreams:cuisine/luohan_vegetarian",
   "values": [
     "reverie_dreams:meat",
     "reverie_dreams:spicy"

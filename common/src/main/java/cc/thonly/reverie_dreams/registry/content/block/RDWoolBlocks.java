@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.registry.content.block;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.api.registry.block.FlammableBlockRegistry;
+import cc.thonly.reverie_dreams.registry.content.ItemColor;
 import cc.thonly.reverie_dreams.registry.delegate.BlockDelegate;
 import dev.architectury.registry.fuel.FuelRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,6 +17,9 @@ import java.util.Arrays;
 import java.util.List;
 
 public final class RDWoolBlocks {
+    public static final Identifier WOOL_COLOR_KEY = Identifier.withDefaultNamespace("wool");
+    public static final Identifier SLAB_COLOR_KEY = ReverieDreams.id("wool_slab");
+    public static final Identifier STAIRS_COLOR_KEY = ReverieDreams.id("wool_stairs");
     public static final List<Family> FAMILIES = Arrays.stream(DyeColor.values())
             .map(RDWoolBlocks::register)
             .toList();
@@ -34,6 +38,10 @@ public final class RDWoolBlocks {
         BlockDelegate stairs = RDBlocks.registerSimpleBlock(path + "_stairs",
                 properties -> new StairBlock(wool.defaultBlockState(), properties),
                 BlockBehaviour.Properties.ofFullCopy(wool));
+        var view = ItemColor.fromDyeColor(color).view(BlockDelegate.class);
+        view.register(WOOL_COLOR_KEY, BlockDelegate.of(wool.builtInRegistryHolder()));
+        view.register(SLAB_COLOR_KEY, slab);
+        view.register(STAIRS_COLOR_KEY, stairs);
         FlammableBlockRegistry.register(slab, 30, 60);
         FlammableBlockRegistry.register(stairs, 30, 60);
         ReverieDreams.COMMON_LATE_INIT.add(() -> {

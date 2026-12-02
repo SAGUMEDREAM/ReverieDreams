@@ -125,7 +125,7 @@ public class MaidYousei extends BaseYousei implements Leashable, FriendlyFaction
                 });
             }
 
-            // The knife display is a valid projectile item now; fire a narrow fan
+            // The knife display is a valid projectile dyeItem now; fire a narrow fan
             // after the kunai burst, again using a fresh prediction.
             DelayedTask.createFromSecond(server, 0.45F, () -> {
                 if (!self.isAlive() || !(target instanceof LivingEntity livingTarget) || !livingTarget.isAlive()) {

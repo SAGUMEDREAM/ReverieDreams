@@ -39,6 +39,7 @@ public class RDBuiltinTemplatePools {
     }
 
     public static void bootstrap(BootstrapContext<StructureTemplatePool> context) {
+        HumanVillagePools.bootstrap(context);
         HolderGetter<StructureTemplatePool> structurePool = context.lookup(Registries.TEMPLATE_POOL);
         Holder.Reference<StructureTemplatePool> emptyPool = structurePool.getOrThrow(Pools.EMPTY);
         context.register(ABANDONED_ALTAR, new StructureTemplatePool(

@@ -11,7 +11,7 @@ class CoinEconomyTest {
         assertEquals(10 * CoinValues.SILVER, CoinValues.GOLD);
         assertTrue(CoinValues.adjacent(1, 10));
         assertTrue(CoinValues.adjacent(100, 10));
-        assertFalse(CoinValues.adjacent(1, 100)); // 100 copper exceeds its 96-item stack limit.
+        assertFalse(CoinValues.adjacent(1, 100)); // 100 copper exceeds its 96-dyeItem stack limit.
         assertFalse(CoinValues.adjacent(0, 0));
         assertEquals(0, CoinValues.denomination("another_mod", "gold_coin"));
         assertEquals(0, CoinValues.denomination("reverie_dreams", "point"));

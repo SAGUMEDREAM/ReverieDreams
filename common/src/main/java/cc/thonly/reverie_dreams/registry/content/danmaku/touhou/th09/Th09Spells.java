@@ -59,7 +59,7 @@ public final class Th09Spells {
                                      java.util.function.Supplier<DanmakuPattern> pattern) {
         String path = String.format(Locale.ROOT, "touhou/th09/pl%02d_%03d_%s", player, slot, slot == 1 ? "normal" : "hard");
         return TouhouSpell.implemented(path, name, FRAMES, pattern)
-                .withCharacter(owner.startsWith("item.") ? owner : "entity.reverie_dreams." + owner);
+                .withCharacter(owner.startsWith("dyeItem.") ? owner : "entity.reverie_dreams." + owner);
     }
 
     private static DanmakuBulletSpec shot(Identifier type, float speed, int color, int lifetime, MotionSegment... motion) {
@@ -118,8 +118,8 @@ public final class Th09Spells {
                 spell(7, 1, "mystia_lorelei", "鸟符「人类牢笼·双」", Th09Spells::humanCageDouble),
                 spell(7, 2, "mystia_lorelei", "鸟符「神秘之歌」", Th09Spells::mysteriousSong),
                 // pl08 Tewi: 兎符「開運大紋」 luck coins; 兎符「因幡の素兎」 rabbit scatter.
-                spell(8, 1, "item.reverie_dreams.spellcard.character.inaba_tewi", "兔符「开运大纹」", Th09Spells::luckCoin),
-                spell(8, 2, "item.reverie_dreams.spellcard.character.inaba_tewi", "兔符「因幡的白兔」", Th09Spells::inabaWhiteRabbit),
+                spell(8, 1, "dyeItem.reverie_dreams.spellcard.character.inaba_tewi", "兔符「开运大纹」", Th09Spells::luckCoin),
+                spell(8, 2, "dyeItem.reverie_dreams.spellcard.character.inaba_tewi", "兔符「因幡的白兔」", Th09Spells::inabaWhiteRabbit),
                 // pl09 Yuuka: 花符「幻想郷の開花」 flower bloom; 幻想「花鳥風月 嘯風弄月」 flower storm.
                 spell(9, 1, "kazami_yuka", "花符「幻想乡开花」", Th09Spells::gensokyoBlossom),
                 spell(9, 2, "kazami_yuka", "幻想「花鸟风月 啸风弄月」", Th09Spells::kachoFugetsu),
@@ -127,11 +127,11 @@ public final class Th09Spells {
                 spell(10, 1, "aya", "风符「风神一扇」", Th09Spells::fuujinIssen),
                 spell(10, 2, "aya", "疾风「风神少女」", Th09Spells::fuujinShoujo),
                 // pl11 Medicine: 毒符「神経の毒」 poison fog; 毒符「憂鬱の毒」 melancholy poison.
-                spell(11, 1, "item.reverie_dreams.spellcard.character.medicine_melancholy", "毒符「神经之毒」", Th09Spells::nervePoison),
-                spell(11, 2, "item.reverie_dreams.spellcard.character.medicine_melancholy", "毒符「忧郁之毒」", Th09Spells::melancholyPoison),
+                spell(11, 1, "dyeItem.reverie_dreams.spellcard.character.medicine_melancholy", "毒符「神经之毒」", Th09Spells::nervePoison),
+                spell(11, 2, "dyeItem.reverie_dreams.spellcard.character.medicine_melancholy", "毒符「忧郁之毒」", Th09Spells::melancholyPoison),
                 // pl12 Komachi: 投銭「宵越しの銭」 coin toss; 死神「ヒガンルトゥール」 crossing waves.
-                spell(12, 1, "item.reverie_dreams.spellcard.character.onozuka_komachi", "投钱「隔夜之钱」", Th09Spells::yoigoshiNoZeni),
-                spell(12, 2, "item.reverie_dreams.spellcard.character.onozuka_komachi", "死神「彼岸回归」", Th09Spells::higanRetour),
+                spell(12, 1, "dyeItem.reverie_dreams.spellcard.character.onozuka_komachi", "投钱「隔夜之钱」", Th09Spells::yoigoshiNoZeni),
+                spell(12, 2, "dyeItem.reverie_dreams.spellcard.character.onozuka_komachi", "死神「彼岸回归」", Th09Spells::higanRetour),
                 // pl13 Eiki: 罪符「彷徨える大罪」 wandering sins; 審判「ラストジャッジメント」 judgment lasers.
                 spell(13, 1, "shikieiki_yamaxanadu", "罪符「彷徨的大罪」", Th09Spells::wanderingCrimes),
                 spell(13, 2, "shikieiki_yamaxanadu", "审判「最终裁决」", Th09Spells::lastJudgment),

@@ -4,7 +4,7 @@ import cc.thonly.reverie_dreams.event.CommonEventHandlers;
 import cc.thonly.reverie_dreams.api.entity.PlayerEntityDataModifier;
 import cc.thonly.reverie_dreams.api.item.callback.ItemEvent;
 import cc.thonly.reverie_dreams.registry.content.RDEnchantments;
-import cc.thonly.reverie_dreams.registry.content.advancements.RDCriteriaTriggers;
+import cc.thonly.reverie_dreams.registry.content.advancement.RDCriteriaTriggers;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
 import cc.thonly.reverie_dreams.registry.tag.RDItemTags;
 import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerFactory;

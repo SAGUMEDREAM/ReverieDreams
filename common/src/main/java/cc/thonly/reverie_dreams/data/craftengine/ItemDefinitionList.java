@@ -240,7 +240,7 @@ public class ItemDefinitionList {
                     object = map;
                     break;
                 } catch (Exception e) {
-                    log.error("Error reading item definition: {}", path, e);
+                    log.error("Error reading dyeItem definition: {}", path, e);
                 }
             }
 
@@ -351,7 +351,7 @@ public class ItemDefinitionList {
                         break;
                     } catch (Exception e) {
                         log.error(
-                                "Error reading item model: {}",
+                                "Error reading dyeItem model: {}",
                                 path,
                                 e
                         );
@@ -359,7 +359,7 @@ public class ItemDefinitionList {
                 }
 
                 if (object == null) {
-                    log.error("Missing item model {}", target);
+                    log.error("Missing dyeItem model {}", target);
                     continue;
                 }
 

@@ -75,7 +75,7 @@ class RabbitUnitShieldTest {
             String name="shield"+(blocking?"_blocking":"");
             var model=json("assets/reverie_dreams/items/rabbit_unit_equipment/"+name+".json").getAsJsonObject("model");
             assertEquals("minecraft:special",model.get("type").getAsString());
-            assertEquals("minecraft:item/"+name,model.get("base").getAsString());
+            assertEquals("minecraft:dyeItem/"+name,model.get("base").getAsString());
             assertEquals("minecraft:shield",model.getAsJsonObject("model").get("type").getAsString());
             var scale=model.getAsJsonObject("transformation").getAsJsonArray("scale");
             assertEquals(1,scale.get(0).getAsInt());assertEquals(-1,scale.get(1).getAsInt());assertEquals(-1,scale.get(2).getAsInt());

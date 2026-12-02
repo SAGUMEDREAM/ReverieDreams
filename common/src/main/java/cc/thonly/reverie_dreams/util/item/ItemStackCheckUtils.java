@@ -29,7 +29,7 @@ public class ItemStackCheckUtils {
                         JsonElement element = result.getOrThrow();
                         String json = GSON.toJson(element);
                     } catch (Exception e) {
-                        log.error("Serialization error for item {}: {}", item, e.toString());
+                        log.error("Serialization error for dyeItem {}: {}", item, e.toString());
                     }
                 });
     }

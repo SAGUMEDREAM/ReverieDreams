@@ -43,7 +43,7 @@ class GapPortalHolderTest {
 
     @Test
     void itemGeometryIsCenteredOnTheDisplayPivot() throws Exception {
-        var path = Path.of("../common/src/main/resources/assets/reverie_dreams/models/item/holder/gap_portal_display.json");
+        var path = Path.of("../common/src/main/resources/assets/reverie_dreams/models/dyeItem/holder/gap_portal_display.json");
         var element = JsonParser.parseString(Files.readString(path)).getAsJsonObject().getAsJsonArray("elements").get(0).getAsJsonObject();
         for (int axis = 0; axis < 3; axis++) {
             assertEquals(8, (element.getAsJsonArray("from").get(axis).getAsFloat() + element.getAsJsonArray("to").get(axis).getAsFloat()) / 2);

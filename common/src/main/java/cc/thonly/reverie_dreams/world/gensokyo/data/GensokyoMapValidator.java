@@ -40,8 +40,9 @@ public final class GensokyoMapValidator {
         long cells = (long) width * depth;
         if (cells > MAX_CELLS)
             throw new IllegalStateException("Gensokyo map is too large: " + width + "x" + depth);
-        if (worldHeight != DIMENSION_HEIGHT) {
-            throw new IllegalStateException("world_height must be " + DIMENSION_HEIGHT + ", got " + worldHeight);
+        if (worldHeight < 16 || worldHeight > DIMENSION_HEIGHT || worldHeight % 16 != 0 || minY % 16 != 0) {
+            throw new IllegalStateException("world_height must be a multiple of 16 in 16.." + DIMENSION_HEIGHT
+                    + " and min_y must align to a section, got " + minY + "/" + worldHeight);
         }
         long topY = (long) minY + worldHeight;
         if (topY > Integer.MAX_VALUE || seaLevel < minY || seaLevel >= topY) {

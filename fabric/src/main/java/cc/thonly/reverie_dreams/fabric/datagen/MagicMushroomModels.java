@@ -20,7 +20,7 @@ final class MagicMushroomModels {
             Block block = entry.asBlock();
             var model = ModelLocationUtils.getModelLocation(block);
             generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, plainVariant(model)));
-            // The placed model uses a block atlas, but the inventory sprite lives in textures/item.
+            // The placed model uses a block atlas, but the inventory sprite lives in textures/dyeItem.
             var itemModel = model.withPath("item/" + model.getPath().substring("block/".length()));
             JsonObject flat = new JsonObject();
             flat.addProperty("parent", "minecraft:item/generated");

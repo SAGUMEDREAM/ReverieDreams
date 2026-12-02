@@ -47,6 +47,7 @@ public class BlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider wrapperLookup) {
+        valueLookupBuilder(BlockTags.SUPPORTS_CROPS).add(RDBlocks.PADDY_FIELD.asBlock());
         TagAppender<Block, Block> fumo = valueLookupBuilder(RDBlockTags.FUMO);
         TagAppender<Block, Block> empty = valueLookupBuilder(RDBlockTags.EMPTY).add(Blocks.BEDROCK).add(Blocks.BARRIER);
         TagAppender<Block, Block> sliver = valueLookupBuilder(RDBlockTags.SILVER);
@@ -62,6 +63,7 @@ public class BlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         valueLookupBuilder(BlockTags.LEAVES).add(RDLandmarkBlocks.PURPLE_CHERRY_LEAVES.asBlock());
         valueLookupBuilder(BlockTags.SAPLINGS).add(RDLandmarkBlocks.PURPLE_CHERRY_SAPLING.asBlock());
         TagAppender<Block, Block> pickaxeMineables = valueLookupBuilder(BlockTags.MINEABLE_WITH_PICKAXE);
+        cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks.ALL.forEach(block -> pickaxeMineables.add(block.asBlock()));
         for (var entry : RDJapaneseSet2Blocks.ALL) {
             String id = BuiltInRegistries.BLOCK.getKey(entry.asBlock()).getPath();
             if (id.startsWith("komainu_") || id.equals("suzuri") || id.equals("yagen") || id.equals("stone_mill") || id.equals("flower_vase"))

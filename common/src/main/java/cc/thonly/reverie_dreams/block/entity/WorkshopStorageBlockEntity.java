@@ -16,7 +16,7 @@ import net.minecraft.world.level.storage.*;
 import java.util.*;
 
 /**
- * Keeps the existing living_storage ID, slots and item format for old worlds.
+ * Keeps the existing living_storage ID, slots and dyeItem format for old worlds.
  */
 public class WorkshopStorageBlockEntity extends LivingStorageBlockEntity implements WorkshopDisplayHost {
     private Runnable displayUpdate;

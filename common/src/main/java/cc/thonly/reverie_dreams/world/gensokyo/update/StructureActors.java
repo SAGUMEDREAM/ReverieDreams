@@ -373,7 +373,7 @@ public final class StructureActors {
                 TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
                 e.save(output);
                 CompoundTag current = output.buildResult();
-                for (String field : List.of("equipment", "Item", "item"))
+                for (String field : List.of("equipment", "Item", "dyeItem"))
                     if (!Objects.equals(current.get(field), a.nbt().get(field)))
                         throw new IllegalStateException("New decoration inventory changed: " + a.id());
                 e.discard();

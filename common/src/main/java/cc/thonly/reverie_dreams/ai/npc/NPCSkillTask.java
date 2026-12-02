@@ -141,9 +141,9 @@ public final class NPCSkillTask {
             var candidate = new NPCPlan(args.get("goal").getAsString(), args.getAsJsonArray("steps"));
             for (var entry : candidate.save().getAsJsonArray("steps")) {
                 var step = entry.getAsJsonObject();
-                String itemKey = step.has("item") ? "item" : "target_item";
+                String itemKey = step.has("dyeItem") ? "dyeItem" : "target_item";
                 if (step.has(itemKey) && !BuiltInRegistries.ITEM.containsKey(Identifier.parse(step.get(itemKey).getAsString()))) {
-                    return "Failed: plan contains an unknown item.";
+                    return "Failed: plan contains an unknown dyeItem.";
                 }
                 if (step.has("target_item") && step.get("target_count").getAsInt() > maximumBatch(npc, Identifier.parse(step.get("target_item").getAsString())))
                     return "Failed: production batch exceeds cargo capacity; split it into smaller production-and-deposit steps.";
@@ -159,7 +159,7 @@ public final class NPCSkillTask {
             pendingStep = false;
             return startStep(npc, player, first);
         } catch (RuntimeException exception) {
-            return "Failed: invalid plan; use 1..8 bounded steps, valid coordinates and item quantities.";
+            return "Failed: invalid plan; use 1..8 bounded steps, valid coordinates and dyeItem quantities.";
         }
     }
 
@@ -178,12 +178,12 @@ public final class NPCSkillTask {
         String requestedItem = null;
         int requestedCount = 0;
         if (definition.action().equals("transfer_items")) {
-            requestedItem = args.get("item").getAsString();
+            requestedItem = args.get("dyeItem").getAsString();
             requestedCount = args.get("count").getAsInt();
             Identifier itemId = Identifier.tryParse(requestedItem);
             if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId) || requestedCount < 1 || requestedCount > 1024
                     || args.get("count").getAsDouble() != requestedCount)
-                return "Failed: invalid transfer item/count.";
+                return "Failed: invalid transfer dyeItem/count.";
         }
         if (id.equals("breed_animals") && (args.has("target_entity") || args.has("target_count") || args.has("target_item"))) {
             if (args.has("target_item") || !args.has("target_entity") || !args.has("target_count"))
@@ -205,7 +205,7 @@ public final class NPCSkillTask {
             int amount = args.get("target_count").getAsInt();
             if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId) || amount < 1 || amount > 1024
                     || args.get("target_count").getAsDouble() != amount)
-                return "Failed: invalid item or quantity (1..1024).";
+                return "Failed: invalid dyeItem or quantity (1..1024).";
             if (amount > maximumBatch(npc, itemId))
                 return "Failed: production batch exceeds cargo capacity; split it into smaller production-and-deposit steps.";
             objective = NPCWorkProgress.production(itemId.toString(), amount);
@@ -652,7 +652,7 @@ public final class NPCSkillTask {
             if (progress != null && progress.countsOffspring() && !skill.equals("breed_animals"))
                 throw new IllegalArgumentException("Invalid offspring task kind");
             if (progress != null && !(progress.countsOffspring() ? BuiltInRegistries.ENTITY_TYPE : BuiltInRegistries.ITEM).containsKey(Identifier.parse(progress.item()))) {
-                throw new IllegalArgumentException("Unknown objective item");
+                throw new IllegalArgumentException("Unknown objective dyeItem");
             }
             events = data.has("recent_events") ? data.getAsJsonArray("recent_events").deepCopy() : new JsonArray();
             while (events.size() > 16)

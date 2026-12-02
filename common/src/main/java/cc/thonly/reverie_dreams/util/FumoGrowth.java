@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
 /**
- * Integer steps keep ten cakes exactly at 2.0, including old/edited item data.
+ * Integer steps keep ten cakes exactly at 2.0, including old/edited dyeItem data.
  */
 public final class FumoGrowth {
     public static final int MAX_CAKES = 10;

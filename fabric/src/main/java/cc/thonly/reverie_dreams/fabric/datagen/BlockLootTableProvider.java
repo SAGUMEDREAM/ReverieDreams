@@ -95,6 +95,7 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
 
     @Override
     public void generate() {
+        cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks.ALL.forEach(block -> dropSelf(block.asBlock()));
         for (RDWoolBlocks.Family wool : RDWoolBlocks.FAMILIES) {
             Block slab = wool.slab().asBlock();
             add(slab, createSlabItemTable(slab));
@@ -352,6 +353,7 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
         dropSelf(RDBlocks.SPEAKER.asBlock());
         dropSelf(RDBlocks.MYSTIA_BELL.asBlock());
         dropSelf(RDBlocks.MENU_BOOK.asBlock());
+        dropSelf(RDBlocks.NETHERWORLD_BARRIER.asBlock());
     }
 
     void generateCropLoot(CropBlockBundle.Entry entry) {

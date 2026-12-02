@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.data;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.api.item.callback.ItemEvent;
+import cc.thonly.reverie_dreams.item.beverage.BeverageConsumeContext;
 import cc.thonly.reverie_dreams.api.registry.RegistryEntryOwnerBindable;
 import cc.thonly.reverie_dreams.api.registry.RegistryEntryTranslatable;
 import cc.thonly.reverie_dreams.api.registry.SerializableProvider;
@@ -68,6 +69,19 @@ public class BeverageProperty implements SerializableProvider<BeverageProperty>,
             negativeEffectInstances.forEach(user::addEffect);
         }
         this.onUse(world, user);
+    }
+
+    /**
+     * 将本标签产出的正面/负面效果及回调收集到饮用管线中，由管线统一合并后结算到实体。
+     */
+    public final void collect(ServerLevel world, LivingEntity user, ItemStack itemStack, BeverageConsumeContext ctx) {
+        ctx.addPositive(this.effectInstanceFactory.get());
+        List<MobEffectInstance> effectInstances = new ArrayList<>();
+        List<MobEffectInstance> negativeEffectInstances = new ArrayList<>();
+        ItemEvent.BEVERAGE_PROPERTY_USE.invoker().onUse(world, user, itemStack, this, effectInstances, negativeEffectInstances);
+        effectInstances.forEach(ctx::addPositive);
+        negativeEffectInstances.forEach(ctx::addNegative);
+        ctx.addPostAction(() -> this.onUse(world, user));
     }
 
     public void onUse(ServerLevel world, LivingEntity user) {

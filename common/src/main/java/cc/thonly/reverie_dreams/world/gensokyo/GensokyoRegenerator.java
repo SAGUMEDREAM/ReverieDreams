@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.world.gensokyo;
 
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoBlockStates;
+import cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateCommands;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.Command;
@@ -170,18 +171,38 @@ public final class GensokyoRegenerator {
     }
 
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
-        return Commands.literal("gensokyo")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        return commandRoot()
+                .then(StructureUpdateCommands.command())
+                .then(regenerate()
+                        .then(Commands.literal("status").executes(GensokyoRegenerator::statusCommand))
+                        .then(Commands.literal("cancel").executes(GensokyoRegenerator::cancelCommand)))
+                .then(Commands.literal("blockstate").then(blockStateCheck("check")));
+    }
+
+    public static LiteralArgumentBuilder<CommandSourceStack> legacyCommand() {
+        return commandRoot()
                 .then(Commands.literal("status").executes(GensokyoRegenerator::statusCommand))
-                .then(cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoMapInstaller.repairCommand())
-                .then(cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateCommands.command())
-                .then(Commands.literal("regenerate")
-                        .executes(GensokyoRegenerator::regenerateHelp)
-                        .then(Commands.literal("confirm").executes(GensokyoRegenerator::regenerateCommand)))
-                .then(Commands.literal("blockstate")
-                        .then(Commands.argument("value", StringArgumentType.greedyString())
-                                .executes(GensokyoRegenerator::blockStateCommand)))
+                .then(StructureUpdateCommands.legacyRepair())
+                .then(StructureUpdateCommands.command())
+                .then(regenerate())
+                .then(blockStateCheck("blockstate"))
                 .then(Commands.literal("cancel").executes(GensokyoRegenerator::cancelCommand));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> commandRoot() {
+        return Commands.literal("gensokyo")
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> regenerate() {
+        return Commands.literal("regenerate")
+                .executes(GensokyoRegenerator::regenerateHelp)
+                .then(Commands.literal("confirm").executes(GensokyoRegenerator::regenerateCommand));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> blockStateCheck(String name) {
+        return Commands.literal(name).then(Commands.argument("value", StringArgumentType.greedyString())
+                .executes(GensokyoRegenerator::blockStateCommand));
     }
 
     private static int statusCommand(CommandContext<CommandSourceStack> context) {
@@ -200,7 +221,7 @@ public final class GensokyoRegenerator {
         CommandSourceStack source = context.getSource();
         source.sendSuccess(() -> Component.literal(
                 "安全重新生成幻想乡维度：请先让所有玩家离开幻想乡，并确认地图已保存/同步/重新构建。"
-                        + "确认执行：/touhou gensokyo regenerate confirm"), false);
+                        + "确认执行：/touhou world gensokyo regenerate confirm"), false);
         return Command.SINGLE_SUCCESS;
     }
 

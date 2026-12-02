@@ -26,6 +26,7 @@ public class RDBuiltinBiomes {
     public static final ResourceKey<Biome> THE_MOON = getOrCreateRegistryKey("the_moon");
     public static final ResourceKey<Biome> MOON_SEA = getOrCreateRegistryKey("moon_sea");
     public static final ResourceKey<Biome> DREAM = getOrCreateRegistryKey("dream");
+    public static final ResourceKey<Biome> NIGHTMARE = getOrCreateRegistryKey("nightmare");
     public static final ResourceKey<Biome> MAPLE_FOREST = getOrCreateRegistryKey("maple_forest");
     public static final ResourceKey<Biome> MAGIC_FOREST = getOrCreateRegistryKey("magic_forest");
     public static final ResourceKey<Biome> GENSOKYO_BAMBOO_FOREST = BambooForestBootstrap.BIOME;
@@ -48,6 +49,9 @@ public class RDBuiltinBiomes {
         context.register(GENSOKYO_PLAINS, GensokyoPlainsBiomeCreator.create(
                 placedFeatureLookup, configuredCarverLookup));
         context.register(DREAM, DreamBiomeCreator.createDream(
+                placedFeatureLookup, configuredCarverLookup
+        ));
+        context.register(NIGHTMARE, DreamBiomeCreator.createNightmare(
                 placedFeatureLookup, configuredCarverLookup
         ));
         context.register(THE_MOON, TheMoonBiomeCreator.createTheMoon(

@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.world.dimension;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import cc.thonly.reverie_dreams.world.moon.MoonTerrain;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
@@ -65,15 +67,16 @@ public class RDBuiltInDimensionTypes {
                 timeLines.getOrThrow(TimelineTags.IN_OVERWORLD),
                 Optional.of(clocks.getOrThrow(WorldClocks.OVERWORLD))
         ));
+        var gensokyoMap = GensokyoMapLoader.get(GensokyoChunkGenerator.DEFAULT_MAP);
         context.register(GENSOKYO, new DimensionType(
                 false,                                  // hasFixedTime: 保留昼夜
                 true,                                   // hasSkyLight
                 false,                                  // hasCeiling
                 false,                                  // hasEnderDragonFight
                 1.0,                                    // coordinateScale
-                0,                                      // minY
-                1536,                                   // height
-                1536,                                   // logicalHeight
+                gensokyoMap.minY(),                      // minY
+                gensokyoMap.worldHeight(),               // height
+                gensokyoMap.worldHeight(),               // logicalHeight
                 TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("minecraft", "infiniburn_overworld")),
                 0.0f,                                   // ambientLight
                 new DimensionType.MonsterSettings(
@@ -86,7 +89,7 @@ public class RDBuiltInDimensionTypes {
                         .set(EnvironmentAttributes.FOG_COLOR, 0xC0D8FF)
                         .set(EnvironmentAttributes.SKY_COLOR, OverworldBiomes.calculateSkyColor(0.8F))
                         .set(EnvironmentAttributes.CLOUD_COLOR, ARGB.white(0.8F))
-                        .set(EnvironmentAttributes.CLOUD_HEIGHT, 1500F)
+                        .set(EnvironmentAttributes.CLOUD_HEIGHT, gensokyoMap.seaLevel() + 476F)
                         .set(EnvironmentAttributes.BACKGROUND_MUSIC, BackgroundMusic.OVERWORLD)
                         .set(EnvironmentAttributes.AMBIENT_SOUNDS, AmbientSounds.LEGACY_CAVE_SETTINGS)
                         .set(EnvironmentAttributes.PIGLINS_ZOMBIFY, false)

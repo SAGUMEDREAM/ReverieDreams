@@ -142,13 +142,13 @@ class TenguShieldTest {
     }
 
     @Test void blockingUsesTheSameGeometryAndInventoryPresentationAsIdle() throws Exception {
-        assertEquals(Identifier.parse("reverie_dreams:item/tengu_shield"), blocking.parent());
+        assertEquals(Identifier.parse("reverie_dreams:dyeItem/tengu_shield"), blocking.parent());
         assertNull(blocking.geometry());
         assertSame(ItemTransform.NO_TRANSFORM, blocking.transforms().getTransform(ItemDisplayContext.GUI));
         var item = json("assets/reverie_dreams/items/tengu_shield.json").getAsJsonObject("model");
         assertEquals("minecraft:using_item", item.get("property").getAsString());
-        assertEquals("reverie_dreams:item/tengu_shield", item.getAsJsonObject("on_false").get("model").getAsString());
-        assertEquals("reverie_dreams:item/tengu_shield_blocking", item.getAsJsonObject("on_true").get("model").getAsString());
+        assertEquals("reverie_dreams:dyeItem/tengu_shield", item.getAsJsonObject("on_false").get("model").getAsString());
+        assertEquals("reverie_dreams:dyeItem/tengu_shield_blocking", item.getAsJsonObject("on_true").get("model").getAsString());
     }
 
     private static Matrix4f matrix(CuboidModel model, ItemDisplayContext context) {

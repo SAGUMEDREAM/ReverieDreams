@@ -21,6 +21,8 @@ import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
+import cc.thonly.reverie_dreams.world.dream.DreamBiomeSource;
+import cc.thonly.reverie_dreams.world.dream.DreamChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
@@ -50,12 +52,12 @@ public class RDBuiltInDimensions {
         dreamWorldConfig.setDecoration();
         dreamWorldConfig.setAddLakes();
         dreamWorldConfig.getLayersInfo().add(new FlatLayerInfo(4, Blocks.BARRIER.defaultBlockState().getBlock()));
+        dreamWorldConfig.updateLayers();
 
         context.register(DREAM_WORLD, new LevelStem(
                 dimensionTypeLookup.getOrThrow(RDBuiltInDimensionTypes.DREAM_WORLD),
-                new FlatLevelSource(
-                        dreamWorldConfig
-                )
+                new DreamChunkGenerator(new DreamBiomeSource(biomeLookup.getOrThrow(RDBuiltinBiomes.DREAM),
+                        biomeLookup.getOrThrow(RDBuiltinBiomes.NIGHTMARE)), dreamWorldConfig)
         ));
 
         context.register(THE_MOON, new LevelStem(

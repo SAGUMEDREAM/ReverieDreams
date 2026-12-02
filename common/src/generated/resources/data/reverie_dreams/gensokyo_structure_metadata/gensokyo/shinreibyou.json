@@ -1,0 +1,791 @@
+{
+  "version": 1,
+  "content_version": 1,
+  "actors_version": 1,
+  "content_sha256": "0bec62d245f1f34c97a3872199fa4d5386b96c16d9f4fe99cd9240c69ee8f855",
+  "source_sha256": "c8c3c46161a7d5a1ef5ecdef4e1006fddf06bde4400ed42690d14544e77bded7",
+  "size": [
+    131,
+    34,
+    138
+  ],
+  "function_points": [
+    {
+      "id": "daily_rations_0",
+      "pos": [
+        15,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "daily_rations_1",
+      "pos": [
+        17,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "daily_rations_2",
+      "pos": [
+        18,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "taoist_scriptures_3",
+      "pos": [
+        19,
+        9,
+        13
+      ]
+    },
+    {
+      "id": "taoist_scriptures_4",
+      "pos": [
+        20,
+        9,
+        13
+      ]
+    },
+    {
+      "id": "taoist_scriptures_5",
+      "pos": [
+        19,
+        10,
+        13
+      ]
+    },
+    {
+      "id": "taoist_scriptures_6",
+      "pos": [
+        20,
+        10,
+        13
+      ]
+    },
+    {
+      "id": "taoist_scriptures_7",
+      "pos": [
+        19,
+        11,
+        13
+      ]
+    },
+    {
+      "id": "taoist_scriptures_8",
+      "pos": [
+        20,
+        11,
+        13
+      ]
+    },
+    {
+      "id": "futo_rituals_9",
+      "pos": [
+        19,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_10",
+      "pos": [
+        19,
+        12,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_11",
+      "pos": [
+        20,
+        12,
+        37
+      ]
+    },
+    {
+      "id": "daily_rations_12",
+      "pos": [
+        20,
+        8,
+        33
+      ]
+    },
+    {
+      "id": "futo_rituals_13",
+      "pos": [
+        20,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_14",
+      "pos": [
+        21,
+        8,
+        32
+      ]
+    },
+    {
+      "id": "futo_rituals_15",
+      "pos": [
+        21,
+        8,
+        33
+      ]
+    },
+    {
+      "id": "futo_rituals_16",
+      "pos": [
+        21,
+        8,
+        34
+      ]
+    },
+    {
+      "id": "taoist_scriptures_17",
+      "pos": [
+        21,
+        9,
+        13
+      ]
+    },
+    {
+      "id": "taoist_scriptures_18",
+      "pos": [
+        21,
+        10,
+        13
+      ]
+    },
+    {
+      "id": "taoist_scriptures_19",
+      "pos": [
+        21,
+        11,
+        13
+      ]
+    },
+    {
+      "id": "futo_rituals_20",
+      "pos": [
+        22,
+        8,
+        32
+      ]
+    },
+    {
+      "id": "futo_rituals_21",
+      "pos": [
+        22,
+        8,
+        33
+      ]
+    },
+    {
+      "id": "futo_rituals_22",
+      "pos": [
+        23,
+        8,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_23",
+      "pos": [
+        24,
+        8,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_24",
+      "pos": [
+        23,
+        9,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_25",
+      "pos": [
+        24,
+        9,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_26",
+      "pos": [
+        23,
+        10,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_27",
+      "pos": [
+        24,
+        10,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_28",
+      "pos": [
+        23,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_29",
+      "pos": [
+        24,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_30",
+      "pos": [
+        23,
+        12,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_31",
+      "pos": [
+        24,
+        12,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_32",
+      "pos": [
+        25,
+        8,
+        31
+      ]
+    },
+    {
+      "id": "futo_rituals_33",
+      "pos": [
+        25,
+        8,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_34",
+      "pos": [
+        26,
+        8,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_35",
+      "pos": [
+        25,
+        9,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_36",
+      "pos": [
+        26,
+        9,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_37",
+      "pos": [
+        25,
+        10,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_38",
+      "pos": [
+        26,
+        10,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_39",
+      "pos": [
+        25,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_40",
+      "pos": [
+        26,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_41",
+      "pos": [
+        25,
+        12,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_42",
+      "pos": [
+        26,
+        12,
+        37
+      ]
+    },
+    {
+      "id": "futo_rituals_43",
+      "pos": [
+        26,
+        8,
+        32
+      ]
+    },
+    {
+      "id": "seiga_secrets_44",
+      "pos": [
+        54,
+        9,
+        107
+      ]
+    },
+    {
+      "id": "seiga_secrets_45",
+      "pos": [
+        55,
+        9,
+        107
+      ]
+    },
+    {
+      "id": "seiga_secrets_46",
+      "pos": [
+        58,
+        9,
+        117
+      ]
+    },
+    {
+      "id": "seiga_secrets_47",
+      "pos": [
+        59,
+        9,
+        117
+      ]
+    },
+    {
+      "id": "danmaku_study_48",
+      "pos": [
+        71,
+        9,
+        117
+      ]
+    },
+    {
+      "id": "danmaku_study_49",
+      "pos": [
+        72,
+        9,
+        117
+      ]
+    },
+    {
+      "id": "danmaku_study_50",
+      "pos": [
+        75,
+        9,
+        107
+      ]
+    },
+    {
+      "id": "danmaku_study_51",
+      "pos": [
+        76,
+        9,
+        107
+      ]
+    },
+    {
+      "id": "tojiko_relics_52",
+      "pos": [
+        104,
+        8,
+        32
+      ]
+    },
+    {
+      "id": "tojiko_relics_53",
+      "pos": [
+        104,
+        8,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_54",
+      "pos": [
+        105,
+        8,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_55",
+      "pos": [
+        104,
+        9,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_56",
+      "pos": [
+        105,
+        9,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_57",
+      "pos": [
+        104,
+        10,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_58",
+      "pos": [
+        105,
+        10,
+        37
+      ]
+    },
+    {
+      "id": "prince_treasury_59",
+      "pos": [
+        104,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "prince_treasury_60",
+      "pos": [
+        105,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_61",
+      "pos": [
+        104,
+        12,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_62",
+      "pos": [
+        105,
+        12,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_63",
+      "pos": [
+        105,
+        8,
+        31
+      ]
+    },
+    {
+      "id": "tojiko_relics_64",
+      "pos": [
+        106,
+        8,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_65",
+      "pos": [
+        107,
+        8,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_66",
+      "pos": [
+        106,
+        9,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_67",
+      "pos": [
+        107,
+        9,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_68",
+      "pos": [
+        106,
+        10,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_69",
+      "pos": [
+        107,
+        10,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_70",
+      "pos": [
+        106,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_71",
+      "pos": [
+        107,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_72",
+      "pos": [
+        106,
+        12,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_73",
+      "pos": [
+        107,
+        12,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_74",
+      "pos": [
+        108,
+        8,
+        32
+      ]
+    },
+    {
+      "id": "tojiko_relics_75",
+      "pos": [
+        108,
+        8,
+        33
+      ]
+    },
+    {
+      "id": "incense_offerings_76",
+      "pos": [
+        109,
+        8,
+        32
+      ]
+    },
+    {
+      "id": "incense_offerings_77",
+      "pos": [
+        109,
+        8,
+        33
+      ]
+    },
+    {
+      "id": "tojiko_relics_78",
+      "pos": [
+        109,
+        8,
+        34
+      ]
+    },
+    {
+      "id": "alchemy_materials_79",
+      "pos": [
+        109,
+        9,
+        13
+      ]
+    },
+    {
+      "id": "alchemy_materials_80",
+      "pos": [
+        109,
+        10,
+        13
+      ]
+    },
+    {
+      "id": "alchemy_materials_81",
+      "pos": [
+        109,
+        11,
+        13
+      ]
+    },
+    {
+      "id": "incense_offerings_82",
+      "pos": [
+        110,
+        8,
+        33
+      ]
+    },
+    {
+      "id": "alchemy_materials_83",
+      "pos": [
+        110,
+        9,
+        13
+      ]
+    },
+    {
+      "id": "alchemy_materials_84",
+      "pos": [
+        111,
+        9,
+        13
+      ]
+    },
+    {
+      "id": "alchemy_materials_85",
+      "pos": [
+        110,
+        10,
+        13
+      ]
+    },
+    {
+      "id": "alchemy_materials_86",
+      "pos": [
+        111,
+        10,
+        13
+      ]
+    },
+    {
+      "id": "alchemy_materials_87",
+      "pos": [
+        110,
+        11,
+        13
+      ]
+    },
+    {
+      "id": "alchemy_materials_88",
+      "pos": [
+        111,
+        11,
+        13
+      ]
+    },
+    {
+      "id": "tojiko_relics_89",
+      "pos": [
+        110,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_90",
+      "pos": [
+        110,
+        12,
+        37
+      ]
+    },
+    {
+      "id": "tojiko_relics_91",
+      "pos": [
+        111,
+        12,
+        37
+      ]
+    },
+    {
+      "id": "incense_offerings_92",
+      "pos": [
+        111,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "incense_offerings_93",
+      "pos": [
+        112,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "incense_offerings_94",
+      "pos": [
+        113,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "incense_offerings_95",
+      "pos": [
+        115,
+        11,
+        37
+      ]
+    },
+    {
+      "id": "entrance",
+      "pos": [
+        65,
+        8,
+        0
+      ]
+    }
+  ],
+  "template_sha256": "0bec62d245f1f34c97a3872199fa4d5386b96c16d9f4fe99cd9240c69ee8f855"
+}

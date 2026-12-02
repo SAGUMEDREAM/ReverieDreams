@@ -38,6 +38,15 @@ public class JsonElementWriterProvider extends AbstractJsonElementWriterProvider
         JapaneseLivingData.write(this);
         JapaneseSet2Data.write(this);
         WorkshopInteractionData.write(this);
+        for (var medicine : cc.thonly.reverie_dreams.registry.content.item.RDMedicineItems.ALL) {
+            var id = BuiltInRegistries.ITEM.getKey(medicine.asItem());
+            JsonObject model = new JsonObject();
+            model.addProperty("type", "minecraft:model");
+            model.addProperty("model", id.getNamespace() + ":item/" + id.getPath());
+            JsonObject definition = new JsonObject();
+            definition.add("model", model);
+            this.addElement(Type.ASSETS, id, "items", definition);
+        }
         DecorationItemDisplays.writeCustomItems(this);
         this.addSixteenDirectionBlockState(RDBlocks.MARISA_HAT_BLOCK.asBlock());
         this.addFruityLeavesBlockState(RDWoodBlocks.LEMON_FRUIT_LEAVES.asBlock(), RDWoodBlocks.LEMON_BUNDLE.leaves().asBlock());

@@ -20,6 +20,11 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider.Transl
 
 public interface BlockLang {
     static void add(TranslationBuilder builder) {
+        builder.add(RDBlocks.DREAM_RESONANCE.asBlock(),"共鸣梦晶");
+        builder.add(RDBlocks.NIGHTMARE_KNOT.asBlock(), "噩梦结");
+        builder.add(cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks.SULFUR.asBlock(), "硫磺");
+        builder.add(cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks.POTENT_SULFUR.asBlock(), "活性硫磺");
+        builder.add(cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks.SULFUR_SPIKE.asBlock(), "硫磺尖锥");
         for (RDWoolBlocks.Family wool : RDWoolBlocks.FAMILIES) {
             String color = switch (wool.color()) {
                 case WHITE -> "白";
@@ -113,6 +118,7 @@ public interface BlockLang {
         builder.add(RDCropBlocks.SOY_BEANS.getCropBlock().asBlock(), "黄豆种子");
         builder.add(RDCropBlocks.RICE.getCropBlock().asBlock(), "水稻");
         builder.add(RDBlocks.DANMAKU_CRAFTING_TABLE.asBlock(), "弹幕工作台");
+        builder.add(RDBlocks.REACTOR_BEACON.asBlock(), "炉心信标");
         builder.add(RDBlocks.GENSOKYO_ALTAR.asBlock(), "幻想乡祭坛");
         builder.add(RDBlocks.STRENGTH_TABLE.asBlock(), "强化台");
         builder.add(RDBlocks.MUSIC_BLOCK.asBlock(), "音乐盒");

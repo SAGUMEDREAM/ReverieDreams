@@ -12,7 +12,7 @@ import org.joml.Vector3f;
 
 /**
  * Polymer-side doll display. The source entity is a marker, so all visuals for
- * clients without the mod come from this item display.
+ * clients without the mod come from this dyeItem display.
  */
 public class CursedDecoyHolder extends ElementHolder {
     private final CursedDecoyEntity entity;

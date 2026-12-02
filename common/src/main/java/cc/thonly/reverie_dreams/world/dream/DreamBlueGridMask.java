@@ -35,6 +35,8 @@ public final class DreamBlueGridMask {
         // Use authored block positions, including AIR gaps between foundations and roofs.
         // No projected column, scenery box, horizontal buffer or line-fragment cleanup.
         DreamArchipelagoLayout.clusterBlocks(seed, cellX, cellZ).forEach(result::add);
+        if (cellX == 0 && cellZ == 0)
+            DreamAccessLayout.blocks(seed).forEach(result::add);
         for (var island : DreamTerrainLayout.islands(seed, cellX, cellZ)) {
             boolean intersectsLayer = DreamGridLayout.layers().stream()
                     .anyMatch(layer -> !layer.red() && layer.y() >= island.minY() && layer.y() <= island.maxY());

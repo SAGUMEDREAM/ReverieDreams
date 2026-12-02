@@ -60,7 +60,7 @@ public class GensokyoLandmarkProvider implements DataProvider {
         this.add("scarlet_devil_mansion", LandmarkKind.SITE, 4920, 7144);
         this.add("cirno_house", LandmarkKind.WATER_SITE, 5826, 6891);
         this.add("youkai_mountain_geyser", LandmarkKind.ENTRANCE, 3376, 8656);
-        this.add("hell_valley_entrance", LandmarkKind.ENTRANCE, 3376, 8656);
+        this.add("hell_valley_entrance", LandmarkKind.ENTRANCE, 3424, 8656);
         this.add("road_of_the_middle", LandmarkKind.SUBTERRANEAN, 1968, 8912);
         this.add("abandoned_mansion", LandmarkKind.SITE, 4960, 9904);
         this.add("nameless_hill", LandmarkKind.REGION, 6016, 9120);
@@ -80,10 +80,12 @@ public class GensokyoLandmarkProvider implements DataProvider {
         this.add("bamboo_forest_of_the_lost", LandmarkKind.REGION, 9120, 8304);
         this.add("shining_needle_castle", LandmarkKind.HEIGHT_UNKNOWN_SITE, 10112, 7296);
         this.add("hakurei_shrine", LandmarkKind.SITE, 11386, 5013);
-        this.add("hakurei_shrine_back_mountain", LandmarkKind.REGION, 11419, 4883);
+        this.add("hakurei_shrine_back_mountain", LandmarkKind.REGION, 11600, 6016);
         this.add("hakurei_geyser", LandmarkKind.ENTRANCE, 12208, 5440);
         this.add("kourindou", LandmarkKind.SITE, 10398, 3686);
-        this.add("three_fairies_new_house", LandmarkKind.SITE_LABEL, 11392, 3968);
+        this.add("shinreibyou", LandmarkKind.SITE, 8135, 3899);
+        this.add("dream_palace_mausoleum", LandmarkKind.SITE, 7999, 3848);
+        this.add("three_fairies_new_house", LandmarkKind.SITE_LABEL, 11225, 4350);
         this.add("ghost_mansion", LandmarkKind.SITE, 10608, 2960);
         this.add("genbu_ravine", LandmarkKind.TERRAIN, 10160, 2304);
         this.add("kirisame_residence", LandmarkKind.SITE, 11454, 2642);
@@ -96,9 +98,16 @@ public class GensokyoLandmarkProvider implements DataProvider {
         this.add("netherworld_barrier", LandmarkKind.AERIAL, 11536, 816);
         this.add("phantom_meadow", LandmarkKind.REGION, 11072, 9648);
         this.add("house_of_eternity", LandmarkKind.SITE, 9120, 8304);
+        this.add("chireiden", LandmarkKind.SUBTERRANEAN, 3910, 7676, Optional.of(-399));
+        this.add("nuclear_fusion_furnace", LandmarkKind.SUBTERRANEAN, 3899, 7718, Optional.of(-569));
+        this.add("mystia_treehouse", LandmarkKind.SITE, 9970, 5402);
     }
 
     private void add(String id, LandmarkKind kind, int x, int z) {
+        this.add(id,kind,x,z,Optional.empty());
+    }
+
+    private void add(String id, LandmarkKind kind, int x, int z, Optional<Integer> seaLevelOffset) {
         Identifier identifier = ReverieDreams.id(id);
         String key = "landmark.reverie_dreams." + id;
         GensokyoLandmark landmark = new GensokyoLandmark(
@@ -107,7 +116,8 @@ public class GensokyoLandmarkProvider implements DataProvider {
                 x,
                 z,
                 key,
-                Optional.of(key + ".note")
+                Optional.of(key + ".note"),
+                seaLevelOffset
         );
         this.landmarks.put(identifier, landmark);
         BuiltInRegistryProviders.register(BuiltInRegistryProviders.GENSOKYO_LANDMARK, identifier, landmark);

@@ -42,14 +42,14 @@ final class Th16PatternSupport {
         String path = String.format(Locale.ROOT, "touhou/th16/s%02d_%03d_%s",
                 stage, number, hard ? "hard" : "normal");
         return TouhouSpell.implemented(path, chineseName, frames, pattern)
-                .withCharacter(owner.startsWith("item.") ? owner : "entity.reverie_dreams." + owner);
+                .withCharacter(owner.startsWith("dyeItem.") ? owner : "entity.reverie_dreams." + owner);
     }
 
     static TouhouSpell extraCard(int stage, int number, String owner, String chineseName,
                                  int frames, Supplier<DanmakuPattern> pattern) {
         String path = String.format(Locale.ROOT, "touhou/th16/s%02d_%03d_extra", stage, number);
         return TouhouSpell.implemented(path, chineseName, frames, pattern)
-                .withCharacter(owner.startsWith("item.") ? owner : "entity.reverie_dreams." + owner);
+                .withCharacter(owner.startsWith("dyeItem.") ? owner : "entity.reverie_dreams." + owner);
     }
 
     static int ticks(int frames) {

@@ -5,21 +5,19 @@ category=reverie_dreams:basics
 ### EndSection: PageInfo
 
 ### Align: Center
-<green>Role Companion (Role)</> is a follower-type entity in this mod, functioning similarly to maid units from the Touhou Little Maid mod.
+<green>Role Companions</> are followers that adventure, fight, and work alongside you (inspired by Touhou Little Maid).
 
 ### Align: Left
-Role Companions possess various abilities, including inventory management, combat, work tasks, and interaction.
-In most cases, each Role Companion requires an owner. Players can tame them by feeding them cake, thereby establishing a master-servant relationship.
+Feed an unowned companion cake to befriend them; they have their own inventory and can fight, farm, cook, or help run your restaurant.
 
 ### Align: Center
-In Survival mode, players can craft various Touhou Project character cards at the <yellow><item 'reverie_dreams:gensokyo_altar'></></>, which are used to summon the corresponding Role Companions.
+Craft character cards at the <yellow><item 'reverie_dreams:gensokyo_altar'></></> to summon Touhou characters in Survival.
 
 ### Align: Left
-When a Role Companion dies, it will drop a <yellow><item 'reverie_dreams:role_archive'></></>.
-Players can place this item in the <yellow><item 'reverie_dreams:gensokyo_altar'></></> and surround it with two layers of diamonds in the recipe to revive the character.
+If a companion falls, they drop a <yellow><item 'reverie_dreams:role_archive'></></>; place it at the center of the <yellow><item 'reverie_dreams:gensokyo_altar'></></> surrounded by two rings of diamonds to bring them back.
 
 ### Align: Center
-Other Controls:
+Controls:
 
 ### Align: Center
 - Right Click - Trigger daily dialogue

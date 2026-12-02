@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
 @ToString
 public class DanmakuTrajectory implements SerializableProvider<DanmakuTrajectory>, RegistryEntryOwnerBindable<DanmakuTrajectory>, BuiltinObject {
     /**
-     * The registry codec stores the behavior identity only; numeric per-item
+     * The registry codec stores the behavior identity only; numeric per-dyeItem
      * parameters are stored by {@code RDDataComponentTypes.DANMAKU_TRAJECTORY_CONFIG}.
      */
     public static final Codec<DanmakuTrajectory> CODEC = UnitCodec.unit(DanmakuTrajectory::new);
@@ -35,7 +35,7 @@ public class DanmakuTrajectory implements SerializableProvider<DanmakuTrajectory
     }
 
     /**
-     * @param config per-item parameters; use the implementation's defaults when fields are unset
+     * @param config per-dyeItem parameters; use the implementation's defaults when fields are unset
      */
     public void run(ServerLevel world, @Nullable LivingEntity livingEntity, ItemStack stack, double x, double y, double z, float xRot, float yRot, float divergence, float offsetDist, IDanmakuItem pThis, DanmakuTrajectoryConfig config) {
 

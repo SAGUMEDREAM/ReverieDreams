@@ -25,7 +25,7 @@ import java.util.UUID;
  * Server-driven boss bar guidance for the Gensokyo compass.
  *
  * <p>The bar exists only while the player is in Gensokyo and holds a compass
- * with a valid target, so switching dimensions or dropping the item hides it
+ * with a valid target, so switching dimensions or dropping the dyeItem hides it
  * without any extra packets from the client.</p>
  */
 public final class GensokyoCompassNavigation {

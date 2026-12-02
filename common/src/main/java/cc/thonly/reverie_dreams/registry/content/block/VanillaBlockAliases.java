@@ -19,6 +19,9 @@ public final class VanillaBlockAliases {
     public static void apply(Registry<?> registry, AliasManager.Registrar registrar) {
         ReverieDreamsConfiguration config = ReverieDreams.config();
         boolean development = Platform.isDevelopmentEnvironment();
+        if (enabled(config.enableVanillaSulfurAliases, development)) {
+            for (var block : RDSulfurBlocks.ALL) add(registry, registrar, block.getId().getPath(), block);
+        }
         if (enabled(config.enableVanillaWoolAliases, development)) {
             for (RDWoolBlocks.Family wool : RDWoolBlocks.FAMILIES) {
                 add(registry, registrar, wool.slab().getId().getPath(), wool.slab());

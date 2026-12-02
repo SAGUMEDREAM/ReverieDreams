@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "content_version": 2,
+  "actors_version": 1,
+  "content_sha256": "2878e625df23177b0bad0660eb7b590844b1e0fec39e64beeb6706f1d3f1e71d",
+  "source_sha256": "2878e625df23177b0bad0660eb7b590844b1e0fec39e64beeb6706f1d3f1e71d",
+  "size": [
+    10,
+    11,
+    20
+  ],
+  "exterior_ground_columns": [
+    138,
+    139,
+    148,
+    149,
+    158,
+    159,
+    174,
+    175,
+    177,
+    178,
+    184,
+    185,
+    187,
+    188,
+    194,
+    195,
+    197,
+    198
+  ],
+  "template_sha256": "a100eee14abc11220fd6045430e0977434a60accf95de1fd8fa6eb4b29947dd2"
+}

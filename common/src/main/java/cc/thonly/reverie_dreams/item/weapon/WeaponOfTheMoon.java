@@ -5,7 +5,7 @@ import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
 import cc.thonly.reverie_dreams.networking.payload.LunarShotPosePacket;
 import cc.thonly.reverie_dreams.networking.payload.LunarReloadPosePacket;
 import cc.thonly.reverie_dreams.registry.content.RDDamageTypes;
-import cc.thonly.reverie_dreams.registry.content.advancements.RDCriteriaTriggers;
+import cc.thonly.reverie_dreams.registry.content.advancement.RDCriteriaTriggers;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundPlayerRotationPacket;

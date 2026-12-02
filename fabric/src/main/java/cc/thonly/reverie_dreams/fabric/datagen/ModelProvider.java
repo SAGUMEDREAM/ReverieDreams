@@ -120,6 +120,10 @@ public class ModelProvider extends FabricModelProvider {
     public void generateBlockStateModels(BlockModelGenerators output) {
         BlockModelGenerators blockStateModelGenerator = new BlockModelGenerators(output.blockStateOutput,
                 DecorationItemDisplays.wrap(output.itemModelOutput), output.modelOutput);
+        var beacon = RDBlocks.REACTOR_BEACON.asBlock();
+        blockStateModelGenerator.blockStateOutput.accept(MultiVariantGenerator.dispatch(beacon,
+                plainVariant(ModelLocationUtils.getModelLocation(Blocks.BEACON))));
+        blockStateModelGenerator.registerSimpleItemModel(beacon, ModelLocationUtils.getModelLocation(Blocks.BEACON));
         registerWoolFamilies(blockStateModelGenerator);
         MagicMushroomModels.generate(blockStateModelGenerator);
         for (var entry : cc.thonly.reverie_dreams.world.sapling.GensokyoSaplings.entries()) {
@@ -235,6 +239,12 @@ public class ModelProvider extends FabricModelProvider {
         blockStateModelGenerator.registerSimpleItemModel(recordPlayer, ReverieDreams.id("item/decoration/record_player"));
 
         DreamBlockModels.generate(blockStateModelGenerator);
+        blockStateModelGenerator.blockStateOutput.accept(MultiVariantGenerator.dispatch(RDBlocks.NETHERWORLD_BARRIER.asBlock())
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_AXIS)
+                        .select(net.minecraft.core.Direction.Axis.X, plainVariant(Identifier.withDefaultNamespace("block/nether_portal_ns")))
+                        .select(net.minecraft.core.Direction.Axis.Z, plainVariant(Identifier.withDefaultNamespace("block/nether_portal_ew")))));
+        blockStateModelGenerator.registerSimpleItemModel(RDBlocks.NETHERWORLD_BARRIER.asBlock(),
+                Identifier.withDefaultNamespace("block/nether_portal_ns"));
         this.generateCropBlockModel(blockStateModelGenerator);
         this.generateKitchenBlock(blockStateModelGenerator);
         this.generateJapaneseDecorBlockAsset(blockStateModelGenerator);
@@ -324,6 +334,10 @@ public class ModelProvider extends FabricModelProvider {
         itemModelGenerator.generateFlatItem(RDItems.DREAM_MIRROR.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.DREAM_COCOON.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.DREAM_SPOOL.asItem(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(RDItems.DREAM_STEP.asItem(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(RDItems.NIGHTMARE_CRYSTAL.asItem(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.itemModelOutput.accept(RDItems.DIRECTED_DREAM_STEP.asItem(),
+                ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(RDItems.DREAM_STEP.asItem())));
         itemModelGenerator.declareCustomModelItem(RDItems.TENGU_CAMERA.asItem());
         itemModelGenerator.declareCustomModelItem(RDItems.HIMEKAIDOU_HATATES_PHONE.asItem());
         itemModelGenerator.generateFlatItem(RDItems.BAD_APPLE.asItem(), ModelTemplates.FLAT_ITEM);
@@ -351,6 +365,9 @@ public class ModelProvider extends FabricModelProvider {
         itemModelGenerator.generateFlatItem(RDItems.SOUL_CARD.asItem(), ModelTemplates.FLAT_ITEM);
 
         // 工坊物品（物品定义由 workshop_interactions 清单提供）
+        for (var item : cc.thonly.reverie_dreams.registry.content.item.RDMedicineItems.ALL) {
+            itemModelGenerator.createFlatItemModel(item.asItem(), ModelTemplates.FLAT_ITEM);
+        }
         for (var item : RDWorkshopItems.ALL) {
             itemModelGenerator.createFlatItemModel(item.asItem(), ModelTemplates.FLAT_ITEM);
         }
@@ -470,8 +487,8 @@ public class ModelProvider extends FabricModelProvider {
 
     public void generateJapaneseDecorBlockAsset(BlockModelGenerators blockStateModelGenerator) {
         // Vanilla model templates: door / bars / lantern. Bars, shoji and
-        // lantern are re-implemented so their item can reference the block
-        // model directly instead of vanilla's flat item sprite.
+        // lantern are re-implemented so their dyeItem can reference the block
+        // model directly instead of vanilla's flat dyeItem sprite.
         blockStateModelGenerator.createDoor(RDBlocks.FUSUMA_DOOR.asBlock());
         blockStateModelGenerator.createDoor(RDJapaneseHomeBlocks.SHOJI_DOOR.asBlock());
         this.createJapaneseShoji(blockStateModelGenerator, RDBlocks.SHOJI_PANE.asBlock());
@@ -517,7 +534,7 @@ public class ModelProvider extends FabricModelProvider {
         this.registerRotatable(blockStateModelGenerator, RDBlocks.KAKEJIKU.asBlock());
 
         // Block items reference their block models directly (like vanilla
-        // carpets and fences) instead of flat item sprites. Fusuma stays a flat
+        // carpets and fences) instead of flat dyeItem sprites. Fusuma stays a flat
         // door icon, matching vanilla doors.
         this.registerDirectBlockItem(blockStateModelGenerator, RDBlocks.TATAMI.asBlock(), "block/tatami_conn_0");
         this.registerDirectBlockItem(blockStateModelGenerator, RDBlocks.TATAMI_BLOCK.asBlock(), "block/tatami_block_conn_0");
@@ -611,8 +628,8 @@ public class ModelProvider extends FabricModelProvider {
         multipart.with(new ConditionBuilder().term(BlockStateProperties.WEST, true), plainVariant(sideAlt).with(Y_ROT_90));
         generator.blockStateOutput.accept(multipart);
 
-        // Direct 3D block-model item icon (standalone bars post), like vanilla
-        // fence/carpet item models.
+        // Direct 3D block-model dyeItem icon (standalone bars post), like vanilla
+        // fence/carpet dyeItem models.
         generator.registerSimpleItemModel(block, ModelLocationUtils.getModelLocation(block).withPath(
                 p -> p + "_inventory"));
     }
@@ -636,8 +653,8 @@ public class ModelProvider extends FabricModelProvider {
                         .with(PropertyDispatch.initial(BlockStateProperties.HANGING)
                                 .select(false, standing)
                                 .select(true, hanging)));
-        // Direct block-model item icon (standing lantern), matching how the
-        // block renders, instead of vanilla's flat item sprite.
+        // Direct block-model dyeItem icon (standing lantern), matching how the
+        // block renders, instead of vanilla's flat dyeItem sprite.
         generator.registerSimpleItemModel(block, ModelLocationUtils.getModelLocation(block));
     }
 
@@ -675,7 +692,7 @@ public class ModelProvider extends FabricModelProvider {
         this.registerRotatable(blockStateModelGenerator, RDBlocks.STEPPING_STONE.asBlock());
 
         // Block items reference their block models directly, like vanilla
-        // carpets and fences, instead of flat item sprites.
+        // carpets and fences, instead of flat dyeItem sprites.
         blockStateModelGenerator.registerSimpleItemModel(
                 RDBlocks.ENGAWA.asBlock(), ReverieDreams.id("block/engawa_conn_0"));
         blockStateModelGenerator.registerSimpleItemModel(
@@ -807,8 +824,8 @@ public class ModelProvider extends FabricModelProvider {
     }
 
     private void registerGuiItem(ItemModelGenerators itemModelGenerator, Item item) {
-//        Model guiSlotModel = item("custom_slot", TextureKey.LAYER0);
-//        itemModelGenerator.register(item, guiSlotModel);
+//        Model guiSlotModel = dyeItem("custom_slot", TextureKey.LAYER0);
+//        itemModelGenerator.register(dyeItem, guiSlotModel);
     }
 
     public void generateDanmakuItemModels(ItemModelGenerators itemModelGenerator) {

@@ -46,7 +46,7 @@ import cc.thonly.reverie_dreams.registry.MCBuiltInRegistries;
 import cc.thonly.reverie_dreams.registry.ResourceReloadManager;
 import cc.thonly.reverie_dreams.registry.impl.RegistryProviderContextImpl;
 import cc.thonly.reverie_dreams.registry.content.*;
-import cc.thonly.reverie_dreams.registry.content.advancements.RDCriteriaTriggers;
+import cc.thonly.reverie_dreams.registry.content.advancement.RDCriteriaTriggers;
 import cc.thonly.reverie_dreams.registry.content.armor.RDArmorMaterials;
 import cc.thonly.reverie_dreams.registry.content.block.*;
 import cc.thonly.reverie_dreams.registry.content.block.entity.RDBlockEntityTypes;
@@ -370,6 +370,9 @@ public class ReverieDreams {
         LifecycleEvent.SERVER_STOPPING.register(NPCSpeech::clear);
         LifecycleEvent.SERVER_STOPPING.register(GensokyoCompassNavigation::clear);
         LifecycleEvent.SERVER_STOPPED.register(cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateService::stopped);
+        LifecycleEvent.SERVER_STOPPED.register(cc.thonly.reverie_dreams.command.service.TeleportLandmarkCommandService::stopped);
+        LifecycleEvent.SERVER_STOPPED.register(cc.thonly.reverie_dreams.command.service.GensokyoPregenerateCommandService::stopped);
+        LifecycleEvent.SERVER_STOPPED.register(cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkLoads::stopped);
         PlayerEvent.PLAYER_QUIT.register(GensokyoCompassNavigation::remove);
         ServerEvents.SAVING_AFTER.register(ServerEventHandlers::onServerSavingAfter);
         ServerEvents.RELOADING.register(ServerEventHandlers::onServerReloading);

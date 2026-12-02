@@ -23,7 +23,7 @@ public final class TenguEquipment {
         return entity.isUsingItem()&&entity.getUsedItemHand()==(entity.getMainArm()==arm?InteractionHand.MAIN_HAND:InteractionHand.OFF_HAND);
     }
 
-    /** The item renderer still applies the actual third-person display; align its handle to the palm first. */
+    /** The dyeItem renderer still applies the actual third-person display; align its handle to the palm first. */
     public static Matrix4f shieldHandTransform(Matrix4f matrix, HumanoidArm arm, boolean using) {
         boolean left=arm==HumanoidArm.LEFT;
         float sign=left?-1:1;

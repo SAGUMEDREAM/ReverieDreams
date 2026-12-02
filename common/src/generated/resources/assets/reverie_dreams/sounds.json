@@ -1,10 +1,8 @@
 {
-  "records/glowing_needles_little_people": {
-    "subtitle": "sound.reverie_dreams.records/glowing_needles_little_people",
+  "fumo/0": {
+    "subtitle": "sound.reverie_dreams.fumo/0",
     "sounds": [
-      {
-        "name": "reverie_dreams:records/glowing_needles_little_people"
-      }
+      "reverie_dreams:fumo/0"
     ]
   },
   "records/melodic-taste-nightmare-before-crossroads": {
@@ -15,17 +13,24 @@
       }
     ]
   },
-  "photo": {
-    "subtitle": "sound.reverie_dreams.photo",
+  "block.potent_sulfur.noxious_gas": {
     "sounds": [
-      "reverie_dreams:photo"
-    ]
-  },
-  "fumo/0": {
-    "subtitle": "sound.reverie_dreams.fumo/0",
-    "sounds": [
-      "reverie_dreams:fumo/0"
-    ]
+      "reverie_dreams:block/potent_sulfur/noxious_gas/ambient1",
+      "reverie_dreams:block/potent_sulfur/noxious_gas/ambient2",
+      "reverie_dreams:block/potent_sulfur/noxious_gas/ambient3",
+      "reverie_dreams:block/potent_sulfur/noxious_gas/ambient4",
+      "reverie_dreams:block/potent_sulfur/noxious_gas/ambient5",
+      "reverie_dreams:block/potent_sulfur/noxious_gas/ambient6",
+      "reverie_dreams:block/potent_sulfur/noxious_gas/ambient7",
+      "reverie_dreams:block/potent_sulfur/noxious_gas/ambient8",
+      "reverie_dreams:block/potent_sulfur/noxious_gas/ambient9",
+      "reverie_dreams:block/potent_sulfur/noxious_gas/ambient10",
+      "reverie_dreams:block/potent_sulfur/noxious_gas/ambient11",
+      "reverie_dreams:block/potent_sulfur/noxious_gas/ambient12",
+      "reverie_dreams:block/potent_sulfur/noxious_gas/ambient13",
+      "reverie_dreams:block/potent_sulfur/noxious_gas/ambient14"
+    ],
+    "subtitle": "subtitles.block.potent_sulfur.noxious_gas"
   },
   "biu": {
     "subtitle": "sound.reverie_dreams.biu",
@@ -33,13 +38,28 @@
       "reverie_dreams:biu"
     ]
   },
-  "records/cookie": {
-    "subtitle": "sound.reverie_dreams.records/cookie",
+  "block.potent_sulfur.geyser_continuous_eruption": {
     "sounds": [
-      {
-        "name": "reverie_dreams:records/cookie"
-      }
-    ]
+      "reverie_dreams:block/potent_sulfur/geyser_continuous/eruption1",
+      "reverie_dreams:block/potent_sulfur/geyser_continuous/eruption2",
+      "reverie_dreams:block/potent_sulfur/geyser_continuous/eruption3",
+      "reverie_dreams:block/potent_sulfur/geyser_continuous/eruption4",
+      "reverie_dreams:block/potent_sulfur/geyser_continuous/eruption5",
+      "reverie_dreams:block/potent_sulfur/geyser_continuous/eruption6"
+    ],
+    "subtitle": "subtitles.block.potent_sulfur.geyser_eruption"
+  },
+  "block.sulfur_spike.step": {
+    "sounds": [
+      "reverie_dreams:block/sulfur/step1",
+      "reverie_dreams:block/sulfur/step2",
+      "reverie_dreams:block/sulfur/step3",
+      "reverie_dreams:block/sulfur/step4",
+      "reverie_dreams:block/sulfur/step5",
+      "reverie_dreams:block/sulfur/step6",
+      "reverie_dreams:block/sulfur/step7"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
   },
   "tick_wave": {
     "subtitle": "sound.reverie_dreams.tick_wave",
@@ -52,6 +72,294 @@
     "sounds": [
       "reverie_dreams:fumo/1"
     ]
+  },
+  "block.sulfur_spike.land": {
+    "sounds": [
+      "reverie_dreams:block/sulfur_spike/land1",
+      "reverie_dreams:block/sulfur_spike/land2",
+      "reverie_dreams:block/sulfur_spike/land3",
+      "reverie_dreams:block/sulfur_spike/land4",
+      "reverie_dreams:block/sulfur_spike/land5",
+      "reverie_dreams:block/sulfur_spike/land6",
+      "reverie_dreams:block/sulfur_spike/land7"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "graze": {
+    "subtitle": "sound.reverie_dreams.graze",
+    "sounds": [
+      "reverie_dreams:graze"
+    ]
+  },
+  "records/sprawling_earth": {
+    "subtitle": "sound.reverie_dreams.records/sprawling_earth",
+    "sounds": [
+      {
+        "name": "reverie_dreams:records/sprawling_earth"
+      }
+    ]
+  },
+  "block.sulfur.fall": {
+    "sounds": [
+      "reverie_dreams:block/sulfur/hit1",
+      "reverie_dreams:block/sulfur/hit2",
+      "reverie_dreams:block/sulfur/hit3",
+      "reverie_dreams:block/sulfur/hit4",
+      "reverie_dreams:block/sulfur/hit5",
+      "reverie_dreams:block/sulfur/hit6",
+      "reverie_dreams:block/sulfur/hit7"
+    ],
+    "subtitle": "subtitles.block.generic.fall"
+  },
+  "records/hr02_08": {
+    "subtitle": "sound.reverie_dreams.records/hr02_08",
+    "sounds": [
+      {
+        "name": "reverie_dreams:records/hr02_08"
+      }
+    ]
+  },
+  "fire": {
+    "subtitle": "sound.reverie_dreams.fire",
+    "sounds": [
+      "reverie_dreams:fire"
+    ]
+  },
+  "spell_card": {
+    "subtitle": "sound.reverie_dreams.spell_card",
+    "sounds": [
+      "reverie_dreams:spell_card"
+    ]
+  },
+  "records/badapple": {
+    "subtitle": "sound.reverie_dreams.records/badapple",
+    "sounds": [
+      {
+        "name": "reverie_dreams:records/badapple"
+      }
+    ]
+  },
+  "block.potent_sulfur.break": {
+    "sounds": [
+      "reverie_dreams:block/potent_sulfur/break1",
+      "reverie_dreams:block/potent_sulfur/break2",
+      "reverie_dreams:block/potent_sulfur/break3",
+      "reverie_dreams:block/potent_sulfur/break4",
+      "reverie_dreams:block/potent_sulfur/break5",
+      "reverie_dreams:block/potent_sulfur/break6",
+      "reverie_dreams:block/potent_sulfur/break7"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.potent_sulfur.fall": {
+    "sounds": [
+      "reverie_dreams:block/potent_sulfur/hit1",
+      "reverie_dreams:block/potent_sulfur/hit2",
+      "reverie_dreams:block/potent_sulfur/hit3",
+      "reverie_dreams:block/potent_sulfur/hit4",
+      "reverie_dreams:block/potent_sulfur/hit5",
+      "reverie_dreams:block/potent_sulfur/hit6",
+      "reverie_dreams:block/potent_sulfur/hit7"
+    ],
+    "subtitle": "subtitles.block.generic.fall"
+  },
+  "block.sulfur_spike.hit": {
+    "sounds": [
+      "reverie_dreams:block/sulfur/hit1",
+      "reverie_dreams:block/sulfur/hit2",
+      "reverie_dreams:block/sulfur/hit3",
+      "reverie_dreams:block/sulfur/hit4",
+      "reverie_dreams:block/sulfur/hit5",
+      "reverie_dreams:block/sulfur/hit6",
+      "reverie_dreams:block/sulfur/hit7"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.sulfur.break": {
+    "sounds": [
+      "reverie_dreams:block/sulfur/break1",
+      "reverie_dreams:block/sulfur/break2",
+      "reverie_dreams:block/sulfur/break3",
+      "reverie_dreams:block/sulfur/break4",
+      "reverie_dreams:block/sulfur/break5",
+      "reverie_dreams:block/sulfur/break6",
+      "reverie_dreams:block/sulfur/break7"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.potent_sulfur.place": {
+    "sounds": [
+      "reverie_dreams:block/potent_sulfur/place1",
+      "reverie_dreams:block/potent_sulfur/place2",
+      "reverie_dreams:block/potent_sulfur/place3",
+      "reverie_dreams:block/potent_sulfur/place4",
+      "reverie_dreams:block/potent_sulfur/place5",
+      "reverie_dreams:block/potent_sulfur/place6",
+      "reverie_dreams:block/potent_sulfur/place7",
+      "reverie_dreams:block/potent_sulfur/place8"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.sulfur.place": {
+    "sounds": [
+      "reverie_dreams:block/sulfur/place1",
+      "reverie_dreams:block/sulfur/place2",
+      "reverie_dreams:block/sulfur/place3",
+      "reverie_dreams:block/sulfur/place4",
+      "reverie_dreams:block/sulfur/place5",
+      "reverie_dreams:block/sulfur/place6",
+      "reverie_dreams:block/sulfur/place7",
+      "reverie_dreams:block/sulfur/place8"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.potent_sulfur.geyser_eruption": {
+    "sounds": [
+      "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption1",
+      "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption2",
+      "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption3",
+      "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption4",
+      "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption5",
+      "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption6",
+      "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption7",
+      "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption8"
+    ],
+    "subtitle": "subtitles.block.potent_sulfur.geyser_eruption"
+  },
+  "block.sulfur_spike.break": {
+    "sounds": [
+      "reverie_dreams:block/sulfur/break1",
+      "reverie_dreams:block/sulfur/break2",
+      "reverie_dreams:block/sulfur/break3",
+      "reverie_dreams:block/sulfur/break4",
+      "reverie_dreams:block/sulfur/break5",
+      "reverie_dreams:block/sulfur/break6",
+      "reverie_dreams:block/sulfur/break7"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "records/hr01_01": {
+    "subtitle": "sound.reverie_dreams.records/hr01_01",
+    "sounds": [
+      {
+        "name": "reverie_dreams:records/hr01_01"
+      }
+    ]
+  },
+  "records/glowing_needles_little_people": {
+    "subtitle": "sound.reverie_dreams.records/glowing_needles_little_people",
+    "sounds": [
+      {
+        "name": "reverie_dreams:records/glowing_needles_little_people"
+      }
+    ]
+  },
+  "block.sulfur_spike.place": {
+    "sounds": [
+      "reverie_dreams:block/sulfur/place1",
+      "reverie_dreams:block/sulfur/place2",
+      "reverie_dreams:block/sulfur/place3",
+      "reverie_dreams:block/sulfur/place4",
+      "reverie_dreams:block/sulfur/place5",
+      "reverie_dreams:block/sulfur/place6",
+      "reverie_dreams:block/sulfur/place7",
+      "reverie_dreams:block/sulfur/place8"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "photo": {
+    "subtitle": "sound.reverie_dreams.photo",
+    "sounds": [
+      "reverie_dreams:photo"
+    ]
+  },
+  "block.potent_sulfur.geyser_continuous_eruption_active": {
+    "sounds": [
+      {
+        "name": "reverie_dreams:block/potent_sulfur/geyser_continuous/eruption_active1",
+        "volume": 2.0
+      },
+      {
+        "name": "reverie_dreams:block/potent_sulfur/geyser_continuous/eruption_active2",
+        "volume": 2.0
+      },
+      {
+        "name": "reverie_dreams:block/potent_sulfur/geyser_continuous/eruption_active3",
+        "volume": 2.0
+      },
+      {
+        "name": "reverie_dreams:block/potent_sulfur/geyser_continuous/eruption_active4",
+        "volume": 2.0
+      },
+      {
+        "name": "reverie_dreams:block/potent_sulfur/geyser_continuous/eruption_active5",
+        "volume": 2.0
+      },
+      {
+        "name": "reverie_dreams:block/potent_sulfur/geyser_continuous/eruption_active6",
+        "volume": 2.0
+      },
+      {
+        "name": "reverie_dreams:block/potent_sulfur/geyser_continuous/eruption_active7",
+        "volume": 2.0
+      }
+    ]
+  },
+  "records/cookie": {
+    "subtitle": "sound.reverie_dreams.records/cookie",
+    "sounds": [
+      {
+        "name": "reverie_dreams:records/cookie"
+      }
+    ]
+  },
+  "block.potent_sulfur.geyser_eruption_active": {
+    "sounds": [
+      {
+        "name": "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption_active1",
+        "volume": 2.0
+      },
+      {
+        "name": "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption_active2",
+        "volume": 2.0
+      },
+      {
+        "name": "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption_active3",
+        "volume": 2.0
+      },
+      {
+        "name": "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption_active4",
+        "volume": 2.0
+      },
+      {
+        "name": "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption_active5",
+        "volume": 2.0
+      },
+      {
+        "name": "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption_active6",
+        "volume": 2.0
+      },
+      {
+        "name": "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption_active7",
+        "volume": 2.0
+      },
+      {
+        "name": "reverie_dreams:block/potent_sulfur/sulfur_spring/eruption_active8",
+        "volume": 2.0
+      }
+    ]
+  },
+  "block.potent_sulfur.hit": {
+    "sounds": [
+      "reverie_dreams:block/potent_sulfur/hit1",
+      "reverie_dreams:block/potent_sulfur/hit2",
+      "reverie_dreams:block/potent_sulfur/hit3",
+      "reverie_dreams:block/potent_sulfur/hit4",
+      "reverie_dreams:block/potent_sulfur/hit5",
+      "reverie_dreams:block/potent_sulfur/hit6",
+      "reverie_dreams:block/potent_sulfur/hit7"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
   },
   "records/hr03_01": {
     "subtitle": "sound.reverie_dreams.records/hr03_01",
@@ -73,11 +381,17 @@
       "reverie_dreams:fumo/3"
     ]
   },
-  "up": {
-    "subtitle": "sound.reverie_dreams.up",
+  "block.potent_sulfur.step": {
     "sounds": [
-      "reverie_dreams:up"
-    ]
+      "reverie_dreams:block/potent_sulfur/step1",
+      "reverie_dreams:block/potent_sulfur/step2",
+      "reverie_dreams:block/potent_sulfur/step3",
+      "reverie_dreams:block/potent_sulfur/step4",
+      "reverie_dreams:block/potent_sulfur/step5",
+      "reverie_dreams:block/potent_sulfur/step6",
+      "reverie_dreams:block/potent_sulfur/step7"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
   },
   "empty": {
     "subtitle": "sound.reverie_dreams.empty",
@@ -85,26 +399,10 @@
       "reverie_dreams:empty"
     ]
   },
-  "records/sprawling_earth": {
-    "subtitle": "sound.reverie_dreams.records/sprawling_earth",
+  "up": {
+    "subtitle": "sound.reverie_dreams.up",
     "sounds": [
-      {
-        "name": "reverie_dreams:records/sprawling_earth"
-      }
-    ]
-  },
-  "records/hr02_08": {
-    "subtitle": "sound.reverie_dreams.records/hr02_08",
-    "sounds": [
-      {
-        "name": "reverie_dreams:records/hr02_08"
-      }
-    ]
-  },
-  "spell_card": {
-    "subtitle": "sound.reverie_dreams.spell_card",
-    "sounds": [
-      "reverie_dreams:spell_card"
+      "reverie_dreams:up"
     ]
   },
   "records/yv_flower_clock_and_dreams": {
@@ -115,11 +413,29 @@
       }
     ]
   },
-  "graze": {
-    "subtitle": "sound.reverie_dreams.graze",
+  "block.sulfur.step": {
     "sounds": [
-      "reverie_dreams:graze"
-    ]
+      "reverie_dreams:block/sulfur/step1",
+      "reverie_dreams:block/sulfur/step2",
+      "reverie_dreams:block/sulfur/step3",
+      "reverie_dreams:block/sulfur/step4",
+      "reverie_dreams:block/sulfur/step5",
+      "reverie_dreams:block/sulfur/step6",
+      "reverie_dreams:block/sulfur/step7"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.sulfur_spike.fall": {
+    "sounds": [
+      "reverie_dreams:block/sulfur/hit1",
+      "reverie_dreams:block/sulfur/hit2",
+      "reverie_dreams:block/sulfur/hit3",
+      "reverie_dreams:block/sulfur/hit4",
+      "reverie_dreams:block/sulfur/hit5",
+      "reverie_dreams:block/sulfur/hit6",
+      "reverie_dreams:block/sulfur/hit7"
+    ],
+    "subtitle": "subtitles.block.generic.fall"
   },
   "bagua": {
     "subtitle": "sound.reverie_dreams.bagua",
@@ -127,11 +443,17 @@
       "reverie_dreams:bagua"
     ]
   },
-  "fire": {
-    "subtitle": "sound.reverie_dreams.fire",
+  "block.sulfur.hit": {
     "sounds": [
-      "reverie_dreams:fire"
-    ]
+      "reverie_dreams:block/sulfur/hit1",
+      "reverie_dreams:block/sulfur/hit2",
+      "reverie_dreams:block/sulfur/hit3",
+      "reverie_dreams:block/sulfur/hit4",
+      "reverie_dreams:block/sulfur/hit5",
+      "reverie_dreams:block/sulfur/hit6",
+      "reverie_dreams:block/sulfur/hit7"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
   },
   "point": {
     "subtitle": "sound.reverie_dreams.point",
@@ -144,22 +466,6 @@
     "sounds": [
       {
         "name": "reverie_dreams:records/a_melody_blooming_on_the_earth"
-      }
-    ]
-  },
-  "records/badapple": {
-    "subtitle": "sound.reverie_dreams.records/badapple",
-    "sounds": [
-      {
-        "name": "reverie_dreams:records/badapple"
-      }
-    ]
-  },
-  "records/hr01_01": {
-    "subtitle": "sound.reverie_dreams.records/hr01_01",
-    "sounds": [
-      {
-        "name": "reverie_dreams:records/hr01_01"
       }
     ]
   }

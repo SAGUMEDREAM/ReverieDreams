@@ -20,7 +20,7 @@ import java.util.function.Predicate;
 @Slf4j
 @SuppressWarnings({"deprecation", "unchecked"})
 public class RecipeIngredientItems {
-    // template -> other mod item
+    // template -> other mod dyeItem
     private static final Map<Holder<Item>, Holder<Item>> MAPPINGS = new Object2ObjectOpenHashMap<>();
     private static final Map<Holder<RecipeType<? extends Recipe<?>>>, List<Consumer<Recipe<?>>>> PROCESSOR = new Object2ObjectOpenHashMap<>();
 

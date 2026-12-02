@@ -44,7 +44,7 @@ public final class YoukaiFeeding {
     }
 
     /**
-     * Called only on the server thread, immediately before consuming exactly one item.
+     * Called only on the server thread, immediately before consuming exactly one dyeItem.
      */
     public static boolean accept(ItemEntity item, ServerLevel level) {
         UUID id = feeder(item);

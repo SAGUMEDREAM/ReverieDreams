@@ -5,25 +5,25 @@ category=reverie_dreams:others
 ### EndSection: PageInfo
 
 ### Align: Center
-本页面用于列出与本模组相关的其他模组兼容情况及推荐搭配。
+这里列出了与《梦隐的幻想乡》兼容、推荐搭配或存在冲突的模组。
 
 ### Header: Suggestion
 
-以下模组为推荐搭配，可显著提升游戏体验或功能完整性：
+推荐搭配以下辅助模组：
 
-- <u><open_url 'https://modrinth.com/mod/polydex'>Polydex</u> - 提供基础的服务端配方查询功能
-- <u><open_url 'https://modrinth.com/mod/polymer-qol'>Polymer - Quality of Life</u> - 优化整体游戏体验
-- <u><open_url 'https://modrinth.com/mod/rei'>Roughly Enough Items (REI)</u> - 提供配方与物品列表查询功能
-- <u><open_url 'https://modrinth.com/mod/polydex2rei'>Polydex2REI</u> - 提供 Polydex 与 REI 之间的兼容支持
+- <u><open_url 'https://modrinth.com/mod/polydex'>Polydex</u> - 服务端配方查询
+- <u><open_url 'https://modrinth.com/mod/polymer-qol'>Polymer - Quality of Life</u> - 改善原版端游戏体验
+- <u><open_url 'https://modrinth.com/mod/rei'>Roughly Enough Items (REI)</u> - 配方与物品列表查询
+- <u><open_url 'https://modrinth.com/mod/polydex2rei'>Polydex2REI</u> - 桥接 Polydex 与 REI
 
 ### Header: Compat
 
-以下模组与本模组存在兼容内容或联动效果：
+以下模组带有联动功能：
 
-- <u><open_url 'https://modrinth.com/mod/create-fly'>Create Fly</u> - 为角色伙伴添加摇曲柄相关功能
-- <u><open_url 'https://modrinth.com/mod/polyfactory'>PolyFactory</u> - 为角色伙伴添加摇曲柄相关功能
+- <u><open_url 'https://modrinth.com/mod/create-fly'>Create Fly</u> - 伙伴可进行摇曲柄工作
+- <u><open_url 'https://modrinth.com/mod/polyfactory'>PolyFactory</u> - 伙伴可进行摇曲柄工作
 
-以下模组可为烹饪系统提供额外兼容食材或配方支持：
+以下模组可为夜雀食堂扩充兼容食材与配方：
 
 - <u><open_url 'https://modrinth.com/mod/borukva-food'>Borukva Food</u>
 - <u><open_url 'https://modrinth.com/mod/borukva-food-exotic'>Borukva Food Exotic</u>

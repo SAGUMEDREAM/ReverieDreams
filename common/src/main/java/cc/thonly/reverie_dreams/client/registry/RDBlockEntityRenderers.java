@@ -18,6 +18,7 @@ public class RDBlockEntityRenderers {
             BlockEntityRendererRegistry.register(RDBlockEntityTypes.BOARD_GAME.value(), BoardGameBlockEntityRenderer::new);
             BlockEntityRendererRegistry.register(RDBlockEntityTypes.FUMO.value(), FumoBlockEntityRenderer::new);
             BlockEntityRendererRegistry.register(RDBlockEntityTypes.PLATE.value(), PlateBlockEntityRenderer::new);
+            BlockEntityRendererRegistry.register(RDBlockEntityTypes.REACTOR_BEACON.value(), ctx -> new cc.thonly.reverie_dreams.client.renderer.blockentity.ReactorBeaconRenderer());
             BlockEntityRendererRegistry.register(RDBlockEntityTypes.GENSOKYO_ALTAR.value(), GensokyoAltarBlockEntityRenderer::new);
             BlockEntityRendererRegistry.register(RDBlockEntityTypes.KITCHENWARE_BLOCK.value(), KitchenBlockEntityRenderer::new);
         });

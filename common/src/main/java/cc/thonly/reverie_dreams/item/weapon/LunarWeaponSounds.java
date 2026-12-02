@@ -26,19 +26,19 @@ public final class LunarWeaponSounds {
     private static final Map<LunarWeaponType, List<Layer>> PROFILES = Map.of(
             LunarWeaponType.RIFLE, List.of(
                     layer("entity.firework_rocket.blast", .72f, 1.65f),
-                    layer("item.crossbow.shoot", .38f, 1.45f)),
+                    layer("dyeItem.crossbow.shoot", .38f, 1.45f)),
             LunarWeaponType.PISTOL, List.of(
                     layer("entity.firework_rocket.blast", .50f, 1.95f),
-                    layer("item.crossbow.shoot", .25f, 1.7f)),
+                    layer("dyeItem.crossbow.shoot", .25f, 1.7f)),
             LunarWeaponType.SHOTGUN, List.of(
                     layer("entity.generic.explode", .75f, 1.6f),
-                    layer("item.crossbow.shoot", .5f, .75f)),
+                    layer("dyeItem.crossbow.shoot", .5f, .75f)),
             LunarWeaponType.SMG, List.of(
                     layer("block.note_block.hat", .32f, 1.15f),
                     layer("entity.firework_rocket.blast", .18f, 1.9f)),
             LunarWeaponType.SNIPER, List.of(
                     layer("entity.firework_rocket.large_blast", 1.2f, .85f),
-                    layer("item.trident.throw", .3f, .65f),
+                    layer("dyeItem.trident.throw", .3f, .65f),
                     layer("entity.firework_rocket.large_blast_far", .4f, .8f)));
 
     private LunarWeaponSounds() {

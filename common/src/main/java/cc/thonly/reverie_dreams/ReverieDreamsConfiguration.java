@@ -230,6 +230,11 @@ public class ReverieDreamsConfiguration implements ConfigData {
     @ConfigEntry.Gui.Excluded
     public Boolean enableVanillaPoplarAliases;
 
+    /** Optional 26.2 decorative sulfur aliases; omitted follows the development environment. */
+    @ConfigEntry.Category("advanced")
+    @ConfigEntry.Gui.Excluded
+    public Boolean enableVanillaSulfurAliases;
+
     @ConfigEntry.Category("advanced")
     @ConfigEntry.Gui.Tooltip
     public boolean reportResourceReloadError = true;

@@ -58,6 +58,8 @@ public class ItemBlockCreativeTab implements ItemGroupContentHelper {
                 RDItems.COPPER_COIN, RDItems.SILVER_COIN, RDItems.GOLD_COIN,
                 RDWorkshopItems.DRIED_HERBS, RDWorkshopItems.HERBAL_POWDER);
 
+        cc.thonly.reverie_dreams.registry.content.item.RDMedicineItems.ALL.forEach(item -> display(remaining, output::accept, item));
+
         // Props tied to a character are grouped by that character's source; mod systems follow.
         display(remaining, output::accept, RDItems.UPGRADED_HEALTH, RDItems.BOMB, RDItems.EXORCISM_PAPER,
                 RDItems.TIME_STOP_CLOCK, RDItems.GAP_BALL, RDItems.BOUNDARY_OFUDA,
@@ -65,7 +67,7 @@ public class ItemBlockCreativeTab implements ItemGroupContentHelper {
                 RDItems.GUIDEBOOK, RDItems.BAD_APPLE, RDItems.SPEED_FEATHER, RDItems.SCARECROW, RDItems.CHEQUE,
                 RDItems.DREAM_PILLOW, RDItems.DREAM_MIRROR, RDItems.DREAM_COCOON, RDItems.DREAM_SPOOL,
                 RDItems.DANMAKU_SHAPE_CREATOR, RDItems.SPELL_CARD_TEMPLATE, RDItems.ROLE_CARD, RDItems.ROLE_ARCHIVE, RDItems.SOUL_CARD);
-        // Equipment follows verified item or spell-card references, or the associated character for mod adaptations.
+        // Equipment follows verified dyeItem or spell-card references, or the associated character for mod adaptations.
         // https://omake.thwiki.cc/
         // https://www.thwiki.cc/原作物品列表
         List<Item> equipment = new ArrayList<>();

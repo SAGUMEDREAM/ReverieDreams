@@ -45,30 +45,15 @@ public final class GensokyoMapInstaller {
     private GensokyoMapInstaller() {
     }
 
-    public static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> repairCommand() {
-        return net.minecraft.commands.Commands.literal("repair")
-                .then(net.minecraft.commands.Commands.argument("anchor", net.minecraft.commands.arguments.IdentifierArgument.id())
-                        .executes(context -> {
-                            var source = context.getSource();
-                            var level = source.getServer().getLevel(RDBuiltinLevels.getGensokyo());
-                            if (level == null || !(level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator))
-                                return 0;
-                            try {
-                                var id = net.minecraft.commands.arguments.IdentifierArgument.getId(context, "anchor");
-                                generator.authoredStructures(level).repair(id);
-                                synchronized (INSTALL_QUEUES) {
-                                    var old = INSTALL_QUEUES.remove(source.getServer());
-                                    if (old != null)
-                                        old.finished = true;
-                                }
-                                install(source.getServer());
-                                source.sendSuccess(() -> net.minecraft.network.chat.Component.literal("已排队持久修复建筑 " + id + "：请离开建筑及可视范围；备份并安全卸载后恢复结构，保留容器和NPC状态。使用 structure status 查看进度。"), true);
-                                return 1;
-                            } catch (RuntimeException error) {
-                                source.sendFailure(net.minecraft.network.chat.Component.literal(error.getMessage()));
-                                return 0;
-                            }
-                        }));
+    /** Wake the installer after a manual rebuild has been queued. */
+    public static void refresh(MinecraftServer server) {
+        synchronized (INSTALL_QUEUES) {
+            var old = INSTALL_QUEUES.remove(server);
+            if (old != null) {
+                old.finished = true;
+            }
+            install(server);
+        }
     }
 
     /**
@@ -284,7 +269,11 @@ public final class GensokyoMapInstaller {
                 return;
             }
             try {
-                var updates = generator.authoredStructures(level).updates();
+                generator.generationPriority().players(level.players().stream().mapToLong(player -> player.chunkPosition().pack()).toArray(),
+                        actual.getPlayerList().getViewDistance() + 2);
+                var ready = generator.prepareAuthoredStructures(level);
+                if (!ready.isDone()) { DelayedTask.create(actual, 1, this::tick); return; }
+                var updates = ready.join().updates();
                 updates.tick();
                 if (actual.getPlayerList().getPlayers().stream().noneMatch(p -> p.level() == level)) {
                     DelayedTask.create(actual, updates.hasWork() ? 1 : 40, this::tick);

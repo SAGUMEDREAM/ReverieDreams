@@ -91,17 +91,8 @@ public class DanmakuTypes {
         return null;
     }
 
-    @SuppressWarnings("DataFlowIssue")
     public static ItemStackTemplate withColor(DanmakuType type, ItemColor color) {
-        List<Tuple<Item, ItemStackTemplate>> colorPair = type.getColorPairs().get();
-        Tuple<Item, ItemStackTemplate> result = new Tuple<>(null, null);
-        for (Tuple<Item, ItemStackTemplate> pair : colorPair) {
-            if (pair.getA() == color.item()) {
-                result = pair;
-                break;
-            }
-        }
-        return result.getB();
+        return type.getColoredTemplate(color);
     }
 
     public static ItemStackTemplate random() {

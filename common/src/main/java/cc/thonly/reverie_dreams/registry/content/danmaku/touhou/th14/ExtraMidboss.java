@@ -18,7 +18,7 @@ import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14
  * Source: E:/Temp/rd-ecl-continuation-20261116/th14/ecl/st07mbs.ecl.txt.
  */
 final class ExtraMidboss {
-    private static final String BENBEN = "item.reverie_dreams.spellcard.character.tsukumo_benben";
+    private static final String BENBEN = "dyeItem.reverie_dreams.spellcard.character.tsukumo_benben";
     private static final int WHITE = 0xE8E8F0;
 
     private ExtraMidboss() {}

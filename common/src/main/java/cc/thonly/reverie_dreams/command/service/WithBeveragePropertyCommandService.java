@@ -46,7 +46,7 @@ public final class WithBeveragePropertyCommandService implements CommandService 
         }
         ItemStack itemStack = player.getItemInHand(InteractionHand.MAIN_HAND);
         if (itemStack.isEmpty()) {
-            source.sendFailure(Component.literal("§cYour slot item is empty."));
+            source.sendFailure(Component.literal("§cYour slot dyeItem is empty."));
             return 0;
         }
         List<BeverageProperty> props = new ArrayList<>(itemStack.getOrDefault(RDDataComponentTypes.BEVERAGE_PROPERTIES.value(), new ArrayList<>()));

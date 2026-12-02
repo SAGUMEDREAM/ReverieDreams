@@ -101,8 +101,8 @@ class TouhouCatalogTest {
         assertEquals("entity.reverie_dreams.yakumo_yukai", character("th07/s08_013_phantasm"));
         assertEquals("entity.reverie_dreams.erin", character("th08/s06b_001_normal"));
         assertEquals("entity.reverie_dreams.houraisan_kaguya", character("th08/s06b_002_normal"));
-        assertEquals("item.reverie_dreams.spellcard.character.aki_shizuha", character("th10/s01_000_hard"));
-        assertEquals("item.reverie_dreams.spellcard.character.aki_minoriko", character("th10/s01_003_normal"));
+        assertEquals("dyeItem.reverie_dreams.spellcard.character.aki_shizuha", character("th10/s01_000_hard"));
+        assertEquals("dyeItem.reverie_dreams.spellcard.character.aki_minoriko", character("th10/s01_003_normal"));
         assertEquals("entity.reverie_dreams.moriya_suwako", character("th10/s07_100_extra"));
     }
 
@@ -346,11 +346,11 @@ class TouhouCatalogTest {
                 TouhouSpellCharacters.translationKey(Identifier.parse("reverie_dreams:touhou/th09/pl02_001_normal")));
         assertEquals("entity.reverie_dreams.cirno",
                 TouhouSpellCharacters.translationKey(Identifier.parse("reverie_dreams:touhou/th09/pl05_001_normal")));
-        assertEquals("item.reverie_dreams.spellcard.character.inaba_tewi",
+        assertEquals("dyeItem.reverie_dreams.spellcard.character.inaba_tewi",
                 TouhouSpellCharacters.translationKey(Identifier.parse("reverie_dreams:touhou/th09/pl08_001_normal")));
         assertEquals("entity.reverie_dreams.kazami_yuka",
                 TouhouSpellCharacters.translationKey(Identifier.parse("reverie_dreams:touhou/th09/pl09_001_normal")));
-        assertEquals("item.reverie_dreams.spellcard.character.onozuka_komachi",
+        assertEquals("dyeItem.reverie_dreams.spellcard.character.onozuka_komachi",
                 TouhouSpellCharacters.translationKey(Identifier.parse("reverie_dreams:touhou/th09/pl12_001_normal")));
         assertEquals("entity.reverie_dreams.shikieiki_yamaxanadu",
                 TouhouSpellCharacters.translationKey(Identifier.parse("reverie_dreams:touhou/th09/pl13_002_hard")));

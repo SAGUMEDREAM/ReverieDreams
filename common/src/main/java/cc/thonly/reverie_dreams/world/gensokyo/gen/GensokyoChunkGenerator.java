@@ -47,6 +47,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
@@ -54,7 +55,7 @@ import java.util.stream.Stream;
 /**
  * 固定地图生成器：地形、流体和群系装饰，并补充适配高地表的矿层。
  *
- * <p>天然洞穴与原版结构保持关闭，为后续地下“旧地狱”留出空间。</p>
+ * <p>天然洞穴保留地表覆盖层并避开作者区域；原版峡谷和随机结构保持关闭。</p>
  */
 public class GensokyoChunkGenerator extends ChunkGenerator {
     public static final Identifier DEFAULT_MAP = ReverieDreams.id("gensokyo");
@@ -86,41 +87,83 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
 
     public static final MapCodec<GensokyoChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             BiomeSource.CODEC.fieldOf("biome_source").forGetter(generator -> generator.getBiomeSource()),
-            Identifier.CODEC.fieldOf("map").forGetter(GensokyoChunkGenerator::mapId)
+            Identifier.CODEC.fieldOf("map").forGetter(GensokyoChunkGenerator::mapId),
+            GensokyoVerticalLayout.CODEC.optionalFieldOf("vertical_layout")
+                    .forGetter(generator -> Optional.of(GensokyoVerticalLayout.of(generator.map())))
     ).apply(instance, GensokyoChunkGenerator::new));
 
     private final Identifier mapId;
+    private final GensokyoVerticalLayout expectedLayout;
     private final ConcurrentHashMap<String, BlockState> borderSurfaceStates = new ConcurrentHashMap<>();
     private volatile GensokyoMapData mapData;
     private volatile GensokyoBorderTerrain borderTerrain;
-    private volatile GensokyoStructureGeneration authoredStructures;
+    private volatile GensokyoNaturalCaves naturalCaves;
+    private volatile CompletableFuture<GensokyoStructureGeneration> authoredFuture;
+    private final GensokyoGenerationPriority generationPriority = new GensokyoGenerationPriority();
+    public GensokyoGenerationPriority generationPriority() { return generationPriority; }
+
+    public CompletableFuture<GensokyoStructureGeneration> prepareAuthoredStructures(ServerLevel level) {
+        var future = authoredFuture;
+        if (future == null) synchronized (this) {
+            if (authoredFuture == null)
+                authoredFuture = CompletableFuture.supplyAsync(() -> new GensokyoStructureGeneration(level, this.map()),
+                        Util.backgroundExecutor().forName("gensokyo_catalogue"));
+            future = authoredFuture;
+        }
+        return future;
+    }
 
     public GensokyoStructureGeneration authoredStructures(ServerLevel level) {
-        var value = this.authoredStructures;
-        if (value == null)
-            synchronized (this) {
-                if (this.authoredStructures == null)
-                    this.authoredStructures = new GensokyoStructureGeneration(level, this.map());
-                value = this.authoredStructures;
-            }
-        return value;
+        return prepareAuthoredStructures(level).join();
     }
 
     public GensokyoChunkGenerator(BiomeSource biomeSource, Identifier mapId) {
         super(biomeSource);
         this.mapId = mapId;
+        this.expectedLayout = null; // New programmatic definition; the codec writes its actual resource layout.
+    }
+
+    GensokyoChunkGenerator(BiomeSource biomeSource, Identifier mapId, Optional<GensokyoVerticalLayout> layout) {
+        super(biomeSource);
+        this.mapId = mapId;
+        this.expectedLayout = layout.orElse(mapId.equals(DEFAULT_MAP)?GensokyoVerticalLayout.LEGACY:null);
     }
 
     public Identifier mapId() {
         return this.mapId;
     }
 
+    GensokyoNaturalCaves naturalCaves() {
+        var caves = naturalCaves;
+        if (caves == null) synchronized (this) {
+            if (naturalCaves == null) naturalCaves = new GensokyoNaturalCaves(this.map());
+            caves = naturalCaves;
+        }
+        return caves;
+    }
+
+    /** Spring origins can be just outside a steep cave wall while their outlets enter the reserved cavity. */
+    public boolean protectsOldHellSpring(BlockPos origin) {
+        var data=this.map();
+        if(origin.getY()>=data.seaLevel()-280||!GensokyoOldHellTerrain.containsColumn(origin.getX(),origin.getZ()))return false;
+        if(GensokyoOldHellTerrain.reserved(data,origin))return true;
+        for(var direction:net.minecraft.core.Direction.values())
+            if(GensokyoOldHellTerrain.reserved(data,origin.relative(direction)))return true;
+        return false;
+    }
+
+    GensokyoVerticalLayout savedLayout() {
+        return this.expectedLayout!=null?this.expectedLayout:GensokyoVerticalLayout.of(this.map());
+    }
+
     private GensokyoMapData map() {
         GensokyoMapData data = this.mapData;
         if (data == null) {
             data = GensokyoMapLoader.get(this.mapId);
+            if(this.expectedLayout!=null)this.expectedLayout.requireCompatible(data);
             this.mapData = data;
         }
+        if(this.expectedLayout!=null)this.expectedLayout.requireCompatible(data);
         return data;
     }
 
@@ -182,6 +225,8 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
             GensokyoFeature.logDisabledOnce();
             return CompletableFuture.completedFuture(chunk);
         }
+        boolean nearby = generationPriority.beginNearby(chunk.getPos().x(), chunk.getPos().z());
+        try {
         GensokyoMapData map = this.map();
         FillStates states = FillStates.create();
         ChunkPos chunkPos = chunk.getPos();
@@ -256,10 +301,13 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
             }
         }
 
+        this.naturalCaves().apply(chunk);
         this.map().roads().clearHeadroom(chunk);
+        GensokyoOldHellTerrain.apply(map, chunk);
         this.applyUndergroundOverrides(chunk);
 
         return CompletableFuture.completedFuture(chunk);
+        } finally { if (nearby) generationPriority.end(); }
     }
 
     /**
@@ -366,7 +414,7 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         };
     }
 
-    private static int waterDepthAt(GensokyoMapData map, int x, int z) {
+    static int waterDepthAt(GensokyoMapData map, int x, int z) {
         return GensokyoRiverbed.depthAt(x, z,
                 (sampleX, sampleZ) -> map.surfaceStateAt(sampleX, sampleZ).is(Blocks.WATER),
                 (bankX, bankZ) -> map.contains(bankX, bankZ) && map.heightAt(bankX, bankZ) <= map.heightAt(x, z));
@@ -437,7 +485,7 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
     @Override
     public void applyCarvers(WorldGenRegion level, long seed, RandomState random, BiomeManager biomeManager,
                              StructureManager structureManager, ChunkAccess chunk) {
-        // P0 不挖洞穴。
+        // Covered caves are generated with the base columns; vanilla carvers could open surface canyons.
     }
 
     @Override
@@ -450,13 +498,17 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         if (!GensokyoFeature.isEnabled()) {
             return;
         }
+        boolean nearby = generationPriority.beginNearby(chunk.getPos().x(), chunk.getPos().z());
+        try {
         var authored = this.authoredStructures(level.getLevel());
         // 原版按群系放置树木、花草、矿石等 feature；随后重新应用地下覆盖，保证编辑器数据优先。
         super.applyBiomeDecoration(level, chunk, structureManager);
         GensokyoOreGeneration.place(level, this, chunk.getPos(), this.map());
         this.map().roads().clearHeadroom(chunk);
+        GensokyoOldHellTerrain.apply(this.map(), chunk);
         this.applyUndergroundOverrides(chunk);
         authored.generate(chunk);
+        } finally { if (nearby) generationPriority.end(); }
     }
 
     @Override
@@ -467,6 +519,11 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
     @Override
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
         GensokyoMapData map = this.map();
+        if (GensokyoOldHellTerrain.enabled(map) && GensokyoOldHellTerrain.containsColumn(x,z)) {
+            int[] top = {map.minY()};
+            this.emitColumn(x,z,(bottom,end,state)->{if(type.isOpaque().test(state))top[0]=Math.max(top[0],end);});
+            return top[0];
+        }
         int maxY = map.minY() + map.worldHeight() - 1;
         if (!map.contains(x, z)) {
             var column = borderTerrain().sample(x, z);
@@ -510,6 +567,8 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
      */
     void emitColumn(int x, int z, ColumnSpanSink sink) {
         GensokyoMapData map = this.map();
+        sink = GensokyoOldHellTerrain.overlay(map,x,z,sink);
+        sink = this.naturalCaves().overlay(x,z,sink);
         FillStates fill = FillStates.create();
         int minY = map.minY();
         int maxY = minY + map.worldHeight() - 1;

@@ -8,12 +8,12 @@ package cc.thonly.reverie_dreams.util.bedrock;//package cc.thonly.reverie_dreams
 //import net.minecraft.resources.ResourceKey;
 //import net.minecraft.resources.Identifier;
 //import net.minecraft.server.level.ServerPlayer;
-//import net.minecraft.world.item.Item;
+//import net.minecraft.world.dyeItem.Item;
 //import org.geysermc.event.subscribe.Subscribe;
 //import org.geysermc.geyser.api.GeyserApi;
 //import org.geysermc.geyser.api.event.EventRegistrar;
 //import org.geysermc.geyser.api.event.lifecycle.GeyserDefineCustomItemsEvent;
-//import org.geysermc.geyser.api.item.custom.NonVanillaCustomItemData;
+//import org.geysermc.geyser.api.dyeItem.custom.NonVanillaCustomItemData;
 //
 //import java.nio.file.Path;
 //import java.util.Map;
@@ -38,17 +38,17 @@ package cc.thonly.reverie_dreams.util.bedrock;//package cc.thonly.reverie_dreams
 //        for (Map.Entry<ResourceKey<Item>, Item> mapEntry : BuiltInRegistries.ITEM.entrySet()) {
 //            ResourceKey<Item> key = mapEntry.getKey();
 //            if (!key.identifier().getNamespace().equals(ReverieDreams.MOD_ID)) continue;
-//            Item item = mapEntry.getValue();
-//            if(item instanceof IdentifierGetter) {
-//                int id = BuiltInRegistries.ITEM.getId(item);
-//                Identifier identifier = ((IdentifierGetter) item).getIdentifier();
+//            Item dyeItem = mapEntry.getValue();
+//            if(dyeItem instanceof IdentifierGetter) {
+//                int id = BuiltInRegistries.ITEM.getId(dyeItem);
+//                Identifier identifier = ((IdentifierGetter) dyeItem).getIdentifier();
 //                NonVanillaCustomItemData.Builder customItemData = NonVanillaCustomItemData.builder()
-//                        .displayName(Component.translatable(item.getDescriptionId()).getString())
-//                        .name(Component.translatable(item.getDescriptionId()).getString())
+//                        .displayName(Component.translatable(dyeItem.getDescriptionId()).getString())
+//                        .name(Component.translatable(dyeItem.getDescriptionId()).getString())
 //                        .javaId(id)
-//                        .stackSize(item.getDefaultMaxStackSize())
+//                        .stackSize(dyeItem.getDefaultMaxStackSize())
 //                        .identifier(identifier.toString())
-//                        .translationString(item.getDescriptionId())
+//                        .translationString(dyeItem.getDescriptionId())
 //                        .allowOffhand(true)
 //                        .displayHandheld(true)
 //                        .icon(identifier.toString())

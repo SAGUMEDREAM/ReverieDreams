@@ -21,6 +21,7 @@ public final class DebugCraftEngineCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("debug_generate_craft_engine")
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(context -> {
                     CraftEngineDefinition craftEngineDefinition =
                             CraftEngineProvider.fromNamespace(ReverieDreams.MOD_ID);

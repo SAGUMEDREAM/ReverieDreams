@@ -38,7 +38,7 @@ class NPCItemInHandLayerTest {
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        // Unit tests do not run the data reload that normally binds item components.
+        // Unit tests do not run the data reload that normally binds dyeItem components.
         if (!Items.IRON_SPEAR.builtInRegistryHolder().areComponentsBound()) {
             Items.IRON_SPEAR.builtInRegistryHolder().bindComponents(
                     DataComponentMap.builder().set(DataComponents.MAX_STACK_SIZE, 1).build());
@@ -48,7 +48,7 @@ class NPCItemInHandLayerTest {
     @Test
     void rendersBothHandsWithoutEnteringThePlayerAnimationItemLayer() {
         assertFalse(ItemInHandLayer.class.isAssignableFrom(NPCItemInHandLayer.class),
-                "NPCs have no player animation manager and must bypass player-only item mixins");
+                "NPCs have no player animation manager and must bypass player-only dyeItem mixins");
         for (boolean slim : new boolean[]{false, true}) {
             for (boolean baby : new boolean[]{false, true}) {
                 var state = stateWithItems();

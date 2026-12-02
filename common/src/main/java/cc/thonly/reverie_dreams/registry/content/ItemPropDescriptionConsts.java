@@ -54,6 +54,9 @@ public class ItemPropDescriptionConsts {
     public static final String DREAM_MIRROR_DESCRIPTION = "item.reverie_dreams.dream_mirror.description";
     public static final String DREAM_COCOON_DESCRIPTION = "item.reverie_dreams.dream_cocoon.description";
     public static final String DREAM_SPOOL_DESCRIPTION = "item.reverie_dreams.dream_spool.description";
+    public static final String DREAM_STEP_DESCRIPTION = "item.reverie_dreams.dream_step.description";
+    public static final String DIRECTED_DREAM_STEP_DESCRIPTION = "item.reverie_dreams.directed_dream_step.description";
+    public static final String NIGHTMARE_CRYSTAL_DESCRIPTION = "item.reverie_dreams.nightmare_crystal.description";
     public static final String FOOTSTEP_MOSS_DESCRIPTION = "block.reverie_dreams.footstep_moss.description";
 
     public static final String TENGU_SHIELD_DESCRIPTION_0 = "item.reverie_dreams.tengu_shield.description.0";
@@ -302,6 +305,9 @@ public class ItemPropDescriptionConsts {
         addItemForDetail(RDItems.DREAM_MIRROR.asItem(), DREAM_MIRROR_DESCRIPTION);
         addItemForDetail(RDItems.DREAM_COCOON.asItem(), DREAM_COCOON_DESCRIPTION);
         addItemForDetail(RDItems.DREAM_SPOOL.asItem(), DREAM_SPOOL_DESCRIPTION);
+        addItemForDetail(RDItems.DREAM_STEP.asItem(), DREAM_STEP_DESCRIPTION);
+        addItemForDetail(RDItems.DIRECTED_DREAM_STEP.asItem(), DIRECTED_DREAM_STEP_DESCRIPTION);
+        addItemForDetail(RDItems.NIGHTMARE_CRYSTAL.asItem(), NIGHTMARE_CRYSTAL_DESCRIPTION);
         addItemForDetail(RDBlocks.FOOTSTEP_MOSS.asItem(), FOOTSTEP_MOSS_DESCRIPTION);
         addItemForDetail(RDItems.DREAM_PILLOW.asItem(), List.of(
                 DREAM_PILLOW_DESCRIPTION_0,

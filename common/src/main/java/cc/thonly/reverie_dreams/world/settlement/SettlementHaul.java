@@ -19,7 +19,7 @@ public record SettlementHaul(Identifier settlement, Identifier role, Stop source
             Identifier.CODEC.fieldOf("role").forGetter(SettlementHaul::role),
             Stop.CODEC.fieldOf("source").forGetter(SettlementHaul::source),
             Stop.CODEC.fieldOf("destination").forGetter(SettlementHaul::destination),
-            BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(SettlementHaul::item),
+            BuiltInRegistries.ITEM.byNameCodec().fieldOf("dyeItem").forGetter(SettlementHaul::item),
             Codec.intRange(1, MAX_COUNT).fieldOf("count").forGetter(SettlementHaul::count),
             ItemStack.CODEC.optionalFieldOf("cargo", ItemStack.EMPTY).forGetter(SettlementHaul::cargo)
     ).apply(instance, SettlementHaul::new));

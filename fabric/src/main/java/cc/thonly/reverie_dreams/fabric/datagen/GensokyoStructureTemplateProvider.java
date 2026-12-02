@@ -28,10 +28,12 @@ import java.util.concurrent.CompletableFuture;
 /** Exports registry configuration from final authored NBT assets. */
 public final class GensokyoStructureTemplateProvider implements DataProvider {
     private final CompletableFuture<HolderLookup.Provider> lookup;
+    private final Path output;
 
     public GensokyoStructureTemplateProvider(FabricPackOutput output,
                                              CompletableFuture<HolderLookup.Provider> lookup) {
         this.lookup = lookup;
+        this.output = output.getOutputFolder();
     }
 
     @Override
@@ -54,13 +56,32 @@ public final class GensokyoStructureTemplateProvider implements DataProvider {
                                 adventure, GensokyoAdventure.CODEC, "gensokyo_adventure");
                     }
                 }
+                var variants = new java.util.LinkedHashMap<String, CompoundTag>();
+                HumanVillageVariantTemplates.create(directory).forEach((name, template) -> variants.put("human_village_" + name, template));
+                variants.putAll(OldCapitalTemplates.create(provider));
+                variants.put("furnace_access",FurnaceAccessTemplate.create());
+                for (var variant : variants.entrySet()) {
+                    String name = variant.getKey();
+                    var template = variant.getValue();
+                    String hash = fingerprint(template);
+                    template.getCompoundOrEmpty("reverie_structure_metadata").putString("content_sha256", hash);
+                    var metadata = GensokyoStructureMetadata.CODEC.parse(NbtOps.INSTANCE,
+                            template.getCompoundOrEmpty("reverie_structure_metadata")).getOrThrow().withFingerprint(hash);
+                    var bytes = new java.io.ByteArrayOutputStream();
+                    NbtIo.writeCompressed(template, bytes);
+                    byte[] content = bytes.toByteArray();
+                    cache.writeIfNeeded(output.resolve("data/reverie_dreams/structure/gensokyo/" + name + ".nbt"),
+                            content, com.google.common.hash.Hashing.sha1().hashBytes(content));
+                    write(cache, Identifier.fromNamespaceAndPath("reverie_dreams", "gensokyo/" + name),
+                            metadata, GensokyoStructureMetadata.CODEC, "gensokyo_structure_metadata");
+                }
             } catch (IOException e) {
                 throw new IllegalStateException("Could not read final Gensokyo structures", e);
             }
         });
     }
 
-    private static String fingerprint(CompoundTag template) throws IOException {
+    static String fingerprint(CompoundTag template) throws IOException {
         var metadata = template.getCompoundOrEmpty("reverie_structure_metadata");
         var baseline = metadata.get("template_sha256");
         var content = metadata.get("content_sha256");
@@ -88,7 +109,7 @@ public final class GensokyoStructureTemplateProvider implements DataProvider {
         DataProviderHelper.outputFile(cache, Map.of(id, value), codec, directory);
     }
 
-    private static Path structureDirectory() {
+    static Path structureDirectory() {
         String override = System.getProperty("reverie_dreams.structure-directory");
         if (override != null) {
             return Path.of(override);

@@ -66,7 +66,7 @@ class RakedGravelTest {
             block=new RakedGravelBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GRAVEL)
                     .setId(ResourceKey.create(Registries.BLOCK,Identifier.parse("test:raked_gravel"))));
         } finally { holders.set(BuiltInRegistries.BLOCK,previous); frozen.setBoolean(BuiltInRegistries.BLOCK,wasFrozen); }
-        // In 26.x item components are normally bound by the world's registry load.
+        // In 26.x dyeItem components are normally bound by the world's registry load.
         // These tests use vanilla tool classes with their normal durability inputs.
         for (Item item : new Item[]{Items.IRON_HOE,Items.IRON_SHOVEL,Items.DIAMOND_HOE})
             if (!item.builtInRegistryHolder().areComponentsBound()) item.builtInRegistryHolder().bindComponents(

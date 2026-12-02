@@ -19,15 +19,20 @@ public record GensokyoLandmark(
         int x,
         int z,
         String name,
-        Optional<String> note
+        Optional<String> note,
+        Optional<Integer> seaLevelOffset
 ) {
+    public GensokyoLandmark(int order,LandmarkKind kind,int x,int z,String name,Optional<String> note) {
+        this(order,kind,x,z,name,note,Optional.empty());
+    }
     public static final Codec<GensokyoLandmark> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.INT.fieldOf("order").forGetter(GensokyoLandmark::order),
             LandmarkKind.CODEC.fieldOf("kind").forGetter(GensokyoLandmark::kind),
             Codec.INT.fieldOf("x").forGetter(GensokyoLandmark::x),
             Codec.INT.fieldOf("z").forGetter(GensokyoLandmark::z),
             Codec.STRING.fieldOf("name").forGetter(GensokyoLandmark::name),
-            Codec.STRING.optionalFieldOf("note").forGetter(GensokyoLandmark::note)
+            Codec.STRING.optionalFieldOf("note").forGetter(GensokyoLandmark::note),
+            Codec.INT.optionalFieldOf("sea_level_offset").forGetter(GensokyoLandmark::seaLevelOffset)
     ).apply(instance, GensokyoLandmark::new));
 
     public Component displayName() {

@@ -28,7 +28,7 @@ public final class LunarFirstPersonRenderer {
     private static final float MAGAZINE_DROP = .18f;
     private static final float MAGAZINE_PULL_BACK = .02f;
 
-    // Points on each gun's item model: the rear grip, fore-end and exposed magazine.
+    // Points on each gun's dyeItem model: the rear grip, fore-end and exposed magazine.
     // All five gun models share the first-person display transform (Y 180°, Y offset 6.5).
     private record GunPose(float scale, float height, float depth,
                            float gripY, float gripZ, float supportY, float supportZ,

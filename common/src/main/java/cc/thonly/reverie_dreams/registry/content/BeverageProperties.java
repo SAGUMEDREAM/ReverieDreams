@@ -5,6 +5,7 @@ import cc.thonly.reverie_dreams.api.item.callback.ItemEvent;
 import cc.thonly.reverie_dreams.api.registry.callback.BeveragePropertiesLoaderCallback;
 import cc.thonly.reverie_dreams.data.BeverageProperty;
 import cc.thonly.reverie_dreams.item.IngredientStack;
+import cc.thonly.reverie_dreams.item.beverage.BeverageConsumeContext;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.content.effect.RDStatusEffects;
@@ -72,36 +73,32 @@ public class BeverageProperties {
                 return;
             }
             RandomSource random = user.getRandom();
-            if (itemStack.is(RDBeverageItems.MILK.asItem())) {
-                effectInstances.add(new MobEffectInstance(RDStatusEffects.ANTI_ALCOHOL, 60 * 20 + 20 * 15, 0, false, true));
-            }
-
             if (property.is(BeverageProperties.LOW_ALCOHOL)) {
-                effectInstances.add(new MobEffectInstance(MobEffects.REGENERATION, 5 * 20, 0));
-                negativeEffectInstances.add(new MobEffectInstance(MobEffects.NAUSEA, 5 * 20, 0));
+                effectInstances.add(new MobEffectInstance(MobEffects.REGENERATION, 6 * 20, 0));
+                negativeEffectInstances.add(new MobEffectInstance(MobEffects.NAUSEA, 3 * 20, 0));
             }
 
             if (property.is(BeverageProperties.MID_ALCOHOL)) {
-                effectInstances.add(new MobEffectInstance(MobEffects.STRENGTH, 10 * 20, 0));
-                negativeEffectInstances.add(new MobEffectInstance(MobEffects.NAUSEA, 10 * 20, 0));
-                negativeEffectInstances.add(new MobEffectInstance(MobEffects.WEAKNESS, 5 * 20, 0));
+                effectInstances.add(new MobEffectInstance(MobEffects.STRENGTH, 12 * 20, 0));
+                negativeEffectInstances.add(new MobEffectInstance(MobEffects.NAUSEA, 6 * 20, 0));
+                negativeEffectInstances.add(new MobEffectInstance(MobEffects.WEAKNESS, 3 * 20, 0));
             }
 
             if (property.is(BeverageProperties.HIGH_ALCOHOL)) {
-                effectInstances.add(new MobEffectInstance(MobEffects.STRENGTH, 12 * 20, 1));
-                effectInstances.add(new MobEffectInstance(MobEffects.RESISTANCE, 12 * 20, 0));
-                negativeEffectInstances.add(new MobEffectInstance(MobEffects.NAUSEA, 15 * 20, 1));
-                negativeEffectInstances.add(new MobEffectInstance(MobEffects.BLINDNESS, 5 * 20, 0));
+                effectInstances.add(new MobEffectInstance(MobEffects.STRENGTH, 15 * 20, 1));
+                effectInstances.add(new MobEffectInstance(MobEffects.RESISTANCE, 15 * 20, 0));
+                negativeEffectInstances.add(new MobEffectInstance(MobEffects.NAUSEA, 8 * 20, 0));
+                negativeEffectInstances.add(new MobEffectInstance(MobEffects.BLINDNESS, 3 * 20, 0));
             }
 
             if (property.is(BeverageProperties.CAN_ADD_ICE)) {
                 user.clearFire();
-                negativeEffectInstances.add(new MobEffectInstance(MobEffects.SLOWNESS, 5 * 20, 0));
+                negativeEffectInstances.add(new MobEffectInstance(MobEffects.SLOWNESS, 3 * 20, 0));
             }
 
             if (property.is(BeverageProperties.SWEET)) {
-                effectInstances.add(new MobEffectInstance(MobEffects.SPEED, 8 * 20, 1));
-                negativeEffectInstances.add(new MobEffectInstance(MobEffects.HUNGER, 10 * 20, 0));
+                effectInstances.add(new MobEffectInstance(MobEffects.SPEED, 10 * 20, 1));
+                negativeEffectInstances.add(new MobEffectInstance(MobEffects.HUNGER, 5 * 20, 0));
             }
 
             if (property.is(BeverageProperties.REFRESHING)) {
@@ -111,7 +108,7 @@ public class BeverageProperties {
 
             if (property.is(BeverageProperties.BITTER)) {
                 effectInstances.add(new MobEffectInstance(MobEffects.HASTE, 10 * 20, 1));
-                negativeEffectInstances.add(new MobEffectInstance(MobEffects.MINING_FATIGUE, 5 * 20, 0));
+                negativeEffectInstances.add(new MobEffectInstance(MobEffects.MINING_FATIGUE, 3 * 20, 0));
             }
 
             if (property.is(BeverageProperties.BUBBLE)) {
@@ -119,13 +116,26 @@ public class BeverageProperties {
             }
 
             if (property.is(BeverageProperties.COCKTAIL)) {
-                if (random.nextBoolean()) {
+                if (random.nextFloat() < 0.6F) {
                     effectInstances.add(new MobEffectInstance(MobEffects.LUCK, 15 * 20, 0));
                 } else {
-                    negativeEffectInstances.add(new MobEffectInstance(MobEffects.UNLUCK, 10 * 20, 0));
+                    negativeEffectInstances.add(new MobEffectInstance(MobEffects.UNLUCK, 6 * 20, 0));
                 }
             }
         });
+    }
+
+    /**
+     * 将酒精梯度 Tag 对应的醉意层数与持续时长写入饮用管线。
+     */
+    public static void collectTipsyFromProperty(BeverageProperty property, BeverageConsumeContext ctx) {
+        if (property.is(BeverageProperties.LOW_ALCOHOL)) {
+            ctx.addTipsy(1, 45 * 20);
+        } else if (property.is(BeverageProperties.MID_ALCOHOL)) {
+            ctx.addTipsy(1, 60 * 20);
+        } else if (property.is(BeverageProperties.HIGH_ALCOHOL)) {
+            ctx.addTipsy(2, 75 * 20);
+        }
     }
 
     /**

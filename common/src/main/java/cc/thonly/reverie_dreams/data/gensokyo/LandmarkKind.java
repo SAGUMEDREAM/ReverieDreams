@@ -7,7 +7,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 /**
- * Classification of a Gensokyo landmark. The icon is a vanilla item so the
+ * Classification of a Gensokyo landmark. The icon is a vanilla dyeItem so the
  * dialog list renders identically on vanilla and modded clients.
  */
 public enum LandmarkKind implements StringRepresentable {

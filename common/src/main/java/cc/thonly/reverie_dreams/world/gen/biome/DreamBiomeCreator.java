@@ -42,12 +42,29 @@ public class DreamBiomeCreator {
     }
 
     public static Biome createDream(HolderGetter<PlacedFeature> featureLookup, HolderGetter<ConfiguredWorldCarver<?>> carverLookup) {
+        return createDream(features(featureLookup, carverLookup));
+    }
+
+    private static BiomeGenerationSettings.Builder features(HolderGetter<PlacedFeature> featureLookup, HolderGetter<ConfiguredWorldCarver<?>> carverLookup) {
         BiomeGenerationSettings.Builder lookupBackedBuilder = new BiomeGenerationSettings.Builder(featureLookup, carverLookup);
         lookupBackedBuilder.addFeature(GenerationStep.Decoration.RAW_GENERATION, RDBuiltinPlacedFeatures.DREAM_WORLD_GRID_KEY);
         lookupBackedBuilder.addFeature(GenerationStep.Decoration.RAW_GENERATION, RDBuiltinPlacedFeatures.FLOATING_DREAM_STONE_KEY);
         lookupBackedBuilder.addFeature(GenerationStep.Decoration.RAW_GENERATION, RDBuiltinPlacedFeatures.FLOATING_DREAM_CRYSTAL_KEY);
         lookupBackedBuilder.addFeature(GenerationStep.Decoration.RAW_GENERATION, DreamWorldBootstrap.ARCHIPELAGO_PLACED);
 
-        return createDream(lookupBackedBuilder);
+        return lookupBackedBuilder;
+    }
+
+    public static Biome createNightmare(HolderGetter<PlacedFeature> featureLookup, HolderGetter<ConfiguredWorldCarver<?>> carverLookup) {
+        return new Biome.BiomeBuilder()
+                .hasPrecipitation(false).temperature(0.4f).downfall(0.0f)
+                .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, 0x4F486A)
+                .setAttribute(EnvironmentAttributes.FOG_COLOR, 0x686177)
+                .setAttribute(EnvironmentAttributes.AMBIENT_PARTICLES, AmbientParticle.of(ParticleTypes.ASH, 0.002F))
+                .setAttribute(EnvironmentAttributes.AMBIENT_SOUNDS, AmbientSounds.LEGACY_CAVE_SETTINGS)
+                .specialEffects(new BiomeSpecialEffects.Builder().waterColor(0x686183)
+                        .foliageColorOverride(0xB4B5A5).grassColorOverride(0x979B87).build())
+                .mobSpawnSettings(new MobSpawnSettings.Builder().build())
+                .generationSettings(features(featureLookup, carverLookup).build()).build();
     }
 }

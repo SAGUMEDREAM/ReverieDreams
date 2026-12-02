@@ -47,6 +47,8 @@ public final class GensokyoLodSampler {
         this.height = generator.getGenDepth();
     }
 
+    public GensokyoGenerationPriority generationPriority() { return generator.generationPriority(); }
+
     public Column sample(int x, int z) {
         List<Span> spans = new ArrayList<>(8);
         this.forEachSpan(x, z, (bottomY, topY, state) -> spans.add(new Span(bottomY, topY, state)));

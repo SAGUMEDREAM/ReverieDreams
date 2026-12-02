@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "content_version": 2,
+  "actors_version": 1,
+  "content_sha256": "f10960de641e8d4b6396b1d321ce53decd5bdc9cdbb0396968625def362253bf",
+  "source_sha256": "1d8daed9a3224500fa3e2d788c1ae55598979b98b13d8e417decb7676d4dc7a6",
+  "size": [
+    29,
+    42,
+    29
+  ],
+  "template_sha256": "d493405d995728e4e70cb4abf5334ea1acb4f1e47d2fdf947474c0215790ccfd"
+}

@@ -4,18 +4,14 @@ icon=reverie_dreams:fumo/cirno
 category=reverie_dreams:basics
 ### EndSection: PageInfo
 
-<green>Fumo (ふもふも)</> refers to Touhou Project-themed plush toys produced by the Japanese company Gift, based on character designs from the doujin circle ANGELTYPE.
-Their defining features include a seated pose, the iconic blank expression (ᗜˬᗜ), a soft plush texture, and officially licensed chibi-style designs. They are widely recognized as a signature “healing” merchandise within the Touhou community.
+<green>Fumo (ふもふも)</> are plushies of Touhou Project characters by Gift and ANGELTYPE, known for their sitting pose and iconic expression (ᗜˬᗜ).
 
-In this mod, most Fumo can be obtained in Survival mode through relatively expensive trades.
-Once placed, a Fumo will automatically face the player's current position and can be oriented in 16 directions. Right-clicking a Fumo will also trigger its unique sound.
-Hold Shift and right-click a placed Fumo to face it in the horizontal direction you are looking, snapped to the nearest 22.5-degree step. This also works while holding an item. Clicking again without turning leaves its direction unchanged.
-Right-click with a cake to feed a Fumo. Each cake adds 0.1 to its size multiplier, up to 2.0. Cakes are not consumed at the limit. Growth is saved and retained when you break and place it again.
-Open "Fumo audio and rhythm" in the mod settings, select an input or output device, and enable rhythm to make nearby Fumo squash and rebound to local audio. This is off by default; rhythm never changes collision sizes. Windows supports output loopback; other systems can use input devices.
+In Survival, Fumo are bought from a Fumo Merchant at steep prices, with daily rotating stock.
+Placed Fumo automatically face you in 16 directions and play their sound when right-clicked. Sneak-right-clicking turns them toward where you look (snapped to 22.5° steps).
+Feed them cake by right-clicking to grow them by 0.1x up to 2.0x; their size stays saved even if picked up.
+Enable "Fumo audio and rhythm" in mod settings and choose an audio device to let nearby Fumo bounce to your music (Windows supports output loopback; other systems use input devices).
 
-Fumo can only be obtained by trading with a Fumo Merchant. In general, the merchant’s available trades will change daily.
-
-A Fumo Merchant can be created by using <yellow><item 'reverie_dreams:fumo_license'></></> on a villager (right-click), converting them into the corresponding profession.
+Use a <yellow><item 'reverie_dreams:fumo_license'></></> on a villager to turn them into a Fumo Merchant.
 
 ### Align: Center
 <u><blue><polydex 'reverie_dreams:fumo_license'>View the <item 'reverie_dreams:fumo_license'> recipe</><nl>

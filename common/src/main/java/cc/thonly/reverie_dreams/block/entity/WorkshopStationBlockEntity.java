@@ -234,7 +234,7 @@ public class WorkshopStationBlockEntity extends BaseContainerBlockEntity impleme
                 reset(slot);
             }
         }
-        // Progress is saved, but no render packet is needed until an actual item changes.
+        // Progress is saved, but no render packet is needed until an actual dyeItem changes.
         if (changed)
             setChanged();
     }

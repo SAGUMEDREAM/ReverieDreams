@@ -11,6 +11,7 @@ import cc.thonly.reverie_dreams.block.bundle.WoodBundle;
 import cc.thonly.reverie_dreams.event.client.ClientEventHandler;
 import cc.thonly.reverie_dreams.client.audio.fumo.FumoAudioClient;
 import cc.thonly.reverie_dreams.client.RDKeyMappings;
+import cc.thonly.reverie_dreams.client.WindCaveAmbience;
 import cc.thonly.reverie_dreams.client.SafeClientAccessImpl;
 import cc.thonly.reverie_dreams.client.component.ClientPlayerComponentManager;
 import cc.thonly.reverie_dreams.client.midi.MidiListenerAPIImpl;
@@ -86,6 +87,9 @@ public class ReverieDreamsClient {
         ClientTickEvent.CLIENT_POST.register(ClientPlayerComponentManager::tickByClient);
         ClientTickEvent.CLIENT_POST.register(FumoAudioClient::tick);
         ClientTickEvent.CLIENT_POST.register(RadioAudioClient::tick);
+        ClientTickEvent.CLIENT_POST.register(WindCaveAmbience::tick);
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> WindCaveAmbience.reset());
+        ClientLifecycleEvent.CLIENT_STOPPING.register(client -> WindCaveAmbience.reset());
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> RadioAudioClient.reset());
         ClientLifecycleEvent.CLIENT_STOPPING.register(client -> RadioAudioClient.reset());
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> FumoAudioClient.disconnected());

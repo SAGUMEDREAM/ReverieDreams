@@ -138,7 +138,7 @@ class NPCPersonaResourcesTest {
             String[] roles = {"nishida_satono", "teireida_mai"};
             for (int i = 0; i < roles.length; i++) {
                 assertEquals(names[i], language.get("entity.reverie_dreams." + roles[i]).getAsString());
-                assertEquals(names[i] + names[2], language.get("item.reverie_dreams." + roles[i] + "_spawn_egg").getAsString());
+                assertEquals(names[i] + names[2], language.get("dyeItem.reverie_dreams." + roles[i] + "_spawn_egg").getAsString());
             }
         }
         var all = cards();

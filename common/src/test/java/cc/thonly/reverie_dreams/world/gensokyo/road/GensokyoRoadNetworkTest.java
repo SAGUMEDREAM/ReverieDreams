@@ -29,6 +29,27 @@ class GensokyoRoadNetworkTest {
         var net=GensokyoRoadNetwork.decode(encoded(32,16,-17,-1,new int[][]{{0,20,21,25,1},{17,20,21,25,1}}),32,16,-17,-1,0,64);
         assertTrue(net.contains(-17,21,-1));assertTrue(net.contains(0,21,-1));assertFalse(net.contains(-16,21,-1));
     }
+    @Test void packedChunkKeysWithIdenticalLongHashesRemainDistinct() throws Exception {
+        int count = 2048, width = count * 16;
+        int[][] entries = new int[count][5];
+        for (int i = 0; i < count; i++) {
+            long key = (long) i | ((long) i << 32);
+            assertEquals(0, Long.hashCode(key));
+            entries[i] = new int[]{i * 16 + i * 16 * width, 20 + i % 8, 28, 32, 1};
+        }
+        var net = GensokyoRoadNetwork.decode(encoded(width, width, 0, 0, entries), width, width, 0, 0, 0, 64);
+        assertEquals(count, net.size());
+        for (int i = 0; i < count; i++) {
+            int x = i * 16, pavement = 20 + i % 8;
+            assertEquals(pavement, net.pavementY(x, x));
+            assertTrue(net.contains(x, pavement - 1, x));
+            assertTrue(net.contains(x, 32, x));
+            assertFalse(net.contains(x, pavement - 2, x));
+            assertFalse(net.contains(x, 33, x));
+            assertFalse(net.contains(x + 1, 28, x));
+            assertEquals(Short.MIN_VALUE, net.pavementY(x, x + 16));
+        }
+    }
     @Test void dimensionsAndOriginCannotSilentlyDrift() throws Exception {
         var data=encoded(32,16,0,0,new int[][]{{0,20,21,25,1}});
         assertThrows(IllegalArgumentException.class,()->GensokyoRoadNetwork.decode(data,16,32,0,0,0,64));

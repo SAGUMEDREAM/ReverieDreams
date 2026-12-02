@@ -22,7 +22,7 @@ public final class FumoBlockEventHandlers {
     }
 
     // Vanilla bypasses block interaction while sneaking with either hand occupied.
-    // Handle it before that bypass so holding a block/item cannot place or consume it instead.
+    // Handle it before that bypass so holding a block/dyeItem cannot place or consume it instead.
     public static InteractionResult onRightClickBlock(Player player, InteractionHand hand, BlockPos pos, Direction face) {
         if (!player.isShiftKeyDown()) {
             return InteractionResult.PASS;

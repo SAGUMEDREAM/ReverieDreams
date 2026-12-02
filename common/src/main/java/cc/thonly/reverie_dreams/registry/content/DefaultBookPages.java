@@ -43,6 +43,7 @@ public class DefaultBookPages {
     public static final Identifier RESTAURANT = key("basic/restaurant");
     public static final Identifier RESTAURANT_ORDERS = key("basic/restaurant_orders");
     public static final Identifier EXPLORATION = key("basic/exploration");
+    public static final Identifier DREAM_ROUTE = key("basic/dream_route");
     public static final Identifier MOON = key("basic/moon");
     public static final Identifier TROUBLESHOOTING = key("other/troubleshooting");
     public static final Identifier WORKSHOP = key("basic/workshop");
@@ -58,7 +59,7 @@ public class DefaultBookPages {
             new Chapter(BASIC_ROLE_AND_PARTNER, List.of(NPC_WORK, NPC_LOGISTICS, NPC_STORAGE)),
             new Chapter(BASIC_TOUHOU_MYSTIA, List.of(CROPS, BASIC_BEVERAGE, WORKSHOP)),
             new Chapter(RESTAURANT, List.of(RESTAURANT_ORDERS, RESTAURANT_STAFF)),
-            new Chapter(EXPLORATION, List.of(GENSOKYO_ROUTE, MOON)),
+            new Chapter(EXPLORATION, List.of(GENSOKYO_ROUTE, DREAM_ROUTE, MOON)),
             new Chapter(BASIC_FUMO_TUTORIAL, List.of(OTHER_COMPAT, TROUBLESHOOTING)),
             new Chapter(AUTHORIZED, List.of())
     );
@@ -93,7 +94,7 @@ public class DefaultBookPages {
         manager.bindItem(AUTHORIZED, new ItemStackTemplate(Items.WRITABLE_BOOK));
     }
 
-    /** Register text and navigation independently of the optional item icons. */
+    /** Register text and navigation independently of the optional dyeItem icons. */
     public static void registerPages(BookPageManager manager) {
         List<Identifier> readingOrder = CHAPTERS.stream()
                 .flatMap(chapter -> Stream.concat(Stream.of(chapter.id()), chapter.sections().stream()))

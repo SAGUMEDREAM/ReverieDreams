@@ -22,7 +22,7 @@ public final class RestaurantImpl implements PolymerTexturedBlock, FactoryBlock 
     private final LazyItemStack closedModel, openModel;
     public RestaurantImpl(RestaurantBlock block) {
         String base = "block/" + BuiltInRegistries.BLOCK.getKey(block).getPath();
-        // Register both item-model definitions before the Polymer resource pack is generated.
+        // Register both dyeItem-model definitions before the Polymer resource pack is generated.
         closedModel = ItemDisplayElementUtil.getModel(ReverieDreams.id(base));
         openModel = ItemDisplayElementUtil.getModel(ReverieDreams.id(base + "_open"));
     }

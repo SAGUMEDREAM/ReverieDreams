@@ -38,7 +38,7 @@ public record GapPortalImpl(GapPortalEntity source) implements PolymerEntity, Po
 
     @Override
     public EntityType<?> getPolymerEntityType(PacketContext context) {
-        // The actual visual is a virtual item display; the source entity itself
+        // The actual visual is a virtual dyeItem display; the source entity itself
         // can be invisible to clients without the mod.
         return EntityType.MARKER;
     }

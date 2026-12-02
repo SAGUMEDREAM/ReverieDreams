@@ -48,7 +48,7 @@ final class Extra {
     // Extra, ecldata8.ecl.raw L1051–1192 / L1320–1463. Old History alternates
     // two four-source layouts 440 frames apart. Next History starts with all eight.
     // Static world offsets replace screen coordinates; the source attackability and
-    // secondary etEx transforms are encounter details, not part of the item cast.
+    // secondary etEx transforms are encounter details, not part of the dyeItem cast.
     private static DanmakuPattern keineHistory(boolean next) {
         int intro = SpellTiming.framesToTicks(110);
         int swap = SpellTiming.framesToTicks(440);

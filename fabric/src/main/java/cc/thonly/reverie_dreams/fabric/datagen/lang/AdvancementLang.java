@@ -1,6 +1,6 @@
 package cc.thonly.reverie_dreams.fabric.datagen.lang;
 
-import cc.thonly.reverie_dreams.registry.content.advancements.RDBuiltInAdvancements;
+import cc.thonly.reverie_dreams.registry.content.advancement.RDBuiltInAdvancements;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider.TranslationBuilder;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.resources.ResourceKey;

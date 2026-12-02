@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "content_version": 1,
+  "actors_version": 1,
+  "content_sha256": "5918c072f5bbdedf637eaa95da62da55a3e6890f45b8296fdc8146f0759abe89",
+  "source_sha256": "5918c072f5bbdedf637eaa95da62da55a3e6890f45b8296fdc8146f0759abe89",
+  "size": [
+    141,
+    93,
+    132
+  ],
+  "function_points": [
+    {
+      "id": "barrier",
+      "pos": [
+        81,
+        24,
+        66
+      ]
+    }
+  ],
+  "template_sha256": "4e66abf673c8bb16271232ec1fac15099a08f968c2f3332e7d0c8f014511058a"
+}
