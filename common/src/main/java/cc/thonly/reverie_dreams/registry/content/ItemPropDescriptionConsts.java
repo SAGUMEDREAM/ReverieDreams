@@ -260,6 +260,10 @@ public class ItemPropDescriptionConsts {
     }
 
     public static void initialize() {
+        addItemForDetail(RDItems.GHOST_VEIL.asItem(), "tooltip.reverie_dreams.ghost_veil.source");
+        for (var orb : List.of(RDItems.RED_ORB, RDItems.BLUE_ORB, RDItems.GREEN_ORB, RDItems.YELLOW_ORB))
+            addItemForDetail(orb.asItem(), "tooltip.reverie_dreams.orb.source");
+        addItemForDetail(RDItems.PURPLE_ORB.asItem(), "tooltip.reverie_dreams.purple_orb.source");
         addItemForDetail(RDItems.GUIDEBOOK.asItem(), GUIDEBOOK_DESCRIPTION_0);
         addItemForDetail(RDItems.UPGRADED_HEALTH.asItem(), UPGRADED_HEALTH_DESCRIPTION_0);
         addItemForDetail(RDItems.BOMB.asItem(), List.of(

@@ -52,6 +52,15 @@ import java.util.function.Consumer;
 public class ClientNetworkingHandlers {
     private static final RecipeManagerSyncPacket.Assembler RECIPE_SYNC = new RecipeManagerSyncPacket.Assembler();
 
+    public static void onTimeField(TimeFieldPacket packet) {
+        var level = Minecraft.getInstance().level;
+        if (level == null || !level.dimension().identifier().equals(packet.dimension())) return;
+        var fields = cc.thonly.reverie_dreams.world.time.TimeFields.fields(level);
+        fields.removeIf(f -> f.center().equals(packet.center()) || f.end() <= level.getGameTime());
+        if (packet.end() > level.getGameTime())
+            fields.add(new cc.thonly.reverie_dreams.world.time.TimeFields.Field(packet.center(), null, packet.start(), packet.end()));
+    }
+
     public static void onReceive() {
 
     }

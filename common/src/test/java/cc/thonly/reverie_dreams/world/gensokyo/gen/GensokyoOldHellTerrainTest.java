@@ -18,12 +18,23 @@ import static org.junit.jupiter.api.Assertions.*;
 class GensokyoOldHellTerrainTest {
     @BeforeAll static void bootstrap() throws Exception { GensokyoOreGenerationTest.bootstrap(); }
 
+    @Test void palaceRoofTrimDoesNotHangInsideTheCapitalCavity() {
+        var map = map(640);
+        for (int[] sample : List.of(new int[]{3849,272,7845}, new int[]{3850,267,7846})) {
+            var spans = GensokyoOldHellTerrain.column(map, sample[0], sample[2]);
+            for (int y = sample[1] - 2; y <= sample[1]; y++) {
+                assertTrue(at(spans, y).isAir(), "floating trim at " + Arrays.toString(sample));
+            }
+            assertTrue(at(spans, 349).is(Blocks.TUFF), "capital ceiling above the junction");
+        }
+    }
+
     @Test void upperPrecinctsAndReactorRestOnContinuousRock() {
         var map=map(640);
         var footprints=List.of(
                 new int[]{3824,4016,7680,7768,216,239},
                 new int[]{3532,3904,7824,8048,216,239},
-                new int[]{3880,3959,7688,7766,1,47});
+                new int[]{3881,3960,7685,7763,1,47});
         var failures=new ArrayList<String>();
         for(int[] area:footprints) {
             int unsupported=0;
@@ -45,11 +56,54 @@ class GensokyoOldHellTerrainTest {
             if(unsupported>0)failures.add(area[0]+","+area[2]+": "+unsupported+" unsupported columns, first "+first);
         }
         assertTrue(failures.isEmpty(),failures.toString());
-        for(int z=7678;z<=7718;z+=8) {
-            var spans=GensokyoOldHellTerrain.column(map,3874,z);
+        for(int z=7675;z<=7715;z+=8) {
+            var spans=GensokyoOldHellTerrain.column(map,3875,z);
             for(int y=1;y<48;y++) {
                 var state=at(spans,y);
                 assertTrue(!state.isAir()&&state.getFluidState().isEmpty(),"stair pier at y="+y+", z="+z);
+            }
+        }
+    }
+
+    @Test void reactorAxisFollowsTheSameRotatedAndMirroredAnchorsAsTheTemplates() {
+        // Mirror X and rotate 180 degrees. The resulting transform negates local Z.
+        var furnace = net.minecraft.resources.Identifier.parse("reverie_dreams:gensokyo/nuclear_fusion_furnace");
+        var palace = net.minecraft.resources.Identifier.parse("reverie_dreams:gensokyo/chireiden");
+        var map = map(640, List.of(
+                new GensokyoMapData.Anchor(furnace, "template", furnace, null, new BlockPos(100,48,100),
+                        "180","front_back",1,1),
+                new GensokyoMapData.Anchor(palace, "template", palace, null, new BlockPos(43,240,105),
+                        "180","front_back",1,1)));
+        var spans = new ArrayList<GensokyoOldHellTerrain.Span>();
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            ReactorAxis.column(spans, map, 139 + dx, 61 + dz);
+            if (Math.abs(dx) + Math.abs(dz) <= 1) {
+                assertEquals(1, spans.size());
+                assertEquals(70, spans.getFirst().bottom());
+                assertEquals(240, spans.getFirst().top());
+                assertTrue(spans.getFirst().state().isAir());
+            } else {
+                assertTrue(spans.isEmpty());
+            }
+            spans.clear();
+        }
+        ReactorAxis.column(spans,map,3919,7727);
+        assertTrue(spans.isEmpty());
+    }
+
+    @Test void palaceStairSpansTheReactorRoofWithPairedHangers() {
+        var map = map(640);
+        var entry = GensokyoOldHellTerrain.DESCENT.getFirst();
+        for (int z : List.of(7740, 7758)) {
+            int floor = map.seaLevel() + GensokyoOldHellTerrain.routeSample(GensokyoOldHellTerrain.DESCENT, entry.x(), z).floor();
+            for (int dx = -5; dx <= 5; dx++) {
+                var column = GensokyoOldHellTerrain.column(map, entry.x()+dx, z);
+                assertTrue(at(column, floor-3).is(Blocks.POLISHED_BLACKSTONE_BRICKS));
+                if (Math.abs(dx) == 5) {
+                    for (int y = floor+1; y < 239; y++) assertTrue(at(column, y).is(Blocks.IRON_CHAIN));
+                    assertFalse(at(column, 239).isAir());
+                }
+                assertFalse(at(column, 158).is(Blocks.STONE_BRICKS), "stair pier still ends over template air");
             }
         }
     }
@@ -139,16 +193,15 @@ class GensokyoOldHellTerrainTest {
         }
     }
 
-    @Test void arrivalBridgeHasPiersAndOpenSpaceBetweenTheirLoadPaths() {
-        var map=map(640);int piers=0,open=0;
-        for(int x=3640;x<=3680;x++) {
-            int z=(int)Math.round(7984-(x-3600)*109.0/140);
-            int y=640+GensokyoOldHellTerrain.routeSample(GensokyoOldHellTerrain.MAIN,x,z).floor();
+    @Test void westernStairRestsOnRockAboveTheChamberFloor() {
+        var map=map(640);
+        var bend=GensokyoOldHellTerrain.ARRIVAL.get(5);
+        for(int side=-2;side<=2;side++) {
+            int x=bend.x()+side,z=bend.z();
             var spans=GensokyoOldHellTerrain.column(map,x,z);
-            assertFalse(at(spans,y-2).isAir(),"continuous deck beam");
-            if(at(spans,250).isAir())open++;else piers++;
+            int deck=640+GensokyoOldHellTerrain.routeSample(GensokyoOldHellTerrain.MAIN,x,z).floor();
+            for(int y=240;y<deck;y++) assertFalse(at(spans,y).isAir(),"unsupported landing at "+x+","+y+","+z);
         }
-        assertTrue(piers>=5&&open>=10,"the slope needs both grounded piers and visible openings");
     }
 
     @Test void prisonExcavationDoesNotLeaveFloorRocksFloatingAboveTheBasin() {
@@ -170,10 +223,10 @@ class GensokyoOldHellTerrainTest {
 
     @Test void diagonalStairRowsShareTheirElevationAcrossTheWholeWalkingWidth() {
         for(var route:List.of(GensokyoOldHellTerrain.MAIN,GensokyoOldHellTerrain.DESCENT)) {
-            int x=route==GensokyoOldHellTerrain.MAIN?3650:4005,z=route==GensokyoOldHellTerrain.MAIN?7945:7637;
+            int x=route==GensokyoOldHellTerrain.MAIN?3470:4005,z=route==GensokyoOldHellTerrain.MAIN?7924:7637;
             var middle=GensokyoOldHellTerrain.routeSample(route,x,z);
             for(int offset=-2;offset<=2;offset++) {
-                var side=GensokyoOldHellTerrain.routeSample(route,x,z+offset);
+                var side=GensokyoOldHellTerrain.routeSample(route,x+(route==GensokyoOldHellTerrain.MAIN?offset:0),z+(route==GensokyoOldHellTerrain.MAIN?0:offset));
                 assertEquals(middle.floor(),side.floor(),"one stair row must not slope sideways");
                 assertEquals(middle.ground(),side.ground(),"one stair row must have a continuous tread");
             }
@@ -182,7 +235,7 @@ class GensokyoOldHellTerrainTest {
 
     @Test void ordinaryDescentsHaveContinuousFoundationsAndTheFurnaceJoinHasNoEndCap() {
         var map=map(640);
-        for(var p:List.of(new BlockPos(4100,0,7779),new BlockPos(3650,0,7945))) {
+        for(var p:List.of(new BlockPos(4100,0,7779),new BlockPos(3470,0,7924))) {
             var route=p.getX()>4000?GensokyoOldHellTerrain.DESCENT:GensokyoOldHellTerrain.MAIN;
             int floor=640+GensokyoOldHellTerrain.routeSample(route,p.getX(),p.getZ()).floor();
             int base=GensokyoOldHellTerrain.roadBase(map,p.getX(),p.getZ(),floor);
@@ -190,11 +243,11 @@ class GensokyoOldHellTerrainTest {
             var spans=GensokyoOldHellTerrain.column(map,p.getX(),p.getZ());
             for(int y=base;y<floor;y++)assertFalse(at(spans,y).isAir(),"continuous load path "+p+" y="+y);
         }
-        for(int x=3918;x<=3922;x++)for(int z=7665;z<=7672;z++) {
+        for(int x=3919;x<=3923;x++)for(int z=7662;z<=7669;z++) {
             var spans=GensokyoOldHellTerrain.column(map,x,z);
             for(int y=49;y<=51;y++)assertTrue(at(spans,y).isAir(),"furnace branch end-cap "+x+","+y+","+z);
         }
-        for(int x=3922;x<=3926;x++)for(int z=7671;z<=7675;z++)for(int y=49;y<=51;y++)
+        for(int x=3923;x<=3927;x++)for(int z=7668;z<=7672;z++)for(int y=49;y<=51;y++)
             assertTrue(at(GensokyoOldHellTerrain.column(map,x,z),y).isAir(),"reported platform join must be open across its width");
     }
 
@@ -225,15 +278,33 @@ class GensokyoOldHellTerrainTest {
         return surface;
     }
 
-    @Test void courtyardStairLeavesRoomForTheUnmodifiedFloorAndDescendsInHalfSteps() {
+    @Test void suspendedFlightStartsAtTheSideGalleryAndDescendsInHalfSteps() {
         var map=map(1024);
-        // Row 42 is authored by the provider; all subsequent steps are below the original floor.
-        for(int x=3917;x<=3923;x++)for(int z=7723;z<=7761;z++) {
+        // The side-gallery landing joins the retained flight at world Z7737.
+        for(int x=3917;x<=3923;x++)for(int z=7737;z<=7761;z++) {
             var spans=GensokyoOldHellTerrain.column(map,x,z);
             assertTrue(at(spans,624-(z-7722)).is(Blocks.COBBLESTONE_STAIRS),"step "+x+","+z);
             assertTrue(at(spans,626-(z-7722)).isAir(),"head clearance "+x+","+z);
             if(z>=7727)assertTrue(624-(z-7722)+3<624,"Head must pass below the retained palace floor");
         }
+    }
+
+    @Test void palacePorchCapDoesNotExtrudeAMasonrySheetBesideTheFurnace() {
+        var map = map(640);
+        for (int x = 3905; x <= 3915; x++) {
+            var column = GensokyoOldHellTerrain.column(map, x, 7684);
+            for (int y = 49; y <= 157; y++)
+                assertFalse(at(column, y).is(Blocks.STONE_BRICKS), "porch cap pier " + x + "," + y);
+            assertFalse(at(column, 239).isAir(), "supported porch paving");
+        }
+    }
+
+    @Test void undergroundFogCoversTheGalleryStratumBelowThePalace() {
+        for (var p : List.of(new BlockPos(3917,211,7764), new BlockPos(3916,236,7736),
+                new BlockPos(3934,204,7766), new BlockPos(3934,231,7731))) {
+            assertTrue(GensokyoOldHellTerrain.inDeepChamber(p.getX()+0.5, p.getY()+1.62, p.getZ()+0.5, 640));
+        }
+        assertFalse(GensokyoOldHellTerrain.inDeepChamber(3920, 650, 7724, 640));
     }
 
     @Test void formerPrisonAndLavaBasinHaveDifferentFloorsAndTheLavaHasASolidBottom() {
@@ -299,12 +370,14 @@ class GensokyoOldHellTerrainTest {
             }
         }
     }
-    static GensokyoMapData map(int sea) {
+    static GensokyoMapData map(int sea) { return map(sea, List.of()); }
+
+    static GensokyoMapData map(int sea, List<GensokyoMapData.Anchor> anchors) {
         int width=1024,depth=1216;short[] heights=new short[width*depth];Arrays.fill(heights,(short)(sea+112));
         for(int z=8648;z<=8664;z++)for(int x=3416;x<=3432;x++)heights[x-3264+(z-7552)*width]=(short)(sea+43);
         return new GensokyoMapData(1,46,GensokyoChunkGenerator.DEFAULT_MAP,width,depth,3264,7552,0,sea+512,sea,3,0,
                 new GensokyoMapData.Spawn(new BlockPos(3424,sea+44,8656),0,0),List.of(),List.of(Blocks.GRASS_BLOCK.defaultBlockState()),
-                heights,new byte[heights.length],new short[heights.length],List.of(),Map.of());
+                heights,new byte[heights.length],new short[heights.length],anchors,Map.of());
     }
     @Test void generatedCavesBaseColumnsAndHeightmapsAgreeIncludingOpenMouth() throws Exception {
         var map=map(1024);var generator=GensokyoBorderGenerationTest.generator(map);
@@ -389,11 +462,10 @@ class GensokyoOldHellTerrainTest {
     }
     @Test void originalTemplateSelectionsFitEntirelyAndSurfaceBandRemainsSolid() {
         var map=map(1024);
-        for(int[] b:List.of(new int[]{3824,624,7680,193,104,89},new int[]{3880,432,7688,80,110,79}))
+        for(int[] b:List.of(new int[]{3824,624,7680,193,104,89},new int[]{3881,432,7685,80,110,79}))
             for(int z=b[2];z<b[2]+b[5];z++)for(int x=b[0];x<b[0]+b[3];x++) {
                 var spans=GensokyoOldHellTerrain.column(map,x,z);
-                boolean approvedShaft=b[1]==624&&x>=3917&&x<=3923&&z>=7722&&z<=7728;
-                if(!approvedShaft)assertFalse(at(spans,b[1]-1).isAir(),"template foundation "+x+","+z);
+                assertFalse(at(spans,b[1]-1).isAir(),"template foundation "+x+","+z);
                 for(int y=b[1]+1;y<b[1]+b[4];y++)assertTrue(at(spans,y).isAir(),"template clearance "+x+","+y+","+z);
                 assertTrue(at(spans,1000).is(Blocks.STONE),"surface/mining cover");
             }
@@ -405,14 +477,14 @@ class GensokyoOldHellTerrainTest {
             for(int z=7856;z<=7864;z++)for(int x=3760;x<=3824;x++) {
                 var spans=GensokyoOldHellTerrain.column(map,x,z);int floor=sea-400;
                 var ground=at(spans,floor);
-                assertTrue(ground.is(Blocks.STONE_BRICKS)||ground.is(Blocks.POLISHED_ANDESITE));
+                assertTrue(ground.is(Blocks.STONE_BRICKS)||ground.is(Blocks.POLISHED_ANDESITE)||ground.is(Blocks.POLISHED_TUFF)||ground.is(Blocks.TUFF_BRICKS)||ground.is(Blocks.POLISHED_BASALT)||ground.is(Blocks.OCHRE_FROGLIGHT));
                 assertFalse(at(spans,floor-1).isAir(),"supported pavement");
                 if(z>=7858&&z<=7862) {
                     core++;for(int y=floor+1;y<=floor+3;y++)assertTrue(at(spans,y).isAir(),"street core");
                     assertTrue(GensokyoOldHellTerrain.reserved(map,new BlockPos(x,floor+1,z)));
                 }
-                if(at(spans,floor+3).is(Blocks.LANTERN)) {
-                    lamps++;assertTrue(at(spans,floor+2).is(Blocks.STRIPPED_SPRUCE_LOG));
+                if(ground.is(Blocks.OCHRE_FROGLIGHT)) {
+                    lamps++;assertTrue(at(spans,floor+1).isAir());
                 }
                 var moved=GensokyoOldHellTerrain.column(other,x,z);assertEquals(spans.size(),moved.size());
                 for(int i=0;i<spans.size();i++) {
@@ -421,7 +493,7 @@ class GensokyoOldHellTerrainTest {
                     assertEquals(1664-2*sea,moved.get(i).top()-spans.get(i).top());
                 }
             }
-            assertTrue(lamps>=6,"supported street lighting");assertEquals(325,core);
+            assertEquals(2,lamps,"inlaid corner lamps at both shoulders");assertEquals(325,core);
         }
     }
     @Test void districtHasTwoConnectedStreetsAndEveryNewDoorHasSupportedClearApproach() {
@@ -438,10 +510,10 @@ class GensokyoOldHellTerrainTest {
             var column=GensokyoOldHellTerrain.column(map,x,z);
             assertTrue(at(column,241).isAir()&&at(column,242).isAir(),"connecting avenue");
         }
-        for(int x:new int[]{3848,3856,3892,3896})for(int z=7864;z<=7920;z+=8) {
+        for(int x:new int[]{3848,3856,3892,3896}) for(int z:new int[]{7866,7918}) {
             var column=GensokyoOldHellTerrain.column(map,x,z);
-            assertTrue(at(column,242).is(Blocks.STRIPPED_SPRUCE_LOG));
-            assertTrue(at(column,243).is(Blocks.LANTERN),"continuous side-lane lighting");
+            assertTrue(at(column,240).is(Blocks.OCHRE_FROGLIGHT),"junction lighting");
+            assertTrue(at(column,241).isAir() && at(column,242).isAir());
         }
         for(int z=7904;z<=7908;z++)for(int x=3834;x<=3838;x++) {
             var column=GensokyoOldHellTerrain.column(map,x,z);

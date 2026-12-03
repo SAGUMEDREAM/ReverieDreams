@@ -21,7 +21,8 @@ final class GensokyoVillageStalls {
     record Candidate(GensokyoVillageDecorations.Group group, Direction facing, int distance) {}
 
     static List<GensokyoVillageDecorations.Group> plan(GensokyoMapData map, Polygon2D village,
-            Map<Identifier, BoundingBox> bounds, Set<Long> occupied, Set<Long> passages, Set<BlockPos> authored) {
+            Map<Identifier, BoundingBox> bounds, Set<Long> occupied, Set<Long> passages, Set<BlockPos> authored,
+            GensokyoVillageRiverStreet street) {
         var result = new ArrayList<GensokyoVillageDecorations.Group>();
         var nodes = Map.of(
                 "human_village_mystia_restaurant", List.of(new Offer("food", "cloth"), new Offer("produce", "cart")),
@@ -63,7 +64,7 @@ final class GensokyoVillageStalls {
                 if (candidates.isEmpty()) continue;
                 var selected = candidates.getFirst();
                 var g = scene(id, offer, selected.group().origin(), selected.facing());
-                result.add(g);
+                result.add(street.labelBookStall(g, selected.facing()));
                 GensokyoVillageFrontages.reserve(occupied, g);
                 for (int lane = 1; lane <= 3; lane++) {
                     var front = transform(g, selected.facing(), lane, 0);

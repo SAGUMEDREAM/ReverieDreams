@@ -19,12 +19,12 @@ import java.util.List;
 
 /**
  * 鬼面：佩戴后散发「鬼之威压」，使周围的敌对怪物心生畏惧而虚弱。
- * 具体数值：半径 8 格内的敌对生物每 2 秒获得 4 秒的虚弱 I。
+ * 具体数值：半径 8 格内的敌对生物每 2 秒获得 2 秒的虚弱 I。
  */
 public class OniMaskItem extends ArmorItem {
     public static final double INTIMIDATION_RADIUS = 8.0D;
     public static final int INTIMIDATION_INTERVAL = 40;
-    public static final int WEAKNESS_DURATION = 80;
+    public static final int WEAKNESS_DURATION = INTIMIDATION_INTERVAL;
 
     public OniMaskItem(Properties settings) {
         super(OniMaskArmorMaterial.INSTANCE, ArmorType.HELMET, settings);

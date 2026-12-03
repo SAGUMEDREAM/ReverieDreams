@@ -1,5 +1,7 @@
 package cc.thonly.reverie_dreams.item.prop;
 
+import java.util.HashMap;
+import java.util.UUID;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuVolleyBudget;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
@@ -96,6 +98,7 @@ public class Knife extends SwordItem implements IDanmakuItem {
         float pitch = user.getXRot();
         float yaw = user.getYRot();
         List<DanmakuEntity> projectiles = new ArrayList<>(YAW_OFFSETS.length);
+        var hits = new HashMap<UUID, Integer>();
         for (int i = 0; i < YAW_OFFSETS.length; i++) {
             if (!DanmakuVolleyBudget.consume()) {
                 break;
@@ -113,7 +116,9 @@ public class Knife extends SwordItem implements IDanmakuItem {
                     0.35f
             );
             entity.setDanmakuProperties(shotProperties.copy());
+            entity.setImpactFilter(candidate -> hits.getOrDefault(candidate.getUUID(), 0) < 2);
             entity.setHitCallback((self, target, dealtDamage) -> {
+                hits.merge(target.getUUID(), 1, Integer::sum);
                 if (target.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD)) {
                     EntityHelper.hurt(serverWorld, target, user.damageSources().magic(), 2.0f);
                 }

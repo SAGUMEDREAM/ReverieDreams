@@ -210,6 +210,9 @@ public class RDBuiltinConfigurationFeatures {
         );
     }
 
+    private static final RegistrySupplier<Feature<OreConfiguration>> ORB_ORE_FEATURE =
+            registerFeature("orb_ore", OrbOreFeature::new, OreConfiguration.CODEC);
+
     public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> context) {
         cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration.configured(context, JUNGLE_VINES.value(), JUNGLE_FALLEN_LOG.value());
         DreamWorldBootstrap.configured(context, DREAM_ARCHIPELAGO.value());
@@ -355,7 +358,7 @@ public class RDBuiltinConfigurationFeatures {
                 new OreConfiguration(overworldSilverTargets, 15, 0.3F)
         ));
 
-        context.register(OVERWORLD_ORB_ORE_KEY, new ConfiguredFeature<>(Feature.ORE,
+        context.register(OVERWORLD_ORB_ORE_KEY, new ConfiguredFeature<>(ORB_ORE_FEATURE.value(),
                 new OreConfiguration(overworldOrbTargets, 7, 0.32F)
         ));
 
@@ -363,7 +366,7 @@ public class RDBuiltinConfigurationFeatures {
                 new OreConfiguration(overworldSilverTargets, 7, 0.2F)
         ));
 
-        context.register(OVERWORLD_ORB_BURIED_KEY, new ConfiguredFeature<>(Feature.ORE,
+        context.register(OVERWORLD_ORB_BURIED_KEY, new ConfiguredFeature<>(ORB_ORE_FEATURE.value(),
                 new OreConfiguration(overworldOrbTargets, 5, 0.65F)
         ));
 

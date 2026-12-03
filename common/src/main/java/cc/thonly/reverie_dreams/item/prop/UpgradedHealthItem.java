@@ -27,7 +27,8 @@ public class UpgradedHealthItem extends Item {
         if (!world.isClientSide() && world instanceof ServerLevel serverWorld && user instanceof ServerPlayer player) {
             ItemStack itemStack = user.getItemInHand(hand);
             AttributeInstance maxHealthAttributeInstance = user.getAttribute(Attributes.MAX_HEALTH);
-            if (maxHealthAttributeInstance != null && maxHealthAttributeInstance.getValue() + 2 > ReverieDreams.config().maxUpgradedHealthValue) {
+            if (maxHealthAttributeInstance == null) return InteractionResult.FAIL;
+            if (maxHealthAttributeInstance.getBaseValue() + 2 > ReverieDreams.config().maxUpgradedHealthValue) {
                 player.sendSystemMessage(Component.translatable("item.action.click.upgraded_health.max_full", ReverieDreams.config().maxUpgradedHealthValue), true);
                 return InteractionResult.SUCCESS_SERVER;
             }
@@ -36,9 +37,7 @@ public class UpgradedHealthItem extends Item {
             LivingEntityDataModifier modifier = (LivingEntityDataModifier) user;
             float value = modifier.reverie_dreams$getMaxHealthModifier();
             modifier.reverie_dreams$setMaxHealthModifier(value + 2);
-            if (maxHealthAttributeInstance != null) {
-                maxHealthAttributeInstance.setBaseValue(user.getMaxHealth() + 2);
-            }
+            maxHealthAttributeInstance.setBaseValue(maxHealthAttributeInstance.getBaseValue() + 2);
             user.awardStat(Stats.ITEM_USED.get(this));
             RDCriteriaTriggers.USE_ITEM.value().trigger(player, itemStack);
             itemStack.consume(1, user);

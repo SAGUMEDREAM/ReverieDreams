@@ -3,11 +3,12 @@
   "category": "equipment",
   "key": {
     "#": "minecraft:stick",
+    "C": "reverie_dreams:nightmare_crystal",
     "X": "reverie_dreams:dream_crystal_fragment"
   },
   "pattern": [
     "XXX",
-    " # ",
+    " C ",
     " # "
   ],
   "result": {

@@ -22,8 +22,10 @@ public class MoonLegacyMaskMixin {
             MoonSaveUpgrade.markFreshWorld(server.getWorldPath(LevelResource.ROOT));
             MoonLegacyMask mask = MoonLegacyMask.load(server.getWorldPath(LevelResource.ROOT));
             server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM).forEach(stem -> {
-                if (stem.generator() instanceof MoonChunkGenerator moon)
-                    moon.setReliefStrength(mask::depressionFactor);
+                if (stem.generator() instanceof MoonChunkGenerator moon) {
+                    moon.bindWorldRoot(server.getWorldPath(LevelResource.ROOT));
+                    moon.setReliefStrength(mask == MoonLegacyMask.EMPTY ? (x,z) -> 1 : mask::depressionFactor);
+                }
             });
         } catch (IOException failure) {
             throw new IllegalStateException("Cannot load Moon legacy seam mask", failure);

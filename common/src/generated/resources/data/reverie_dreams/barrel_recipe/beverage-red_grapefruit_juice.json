@@ -7,6 +7,14 @@
     {
       "id": "minecraft:sweet_berries",
       "count": 1
+    },
+    {
+      "id": "reverie_dreams:ingredient/lemon",
+      "count": 1
+    },
+    {
+      "id": "minecraft:honey_bottle",
+      "count": 1
     }
   ],
   "output": {

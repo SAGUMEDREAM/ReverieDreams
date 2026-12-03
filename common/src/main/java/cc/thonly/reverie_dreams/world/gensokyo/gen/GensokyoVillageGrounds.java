@@ -23,7 +23,7 @@ final class GensokyoVillageGrounds {
     private final Set<Long> columns=new HashSet<>(), passages=new HashSet<>();
 
     GensokyoVillageGrounds(ServerLevel level,GensokyoMapData map,List<GensokyoMapData.Anchor> houses,
-                          Map<Identifier,BoundingBox> bounds) {
+                          Map<Identifier,BoundingBox> bounds, GensokyoVillageRiverStreet street) {
         Y=GensokyoVillageHeight.ground(map);
         if(houses.isEmpty()) return;
         var village=GensokyoVillageDecorations.villageBoundary(level);
@@ -81,6 +81,7 @@ final class GensokyoVillageGrounds {
                 passages.add(column(x,z));add(map,occupied,x,z);
             }
         }
+        street.reserveApproach(map, bounds, columns, passages);
         for(long key:columns) {
             var p=BlockPos.of(key).atY(Y);
             chunks.computeIfAbsent(ChunkPos.containing(p).pack(),ignored->new ArrayList<>()).add(p);

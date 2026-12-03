@@ -1,5 +1,10 @@
 package cc.thonly.reverie_dreams.data.danmaku.spellcard;
 
+import net.minecraft.resources.Identifier;
+import com.mojang.serialization.JsonOps;
+import java.util.UUID;
+import java.nio.charset.StandardCharsets;
+import cc.thonly.reverie_dreams.ReverieDreams;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -23,6 +28,17 @@ public final class LegacySpellcardDefinition {
         this.frames = copyFrames(frames);
         this.durationTicks = this.frames.stream().flatMap(List::stream)
                 .mapToInt(frame -> frame.getTickDelay() + frame.getTickDuration()).reduce(0, Math::max);
+    }
+
+    private Identifier cooldownPattern;
+
+    public Identifier cooldownPattern() {
+        if (this.cooldownPattern == null) {
+            String framesJson = CODEC.encodeStart(JsonOps.INSTANCE, this).getOrThrow().toString();
+            var id = UUID.nameUUIDFromBytes(framesJson.getBytes(StandardCharsets.UTF_8));
+            this.cooldownPattern = ReverieDreams.id("legacy/" + id);
+        }
+        return this.cooldownPattern;
     }
 
     int durationTicks() {

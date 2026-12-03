@@ -194,8 +194,8 @@ public class PriestOffers {
 
             builder.add(key, new VillagerTrade(
                     new TradeCost(RDItems.FAIRY_DUST, ConstantValue.exactly(32)),
-                    Optional.of(new TradeCost(RDItems.GOLD_COIN, ConstantValue.exactly(1))),
-                    new ItemStackTemplate(RDItems.EXORCISM_PAPER.asItem(), 16),
+                    Optional.of(new TradeCost(RDItems.COPPER_COIN, ConstantValue.exactly(12))),
+                    new ItemStackTemplate(RDItems.EXORCISM_PAPER.asItem(), 32),
                     3,
                     30,
                     0.1f,
@@ -206,7 +206,7 @@ public class PriestOffers {
             ));
         }
 
-        // Level 4: the priest buys youkai relics — oni horns
+        // Level 4: a second source of oni horns for players.
         {
             ResourceKey<VillagerTrade> key = builder.keyInstance(
                     RDVillagerTradeTags.PRIEST_LEVEL_4,
@@ -216,15 +216,15 @@ public class PriestOffers {
             );
 
             builder.add(key, new VillagerTrade(
-                    new TradeCost(RDItems.ONI_HORN, ConstantValue.exactly(2)),
+                    new TradeCost(RDItems.SILVER_COIN, ConstantValue.exactly(8)),
                     Optional.empty(),
-                    new ItemStackTemplate(RDItems.SILVER_COIN.asItem()),
+                    new ItemStackTemplate(RDItems.ONI_HORN.asItem(), 2),
                     6,
                     15,
                     0.2f,
                     Optional.empty(),
                     List.of(
-                            SetItemCountFunction.setCount(ConstantValue.exactly(8)).build()
+                            SetItemCountFunction.setCount(ConstantValue.exactly(2)).build()
                     )
             ));
         }

@@ -75,7 +75,7 @@ class SpellTimingTest {
         assertEquals(1400, patterns.get(spring).timing().duration());
         assertEquals(30, patterns.get(spring).timing().loopStart());
         var item = assertInstanceOf(TranslatableContents.class, DanmakuDefaults.itemName(moonlight).getContents());
-        assertEquals("dyeItem.reverie_dreams.spellcard.named", item.getKey());
+        assertEquals("item.reverie_dreams.spellcard.named", item.getKey());
         assertEquals(2, item.getArgs().length);
         var name = assertInstanceOf(Component.class, item.getArgs()[0]);
         assertEquals(DanmakuDefaults.translationKey(moonlight),

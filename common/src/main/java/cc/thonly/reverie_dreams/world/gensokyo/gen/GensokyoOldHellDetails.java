@@ -23,7 +23,7 @@ final class GensokyoOldHellDetails {
         if(thermal<1&&!furnaceFootprint(x,z)) {
             int bed=thermalBed(x,z,sea,thermal),lava=sea-600;
             int surface=Math.max(bed,lava);
-            int roof=lowerCaveCeiling(x,z,sea,Math.max(surface+8,chamberGround(x,z,sea)+1));
+            int roof=basinRoof(x,z,sea,surface);
             if(surface<roof) {
                 spans.add(new Span(Math.max(map.minY()+1,sea-639),bed+1,Blocks.BASALT.defaultBlockState()));
                 if(bed<lava)spans.add(new Span(bed+1,lava+1,Blocks.LAVA.defaultBlockState()));
@@ -51,8 +51,8 @@ final class GensokyoOldHellDetails {
     }
 
     private static void furnaceBank(List<Span> spans,int x,int z,int sea) {
-        if(x<3850||x>3989||z<7658||z>7796||furnaceFootprint(x,z))return;
-        double distance=Math.hypot(Math.max(3880-x,Math.max(0,x-3959)),Math.max(7688-z,Math.max(0,z-7766)));
+        double distance = furnaceEdge(x,z);
+        if (distance == 0 || distance >= 30) return;
         double width=20+7*rockNoise(x,z,26,487)+3*rockNoise(x,z,9,491);
         // Carry the foundation's exposed edge down to the lava along an irregular basalt bank.
         if(distance<width) {
@@ -63,9 +63,13 @@ final class GensokyoOldHellDetails {
 
     static boolean inBasin(double x,double y,double z,int sea) {
         double q=prisonRadius(x,z);
-        return q<1&&y>prisonFloor(x,z,sea,q)&&y<sea-478
-                || thermalRadius(x,z)<1&&!furnaceFootprint(x,z)&&y>Math.max(sea-600,thermalBed(x,z,sea,thermalRadius(x,z)))&&y<sea-466
-                || square((x-3920)/55.0)+square((z-7660)/29.0)<1&&y>sea-602&&y<sea-590;
+        if (q<1 && y>prisonFloor(x,z,sea,q) && y<sea-478) return true;
+        double thermal = thermalRadius(x,z);
+        if (thermal < 1 && !furnaceFootprint(x,z)) {
+            int surface = Math.max(sea-600, thermalBed(x,z,sea,thermal));
+            if (y > surface && y < basinRoof((int)Math.floor(x),(int)Math.floor(z),sea,surface)) return true;
+        }
+        return square((x-3920)/55.0)+square((z-7660)/29.0)<1 && y>sea-602 && y<sea-590;
     }
 
     private static double prisonRadius(double x,double z) {
@@ -113,7 +117,8 @@ final class GensokyoOldHellDetails {
         if(x>=3760&&x<=3824&&z>=7856&&z<=7864)return;
         var sample=routeSample(route,x,z);
         double best=sample.distanceSquared(),grade=sample.grade();
-        if(route==ARRIVAL&&sample.floor()<=-396&&GensokyoOldCapitalDistrict.walkway(x,z))return;
+        if(route==ARRIVAL && sample.floor()<=-396 && (GensokyoOldCapitalDistrict.walkway(x,z)
+                || sample.floor()==-400 && GensokyoOldCapitalLandscape.riverMargin(x,z)>2))return;
         // The first part lies below the palace; never add anything to its original floor or room.
         if(sample.endCap()||route==DESCENT&&grade>-406)return;
         if(best<10.3||best>20.3)return;
@@ -134,6 +139,9 @@ final class GensokyoOldHellDetails {
                 double t=along/length;int x=(int)Math.round(a.x()+t*dx-side*5*dz/length),z=(int)Math.round(a.z()+t*dz+side*5*dx/length);
                 int y=(int)Math.floor(a.y()+t*(b.y()-a.y()));
                 if(route==MAIN&&(z>=8640||z>=8536&&z<=8636||x>=3338&&x<=3414&&z>=8304&&z<=8336))continue;
+                // Storefronts and junctions light the level city streets. Tall road markers
+                // are for the descent; on the last west-to-east leg they block door approaches.
+                if(route==MAIN && y==-400 && x>=3530 && x<=CITY_GATE.x()+6 && z>=CITY_GATE.z()-12)continue;
                 if(y>=-404&&x>=3824&&x<=4016&&z>=7680&&z<=7768)continue;
                 if(x>=3756&&x<=3900&&z>=7828&&z<=7964)continue;
                 result.put(BlockPos.asLong(x,0,z),new Node(x,z,y));
@@ -142,7 +150,11 @@ final class GensokyoOldHellDetails {
         return Map.copyOf(result);
     }
     private static double square(double v){return v*v;}
-    static boolean furnaceFootprint(double x,double z){return x>=3880&&x<=3959&&z>=7688&&z<=7766;}
+    // Inclusive footprint of the 80 by 79 authored selection after placement.
+    private static double furnaceEdge(double x,double z) {
+        return Math.hypot(Math.max(3881-x,Math.max(0,x-3960)),Math.max(7685-z,Math.max(0,z-7763)));
+    }
+    static boolean furnaceFootprint(double x,double z){return furnaceEdge(x,z) == 0;}
     private static double thermalRadius(double x,double z) {
         if(prisonRadius(x,z)<1||chamberGround(x,z,0)==Integer.MAX_VALUE)return Double.POSITIVE_INFINITY;
         double dx=(x-3940+17*rockNoise(x,z,83,443))/205;

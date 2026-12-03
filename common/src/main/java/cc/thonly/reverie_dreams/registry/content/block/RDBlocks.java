@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.registry.content.block;
 
+import cc.thonly.reverie_dreams.block.nature.OrbOreBlock;
 import cc.thonly.reverie_dreams.block.decor.RecordPlayerBlock;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
@@ -173,10 +174,10 @@ public class RDBlocks {
             BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)
     ).build();
 
-    public static final BlockDelegate ORB_ORE = registerBlock("orb_ore", Block::new,
+    public static final BlockDelegate ORB_ORE = registerBlock("orb_ore", OrbOreBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE));
 
-    public static final BlockDelegate DEEPSLATE_ORB_ORE = registerBlock("deepslate_orb_ore", Block::new,
+    public static final BlockDelegate DEEPSLATE_ORB_ORE = registerBlock("deepslate_orb_ore", OrbOreBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE));
 
     public static final BlockDelegate RED_ORB_BLOCK = registerBlock("red_orb_block", Block::new,

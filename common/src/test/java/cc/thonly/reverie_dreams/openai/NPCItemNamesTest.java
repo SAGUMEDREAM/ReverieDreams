@@ -22,7 +22,7 @@ class NPCItemNamesTest {
             var data = JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
             assertEquals("26.1.2", data.getAsJsonObject("source").get("minecraft_version").getAsString());
             assertTrue(data.getAsJsonObject("source").get("sha1").getAsString().matches("[0-9a-f]{40}"));
-            assertEquals("铁锭", data.getAsJsonObject("names").get("dyeItem.minecraft.iron_ingot").getAsString());
+            assertEquals("铁锭", data.getAsJsonObject("names").get("item.minecraft.iron_ingot").getAsString());
             assertEquals("熔炉", data.getAsJsonObject("names").get("block.minecraft.furnace").getAsString());
         }
     }

@@ -1,0 +1,25 @@
+{
+  "clearVerge": { "minX": 6914, "maxX": 6920, "minZ": 4978, "maxZ": 4978 },
+  "shop": "reverie_dreams:human_village_suzunaan",
+  "bookSign": ["铃奈庵", "借阅 · 还书", "入店绕南巷", "从东门进"],
+  "approach": [
+    { "minX": 0, "maxX": 18, "minZ": 21, "maxZ": 22 },
+    { "minX": 17, "maxX": 18, "minZ": 12, "maxZ": 22 }
+  ],
+  "stops": [
+    {
+      "anchor": "reverie_dreams:human_village_gate_2",
+      "facing": "WEST",
+      "preferredX": 22, "preferredZ": 8,
+      "search": { "minX": 18, "maxX": 25, "minZ": 7, "maxZ": 9 },
+      "inscription": ["河街", "铃奈庵", "过石桥右转", "沿东岸南行"]
+    },
+    {
+      "anchor": "reverie_dreams:human_village_suzunaan",
+      "facing": "NORTH",
+      "preferredX": 2, "preferredZ": 23,
+      "search": { "minX": -2, "maxX": 12, "minZ": 18, "maxZ": 34 },
+      "inscription": ["回西门", "过木桥", "沿西岸北行"]
+    }
+  ]
+}

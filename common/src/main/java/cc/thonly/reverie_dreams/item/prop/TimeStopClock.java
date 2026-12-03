@@ -1,11 +1,9 @@
 package cc.thonly.reverie_dreams.item.prop;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.ReverieDreamsConfiguration;
-import cc.thonly.reverie_dreams.server.DelayedTask;
+import cc.thonly.reverie_dreams.world.time.TimeFields;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.ServerTickRateManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.sounds.SoundEvents;
@@ -17,19 +15,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.UUID;
 
 public class TimeStopClock extends Item {
-    private static final int FREEZE_TICKS = 20 * 5;
-    private static final int COOLDOWN_TICKS = 20 * 30;
-
-    @Nullable
-    public static DelayedTask TASK = null;
-    @Nullable
-    public static UUID ACTIVE_OWNER = null;
-
     public TimeStopClock(Properties settings) {
         super(settings);
     }
@@ -41,18 +29,6 @@ public class TimeStopClock extends Item {
             return InteractionResult.PASS;
         }
 
-        ServerTickRateManager tickManager = server.tickRateManager();
-        if (tickManager.isFrozen()) {
-            // 只允许开启者提前解除，避免多人服务器互相抢时停。
-            if (ACTIVE_OWNER != null && ACTIVE_OWNER.equals(user.getUUID())) {
-                release(server);
-                return InteractionResult.SUCCESS_SERVER;
-            }
-            user.sendSystemMessage(Component.translatable("message.reverie_dreams.time_stop.already_frozen"));
-            return InteractionResult.FAIL;
-        }
-
-        // 全局时停会影响所有玩家；仅单人单人游玩或管理员可用，避免 LAN 访客绕过权限。
         boolean singleplayerHost = server.isSingleplayer() && server.getPlayerList().getPlayerCount() <= 1;
         boolean hasPermission = singleplayerHost
                 || (user instanceof ServerPlayer serverPlayer
@@ -67,10 +43,11 @@ public class TimeStopClock extends Item {
         if (itemCooldownManager.isOnCooldown(itemStack)) {
             return InteractionResult.FAIL;
         }
-        itemCooldownManager.addCooldown(itemStack, COOLDOWN_TICKS);
-
-        tickManager.setFrozen(true);
-        ACTIVE_OWNER = user.getUUID();
+        if (!(user instanceof ServerPlayer caster) || !TimeFields.cast(caster)) {
+            user.sendSystemMessage(Component.translatable("message.reverie_dreams.time_stop.already_frozen"));
+            return InteractionResult.FAIL;
+        }
+        itemCooldownManager.addCooldown(itemStack, TimeFields.COOLDOWN);
         world.playSound(null, user.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 0.5f, 1.0f);
 
         if (!user.hasInfiniteMaterials()) {
@@ -80,39 +57,6 @@ public class TimeStopClock extends Item {
             }
         }
 
-        if (TASK != null) {
-            TASK.stop();
-        }
-        TASK = DelayedTask.create(server, FREEZE_TICKS, () -> release(server));
         return InteractionResult.SUCCESS_SERVER;
-    }
-
-    /**
-     * 解除本物品造成的时停；服务器停止、玩家退出或计时结束时调用。
-     */
-    public static void release(@Nullable MinecraftServer server) {
-        reset();
-        if (server != null && server.tickRateManager().isFrozen()) {
-            server.tickRateManager().setFrozen(false);
-        }
-    }
-
-    /**
-     * 只清理跨服务器/跨存档的静态任务，不改变当前 tick 状态。
-     */
-    public static void reset() {
-        ACTIVE_OWNER = null;
-        if (TASK != null) {
-            TASK.stop();
-            TASK = null;
-        }
-    }
-
-    public static void releaseIfOwner(Player player) {
-        if (ACTIVE_OWNER == null || !ACTIVE_OWNER.equals(player.getUUID())) {
-            return;
-        }
-        MinecraftServer server = player.level().getServer();
-        release(server);
     }
 }

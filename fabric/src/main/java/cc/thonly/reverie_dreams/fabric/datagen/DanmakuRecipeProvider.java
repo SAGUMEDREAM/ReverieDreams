@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuType;
+import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
 import cc.thonly.reverie_dreams.fabric.datagen.generator.AbstractRecipeTypeProvider;
 import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.recipe.RecipeManager;
@@ -30,6 +31,7 @@ public class DanmakuRecipeProvider extends AbstractRecipeTypeProvider {
         Stream<DanmakuType> stream = BuiltInRegistryProviders.DANMAKU_TYPE.stream();
         stream.forEach(value -> {
             if (!value.isDeleteFromList()) {
+                int cost = materialCost(value);
                 for (Tuple<Item, ItemStackTemplate> pair : value.getColorPairs().get()) {
                     Item dye = pair.getA();
                     ItemStackTemplate result = pair.getB();
@@ -41,8 +43,8 @@ public class DanmakuRecipeProvider extends AbstractRecipeTypeProvider {
                     DanmakuRecipe recipe = new DanmakuRecipe(
                             new IngredientStack(new ItemStackTemplate(dye, 4)),
                             new IngredientStack(new ItemStackTemplate(RDItems.DANMAKU_CORE.asItem(), 4)),
-                            new IngredientStack(new ItemStackTemplate(RDItems.POWER.asItem(), 35)),
-                            new IngredientStack(new ItemStackTemplate(RDItems.POINT.asItem(), 35)),
+                            new IngredientStack(new ItemStackTemplate(RDItems.POWER.asItem(), cost)),
+                            new IngredientStack(new ItemStackTemplate(RDItems.POINT.asItem(), cost)),
                             new IngredientStack(value.toShape().getItemStackTemplate()),
                             new IngredientStack(result)
                     );
@@ -50,6 +52,17 @@ public class DanmakuRecipeProvider extends AbstractRecipeTypeProvider {
                 }
             }
         });
+    }
+
+    private static int materialCost(DanmakuType type) {
+        if (type == DanmakuTypes.BALL || type == DanmakuTypes.BULLET || type == DanmakuTypes.PELLET) {
+            return 18;
+        }
+        if (type == DanmakuTypes.AMULET || type == DanmakuTypes.RICE
+                || type == DanmakuTypes.OVAL || type == DanmakuTypes.MEDIUM_ORB) {
+            return 28;
+        }
+        return 35;
     }
 
     @Override

@@ -94,7 +94,7 @@ public class StrengthTableGui extends SimpleGui implements GuiCommon {
         } else {
             this.output = new GuiElementBuilder(upgrade.status() == UpgradeStatus.INVALID ? Items.BARRIER : Items.PAPER)
                     .setName(switch (upgrade.status()) {
-                        case MISSING_SUBJECT -> Component.translatableWithFallback("gui.reverie_dreams.strength.subject", "Place a danmaku dyeItem");
+                        case MISSING_SUBJECT -> Component.translatableWithFallback("gui.reverie_dreams.strength.subject", "Place a danmaku item");
                         case MISSING_MATERIAL -> Component.translatableWithFallback("gui.reverie_dreams.strength.material", "Add an upgrade material");
                         case INVALID -> Component.translatableWithFallback("gui.reverie_dreams.strength.invalid", "These items cannot be combined");
                         case LIMIT -> Component.translatableWithFallback("gui.reverie_dreams.strength.limit", "This upgrade exceeds the limit");

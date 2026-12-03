@@ -21,6 +21,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 
 public class RDBuiltinStructures {
+    public static final ResourceKey<Structure> LUNAR_CITY = getOrCreateRegistryKey("lunar_city");
 
     public static final ResourceKey<Structure> ABANDONED_ALTAR = getOrCreateRegistryKey("abandoned_altar");
     public static final ResourceKey<Structure> ABANDONED_TORII = getOrCreateRegistryKey("abandoned_torii");
@@ -68,6 +69,11 @@ public class RDBuiltinStructures {
         Structure.StructureSettings.Builder theMoon = new Structure.StructureSettings.Builder(HolderSet.direct(
                 biomeLookup.getOrThrow(RDBuiltinBiomes.THE_MOON), biomeLookup.getOrThrow(MoonBiomes.BASALT_MARE)));
         Structure.StructureSettings.Builder overworld = new Structure.StructureSettings.Builder(biomeLookup.getOrThrow(ConventionalBiomeTags.IS_OVERWORLD));
+        // A registry identity for maps and /locate. MoonChunkGenerator already places the
+        // city chunk by chunk. No structure set or second set of pieces should place it.
+        context.register(LUNAR_CITY, new JigsawStructure(theMoon.build(),
+                structurePoolLookup.getOrThrow(net.minecraft.data.worldgen.Pools.EMPTY), 0,
+                ConstantHeight.of(VerticalAnchor.absolute(0)), false, Heightmap.Types.WORLD_SURFACE_WG));
         overworld.generationStep(GenerationStep.Decoration.SURFACE_STRUCTURES)
                 .terrainAdapation(TerrainAdjustment.BEARD_THIN);
 

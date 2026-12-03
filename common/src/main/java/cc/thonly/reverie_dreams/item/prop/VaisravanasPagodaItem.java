@@ -33,6 +33,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.UUID;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 /**
  * 毘沙门天的宝塔。
@@ -66,7 +70,8 @@ public class VaisravanasPagodaItem extends Item {
 
         ItemStack stack = player.getItemInHand(hand);
         ItemCooldowns cooldowns = player.getCooldowns();
-        if (cooldowns.isOnCooldown(stack)) {
+        int cost = player.isShiftKeyDown() ? DOMAIN_DURABILITY_COST : 1;
+        if (cooldowns.isOnCooldown(stack) || (!player.hasInfiniteMaterials() && stack.getMaxDamage() - stack.getDamageValue() < cost)) {
             return InteractionResult.FAIL;
         }
 
@@ -102,9 +107,9 @@ public class VaisravanasPagodaItem extends Item {
             yaw = player.getYRot();
         }
 
-        // Five golden lasers in a narrow fan, each retaining a chance to shake loose treasure.
+        Set<UUID> treasureRolls = new HashSet<>();
         for (int i = -2; i <= 2; i++) {
-            fireLaser(level, player, origin, pitch, yaw + i * 6.0F, true);
+            fireLaser(level, player, origin, pitch, yaw + i * 6.0F, true, treasureRolls);
         }
         level.playSound(null, player.blockPosition(), RDSoundEvents.FIRE.value(),
                 SoundSource.PLAYERS, 1.0F, 0.8F);
@@ -118,13 +123,14 @@ public class VaisravanasPagodaItem extends Item {
                 SoundSource.PLAYERS, 1.0F, 1.0F);
         spawnDomainParticles(level, player);
 
+        Set<UUID> treasureRolls = new HashSet<>();
         for (int pulse = 0; pulse < DOMAIN_PULSES; pulse++) {
             int delay = pulse * DOMAIN_INTERVAL_TICKS;
             DelayedTask.create(level.getServer(), delay, () -> {
                 if (!player.isAlive() || player.isRemoved() || player.level() != level) {
                     return;
                 }
-                pulseDomain(level, player);
+                pulseDomain(level, player, treasureRolls);
             });
         }
 
@@ -132,14 +138,14 @@ public class VaisravanasPagodaItem extends Item {
         damage(stack, DOMAIN_DURABILITY_COST, player);
     }
 
-    private static void pulseDomain(ServerLevel level, ServerPlayer player) {
+    private static void pulseDomain(ServerLevel level, ServerPlayer player, Set<UUID> treasureRolls) {
         Vec3 origin = player.getEyePosition();
         List<LivingEntity> targets = findTargets(level, player, origin, DOMAIN_RADIUS);
 
         for (int i = 0; i < Math.min(3, targets.size()); i++) {
             LivingEntity target = targets.get(i);
             float[] rotation = rotationTo(origin, target.getEyePosition());
-            fireLaser(level, player, origin, rotation[0], rotation[1], false);
+            fireLaser(level, player, origin, rotation[0], rotation[1], false, treasureRolls);
         }
 
         AABB aura = new AABB(
@@ -186,7 +192,7 @@ public class VaisravanasPagodaItem extends Item {
     }
 
     private static void fireLaser(ServerLevel level, ServerPlayer owner, Vec3 origin,
-                                  float pitch, float yaw, boolean direct) {
+                                  float pitch, float yaw, boolean direct, Set<UUID> treasureRolls) {
         ItemStack laserStack = DanmakuTypes.withColor(DanmakuTypes.LASER, ItemColor.YELLOW).create();
         DanmakuProperties properties = laserStack.get(RDDataComponentTypes.DANMAKU_PROPERTIES.value());
         if (properties != null) {
@@ -208,7 +214,9 @@ public class VaisravanasPagodaItem extends Item {
         laser.setDuration(direct ? 120 : 100);
         laser.setHitCallback((self, target, damage) -> {
             target.setRemainingFireTicks(Math.max(target.getRemainingFireTicks(), direct ? 80 : 60));
-            dropTreasure(level, target, direct ? 0.15F : 0.06F);
+            if (treasureRolls.add(target.getUUID())) {
+                dropTreasure(level, target, direct ? 0.15F : 0.06F);
+            }
         });
     }
 
@@ -262,7 +270,8 @@ public class VaisravanasPagodaItem extends Item {
 
     private static void damage(ItemStack stack, int amount, ServerPlayer player) {
         if (!player.hasInfiniteMaterials()) {
-            stack.hurtWithoutBreaking(amount, player);
+            int wear = EnchantmentHelper.processDurabilityChange(player.level(), stack, amount);
+            stack.setDamageValue(Math.min(stack.getMaxDamage(), stack.getDamageValue() + wear));
         }
     }
 }

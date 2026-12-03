@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * A repeatable ordinary move using the shared pattern executor and per-stack cooldown.
+ * A repeatable ordinary move using the shared pattern executor and per-pattern cooldown.
  */
 public final class CombatTechniqueItem extends Item {
     public CombatTechniqueItem(Properties properties) {
@@ -37,6 +37,7 @@ public final class CombatTechniqueItem extends Item {
         }
         ItemStack stack = RDItems.COMBAT_TECHNIQUE.createStack();
         stack.set(RDDataComponentTypes.DANMAKU_PATTERN.value(), id);
+        SpellcardCooldown.ensureGroup(stack, id);
         stack.set(DataComponents.LORE, new ItemLore(List.of(
                 Component.translatable(move.characterKey()),
                 Component.literal(move.game().toUpperCase(java.util.Locale.ROOT) + " · " + move.action()))));
@@ -63,7 +64,7 @@ public final class CombatTechniqueItem extends Item {
         if (!(level instanceof ServerLevel world)) {
             return InteractionResult.SUCCESS;
         }
-        SpellcardCooldown.ensureGroup(stack);
+        SpellcardCooldown.ensureGroup(stack, id);
         if (player.getCooldowns().isOnCooldown(stack)) {
             return InteractionResult.FAIL;
         }
@@ -71,7 +72,7 @@ public final class CombatTechniqueItem extends Item {
         if (runtime == null) {
             return InteractionResult.FAIL;
         }
-        player.getCooldowns().addCooldown(stack, Math.max(1, runtime.getPattern().timing().duration()));
+        player.getCooldowns().addCooldown(stack, Math.max(10, runtime.getPattern().timing().duration()));
         world.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP,
                 player.getSoundSource(), 0.6f, 1f);
         return InteractionResult.SUCCESS_SERVER;

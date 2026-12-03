@@ -28,6 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.function.IntConsumer;
 
 public class HakureiCane extends SwordItem {
+    public static final String FOCUSED_SHOT_TAG = "reverie_dreams:hakurei_focused";
     public static final ToolMaterial HAKUREI_CANE = new ToolMaterial(RDBlockTags.EMPTY, 250, 4.0f, 3.5f, 5, ItemTags.IRON_TOOL_MATERIALS);
 
     public HakureiCane(float attackDamage, float attackSpeed, Properties settings) {
@@ -38,7 +39,8 @@ public class HakureiCane extends SwordItem {
     public InteractionResult use(Level world, Player user, InteractionHand hand) {
         ItemStack stack = user.getItemInHand(hand);
         if (!world.isClientSide() && user instanceof ServerPlayer player) {
-            int lanes = consumePower(player.getInventory(), RDItems.POWER.asItem(), player.hasInfiniteMaterials());
+            boolean focused = player.isShiftKeyDown();
+            int lanes = consumePower(player.getInventory(), RDItems.POWER.asItem(), player.hasInfiniteMaterials(), focused ? 1 : 3);
             if (lanes == 0) {
                 return InteractionResult.FAIL;
             }
@@ -54,7 +56,7 @@ public class HakureiCane extends SwordItem {
                     return;
                 }
                 forEachLane(lanes, side -> spawnDanmaku(serverWorld, user, side,
-                        side == 0 ? look : right, pitch, yaw - side));
+                        side == 0 ? look : right, pitch, yaw - side, focused));
                 SoundEventPlayUtils.playSound(user, RDSoundEvents.FIRE.value(), SoundSource.NEUTRAL, 1.0f, 1.0f);
             };
             factory.run();
@@ -75,13 +77,17 @@ public class HakureiCane extends SwordItem {
 
     // Pay once per activation; all three waves retain the same available lanes.
     static int consumePower(Container inventory, Item power, boolean infinite) {
+        return consumePower(inventory, power, infinite, 3);
+    }
+
+    static int consumePower(Container inventory, Item power, boolean infinite, int lanes) {
         if (infinite)
-            return 9;
+            return lanes;
         int consumed = 0;
-        for (int slot = 0; slot < inventory.getContainerSize() && consumed < 9; slot++) {
+        for (int slot = 0; slot < inventory.getContainerSize() && consumed < lanes; slot++) {
             ItemStack ammo = inventory.getItem(slot);
             if (!ammo.isEmpty() && ammo.is(power)) {
-                int amount = Math.min(9 - consumed, ammo.getCount());
+                int amount = Math.min(lanes - consumed, ammo.getCount());
                 ammo.shrink(amount);
                 consumed += amount;
             }
@@ -100,7 +106,7 @@ public class HakureiCane extends SwordItem {
             fire.accept(1);
     }
 
-    private void spawnDanmaku(ServerLevel world, Player user, double sideOffset, Vec3 right, float pitch, float yaw) {
+    private void spawnDanmaku(ServerLevel world, Player user, double sideOffset, Vec3 right, float pitch, float yaw, boolean focused) {
         Vec3 pos = user.position().add(right.scale(sideOffset));
 
         DanmakuEntity danmaku = DanmakuTrajectory.spawnByItemStack(
@@ -113,6 +119,7 @@ public class HakureiCane extends SwordItem {
         );
 
         if (danmaku != null) {
+            if (focused) danmaku.addTag(FOCUSED_SHOT_TAG);
             danmaku.setDanmakuProperties(
                     danmaku.getDanmakuProperties().withSpeed(3.4f)
             );

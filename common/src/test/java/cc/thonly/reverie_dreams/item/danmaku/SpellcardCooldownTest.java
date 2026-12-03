@@ -24,18 +24,20 @@ class SpellcardCooldownTest {
     }
 
     @Test
-    void identicalCardsCoolIndependentlyAndInventoryCopiesKeepTheirOwnGroup() {
+    void identicalPatternsShareTheirCooldownAndDifferentPatternsRotate() {
         var first = new ItemStack(Items.STICK);
         var second = first.copy();
-        SpellcardCooldown.ensureGroup(first);
-        SpellcardCooldown.ensureGroup(second);
+        var pattern = net.minecraft.resources.Identifier.withDefaultNamespace("one");
+        SpellcardCooldown.ensureGroup(first, pattern);
+        SpellcardCooldown.ensureGroup(second, pattern);
         var cooldowns = new ItemCooldowns();
         var group = cooldowns.getCooldownGroup(first);
-        assertNotEquals(group, cooldowns.getCooldownGroup(second));
+        assertEquals(group, cooldowns.getCooldownGroup(second));
         cooldowns.addCooldown(first, 3);
-        cooldowns.addCooldown(second, 1);
+        assertTrue(cooldowns.isOnCooldown(second));
+        SpellcardCooldown.ensureGroup(second, net.minecraft.resources.Identifier.withDefaultNamespace("two"));
         var inventoryCopy = first.copy();
-        SpellcardCooldown.ensureGroup(inventoryCopy);
+        SpellcardCooldown.ensureGroup(inventoryCopy, pattern);
         assertEquals(group, cooldowns.getCooldownGroup(inventoryCopy));
         cooldowns.tick();
         assertTrue(cooldowns.isOnCooldown(inventoryCopy));

@@ -75,6 +75,16 @@ public abstract class ServerPlayerEntityMixin extends Player implements ITrading
 
     @Inject(method = "restoreFrom", at = @At("TAIL"))
     private void reverie_dreams$restoreSleepAnchor(ServerPlayer previous, boolean keepEverything, CallbackInfo ci) {
+        var oldGrowth = (cc.thonly.reverie_dreams.api.entity.LivingEntityDataModifier) previous;
+        float earned = Math.max(0F, oldGrowth.reverie_dreams$getMaxHealthModifier());
+        float lost = keepEverything ? 0F : Math.min(2F, earned);
+        ((cc.thonly.reverie_dreams.api.entity.LivingEntityDataModifier) this).reverie_dreams$setMaxHealthModifier(earned - lost);
+        var self = (ServerPlayer) (Object) this;
+        var health = self.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (lost > 0 && health != null) {
+            health.setBaseValue(Math.max(1, health.getBaseValue() - lost));
+            self.setHealth(Math.min(self.getHealth(), self.getMaxHealth()));
+        }
         this.reverie_dreams$dreamSleepAnchor = ((DreamSleepAnchor) previous).reverie_dreams$getDreamSleepAnchor();
         this.reverie_dreams$dreamEntryBed = ((DreamSleepAnchor) previous).reverie_dreams$getDreamEntryBed();
         this.reverie_dreams$usedDreamStep = ((DreamStepState) previous).reverie_dreams$hasUsedDreamStep();

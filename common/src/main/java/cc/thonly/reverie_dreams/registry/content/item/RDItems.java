@@ -29,6 +29,7 @@ import cc.thonly.reverie_dreams.registry.tag.RDItemTags;
 import cc.thonly.reverie_dreams.registry.content.sound.RDJukeboxSongs;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -46,6 +47,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.*;
+import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -131,8 +133,7 @@ public class RDItems {
     public static final ItemDelegate VAISRAVANAS_PAGODA = registerItem("vaisravanas_pagoda", props -> new VaisravanasPagodaItem(props
             .stacksTo(1)
             .durability(250).repairable(RDItemTags.VAISRAVANAS_PAGODA)), new Item.Properties());
-    public static final ItemDelegate DREAM_PILLOW = registerItem("dream_pillow", props -> new DreamPillowItem(props
-            .durability(4)), new Item.Properties());
+    public static final ItemDelegate DREAM_PILLOW = registerItem("dream_pillow", props -> new DreamPillowItem(props.stacksTo(1)), new Item.Properties());
     public static final ItemDelegate DREAM_MIRROR = registerItem("dream_mirror", DreamMirrorItem::new,
             new Item.Properties().durability(64));
     public static final ItemDelegate DREAM_COCOON = registerItem("dream_cocoon", DreamCocoonItem::new,
@@ -140,12 +141,11 @@ public class RDItems {
     public static final ItemDelegate DREAM_SPOOL = registerItem("dream_spool", DreamSpoolItem::new,
             new Item.Properties().stacksTo(1));
     public static final ItemDelegate DREAM_STEP = registerItem("dream_step", DreamStepItem::new,
-            new Item.Properties().durability(128).rarity(Rarity.UNCOMMON).repairable(DREAM_CRYSTAL_FRAGMENT.asItem()));
+            dreamStepProperties(Rarity.UNCOMMON));
     public static final ItemDelegate NIGHTMARE_CRYSTAL = registerItem("nightmare_crystal", Item::new,
             new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final ItemDelegate DIRECTED_DREAM_STEP = registerItem("directed_dream_step", props -> new DreamStepItem(props, true),
-            new Item.Properties().durability(128).rarity(Rarity.RARE).repairable(DREAM_CRYSTAL_FRAGMENT.asItem())
-                    .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
+            dreamStepProperties(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
     public static final ItemDelegate TENGU_SHIELD = registerItem("tengu_shield", props -> new TenguShieldItem(props
             .stacksTo(1)
             .durability(600)
@@ -318,6 +318,12 @@ public class RDItems {
     private static ItemDelegate registerLunarMagazine(LunarWeaponType type) {
         return registerItem(type.magazinePath(), props -> new MagazineItem(props.stacksTo(16)
                 .component(RDDataComponentTypes.MAGAZINE_ROUNDS.get(), type.capacity()), type), new Item.Properties());
+    }
+
+    private static Item.Properties dreamStepProperties(Rarity rarity) {
+        var fragment = keyOf(DREAM_CRYSTAL_FRAGMENT.getId());
+        return new Item.Properties().durability(128).rarity(rarity)
+                .delayedComponent(DataComponents.REPAIRABLE, lookup -> new Repairable(HolderSet.direct(lookup.getOrThrow(fragment))));
     }
 
     public static ItemDelegate registerItem(String id, Function<Item.Properties, Item> factory, Item.Properties settings) {

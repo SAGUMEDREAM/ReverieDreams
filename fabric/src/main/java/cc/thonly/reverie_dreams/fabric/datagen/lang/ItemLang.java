@@ -25,6 +25,10 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider.Transl
 
 public interface ItemLang {
     static void add(TranslationBuilder builder) {
+        builder.add("tooltip.reverie_dreams.ghost_veil.source", "幽灵有概率掉落。命莲寺的船之回忆宝箱也藏有一份。");
+        builder.add("tooltip.reverie_dreams.orb.source", "开采同色宝玉矿石或深层宝玉矿石可得 1 颗，也可在部分月都建筑的宝箱中找到。");
+        builder.add("tooltip.reverie_dreams.purple_orb.source", "开采紫色宝玉矿石或紫色深层宝玉矿石可得 1 颗。");
+        builder.add("message.reverie_dreams.medicine.clear_senses", "感官正常，无需服用清心丸");
         builder.add("message.reverie_dreams.medicine.full_health", "生命已满，无需用药");
         builder.add("message.reverie_dreams.medicine.already_healing", "药草正在起效，无需重复用药");
         builder.add("item.reverie_dreams.herbal_salve", "药草膏");
@@ -40,16 +44,16 @@ public interface ItemLang {
         builder.add("item.reverie_dreams.diving_pill", "潜水丸");
         builder.add("tooltip.reverie_dreams.diving_pill", "使用2秒，2分钟内氧气消耗减半；仍会溺水");
 
-        builder.add(AncientIronEquipment.HELMET, "远古铁头盔");
-        builder.add(AncientIronEquipment.CHESTPLATE, "远古铁胸甲");
-        builder.add(AncientIronEquipment.LEGGINGS, "远古铁护腿");
-        builder.add(AncientIronEquipment.BOOTS, "远古铁靴子");
-        builder.add(AncientIronEquipment.SWORD, "远古铁剑");
-        builder.add(AncientIronEquipment.PICKAXE, "远古铁镐");
-        builder.add(AncientIronEquipment.AXE, "远古铁斧");
-        builder.add(AncientIronEquipment.SHOVEL, "远古铁锹");
-        builder.add(AncientIronEquipment.HOE, "远古铁锄");
-        builder.add(AncientIronEquipment.SPEAR, "远古铁长矛");
+        builder.add(AncientIronEquipment.HELMET.asItem(), "远古铁头盔");
+        builder.add(AncientIronEquipment.CHESTPLATE.asItem(), "远古铁胸甲");
+        builder.add(AncientIronEquipment.LEGGINGS.asItem(), "远古铁护腿");
+        builder.add(AncientIronEquipment.BOOTS.asItem(), "远古铁靴子");
+        builder.add(AncientIronEquipment.SWORD.asItem(), "远古铁剑");
+        builder.add(AncientIronEquipment.PICKAXE.asItem(), "远古铁镐");
+        builder.add(AncientIronEquipment.AXE.asItem(), "远古铁斧");
+        builder.add(AncientIronEquipment.SHOVEL.asItem(), "远古铁锹");
+        builder.add(AncientIronEquipment.HOE.asItem(), "远古铁锄");
+        builder.add(AncientIronEquipment.SPEAR.asItem(), "远古铁长矛");
         builder.add("adventure.reverie_dreams.scarlet.rescuable", "受伤的哥布林 · 可以营救");
         builder.add("adventure.reverie_dreams.scarlet.freed", "获救的哥布林");
         builder.add("adventure.reverie_dreams.scarlet.prisoner", "被囚禁的哥布林");

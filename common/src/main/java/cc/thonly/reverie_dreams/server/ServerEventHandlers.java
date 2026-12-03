@@ -8,7 +8,6 @@ import cc.thonly.reverie_dreams.util.GrazeHandler;
 import cc.thonly.reverie_dreams.data.danmaku.spellcard.LegacySpellcardRuntime;
 import cc.thonly.reverie_dreams.data.danmaku.stg.runtime.DanmakuDirector;
 import cc.thonly.reverie_dreams.item.template.RoleCardItem;
-import cc.thonly.reverie_dreams.item.prop.TimeStopClock;
 import cc.thonly.reverie_dreams.networking.ServerNetworkingHandlers;
 import cc.thonly.reverie_dreams.recipe.RecipeManager;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
@@ -108,7 +107,6 @@ public class ServerEventHandlers {
         playerComponentManager.saveAll();
         SessionManager.clear(player.getUUID());
         RoleCardItem.clearUsingDataFor(player);
-        TimeStopClock.releaseIfOwner(player);
     }
 
     public static void onPlayerDisconnectionByRemoveModClient(ServerPlayer player) {
@@ -129,10 +127,7 @@ public class ServerEventHandlers {
         DialogPlayerManager.PLAYER_INSTANCES.clear();
         DialogPlayerManager.FILENAME2UID.clear();
         DialogPlayerManager.LOADED.clear();
-        TimeStopClock.reset();
         RemoteSignalManager.access().reloadAll(server);
-        TimeStopClock.TASK = null;
-        TimeStopClock.ACTIVE_OWNER = null;
     }
 
     /**
@@ -148,7 +143,6 @@ public class ServerEventHandlers {
         DialogPlayerManager.LOADED.clear();
         SessionManager.clear();
         RoleCardItem.USING_DATA_MAP.clear();
-        TimeStopClock.release(server);
         NotaUtils.clearCaches();
         DelayedTask.clear(server);
         RemoteSignalManager.access().clear();

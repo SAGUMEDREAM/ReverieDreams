@@ -31,12 +31,16 @@ public final class HerbalMedicineItem extends Item {
         return kind;
     }
     public boolean canUse(LivingEntity user) {
-        return kind != Kind.SALVE || user.getHealth() < user.getMaxHealth() && !user.hasEffect(RDMedicineEffects.HERBAL_RECOVERY.builtInHolder());
+        return switch (kind) {
+            case SALVE -> user.getHealth() < user.getMaxHealth() && !user.hasEffect(RDMedicineEffects.HERBAL_RECOVERY.builtInHolder());
+            case CLARITY -> user.hasEffect(MobEffects.BLINDNESS) || user.hasEffect(MobEffects.DARKNESS) || user.hasEffect(MobEffects.NAUSEA);
+            default -> true;
+        };
     }
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!canUse(player)) {
-            String reason = player.hasEffect(RDMedicineEffects.HERBAL_RECOVERY.builtInHolder()) ? "already_healing" : "full_health";
+            String reason = kind == Kind.CLARITY ? "clear_senses" : player.hasEffect(RDMedicineEffects.HERBAL_RECOVERY.builtInHolder()) ? "already_healing" : "full_health";
             if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("message.reverie_dreams.medicine." + reason));
             return InteractionResult.FAIL;
         }

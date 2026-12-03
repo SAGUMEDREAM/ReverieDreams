@@ -150,10 +150,10 @@ public interface ConfigLang {
         builder.add("text.autoconfig.reverie_dreams.option.chestSortReserveTools.@Tooltip", "分类时 NPC 背包中每种耐久物品保留的数量（默认 1，0 为不保留，不会存走穿戴装备和手持物）。");
         builder.add("text.autoconfig.reverie_dreams.option.chestSortCategoryTags", "展示框分类标签白名单");
         builder.add("text.autoconfig.reverie_dreams.option.chestSortCategoryTags.@Tooltip", "类别模式按此列表顺序选择样本所属的第一个标签；只接收同标签物品。没有匹配标签时退回按物品分类。最多64个物品标签ID。");
-        builder.add("gui.reverie_dreams.storage.help.dyeItem", "把物品放进箱子上的展示框，即可指定分类。");
+        builder.add("gui.reverie_dreams.storage.help.item", "把物品放进箱子上的展示框，即可指定分类。");
         builder.add("gui.reverie_dreams.storage.help.rotation", "每旋转2次切换：物品 → 类别 → 输入 → 溢出。");
         builder.add("gui.reverie_dreams.storage.help.range", "使用配置的工作半径；装备不动，只从输入箱取货。");
-        builder.add("message.reverie_dreams.storage.mode.dyeItem", "物品分类：接收 %s；再旋转2次切换模式。");
+        builder.add("message.reverie_dreams.storage.mode.item", "物品分类：接收 %s；再旋转2次切换模式。");
         builder.add("message.reverie_dreams.storage.mode.category", "类别分类：以 %s 为样本，按标签白名单分类。");
         builder.add("message.reverie_dreams.storage.mode.input", "输入箱（标记：%s）：取出可分类物品并配送。");
         builder.add("message.reverie_dreams.storage.mode.overflow", "溢出箱（标记：%s）：正常分类箱无空间时接收物品。");
@@ -185,6 +185,7 @@ public interface ConfigLang {
         builder.add("text.autoconfig.reverie_dreams.option.enableTimeStoppingMultiplayer.@Tooltip", "是否启用多人游戏时停。");
         builder.add("text.autoconfig.reverie_dreams.option.enableDanmakuGlow", "启用弹幕物品发光效果");
         builder.add("text.autoconfig.reverie_dreams.option.enableDanmakuGlow.@Tooltip", "替换原版火把物品的叠加层，以显示发光轮廓。");
+        builder.add("text.autoconfig.reverie_dreams.option.maxNpcUpgradedHealthValue", "伙伴生命值提升上限");
         builder.add("text.autoconfig.reverie_dreams.option.maxUpgradedHealthValue", "生命值提升上限");
         builder.add("text.autoconfig.reverie_dreams.option.maxUpgradedHealthValue.@Tooltip", "设置玩家通过升级能够达到的生命值总上限。");
         builder.add("text.autoconfig.reverie_dreams.option.maxCustomerCooldownTickTime", "顾客进食时长（刻）");

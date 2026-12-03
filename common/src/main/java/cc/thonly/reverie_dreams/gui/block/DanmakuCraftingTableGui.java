@@ -137,6 +137,9 @@ public class DanmakuCraftingTableGui extends SimpleGui implements GuiCommon {
                 this.setSlot(this.resultSlot, new GuiElementBuilder(itemStack).setCallback(new GuiElement.ClickCallback() {
                     @Override
                     public void click(int i, ClickType clickType, ContainerInput input, SlotBasedGui slotBasedGui) {
+                        // Another viewer may have changed the shared inputs since this preview was built.
+                        if (!RecipeManager.DANMAKU.getMatches(DanmakuCraftingTableGui.this.getInputs()).contains(recipeEntry))
+                            return;
                         for (IngredientStack countRecipeSlot : List.of(recipeEntry.getDye(), recipeEntry.getCore(), recipeEntry.getPower(), recipeEntry.getPoint(), recipeEntry.getMaterial())) {
                             if (countRecipeSlot.getItem() != Items.AIR) {
                                 Item item = countRecipeSlot.getItem();
@@ -144,7 +147,8 @@ public class DanmakuCraftingTableGui extends SimpleGui implements GuiCommon {
                                 DanmakuCraftingTableGui.this.blockEntity.getInventory().removeItemType(item, count);
                             }
                         }
-                        DanmakuCraftingTableGui.this.player.addItem(itemStack.copy());
+                        DanmakuCraftingTableGui.this.blockEntity.setChanged();
+                        DanmakuCraftingTableGui.this.player.getInventory().placeItemBackInInventory(itemStack.copy());
                         DanmakuCraftingTableGui.this.setSlot(DanmakuCraftingTableGui.this.resultSlot, new GuiElementBuilder()
                                 .setItem(RDGuiPlaceholderItems.PROGRESS_TO_RESULT.asItem())
                         );

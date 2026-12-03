@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
+import cc.thonly.reverie_dreams.block.nature.OrbOreBlock;
 import cc.thonly.reverie_dreams.item.AncientIronEquipment;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.board.BoardKind;
@@ -40,6 +41,7 @@ import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
 import net.minecraft.client.data.models.model.*;
 import net.minecraft.client.renderer.item.ClientItem;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -74,6 +76,18 @@ import static net.minecraft.client.data.models.BlockModelGenerators.plainVariant
 
 @Slf4j
 public class ModelProvider extends FabricModelProvider {
+    private static void registerOrbOre(BlockModelGenerators generator, Block ore) {
+        Identifier base = ModelLocationUtils.getModelLocation(ore);
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(ore)
+                .with(PropertyDispatch.initial(OrbOreBlock.COLOR).generate(color -> {
+                    Identifier colored = base.withSuffix("_" + color.getSerializedName());
+                    Identifier model = color == OrbOreBlock.DEFAULT_COLOR ? base : colored;
+                    ModelTemplates.CUBE_ALL.create(model, TextureMapping.cube(new Material(colored)), generator.modelOutput);
+                    return plainVariant(model);
+                })));
+        generator.registerSimpleItemModel(ore, base);
+    }
+
     private final PackOutput.PathProvider displayItemPaths;
     private final FabricPackOutput packOutput;
     private final Map<Block, TexturedModel> uniqueModels = ImmutableMap.<Block, TexturedModel>builder()
@@ -184,8 +198,8 @@ public class ModelProvider extends FabricModelProvider {
         blockStateModelGenerator.family(RDBlocks.SILVER_BLOCK.asBlock());
 //        this.registerChest(blockStateModelGenerator, ModBlocks.SILVER_CHEST_BLOCK.chestBlock(), ModBlocks.SILVER_BLOCK);
         blockStateModelGenerator.family(RDBlocks.DEEPSLATE_SILVER_ORE.asBlock());
-        blockStateModelGenerator.family(RDBlocks.ORB_ORE.asBlock());
-        blockStateModelGenerator.family(RDBlocks.DEEPSLATE_ORB_ORE.asBlock());
+        registerOrbOre(blockStateModelGenerator, RDBlocks.ORB_ORE.asBlock());
+        registerOrbOre(blockStateModelGenerator, RDBlocks.DEEPSLATE_ORB_ORE.asBlock());
         blockStateModelGenerator.family(RDBlocks.RED_ORB_BLOCK.asBlock());
         blockStateModelGenerator.family(RDBlocks.YELLOW_ORB_BLOCK.asBlock());
         blockStateModelGenerator.family(RDBlocks.BLUE_ORB_BLOCK.asBlock());
@@ -410,16 +424,16 @@ public class ModelProvider extends FabricModelProvider {
         itemModelGenerator.generateFlatItem(RDItems.MAID_SHOE.asItem(), ModelTemplates.FLAT_ITEM);
 
         // 工具矿物类
-        itemModelGenerator.generateFlatItem(AncientIronEquipment.HELMET, ModelTemplates.FLAT_ITEM);
-        itemModelGenerator.generateFlatItem(AncientIronEquipment.CHESTPLATE, ModelTemplates.FLAT_ITEM);
-        itemModelGenerator.generateFlatItem(AncientIronEquipment.LEGGINGS, ModelTemplates.FLAT_ITEM);
-        itemModelGenerator.generateFlatItem(AncientIronEquipment.BOOTS, ModelTemplates.FLAT_ITEM);
-        itemModelGenerator.generateFlatItem(AncientIronEquipment.SWORD, ModelTemplates.FLAT_HANDHELD_ITEM);
-        itemModelGenerator.generateFlatItem(AncientIronEquipment.PICKAXE, ModelTemplates.FLAT_HANDHELD_ITEM);
-        itemModelGenerator.generateFlatItem(AncientIronEquipment.AXE, ModelTemplates.FLAT_HANDHELD_ITEM);
-        itemModelGenerator.generateFlatItem(AncientIronEquipment.SHOVEL, ModelTemplates.FLAT_HANDHELD_ITEM);
-        itemModelGenerator.generateFlatItem(AncientIronEquipment.HOE, ModelTemplates.FLAT_HANDHELD_ITEM);
-        itemModelGenerator.generateSpear(AncientIronEquipment.SPEAR);
+        itemModelGenerator.generateFlatItem(AncientIronEquipment.HELMET.asItem(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(AncientIronEquipment.CHESTPLATE.asItem(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(AncientIronEquipment.LEGGINGS.asItem(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(AncientIronEquipment.BOOTS.asItem(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(AncientIronEquipment.SWORD.asItem(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        itemModelGenerator.generateFlatItem(AncientIronEquipment.PICKAXE.asItem(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        itemModelGenerator.generateFlatItem(AncientIronEquipment.AXE.asItem(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        itemModelGenerator.generateFlatItem(AncientIronEquipment.SHOVEL.asItem(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        itemModelGenerator.generateFlatItem(AncientIronEquipment.HOE.asItem(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        itemModelGenerator.generateSpear(AncientIronEquipment.SPEAR.asItem());
         itemModelGenerator.generateFlatItem(RDItems.RAW_SILVER.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.SILVER_INGOT.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.SILVER_NUGGET.asItem(), ModelTemplates.FLAT_ITEM);

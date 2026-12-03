@@ -8,6 +8,7 @@ import cc.thonly.reverie_dreams.command.service.GetPatternCardCommandService;
 import cc.thonly.reverie_dreams.command.service.GetSpellcardWithConfigCommandService;
 import cc.thonly.reverie_dreams.command.service.HelpCommandService;
 import cc.thonly.reverie_dreams.command.service.LoadRootGuidePageCommandService;
+import cc.thonly.reverie_dreams.command.service.LunarCityCommand;
 import cc.thonly.reverie_dreams.command.service.ParseMidiCommandService;
 import cc.thonly.reverie_dreams.command.service.RecipeCommandService;
 import cc.thonly.reverie_dreams.command.service.RegistryCommandService;
@@ -21,8 +22,8 @@ import cc.thonly.reverie_dreams.command.service.WithFoodPropertyCommandService;
 import cc.thonly.reverie_dreams.command.service.debug.DebugCraftEngineCommandService;
 import cc.thonly.reverie_dreams.command.service.debug.DebugLootChestCommandService;
 import cc.thonly.reverie_dreams.command.service.debug.DebugRecipeBlockCommandService;
-import cc.thonly.reverie_dreams.command.service.debug.DebugRestaurantCommandService;
 import cc.thonly.reverie_dreams.command.service.debug.DebugResetItemCooldownCommandService;
+import cc.thonly.reverie_dreams.command.service.debug.DebugRestaurantCommandService;
 import cc.thonly.reverie_dreams.command.service.debug.DebugTestCommandService;
 import cc.thonly.reverie_dreams.command.service.settings.SettingsCommandService;
 import cc.thonly.reverie_dreams.command.service.video.VideoCommandService;
@@ -83,6 +84,7 @@ public final class CommandTouhou {
                 .then(migrate(legacy, "tag", new RegistryTagCommandService())));
 
         var world = Commands.literal("world")
+                .then(LunarCityCommand.build())
                 .then(Commands.literal("dream")
                         .then(migrate(legacy, "grid", new DreamGridCommandService())));
         if (availability.gensokyo()) {

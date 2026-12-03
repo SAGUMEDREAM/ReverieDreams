@@ -189,7 +189,7 @@ public class InitTooltips {
             consumer.accept(Component.empty().append(Component.translatable("item.tooltip.damage")).append(String.valueOf(properties.damage())));
             consumer.accept(Component.empty().append(Component.translatable("item.tooltip.speed")).append(String.valueOf(properties.actualSpeed())));
             if (PlayerTrajectoryType.isPlayerTrajectory(properties.templateId())) {
-                consumer.accept(Component.translatableWithFallback("dyeItem.tooltip.danmaku_volley_multiplier",
+                consumer.accept(Component.translatableWithFallback("item.tooltip.danmaku_volley_multiplier",
                         "Volley damage multiplier: ×%s", Math.min(2, properties.count())));
             } else {
                 consumer.accept(Component.empty().append(Component.translatable("item.tooltip.count")).append(String.valueOf(properties.count())));
@@ -236,15 +236,15 @@ public class InitTooltips {
 
     private static String resolveAlcoholTooltipKey(List<BeverageProperty> properties) {
         if (properties.contains(BeverageProperties.HIGH_ALCOHOL)) {
-            return "dyeItem.tooltip.beverage.alcohol.high";
+            return "item.tooltip.beverage.alcohol.high";
         }
         if (properties.contains(BeverageProperties.MID_ALCOHOL)) {
-            return "dyeItem.tooltip.beverage.alcohol.mid";
+            return "item.tooltip.beverage.alcohol.mid";
         }
         if (properties.contains(BeverageProperties.LOW_ALCOHOL)) {
-            return "dyeItem.tooltip.beverage.alcohol.low";
+            return "item.tooltip.beverage.alcohol.low";
         }
-        return "dyeItem.tooltip.beverage.alcohol.free";
+        return "item.tooltip.beverage.alcohol.free";
     }
 
     public static void appendTagFoodTooltip(ItemStack itemStack, Item.TooltipContext context, TooltipDisplay display, Player player, Consumer<Component> consumer, TooltipFlag flag) {

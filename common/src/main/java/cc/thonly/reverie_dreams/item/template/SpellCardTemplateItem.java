@@ -16,6 +16,6 @@ public class SpellCardTemplateItem extends Item {
 //        Integer count = stack.getOrDefault(ModDataComponentTypes.Danmaku.COUNT, AbstractDanmakuItem.DEFAULT_COUNT);
 //        String templateType = stack.getOrDefault(ModDataComponentTypes.Danmaku.TEMPLATE, Touhou.id("single").toString());
 //
-//        textConsumer.accept(Text.empty().append(Text.translatable("dyeItem.tooltip.base_type")).append(Text.translatable(Identifier.of(templateType).toTranslationKey())));
+//        textConsumer.accept(Text.empty().append(Text.translatable("item.tooltip.base_type")).append(Text.translatable(Identifier.of(templateType).toTranslationKey())));
 //    }
 }

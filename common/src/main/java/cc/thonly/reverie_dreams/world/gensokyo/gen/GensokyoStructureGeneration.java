@@ -51,6 +51,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
     private record TemplateBlocks(List<StructureTemplate.StructureBlockInfo> blocks,
                                   List<StructureTemplate.StructureEntityInfo> entities) {}
     private GensokyoVillageDecorations villageDecorations;
+    private GensokyoVillageDryingYard dryingYard;
     private GensokyoFarmlands farmlands;
     private cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletAdventure adventure;
     private cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateService updates;
@@ -155,6 +156,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
         villageDecorations = new GensokyoVillageDecorations(level, map, houses, bounds());
         farmlands = new GensokyoFarmlands(level, map, bounds().values());
         for (var anchor : farmlands.anchors()) plans.add(new Plan(anchor));
+        dryingYard = new GensokyoVillageDryingYard(level, map, bounds(), farmlands);
         templateUseCounts.clear();
         for (Plan plan : plans) templateUseCounts.merge(plan.templateKey(), 1, Integer::sum);
         chunkPlans = new GensokyoChunkIndex<>(plans, plan -> plan.bounds);
@@ -162,6 +164,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
     }
 
     public boolean reserved(BlockPos pos) {
+        if (dryingYard != null && dryingYard.reserved(pos)) return true;
         if(GensokyoOldHellTerrain.reserved(mapData,pos)) return true;
         if(farmlands!=null && farmlands.reserved(pos)) return true;
         if(villageDecorations!=null && villageDecorations.reserved(pos)) return true;
@@ -183,6 +186,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
             GensokyoStructureChunkState.mark(chunk, plan.revision.marker(plan.anchor.id().toString()));
         }
         villageDecorations.generate(chunk);
+        dryingYard.generate(chunk);
     }
 
     /**
@@ -269,6 +273,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
         villageDecorations = new GensokyoVillageDecorations(level, mapData, houses, bounds());
         farmlands = new GensokyoFarmlands(level, mapData, bounds().values());
         for (var anchor : farmlands.anchors()) plans.add(new Plan(anchor));
+        dryingYard = new GensokyoVillageDryingYard(level, mapData, bounds(), farmlands);
         templateUseCounts.clear();
         for (Plan plan : plans) templateUseCounts.merge(plan.templateKey(), 1, Integer::sum);
         chunkPlans = new GensokyoChunkIndex<>(plans, plan -> plan.bounds);
@@ -606,7 +611,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
         }
     }
 
-    private static Rotation parseRotation(String text) {
+    static Rotation parseRotation(String text) {
         try {
             return "180".equals(text) ? Rotation.CLOCKWISE_180 : Rotation.valueOf(text.toUpperCase(Locale.ROOT));
         } catch (Exception e) {
@@ -618,7 +623,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
         return (x & 0xffffffffL) | ((z & 0xffffffffL) << 32);
     }
 
-    private static Mirror parseMirror(String text) {
+    static Mirror parseMirror(String text) {
         try {
             return Mirror.valueOf(text.toUpperCase(Locale.ROOT));
         } catch (Exception e) {

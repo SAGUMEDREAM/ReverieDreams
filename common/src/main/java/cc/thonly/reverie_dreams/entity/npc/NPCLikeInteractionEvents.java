@@ -139,7 +139,7 @@ public class NPCLikeInteractionEvents {
         }
 
         double currentMaxHealth = maxHealthAttr.getBaseValue();
-        double maxHealthLimit = ReverieDreams.config().maxUpgradedHealthValue;
+        double maxHealthLimit = ReverieDreams.config().maxNpcUpgradedHealthValue;
 
         if (currentMaxHealth >= maxHealthLimit) {
             return NPCInteractResult.FAIL;

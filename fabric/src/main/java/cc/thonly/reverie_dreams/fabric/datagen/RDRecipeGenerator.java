@@ -1285,7 +1285,15 @@ public class RDRecipeGenerator extends RecipeProvider {
     private void buildDream() {
         // 梦境水晶武器/工具
         offerSwordRecipe(output, RDItems.DREAM_SWORD.asItem(), RDItems.DREAM_CRYSTAL_FRAGMENT.asItem());
-        offerPickaxeRecipe(output, RDItems.DREAM_PICKAXE.asItem(), RDItems.DREAM_CRYSTAL_FRAGMENT.asItem());
+        shaped(RecipeCategory.TOOLS, RDItems.DREAM_PICKAXE)
+                .pattern("XXX")
+                .pattern(" C ")
+                .pattern(" # ")
+                .define('X', RDItems.DREAM_CRYSTAL_FRAGMENT.asItem())
+                .define('C', RDItems.NIGHTMARE_CRYSTAL.asItem())
+                .define('#', Items.STICK)
+                .unlockedBy("has_nightmare_crystal", has(RDItems.NIGHTMARE_CRYSTAL.asItem()))
+                .save(output, getSimpleRecipeName(RDItems.DREAM_PICKAXE));
         offerAxeRecipe(output, RDItems.DREAM_AXE.asItem(), RDItems.DREAM_CRYSTAL_FRAGMENT.asItem());
         offerShovelRecipe(output, RDItems.DREAM_SHOVEL.asItem(), RDItems.DREAM_CRYSTAL_FRAGMENT.asItem());
         offerHoeRecipe(output, RDItems.DREAM_HOE.asItem(), RDItems.DREAM_CRYSTAL_FRAGMENT.asItem());
@@ -1721,7 +1729,7 @@ public class RDRecipeGenerator extends RecipeProvider {
             shapeless(RecipeCategory.COMBAT, magazine)
                     .requires(magazine)
                     .requires(RDBlocks.POWER_BLOCK)
-                    .requires(Items.GUNPOWDER, 5)
+                    .requires(Items.GUNPOWDER, magazine == RDItems.LUNAR_TYPE_2_MAGAZINE ? 3 : 5)
                     .unlockedBy("has_magazine", has(magazine))
                     .save(output, getSimpleRecipeName(magazine) + "_fill");
         }

@@ -28,7 +28,7 @@ final class GensokyoVillageFrontages {
                 Map<Identifier,String> uses,Set<Long> occupied) {}
 
     static Plan plan(ServerLevel level,GensokyoMapData map,List<GensokyoMapData.Anchor> houses,
-                     Map<Identifier,BoundingBox> bounds,Polygon2D village,Set<Long> existingPassages,Set<Long> reserved) {
+                     Map<Identifier,BoundingBox> bounds,Polygon2D village,Set<Long> existingPassages,Set<Long> reserved, GensokyoVillageRiverStreet riverStreet) {
         var occupied=new HashSet<Long>(reserved);
         var headBlocked=new HashSet<Long>();
         var upperHeadBlocked=new HashSet<Long>();
@@ -94,7 +94,7 @@ final class GensokyoVillageFrontages {
         occupied.addAll(passages);
         entrances.sort(Comparator.comparing((Entrance e)->e.house.toString()).thenComparingLong(e->e.door.asLong()));
         var result=new ArrayList<GensokyoVillageDecorations.Group>();
-        result.addAll(GensokyoVillageStalls.plan(map,village,bounds,occupied,passages,authoredVolume));
+        result.addAll(GensokyoVillageStalls.plan(map,village,bounds,occupied,passages,authoredVolume,riverStreet));
         result.addAll(GensokyoVillagePiles.plan(map,village,bounds,occupied,passages));
         var served=new HashSet<Identifier>();
         for(var e:entrances) {
@@ -112,18 +112,19 @@ final class GensokyoVillageFrontages {
             for(var outward:Direction.Plane.HORIZONTAL) {
                     var edge=new BlockPos(outward==Direction.WEST?box.minX():outward==Direction.EAST?box.maxX():box.getCenter().getX(),GensokyoVillageHeight.ground(map)+1,
                             outward==Direction.NORTH?box.minZ():outward==Direction.SOUTH?box.maxZ():box.getCenter().getZ());
-                    boolean street=false;
+                    boolean reachesStreet=false;
                     for(int step=1;step<=10;step++) {
                         var p=edge.relative(outward,step);
                         if(map.heightAt(p.getX(),p.getZ())!=GensokyoVillageHeight.ground(map)||!map.surfaceStateAt(p.getX(),p.getZ()).getFluidState().isEmpty())break;
-                        if(map.roads().pavementY(p.getX(),p.getZ())==GensokyoVillageHeight.ground(map)){street=true;break;}
+                        if(map.roads().pavementY(p.getX(),p.getZ())==GensokyoVillageHeight.ground(map)){reachesStreet=true;break;}
                     }
-                    if(!street)continue;
+                    if(!reachesStreet)continue;
                     var e=new Entrance(house.id(),edge,outward,use);
                     if(furnish(e,level.getSeed(),map,village,occupied,result))placed=true;
                     if(placed)break;
             }
         }
+        riverStreet.arrange(map, village, occupied, result);
         return new Plan(List.copyOf(result),List.copyOf(entrances),Set.copyOf(passages),Map.copyOf(uses),occupied);
     }
 

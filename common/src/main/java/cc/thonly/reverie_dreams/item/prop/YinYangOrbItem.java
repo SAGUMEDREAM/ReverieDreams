@@ -25,7 +25,7 @@ public class YinYangOrbItem extends Item {
         if (!level.isClientSide()) {
             var itemCooldowns = player.getCooldowns();
             itemCooldowns.addCooldown(itemStack, 20 * 40);
-            player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 10, 3));
+            player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 5, 3));
             level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), RDSoundEvents.SPELL_CARD, player.getSoundSource(), 1.0f, 1.0f);
             player.awardStat(Stats.ITEM_USED.get(this));
             RDCriteriaTriggers.USE_ITEM.value().trigger((ServerPlayer) player, itemStack);

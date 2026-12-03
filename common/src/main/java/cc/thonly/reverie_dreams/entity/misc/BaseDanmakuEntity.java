@@ -9,6 +9,8 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.motion.DanmakuMotion;
 import cc.thonly.reverie_dreams.data.danmaku.stg.runtime.DanmakuPatternRuntime;
 import cc.thonly.reverie_dreams.data.danmaku.spellcard.LegacySpellcardRuntime;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.DanmakuMotionState;
+import cc.thonly.reverie_dreams.item.prop.ExorcismPaperItem;
+import cc.thonly.reverie_dreams.item.weapon.HakureiCane;
 import cc.thonly.reverie_dreams.item.weapon.LunarBulletDamageSource;
 import cc.thonly.reverie_dreams.item.weapon.LunarBulletVisuals;
 import cc.thonly.reverie_dreams.mixin.accessor.ProjectileAccessor;
@@ -43,6 +45,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
@@ -450,6 +453,14 @@ public abstract class BaseDanmakuEntity extends ThrowableItemProjectile {
         DanmakuProperties danmakuProperties = this.getDanmakuProperties();
         ResourceKey<DamageType> resourceKey = danmakuProperties.damageType();
         float damage = danmakuProperties.damage();
+        if (this.getTags().contains(HakureiCane.FOCUSED_SHOT_TAG)
+                && target instanceof LivingEntity living && ExorcismPaperItem.isBoss(living)) {
+            damage *= 1.15F;
+        }
+        if (owner instanceof Player && target instanceof Player
+                && this.getItemStack().is(cc.thonly.reverie_dreams.registry.content.item.RDItems.LUNAR_BULLET_SNIPER.asItem())) {
+            damage *= 0.65F;
+        }
         var source = LunarBulletVisuals.isBullet(this.getItemStack())
                 ? new LunarBulletDamageSource(this.registryAccess(), resourceKey, owner)
                 : RDDamageTypes.create(this.registryAccess(), resourceKey, owner);

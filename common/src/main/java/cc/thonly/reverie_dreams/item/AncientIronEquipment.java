@@ -6,6 +6,7 @@ import cc.thonly.reverie_dreams.item.base.PickaxeItem;
 import cc.thonly.reverie_dreams.item.base.SwordItem;
 import cc.thonly.reverie_dreams.item.base.CustomSpear;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.registry.delegate.ItemDelegate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -27,17 +28,17 @@ public final class AncientIronEquipment {
     private static final ArmorMaterial MATERIAL = new ArmorMaterial(15,
             Map.of(ArmorType.HELMET, 2, ArmorType.CHESTPLATE, 6, ArmorType.LEGGINGS, 5, ArmorType.BOOTS, 2, ArmorType.BODY, 5),
             9, SoundEvents.ARMOR_EQUIP_IRON, 0, 0, ItemTags.REPAIRS_IRON_ARMOR, ASSET);
-    public static final Map<String, Item> ITEMS = new LinkedHashMap<>();
-    public static final Item HELMET = armor("helmet", ArmorType.HELMET);
-    public static final Item CHESTPLATE = armor("chestplate", ArmorType.CHESTPLATE);
-    public static final Item LEGGINGS = armor("leggings", ArmorType.LEGGINGS);
-    public static final Item BOOTS = armor("boots", ArmorType.BOOTS);
-    public static final Item SWORD = item("sword", p -> new SwordItem(ToolMaterial.IRON, 3, -2.4F, p));
-    public static final Item PICKAXE = item("pickaxe", p -> new PickaxeItem(ToolMaterial.IRON, 1, -2.8F, p));
-    public static final Item AXE = item("axe", p -> new AxeItem(ToolMaterial.IRON, 6, -3.1F, p));
-    public static final Item SHOVEL = item("shovel", p -> new ShovelItem(ToolMaterial.IRON, 1.5F, -3, p));
-    public static final Item HOE = item("hoe", p -> new HoeItem(ToolMaterial.IRON, -2, -1, p));
-    public static final Item SPEAR = item("spear", p -> new CustomSpear(p.spear(ToolMaterial.IRON, .95F, .95F, .6F, 2.5F, 11, 6.75F, 5.1F, 11.25F, 4.6F)));
+    public static final Map<String, ItemDelegate> ITEMS = new LinkedHashMap<>();
+    public static final ItemDelegate HELMET = armor("helmet", ArmorType.HELMET);
+    public static final ItemDelegate CHESTPLATE = armor("chestplate", ArmorType.CHESTPLATE);
+    public static final ItemDelegate LEGGINGS = armor("leggings", ArmorType.LEGGINGS);
+    public static final ItemDelegate BOOTS = armor("boots", ArmorType.BOOTS);
+    public static final ItemDelegate SWORD = item("sword", p -> new SwordItem(ToolMaterial.IRON, 3, -2.4F, p));
+    public static final ItemDelegate PICKAXE = item("pickaxe", p -> new PickaxeItem(ToolMaterial.IRON, 1, -2.8F, p));
+    public static final ItemDelegate AXE = item("axe", p -> new AxeItem(ToolMaterial.IRON, 6, -3.1F, p));
+    public static final ItemDelegate SHOVEL = item("shovel", p -> new ShovelItem(ToolMaterial.IRON, 1.5F, -3, p));
+    public static final ItemDelegate HOE = item("hoe", p -> new HoeItem(ToolMaterial.IRON, -2, -1, p));
+    public static final ItemDelegate SPEAR = item("spear", p -> new CustomSpear(p.spear(ToolMaterial.IRON, .95F, .95F, .6F, 2.5F, 11, 6.75F, 5.1F, 11.25F, 4.6F)));
 
     private AncientIronEquipment() {
     }
@@ -45,20 +46,21 @@ public final class AncientIronEquipment {
     public static void initialize() {
     }
 
-    private static Item armor(String name, ArmorType type) {
+    private static ItemDelegate armor(String name, ArmorType type) {
         return item(name, p -> new ArmorItem(MATERIAL, type, p.durability(type.getDurability(15))));
     }
 
-    private static Item item(String name, Function<Item.Properties, Item> factory) {
-        Item value = RDItems.registerItem("ancient_iron_" + name, factory, new Item.Properties()).asItem();
+    private static ItemDelegate item(String name, Function<Item.Properties, Item> factory) {
+        ItemDelegate value = RDItems.registerItem("ancient_iron_" + name, factory, new Item.Properties());
         ITEMS.put(name, value);
         return value;
     }
 
     public static Item replacement(Item source) {
         var id = BuiltInRegistries.ITEM.getKey(source);
-        return id.getNamespace().equals("minecraft") && id.getPath().startsWith("netherite_")
+        var replacement = id.getNamespace().equals("minecraft") && id.getPath().startsWith("netherite_")
                 ? ITEMS.get(id.getPath().substring("netherite_".length())) : null;
+        return replacement == null ? null : replacement.asItem();
     }
 
     /**
@@ -104,10 +106,10 @@ public final class AncientIronEquipment {
         String id = stack.getStringOr("id", "");
         if (!id.startsWith("minecraft:netherite_"))
             return;
-        Item target = ITEMS.get(id.substring("minecraft:netherite_".length()));
+        ItemDelegate target = ITEMS.get(id.substring("minecraft:netherite_".length()));
         if (target == null)
             return;
-        stack.putString("id", BuiltInRegistries.ITEM.getKey(target).toString());
+        stack.putString("id", target.getId().toString());
         String type = id.substring("minecraft:netherite_".length());
         int maximum = switch (type) {
             case "helmet" -> 165;

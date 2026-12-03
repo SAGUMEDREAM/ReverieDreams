@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
+import cc.thonly.reverie_dreams.block.nature.OrbOreBlock;
 import cc.thonly.reverie_dreams.block.base.AbstractCropBlock;
 import cc.thonly.reverie_dreams.block.bundle.CropBlockBundle;
 import cc.thonly.reverie_dreams.block.bundle.DecorativeBlockBundle;
@@ -56,6 +57,17 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 public class BlockLootTableProvider extends FabricBlockLootSubProvider {
+    private static LootTable.Builder orbOreDrops(Block block) {
+        var table = LootTable.lootTable();
+        for (var color : OrbOreBlock.COLOR.getPossibleValues()) {
+            table.withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                            .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(OrbOreBlock.COLOR, color)))
+                    .add(LootItem.lootTableItem(OrbOreBlock.drop(color))));
+        }
+        return table;
+    }
+
     protected static final float[] NORMAL_LEAVES_SAPLING_CHANCES = new float[]{0.05F, 0.0625F, 0.083333336F, 0.1F};
     private final Function<WoodBundle, Void> woodBundleLootFunction = (creator) -> {
         creator.stream().forEach((deferredBlock -> {
@@ -157,6 +169,7 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
         dropSelf(RDBlocks.DANMAKU_CRAFTING_TABLE.asBlock());
         dropSelf(RDBlocks.STRENGTH_TABLE.asBlock());
         dropSelf(RDBlocks.GENSOKYO_ALTAR.asBlock());
+        dropSelf(RDBlocks.REACTOR_BEACON.asBlock());
         dropSelf(RDBlocks.MUSIC_BLOCK.asBlock());
         dropSelf(RDBlocks.RECORD_PLAYER.asBlock());
 
@@ -231,38 +244,8 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
         add(RDBlocks.MOON_DIAMOND_ORE.asBlock(), (Block block) -> this.createOreDrop(block, Items.DIAMOND.asItem()));
         add(RDBlocks.MOON_QUARTZ_ORE.asBlock(), (Block block) -> this.createOreDrop(block, Items.QUARTZ.asItem()));
         add(RDBlocks.DEEPSLATE_SILVER_ORE.asBlock(), (Block block) -> this.createOreDrop(block, RDItems.RAW_SILVER.asItem()));
-        Function<Block, LootTable.Builder> orbDropFunction = (Block block) -> {
-            LootTable.Builder builder = new LootTable.Builder();
-
-            List<Item> itemList = Stream.of(
-                    RDItems.RED_ORB,
-                    RDItems.BLUE_ORB,
-                    RDItems.YELLOW_ORB,
-                    RDItems.GREEN_ORB,
-                    RDItems.PURPLE_ORB
-            ).map(ItemLike::asItem).toList();
-
-            for (Item item : itemList) {
-                LootPool.Builder pool = LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1))
-                        .when(LootItemRandomChanceCondition.randomChance(0.25f))
-                        .add(LootItem.lootTableItem(item));
-                builder.withPool(pool);
-            }
-
-            LootPool.Builder fallbackPool = LootPool.lootPool()
-                    .setRolls(ConstantValue.exactly(1))
-                    .add(LootItem.lootTableItem(RDItems.RED_ORB).setWeight(1))
-                    .add(LootItem.lootTableItem(RDItems.BLUE_ORB).setWeight(1))
-                    .add(LootItem.lootTableItem(RDItems.YELLOW_ORB).setWeight(1))
-                    .add(LootItem.lootTableItem(RDItems.GREEN_ORB).setWeight(1))
-                    .add(LootItem.lootTableItem(RDItems.PURPLE_ORB).setWeight(1));
-            builder.withPool(fallbackPool);
-
-            return builder;
-        };
-        add(RDBlocks.ORB_ORE.asBlock(), orbDropFunction);
-        add(RDBlocks.DEEPSLATE_ORB_ORE.asBlock(), orbDropFunction);
+        add(RDBlocks.ORB_ORE.asBlock(), BlockLootTableProvider::orbOreDrops);
+        add(RDBlocks.DEEPSLATE_ORB_ORE.asBlock(), BlockLootTableProvider::orbOreDrops);
         dropSelf(RDBlocks.SILVER_BLOCK.asBlock());
         dropSelf(RDBlocks.SILVER_CHEST_BLOCK.chestBlock().asBlock());
         Function<Block, LootTable.Builder> dreamCrystlDropFunction = (Block block) -> {

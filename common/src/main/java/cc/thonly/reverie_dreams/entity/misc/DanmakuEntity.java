@@ -6,6 +6,7 @@ import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.ItemStack;
@@ -13,11 +14,29 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import java.util.function.Predicate;
 
 @SuppressWarnings("resource")
 public class DanmakuEntity extends BaseDanmakuEntity {
     @Nullable
     private DanmakuVisualPosition visualPosition;
+    @Nullable
+    private Predicate<Entity> impactFilter;
+
+    public void setImpactFilter(Predicate<Entity> impactFilter) {
+        this.impactFilter = impactFilter;
+    }
+
+    @Override
+    protected boolean canHitEntity(Entity target) {
+        return super.canHitEntity(target) && (this.impactFilter == null || this.impactFilter.test(target));
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        // Per-cast impact filters belong to the live volley and cannot be restored from an isolated projectile.
+        return this.impactFilter == null && super.shouldBeSaved();
+    }
 
     public DanmakuEntity(EntityType<? extends ThrowableItemProjectile> entityType, Level level) {
         super(entityType, level);

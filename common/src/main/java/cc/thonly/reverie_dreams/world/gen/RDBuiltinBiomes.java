@@ -57,6 +57,7 @@ public class RDBuiltinBiomes {
         context.register(THE_MOON, TheMoonBiomeCreator.createTheMoon(
                 placedFeatureLookup, configuredCarverLookup
         ));
+        context.register(MoonBiomes.LUNAR_OCEAN, MoonSeaBiomeCreator.createMoonSea(placedFeatureLookup, configuredCarverLookup));
         context.register(MOON_SEA, MoonSeaBiomeCreator.createMoonSea(
                 placedFeatureLookup, configuredCarverLookup
         ));

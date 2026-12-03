@@ -15,7 +15,7 @@ import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12
 
 /** TH12 stage04.ecl: Minamitsu Murasa's Normal and Hard spell-practice entries. */
 final class Stage04 {
-    private static final String MURASA = "dyeItem.reverie_dreams.spellcard.character.mizuhashi_murasa";
+    private static final String MURASA = "item.reverie_dreams.spellcard.character.mizuhashi_murasa";
     private static final int BLUE = 0x6388DB;
     private static final int CYAN = 0x74D8D8;
     private static final int WHITE = 0xF0EBF5;

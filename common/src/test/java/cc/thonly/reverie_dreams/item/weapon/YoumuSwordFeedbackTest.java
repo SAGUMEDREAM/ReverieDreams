@@ -14,7 +14,7 @@ class YoumuSwordFeedbackTest {
     @Test void counterImmediatelyReplacesThePartialChargeBar() {
         var text=YoumuSwordFeedback.chargeText(2,true);
         assertTrue(text.getSiblings().isEmpty());
-        assertEquals("dyeItem.reverie_dreams.youmu.counter_ready",
+        assertEquals("item.reverie_dreams.youmu.counter_ready",
                 ((TranslatableContents)text.getContents()).getKey());
     }
     @AfterAll static void exportReviewGeometry() throws Exception {
@@ -41,7 +41,7 @@ class YoumuSwordFeedbackTest {
             assertEquals(10,bar.length());
             assertEquals(YoumuSwordFeedback.chargePercent(held)/10,bar.chars().filter(c->c=='■').count());
             var status=(TranslatableContents)message.getSiblings().get(2).getContents();
-            assertEquals("dyeItem.reverie_dreams.youmu."+YoumuSwordFeedback.chargeKey(held,false),status.getKey());
+            assertEquals("item.reverie_dreams.youmu."+YoumuSwordFeedback.chargeKey(held,false),status.getKey());
         }
     }
     @Test void chargeBoundariesAndCounterPriorityMatchCombat() {

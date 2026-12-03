@@ -42,11 +42,11 @@ public class BrewingBarrelRecipeTypeProvider extends AbstractRecipeTypeProvider 
     @Override
     public void configured(HolderLookup.Provider provider) {
         // DLC0
-        this.barrelRecipe(List.of(Items.OAK_LEAVES, Items.OAK_LEAVES), RDBeverageItems.GREEN_TEA.asItem());
-        this.barrelRecipe(List.of(Items.WHEAT_SEEDS, RDIngredientItems.LEMON), RDBeverageItems.FRUITY_HIGH_BALL.asItem());
-        this.barrelRecipe(List.of(Items.WHEAT_SEEDS, RDIngredientItems.BLACK_SALT, Items.SWEET_BERRIES.asItem()), RDBeverageItems.FRUITY_SOUR.asItem());
+        this.barrelRecipe(List.of(Items.OAK_LEAVES, Items.OAK_LEAVES), RDBeverageItems.GREEN_TEA.asItem(), 200);
+        this.barrelRecipe(List.of(Items.WHEAT_SEEDS, RDIngredientItems.LEMON), RDBeverageItems.FRUITY_HIGH_BALL.asItem(), 600);
+        this.barrelRecipe(List.of(Items.WHEAT_SEEDS, RDIngredientItems.BLACK_SALT, Items.SWEET_BERRIES.asItem()), RDBeverageItems.FRUITY_SOUR.asItem(), 900);
         this.barrelRecipe(List.of(Items.WHEAT_SEEDS, RDIngredientItems.BLACK_SALT, RDIngredientItems.BLACK_SALT), RDBeverageItems.QI.asItem());
-        this.barrelRecipe(List.of(Items.WHEAT_SEEDS, Items.WHEAT_SEEDS, Items.WHEAT_SEEDS), RDBeverageItems.BEER.asItem());
+        this.barrelRecipe(List.of(Items.WHEAT, Items.WHEAT, Items.WHEAT_SEEDS), RDBeverageItems.BEER.asItem());
         this.barrelRecipe(List.of(RDIngredientItems.STICKY_RICE, RDIngredientItems.STICKY_RICE, RDIngredientItems.STICKY_RICE), RDBeverageItems.SUN_MOON_STAR.asItem());
         this.barrelRecipe(List.of(RDIngredientItems.PLUM, RDIngredientItems.PLUM), RDBeverageItems.PLUM_WINE.asItem());
         this.barrelRecipe(List.of(Items.RABBIT_FOOT, Items.RED_MUSHROOM, Items.QUARTZ), RDBeverageItems.TENGU_DANCE.asItem());
@@ -64,24 +64,24 @@ public class BrewingBarrelRecipeTypeProvider extends AbstractRecipeTypeProvider 
         this.barrelRecipe(List.of(RDIngredientItems.FLOWERS, Items.WHEAT, Items.WHEAT_SEEDS, Items.WHEAT_SEEDS), RDBeverageItems.WINTER_BREW.asItem());
         this.barrelRecipe(List.of(RDIngredientItems.MOONFLOWER, Items.BAMBOO), RDBeverageItems.FOURTEENTH_NIGHT.asItem());
         this.barrelRecipe(List.of(Items.BLAZE_POWDER, Items.MAGMA_CREAM, RDIngredientItems.CHILI), RDBeverageItems.FIRE_RAT_FUR.asItem());
-        this.barrelRecipe(List.of(Items.DARK_OAK_LEAVES, Items.DARK_OAK_LEAVES), RDBeverageItems.GYOKURO_TEA.asItem());
+        this.barrelRecipe(List.of(Items.DARK_OAK_LEAVES, Items.DARK_OAK_LEAVES), RDBeverageItems.GYOKURO_TEA.asItem(), 360);
         this.barrelRecipe(List.of(RDIngredientItems.MOONFLOWER, RDIngredientItems.LEMON, Items.SNOWBALL), RDBeverageItems.MOON_ROCKET.asItem());
         this.barrelRecipe(List.of(Items.SUGAR, Items.MILK_BUCKET), RDBeverageItems.MILK.asItem());
-        this.barrelRecipe(List.of(Items.SWEET_BERRIES, Items.SWEET_BERRIES), RDBeverageItems.RED_GRAPEFRUIT_JUICE.asItem());
+        this.barrelRecipe(List.of(Items.SWEET_BERRIES, Items.SWEET_BERRIES, RDIngredientItems.LEMON, Items.HONEY_BOTTLE), RDBeverageItems.RED_GRAPEFRUIT_JUICE.asItem());
         this.barrelRecipe(List.of(Items.SUGAR, Items.SUGAR), RDBeverageItems.SODA.asItem());
         this.barrelRecipe(List.of(Items.SUGAR, RDIngredientItems.LEMON, Items.SNOWBALL), RDBeverageItems.ICEBERG_MAPLE_FROZEN_LEMON.asItem());
         this.barrelRecipe(List.of(Items.ICE, Items.HONEY_BOTTLE, Items.SNOWBALL), RDBeverageItems.BIG_POPSICLE.asItem());
 
         // DLC1
-        this.barrelRecipe(List.of(Items.APPLE, Items.WHEAT_SEEDS), RDBeverageItems.DAIGINJO.asItem());
+        this.barrelRecipe(List.of(Items.APPLE, RDIngredientItems.STICKY_RICE, RDIngredientItems.STICKY_RICE), RDBeverageItems.DAIGINJO.asItem());
         this.barrelRecipe(List.of(Items.COCOA_BEANS, Items.BLAZE_POWDER), RDBeverageItems.COFFEE.asItem());
-        this.barrelRecipe(List.of(RDIngredientItems.FLOWERS, RDIngredientItems.DEW), RDBeverageItems.FAIRY_RAIN.asItem());
+        this.barrelRecipe(List.of(RDIngredientItems.FLOWERS, RDIngredientItems.DEW), RDBeverageItems.FAIRY_RAIN.asItem(), 60, 3);
         this.barrelRecipe(List.of(Items.MILK_BUCKET, Items.SUGAR, Items.ICE, Items.SNOWBALL), RDBeverageItems.PALEO_CREAMY_SMOOTHIE.asItem());
         this.barrelRecipe(List.of(Items.DARK_OAK_LEAVES, Items.DARK_OAK_LEAVES, Items.BLAZE_POWDER), RDBeverageItems.ORDINARY_FITNESS_TEA.asItem());
 
         // DLC2
         this.barrelRecipe(List.of(Items.BREAD, Items.BLAZE_POWDER, Items.MAGMA_CREAM), RDBeverageItems.DEMON_SLAYER.asItem());
-        this.barrelRecipe(List.of(Items.SUGAR, Items.BIRCH_LEAVES, Items.BIRCH_LEAVES), RDBeverageItems.QI_HEALTH.asItem());
+        this.barrelRecipe(List.of(Items.SUGAR, Items.BIRCH_LEAVES, Items.BIRCH_LEAVES), RDBeverageItems.QI_HEALTH.asItem(), 60, 4);
         this.barrelRecipe(List.of(Items.SNOW, RDIngredientItems.FLOWERS, RDIngredientItems.PEACH, RDIngredientItems.FICUS_MICROCARPA), RDBeverageItems.KOMEIJI_ICE_CREAM.asItem());
 
         // DLC3
@@ -97,7 +97,7 @@ public class BrewingBarrelRecipeTypeProvider extends AbstractRecipeTypeProvider 
         this.barrelRecipe(List.of(Items.COCOA_BEANS, Items.BLAZE_POWDER, RDIngredientItems.CREAM), RDBeverageItems.DEMONIC_COFFEE.asItem());
         this.barrelRecipe(List.of(Items.KELP, Items.BONE_MEAL, RDIngredientItems.BLACK_SALT, Items.SNOWBALL), RDBeverageItems.MOJITO_BURST_BALL.asItem());
         this.barrelRecipe(List.of(RDIngredientItems.LEMON, Items.GUNPOWDER, Items.WHEAT), RDBeverageItems.SPACE_BEER.asItem());
-        this.barrelRecipe(List.of(Items.COCOA_BEANS, Items.ICE, Items.BLAZE_POWDER), RDBeverageItems.SATELLITE_ICED_COFFEE.asItem());
+        this.barrelRecipe(List.of(Items.COCOA_BEANS, Items.ICE, Items.BLAZE_POWDER), RDBeverageItems.SATELLITE_ICED_COFFEE.asItem(), 300);
     }
 
     protected void barrelRecipe(List<IngredientStack> materials, IngredientStack output, int costTime) {
@@ -107,9 +107,7 @@ public class BrewingBarrelRecipeTypeProvider extends AbstractRecipeTypeProvider 
     }
 
     protected void barrelRecipe(Collection<ItemLike> materials, Item output) {
-        Holder.Reference<Item> itemReference = output.asItem().builtInRegistryHolder();
-        ResourceKey<Item> key = itemReference.key();
-        this.factory.register(key.identifier(), new BrewingBarrelRecipe(materials.stream().map(ItemLike::asItem).map(IngredientStack::new).toList(), IngredientStack.of(output), this.getCostTime(output)));
+        this.barrelRecipe(materials, output, this.getCostTime(output));
     }
 
     private int getCostTime(ItemLike output) {
@@ -131,9 +129,13 @@ public class BrewingBarrelRecipeTypeProvider extends AbstractRecipeTypeProvider 
     }
 
     protected void barrelRecipe(Collection<ItemLike> materials, Item output, int costTime) {
-        Holder.Reference<Item> itemReference = output.asItem().builtInRegistryHolder();
-        ResourceKey<Item> key = itemReference.key();
-        this.factory.register(key.identifier(), new BrewingBarrelRecipe(materials.stream().map(ItemLike::asItem).map(IngredientStack::new).toList(), IngredientStack.of(output), costTime));
+        this.barrelRecipe(materials, output, costTime, BrewingBarrelRecipe.DEFAULT_SERVINGS);
+    }
+
+    private void barrelRecipe(Collection<ItemLike> materials, Item output, int costTime, int servings) {
+        List<IngredientStack> inputs = materials.stream().map(ItemLike::asItem).map(IngredientStack::new).toList();
+        this.factory.register(output.builtInRegistryHolder().key().identifier(),
+                new BrewingBarrelRecipe(inputs, IngredientStack.of(output), costTime, servings));
     }
 
     protected void barrelRecipe(List<Holder<Item>> materials, Holder<Item> output, int costTime) {

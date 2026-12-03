@@ -32,7 +32,7 @@ public final class GensokyoOldHellTerrain {
     private record Chamber(int x, int z, int rx, int rz, int y, int height) {}
     // Routes use world X/Z and sea-relative Y, shared by generation and the underground atmosphere.
     private record Layout(Map<String, Chamber> chambers, List<Node> approach, List<Node> arrival,
-                          List<Node> palaceRoad, List<Node> descent) {
+                          List<Node> palaceRoad, List<Node> descent, List<Integer> hangerRows) {
         static Layout load() {
             String path = "/data/reverie_dreams/gensokyo/old-hell-layout.json";
             try (var stream = Objects.requireNonNull(Layout.class.getResourceAsStream(path), path);
@@ -46,7 +46,10 @@ public final class GensokyoOldHellTerrain {
     private static final Layout LAYOUT = Layout.load();
     private static final Chamber CAPITAL = Objects.requireNonNull(LAYOUT.chambers.get("capital"));
     private static final Chamber PRISON = Objects.requireNonNull(LAYOUT.chambers.get("prison"));
-    private static final List<Chamber> CHAMBERS = List.of(CAPITAL, LAYOUT.chambers.get("palace"), PRISON, LAYOUT.chambers.get("furnace"));
+    private static final Chamber PALACE = LAYOUT.chambers.get("palace");
+    private static final Chamber FURNACE = LAYOUT.chambers.get("furnace");
+    private static final List<Chamber> CHAMBERS = List.of(CAPITAL, PALACE, PRISON, FURNACE);
+    static final Node CITY_GATE = LAYOUT.palaceRoad.getFirst();
     static final List<Node> ARRIVAL = List.copyOf(LAYOUT.arrival);
     static final List<Node> MAIN = java.util.stream.Stream.of(LAYOUT.approach, ARRIVAL, LAYOUT.palaceRoad)
             .flatMap(List::stream).toList();
@@ -66,6 +69,12 @@ public final class GensokyoOldHellTerrain {
     public static boolean inDeepChamber(double x,double y,double z,int seaLevel) {
         if(GensokyoOldCapitalLandscape.containsLowCavity(x,y,z,seaLevel))return true;
         if(CHAMBERS.stream().anyMatch(c->inside(c,x,y,z,seaLevel)))return true;
+        // Both excavations open into galleries through the intervening rock stratum.
+        // Camera points in that stratum must use the same sky and fog as the two chambers.
+        double upper = chamberRadius(PALACE, x, z);
+        if (upper < 1 && chamberRadius(FURNACE, x, z) < 1
+                && y <= chamberFloor(PALACE, x, z, seaLevel) + 1
+                && y > chamberFloor(FURNACE, x, z, seaLevel)) return true;
         if(z<8640&&inRoute(MAIN,x,y,z,seaLevel,8,14))return true;
         return inRoute(DESCENT,x,y,z,seaLevel,5,9)
                 || GensokyoOldHellDetails.inBasin(x,y,z,seaLevel);
@@ -122,6 +131,13 @@ public final class GensokyoOldHellTerrain {
         double relief=c==CAPITAL
                 ?8*rockNoise(x,z,29,113)+4*rockNoise(x,z,11,131)
                 :15*rockNoise(x,z,61,419)+7*rockNoise(x,z,23,431)+3*rockNoise(x,z,9,439);
+        if(c==CAPITAL) {
+            // Rising talus meets the vaulted wall over a broad belt outside the town.
+            // Keep the river banks, residential floor and shared palace chamber level.
+            double shore=Math.clamp((z-(CITY_GATE.z()+230))/38,0,1);
+            double rim=Math.clamp((chamberRadius(c,x,z)-.50)/.53,0,1);
+            relief+=shore*rim*rim*(20+6*rockNoise(x,z,61,457));
+        }
         return sea+c.y+(int)Math.round(relief*(1-upperGroundWeight(x,z)));
     }
 
@@ -142,6 +158,26 @@ public final class GensokyoOldHellTerrain {
         int ground=Integer.MAX_VALUE;
         for(var c:CHAMBERS)if(chamberRadius(c,x,z)<1)ground=Math.min(ground,chamberFloor(c,x,z,sea));
         return ground;
+    }
+
+    /** The thermal basin meets the furnace vault underneath the higher palace chamber.
+     * Blend the connecting roof before reaching the ellipse edge, where the lowest chamber
+     * used by chamberGround switches abruptly from the furnace floor to the upper floor. */
+    static int basinRoof(int x, int z, int sea, int surface) {
+        int ground = chamberGround(x, z, sea);
+        double rim = chamberRadius(FURNACE, x, z);
+        if (rim > 0.54 && rim < 1) {
+            int adjacent = Integer.MAX_VALUE;
+            for (var chamber : CHAMBERS)
+                if (chamber != FURNACE && chamberRadius(chamber, x, z) < 1)
+                    adjacent = Math.min(adjacent, chamberFloor(chamber, x, z, sea));
+            if (adjacent != Integer.MAX_VALUE) {
+                double blend = (rim - 0.54) / 0.46;
+                blend *= blend * (3 - 2 * blend);
+                ground += (int) Math.round((adjacent - ground) * blend);
+            }
+        }
+        return lowerCaveCeiling(x, z, sea, Math.max(surface + 8, ground + 1));
     }
 
     /** Coherent, non-periodic rock masses; identical for collision, generation and fog bounds. */
@@ -174,35 +210,79 @@ public final class GensokyoOldHellTerrain {
             int roof=chamberRoof(c,x,z,map.seaLevel(),q);
             spans.add(new Span(floor-3,floor+1,STONE));
             spans.add(new Span(floor+1,roof,AIR));
-            if(Math.sin(x*.025)+Math.cos(z*.031)>.6)
-                spans.add(new Span(roof,roof+3,Blocks.TUFF.defaultBlockState()));
+            // The palace-side roof trim can fall inside the taller capital cavity.
+            // Keep that cavity open beyond the protected palace and gardens.
+            int rockBottom = floor + 1;
+            int trimBottom = roof;
+            if (c == PALACE && z > GensokyoPalaceGardens.SOUTH_LIMIT) {
+                double capitalRadius = chamberRadius(CAPITAL, x, z);
+                if (capitalRadius < 1 && roof >= chamberFloor(CAPITAL, x, z, map.seaLevel())) {
+                    int openTo = chamberRoof(CAPITAL, x, z, map.seaLevel(), capitalRadius);
+                    rockBottom = Math.max(rockBottom, openTo);
+                    trimBottom = Math.max(roof, openTo);
+                }
+            }
+            if (trimBottom < roof + 3 && Math.sin(x*.025)+Math.cos(z*.031) > .6) {
+                spans.add(new Span(trimBottom, roof + 3, Blocks.TUFF.defaultBlockState()));
+            }
             boolean protectedSpace=x>=3528&&x<=3904&&z>=7824&&z<=8048
                     ||x>=3824&&x<=4016&&z>=7616&&z<=7824;
-            if(!protectedSpace&&q>.35) {
+            if(c==CAPITAL) {
+                double outside=Math.hypot(Math.max(3528-x,Math.max(0,x-3904)),Math.max(7824-z,Math.max(0,z-8048)));
+                double taper=Math.clamp(outside/36,0,1);
+                double band=Math.clamp((q-.32)/.5,0,1)*taper*taper*(3-2*taper);
+                int shelf=(int)Math.round(band*(8+7*rockNoise(x,z,49,557)+4*rockNoise(x,z,19,563)));
+                if(shelf>0) {
+                    int cap=Math.min(floor+shelf,roof-1);
+                    spans.add(new Span(floor,cap-2,Blocks.ANDESITE.defaultBlockState()));
+                    spans.add(new Span(Math.max(floor,cap-2),cap+1,Blocks.TUFF.defaultBlockState()));
+                }
+            } else if(!protectedSpace&&q>.35) {
                 double field=Math.sin(x*.087)+Math.cos(z*.063)+Math.sin((x+z)*.041);
                 if(field>1.5) {
                     int mass=(int)((field-1.5)*18);
-                    // The prison/lava basins are excavated after the chambers. Only the capital
-                    // keeps this floor; otherwise that excavation would leave floating tuff above it.
-                    if(c==CAPITAL)spans.add(new Span(floor+1,Math.min(floor+1+mass,roof),Blocks.TUFF.defaultBlockState()));
-                    spans.add(new Span(Math.max(floor+1,roof-mass),roof,Blocks.ANDESITE.defaultBlockState()));
+                    int hangingBottom = Math.max(rockBottom, roof - mass);
+                    if (hangingBottom < roof) {
+                        spans.add(new Span(hangingBottom, roof, Blocks.ANDESITE.defaultBlockState()));
+                    }
                 }
             }
         }
         GensokyoOldHellDetails.basins(spans,map,x,z);
+        arrivalLedge(spans,map,x,z);
         GensokyoOldCapitalLandscape.column(spans,map,x,z);
         path(spans,map,x,z,MAIN,8,14);
         path(spans,map,x,z,DESCENT,5,9);
         windCave(spans,map,x,z);
         deepRoadBridge(spans,map,x,z);
         GensokyoOldCapitalDistrict.column(spans,map,x,z);
+        GensokyoOldCapitalLandscape.southernYard(spans,map,x,z);
         GensokyoOldHellDetails.navigation(spans,map,x,z);
         upperTurn(spans,map,x,z);
         furnaceLanding(spans,map,x,z);
         structureFoundations(spans,map,x,z);
         GensokyoPalaceGardens.column(spans,map,x,z);
+        suspendPalaceFlight(spans,map,x,z);
         ReactorAxis.column(spans,map,x,z);
         return List.copyOf(spans);
+    }
+
+    /** Rock buttress follows the west descent into the chamber. Taper it before the
+     * natural bank, leaving space beneath the short crossing at the foot of the flight. */
+    private static void arrivalLedge(List<Span> spans,GensokyoMapData map,int x,int z) {
+        var bend=ARRIVAL.get(2);
+        if(x<bend.x()-65 || x>ARRIVAL.get(8).x()+10 || z<bend.z()-190 || z>ARRIVAL.getFirst().z()+56) return;
+        var route=routeSample(MAIN,x,z);
+        if(route.floor()<=CAPITAL.y || route.floor()>-240) return;
+        double side=Math.sqrt(route.distanceSquared());
+        double shelf=8 + 2*rockNoise(x,z,18,573);
+        int ridge=map.seaLevel()+route.floor()-1;
+        int toe=chamberFloor(CAPITAL,x,z,map.seaLevel());
+        int top=ridge-(int)Math.ceil(Math.max(0,side-shelf)*1.45);
+        if(top<=toe || chamberRadius(CAPITAL,x,z)>=1) return;
+        spans.add(new Span(toe-2,top-4,STONE));
+        spans.add(new Span(Math.max(toe-2,top-4),top,Blocks.TUFF.defaultBlockState()));
+        spans.add(new Span(top,top+1,Blocks.ANDESITE.defaultBlockState()));
     }
 
     private static void upperTurn(List<Span> spans,GensokyoMapData map,int x,int z) {
@@ -222,9 +302,8 @@ public final class GensokyoOldHellTerrain {
     }
 
     private static void structureFoundations(List<Span> spans,GensokyoMapData map,int x,int z) {
-        // Keep the authors' foundations outside the widened, local descent interface.
-        if(x>=3824&&x<=4016&&z>=7680&&z<=7768
-                && !(x>=3917&&x<=3923&&z>=7722&&z<=7728))
+        // A continuous slab supports the hall. The basement template cuts its own entrance.
+        if(x>=3824&&x<=4016&&z>=7680&&z<=7768)
             spans.add(new Span(map.seaLevel()-401,map.seaLevel()-399,STONE));
         if(GensokyoOldHellDetails.furnaceFootprint(x,z)) {
             int floor=map.seaLevel()-592;
@@ -232,19 +311,20 @@ public final class GensokyoOldHellTerrain {
             spans.add(new Span(floor,floor+1,STONE));
         }
         // The template's stair piers end at the old cave floor, above the new lake bed.
-        if(x==3874&&z>=7678&&z<=7718&&(z-7678)%8==0) {
+        if(x==3875&&z>=7675&&z<=7715&&(z-7675)%8==0) {
             int floor=map.seaLevel()-592;
             spans.add(new Span(foundation(map,x,z,floor),floor,Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState()));
         }
     }
 
     private static void furnaceLanding(List<Span> spans,GensokyoMapData map,int x,int z) {
-        int distance=(x-3920)*(x-3920)+(z-7672)*(z-7672);
+        var landing = DESCENT.get(DESCENT.size()-2);
+        int distance=(x-landing.x)*(x-landing.x)+(z-landing.z)*(z-landing.z);
         if(distance>81)return;
         int floor=map.seaLevel()-592;
         spans.add(new Span(foundation(map,x,z,floor),floor+1,Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState()));
         spans.add(new Span(floor+1,floor+5,AIR));
-        boolean passage=routeSample(DESCENT,x,z).distanceSquared()<=9||x<=3920&&Math.abs(z-7668)<=2;
+        boolean passage=routeSample(DESCENT,x,z).distanceSquared()<=9||x<=landing.x&&Math.abs(z-DESCENT.getLast().z)<=2;
         if(distance>=64&&!passage)spans.add(new Span(floor+1,floor+2,Blocks.POLISHED_BLACKSTONE_BRICK_WALL.defaultBlockState()));
     }
 
@@ -316,6 +396,7 @@ public final class GensokyoOldHellTerrain {
         var sample=routeSample(path,x,z);
         double best=sample.distanceSquared();
         if(path==MAIN && z>=8656)radius=3;
+        if(path==MAIN && sample.floor()==CAPITAL.y && z>=CITY_GATE.z()-5 && x<=CITY_GATE.x())radius=3;
         int floor=map.seaLevel()+sample.floor();
         boolean mouth=path==MAIN && z>=8620;
         int terrain=map.heightAt(x,z);
@@ -401,11 +482,43 @@ public final class GensokyoOldHellTerrain {
         return base;
     }
 
+    // The first stair crosses the reactor's authored, mostly empty roof selection.
+    // Hang this flight from the continuous palace foundation instead of using the selection lid as ground.
+    private static boolean aboveReactor(int x, int z) {
+        var entry = DESCENT.getFirst();
+        return Math.abs(x-entry.x) <= 10 && z >= entry.z-5 && z <= DESCENT.get(2).z
+                && GensokyoOldHellDetails.furnaceFootprint(x,z);
+    }
+
+    private static void suspendPalaceFlight(List<Span> spans, GensokyoMapData map, int x, int z) {
+        if (!aboveReactor(x,z)) return;
+        var entry = DESCENT.getFirst();
+        int side = Math.abs(x-entry.x);
+        if (side > 5 || !LAYOUT.hangerRows.contains(z)) return;
+        int floor = map.seaLevel() + routeSample(DESCENT,x,z).floor();
+        int anchor = map.seaLevel() + PALACE.y - 1;
+        spans.add(new Span(floor-3,floor-2,Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState()));
+        if (side == 5 && floor < anchor) {
+            spans.add(new Span(floor-2,floor+1,Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState()));
+            spans.add(new Span(floor+1,anchor,Blocks.IRON_CHAIN.defaultBlockState()));
+            spans.add(new Span(anchor,anchor+1,Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState()));
+        }
+    }
+
     static int roadBase(GensokyoMapData map,int x,int z,int floor) {
+        if (aboveReactor(x,z) && floor >= map.seaLevel() + DESCENT.get(1).y) return floor-3;
+        var westBank=ARRIVAL.get(9);
+        var eastBank=ARRIVAL.get(10);
+        if(x>=westBank.x() && x<=eastBank.x() && Math.abs(z-westBank.z())<=10 &&
+                floor==map.seaLevel()+westBank.y() && GensokyoOldCapitalLandscape.riverMargin(x,z)<=1)
+            return floor-2;
         int bed=foundation(map,x,z,floor);
         if(floor-bed<=16)return bed;
         var main=routeSample(MAIN,x,z);var descent=routeSample(DESCENT,x,z);
         var route=main.distanceSquared()<descent.distanceSquared()?MAIN:DESCENT;
+        // The palace porch is on an unbroken rock stratum. The rounded cap past the
+        // last road node needs only its deck bedding, not a bridge pier down to the lava.
+        if (route == MAIN && main.endCap() && main.floor() == MAIN.getLast().y) return floor - 3;
         double nearest=Double.POSITIVE_INFINITY;int axis=x;
         for(int i=1;i<route.size();i++) {
             var a=route.get(i-1);var b=route.get(i);double dx=b.x-a.x,dz=b.z-a.z;
@@ -417,15 +530,6 @@ public final class GensokyoOldHellTerrain {
         // Grounded piers alternate with haunches. At city crossings the transverse opening
         // leaves three blocks above the street, with the load carried by its side masonry.
         boolean streetCrossing=route==MAIN&&floor>map.seaLevel()-396&&GensokyoOldCapitalDistrict.walkway(x,z);
-        if(route==MAIN&&main.floor()<=-320&&main.floor()>-396) {
-            // Tall arrival piers have a compact core. A transverse stepped cap carries the
-            // deck and guards; the outer deck columns must not become full-height walls.
-            double side=Math.sqrt(main.distanceSquared());
-            boolean core=distance<=1&&side<=1.5;
-            int base=core?bed:Math.max(bed,floor-Math.max(3,10-distance-(int)Math.ceil(side)*2));
-            if(streetCrossing)base=Math.max(base,map.seaLevel()-396);
-            return Math.min(base,floor-3);
-        }
         if(distance<=2)return streetCrossing?Math.min(floor-2,Math.max(bed,map.seaLevel()-396)):bed;
         int arch=Math.max(bed,floor-Math.max(3,14-distance*2));
         if(streetCrossing)arch=Math.max(arch,map.seaLevel()-396);

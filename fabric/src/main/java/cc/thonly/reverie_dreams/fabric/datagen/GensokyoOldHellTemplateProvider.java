@@ -27,8 +27,8 @@ public final class GensokyoOldHellTemplateProvider implements DataProvider {
         return CompletableFuture.runAsync(() -> {
             for (String id : List.of("chireiden", "nuclear_fusion_furnace")) try {
                 CompoundTag template = original(id);
-                if (id.equals("chireiden")) openCentralDescent(template);
-                else installEmitter(template);
+                if (id.equals("chireiden")) ChireidenHallTemplate.refit(template);
+                else installEmitters(template);
                 String hash = GensokyoStructureTemplateProvider.fingerprint(template);
                 var meta = template.getCompoundOrEmpty("reverie_structure_metadata");
                 meta.putString("content_sha256", hash); meta.putString("template_sha256", hash);
@@ -56,63 +56,30 @@ public final class GensokyoOldHellTemplateProvider implements DataProvider {
 
     private record Region(CompoundTag data, int px, int py, int pz, int x, int y, int z, int w, int h, int d) {}
 
-    private static void installEmitter(CompoundTag template) {
+    private static void installEmitters(CompoundTag template) {
+        var center = ReactorAxis.EMITTER;
+        var pending = new HashSet<ListTag>();
+        for (var pos : List.of(center, center.north(), center.south(), center.east(), center.west()))
+            pending.add(ints(pos.getX(), pos.getY(), pos.getZ()));
+
         var palette = template.getListOrEmpty("palette");
-        var pos = ReactorAxis.EMITTER;
-        var local = ints(pos.getX(), pos.getY(), pos.getZ());
+        var state = new CompoundTag();
+        state.putString("Name", "reverie_dreams:reactor_beacon");
+        int emitterState = palette.size();
+        palette.add(state);
         for (var raw : template.getListOrEmpty("blocks")) {
             var block = (CompoundTag) raw;
-            if (!local.equals(block.get("pos"))) continue;
+            if (!pending.remove(block.get("pos"))) continue;
             if (!palette.getCompoundOrEmpty(block.getIntOr("state", -1)).getStringOr("Name", "").equals("minecraft:beacon"))
-                throw new IllegalStateException("Furnace emitter no longer matches the authored beacon");
-            var state = new CompoundTag();
-            state.putString("Name", "reverie_dreams:reactor_beacon");
-            block.putInt("state", palette.size());
-            palette.add(state);
+                throw new IllegalStateException("Expected an authored furnace beacon at " + block.get("pos"));
+            block.putInt("state", emitterState);
             var tile = new CompoundTag();
             tile.putString("id", "reverie_dreams:reactor_beacon");
             block.put("nbt", tile);
-            template.getCompoundOrEmpty("reverie_structure_metadata").putInt("content_version", 2);
-            return;
+            if (pending.isEmpty()) break;
         }
-        throw new IllegalStateException("Missing reactor emitter");
-    }
-
-    /** Widen only the existing hall descent to 7x7; the upper glass and original source stay intact. */
-    static void openCentralDescent(CompoundTag template) {
-        var palette=template.getListOrEmpty("palette");
-        var stairs=new CompoundTag();stairs.putString("Name","minecraft:polished_blackstone_brick_stairs");
-        var properties=new CompoundTag();properties.putString("facing","north");properties.putString("half","bottom");
-        properties.putString("shape","straight");properties.putString("waterlogged","false");stairs.put("Properties",properties);
-        int stairIndex=palette.size();palette.add(stairs);
-        int airIndex=-1;
-        for(int i=0;i<palette.size();i++) if(palette.getCompoundOrEmpty(i).getStringOr("Name","").equals("minecraft:air")){airIndex=i;break;}
-        if(airIndex<0) throw new IllegalStateException("Palace palette has no explicit air");
-        int floorChanged=0,railChanged=0;
-        for(var raw:template.getListOrEmpty("blocks")) {
-            var entry=(CompoundTag)raw;var p=entry.getListOrEmpty("pos");
-            int x=p.getIntOr(0,-1),y=p.getIntOr(1,-1),z=p.getIntOr(2,-1);
-            if(y==0&&x>=93&&x<=99&&z>=42&&z<=48) {
-                String name=palette.getCompoundOrEmpty(entry.getIntOr("state",0)).getStringOr("Name","");
-                if(!name.endsWith("_stained_glass")||entry.contains("nbt"))throw new IllegalStateException("Changed palace floor needs review");
-                var axis = ReactorAxis.SKYLIGHT_FLOOR;
-                boolean glazedLanding = Math.abs(x-axis.getX()) <= 1 && z >= axis.getZ();
-                if (!glazedLanding) entry.putInt("state",z==42?stairIndex:airIndex);
-                floorChanged++;
-            }
-            boolean rail=(x==92||x==100)&&z>=42&&z<=48||z==49&&x>=92&&x<=100;
-            if(y==1&&rail) {
-                if(entry.getIntOr("state",-1)!=airIndex||entry.contains("nbt"))throw new IllegalStateException("Occupied palace guardrail position");
-                var state=new CompoundTag();state.putString("Name","minecraft:iron_bars");var props=new CompoundTag();
-                props.putString("north",Boolean.toString((x==92||x==100)&&z>42));
-                props.putString("south",Boolean.toString((x==92||x==100)&&z<49));
-                props.putString("east",Boolean.toString(z==49&&x<100));props.putString("west",Boolean.toString(z==49&&x>92));
-                props.putString("waterlogged","false");state.put("Properties",props);
-                entry.putInt("state",palette.size());palette.add(state);railChanged++;
-            }
-        }
-        if(floorChanged!=49||railChanged!=23)throw new IllegalStateException("Unexpected palace interface footprint");
-        template.getCompoundOrEmpty("reverie_structure_metadata").putInt("content_version",4);
+        if (!pending.isEmpty()) throw new IllegalStateException("Missing furnace emitters at " + pending);
+        template.getCompoundOrEmpty("reverie_structure_metadata").putInt("content_version", 3);
     }
 
     static CompoundTag convert(CompoundTag original, String id, String sourceHash) throws IOException {

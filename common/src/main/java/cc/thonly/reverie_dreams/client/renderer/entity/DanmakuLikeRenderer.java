@@ -8,6 +8,11 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuMath;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuVisualPosition;
 import cc.thonly.reverie_dreams.item.weapon.LunarBulletVisuals;
+import cc.thonly.reverie_dreams.item.weapon.PapilioPatternFan;
+import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -28,6 +33,7 @@ import org.joml.Vector3f;
 
 public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEntityRenderState> {
     protected static final float MIN_DISTANCE = 2;
+    private static final double[] TRAIL_STROKES = {0.16, 0.85, 1.00, 1.75, 1.98, 2.6, 2.94, 3.6};
     private final EntityRenderDispatcher entityRenderDispatcher;
     private final ItemModelResolver itemModelResolver;
     private final OrbSpriteCache orbSprites = new OrbSpriteCache();
@@ -57,6 +63,10 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
         state.display = false;
         state.itemStack = entity.getItemStack();
         state.properties = entity.getDanmakuProperties();
+        state.trailTicks = 0;
+        if (isType(state, DanmakuTypes.BUTTERFLY) && PapilioPatternFan.hasTrail(state.itemStack)) {
+            extractPapilioTrail(entity, state);
+        }
         state.scale = state.properties.scale() * 0.85f;
         boolean directionalSprite = isType(state, DanmakuTypes.ARROW) || isType(state, DanmakuTypes.OVAL);
         state.alignToFlight = directionalSprite || isType(state, DanmakuTypes.NEEDLE)
@@ -104,6 +114,7 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
         if (state.itemStack.isEmpty()) {
             return;
         }
+        if (state.trailTicks > 0) submitPapilioTrail(state, matrices, nodeCollector, cameraRenderState.pos);
         if (state.orbFrame != null && state.outlineColor == 0) {
             state.orbFrame.append(state, matrices, nodeCollector, cameraRenderState);
             return;
@@ -169,6 +180,54 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
         matrices.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(state.partialTick, state.xRotO, state.xRot)));
         matrices.mulPose(Axis.XP.rotationDegrees(90.0f));
         matrices.mulPose(Axis.ZP.rotationDegrees(-90.0f));
+    }
+
+    private static void extractPapilioTrail(DanmakuEntity entity, DanmakuEntityRenderState state) {
+        var motion = entity.getDanmakuMotion();
+        if (motion.segments().isEmpty()) return;
+        var curve = motion.segments().getFirst();
+        var dye = state.itemStack.get(DataComponents.DYED_COLOR);
+        if (dye == null || !curve.is(MotionSegment.ACCELERATE_VECTOR) || curve.duration() <= 0) return;
+        double n = curve.duration();
+        Vec3 a = curve.axis().scale(0.99F);
+        Vec3 v = motion.velocity().scale(0.99F);
+        // The arc's lateral movement cancels at the endpoint, so forward progress measures its phase.
+        Vec3 step = v.add(a.scale((n + 1) * 0.5));
+        if (step.lengthSqr() < 1.0E-6) return;
+        Vec3 distance = new Vec3(state.x, state.y, state.z).subtract(motion.origin());
+        double t = Math.clamp(distance.dot(step) / step.lengthSqr(), 0, n);
+        // Leave the first three blocks of flight clear, including the first-person camera.
+        state.trailTicks = Math.clamp(t - 3.0 / step.length(), 0, 3.6);
+        state.trailVelocity = v.add(a.scale(t + 0.5));
+        state.trailAcceleration = a;
+        state.trailColor = dye.rgb();
+    }
+
+    private static void submitPapilioTrail(DanmakuEntityRenderState state, PoseStack matrices, SubmitNodeCollector collector, Vec3 eye) {
+        Vec3 viewer = eye.subtract(state.x, state.y, state.z);
+        Vec3 velocity = state.trailVelocity, acceleration = state.trailAcceleration;
+        double limit = state.trailTicks;
+        int color = state.trailColor;
+        collector.submitCustomGeometry(matrices, RenderTypes.lightning(), (pose, vertices) -> {
+            // Broken, tapered strokes leave the animated wings and their convergence point readable.
+            for (int i = 0; i < TRAIL_STROKES.length && TRAIL_STROKES[i] < limit; i += 2) {
+                double from = TRAIL_STROKES[i], to = Math.min(TRAIL_STROKES[i + 1], limit);
+                Vec3 p = velocity.scale(-from).add(acceleration.scale(0.5 * from * from));
+                Vec3 q = velocity.scale(-to).add(acceleration.scale(0.5 * to * to));
+                Vec3 side = q.subtract(p).cross(viewer.subtract(p)).normalize();
+                Vec3 head = side.scale(0.085 * (1 - 0.21 * from));
+                Vec3 tail = side.scale(0.044 * (1 - 0.23 * to));
+                int alpha = (int)(220 - 42 * from);
+                trailVertex(vertices, pose, p.subtract(head), color, alpha);
+                trailVertex(vertices, pose, p.add(head), color, alpha);
+                trailVertex(vertices, pose, q.add(tail), color, alpha / 2);
+                trailVertex(vertices, pose, q.subtract(tail), color, alpha / 2);
+            }
+        });
+    }
+
+    private static void trailVertex(VertexConsumer buffer, PoseStack.Pose pose, Vec3 p, int rgb, int alpha) {
+        buffer.addVertex(pose, (float)p.x, (float)p.y, (float)p.z).setColor((alpha << 24) | (rgb & 0xffffff));
     }
 
     @Override

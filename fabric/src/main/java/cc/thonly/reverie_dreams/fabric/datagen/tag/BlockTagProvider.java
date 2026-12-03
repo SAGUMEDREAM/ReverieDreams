@@ -47,6 +47,8 @@ public class BlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider wrapperLookup) {
+        valueLookupBuilder(RDBlockTags.REACTOR_BEAM_BLOCKERS).add(Blocks.BEDROCK, Blocks.TINTED_GLASS);
+        valueLookupBuilder(RDBlockTags.REACTOR_BEAM_TRANSPARENT).add(Blocks.GLASS);
         valueLookupBuilder(BlockTags.SUPPORTS_CROPS).add(RDBlocks.PADDY_FIELD.asBlock());
         TagAppender<Block, Block> fumo = valueLookupBuilder(RDBlockTags.FUMO);
         TagAppender<Block, Block> empty = valueLookupBuilder(RDBlockTags.EMPTY).add(Blocks.BEDROCK).add(Blocks.BARRIER);
@@ -157,7 +159,7 @@ public class BlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         pickaxeMineables.add(RDBlocks.SILVER_CHEST_BLOCK.chestBlock().asBlock());
         pickaxeMineables.add(RDBlocks.ORB_ORE.asBlock(), RDBlocks.DEEPSLATE_ORB_ORE.asBlock());
         pickaxeMineables.add(RDBlocks.DREAM_CRYSTAL_ORE.asBlock());
-        pickaxeMineables.add(RDBlocks.GENSOKYO_ALTAR.asBlock());
+        pickaxeMineables.add(RDBlocks.GENSOKYO_ALTAR.asBlock(), RDBlocks.REACTOR_BEACON.asBlock());
         pickaxeMineables.add(RDBlocks.ANTI_COLLISION_BARREL.asBlock());
         pickaxeMineables.add(RDBlocks.WHEEL_CHAIR.asBlock());
         pickaxeMineables.add(RDBlocks.ICE_MAKING_MACHINE.asBlock());

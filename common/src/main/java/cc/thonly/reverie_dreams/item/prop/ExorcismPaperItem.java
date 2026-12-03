@@ -36,8 +36,8 @@ import net.minecraft.world.phys.Vec3;
  * </ul>
  */
 public class ExorcismPaperItem extends Item {
-    public static final int COOLDOWN_TICKS = 10;
-    private static final float DIRECT_DAMAGE = 13.0f;
+    public static final int COOLDOWN_TICKS = 30;
+    private static final float DIRECT_DAMAGE = 11.0f;
     private static final float AREA_DAMAGE = 7.5f;
     private static final double AREA_RADIUS = 2.5D;
 

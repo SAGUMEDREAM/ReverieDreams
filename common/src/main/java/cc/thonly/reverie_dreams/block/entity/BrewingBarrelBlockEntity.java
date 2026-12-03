@@ -40,7 +40,7 @@ import java.util.*;
 
 @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public class BrewingBarrelBlockEntity extends BlockEntity {
-    public static final int MAX_COUNT = 9;
+    public static final int MAX_COUNT = BrewingBarrelRecipe.DEFAULT_SERVINGS;
     public static final int SIZE = 9;
     @Getter
     private SimpleContainer inventory = new SimpleContainer(SIZE);
@@ -54,6 +54,8 @@ public class BrewingBarrelBlockEntity extends BlockEntity {
     Optional<IngredientStack> output = Optional.empty();
     @Getter
     int count = 0;
+    @Getter
+    private int batchServings = MAX_COUNT;
     @Getter
     DataComponentPatch patch = DataComponentPatch.EMPTY;
 
@@ -101,7 +103,9 @@ public class BrewingBarrelBlockEntity extends BlockEntity {
             }
         }
         this.output = Optional.ofNullable(stack.apply(this.patch));
-        this.count = MAX_COUNT;
+        this.batchServings = this.recipeEntry.flatMap(BrewingBarrelRecipe.IdEntry::recipe)
+                .map(BrewingBarrelRecipe::getServings).orElse(MAX_COUNT);
+        this.count = this.batchServings;
         this.brewingTick = 0;
         this.maxBrewingTick = 1;
         this.recipeEntry = Optional.empty();
@@ -309,6 +313,10 @@ public class BrewingBarrelBlockEntity extends BlockEntity {
         this.brewingTick = view.getIntOr("BrewingTick", 0);
         this.maxBrewingTick = view.getIntOr("MaxBrewingTick", 1);
         this.output = view.read("Output", IngredientStack.CODEC);
+        this.batchServings = Math.clamp(view.getIntOr("BatchServings", MAX_COUNT), 1, MAX_COUNT);
+        // Older saves kept the finished output but omitted the number of unbottled servings.
+        this.count = this.output.isPresent()
+                ? Math.clamp(view.getIntOr("RemainingServings", 1), 0, this.batchServings) : 0;
         this.patch = view.read("OutputPatch", DataComponentPatch.CODEC).orElse(DataComponentPatch.EMPTY);
     }
 
@@ -317,6 +325,8 @@ public class BrewingBarrelBlockEntity extends BlockEntity {
         super.saveAdditional(view);
         ContainerHelper.saveAllItems(view, this.inventory.getItems());
         this.recipeEntry.ifPresent(idEntry -> view.storeNullable("RecipeTarget", BrewingBarrelRecipe.IdEntry.CODEC, idEntry));
+        view.putInt("BatchServings", this.batchServings);
+        view.putInt("RemainingServings", this.count);
         view.putInt("BrewingTick", this.brewingTick);
         view.putInt("MaxBrewingTick", this.maxBrewingTick);
         this.output.ifPresent(stack -> view.storeNullable("Output", IngredientStack.CODEC, stack));

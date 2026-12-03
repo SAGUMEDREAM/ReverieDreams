@@ -120,6 +120,10 @@ final class GensokyoFarmlands {
     boolean reserved(BlockPos pos) {
         int i=index(pos.getX(),pos.getZ());return i>=0&&kinds[i]!=0&&pos.getY()>=grades[i]-4&&pos.getY()<=grades[i]+40;
     }
+    boolean fieldPathAtGrade(BlockPos pos) {
+        int i = index(pos.getX(), pos.getZ());
+        return i >= 0 && kinds[i] == 3 && grades[i] == pos.getY();
+    }
     private boolean protectedColumn(int x,int z) {
         int i=index(x,z);return i>=0&&authoredColumns[i];
     }

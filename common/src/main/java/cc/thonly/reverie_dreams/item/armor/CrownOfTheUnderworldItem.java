@@ -13,6 +13,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
 public class CrownOfTheUnderworldItem extends ArmorItem {
+    public interface Retaliation {
+        void reverie_dreams$allowRetaliation(LivingEntity attacker);
+    }
 
     public CrownOfTheUnderworldItem(Properties settings) {
         super(CrownOfTheUnderworldArmorMaterial.INSTANCE, ArmorType.HELMET, settings);

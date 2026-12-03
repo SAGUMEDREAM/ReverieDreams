@@ -2,173 +2,234 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoTreeProfile;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.*;
-import java.util.*;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
 import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.Span;
 import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.rockNoise;
 
-/** User-requested exterior gardens, matching the manual palace. Minecraft landscape adaptation. */
+/** Shallow exterior landscape, authored in the fixed palace chamber, above the service galleries. */
 final class GensokyoPalaceGardens {
-    // X of the central reactor beacon and the matching row of original palace glazing.
-    static final int PALACE_AXIS_X=3919;
-    private static final BlockState LEAVES=Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);
-    private static final List<int[]> LAMPS=lamps();
-    private static final Map<Long,List<Span>> GROVE=grove();
+    private static final int PALACE_WEST = 3824;
+    static final int PALACE_AXIS_X = PALACE_WEST + ReactorAxis.SKYLIGHT_FLOOR.getX();
+    private static final int NORTH_DOOR = 7680;
+    private static final int SOUTH_DOOR = 7768;
+    private static final int BASIN_Z = NORTH_DOOR - 32;
+    private static final int LAWN_Z = SOUTH_DOOR + 27;
+    static final int SOUTH_LIMIT = 7824;
+    private static final BlockState HEDGE = Blocks.AZALEA_LEAVES.defaultBlockState()
+            .setValue(LeavesBlock.PERSISTENT, true);
+    private static final Map<Long,List<Span>> GROVE = grove();
+
     private GensokyoPalaceGardens() {}
 
-    static void column(List<Span> spans,GensokyoMapData map,int x,int z) {
-        // Never write any block inside the original author's complete selection.
-        if(x>=3824&&x<=4016&&z>=7680&&z<=7768)return;
-        boolean front=z<7680;double q=ellipse(x,z,3920,front?7648:7796,front?90:85,front?31:27);
-        boolean apron=front&&z>=7673&&z<=7679&&x>=3824&&x<=4016;
-        boolean forecourt=front&&z>=7658&&z<=7679&&x>=3824&&x<=4016;
-        boolean spur=x>=3808&&x<=3920&&Math.abs(z-7816)<=3;
-        boolean entry=front&&(Math.abs(x-3910)<=2||Math.abs(x-3928)<=2)&&z>=7670&&z<=7679
-                ||!front&&rearDoor(x,z);
-        if(q>=1&&!spur&&!entry&&!apron&&!forecourt)return;
-        if(z<7616||z>7824)return;
-        int grade=map.seaLevel()-400;
-        boolean path=walkway(x,z)||apron;
-        int y=grade+(path||front?0:rearRelief(x,z));
-        spans.add(new Span(grade-3,y,Blocks.DIRT.defaultBlockState()));
-        double texture=rockNoise(x,z,6,641);
-        Block ground=path?(texture<-.12?Blocks.POLISHED_ANDESITE:Blocks.STONE_BRICKS):Blocks.MOSS_BLOCK;
-        if(!path&&q>.62&&texture<-.22)ground=Blocks.TUFF;
-        spans.add(new Span(y,y+1,ground.defaultBlockState()));
-        spans.add(new Span(y+1,Math.max(y+3,grade+8),Blocks.AIR.defaultBlockState()));
-        if(front&&z==7674&&x>=3832&&x<=4008&&Math.floorMod(x-3832,16)==0)
-            spans.add(new Span(y,y+1,Blocks.SEA_LANTERN.defaultBlockState()));
-        if(front&&ellipse(x,z,PALACE_AXIS_X,7648,8,5)<1) {
-            double pool=ellipse(x,z,PALACE_AXIS_X,7648,8,5);
-            spans.add(new Span(y-2,y+1,Blocks.SMOOTH_QUARTZ.defaultBlockState()));
-            if(pool<.48)spans.add(new Span(y,y+1,Blocks.WATER.defaultBlockState()));
-            else spans.add(new Span(y+1,y+2,Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState()));
-            if(x==PALACE_AXIS_X&&z==7648)spans.add(new Span(y,y+2,Blocks.SEA_LANTERN.defaultBlockState()));
+    static void column(List<Span> spans, GensokyoMapData map, int x, int z) {
+        // The palace, skylights, door blocks and the entire gallery selection are protected.
+        if (z >= NORTH_DOOR && z <= SOUTH_DOOR || z < 7616 || z > SOUTH_LIMIT) return;
+        int u = x - PALACE_AXIS_X;
+        boolean front = z < NORTH_DOOR;
+        int v = z - (front ? BASIN_Z : LAWN_Z);
+        boolean apron = front && z >= 7658 && Math.abs(u) <= 96;
+        boolean spur = !front && x >= 3808 && x <= PALACE_AXIS_X && Math.abs(z - 7816) <= 3;
+        if (!apron && !spur && ellipse(u,v,front ? 90 : 85,front ? 31 : 28) >= 1) return;
+
+        int grade = map.seaLevel() - 400;
+        boolean path = walkway(x,z);
+        int ground = grade + (front || path ? 0 : rearRelief(u,v));
+        put(spans,grade-3,ground,Blocks.DIRT);
+        put(spans,ground,ground+1,path ? paving(u,v,front) : Blocks.MOSS_BLOCK);
+        put(spans,ground+1,Math.max(grade+8,ground+4),Blocks.AIR);
+        if (path) return;
+        if (front) parterre(spans,u,v,ground);
+        else {
+            lawn(spans,u,v,ground);
+            GensokyoOldCapitalLandscape.treeColumn(spans,GROVE,grade,x,z);
+        }
+    }
+
+    static boolean walkway(int x, int z) {
+        int u = x - PALACE_AXIS_X;
+        if (z < NORTH_DOOR) {
+            int v = z - BASIN_Z;
+            if (z >= 7673 && Math.abs(u) <= 96) return true;
+            // The existing approach turns at the west leaf of the palace doors.
+            if (x <= 3913 && Math.abs(z-7668) <= 3 || Math.abs(x-3910) <= 3 && z >= 7665) return true;
+            if (Math.abs(x-3928) <= 2 && z >= 7667) return true;
+            int a = Math.abs(u), b = Math.abs(v);
+            int rim = Math.max(Math.max(a-9,b-6),a+b-12);
+            if (rim <= 0) return false;
+            return rim <= 3 || b <= 2 && a <= 66 || a <= 2
+                    || Math.abs(b-15) <= 2 && a <= 58
+                    || Math.abs(a-56) <= 2 && b <= 17
+                    || u >= -66 && u <= -62 && v >= 0 && v <= 20;
+        }
+        if (z <= SOUTH_DOOR) return false;
+        int v = z - LAWN_Z;
+        double q = ellipse(u,v,57,18);
+        double gradient = 2 * Math.hypot(u/(57.0*57),v/(18.0*18));
+        return gradient > 0 && Math.abs(q-1) <= 2*gradient
+                || Math.abs(u) <= 2
+                || (Math.abs(x-3910)<=2 || Math.abs(x-3928)<=2) && z<=7787
+                || Math.abs(z-7786)<=1 && x>=3908 && x<=3930
+                || Math.abs(z-7802)<=1 && x>=3863 && x<=3920
+                || Math.abs(z-7793)<=1 && x>=3919 && x<=3977
+                || x>=3808 && x<=3922 && Math.abs(z-7816)<=2
+                || Math.abs(u+35)<=1 && v>=2 && v<=7;
+    }
+
+    private static Block paving(int u, int v, boolean front) {
+        if (front && Math.abs(v)==2 && Math.abs(u)<=55 && Math.floorMod(u,14)==0) return Blocks.SEA_LANTERN;
+        if (front && (Math.abs(u)==2 || Math.abs(v)==2) && Math.abs(u)<57 && Math.abs(v)<16)
+            return Blocks.SMOOTH_QUARTZ;
+        if (front && v>=25 && (v==26 || v==30) && Math.abs(u)<=95)
+            return Math.floorMod(u,12)==0 ? Blocks.SEA_LANTERN : Blocks.POLISHED_DIORITE;
+        return front ? Blocks.STONE_BRICKS : Blocks.POLISHED_ANDESITE;
+    }
+
+    private static void parterre(List<Span> spans, int u, int v, int y) {
+        int a=Math.abs(u), b=Math.abs(v);
+        int rim=Math.max(Math.max(a-9,b-6),a+b-12);
+        if (rim<=0) {
+            put(spans,y-2,y+1,Blocks.SMOOTH_QUARTZ);
+            if (rim<0) put(spans,y,y+1,Blocks.WATER);
+            else put(spans,y+1,y+2,Blocks.SMOOTH_QUARTZ_SLAB);
+            if (u==0 && v==0) {
+                put(spans,y,y+1,Blocks.CHISELED_QUARTZ_BLOCK);
+                put(spans,y+1,y+2,Blocks.QUARTZ_PILLAR);
+                put(spans,y+2,y+3,Blocks.SEA_LANTERN);
+                put(spans,y+3,y+4,Blocks.SMOOTH_QUARTZ_SLAB);
+            }
             return;
         }
-        if(!path) {
-            if(!front && ground==Blocks.MOSS_BLOCK && rockNoise(x,z,3,653)>.30) {
-                Block plant=texture>.24?Blocks.FERN:texture<-.17?Blocks.AZALEA:Blocks.MOSS_CARPET;
-                spans.add(new Span(y+1,y+2,plant.defaultBlockState()));
+        // Four clipped-corner beds, with a white stone curb, green ribbon and rose medallions.
+        int d=Math.max(Math.max(a-52,17-a),Math.max(b-12,4-b));
+        d=Math.max(d,Math.abs(a-35)+Math.abs(b-8)-20);
+        if (d<=0) {
+            if (d==0) put(spans,y+1,y+2,Blocks.POLISHED_DIORITE_SLAB);
+            else if (d==-1) {
+                if (a%10==5) put(spans,y,y+1,Blocks.SEA_LANTERN);
+                spans.add(new Span(y+1,y+2,HEDGE));
             }
-            int[] centres=front?new int[]{3885,3955}:new int[]{3874,3966};
-            for(int cx:centres) {
-                int cz=front?7646:cx<3920?7788:7801;
-                double bed=ellipse(x,z,cx,cz,front?22:14,front?8:7);
-                if(bed<1.18) {
-                    spans.add(new Span(y,y+1,Blocks.DIRT.defaultBlockState()));
-                    if(bed>.87)spans.add(new Span(y+1,y+2,LEAVES));
-                    else if(Math.sin(x*.43)+Math.cos(z*.39)>1) {
-                        spans.add(new Span(y+1,y+2,Blocks.ROSE_BUSH.defaultBlockState().setValue(DoublePlantBlock.HALF,DoubleBlockHalf.LOWER)));
-                        spans.add(new Span(y+2,y+3,Blocks.ROSE_BUSH.defaultBlockState().setValue(DoublePlantBlock.HALF,DoubleBlockHalf.UPPER)));
-                    } else if(Math.sin(x*.31)-Math.cos(z*.47)>.2)
-                        spans.add(new Span(y+1,y+2,(x<cx?Blocks.PINK_TULIP:Blocks.LILY_OF_THE_VALLEY).defaultBlockState()));
-                    else if(front && rockNoise(x,z,4,691)>.05)
-                        spans.add(new Span(y+1,y+2,(texture>.18?Blocks.AZALEA:Blocks.MOSS_CARPET).defaultBlockState()));
-                    if(Math.abs(x-cx)==7&&Math.abs(z-cz)==3) {
-                        spans.add(new Span(y,y+1,Blocks.SEA_LANTERN.defaultBlockState()));
-                        spans.add(new Span(y+1,y+3,Blocks.AIR.defaultBlockState()));
-                        spans.add(new Span(y+1,y+2,Blocks.MOSS_CARPET.defaultBlockState()));
-                    }
+            else if ((a==35 || a==25 || a==45) && b==8) {
+                put(spans,y,y+1,Blocks.DIRT);
+                rose(spans,y);
+            } else if ((Math.abs(a-35)+Math.abs(b-8))%8==2) {
+                put(spans,y+1,y+2,Blocks.LILY_OF_THE_VALLEY);
+            }
+            return;
+        }
+        // Mark the west turn into the cloister with a pair of freestanding lantern piers.
+        if ((u==-68 || u==-60) && v==16 || (a==12 || a==60) && b==18) {
+            lanternPier(spans,y);
+        } else if (b==19 && a>=29 && a<=33) {
+            bench(spans,y,v<0 ? Direction.NORTH : Direction.SOUTH);
+        }
+    }
+
+    private static void lawn(List<Span> spans,int u,int v,int y) {
+        // Dry, open-front pet loggia approached from the west trail. Its floor is level with the trail.
+        int dx=Math.abs(u+35), dz=v+2;
+        if (dx<=5 && Math.abs(dz)<=3) {
+            put(spans,y,y+1,Blocks.POLISHED_DIORITE);
+            if (dx<=4 && Math.abs(dz)<=2) {
+                if (dx==4 && Math.abs(dz)==2) {
+                    put(spans,y+1,y+2,Blocks.CHISELED_STONE_BRICKS);
+                    put(spans,y+2,y+4,Blocks.QUARTZ_PILLAR);
+                } else if (dx<=2 && dz==-2) {
+                    put(spans,y+1,y+2,Blocks.DARK_OAK_SLAB);
                 }
             }
-            if(!front)for(var shrub:List.of(new int[]{3884,7808},new int[]{3951,7781})) {
-                double r=ellipse(x,z,shrub[0],shrub[1],4,3);
-                if(r<1) {
-                    spans.add(new Span(y,y+1,Blocks.DIRT.defaultBlockState()));
-                    spans.add(new Span(y+1,y+(r<.35?4:3),LEAVES));
+            if (Math.abs(dz)==3) put(spans,y+4,y+5,Blocks.DEEPSLATE_TILE_SLAB);
+            else {
+                int eave=y+4;
+                put(spans,eave,eave+1,Blocks.DEEPSLATE_TILES);
+                if (dz==0) put(spans,eave+1,eave+2,Blocks.DEEPSLATE_TILE_SLAB);
+                if (dx==0 && dz==0) spans.add(new Span(eave-1,eave,Blocks.LANTERN.defaultBlockState()
+                        .setValue(LanternBlock.HANGING,true)));
+            }
+            return;
+        }
+        // A gravel apron and two planted wings draw the rear walk towards the loggia.
+        // Leave its south side open for pets and the existing transverse path.
+        int side=Math.abs(u+35);
+        if (side<=10 && v>=2 && v<=7) {
+            if (side<=3) put(spans,y,y+1,Blocks.GRAVEL);
+            else if (side>=6 && v>=3) {
+                if (side==6 || side==10 || v==3 || v==7)
+                    put(spans,y,y+1,Blocks.POLISHED_DIORITE);
+                else {
+                    put(spans,y,y+1,Blocks.MOSS_BLOCK);
+                    put(spans,y+1,y+2,v==5 ? Blocks.AZURE_BLUET : Blocks.FERN);
                 }
             }
+            return;
         }
-        for(var lamp:LAMPS)if(x==lamp[0]&&z==lamp[1]) {
-            spans.add(new Span(y,y+3,Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState()));
-            spans.add(new Span(y+3,y+4,Blocks.LANTERN.defaultBlockState()));
+        // A quiet pet lawn and seats across the axis from the shelter.
+        if (u>=19 && u<=45 && v>=1 && v<=12) {
+            if (v==11 && u>=26 && u<=30) bench(spans,y,Direction.SOUTH);
+            else if (v==11 && (u==22 || u==42)) lanternPier(spans,y);
+            else if ((v==12 || u==45) && u>=34) spans.add(new Span(y+1,y+2,HEDGE));
+            return;
         }
-        if(!front)GensokyoOldCapitalLandscape.treeColumn(spans,GROVE,grade,x,z);
-    }
-
-    static boolean walkway(int x,int z) {
-        boolean front=z<7680;
-        var route=GensokyoOldHellTerrain.routeSample(GensokyoOldHellTerrain.MAIN,x,z);
-        if(route.floor()==-400&&route.distanceSquared()<=9)return true;
-        if(front&&z>=7673&&z<=7679&&x>=3824&&x<=4016)return true;
-        return path(x,z,front)||rearSpur(x,z)
-                ||front&&(Math.abs(x-3910)<=2||Math.abs(x-3928)<=2)&&z>=7670&&z<=7679
-                ||!front&&rearDoor(x,z);
-    }
-    private static boolean path(int x,int z,boolean front) {
-        int cz=front?7648:7796;
-        double rz=front?16:17,q=ellipse(x,z,PALACE_AXIS_X,cz,56,rz);
-        double gradient=2*Math.hypot((x-PALACE_AXIS_X)/(56.0*56),(z-cz)/(rz*rz));
-        if(gradient>0&&Math.abs(q-1)/gradient<=2)return true;
-        if(front) {
-            if(Math.abs(z-7668)<=2&&x>=3830&&x<=3910)return true;
-            if(z>=7673&&Math.abs(z-7675)<=2&&x>=3908&&x<=3930)return true;
-            if(Math.abs(x-PALACE_AXIS_X)<=2&&Math.abs(z-cz)>7)return true;
-            return Math.abs(Math.hypot(x-PALACE_AXIS_X,(z-cz)*1.35)-11)<2;
+        if ((u==-11 || u==11) && (v==17 || v==-13) || u%24==0 && v==24) {
+            lanternPier(spans,y);
+        } else if (Math.abs(u)>62 && ellipse(u,v,79,25)<1 && rockNoise(u,v,6,653)>.2) {
+            put(spans,y+1,y+2,Blocks.FERN);
         }
-        return Math.abs(x-PALACE_AXIS_X)<=2||Math.abs(z-7786)<=1&&x>=3908&&x<=3930
-                ||Math.abs(z-7802)<=1&&x>=3865&&x<=PALACE_AXIS_X
-                ||Math.abs(z-7793)<=1&&x>=PALACE_AXIS_X&&x<=3975;
     }
 
-    private static boolean rearDoor(int x,int z) {
-        return (Math.abs(x-3910)<=2||Math.abs(x-3928)<=2)&&z>=7769&&z<=7786;
+    private static void lanternPier(List<Span> spans,int y) {
+        put(spans,y+1,y+2,Blocks.CHISELED_STONE_BRICKS);
+        put(spans,y+2,y+3,Blocks.DIORITE_WALL);
+        put(spans,y+3,y+4,Blocks.LANTERN);
     }
 
-    private static boolean rearSpur(int x,int z) {
-        return x>=3808&&x<=3920&&Math.abs(z-7816)<=2;
+    private static void bench(List<Span> spans,int y,Direction back) {
+        spans.add(new Span(y+1,y+2,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,back)));
     }
 
-    private static boolean rearWalk(int x,int z) {
-        return z>=7769&&(path(x,z,false)||rearDoor(x,z)||rearSpur(x,z));
+    private static void rose(List<Span> spans,int y) {
+        var rose=Blocks.ROSE_BUSH.defaultBlockState();
+        spans.add(new Span(y+1,y+2,rose.setValue(DoublePlantBlock.HALF,DoubleBlockHalf.LOWER)));
+        spans.add(new Span(y+2,y+3,rose.setValue(DoublePlantBlock.HALF,DoubleBlockHalf.UPPER)));
     }
 
-    private static int rearRelief(int x,int z) {
-        double nearWall=Math.clamp((z-7771)/10.0,0,1);
-        double outer=Math.clamp((1-ellipse(x,z,3920,7796,85,27))*4,0,1);
-        int height=Math.max(0,(int)Math.round(nearWall*outer*(1.5+2.2*rockNoise(x,z,15,659)+1.2*rockNoise(x,z,6,661))));
-        for(int step=1;step<=height;step++)
-            if(rearWalk(x-step,z)||rearWalk(x+step,z)||rearWalk(x,z-step)||rearWalk(x,z+step))return step-1;
-        return height;
+    private static int rearRelief(int u,int v) {
+        if (Math.abs(u)<60 || ellipse(u,v,81,25)>=1) return 0;
+        double edge=Math.min(1,(Math.abs(u)-60)/7.0);
+        return (int)Math.round(edge*(1.5+rockNoise(u,v,10,659)));
     }
 
     private static Map<Long,List<Span>> grove() {
         var plantings=new ArrayList<GensokyoOldCapitalLandscape.Planting>();
-        for(int[] p : List.of(new int[]{3851,7797},new int[]{3875,7796},new int[]{3895,7794},
-                new int[]{3906,7808},new int[]{3940,7785},new int[]{3948,7804},
-                new int[]{3960,7805},new int[]{3983,7802})) {
-            boolean cherry=plantings.size()%3==1;
-            plantings.add(new GensokyoOldCapitalLandscape.Planting(p[0],p[1],rearRelief(p[0],p[1]),
-                    cherry?GensokyoTreeProfile.YOUNG_CHERRY:GensokyoTreeProfile.UNDERSTORY_OAK,
-                    cherry?Blocks.CHERRY_LOG:Blocks.DARK_OAK_LOG,
-                    cherry?Blocks.CHERRY_LEAVES:Blocks.DARK_OAK_LEAVES));
+        for (int[] point : List.of(new int[]{-71,-5},new int[]{-66,7},new int[]{-19,-1},
+                new int[]{18,9},new int[]{64,-10},new int[]{72,4})) {
+            int u=point[0],v=point[1];
+            boolean cherry=u==-19 || u==64;
+            plantings.add(new GensokyoOldCapitalLandscape.Planting(PALACE_AXIS_X+u,LAWN_Z+v,rearRelief(u,v),
+                    cherry ? GensokyoTreeProfile.YOUNG_CHERRY : GensokyoTreeProfile.UNDERSTORY_OAK,
+                    cherry ? Blocks.CHERRY_LOG : Blocks.DARK_OAK_LOG,
+                    cherry ? Blocks.CHERRY_LEAVES : Blocks.DARK_OAK_LEAVES));
         }
         return GensokyoOldCapitalLandscape.trees(plantings,(plant,point)->{
-            int x=plant.x()+point.x(),z=plant.z()+point.z(),y=plant.ground()+1+point.y();
-            return z>7768 && z<=7824 && ellipse(x,z,3920,7796,85,27)<1
-                    && (!rearWalk(x,z)||y>=8);
+            int x=plant.x()+point.x(), z=plant.z()+point.z();
+            return z>SOUTH_DOOR && z<=7824 && ellipse(x-PALACE_AXIS_X,z-LAWN_Z,85,28)<1
+                    && !walkway(x,z)
+                    && !(Math.abs(x-(PALACE_AXIS_X-35))<=6 && Math.abs(z-(LAWN_Z-2))<=4);
         });
     }
 
-    private static double ellipse(double x,double z,double cx,double cz,double rx,double rz) {
-        return Math.pow((x-cx)/rx,2)+Math.pow((z-cz)/rz,2);
+    private static double ellipse(int x,int z,int rx,int rz) {
+        return x*(double)x/(rx*rx)+z*(double)z/(rz*rz);
     }
-    private static List<int[]> lamps() {
-        var out=new ArrayList<int[]>();
-        for(int cz:new int[]{7648,7796})for(int i=0;i<16;i++) {
-            double angle=i*Math.PI/8;
-            int x=PALACE_AXIS_X+(int)Math.round(61*Math.cos(angle)),z=cz+(int)Math.round((cz==7648?21:22)*Math.sin(angle));
-            for(int attempt=0;attempt<4&&walkway(x,z);attempt++){x+=3;z+=z>cz?2:-2;}
-            if(z<7680||z>7768)out.add(new int[]{x,z});
-        }
-        // Low lights at the new garden routes and seams, outside their five-block walking width.
-        for(int z:new int[]{7628,7636,7660,7668,7772,7784,7792,7800,7808,7817,7820})out.add(new int[]{3923,z});
-        out.addAll(List.of(new int[]{3908,7648},new int[]{3932,7648},new int[]{3906,7678},new int[]{3932,7678},new int[]{3906,7770},new int[]{3932,7770}));
-        for(int x=3836;x<=3908;x+=8)out.add(new int[]{x,7819});
-        out.removeIf(p->walkway(p[0],p[1]));
-        return List.copyOf(out);
+
+    private static void put(List<Span> spans,int bottom,int top,Block block) {
+        spans.add(new Span(bottom,top,block.defaultBlockState()));
     }
 }

@@ -104,11 +104,11 @@ class LunarArsenalResourcesTest {
             var language = json(ASSETS + "lang/" + locale + ".json");
             Set<String> names = new HashSet<>();
             for (var type : LunarWeaponType.values()) for (var id : new String[]{type.itemPath(), type.magazinePath()}) {
-                String key = "dyeItem.reverie_dreams." + id;
+                String key = "item.reverie_dreams." + id;
                 assertTrue(names.add(language.get(key).getAsString()), locale + ':' + id);
                 assertFalse(language.get(key + ".description").getAsString().isBlank());
             }
-            assertFalse(language.get("dyeItem.reverie_dreams.lunar_weapon.controls").getAsString().isBlank());
+            assertFalse(language.get("item.reverie_dreams.lunar_weapon.controls").getAsString().isBlank());
         }
     }
 

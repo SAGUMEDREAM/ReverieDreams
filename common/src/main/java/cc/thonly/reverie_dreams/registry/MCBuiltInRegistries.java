@@ -12,6 +12,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
@@ -53,6 +54,7 @@ public class MCBuiltInRegistries {
     public static final DeferredRegister<VillagerProfession> VILLAGER_PROFESSION = get(Registries.VILLAGER_PROFESSION);
     public static final DeferredRegister<CriterionTrigger<?>> CRITERION_TRIGGER = get(Registries.TRIGGER_TYPE);
     public static final DeferredRegister<GameRule<?>> GAME_RULE = get(Registries.GAME_RULE);
+    public static final DeferredRegister<TicketType> TICKET_TYPE = get(Registries.TICKET_TYPE);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TAB = get(Registries.CREATIVE_MODE_TAB);
     public static final DeferredRegister<Feature<?>> FEATURE = get(Registries.FEATURE);
     public static final DeferredRegister<MapCodec<? extends ChunkGenerator>> CHUNK_GENERATOR = get(Registries.CHUNK_GENERATOR);

@@ -66,8 +66,8 @@ public class ItemStackTemplateHelper {
         String translationKey = template.item()
                 .unwrapKey()
                 .map(key -> template.item().value().getDescriptionId())
-                .orElse("dyeItem.unknown");
-        Component result = translationKey.equals("dyeItem.unknown") ? CommonComponents.EMPTY : Component.translatable(translationKey);
+                .orElse("item.unknown");
+        Component result = translationKey.equals("item.unknown") ? CommonComponents.EMPTY : Component.translatable(translationKey);
         return getOrDefault(template, DataComponents.ITEM_NAME, result);
     }
 

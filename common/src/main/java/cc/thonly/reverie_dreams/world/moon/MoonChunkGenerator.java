@@ -1,10 +1,17 @@
 package cc.thonly.reverie_dreams.world.moon;
 
+import cc.thonly.reverie_dreams.world.gen.RDBuiltinStructureSets;
+import cc.thonly.reverie_dreams.world.gen.RDBuiltinStructures;
+import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCitySiteState;
+import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCoast;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
@@ -21,14 +28,16 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.ToDoubleBiFunction;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.ToDoubleBiFunction;
 
 /**
  * Retains the previous noise surface as a ceiling, then cuts seeded basins into it.
@@ -41,6 +50,28 @@ public final class MoonChunkGenerator extends ChunkGenerator {
     private final MoonBiomeSource source;
     private final Holder<NoiseGeneratorSettings> settings;
     private final NoiseBasedChunkGenerator baseline;
+    private java.nio.file.Path worldRoot;
+    public void bindWorldRoot(java.nio.file.Path root) { worldRoot = root; }
+
+    private volatile LunarCoast coast;
+    private volatile cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCity city;
+    public LunarCoast lunarCoast() { return coast; }
+
+    @Override
+    public Pair<BlockPos, Holder<Structure>> findNearestMapStructure(
+            ServerLevel level, HolderSet<Structure> targets,
+            BlockPos origin, int radius, boolean skipReferenced) {
+        var key = RDBuiltinStructures.LUNAR_CITY;
+        var cityTarget = targets.stream().filter(holder -> holder.is(key)).findFirst();
+        if (coast == null || cityTarget.isEmpty()) {
+            return super.findNearestMapStructure(level, targets, origin, radius, skipReferenced);
+        }
+        var landmark = Pair.of(coast.arrival(), cityTarget.get());
+        if (targets.size() == 1) return landmark;
+        var other = super.findNearestMapStructure(level, targets, origin, radius, skipReferenced);
+        return other == null || origin.distSqr(landmark.getFirst()) < origin.distSqr(other.getFirst()) ? landmark : other;
+    }
+
     private volatile long seed;
     private volatile ToDoubleBiFunction<Integer, Integer> reliefStrength = (x, z) -> 1;
 
@@ -71,6 +102,19 @@ public final class MoonChunkGenerator extends ChunkGenerator {
     public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> structures, RandomState random, long seed) {
         this.seed = seed;
         source.bindSeed(seed);
+        if (source.coastalGeneration() && structures.get(RDBuiltinStructureSets.MOON_STRUCTURES).isPresent()
+                && structures.getOrThrow(RDBuiltinStructureSets.MOON_STRUCTURES).value().placement() instanceof RandomSpreadStructurePlacement spread) {
+            try {
+                coast = worldRoot == null ? LunarCoast.select(seed, spread)
+                        : LunarCitySiteState.reserve(worldRoot, seed, LunarCoast.candidates(seed, spread));
+            } catch (java.io.IOException failure) {
+                org.slf4j.LoggerFactory.getLogger(MoonChunkGenerator.class).error("Could not preflight lunar city site", failure);
+                coast = null;
+            }
+            source.bindCoast(coast);
+            if (coast != null) city = new cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCity(coast);
+            if (coast == null) org.slf4j.LoggerFactory.getLogger(MoonChunkGenerator.class).warn("No compatible lunar coast candidate");
+        }
         return super.createState(structures, random, seed);
     }
 
@@ -84,10 +128,12 @@ public final class MoonChunkGenerator extends ChunkGenerator {
                     int oldTop = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
                     MoonTerrain.Sample sample = MoonTerrain.sample(seed, wx, wz);
                     double strength = reliefStrength.applyAsDouble(wx, wz);
-                    int floor = sample.floor(oldTop, strength), water = sample.waterTop(oldTop, floor, strength);
-                    for (int y = MoonTerrain.MIN_Y; y <= oldTop; y++) {
-                        BlockState state = stateAt(chunk.getBlockState(pos.set(wx, y, wz)), wx, y, wz, floor, water, sample, strength);
-                        chunk.setBlockState(pos, state, Block.UPDATE_NONE);
+                    int floor = floorAt(wx, wz, oldTop, sample, strength), water = waterAt(wx, wz, oldTop, floor, sample, strength);
+                    var caves = new MoonTerrain.CaveColumn(seed, wx, wz);
+                    for (int y = MoonTerrain.MIN_Y; y <= Math.max(floor, Math.max(oldTop, water)); y++) {
+                        BlockState original = chunk.getBlockState(pos.set(wx, y, wz));
+                        BlockState state = stateAt(y > oldTop ? settings.value().defaultBlock() : original, wx, y, wz, floor, water, sample, strength, caves);
+                        if (state != original) chunk.setBlockState(pos, state, Block.UPDATE_NONE);
                     }
                 }
             Heightmap.primeHeightmaps(chunk, Set.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
@@ -95,11 +141,30 @@ public final class MoonChunkGenerator extends ChunkGenerator {
         });
     }
 
-    private BlockState stateAt(BlockState original, int x, int y, int z, int floor, int water, MoonTerrain.Sample sample, double strength) {
+    private int floorAt(int x, int z, int oldTop, MoonTerrain.Sample sample, double strength) {
+        int floor = sample.floor(oldTop, strength);
+        return coast == null ? floor : coast.floor(x,z,floor,sample,strength);
+    }
+
+    private int waterAt(int x, int z, int oldTop, int floor, MoonTerrain.Sample sample, double strength) {
+        if (coast != null && strength == 1 && sample.iceWeight() == 0 && sample.seaWeight() == 0
+                && floor < MoonTerrain.SEA_LEVEL && coast.ocean(x,z,sample)) return MoonTerrain.SEA_LEVEL;
+        return sample.waterTop(oldTop,floor,strength);
+    }
+
+    private BlockState stateAt(BlockState original, int x, int y, int z, int floor, int water, MoonTerrain.Sample sample, double strength, MoonTerrain.CaveColumn caves) {
         if (y == MoonTerrain.MIN_Y)
             return Blocks.BEDROCK.defaultBlockState();
         if (y > floor)
             return y <= water ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+        if (coast != null && strength == 1 && sample.seaWeight() == 0 && sample.iceWeight() == 0
+                && y >= floor - 1 && coast.isQuayBank(x,z)) {
+            int u = coast.localX(x,z), v = coast.localZ(x,z);
+            double seam = MoonTerrain.noise(seed + 907, u, v, 17);
+            if (floor <= MoonTerrain.SEA_LEVEL + 3 + seam * 2) return Blocks.CALCITE.defaultBlockState();
+            if (floor > 9 + seam * 4 && seam > -.32) return Blocks.MOSS_BLOCK.defaultBlockState();
+            return (seam < -.36 ? Blocks.TUFF : Blocks.ANDESITE).defaultBlockState();
+        }
         if (strength > 0 && y >= floor - 3) {
             return switch (sample.region()) {
                 case BASALT_MARE -> (y == floor ? Blocks.SMOOTH_BASALT : Blocks.BASALT).defaultBlockState();
@@ -110,7 +175,7 @@ public final class MoonChunkGenerator extends ChunkGenerator {
             };
         }
         if (y < MoonTerrain.LEGACY_MIN_Y)
-            return MoonTerrain.cave(seed, x, y, z, floor) ? Blocks.AIR.defaultBlockState() : settings.value().defaultBlock();
+            return caves.cave(y, floor) ? Blocks.AIR.defaultBlockState() : settings.value().defaultBlock();
         return original.is(Blocks.BEDROCK) ? settings.value().defaultBlock() : original;
     }
 
@@ -119,7 +184,7 @@ public final class MoonChunkGenerator extends ChunkGenerator {
         int oldTop = baseline.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random) - 1;
         MoonTerrain.Sample sample = MoonTerrain.sample(seed, x, z);
         double strength = reliefStrength.applyAsDouble(x, z);
-        int floor = sample.floor(oldTop, strength), water = sample.waterTop(oldTop, floor, strength);
+        int floor = floorAt(x, z, oldTop, sample, strength), water = waterAt(x, z, oldTop, floor, sample, strength);
         return (type.isOpaque().test(Blocks.WATER.defaultBlockState()) ? water : floor) + 1;
     }
 
@@ -129,11 +194,12 @@ public final class MoonChunkGenerator extends ChunkGenerator {
         int oldTop = baseline.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random) - 1;
         MoonTerrain.Sample sample = MoonTerrain.sample(seed, x, z);
         double strength = reliefStrength.applyAsDouble(x, z);
-        int floor = sample.floor(oldTop, strength), water = sample.waterTop(oldTop, floor, strength);
+        int floor = floorAt(x, z, oldTop, sample, strength), water = waterAt(x, z, oldTop, floor, sample, strength);
         BlockState[] states = new BlockState[MoonTerrain.HEIGHT];
+        var caves = new MoonTerrain.CaveColumn(seed, x, z);
         Arrays.fill(states, Blocks.AIR.defaultBlockState());
-        for (int y = MoonTerrain.MIN_Y; y <= oldTop; y++)
-            states[y - MoonTerrain.MIN_Y] = stateAt(original.getBlock(y), x, y, z, floor, water, sample, strength);
+        for (int y = MoonTerrain.MIN_Y; y <= Math.max(floor, Math.max(oldTop, water)); y++)
+            states[y - MoonTerrain.MIN_Y] = stateAt(y > oldTop ? settings.value().defaultBlock() : original.getBlock(y), x, y, z, floor, water, sample, strength, caves);
         return new NoiseColumn(MoonTerrain.MIN_Y, states);
     }
 
@@ -148,7 +214,7 @@ public final class MoonChunkGenerator extends ChunkGenerator {
         // passages here, before decoration, so their walls can receive ore veins.
         var passages = MoonCaves.passages(seed, chunk.getPos().x(), chunk.getPos().z(), (x, z) -> {
             int oldTop = baseline.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random) - 1;
-            return MoonTerrain.sample(seed, x, z).floor(oldTop, reliefStrength.applyAsDouble(x, z));
+            return floorAt(x,z,oldTop,MoonTerrain.sample(seed,x,z),reliefStrength.applyAsDouble(x,z));
         });
         var pos = new BlockPos.MutableBlockPos();
         Block rock = settings.value().defaultBlock().getBlock();
@@ -156,25 +222,33 @@ public final class MoonChunkGenerator extends ChunkGenerator {
             for (int z = 0; z < 16; z++) {
                 int wx = chunk.getPos().getMinBlockX() + x, wz = chunk.getPos().getMinBlockZ() + z;
                 int floor = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
-                boolean open = reliefStrength.applyAsDouble(wx, wz) >= 0.999 && MoonCaves.canOpenSurface(seed, wx, wz);
+                boolean surveyedRavine = city != null && city.crossing() != null && city.crossing().opens(coast.localX(wx,wz),coast.localZ(wx,wz));
+                boolean open = !passages.isEmpty() && (surveyedRavine || coast == null || !coast.near(wx,wz) || coast.floor(wx,wz,MoonTerrain.MAX_Y,MoonTerrain.sample(seed,wx,wz),1)==MoonTerrain.MAX_Y) && reliefStrength.applyAsDouble(wx, wz) >= 0.999 && MoonCaves.canOpenSurface(seed, wx, wz);
                 var cuts = passages.stream().map(p -> p.cut(wx, wz, floor, open)).filter(Objects::nonNull).toList();
+                var caves = new MoonTerrain.CaveColumn(seed, wx, wz);
                 for (int y = MoonTerrain.MIN_Y + 11; y <= floor; y++) {
-                    var original = chunk.getBlockState(pos.set(wx, y, wz));
-                    if (!original.is(rock) && !original.is(Blocks.BASALT) && !original.is(Blocks.SMOOTH_BASALT)
-                            && !original.is(Blocks.CALCITE))
-                        continue;
-                    boolean carve = MoonTerrain.cave(seed, wx, y, wz, floor);
+                    boolean carve = caves.cave(y, floor);
                     if (!carve)
                         for (var cut : cuts)
                             if (cut.contains(y)) {
                                 carve = true;
                                 break;
                             }
-                    if (carve)
-                        chunk.setBlockState(pos, Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_NONE);
+                    if (carve) {
+                        var original = chunk.getBlockState(pos.set(wx, y, wz));
+                        if (original.is(rock) || original.is(Blocks.BASALT) || original.is(Blocks.SMOOTH_BASALT)
+                                || original.is(Blocks.CALCITE))
+                            chunk.setBlockState(pos, Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_NONE);
+                    }
                 }
             }
         Heightmap.primeHeightmaps(chunk, Set.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
+    }
+
+    @Override
+    public void applyBiomeDecoration(net.minecraft.world.level.WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+        super.applyBiomeDecoration(level,chunk,structures);
+        if (city != null) city.place(level,chunk);
     }
 
     @Override

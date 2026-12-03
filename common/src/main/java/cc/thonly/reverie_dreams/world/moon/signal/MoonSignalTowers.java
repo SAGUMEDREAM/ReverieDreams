@@ -140,8 +140,12 @@ public final class MoonSignalTowers {
                 common.title(text("title")).setPause(false).setCanCloseWithEscape(true);
                 common.addTextBody(text(tower.repaired() ? "online" : "stage", tower.stage(), 3), 320);
                 if (!tower.repaired()) {
-                    var needed = part(tower.stage());
-                    common.addTextBody(text("need", needed.getHoverName(), needed.getCount(), player.getInventory().countItem(needed.getItem())), 320);
+                    for (int stage = 0; stage < 3; stage++) {
+                        var needed = part(stage);
+                        int remaining = stage < tower.stage() ? 0 : needed.getCount();
+                        common.addTextBody(text("parts_progress", needed.getHoverName(), needed.getCount(), remaining,
+                                player.getInventory().countItem(needed.getItem())), 320);
+                    }
                     common.addTextBody(text("parts_hint"), 320);
                     common.addTextBody(text("recipe." + tower.stage()), 320);
                 } else {

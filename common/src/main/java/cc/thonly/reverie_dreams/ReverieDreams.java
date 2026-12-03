@@ -224,7 +224,6 @@ public class ReverieDreams {
     private static void registerGameplayEvents() {
         MoonSignalTowers.initialize();
         EntityEvent.LIVING_DEATH.register(CommonEventHandlers::onLivingEntityDeathByDanmaku);
-        EntityEvent.LIVING_HURT.register(CommonEventHandlers::onModifyingLivingEntityDamageByUndeadSilverDamage);
         ItemEvent.ITEM_ATTACK_HIT.register(CommonEventHandlers::onPostByFrozenEnchantment);
         ItemEvent.ITEM_ATTACK_HIT.register(CommonEventHandlers::onPostByChargeEnchantment);
         ItemEvent.ITEM_HIT_BLOCK.register(CommonEventHandlers::onAttackingBlockChangeCameraFov);
@@ -251,6 +250,8 @@ public class ReverieDreams {
     }
 
     public static void registerClientboundPackets() {
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, TimeFieldPacket.TYPE, TimeFieldPacket.CODEC,
+                (packet, context) -> ClientNetworkingHandlers.safeHandleClient(() -> ClientNetworkingHandlers.onTimeField(packet)));
         NetworkManager.registerReceiver(
                 NetworkManager.Side.S2C,
                 LunarReloadPosePacket.PACKET_ID,
@@ -380,6 +381,7 @@ public class ReverieDreams {
 
         TickEvent.SERVER_POST.register(ServerEventHandlers::onServerTickInstallGensokyo);
         TickEvent.SERVER_POST.register(DelayedTask::tick);
+        TickEvent.SERVER_POST.register(cc.thonly.reverie_dreams.world.time.TimeFields::tick);
         TickEvent.SERVER_POST.register(ServerPlayerComponentManager::tickByServer);
         TickEvent.SERVER_POST.register(ParticleTickerManager::tick);
         TickEvent.SERVER_POST.register(ServerPlayerInputManagerAccess::tick);

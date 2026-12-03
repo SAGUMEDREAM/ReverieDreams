@@ -4,8 +4,8 @@ package cc.thonly.reverie_dreams.item.weapon;
  * Game balance for the Lunar Capital's numbered weapon series.
  */
 public enum LunarWeaponType {
-    RIFLE(1, "rifle", 30, 2, 40, 4.0f, 1, 3.2f, .6f, 1.3f, 30, true),
-    PISTOL(2, "pistol", 12, 7, 26, 6.0f, 1, 3.5f, .5f, 2.0f, 24, false),
+    RIFLE(1, "rifle", 30, 3, 40, 4.0f, 1, 3.2f, .6f, 1.3f, 30, true),
+    PISTOL(2, "pistol", 15, 7, 26, 6.0f, 1, 3.5f, .5f, 2.0f, 24, false),
     SHOTGUN(3, "shotgun", 8, 16, 56, 2.5f, 8, 3.0f, 6.5f, 4.0f, 7, false),
     SMG(4, "smg", 40, 1, 36, 1.75f, 1, 3.0f, 1.8f, .8f, 18, true),
     // 10 blocks/tick × 24 ticks preserves the previous nominal range (4 × 60).

@@ -17,7 +17,7 @@ import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14
  * Source: E:/Temp/rd-ecl-continuation-20261116/th14/ecl/st04bs2.ecl.txt.
  */
 final class Stage04B {
-    private static final String YATSU = "dyeItem.reverie_dreams.spellcard.character.tsukumo_yatsuhashi";
+    private static final String YATSU = "item.reverie_dreams.spellcard.character.tsukumo_yatsuhashi";
     private static final int WHITE = 0xE8E8F0;
     private static final int VIOLET = 0x9C6CC8;
 

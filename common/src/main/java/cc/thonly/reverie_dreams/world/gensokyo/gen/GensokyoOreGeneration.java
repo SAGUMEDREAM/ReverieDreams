@@ -23,7 +23,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.OreFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 
 import java.util.HashMap;
@@ -132,7 +132,7 @@ public final class GensokyoOreGeneration {
         Map<Band, Map<Holder<Biome>, Boolean>> biomeChecks = new HashMap<>();
         for (Band band : BANDS) {
             ConfiguredFeature<?, ?> feature = features.getOrThrow(band.feature).value();
-            if (feature.feature() != Feature.ORE || !(feature.config() instanceof OreConfiguration config))
+            if (!(feature.feature() instanceof OreFeature) || !(feature.config() instanceof OreConfiguration config))
                 continue;
             seedBand(random, decorationSeed, band);
             int count = band.sampleCount(random);

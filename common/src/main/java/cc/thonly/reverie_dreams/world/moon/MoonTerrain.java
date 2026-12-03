@@ -58,6 +58,7 @@ public final class MoonTerrain {
                 double px = (gx + 0.18 + unit(seed, gx, gz) * 0.64) * spacing;
                 double pz = (gz + 0.18 + unit(seed + 1, gx, gz) * 0.64) * spacing;
                 double radius = spacing * (sparse ? 0.13 : 0.15) + unit(seed + 2, gx, gz) * spacing * 0.16;
+                if (Math.abs(x - px) >= radius || Math.abs(z - pz) >= radius) continue;
                 double distance = Math.hypot(x - px, z - pz) / radius;
                 bowl = Math.max(bowl, 1 - smooth(0, 1, distance));
             }
@@ -84,6 +85,35 @@ public final class MoonTerrain {
         double first = lerp(t, noise(seed + layer * 31L, x, z, 80), noise(seed + (layer + 1) * 31L, x, z, 80));
         double second = lerp(t, noise(seed + 613 + layer * 41L, x, z, 64), noise(seed + 613 + (layer + 1) * 41L, x, z, 64));
         return Math.abs(first) < 0.10 && Math.abs(second) < 0.16;
+    }
+
+    /** The four lattice samples stay constant for every 48 blocks in a vertical scan. */
+    static final class CaveColumn {
+        final long seed;
+        final int x, z;
+        int lastLayer = Integer.MIN_VALUE;
+        double a, b, c, d;
+
+        CaveColumn(long seed, int x, int z) {
+            this.seed = seed;
+            this.x = x;
+            this.z = z;
+        }
+
+        boolean cave(int y, int floor) {
+            if (y <= MIN_Y + 10 || y > floor - 12) return false;
+            double yy = y / 48.0;
+            int layer = (int) Math.floor(yy);
+            if (layer != lastLayer) {
+                a = noise(seed + layer * 31L, x, z, 80);
+                b = noise(seed + (layer + 1) * 31L, x, z, 80);
+                c = noise(seed + 613 + layer * 41L, x, z, 64);
+                d = noise(seed + 613 + (layer + 1) * 41L, x, z, 64);
+                lastLayer = layer;
+            }
+            double t = smooth(0, 1, yy - layer);
+            return Math.abs(lerp(t, a, b)) < 0.10 && Math.abs(lerp(t, c, d)) < 0.16;
+        }
     }
 
     public static double unit(long seed, int x, int z) {

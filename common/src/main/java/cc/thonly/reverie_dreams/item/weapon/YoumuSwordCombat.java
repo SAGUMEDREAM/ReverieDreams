@@ -325,7 +325,7 @@ public final class YoumuSwordCombat {
         world.playSound(null, player.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1, 1.5f);
         world.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getEyeY(), player.getZ(), 1, 0, 0, 0, 0);
         YoumuSwordFeedback.impact(world, player.getEyePosition().add(player.getLookAngle().scale(.8)));
-        actionBar(player, Component.translatable(paired ? "dyeItem.reverie_dreams.youmu.counter_ready" : "dyeItem.reverie_dreams.youmu.parried"));
+        actionBar(player, Component.translatable(paired ? "item.reverie_dreams.youmu.counter_ready" : "item.reverie_dreams.youmu.parried"));
         return true;
     }
 

@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_ingot": {
+    "has_nightmare_crystal": {
       "conditions": {
         "items": [
           {
-            "items": "reverie_dreams:dream_crystal_fragment"
+            "items": "reverie_dreams:nightmare_crystal"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_ingot"
+      "has_nightmare_crystal"
     ]
   ],
   "rewards": {

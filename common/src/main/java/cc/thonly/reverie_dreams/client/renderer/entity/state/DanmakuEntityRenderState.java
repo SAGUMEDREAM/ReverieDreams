@@ -11,6 +11,10 @@ import net.minecraft.world.phys.Vec3;
 public class DanmakuEntityRenderState extends EntityRenderState {
     public boolean alignToFlight;
     public Vec3 flight = Vec3.ZERO;
+    public Vec3 trailVelocity = Vec3.ZERO;
+    public Vec3 trailAcceleration = Vec3.ZERO;
+    public double trailTicks;
+    public int trailColor;
     public boolean yinYang;
     public ItemStackRenderState itemRenderState;
     public OrbSpriteCache.Sprite orbSprite;

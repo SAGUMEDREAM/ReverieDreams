@@ -34,6 +34,7 @@ public class SpellcardItem extends Item {
     public static ItemStack createCard(Identifier patternId) {
         ItemStack stack = RDItems.SPELLCARD.createStack();
         stack.set(RDDataComponentTypes.DANMAKU_PATTERN.value(), patternId);
+        SpellcardCooldown.ensureGroup(stack, patternId);
         stack.set(DataComponents.DYED_COLOR, new DyedItemColor(DanmakuDefaults.difficultyColor(patternId)));
         return stack;
     }
@@ -55,13 +56,15 @@ public class SpellcardItem extends Item {
             if (itemStack.getDamageValue() >= itemStack.getMaxDamage()) {
                 return InteractionResult.FAIL;
             }
-            SpellcardCooldown.ensureGroup(itemStack);
+            Identifier patternId = itemStack.get(RDDataComponentTypes.DANMAKU_PATTERN.value());
+            LegacySpellcardDefinition definition = itemStack.get(RDDataComponentTypes.SPELL_CARD_COMPONENT.value());
+            if (patternId == null && definition == null) return InteractionResult.PASS;
+            SpellcardCooldown.ensureGroup(itemStack, patternId != null ? patternId : definition.cooldownPattern());
             if (cooldowns.isOnCooldown(itemStack)) {
                 return InteractionResult.FAIL;
             }
 
             // 新 STG 引擎：danmaku_pattern 组件指向图案注册表
-            Identifier patternId = itemStack.get(RDDataComponentTypes.DANMAKU_PATTERN.value());
             if (patternId != null) {
                 DanmakuPatternRuntime runtime = DanmakuPatternRuntime.cast(world, player, patternId);
                 if (runtime == null) {
@@ -74,10 +77,7 @@ public class SpellcardItem extends Item {
             }
 
             // 旧版符卡：保留兼容
-            LegacySpellcardDefinition definition = itemStack.get(RDDataComponentTypes.SPELL_CARD_COMPONENT.value());
-            if (definition == null) {
-                return InteractionResult.PASS;
-            }
+
             LegacySpellcardRuntime.startFromPlayer(definition, world, player);
             cooldowns.addCooldown(itemStack, 40);
             damageSpellcard(player, itemStack);

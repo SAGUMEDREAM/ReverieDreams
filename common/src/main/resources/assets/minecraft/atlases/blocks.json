@@ -1,0 +1,19 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "reverie_dreams:block/orb_ore",
+        "reverie_dreams:block/deepslate_orb_ore"
+      ],
+      "palette_key": "reverie_dreams:palette/orb_ore_key",
+      "permutations": {
+        "red": "reverie_dreams:palette/orb_ore_red",
+        "yellow": "reverie_dreams:palette/orb_ore_yellow",
+        "green": "reverie_dreams:palette/orb_ore_green",
+        "blue": "reverie_dreams:palette/orb_ore_blue",
+        "purple": "reverie_dreams:palette/orb_ore_purple"
+      }
+    }
+  ]
+}

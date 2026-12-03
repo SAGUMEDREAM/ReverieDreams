@@ -34,7 +34,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -66,26 +65,6 @@ import java.util.List;
 
 @SuppressWarnings({"resource", "SameReturnValue", "deprecation", "JavaExistingMethodCanBeUsed", "UnusedReturnValue"})
 public class CommonEventHandlers {
-
-    // 银质物品对亡灵伤害
-    public static EventResult onModifyingLivingEntityDamageByUndeadSilverDamage(LivingEntity entity, DamageSource damageSource, float damageAmount) {
-        Entity directEntity = damageSource.getDirectEntity();
-        if (!(directEntity instanceof LivingEntity attacker)) {
-            return EventResult.pass();
-        }
-        if (attacker.level().isClientSide()) {
-            return EventResult.pass();
-        }
-        if (!entity.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD)) {
-            return EventResult.pass();
-        }
-        ItemStack itemInHand = attacker.getItemInHand(InteractionHand.MAIN_HAND);
-        if (!itemInHand.has(RDDataComponentTypes.SILVER_ITEM.value())) {
-            return EventResult.pass();
-        }
-        EntityHelper.hurt((ServerLevel) entity.level(), entity, damageSource, 2);
-        return EventResult.pass();
-    }
 
     public static float onPostHitByMoonEnchantment(
             ServerLevel serverLevel,

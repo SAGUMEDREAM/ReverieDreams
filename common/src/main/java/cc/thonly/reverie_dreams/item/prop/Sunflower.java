@@ -1,5 +1,7 @@
 package cc.thonly.reverie_dreams.item.prop;
 
+import java.util.HashMap;
+import java.util.UUID;
 import cc.thonly.reverie_dreams.api.entity.type.DanmakuShooter;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
@@ -85,6 +87,7 @@ public class Sunflower extends Item {
         float[] yawOffsets = aimed
                 ? new float[]{-6.0f, -3.0f, 0.0f, 3.0f, 6.0f}
                 : new float[]{-10.0f, -5.0f, 0.0f, 5.0f, 10.0f};
+        var hits = new HashMap<UUID, Integer>();
         for (float yawOffset : yawOffsets) {
             ItemStack shot = DanmakuTypes.random(DanmakuTypes.BUBBLE).create();
             shot.set(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), shot.getOrDefault(
@@ -94,8 +97,12 @@ public class Sunflower extends Item {
                     .withHitboxScale(2.5f));
             // DanmakuShooter.spawn overrides speed from this argument; keep the value here
             // in sync rather than setting it on the component above.
-            DanmakuShooter.spawn(serverLevel, entity, shot, pitchYaw[0], pitchYaw[1] + yawOffset,
+            var bullet = DanmakuShooter.spawn(serverLevel, entity, shot, pitchYaw[0], pitchYaw[1] + yawOffset,
                     1.8f, 1.0f, 0.15f);
+            if (bullet != null) {
+                bullet.setImpactFilter(candidate -> hits.getOrDefault(candidate.getUUID(), 0) < 3);
+                bullet.setHitCallback((self, victim, damage) -> hits.merge(victim.getUUID(), 1, Integer::sum));
+            }
         }
         DanmakuShooter.soundDefault(entity);
     }

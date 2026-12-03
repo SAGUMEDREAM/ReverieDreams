@@ -169,7 +169,7 @@ public class KitchenBlockGui<R extends BaseRecipe> extends SimpleGui implements 
             ItemStack preview = ItemUtils.buildFoodTags(recipe, new IngredientStack(recipe.getOutput().build()), inputs).build();
             GuiElementBuilder builder = new GuiElementBuilder(preview)
                     .addLoreLine(Component.translatableWithFallback("gui.reverie_dreams.kitchen.start", "Click to start cooking"))
-                    .addLoreLine(Component.translatableWithFallback("gui.reverie_dreams.kitchen.consume", "Uses one dyeItem from each occupied ingredient slot"))
+                    .addLoreLine(Component.translatableWithFallback("gui.reverie_dreams.kitchen.consume", "Uses one item from each occupied ingredient slot"))
                     .setCallback((slotIndex, clickType, input, slotBasedGui) -> this.startCooking(recipe));
             this.setSlot(slot, builder);
         }

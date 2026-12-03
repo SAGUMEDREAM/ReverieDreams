@@ -26,6 +26,7 @@ final class MyourenTempleLoot {
         output.accept(key("monk_training"), cache(registries, CACHE, RDItems.DANMAKU_CORE)
                 .withPool(supplies(Items.EXPERIENCE_BOTTLE, 2, 4)).withPool(bonus(RDItems.BOMB, .08F)));
         output.accept(key("ship_memories"), cache(registries, CACHE, RDItems.DREAM_CRYSTAL_FRAGMENT)
+                .withPool(supplies(RDItems.GHOST_VEIL, 1, 1))
                 .withPool(supplies(Items.PRISMARINE_CRYSTALS, 1, 3)).withPool(bonus(Items.COMPASS, .15F)));
         output.accept(key("nazrin_findings"), cache(registries, CACHE, RDItems.SILVER_COIN)
                 .withPool(supplies(Items.REDSTONE, 1, 3)).withPool(bonus(RDItems.TREASURE_HUNTING_ROD, .025F)));

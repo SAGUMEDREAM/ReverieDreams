@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.UseCooldown;
 
 import java.util.Optional;
-import java.util.UUID;
+
 
 /**
  * Uses the vanilla cooldown component so the server check and slot overlay read the same group.
@@ -18,12 +18,11 @@ final class SpellcardCooldown {
     private SpellcardCooldown() {
     }
 
-    static void ensureGroup(ItemStack stack) {
+    static void ensureGroup(ItemStack stack, Identifier pattern) {
+        Identifier group = ReverieDreams.id(PREFIX + pattern.getNamespace() + "/" + pattern.getPath());
         UseCooldown existing = stack.get(DataComponents.USE_COOLDOWN);
-        Identifier group = existing == null ? null : existing.cooldownGroup().orElse(null);
-        if (group == null || !group.getNamespace().equals(ReverieDreams.MOD_ID) || !group.getPath().startsWith(PREFIX)) {
-            stack.set(DataComponents.USE_COOLDOWN, new UseCooldown(2f,
-                    Optional.of(ReverieDreams.id(PREFIX + UUID.randomUUID()))));
+        if (existing == null || !existing.cooldownGroup().equals(Optional.of(group))) {
+            stack.set(DataComponents.USE_COOLDOWN, new UseCooldown(2f, Optional.of(group)));
         }
     }
 }

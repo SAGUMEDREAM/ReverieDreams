@@ -36,7 +36,7 @@ final class Th15PatternSupport {
                             int frames, Supplier<DanmakuPattern> pattern) {
         String path = String.format(Locale.ROOT, "touhou/th15/s%02d_%03d_%s", stage, number, hard ? "hard" : "normal");
         return TouhouSpell.implemented(path, chineseName, frames, pattern)
-                .withCharacter(owner.startsWith("dyeItem.") ? owner : "entity.reverie_dreams." + owner);
+                .withCharacter(owner.startsWith("item.") ? owner : "entity.reverie_dreams." + owner);
     }
 
     static int ticks(int frames) {

@@ -16,7 +16,7 @@ public interface DanmakuLang {
         for (PlayerTrajectoryType type : PlayerTrajectoryType.values()) {
             builder.add(type.id(), type.chineseName());
         }
-        builder.add("dyeItem.tooltip.danmaku_volley_multiplier", "每轮伤害倍率：×%s");
+        builder.add("item.tooltip.danmaku_volley_multiplier", "每轮伤害倍率：×%s");
         builder.add(BuiltInRegistryProviders.DANMAKU_TRAJECTORY.getKey(DanmakuTrajectories.SINGLE), "线性");
         builder.add(BuiltInRegistryProviders.DANMAKU_TRAJECTORY.getKey(DanmakuTrajectories.TRIPLE), "三线");
         builder.add(BuiltInRegistryProviders.DANMAKU_TRAJECTORY.getKey(DanmakuTrajectories.FAN), "扇形");
@@ -62,27 +62,27 @@ public interface DanmakuLang {
         builder.add(DanmakuTypes.FAMILIAR.getItemHolder().asItem(), "使魔");
         TouhouSpells.addChineseSpellNames(builder::add);
         SokuMoves.catalog().forEach(move -> builder.add(DanmakuDefaults.translationKey(move.id()), move.chineseName()));
-        builder.add("dyeItem.reverie_dreams.spellcard.named", "%s（%s）");
-        builder.add("dyeItem.reverie_dreams.spellcard.difficulty.normal", "普通");
-        builder.add("dyeItem.reverie_dreams.spellcard.difficulty.hard", "困难");
-        builder.add("dyeItem.reverie_dreams.spellcard.difficulty.extra", "Extra");
-        builder.add("dyeItem.reverie_dreams.spellcard.difficulty.phantasm", "幻想");
+        builder.add("item.reverie_dreams.spellcard.named", "%s（%s）");
+        builder.add("item.reverie_dreams.spellcard.difficulty.normal", "普通");
+        builder.add("item.reverie_dreams.spellcard.difficulty.hard", "困难");
+        builder.add("item.reverie_dreams.spellcard.difficulty.extra", "Extra");
+        builder.add("item.reverie_dreams.spellcard.difficulty.phantasm", "幻想");
         builder.add("command.touhou.pattern_card.given", "已获得 %s");
-        builder.add("dyeItem.tooltip.spellcard.character", "%s的符卡");
-        builder.add("dyeItem.reverie_dreams.spellcard.character.prismriver", "普莉兹姆利巴三姐妹");
-        builder.add("dyeItem.reverie_dreams.spellcard.character.aki_shizuha", "秋静叶");
-        builder.add("dyeItem.reverie_dreams.spellcard.character.aki_minoriko", "秋穰子");
-        builder.add("dyeItem.reverie_dreams.spellcard.character.ichirin_unzan", "云居一轮与云山");
-        builder.add("dyeItem.reverie_dreams.spellcard.character.tsukumo_benben", "九十九弁弁");
-        builder.add("dyeItem.reverie_dreams.spellcard.character.tsukumo_yatsuhashi", "九十九八千");
-        builder.add("dyeItem.reverie_dreams.spellcard.character.mizuhashi_murasa", "村纱水蜜");
-        builder.add("dyeItem.reverie_dreams.spellcard.character.toramaru_shou", "寅丸星");
-        builder.add("dyeItem.reverie_dreams.spellcard.character.hijiri_byakuren", "圣白莲");
-        builder.add("dyeItem.reverie_dreams.spellcard.character.inaba_tewi", "因幡帝");
-        builder.add("dyeItem.reverie_dreams.spellcard.character.medicine_melancholy", "梅蒂欣·梅兰可莉");
-        builder.add("dyeItem.reverie_dreams.spellcard.character.onozuka_komachi", "小野塚小町");
+        builder.add("item.tooltip.spellcard.character", "%s的符卡");
+        builder.add("item.reverie_dreams.spellcard.character.prismriver", "普莉兹姆利巴三姐妹");
+        builder.add("item.reverie_dreams.spellcard.character.aki_shizuha", "秋静叶");
+        builder.add("item.reverie_dreams.spellcard.character.aki_minoriko", "秋穰子");
+        builder.add("item.reverie_dreams.spellcard.character.ichirin_unzan", "云居一轮与云山");
+        builder.add("item.reverie_dreams.spellcard.character.tsukumo_benben", "九十九弁弁");
+        builder.add("item.reverie_dreams.spellcard.character.tsukumo_yatsuhashi", "九十九八千");
+        builder.add("item.reverie_dreams.spellcard.character.mizuhashi_murasa", "村纱水蜜");
+        builder.add("item.reverie_dreams.spellcard.character.toramaru_shou", "寅丸星");
+        builder.add("item.reverie_dreams.spellcard.character.hijiri_byakuren", "圣白莲");
+        builder.add("item.reverie_dreams.spellcard.character.inaba_tewi", "因幡帝");
+        builder.add("item.reverie_dreams.spellcard.character.medicine_melancholy", "梅蒂欣·梅兰可莉");
+        builder.add("item.reverie_dreams.spellcard.character.onozuka_komachi", "小野塚小町");
         builder.add("death.attack.danmaku", "%1$s 满身疮痍");
         builder.add("death.attack.danmaku.player", "%1$s 与 %2$s 对战的过程中满身疮痍");
-        builder.add("death.attack.danmaku.dyeItem", "%1$s 被 %2$s 在对战的过程中使用 %3$s 被打的满身疮痍");
+        builder.add("death.attack.danmaku.item", "%1$s 被 %2$s 在对战的过程中使用 %3$s 被打的满身疮痍");
     }
 }

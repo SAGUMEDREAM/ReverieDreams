@@ -51,6 +51,6 @@ public class FumoLicenseItem extends Item {
 //    @Override
 //    public void appendTooltip(ItemStack stack, TooltipContext context, TooltipDisplayComponent displayComponent, Consumer<Text> textConsumer, TooltipType type) {
 //        super.appendTooltip(stack, context, displayComponent, textConsumer, type);
-//        textConsumer.accept(Text.translatable("dyeItem.tooltip.use.villager"));
+//        textConsumer.accept(Text.translatable("item.tooltip.use.villager"));
 //    }
 }

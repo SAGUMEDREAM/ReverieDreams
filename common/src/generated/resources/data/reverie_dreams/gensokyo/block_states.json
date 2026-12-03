@@ -26101,6 +26101,17 @@
         "west": "false"
       }
     },
+    "reverie_dreams:reactor_beacon": {
+      "properties": {
+        "enabled": [
+          "false",
+          "true"
+        ]
+      },
+      "defaults": {
+        "enabled": "true"
+      }
+    },
     "reverie_dreams:record_player": {
       "properties": {
         "facing": [

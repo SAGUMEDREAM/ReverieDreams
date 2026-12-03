@@ -37,7 +37,7 @@ public final class NPCItemNames {
             try (var reader = new InputStreamReader(resource.getValue().open(), StandardCharsets.UTF_8)) {
                 add(loaded, JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("names"));
             } catch (Exception exception) {
-                ReverieDreams.LOGGER.warn("Invalid NPC dyeItem names {}", resource.getKey(), exception);
+                ReverieDreams.LOGGER.warn("Invalid NPC item names {}", resource.getKey(), exception);
             }
         }
         Map<String, Set<String>> immutable = new HashMap<>();
@@ -47,7 +47,7 @@ public final class NPCItemNames {
 
     private static void add(Map<String, Set<String>> into, JsonObject translations) {
         for (var entry : translations.entrySet()) {
-            if (!entry.getKey().startsWith("dyeItem.") && !entry.getKey().startsWith("block."))
+            if (!entry.getKey().startsWith("item.") && !entry.getKey().startsWith("block."))
                 continue;
             if (!entry.getValue().isJsonPrimitive() || !entry.getValue().getAsJsonPrimitive().isString())
                 continue;

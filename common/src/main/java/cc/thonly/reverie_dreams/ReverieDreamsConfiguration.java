@@ -33,11 +33,14 @@ public class ReverieDreamsConfiguration implements ConfigData {
     @ConfigEntry.Gui.PrefixText
     @ConfigEntry.Category("gameplay")
     @ConfigEntry.Gui.Tooltip
-    public boolean enableTimeStoppingMultiplayer = true;
+    public boolean enableTimeStoppingMultiplayer = false;
 
     @ConfigEntry.Category("gameplay")
     @ConfigEntry.Gui.Tooltip
-    public int maxUpgradedHealthValue = 1024;
+    public int maxUpgradedHealthValue = 40;
+
+    @ConfigEntry.Category("gameplay")
+    public int maxNpcUpgradedHealthValue = 1024;
 
     @ConfigEntry.Category("spawning")
     @ConfigEntry.Gui.Tooltip

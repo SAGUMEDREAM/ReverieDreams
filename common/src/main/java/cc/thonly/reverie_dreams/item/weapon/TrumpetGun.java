@@ -1,8 +1,9 @@
 package cc.thonly.reverie_dreams.item.weapon;
 
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
-import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
+import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.item.base.IDanmakuItem;
+import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.server.DelayedTask;
@@ -43,12 +44,12 @@ public class TrumpetGun extends Item implements IDanmakuItem {
                     return;
                 }
                 boolean shot = tryFireShot(player.getInventory(), ammunition, player.hasInfiniteMaterials(), () -> {
-                    DanmakuEntity entity = DanmakuTrajectory.spawnByItemStack(serverWorld, user, user.getX(), user.getEyeY(), user.getZ(), DanmakuTypes.random(DanmakuTypes.BULLET).create(), pitch, yaw, 0.0f, 1.5f);
-                    if (entity == null) {
-                        return false;
-                    }
-                    entity.setDanmakuProperties(entity.getDanmakuProperties().withSpeed(2.3f));
-                    return true;
+                    ItemStack projectile = DanmakuTypes.random(DanmakuTypes.BULLET).create();
+                    var component = RDDataComponentTypes.DANMAKU_PROPERTIES.value();
+                    var properties = projectile.getOrDefault(component, DanmakuProperties.ofDefault());
+                    projectile.set(component, properties.withSpeed(properties.actualSpeed() * 1.15F));
+                    return DanmakuTrajectory.spawnByItemStack(serverWorld, user, user.getX(), user.getEyeY(),
+                            user.getZ(), projectile, pitch, yaw, 0.0f, 1.5f) != null;
                 });
                 if (!shot) {
                     return;

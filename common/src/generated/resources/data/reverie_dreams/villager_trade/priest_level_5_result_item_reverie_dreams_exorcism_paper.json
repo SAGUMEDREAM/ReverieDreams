@@ -1,6 +1,7 @@
 {
   "additional_wants": {
-    "id": "reverie_dreams:gold_coin"
+    "count": 12.0,
+    "id": "reverie_dreams:copper_coin"
   },
   "given_item_modifiers": [
     {
@@ -10,7 +11,7 @@
     }
   ],
   "gives": {
-    "count": 16,
+    "count": 32,
     "id": "reverie_dreams:exorcism_paper"
   },
   "max_uses": 3.0,

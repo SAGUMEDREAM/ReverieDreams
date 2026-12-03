@@ -1,7 +1,6 @@
 package cc.thonly.reverie_dreams.item.prop;
 
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
-import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.content.sound.RDSoundEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,7 +11,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemCooldowns;
@@ -37,32 +35,23 @@ public class HimekaidouHatatesPhone extends Item {
                             center.getX() - 16, center.getY() - 16, center.getZ() - 16,
                             center.getX() + 16, center.getY() + 16, center.getZ() + 16
                     ),
-                    entity -> entity != user
+                    entity -> !BombItem.friendly(user, entity)
             );
             player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 15, 0, false, false));
             player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 3 * 20, 0, false, false));
             for (Entity entity : entities) {
                 if (entity instanceof LivingEntity livingEntity) {
                     livingEntity.addEffect(new MobEffectInstance(MobEffects.GLOWING, 5 * 20, 1, false, false));
-                    livingEntity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, (int) (1.5 * 2 * 20), 0, false, false));
-                    livingEntity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, (int) (1.5 * 2 * 20), 0, false, false));
+                    livingEntity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, entity instanceof Player ? 20 : 60, 0, false, false));
                 }
-                if (entity instanceof DanmakuEntity danmakuEntity) {
-                    serverWorld.addFreshEntity(
-                            new ItemEntity(serverWorld,
-                                    danmakuEntity.getX(),
-                                    danmakuEntity.getY(),
-                                    danmakuEntity.getZ(),
-                                    RDItems.POINT.createStack()
-                            )
-                    );
-                    danmakuEntity.discard();
+                if (entity instanceof DanmakuEntity bullet && BombItem.hostile(user, bullet)) {
+                    bullet.discard();
                 }
             }
             world.playSound(null, player.blockPosition(), RDSoundEvents.PHOTO.value(), SoundSource.PLAYERS);
 
             ItemCooldowns itemCooldownManager = user.getCooldowns();
-            itemCooldownManager.addCooldown(itemStack, 30);
+            itemCooldownManager.addCooldown(itemStack, 120);
 
             if (!user.hasInfiniteMaterials()) {
                 itemStack.hurtWithoutBreaking(1, user);

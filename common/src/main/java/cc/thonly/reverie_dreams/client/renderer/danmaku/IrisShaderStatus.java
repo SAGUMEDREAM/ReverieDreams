@@ -9,13 +9,13 @@ import java.util.function.BooleanSupplier;
 /**
  * Keeps the Iris API optional. Check once per world view, not for each projectile.
  */
-final class IrisShaderStatus {
+public final class IrisShaderStatus {
     private static BooleanSupplier active = locateApi();
 
     private IrisShaderStatus() {
     }
 
-    static boolean active() {
+    public static boolean active() {
         return active.getAsBoolean();
     }
 

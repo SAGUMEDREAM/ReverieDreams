@@ -7,6 +7,14 @@ import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.region.Polygon2D;
 import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -27,13 +35,16 @@ final class GensokyoVillageDecorations {
     private final boolean trialBlock;
     private final GensokyoVillageQuarter.Layout quarter;
     private final GensokyoMapData map;
+    private final HolderLookup.Provider registries;
     private final GensokyoVillageGrounds grounds;
     private final Polygon2D village;
     private List<Group> yards=List.of();
     private GensokyoVillageFrontages.Plan frontagePlan;
     private final Set<Long> yardColumns=new HashSet<>();
 
-    record Prop(BlockPos pos, BlockState state) {}
+    record Prop(BlockPos pos, BlockState state, List<String> inscription) {
+        Prop(BlockPos pos, BlockState state) { this(pos, state, List.of()); }
+    }
     record Group(Identifier house, String theme, BlockPos origin, int width, int depth, List<Prop> props) {
         Group { props=connect(props); }
     }
@@ -55,22 +66,24 @@ final class GensokyoVillageDecorations {
                     state=state.setValue(WorkshopConnections.PROPERTIES[i],joined);
                 }
             }
-            return new Prop(p.pos(),state);
+            return new Prop(p.pos(),state,p.inscription());
         }).toList();
     }
 
     GensokyoVillageDecorations(ServerLevel level, GensokyoMapData map,
                                List<GensokyoMapData.Anchor> houses, Map<Identifier, BoundingBox> bounds) {
         this.map = map;
+        this.registries = level.registryAccess();
         village = villageBoundary(level);
         trialBlock = GensokyoVillageBlock.active(houses);
         quarter = houses.stream().anyMatch(GensokyoVillageQuarter::house) ? GensokyoVillageQuarter.layout(level.getSeed(),map) : null;
-        grounds=new GensokyoVillageGrounds(level,map,houses,bounds);
+        var street = GensokyoVillageRiverStreet.load(level);
+        grounds=new GensokyoVillageGrounds(level,map,houses,bounds,street);
         if (houses.isEmpty()) return;
         Set<Long> reserved = new HashSet<>();
         if (trialBlock) GensokyoVillageBlock.reserveCourtyard(reserved);
         if (quarter != null) quarter.reserve(reserved);
-        frontagePlan=GensokyoVillageFrontages.plan(level,map,houses,bounds,village,grounds.passages(),reserved);
+        frontagePlan=GensokyoVillageFrontages.plan(level,map,houses,bounds,village,grounds.passages(),reserved,street);
         yardColumns.addAll(frontagePlan.passages());
         for(var group:frontagePlan.groups()) register(group);
         yards=GensokyoVillageYards.plan(map,village,houses,bounds,frontagePlan.occupied(),frontagePlan.passages(),level.getSeed());
@@ -98,7 +111,7 @@ final class GensokyoVillageDecorations {
             int x=prop.pos.getX()-origin.getX(),z=prop.pos.getZ()-origin.getZ();if(flip)x=width-1-x;
             int xx=switch(facing){case EAST->depth-1-z;case SOUTH->width-1-x;case WEST->z;default->x;};
             int zz=switch(facing){case EAST->x;case SOUTH->depth-1-z;case WEST->width-1-x;default->z;};
-            return new Prop(new BlockPos(origin.getX()+xx,prop.pos.getY(),origin.getZ()+zz),prop.state.mirror(flip?Mirror.FRONT_BACK:Mirror.NONE).rotate(rotation));
+            return new Prop(new BlockPos(origin.getX()+xx,prop.pos.getY(),origin.getZ()+zz),prop.state.mirror(flip?Mirror.FRONT_BACK:Mirror.NONE).rotate(rotation),prop.inscription());
         }).toList();
         boolean turn=facing.getAxis()==Direction.Axis.X;
         return new Group(house,theme,origin,turn?depth:width,turn?width:depth,moved);
@@ -119,6 +132,16 @@ final class GensokyoVillageDecorations {
                 chunk.setBlockState(prop.pos,prop.state,Block.UPDATE_NONE);
                 if (prop.state.getBlock() instanceof EntityBlock block) {
                     var entity=block.newBlockEntity(prop.pos,prop.state);
+                    if (entity instanceof SignBlockEntity sign && !prop.inscription().isEmpty()) {
+                        var text = new SignText();
+                        for (int line = 0; line < prop.inscription().size(); line++)
+                            text = text.setMessage(line, Component.literal(prop.inscription().get(line)));
+                        // Worldgen block entities are unattached. The interactive setter sends a level update.
+                        var tag = new CompoundTag();
+                        tag.put("front_text", SignText.DIRECT_CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), text).getOrThrow());
+                        tag.putBoolean("is_waxed", true);
+                        sign.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));
+                    }
                     if (entity!=null) chunk.setBlockEntity(entity);
                 }
             }

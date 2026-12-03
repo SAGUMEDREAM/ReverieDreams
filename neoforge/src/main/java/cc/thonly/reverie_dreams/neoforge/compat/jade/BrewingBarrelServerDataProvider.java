@@ -23,7 +23,7 @@ public class BrewingBarrelServerDataProvider implements StreamServerDataProvider
         int brewingTick = entity.getBrewingTick();
         int maxBrewingTick = entity.getMaxBrewingTick();
         boolean brewing = entity.isBrewing();
-        return new BrewingBarrelData(output, brewingTick, maxBrewingTick, entity.getCount(), BrewingBarrelBlockEntity.MAX_COUNT, brewing);
+        return new BrewingBarrelData(output, brewingTick, maxBrewingTick, entity.getCount(), entity.getBatchServings(), brewing);
     }
 
     @Override

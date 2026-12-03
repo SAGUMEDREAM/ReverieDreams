@@ -4884,20 +4884,6 @@
       "scale": 1
     },
     {
-      "id": "reverie_dreams:human_village_public_realm",
-      "type": "template",
-      "template": "reverie_dreams:gensokyo/human_village_public_realm",
-      "pos": [
-        6770,
-        654,
-        4940
-      ],
-      "rotation": "NONE",
-      "mirror": "NONE",
-      "integrity": 1,
-      "scale": 1
-    },
-    {
       "id": "reverie_dreams:human_village_bridge",
       "type": "template",
       "template": "reverie_dreams:gensokyo/human_village_bridge",
@@ -5224,9 +5210,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/nuclear_fusion_furnace",
       "pos": [
-        3880,
+        3881,
         48,
-        7688
+        7685
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5238,9 +5224,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_house",
       "pos": [
-        3818,
+        3816,
         240,
-        7850
+        7854
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5254,7 +5240,7 @@
       "pos": [
         3776,
         240,
-        7873
+        7866
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5266,9 +5252,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_house",
       "pos": [
-        3800,
+        3798,
         240,
-        7873
+        7866
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5278,11 +5264,11 @@
     {
       "id": "reverie_dreams:old_capital_house_4",
       "type": "template",
-      "template": "reverie_dreams:gensokyo/old_capital_residence",
+      "template": "reverie_dreams:gensokyo/old_capital_residence_courtyard",
       "pos": [
         3794,
         240,
-        7850
+        7854
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5294,9 +5280,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_workshop",
       "pos": [
-        3846,
+        3842,
         240,
-        7850
+        7854
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5308,9 +5294,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_teahouse",
       "pos": [
-        3886,
+        3883,
         240,
-        7850
+        7854
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5322,9 +5308,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_workshop",
       "pos": [
-        3864,
+        3861,
         240,
-        7873
+        7866
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5334,11 +5320,11 @@
     {
       "id": "reverie_dreams:old_capital_house_8",
       "type": "template",
-      "template": "reverie_dreams:gensokyo/old_capital_residence",
+      "template": "reverie_dreams:gensokyo/old_capital_residence_inn",
       "pos": [
-        3794,
+        3795,
         240,
-        7914
+        7918
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5350,9 +5336,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_storehouse",
       "pos": [
-        3822,
+        3821,
         240,
-        7914
+        7918
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5364,9 +5350,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_residence",
       "pos": [
-        3882,
+        3879,
         240,
-        7914
+        7918
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5376,11 +5362,11 @@
     {
       "id": "reverie_dreams:old_capital_house_11",
       "type": "template",
-      "template": "reverie_dreams:gensokyo/old_capital_residence",
+      "template": "reverie_dreams:gensokyo/old_capital_residence_courtyard",
       "pos": [
-        3776,
+        3777,
         240,
-        7940
+        7930
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5392,9 +5378,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_teahouse",
       "pos": [
-        3864,
+        3861,
         240,
-        7940
+        7930
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5406,9 +5392,23 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/furnace_access",
       "pos": [
-        3869,
+        3870,
         46,
-        7665
+        7662
+      ],
+      "rotation": "NONE",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:chireiden_service_passage",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/chireiden_service_passage",
+      "pos": [
+        3917,
+        223,
+        7721
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5420,9 +5420,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_market",
       "pos": [
-        3566,
+        3573,
         240,
-        7850
+        7854
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5436,7 +5436,7 @@
       "pos": [
         3598,
         240,
-        7850
+        7854
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5448,9 +5448,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_market",
       "pos": [
-        3626,
+        3623,
         240,
-        7850
+        7854
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5462,9 +5462,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_workshop",
       "pos": [
-        3666,
+        3672,
         240,
-        7850
+        7854
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5476,9 +5476,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_market",
       "pos": [
-        3698,
+        3697,
         240,
-        7850
+        7854
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5488,11 +5488,11 @@
     {
       "id": "reverie_dreams:old_capital_house_18",
       "type": "template",
-      "template": "reverie_dreams:gensokyo/old_capital_residence",
+      "template": "reverie_dreams:gensokyo/old_capital_residence_inn",
       "pos": [
-        3726,
+        3718,
         240,
-        7850
+        7854
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5504,9 +5504,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_residence",
       "pos": [
-        3544,
+        3550,
         240,
-        7873
+        7866
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5518,9 +5518,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_longhouse",
       "pos": [
-        3576,
+        3572,
         240,
-        7873
+        7866
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5530,11 +5530,11 @@
     {
       "id": "reverie_dreams:old_capital_house_21",
       "type": "template",
-      "template": "reverie_dreams:gensokyo/old_capital_residence",
+      "template": "reverie_dreams:gensokyo/old_capital_residence_courtyard",
       "pos": [
-        3604,
+        3602,
         240,
-        7873
+        7866
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5546,9 +5546,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_workshop",
       "pos": [
-        3644,
+        3646,
         240,
-        7873
+        7866
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5560,9 +5560,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_residence",
       "pos": [
-        3676,
+        3672,
         240,
-        7873
+        7866
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5574,9 +5574,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_market",
       "pos": [
-        3566,
+        3573,
         240,
-        7914
+        7918
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5590,7 +5590,7 @@
       "pos": [
         3598,
         240,
-        7914
+        7918
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5602,9 +5602,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_market",
       "pos": [
-        3626,
+        3623,
         240,
-        7914
+        7918
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5616,7 +5616,7 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_brewery",
       "pos": [
-        3666,
+        3668,
         240,
         7918
       ],
@@ -5630,9 +5630,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_longhouse",
       "pos": [
-        3544,
+        3546,
         240,
-        7940
+        7930
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5646,7 +5646,7 @@
       "pos": [
         3576,
         240,
-        7940
+        7930
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5658,7 +5658,7 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_workshop",
       "pos": [
-        3676,
+        3677,
         240,
         7940
       ],
@@ -5672,7 +5672,7 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_longhouse",
       "pos": [
-        3708,
+        3703,
         240,
         7940
       ],
@@ -5686,9 +5686,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_warehouse",
       "pos": [
-        3566,
+        3569,
         240,
-        7994
+        7993
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5700,9 +5700,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_warehouse",
       "pos": [
-        3666,
+        3670,
         240,
-        7994
+        7993
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5714,9 +5714,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_storehouse",
       "pos": [
-        3698,
+        3695,
         240,
-        7994
+        7993
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5728,9 +5728,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_brewery",
       "pos": [
-        3730,
+        3720,
         240,
-        7994
+        7993
       ],
       "rotation": "CLOCKWISE_180",
       "mirror": "NONE",
@@ -5740,11 +5740,11 @@
     {
       "id": "reverie_dreams:old_capital_house_36",
       "type": "template",
-      "template": "reverie_dreams:gensokyo/old_capital_residence",
+      "template": "reverie_dreams:gensokyo/old_capital_residence_courtyard",
       "pos": [
-        3544,
+        3548,
         240,
-        8008
+        8007
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5756,9 +5756,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_residence",
       "pos": [
-        3604,
+        3594,
         240,
-        8008
+        8007
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5770,9 +5770,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_bathhouse",
       "pos": [
-        3644,
+        3647,
         240,
-        8008
+        8007
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5786,7 +5786,7 @@
       "pos": [
         3676,
         240,
-        8008
+        8007
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5798,9 +5798,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_residence",
       "pos": [
-        3708,
+        3705,
         240,
-        8008
+        8007
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5812,9 +5812,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_longhouse",
       "pos": [
-        3776,
+        3764,
         240,
-        8008
+        8007
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5824,11 +5824,11 @@
     {
       "id": "reverie_dreams:old_capital_house_42",
       "type": "template",
-      "template": "reverie_dreams:gensokyo/old_capital_residence",
+      "template": "reverie_dreams:gensokyo/old_capital_residence_inn",
       "pos": [
-        3808,
+        3793,
         240,
-        8008
+        8007
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5840,9 +5840,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/old_capital_bathhouse",
       "pos": [
-        3832,
+        3814,
         240,
-        8008
+        8007
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -5852,13 +5852,433 @@
     {
       "id": "reverie_dreams:old_capital_house_44",
       "type": "template",
-      "template": "reverie_dreams:gensokyo/old_capital_residence",
+      "template": "reverie_dreams:gensokyo/old_capital_residence_inn",
       "pos": [
-        3864,
+        3861,
         240,
-        8008
+        8007
       ],
       "rotation": "NONE",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_45",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_teahouse",
+      "pos": [
+        3694,
+        240,
+        7866
+      ],
+      "rotation": "NONE",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_46",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_workshop",
+      "pos": [
+        3921,
+        240,
+        7854
+      ],
+      "rotation": "CLOCKWISE_180",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_47",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_residence_inn",
+      "pos": [
+        3820,
+        240,
+        7866
+      ],
+      "rotation": "NONE",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_48",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_residence_courtyard",
+      "pos": [
+        3899,
+        240,
+        7866
+      ],
+      "rotation": "NONE",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_49",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_workshop",
+      "pos": [
+        3693,
+        240,
+        7918
+      ],
+      "rotation": "CLOCKWISE_180",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_50",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_residence",
+      "pos": [
+        3714,
+        240,
+        7918
+      ],
+      "rotation": "CLOCKWISE_180",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_51",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_market",
+      "pos": [
+        3598,
+        240,
+        7930
+      ],
+      "rotation": "NONE",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_52",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_residence_inn",
+      "pos": [
+        3917,
+        240,
+        7918
+      ],
+      "rotation": "CLOCKWISE_180",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_53",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/former_capital/old_capital_spring_pavilion",
+      "pos": [
+        3799,
+        240,
+        7930
+      ],
+      "rotation": "NONE",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_54",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_workshop",
+      "pos": [
+        3821,
+        240,
+        7930
+      ],
+      "rotation": "NONE",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_55",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_teahouse",
+      "pos": [
+        3899,
+        240,
+        7930
+      ],
+      "rotation": "NONE",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_56",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_brewery",
+      "pos": [
+        3595,
+        240,
+        7993
+      ],
+      "rotation": "CLOCKWISE_180",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_57",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_workshop",
+      "pos": [
+        3621,
+        240,
+        7993
+      ],
+      "rotation": "CLOCKWISE_180",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_58",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_bathhouse",
+      "pos": [
+        3804,
+        240,
+        7993
+      ],
+      "rotation": "CLOCKWISE_180",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_59",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/former_capital/old_capital_spring_pavilion",
+      "pos": [
+        3826,
+        240,
+        7993
+      ],
+      "rotation": "CLOCKWISE_180",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_60",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_residence_courtyard",
+      "pos": [
+        3848,
+        240,
+        7993
+      ],
+      "rotation": "CLOCKWISE_180",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_61",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_warehouse",
+      "pos": [
+        3883,
+        240,
+        7993
+      ],
+      "rotation": "CLOCKWISE_180",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_62",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_residence_inn",
+      "pos": [
+        3571,
+        240,
+        8007
+      ],
+      "rotation": "NONE",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_63",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/old_capital_residence",
+      "pos": [
+        3899,
+        240,
+        8007
+      ],
+      "rotation": "NONE",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_64",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/former_capital/old_capital_grill",
+      "pos": [
+        3754,
+        240,
+        7934
+      ],
+      "rotation": "CLOCKWISE_90",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_65",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/former_capital/old_capital_dyers",
+      "pos": [
+        3754,
+        240,
+        7951
+      ],
+      "rotation": "CLOCKWISE_90",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_66",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/former_capital/old_capital_grill",
+      "pos": [
+        3754,
+        240,
+        7966
+      ],
+      "rotation": "CLOCKWISE_90",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_67",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/former_capital/old_capital_dyers",
+      "pos": [
+        3754,
+        240,
+        7982
+      ],
+      "rotation": "CLOCKWISE_90",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_68",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/former_capital/old_capital_grill",
+      "pos": [
+        3754,
+        240,
+        8007
+      ],
+      "rotation": "CLOCKWISE_90",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_69",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/former_capital/old_capital_dyers",
+      "pos": [
+        3754,
+        240,
+        8024
+      ],
+      "rotation": "CLOCKWISE_90",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_70",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/former_capital/old_capital_dyers",
+      "pos": [
+        3765,
+        240,
+        7945
+      ],
+      "rotation": "COUNTERCLOCKWISE_90",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_71",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/former_capital/old_capital_grill",
+      "pos": [
+        3765,
+        240,
+        7964
+      ],
+      "rotation": "COUNTERCLOCKWISE_90",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_72",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/former_capital/old_capital_dyers",
+      "pos": [
+        3765,
+        240,
+        7979
+      ],
+      "rotation": "COUNTERCLOCKWISE_90",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_73",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/former_capital/old_capital_grill",
+      "pos": [
+        3765,
+        240,
+        7994
+      ],
+      "rotation": "COUNTERCLOCKWISE_90",
+      "mirror": "NONE",
+      "integrity": 1,
+      "scale": 1
+    },
+    {
+      "id": "reverie_dreams:old_capital_house_74",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/former_capital/old_capital_dyers",
+      "pos": [
+        3765,
+        240,
+        8039
+      ],
+      "rotation": "COUNTERCLOCKWISE_90",
       "mirror": "NONE",
       "integrity": 1,
       "scale": 1

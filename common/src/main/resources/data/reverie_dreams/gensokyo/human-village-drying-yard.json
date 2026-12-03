@@ -1,0 +1,77 @@
+{
+  "x": 7228,
+  "z": 5348,
+  "palette": {
+    "=": [
+      "minecraft:dirt_path"
+    ],
+    ":": [
+      "minecraft:coarse_dirt"
+    ],
+    "c": [
+      "minecraft:packed_mud"
+    ],
+    "m": [
+      "minecraft:packed_mud",
+      "minecraft:bamboo_mosaic_slab[type=bottom]"
+    ],
+    "P": [
+      "minecraft:coarse_dirt",
+      "minecraft:spruce_fence",
+      "minecraft:spruce_fence",
+      "minecraft:spruce_slab[type=bottom]"
+    ],
+    "h": [
+      "minecraft:packed_mud",
+      "minecraft:air",
+      "minecraft:hay_block[axis=y]",
+      "minecraft:spruce_slab[type=bottom]"
+    ],
+    "b": [
+      "minecraft:packed_mud",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_slab[type=bottom]"
+    ],
+    "s": [
+      "minecraft:coarse_dirt",
+      "minecraft:hay_block[axis=x]"
+    ],
+    "S": [
+      "minecraft:coarse_dirt",
+      "minecraft:hay_block[axis=x]",
+      "minecraft:hay_block[axis=z]"
+    ]
+  },
+  "rows": [
+    "......:=======:",
+    "....:=============:",
+    "...:cccccccccccc===:",
+    "...:cccPbhhhbPcc=====:",
+    "..:ccccccccccccc======:",
+    "..:ccccccccccccc======:",
+    ".:====mmm=============:",
+    ".:====mmm=============:",
+    ".:===================:",
+    ":=cccccc=====PhbbhbPc:",
+    ".:cccccc=======ccccccc:",
+    ".:cccmmc=======cccccc:",
+    "..:ccmmc=======ccsSc:",
+    "...:cccc=======ccss:",
+    ".....:cc=======cc:",
+    "......:c=======:",
+    ".......:======:",
+    "........:====:",
+    ".........====",
+    ".........====",
+    ".........====",
+    ".........====",
+    "........====",
+    "........====",
+    "........====",
+    "........====",
+    ".......====",
+    ".......====",
+    ".......===="
+  ]
+}

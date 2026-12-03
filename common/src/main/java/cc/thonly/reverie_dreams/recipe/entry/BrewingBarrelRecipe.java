@@ -18,17 +18,29 @@ import java.util.function.BiConsumer;
 @ToString
 @Builder(toBuilder = true)
 public class BrewingBarrelRecipe extends BaseRecipe {
+    public static final int DEFAULT_SERVINGS = 9;
     public static final Codec<BrewingBarrelRecipe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             IngredientStack.LIST_CODEC.fieldOf("materials").forGetter(BrewingBarrelRecipe::getMaterials),
             IngredientStack.CODEC.fieldOf("output").forGetter(BrewingBarrelRecipe::getOutput),
-            Codec.INT.optionalFieldOf("cost_time", 20 * 60 * 5).forGetter(BrewingBarrelRecipe::getCostTime)
+            Codec.INT.optionalFieldOf("cost_time", 20 * 60 * 5).forGetter(BrewingBarrelRecipe::getCostTime),
+            Codec.intRange(1, DEFAULT_SERVINGS).optionalFieldOf("servings", DEFAULT_SERVINGS).forGetter(BrewingBarrelRecipe::getServings)
     ).apply(instance, BrewingBarrelRecipe::new));
 
     private final List<IngredientStack> materials;
     private final IngredientStack output;
     private final int costTime;
+    @Builder.Default
+    private final int servings = DEFAULT_SERVINGS;
 
     public BrewingBarrelRecipe(List<IngredientStack> materials, IngredientStack output, int costTime) {
+        this(materials, output, costTime, DEFAULT_SERVINGS);
+    }
+
+    public BrewingBarrelRecipe(List<IngredientStack> materials, IngredientStack output, int costTime, int servings) {
+        if (servings < 1 || servings > DEFAULT_SERVINGS) {
+            throw new IllegalArgumentException("Barrel servings must be between 1 and " + DEFAULT_SERVINGS);
+        }
+        this.servings = servings;
         if (materials.isEmpty()) {
             throw new IllegalArgumentException("Materials is not null");
         }

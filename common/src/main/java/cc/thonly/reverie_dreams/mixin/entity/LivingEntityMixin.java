@@ -1,10 +1,16 @@
 package cc.thonly.reverie_dreams.mixin.entity;
 
+import net.minecraft.world.damagesource.DamageTypes;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
+import com.mojang.serialization.Codec;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.api.entity.BedBlockEntityDreamPillow;
 import cc.thonly.reverie_dreams.api.entity.LivingEntityDataModifier;
 import cc.thonly.reverie_dreams.entity.misc.DreamCocoonEntity;
+import cc.thonly.reverie_dreams.item.armor.CrownOfTheUnderworldItem;
 import cc.thonly.reverie_dreams.item.armor.DreamArmorItem;
+import net.minecraft.tags.EntityTypeTags;
 import cc.thonly.reverie_dreams.item.prop.DreamPillowItem;
 import cc.thonly.reverie_dreams.item.weapon.NueTrident;
 import cc.thonly.reverie_dreams.registry.content.effect.RDStatusEffects;
@@ -56,6 +62,9 @@ import java.util.EnumSet;
 import java.util.Optional;
 
 import cc.thonly.reverie_dreams.item.weapon.YoumuSwordCombat;
+import cc.thonly.reverie_dreams.item.weapon.DeathScytheItem;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 
 @SuppressWarnings({"resource"})
 @Mixin(LivingEntity.class)
@@ -117,7 +126,7 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
     @Unique
     private ServerLevel kanjuWorld;
     @Unique
-    private BlockPos kanjuBlockPos = new BlockPos(0, 0, 0);
+    private BlockPos kanjuBlockPos;
     @Unique
     private BlockPos tempSleepPosition;
     @Unique
@@ -132,20 +141,6 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
     public void reverie_dreams$setKanju(ServerLevel world, BlockPos blockPos) {
         this.kanjuWorld = world;
         this.kanjuBlockPos = blockPos;
-    }
-
-    @Inject(method = "<init>", at = @At("TAIL"))
-    public void initMaxHealth(EntityType<? extends LivingEntity> entityType, Level world, CallbackInfo ci) {
-        if (this.maxHealthModifier < 0) {
-            this.maxHealthModifier = 0;
-        }
-        AttributeInstance maxHealthAttributeInstance = this.getAttribute(Attributes.MAX_HEALTH);
-        if (maxHealthAttributeInstance != null) {
-            maxHealthAttributeInstance.setBaseValue(Math.abs(this.getMaxHealth() + this.maxHealthModifier));
-        }
-        if (world instanceof ServerLevel) {
-            this.kanjuWorld = (ServerLevel) world;
-        }
     }
 
     @Inject(method = "stopSleeping", at = @At(value = "HEAD"))
@@ -236,22 +231,12 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
         return world.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, pos);
     }
 
-    @Unique
-    public void fixedPlayerData() {
-        AttributeInstance maxHealthAttributeInstance = this.getAttribute(Attributes.MAX_HEALTH);
-        if (this.maxHealthModifier > ReverieDreams.config().maxUpgradedHealthValue && maxHealthAttributeInstance != null) {
-            this.maxHealthModifier--;
-            maxHealthAttributeInstance.setBaseValue(maxHealthAttributeInstance.getValue() - 1);
-        }
-    }
-
     @Inject(method = "tick", at = @At("TAIL"))
     public void tick(CallbackInfo ci) {
         LivingEntity livingEntity = (LivingEntity) (Object) this;
         if (livingEntity.level().isClientSide()) {
             return;
         }
-        this.fixedPlayerData();
         this.processDeathLevel();
         this.processDimTeleportTick();
         if (this.tickCount >= this.reverie_dreams$nextDreamArmorHealTick
@@ -270,15 +255,6 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
             }
             if (this.deathLevel == 2) {
                 this.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 1));
-            }
-            if (this.deathLevel == 3) {
-                this.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 2));
-                this.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 20, 0));
-            }
-            if (this.deathLevel == 3) {
-                this.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 3));
-                this.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 20, 1));
-                this.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20, 0));
             }
             if (this.deathLevel == 3) {
                 this.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 3));
@@ -339,6 +315,47 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
     }
 
     @SuppressWarnings("DataFlowIssue")
+    @Unique
+    private static boolean reverie_dreams$isMelee(DamageSource source) {
+        return source.is(DamageTypes.PLAYER_ATTACK)
+                || source.is(DamageTypes.MOB_ATTACK)
+                || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO);
+    }
+
+    @ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private float reverie_dreams$silverMeleeDamage(float amount, ServerLevel level, DamageSource source, float original) {
+        if (amount > 0 && ((LivingEntity)(Object)this).is(EntityTypeTags.UNDEAD)
+                && reverie_dreams$isMelee(source)
+                && source.getWeaponItem() != null && source.getWeaponItem().has(
+                    RDDataComponentTypes.SILVER_ITEM.value())) {
+            return amount + 2.0F;
+        }
+        return amount;
+    }
+
+    @Unique private long reverie_dreams$nextScytheDrain;
+
+    @Inject(method = "actuallyHurt", at = @At("HEAD"))
+    private void reverie_dreams$beforeScytheHit(ServerLevel level, DamageSource source, float amount, CallbackInfo ci,
+            @Share("scytheHealth") LocalFloatRef before) {
+        LivingEntity target = (LivingEntity)(Object)this;
+        if (reverie_dreams$isMelee(source) && source.getDirectEntity() instanceof LivingEntity attacker && source.getWeaponItem() != null
+                && source.getWeaponItem().getItem() instanceof DeathScytheItem && DeathScytheItem.canDrain(target, attacker)) {
+            before.set(target.getHealth() + target.getAbsorptionAmount());
+        }
+    }
+
+    @Inject(method = "actuallyHurt", at = @At("RETURN"))
+    private void reverie_dreams$afterScytheHit(ServerLevel level, DamageSource source, float amount, CallbackInfo ci,
+            @Share("scytheHealth") LocalFloatRef before) {
+        LivingEntity target = (LivingEntity)(Object)this;
+        if (before.get() > target.getHealth() + target.getAbsorptionAmount()
+                && level.getGameTime() >= this.reverie_dreams$nextScytheDrain && source.getDirectEntity() instanceof LivingEntity attacker) {
+            this.reverie_dreams$nextScytheDrain = level.getGameTime() + 20;
+            DeathScytheItem.rollDrain(level, target, attacker);
+        }
+    }
+
     @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
     public void damage(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
         if (this.getVehicle() instanceof DreamCocoonEntity) {
@@ -349,58 +366,50 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
             cir.setReturnValue(false);
             return;
         }
-        MinecraftServer server = this.level().getServer();
-        if (server == null) {
-            return;
+        // Keep the Moon's existing return-to-spawn rule for players without a medicine rescue.
+        if ((Object)this instanceof Player && level.dimension().equals(RDBuiltinLevels.getMoon()) && damage >= this.getHealth()
+                && !this.hasEffect(RDStatusEffects.ELIXIR_OF_LIFE.builtInHolder())
+                && !(this.kanjuWorld != null && this.kanjuBlockPos != null && this.hasEffect(RDStatusEffects.KANJU_KUSURI.builtInHolder()))) {
+            ServerLevel home = level.getServer().overworld();
+            BlockPos spawn = home.getRespawnData().pos();
+            this.setHealth(this.getMaxHealth());
+            this.fallDistance = 0;
+            this.teleportTo(home, spawn.getX() + 0.5, spawn.getY() + 1.5, spawn.getZ() + 0.5,
+                    EnumSet.noneOf(Relative.class), this.getYRot(), this.getXRot(), true);
         }
-        boolean isPlayer = ((LivingEntity) (Object) this) instanceof Player;
-        boolean deathInElixir = this.triggerDeathInElixir(level, source, damage, cir);
-        boolean deathInKanju = this.triggerDeathInKanju(level, source, damage, cir);
-        if (!deathInElixir && !deathInKanju) {
-            if ((this.getHealth() - damage <= 0f)) {
-                ResourceKey<Level> dreamWorldKey = RDBuiltinLevels.getMoon();
-                ServerLevel dreamWorld = server.getLevel(dreamWorldKey);
-                if (this.level().equals(dreamWorld) && isPlayer) {
-                    this.setHealth(this.getMaxHealth());
-                    this.fallDistance = 0;
-                    this.teleportTo(
-                            server.overworld(),
-                            server.overworld().getRespawnData().pos().getX() + 0.5,
-                            server.overworld().getRespawnData().pos().getY() + 1.5,
-                            server.overworld().getRespawnData().pos().getZ() + 0.5,
-                            EnumSet.noneOf(Relative.class), this.getYRot(), this.getXRot(), true
-                    );
-                    return;
-                }
-                AttributeInstance maxHealthAttributeInstance = this.getAttribute(Attributes.MAX_HEALTH);
-                if (maxHealthAttributeInstance != null) {
-                    if (this.getMaxHealth() > 20) {
-                        maxHealthAttributeInstance.setBaseValue(Math.abs(this.getMaxHealth() - 2));
-                    }
-                }
-            }
+    }
+
+    @Inject(method = "checkTotemDeathProtection", at = @At("HEAD"), cancellable = true)
+    private void reverie_dreams$deathInsurance(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+        if (!(this.level() instanceof ServerLevel level)) return;
+        if (this.triggerDeathInKanju(level, source) || this.triggerDeathInElixir(level, source)) {
+            cir.setReturnValue(true);
         }
     }
 
     @Inject(method = "hurtServer", at = @At("RETURN"))
     public void damageAfter(ServerLevel world, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        LivingEntity wearer = (LivingEntity) (Object) this;
-        if (cir.getReturnValueZ() && wearer.isAlive() && DreamArmorItem.wearsFullSet(wearer)
-                && this.random.nextInt(101) < 39) {
-            this.reverie_dreams$nextDreamArmorHealTick = this.tickCount;
+        if (cir.getReturnValueZ() && amount > 0) {
+            this.reverie_dreams$nextDreamArmorHealTick = this.tickCount + 100;
+            if ((Object)this instanceof CrownOfTheUnderworldItem.Retaliation retaliation
+                    && ((LivingEntity)(Object)this).is(EntityTypeTags.UNDEAD) && source.getEntity() instanceof Player attacker) {
+                retaliation.reverie_dreams$allowRetaliation(attacker);
+            }
         }
     }
 
     @Unique
-    public boolean triggerDeathInKanju(ServerLevel world, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (this.kanjuWorld == null) {
+    public boolean triggerDeathInKanju(ServerLevel world, DamageSource source) {
+        if (this.kanjuWorld == null || this.kanjuBlockPos == null) {
             return false;
         }
-        if (this.kanjuWorld instanceof ServerLevel serverWorld && this.hasEffect(RDStatusEffects.KANJU_KUSURI.builtInHolder()) && (this.getHealth() - amount <= 0f)) {
-            this.setHealth(1f);
+        if (this.kanjuWorld instanceof ServerLevel serverWorld && this.hasEffect(RDStatusEffects.KANJU_KUSURI.builtInHolder())) {
             this.setHealth(this.getMaxHealth());
-            this.hurtServer(serverWorld, this.damageSources().magic(), 0.0001F);
-            this.teleportTo(serverWorld, this.kanjuBlockPos.getX(), this.kanjuBlockPos.getY(), this.kanjuBlockPos.getZ(), EnumSet.noneOf(Relative.class), this.getYRot(), this.getXRot(), true);
+            ((LivingEntity)(Object)this).removeEffect(RDStatusEffects.KANJU_KUSURI.builtInHolder());
+            BlockPos anchor = this.kanjuBlockPos;
+            this.kanjuWorld = null;
+            this.kanjuBlockPos = null;
+            this.teleportTo(serverWorld, anchor.getX() + 0.5, anchor.getY(), anchor.getZ() + 0.5, EnumSet.noneOf(Relative.class), this.getYRot(), this.getXRot(), true);
             SoundEvent hurtSound = getHurtSound(source);
             SoundEvent deathSound = getDeathSound();
             if (hurtSound != null) {
@@ -410,7 +419,6 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
                 world.playSound(null, this.getOnPos(), deathSound, SoundSource.NEUTRAL, 1.0f, 1.0f);
             }
             world.playSound(null, this.getOnPos(), SoundEvents.TOTEM_USE, SoundSource.NEUTRAL, 1.0f, 1.0f);
-            cir.cancel();
             return true;
         }
         return false;
@@ -418,10 +426,9 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
 
 
     @Unique
-    public boolean triggerDeathInElixir(ServerLevel world, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (this.hasEffect(RDStatusEffects.ELIXIR_OF_LIFE.builtInHolder()) && (this.getHealth() - amount <= 0f)) {
+    public boolean triggerDeathInElixir(ServerLevel world, DamageSource source) {
+        if (this.hasEffect(RDStatusEffects.ELIXIR_OF_LIFE.builtInHolder())) {
             this.deathLevel++;
-            this.setHealth(1f);
             this.setHealth(this.getMaxHealth());
             SoundEvent hurtSound = getHurtSound(source);
             SoundEvent deathSound = getDeathSound();
@@ -436,20 +443,9 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
                 world.sendParticles(player, ParticleTypes.TOTEM_OF_UNDYING, true, false, this.getX(), this.getY(), this.getZ(), 250, 1.5, 2, 1.5, 0.5);
             }
 //            System.out.println("deathInElixir");
-            cir.cancel();
             return true;
         }
         return false;
-    }
-
-    @Inject(method = "die", at = @At("HEAD"), cancellable = true)
-    public void onDie(CallbackInfo ci) {
-        if (this.maxHealthModifier >= 1) {
-            this.maxHealthModifier--;
-        }
-        if (this.maxHealthModifier < 0) {
-            this.maxHealthModifier = 0;
-        }
     }
 
     @Inject(method = "addAdditionalSaveData", at = @At("HEAD"))
@@ -480,7 +476,7 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
                 this.kanjuWorld = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(kanjuWorldStr)));
             }
         }
-        this.kanjuBlockPos = BlockPos.of(view.getLongOr("KanjuBlockPos", new BlockPos(0, 0, 0).asLong()));
+        this.kanjuBlockPos = view.read("KanjuBlockPos", Codec.LONG).map(BlockPos::of).orElse(null);
     }
 
     @Override

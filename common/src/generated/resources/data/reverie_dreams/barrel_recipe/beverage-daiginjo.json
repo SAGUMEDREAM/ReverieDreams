@@ -5,7 +5,11 @@
       "count": 1
     },
     {
-      "id": "minecraft:wheat_seeds",
+      "id": "reverie_dreams:ingredient/sticky_rice",
+      "count": 1
+    },
+    {
+      "id": "reverie_dreams:ingredient/sticky_rice",
       "count": 1
     }
   ],

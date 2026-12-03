@@ -75,7 +75,7 @@ public final class BeverageSpecialEffects {
         Identifier id = BuiltInRegistries.ITEM.getKey(raw);
         String path = id.getPath();
         String slug = path.startsWith("beverage/") ? path.substring("beverage/".length()) : path.replace('/', '.');
-        TOOLTIP_KEYS.put(raw, "dyeItem.tooltip.beverage.effect." + slug);
+        TOOLTIP_KEYS.put(raw, "item.tooltip.beverage.effect." + slug);
     }
 
     public static void ensureInitialized() {

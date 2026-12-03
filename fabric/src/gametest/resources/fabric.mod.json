@@ -18,6 +18,7 @@
       "cc.thonly.reverie_dreams.fabric.gametest.SettlementTaskGameTest",
       "cc.thonly.reverie_dreams.fabric.gametest.EntityAdditionsGameTest",
       "cc.thonly.reverie_dreams.fabric.gametest.PlayerTrajectoryGameTest",
+      "cc.thonly.reverie_dreams.item.weapon.PapilioFanGameTest",
       "cc.thonly.reverie_dreams.command.CommandTouhouGameTest",
       "cc.thonly.reverie_dreams.fabric.gametest.NPCUiGameTest",
       "cc.thonly.reverie_dreams.fabric.gametest.HerbalMedicineGameTest",

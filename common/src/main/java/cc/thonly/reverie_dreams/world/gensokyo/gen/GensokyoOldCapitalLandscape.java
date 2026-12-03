@@ -30,7 +30,7 @@ import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain
 final class GensokyoOldCapitalLandscape {
     private record Point(int x, int z) {}
     private record Green(int x, int z, int rx, int rz) {}
-    private record HouseLots(GensokyoMapData map, GensokyoChunkIndex<BoundingBox> bounds, Map<Long,List<Span>> trees) {}
+    private record HouseLots(GensokyoMapData map, GensokyoChunkIndex<BoundingBox> bounds, java.util.Set<Long> doors, Map<Long,OldCapitalFrontage.Tile> frontage, Map<Long,OldCapitalFrontage.Yard> yards, Map<Long,List<Span>> trees) {}
     record Planting(int x, int z, int ground, GensokyoTreeProfile profile, Block log, Block leaves) {}
     private static final List<Point> RIVER = List.of(
             new Point(3768,7809), new Point(3740,7807), new Point(3714,7800), new Point(3680,7796),
@@ -48,7 +48,7 @@ final class GensokyoOldCapitalLandscape {
             new Green(3748,7839,49,21), new Green(3753,7902,27,19), new Green(3595,7969,50,25),
             new Green(3818,7978,59,21), new Green(3657,8042,101,16), new Green(3800,8047,54,16));
     private static final GensokyoChunkIndex<BoundingBox> NO_LOTS = new GensokyoChunkIndex<>(List.of(),box->box);
-    private static final Map<Long,List<Span>> PREVIEW_TREES = cityTrees(NO_LOTS);
+    private static final Map<Long,List<Span>> PREVIEW_TREES = cityTrees(NO_LOTS,java.util.Set.of());
     private static volatile HouseLots houseLots;
 
     private GensokyoOldCapitalLandscape() {}
@@ -76,11 +76,13 @@ final class GensokyoOldCapitalLandscape {
         } else if (river < 12 || green > 0 || treeRoot(trees,x,z)) {
             int ground = y + groundOffset(x,z,river,green);
             spans.add(new Span(y-24,ground-2,Blocks.STONE.defaultBlockState()));
-            spans.add(new Span(ground-2,ground,Blocks.DIRT.defaultBlockState()));
+            boolean quay = z>GensokyoOldHellTerrain.CITY_GATE.z()+160 && z<8068 && river<6
+                    && z<RIVER.get(RIVER.size()-3).z && x>3550 && x<3800;
+            spans.add(new Span(ground-2,ground,(quay ? Blocks.TUFF_BRICKS : Blocks.TUFF).defaultBlockState()));
             double cover = rockNoise(x,z,7,607);
             Block surface = river < 1.5 ? cover<-.30?Blocks.COBBLESTONE:Blocks.GRAVEL
-                    : green>0 && green<.35 && cover<0 ? Blocks.TUFF
-                    : cover < -.25 ? Blocks.COARSE_DIRT : Blocks.MOSS_BLOCK;
+                    : quay ? Blocks.POLISHED_TUFF : green>0 && green<.55 && cover<.25 ? Blocks.TUFF
+                    : cover < -.25 ? Blocks.ROOTED_DIRT : cover>.18 ? Blocks.MOSS_BLOCK : Blocks.ANDESITE;
             spans.add(new Span(ground,ground+1,surface.defaultBlockState()));
             spans.add(new Span(ground+1,Math.max(ground+2,y+7),Blocks.AIR.defaultBlockState()));
             if (!riverWalk && !westWalk && !deck && !GensokyoOldCapitalDistrict.walkway(x,z)) {
@@ -88,6 +90,30 @@ final class GensokyoOldCapitalLandscape {
                 if (surface == Blocks.MOSS_BLOCK && plant > .22) {
                     Block plantBlock = plant > .73 ? Blocks.AZALEA : plant > .48 ? Blocks.FERN : Blocks.MOSS_CARPET;
                     spans.add(new Span(ground+1,ground+2,plantBlock.defaultBlockState()));
+                }
+            }
+        }
+        // The south city bank is worked stone. Three low wharf platforms open onto
+        // the continuous towpath; the opposite bank keeps its sediment and rock.
+        var gate=GensokyoOldHellTerrain.CITY_GATE;
+        int east=x-gate.x(),south=z-gate.z();
+        if(east>=-198 && east<=49 && south>=179 && south<=211 && river>0 && river<=7) {
+            double centre=0;
+            for(int i=RIVER.size()-7;i<RIVER.size()-1;i++) {
+                var a=RIVER.get(i);var b=RIVER.get(i+1);
+                if(x>=a.x && x<=b.x) {centre=a.z+(b.z-a.z)*(x-a.x)/(double)(b.x-a.x);break;}
+            }
+            if (z<centre) {
+                int quayY=y-1;
+                spans.add(new Span(y-7,quayY,Blocks.TUFF_BRICKS.defaultBlockState()));
+                spans.add(new Span(quayY,quayY+1,(river<=1.8 ? Blocks.CHISELED_TUFF_BRICKS : Blocks.SPRUCE_PLANKS).defaultBlockState()));
+                spans.add(new Span(quayY+1,y+6,Blocks.AIR.defaultBlockState()));
+                // The inner half-step joins the higher promenade without a jump.
+                if(river>=5) spans.add(new Span(quayY+1,quayY+2,Blocks.SPRUCE_SLAB.defaultBlockState()));
+                boolean bollard=(east==-144 || east==-137 || east==-52 || east==-45 || east==12 || east==19);
+                if(bollard && river<=1.4) {
+                    spans.add(new Span(quayY+1,quayY+2,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState()));
+                    spans.add(new Span(quayY+2,quayY+3,Blocks.LANTERN.defaultBlockState()));
                 }
             }
         }
@@ -105,12 +131,32 @@ final class GensokyoOldCapitalLandscape {
                     spans.add(new Span(y+2,y+3,Blocks.LANTERN.defaultBlockState()));
             }
         }
+        if (!map.anchors().isEmpty() && river>12 && !riverWalk && !westWalk && !deck && !atMarket(x,z)) {
+            var tile=lots.frontage.get(BlockPos.asLong(x,0,z));
+            if (tile!=null) OldCapitalFrontage.column(spans,tile,y);
+        }
         if (atMarket(x,z)) marketLanding(spans,x,z,y);
         treeColumn(spans,trees,y,x,z);
     }
 
+    static void southernYard(List<Span> spans,GensokyoMapData map,int x,int z) {
+        if (outside(x,z) || map.anchors().isEmpty()) return;
+        var lots=houseLots;
+        if(lots==null || lots.map!=map) lots=indexHouseLots(map);
+        var yard=lots.yards.get(BlockPos.asLong(x,0,z));
+        if(yard==null) return;
+        int y=map.seaLevel()-400;
+        spans.add(new Span(y-3,y,Blocks.STONE.defaultBlockState()));
+        spans.add(new Span(y,y+1,yard.paving().defaultBlockState()));
+        spans.add(new Span(y+1,y+6,Blocks.AIR.defaultBlockState()));
+        for(var block:yard.stack()) {
+            y++;
+            spans.add(new Span(y,y+1,block.defaultBlockState()));
+        }
+    }
+
     private static boolean outside(int x, int z) {
-        return x<3498 || x>3888 || z<7775 || z>8090;
+        return x<3498 || x>3928 || z<7775 || z>8090;
     }
 
     private static boolean onDeck(int x, int z) {
@@ -138,15 +184,40 @@ final class GensokyoOldCapitalLandscape {
     private static synchronized HouseLots indexHouseLots(GensokyoMapData map) {
         if (houseLots!=null && houseLots.map==map) return houseLots;
         var bounds=new ArrayList<BoundingBox>();
+        var doors=new HashSet<Long>();
+        var frontage=new HashMap<Long,OldCapitalFrontage.Tile>();
+        var yards=new HashMap<Long,OldCapitalFrontage.Yard>();
         for (var anchor : map.anchors()) {
             if (!anchor.id().getPath().startsWith("old_capital_house_") || anchor.template()==null) continue;
             var size=BuiltInRegistryProviders.GENSOKYO_STRUCTURE_METADATA.get(anchor.template())
                     .orElseThrow(() -> new IllegalStateException("Missing capital house dimensions: "+anchor.template()))
                     .value().size();
             bounds.add(GensokyoNaturalCaves.templateBounds(anchor,size));
+            var rotation=net.minecraft.world.level.block.Rotation.valueOf(anchor.rotation());
+            var mirror=net.minecraft.world.level.block.Mirror.valueOf(anchor.mirror());
+            for (int offset=-2; offset<=2; offset++) for (int depth=-20; depth<=4; depth++) {
+                var local=new BlockPos(size.getX()/2+offset,0,depth);
+                var door=net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.transform(local,mirror,rotation,BlockPos.ZERO).offset(anchor.pos());
+                doors.add(BlockPos.asLong(door.getX(),0,door.getZ()));
+            }
+            OldCapitalFrontage.plan(frontage,anchor,size);
+            OldCapitalFrontage.planSouthernYards(yards,anchor,size);
         }
         var index=new GensokyoChunkIndex<>(bounds,box->box);
-        return houseLots=new HouseLots(map,index,cityTrees(index));
+        yards.entrySet().removeIf(entry->{
+            int x=BlockPos.getX(entry.getKey()),z=BlockPos.getZ(entry.getKey());
+            return insideHouseLot(index,x,z) || riverMargin(x,z)<=12 || distance(WEST_WALK,x,z)<=2.5;
+        });
+        var cleared=new HashSet<>(frontage.keySet());
+        cleared.addAll(yards.keySet());
+        return houseLots=new HouseLots(map,index,java.util.Set.copyOf(doors),Map.copyOf(frontage),Map.copyOf(yards),cityTrees(index,cleared));
+    }
+
+    static boolean doorApproach(GensokyoMapData map,int x,int z) {
+        if (map.anchors().isEmpty()) return false;
+        var lots=houseLots;
+        if (lots==null || lots.map!=map) lots=indexHouseLots(map);
+        return lots.doors.contains(BlockPos.asLong(x,0,z));
     }
 
     static int foundationTopOffset(int x, int z) {
@@ -185,7 +256,7 @@ final class GensokyoOldCapitalLandscape {
         if (river < 5) return -4+Math.clamp((int)Math.floor(river+rockNoise(x,z,6,673)),0,4);
         double shore=Math.clamp((river-5)/3,0,1)*Math.clamp((12-river)/3,0,1);
         double relief=2.7*rockNoise(x,z,18,593)+1.7*rockNoise(x,z,7,599);
-        return (int)Math.round(shore*relief+green*Math.max(0,2+relief));
+        return (int)Math.round(shore*relief+green*Math.max(0,.3+relief*.45));
     }
 
     static double riverMargin(int x, int z) {
@@ -214,7 +285,7 @@ final class GensokyoOldCapitalLandscape {
         return Math.clamp((weight+.23*rockNoise(x,z,10,677)-.18)*2.2,0,1);
     }
 
-    private static Map<Long,List<Span>> cityTrees(GensokyoChunkIndex<BoundingBox> lots) {
+    private static Map<Long,List<Span>> cityTrees(GensokyoChunkIndex<BoundingBox> lots, java.util.Set<Long> frontage) {
         var plantings = new ArrayList<Planting>();
         for (Point point : List.of(new Point(3734,7830),new Point(3755,7838),new Point(3768,7828),
                 new Point(3733,7848),new Point(3765,7851),new Point(3758,7874),new Point(3753,7906),
@@ -228,11 +299,13 @@ final class GensokyoOldCapitalLandscape {
                 new Point(3571,8064),new Point(3588,8046),new Point(3639,8053),new Point(3674,8075),
                 new Point(3696,8059),new Point(3724,8076),new Point(3764,8058),new Point(3791,8062),
                 new Point(3823,8053),new Point(3834,8069))) {
+            if (commonsWeight(point.x,point.z)>.25 && riverMargin(point.x,point.z)>12) continue;
             if (riverMargin(point.x,point.z)>0 && distance(WEST_WALK,point.x,point.z)>3
                     && !GensokyoOldCapitalDistrict.walkway(point.x,point.z)) addTree(plantings,point);
         }
         return trees(plantings,(plant,point)->{
             int x=plant.x+point.x(),z=plant.z+point.z(),y=plant.ground+1+point.y();
+            if (frontage.contains(BlockPos.asLong(x,0,z)) || GensokyoOldCapitalDistrict.terrace(x,z)) return false;
             if (outside(x,z) || insideHouseLot(lots,x,z) || onDeck(x,z) || atMarket(x,z)) return false;
             if (riverMargin(x,z)<=0 && y<1) return false;
             if (distance(RIVER_WALK,x,z)<=2.5 || distance(WEST_WALK,x,z)<=1.5) return y>=7;
@@ -247,7 +320,7 @@ final class GensokyoOldCapitalLandscape {
         plantings.add(new Planting(point.x,point.z,groundOffset(point.x,point.z,
                 riverMargin(point.x,point.z),commonsWeight(point.x,point.z)),
                 birch?GensokyoTreeProfile.YOUNG_BIRCH:GensokyoTreeProfile.UNDERSTORY_OAK,
-                birch?Blocks.BIRCH_LOG:Blocks.DARK_OAK_LOG,birch?Blocks.BIRCH_LEAVES:Blocks.DARK_OAK_LEAVES));
+                birch?Blocks.MANGROVE_LOG:Blocks.DARK_OAK_LOG,birch?Blocks.AZALEA_LEAVES:Blocks.DARK_OAK_LEAVES));
     }
 
     static Map<Long,List<Span>> trees(List<Planting> plantings, BiPredicate<Planting,GensokyoTreeShape.Point> fits) {

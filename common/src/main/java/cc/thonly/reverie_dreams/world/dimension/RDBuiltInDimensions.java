@@ -66,7 +66,8 @@ public class RDBuiltInDimensions {
                         new MoonBiomeSource(biomeLookup.getOrThrow(RDBuiltinBiomes.THE_MOON),
                                 biomeLookup.getOrThrow(MoonBiomes.BASALT_MARE),
                                 biomeLookup.getOrThrow(MoonBiomes.SHADOW_ICE_CRATER),
-                                biomeLookup.getOrThrow(RDBuiltinBiomes.MOON_SEA)),
+                                biomeLookup.getOrThrow(RDBuiltinBiomes.MOON_SEA),
+                                java.util.Optional.of(biomeLookup.getOrThrow(MoonBiomes.LUNAR_OCEAN))),
                         chunkGeneratorSettingsLookup.getOrThrow(RDBuiltinChunkGeneratorSettings.MOON)
                 )
         ));

@@ -60,6 +60,7 @@ public final class GensokyoStructureTemplateProvider implements DataProvider {
                 HumanVillageVariantTemplates.create(directory).forEach((name, template) -> variants.put("human_village_" + name, template));
                 variants.putAll(OldCapitalTemplates.create(provider));
                 variants.put("furnace_access",FurnaceAccessTemplate.create());
+                variants.put("chireiden_service_passage", ChireidenHallTemplate.servicePassage());
                 for (var variant : variants.entrySet()) {
                     String name = variant.getKey();
                     var template = variant.getValue();

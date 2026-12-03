@@ -9,7 +9,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BeaconBeamBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
+import cc.thonly.reverie_dreams.registry.tag.RDBlockTags;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -24,9 +24,11 @@ public final class ReactorBeaconBlockEntity extends BlockEntity {
     public record Segment(int color, int height) {}
     private List<Segment> segments = List.of();
     private final ArrayList<Segment> scanning = new ArrayList<>();
-    private int scanned, color;
+    private int scanned, color, runLength;
     private boolean tinted;
     private long nextScan;
+    private static final boolean DEBUG = Boolean.getBoolean("reverie.debugReactorBeam");
+    private long scanNanos;
 
     public ReactorBeaconBlockEntity(BlockPos pos, BlockState state) {
         super(RDBlockEntityTypes.REACTOR_BEACON.value(), pos, state);
@@ -36,7 +38,7 @@ public final class ReactorBeaconBlockEntity extends BlockEntity {
 
     public static void tick(Level level, BlockPos pos, BlockState state, ReactorBeaconBlockEntity beacon) {
         if (!state.getValue(BlockStateProperties.ENABLED)) {
-            beacon.finish(level, List.of());
+            if (beacon.scanned != 0 || !beacon.segments.isEmpty()) beacon.finish(level, List.of());
             beacon.nextScan = 0;
             return;
         }
@@ -45,7 +47,9 @@ public final class ReactorBeaconBlockEntity extends BlockEntity {
     }
 
     private void scan(Level level, BlockPos pos) {
+        long started = DEBUG ? System.nanoTime() : 0;
         if (scanned == 0) {
+            scanNanos = 0;
             color = 0xffffffff;
             tinted = false;
         }
@@ -56,27 +60,36 @@ public final class ReactorBeaconBlockEntity extends BlockEntity {
             cursor.setY(pos.getY() + scanned + 1);
             // All reads are in the ticking block entity's own loaded chunk.
             var state = level.getBlockState(cursor);
-            if (state.is(Blocks.BEDROCK) || state.is(Blocks.TINTED_GLASS) || state.getLightDampening() >= 15) break;
+            if (state.is(RDBlockTags.REACTOR_BEAM_BLOCKERS)
+                    || state.getLightDampening() >= 15 && !state.is(RDBlockTags.REACTOR_BEAM_TRANSPARENT)) break;
+            int previous = color;
             if (state.getBlock() instanceof BeaconBeamBlock glass) {
                 int dye = glass.getColor().getTextureDiffuseColor();
                 color = tinted ? ARGB.average(color, dye) : dye;
                 tinted = true;
             }
-            int last = scanning.size() - 1;
-            if (last >= 0 && scanning.get(last).color == color) {
-                scanning.set(last, new Segment(color, scanning.get(last).height + 1));
-            } else {
-                scanning.add(new Segment(color, 1));
+            if (previous != color && runLength > 0) {
+                scanning.add(new Segment(previous, runLength));
+                runLength = 0;
             }
+            runLength++;
             scanned++;
         }
+        if (DEBUG) scanNanos += System.nanoTime() - started;
         if (scanned < budget || scanned == limit) {
+            if (runLength > 0) scanning.add(new Segment(color, runLength));
+            if (DEBUG && !segments.equals(scanning)) {
+                var blocker = scanned < limit ? level.getBlockState(cursor).getBlock() : null;
+                com.mojang.logging.LogUtils.getLogger().info("Reactor {} enabled, endY={}, blocker={}, sections={}, scan={} us",
+                        pos, pos.getY()+1+scanned, blocker, scanning, scanNanos/1000);
+            }
             finish(level, List.copyOf(scanning));
             nextScan = level.getGameTime() + 20;
         }
     }
 
     private void finish(Level level, List<Segment> result) {
+        runLength = 0;
         scanning.clear();
         scanned = 0;
         if (segments.equals(result)) return;

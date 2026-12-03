@@ -58,6 +58,18 @@ class HakureiCaneTest {
         assertEquals(64, inventory.getItem(0).getCount());
     }
 
+    @Test void focusedFireBuysOneLanePerActivationEvenWithASurplus() {
+        var inventory = new SimpleContainer(new ItemStack(Items.GLOWSTONE_DUST, 4));
+        for (int remaining = 3; remaining >= 0; remaining--) {
+            int lanes = HakureiCane.consumePower(inventory, Items.GLOWSTONE_DUST, false, 1);
+            var sides = new ArrayList<Integer>();
+            HakureiCane.forEachLane(lanes, sides::add);
+            assertEquals(List.of(0), sides);
+            assertEquals(remaining, inventory.getItem(0).getCount());
+        }
+        assertEquals(0, HakureiCane.consumePower(inventory, Items.GLOWSTONE_DUST, false, 1));
+    }
+
     @Test void creativeFiresAllLanesWithoutAnyPowerOrConsumption() {
         var inventory = new SimpleContainer(1);
         assertEquals(3, HakureiCane.consumePower(inventory, Items.GLOWSTONE_DUST, true));
