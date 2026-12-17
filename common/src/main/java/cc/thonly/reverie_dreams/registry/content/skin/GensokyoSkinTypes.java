@@ -7,6 +7,12 @@ import cc.thonly.reverie_dreams.registry.impl.RegistryProvider;
 @SuppressWarnings("SpellCheckingInspection")
 public class GensokyoSkinTypes extends SkinTypes {
 
+    // 官方漫画、小说登场角色；原图来自用户提供的同一皮肤合集。
+    public static final SkinType MOTOORI_KOSUZU = register(new SkinType(ReverieDreams.id("motoori_kosuzu")));
+    public static final SkinType HIEDA_NO_AKYUU = register(new SkinType(ReverieDreams.id("hieda_no_akyuu")));
+    public static final SkinType OKUNODA_MIYOI = register(new SkinType(ReverieDreams.id("okunoda_miyoi")));
+    public static final SkinType MORICHIKA_RINNOSUKE = register(new SkinType(ReverieDreams.id("morichika_rinnosuke")));
+
     // 主角组
     public static final SkinType REIMU = register(new SkinType(ReverieDreams.id("reimu")));
     public static final SkinType CYAN_REIMU = register(new SkinType(ReverieDreams.id("cyan_reimu")));

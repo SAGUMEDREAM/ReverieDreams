@@ -103,6 +103,9 @@ effect/
 /skins/
 /data/
 /tools/
+!/tools/
+/tools/*
+!/tools/model-authoring/
 /docs/
 /models/
 /scripts/

@@ -1,4 +1,14 @@
 {
+  "result": {
+    "components": {
+      "reverie_dreams:shape": {
+        "count": 1,
+        "id": "reverie_dreams:danmaku/bullet"
+      }
+    },
+    "count": 1,
+    "id": "reverie_dreams:danmaku_shape_blueprint"
+  },
   "shape": [
     [
       false,
@@ -48,15 +58,5 @@
       false,
       false
     ]
-  ],
-  "result": {
-    "id": "reverie_dreams:danmaku_shape_blueprint",
-    "count": 1,
-    "components": {
-      "reverie_dreams:shape": {
-        "id": "reverie_dreams:danmaku/bullet",
-        "count": 1
-      }
-    }
-  }
+  ]
 }

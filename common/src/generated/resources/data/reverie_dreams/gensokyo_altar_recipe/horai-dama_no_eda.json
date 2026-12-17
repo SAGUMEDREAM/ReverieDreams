@@ -1,42 +1,42 @@
 {
   "core": {
-    "id": "minecraft:diamond_block",
-    "count": 2
+    "count": 2,
+    "id": "minecraft:diamond_block"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:horai-dama_no_eda"
   },
   "slots": [
     {
-      "id": "reverie_dreams:red_orb",
-      "count": 20
+      "count": 20,
+      "id": "reverie_dreams:red_orb"
     },
     {
-      "id": "reverie_dreams:blue_orb",
-      "count": 20
+      "count": 20,
+      "id": "reverie_dreams:blue_orb"
     },
     {
-      "id": "reverie_dreams:yellow_orb",
-      "count": 20
-    },
-    {
-      "id": "minecraft:air"
-    },
-    {
-      "id": "reverie_dreams:green_orb",
-      "count": 10
-    },
-    {
-      "id": "minecraft:blaze_rod",
-      "count": 1
+      "count": 20,
+      "id": "reverie_dreams:yellow_orb"
     },
     {
       "id": "minecraft:air"
     },
     {
-      "id": "reverie_dreams:purple_orb",
-      "count": 20
+      "count": 10,
+      "id": "reverie_dreams:green_orb"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:blaze_rod"
+    },
+    {
+      "id": "minecraft:air"
+    },
+    {
+      "count": 20,
+      "id": "reverie_dreams:purple_orb"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:horai-dama_no_eda",
-    "count": 1
-  }
+  ]
 }

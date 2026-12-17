@@ -1,8 +1,7 @@
 {
   "ingredient": "minecraft:blue_orchid",
   "output": {
-    "id": "minecraft:light_blue_dye",
-    "count": 2
-  },
-  "work": 8
+    "count": 2,
+    "id": "minecraft:light_blue_dye"
+  }
 }

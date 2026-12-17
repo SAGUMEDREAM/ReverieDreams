@@ -22,6 +22,7 @@ import cc.thonly.reverie_dreams.server.dialog.RedstoneConfigDialog;
 import cc.thonly.reverie_dreams.server.dialog.RecordPlayerDialog;
 import cc.thonly.reverie_dreams.workshop.WorkshopCounter;
 import cc.thonly.reverie_dreams.workshop.WorkshopWriting;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
 
 @SuppressWarnings({"@ALL", "unused"})
 public class CustomClickActionRegistry {
@@ -29,6 +30,8 @@ public class CustomClickActionRegistry {
     public static final Identifier STOP_DIALOG_VIDEO_KEY = ReverieDreams.id("stop/dialog_video");
     public static final Holder<BiConsumer<ServerPlayer, ServerboundCustomClickActionPacket>> BOARD_ACTION = registerCustomAction(
             BoardGames.ACTION, BoardGames::handle);
+    public static final Holder<BiConsumer<ServerPlayer, ServerboundCustomClickActionPacket>> NPC_PROTOTYPE_ACTION =
+            registerCustomAction(ResidentPrototype.ACTION, ResidentPrototype::handle);
     public static final Holder<BiConsumer<ServerPlayer, ServerboundCustomClickActionPacket>> REDSTONE_ACTION = registerCustomAction(
             RedstoneConfigDialog.ACTION, RedstoneConfigDialog::handle);
     public static final Holder<BiConsumer<ServerPlayer, ServerboundCustomClickActionPacket>> RECORD_PLAYER_ACTION = registerCustomAction(

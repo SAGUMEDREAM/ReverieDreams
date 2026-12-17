@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:vegetarian",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/tofu",
@@ -47,5 +46,6 @@
       "reverie_dreams:cuisine/cats_playing_in_water",
       "reverie_dreams:cuisine/molecular_egg"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:vegetarian"
 }

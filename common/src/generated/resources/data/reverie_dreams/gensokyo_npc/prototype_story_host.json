@@ -1,0 +1,424 @@
+{
+  "access": {
+    "accept": [
+      "reverie_dreams:prototype_story"
+    ],
+    "turn_in": [
+      "reverie_dreams:prototype_story"
+    ]
+  },
+  "activities": {
+    "reverie_dreams:prototype_story_puzzle": {
+      "bounds": {
+        "max": [
+          8,
+          4,
+          8
+        ],
+        "min": [
+          -8,
+          -4,
+          -8
+        ]
+      },
+      "dimension": "reverie_dreams:gensokyo",
+      "kind": "puzzle",
+      "relative": true,
+      "steps": [
+        {
+          "area": {
+            "max": [
+              2,
+              1,
+              0
+            ],
+            "min": [
+              2,
+              -1,
+              0
+            ]
+          },
+          "id": "reverie_dreams:story/investigate_a"
+        },
+        {
+          "area": {
+            "max": [
+              4,
+              1,
+              0
+            ],
+            "min": [
+              4,
+              -1,
+              0
+            ]
+          },
+          "id": "reverie_dreams:story/investigate_b"
+        }
+      ],
+      "timeout": 1200
+    }
+  },
+  "dialogue": {
+    "active": {
+      "text": "我负责接收跨角色登记。"
+    },
+    "available": {
+      "action": "查看委托",
+      "text": "我负责接收跨角色登记。"
+    },
+    "cleared": {
+      "text": "我负责接收跨角色登记。"
+    },
+    "ready": {
+      "action": "查看委托",
+      "text": "我负责接收跨角色登记。"
+    },
+    "rewarded": {
+      "text": "我负责接收跨角色登记。"
+    }
+  },
+  "name": "原型剧情员",
+  "quests": {
+    "reverie_dreams:prototype_story": {
+      "accept_when": {
+        "type": "check",
+        "probe": "fact",
+        "target": "reverie_dreams:story/topic",
+        "value": "asked"
+      },
+      "flow": {
+        "bonuses": [
+          {
+            "id": "reverie_dreams:story/bonus",
+            "objectives": {
+              "type": "count",
+              "amount": 1,
+              "event": "obtain",
+              "id": "reverie_dreams:story/apple",
+              "target": "minecraft:apple"
+            },
+            "rewards": [
+              {
+                "amount": 1,
+                "item": "minecraft:book"
+              }
+            ]
+          }
+        ],
+        "stages": [
+          {
+            "id": "reverie_dreams:story/meet",
+            "objectives": {
+              "type": "count",
+              "amount": 1,
+              "event": "interact",
+              "id": "reverie_dreams:story/talk_recorder",
+              "target": "reverie_dreams:prototype_recorder"
+            },
+            "timeout": 24000,
+            "title": "拜访原型记录员"
+          },
+          {
+            "id": "reverie_dreams:story/investigate",
+            "objectives": {
+              "type": "count",
+              "amount": 1,
+              "event": "puzzle",
+              "id": "reverie_dreams:story/puzzle",
+              "target": "reverie_dreams:prototype_story_puzzle",
+              "where": {
+                "type": "check",
+                "probe": "attribute",
+                "target": "reverie_dreams:result",
+                "value": "win"
+              }
+            },
+            "timeout": 24000,
+            "title": "按顺序调查东侧方块"
+          },
+          {
+            "id": "reverie_dreams:story/report",
+            "objectives": {
+              "type": "count",
+              "amount": 1,
+              "event": "interact",
+              "id": "reverie_dreams:story/talk_host",
+              "target": "reverie_dreams:prototype_story_host"
+            },
+            "timeout": 24000,
+            "title": "向原型剧情员报告"
+          }
+        ],
+        "version": 1
+      },
+      "rewards": [
+        {
+          "amount": 1,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "title": "分段剧情原型"
+    },
+    "reverie_dreams:prototype_team_quest": {
+      "objectives": {
+        "type": "count",
+        "amount": 2,
+        "event": "kill",
+        "id": "reverie_dreams:story/team_kills",
+        "target": "minecraft:zombie"
+      },
+      "rewards": [
+        {
+          "amount": 1,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "title": "合作练习：共同击杀两只僵尸"
+    },
+    "reverie_dreams:prototype_world_quest": {
+      "objectives": {
+        "type": "count",
+        "amount": 4,
+        "event": "obtain",
+        "id": "reverie_dreams:story/world_apples",
+        "target": "minecraft:apple"
+      },
+      "rewards": [
+        {
+          "amount": 1,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "title": "今日活动：共同新获得四个苹果"
+    }
+  },
+  "reward": "流程登记完成。",
+  "shared": {
+    "reverie_dreams:prototype_team": {
+      "quest": "reverie_dreams:prototype_team_quest",
+      "scope": "team"
+    },
+    "reverie_dreams:prototype_world": {
+      "quest": "reverie_dreams:prototype_world_quest",
+      "rotation_days": 1,
+      "scope": "world"
+    }
+  },
+  "story": {
+    "entry": "reverie_dreams:story/root",
+    "nodes": {
+      "reverie_dreams:story/root": {
+        "options": [
+          {
+            "action": {
+              "operation": "fact",
+              "target": "reverie_dreams:story/topic",
+              "value": "asked"
+            },
+            "id": "reverie_dreams:story/ask",
+            "label": "询问线索",
+            "next": "reverie_dreams:story/root",
+            "when": {
+              "type": "not",
+              "child": {
+                "type": "check",
+                "probe": "fact",
+                "target": "reverie_dreams:story/topic",
+                "value": "asked"
+              }
+            }
+          },
+          {
+            "action": {
+              "operation": "accept",
+              "target": "reverie_dreams:prototype_story"
+            },
+            "id": "reverie_dreams:story/accept",
+            "label": "接取分段原型",
+            "next": "reverie_dreams:story/root",
+            "when": {
+              "type": "all",
+              "children": [
+                {
+                  "type": "check",
+                  "probe": "fact",
+                  "target": "reverie_dreams:story/topic",
+                  "value": "asked"
+                },
+                {
+                  "type": "not",
+                  "child": {
+                    "type": "check",
+                    "probe": "active_quest",
+                    "target": "reverie_dreams:prototype_story"
+                  }
+                },
+                {
+                  "type": "quest_completed",
+                  "expected": false,
+                  "quest": "reverie_dreams:prototype_story"
+                }
+              ]
+            }
+          },
+          {
+            "action": {
+              "operation": "activity",
+              "target": "reverie_dreams:prototype_story_puzzle"
+            },
+            "id": "reverie_dreams:story/investigate",
+            "label": "开始顺序调查",
+            "next": "reverie_dreams:story/root",
+            "when": {
+              "type": "check",
+              "probe": "stage",
+              "target": "reverie_dreams:prototype_story",
+              "value": "reverie_dreams:story/investigate"
+            }
+          },
+          {
+            "action": {
+              "operation": "turn_in",
+              "target": "reverie_dreams:prototype_story"
+            },
+            "id": "reverie_dreams:story/deliver",
+            "label": "交付分段原型",
+            "next": "reverie_dreams:story/root",
+            "when": {
+              "type": "check",
+              "probe": "active_quest",
+              "target": "reverie_dreams:prototype_story"
+            }
+          },
+          {
+            "action": {
+              "operation": "retry",
+              "target": "reverie_dreams:prototype_story"
+            },
+            "id": "reverie_dreams:story/retry",
+            "label": "重试分段原型",
+            "next": "reverie_dreams:story/root",
+            "when": {
+              "type": "check",
+              "probe": "failed_quest",
+              "target": "reverie_dreams:prototype_story"
+            }
+          },
+          {
+            "action": {
+              "operation": "abandon",
+              "target": "reverie_dreams:prototype_story"
+            },
+            "id": "reverie_dreams:story/abandon",
+            "label": "放弃分段原型",
+            "next": "reverie_dreams:story/root",
+            "when": {
+              "type": "check",
+              "probe": "active_quest",
+              "target": "reverie_dreams:prototype_story"
+            }
+          },
+          {
+            "action": {
+              "operation": "team_create",
+              "target": "reverie_dreams:prototype_team"
+            },
+            "id": "reverie_dreams:story/team",
+            "label": "创建合作练习队伍",
+            "next": "reverie_dreams:story/root",
+            "when": {
+              "type": "check",
+              "probe": "fact",
+              "target": "reverie_dreams:story/topic",
+              "value": "asked"
+            }
+          },
+          {
+            "action": {
+              "operation": "team_start",
+              "target": "reverie_dreams:prototype_team"
+            },
+            "id": "reverie_dreams:story/team_start",
+            "label": "开始合作练习",
+            "next": "reverie_dreams:story/root",
+            "when": {
+              "type": "check",
+              "probe": "fact",
+              "target": "reverie_dreams:story/topic",
+              "value": "asked"
+            }
+          },
+          {
+            "action": {
+              "operation": "shared_claim",
+              "target": "reverie_dreams:prototype_team"
+            },
+            "id": "reverie_dreams:story/team_claim",
+            "label": "领取合作练习奖励",
+            "next": "reverie_dreams:story/root",
+            "when": {
+              "type": "check",
+              "probe": "fact",
+              "target": "reverie_dreams:story/topic",
+              "value": "asked"
+            }
+          },
+          {
+            "action": {
+              "operation": "team_leave",
+              "target": "reverie_dreams:prototype_team"
+            },
+            "id": "reverie_dreams:story/team_leave",
+            "label": "退出合作练习队伍",
+            "next": "reverie_dreams:story/root",
+            "when": {
+              "type": "check",
+              "probe": "fact",
+              "target": "reverie_dreams:story/topic",
+              "value": "asked"
+            }
+          },
+          {
+            "action": {
+              "operation": "world_join",
+              "target": "reverie_dreams:prototype_world"
+            },
+            "id": "reverie_dreams:story/world",
+            "label": "参加今日收集活动",
+            "next": "reverie_dreams:story/root",
+            "when": {
+              "type": "check",
+              "probe": "fact",
+              "target": "reverie_dreams:story/topic",
+              "value": "asked"
+            }
+          },
+          {
+            "action": {
+              "operation": "shared_claim",
+              "target": "reverie_dreams:prototype_world"
+            },
+            "id": "reverie_dreams:story/world_claim",
+            "label": "领取今日活动奖励",
+            "next": "reverie_dreams:story/root",
+            "when": {
+              "type": "check",
+              "probe": "fact",
+              "target": "reverie_dreams:story/topic",
+              "value": "asked"
+            }
+          }
+        ],
+        "speaker": "原型剧情员",
+        "text": "中性流程测试：先询问线索，再找记录员，返回开始调查。调查从当前位置向东两格、四格，依次右击脚下附近的方块，最后回来报告。期间新获得一个苹果可得到额外书本。"
+      }
+    }
+  },
+  "visit_offset": [
+    4,
+    0,
+    0
+  ],
+  "walk_radius": 1
+}

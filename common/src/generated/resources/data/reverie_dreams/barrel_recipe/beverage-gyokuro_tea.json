@@ -1,17 +1,17 @@
 {
+  "cost_time": 360,
   "materials": [
     {
-      "id": "minecraft:dark_oak_leaves",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:dark_oak_leaves"
     },
     {
-      "id": "minecraft:dark_oak_leaves",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:dark_oak_leaves"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/gyokuro_tea",
-    "count": 1
-  },
-  "cost_time": 360
+    "count": 1,
+    "id": "reverie_dreams:beverage/gyokuro_tea"
+  }
 }

@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:classical",
   "properties": {
     "values": [
       "reverie_dreams:beverage/godfather",
@@ -12,5 +11,6 @@
       "reverie_dreams:beverage/drunk_actor",
       "reverie_dreams:beverage/daughter_of_the_sea"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:classical"
 }

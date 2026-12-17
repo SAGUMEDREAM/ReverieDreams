@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "reverie_dreams:block/deepslate_orb_ore"
+    "all": "reverie_dreams:block/deepslate_orb_ore_purple"
   }
 }

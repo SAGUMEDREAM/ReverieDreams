@@ -1,7 +1,6 @@
 package cc.thonly.reverie_dreams.world.dimension;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoBiomeSource;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
@@ -11,19 +10,20 @@ import cc.thonly.reverie_dreams.world.moon.MoonBiomes;
 import cc.thonly.reverie_dreams.world.moon.MoonBiomeSource;
 import cc.thonly.reverie_dreams.world.moon.MoonChunkGenerator;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.FixedBiomeSource;
-import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import cc.thonly.reverie_dreams.world.dream.DreamBiomeSource;
 import cc.thonly.reverie_dreams.world.dream.DreamChunkGenerator;
-import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 
@@ -35,14 +35,17 @@ public class RDBuiltInDimensions {
     public static final ResourceKey<LevelStem> DREAM_WORLD = getOrCreateRegistryKey("dream_world");
     public static final ResourceKey<LevelStem> THE_MOON = getOrCreateRegistryKey("the_moon");
     public static final ResourceKey<LevelStem> GENSOKYO = getOrCreateRegistryKey("gensokyo");
+    public static final ResourceKey<LevelStem> NPC_PROTOTYPE_ARENA = getOrCreateRegistryKey("npc_prototype_arena");
 
     public static void bootstrap(BootstrapContext<LevelStem> context) {
-        // 数据生成阶段顺便校验地图数据，避免 dimension JSON 生成了但运行时数据是坏的。
-        GensokyoMapData gensokyoMap = GensokyoMapLoader.get(GensokyoChunkGenerator.DEFAULT_MAP);
-
         var dimensionTypeLookup = context.lookup(Registries.DIMENSION_TYPE);
         var biomeLookup = context.lookup(Registries.BIOME);
         var chunkGeneratorSettingsLookup = context.lookup(Registries.NOISE_SETTINGS);
+
+        var arenaConfig = new FlatLevelGeneratorSettings(
+                Optional.empty(), biomeLookup.getOrThrow(Biomes.THE_VOID), List.of());
+        context.register(NPC_PROTOTYPE_ARENA, new LevelStem(
+                dimensionTypeLookup.getOrThrow(BuiltinDimensionTypes.OVERWORLD), new FlatLevelSource(arenaConfig)));
 
         var dreamWorldConfig = new FlatLevelGeneratorSettings(
                 Optional.empty(),
@@ -72,19 +75,16 @@ public class RDBuiltInDimensions {
                 )
         ));
 
-        context.register(GENSOKYO, new LevelStem(
-                dimensionTypeLookup.getOrThrow(RDBuiltInDimensionTypes.GENSOKYO),
-                new GensokyoChunkGenerator(
-                        new GensokyoBiomeSource(
-                                GensokyoChunkGenerator.DEFAULT_MAP,
-                                gensokyoMap.biomePalette().stream()
-                                        .map(id -> biomeLookup.getOrThrow(ResourceKey.create(Registries.BIOME, id)))
-                                        .map(holder -> (Holder<Biome>) holder)
-                                        .toList()
-                        ),
-                        GensokyoChunkGenerator.DEFAULT_MAP
-                )
-        ));
+        context.register(GENSOKYO, gensokyo(dimensionTypeLookup, biomeLookup, RDBuiltInDimensionTypes.GENSOKYO));
+    }
+
+    static LevelStem gensokyo(HolderGetter<DimensionType> types, HolderGetter<Biome> biomes,
+                              ResourceKey<DimensionType> type) {
+        var map = GensokyoMapLoader.get(GensokyoChunkGenerator.DEFAULT_MAP);
+        return new LevelStem(types.getOrThrow(type), new GensokyoChunkGenerator(
+                new GensokyoBiomeSource(map.id(), map.biomePalette().stream()
+                        .map(id -> biomes.getOrThrow(ResourceKey.create(Registries.BIOME, id)))
+                        .map(holder -> (Holder<Biome>) holder).toList()), map.id()));
     }
 
     public static void init() {

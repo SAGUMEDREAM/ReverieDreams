@@ -1,21 +1,21 @@
 {
+  "cost_time": 1120,
   "materials": [
     {
-      "id": "minecraft:oak_leaves",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:oak_leaves"
     },
     {
-      "id": "minecraft:snowball",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:snowball"
     },
     {
-      "id": "reverie_dreams:ingredient/cream",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/cream"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/blessing_wind",
-    "count": 1
-  },
-  "cost_time": 1120
+    "count": 1,
+    "id": "reverie_dreams:beverage/blessing_wind"
+  }
 }

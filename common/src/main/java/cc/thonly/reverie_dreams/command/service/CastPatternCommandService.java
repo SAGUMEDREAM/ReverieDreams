@@ -20,20 +20,16 @@ import net.minecraft.server.level.ServerPlayer;
 public final class CastPatternCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("cast_pattern")
+        return Commands.literal("cast")
                 .requires(PermissionPredicates.isGameMasters())
                 .then(
                         BuiltInRegistryProviders.getSuggestProvider(this::execute, ResourceKey.createRegistryKey(ReverieDreams.id("danmaku_pattern")))
                 );
     }
 
-    private int execute(CommandContext<CommandSourceStack> context) {
+    private int execute(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        if (!source.isPlayer()) {
-            return 0;
-        }
-        ServerPlayer player = source.getPlayer();
-        assert player != null;
+        ServerPlayer player = source.getPlayerOrException();
         Identifier id = IdentifierArgument.getId(context, "id");
         DanmakuPattern pattern = BuiltInRegistryProviders.DANMAKU_PATTERN.findValue(id).orElse(null);
         if (pattern == null) {

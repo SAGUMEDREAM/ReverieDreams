@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:direct_drinking",
   "properties": {
     "values": [
       "reverie_dreams:beverage/sun_moon_star",
@@ -13,5 +12,6 @@
       "reverie_dreams:beverage/qi_health",
       "reverie_dreams:beverage/drunk_actor"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:direct_drinking"
 }

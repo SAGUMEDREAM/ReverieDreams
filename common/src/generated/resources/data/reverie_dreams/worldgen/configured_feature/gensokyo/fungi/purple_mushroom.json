@@ -1,0 +1,11 @@
+{
+  "type": "reverie_dreams:magic_forest_fungi",
+  "config": {
+    "to_place": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "reverie_dreams:purple_mushroom"
+      }
+    }
+  }
+}

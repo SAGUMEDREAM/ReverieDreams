@@ -1,8 +1,8 @@
 {
-  "order": 48,
   "kind": "region",
-  "x": 12592,
-  "z": 3168,
   "name": "landmark.reverie_dreams.forest_of_magic",
-  "note": "landmark.reverie_dreams.forest_of_magic.note"
+  "note": "landmark.reverie_dreams.forest_of_magic.note",
+  "order": 48,
+  "x": 12592,
+  "z": 3168
 }

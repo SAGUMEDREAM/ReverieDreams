@@ -64,7 +64,7 @@ public class EntityLootTableProvider extends FabricEntityLootSubProvider {
                 LootTable.lootTable()
                         .withPool(
                                 LootPool.lootPool()
-                                        .setRolls(ConstantValue.exactly(2))
+                                        .setRolls(ConstantValue.exactly(1))
                                         .add(
                                                 LootItem.lootTableItem(Items.RED_MUSHROOM)
                                                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))
@@ -81,24 +81,24 @@ public class EntityLootTableProvider extends FabricEntityLootSubProvider {
                 LootTable.lootTable()
                         .withPool(
                                 LootPool.lootPool()
-                                        .setRolls(ConstantValue.exactly(2))
+                                        .setRolls(ConstantValue.exactly(1))
                                         .add(
                                                 LootItem.lootTableItem(Items.GUNPOWDER)
-                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 8)))
+                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))
                                                         .setWeight(1)
                                         )
                         )
                         .withPool(
                                 LootPool.lootPool()
-                                        .setRolls(ConstantValue.exactly(2))
+                                        .setRolls(ConstantValue.exactly(1))
                                         .add(
                                                 LootItem.lootTableItem(RDItems.POINT)
-                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(3, 15)))
+                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 5)))
                                                         .setWeight(1)
                                         )
                                         .add(
                                                 LootItem.lootTableItem(RDItems.POWER)
-                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(10, 20)))
+                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 5)))
                                                         .setWeight(1)
                                         )
                         )
@@ -107,16 +107,16 @@ public class EntityLootTableProvider extends FabricEntityLootSubProvider {
                 LootTable.lootTable()
                         .withPool(
                                 LootPool.lootPool()
-                                        .setRolls(ConstantValue.exactly(2))
+                                        .setRolls(ConstantValue.exactly(1))
                                         .add(
                                                 LootItem.lootTableItem(Items.LEATHER)
-                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))
+                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 1)))
                                                         .setWeight(1)
                                         )
                         )
                         .withPool(
                                 LootPool.lootPool()
-                                        .setRolls(ConstantValue.exactly(2))
+                                        .setRolls(ConstantValue.exactly(1))
                                         .add(
                                                 LootItem.lootTableItem(Items.FEATHER)
                                                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))
@@ -130,22 +130,8 @@ public class EntityLootTableProvider extends FabricEntityLootSubProvider {
                                 LootPool.lootPool()
                                         .setRolls(ConstantValue.exactly(1))
                                         .add(
-                                                LootItem.lootTableItem(RDItems.COPPER_COIN)
-                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(9, 20)))
-                                                        .setWeight(1)
-                                        )
-                                        .add(
-                                                LootItem.lootTableItem(RDItems.SILVER_COIN)
-                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 7)))
-                                                        .setWeight(1)
-                                        )
-                        )
-                        .withPool(
-                                LootPool.lootPool()
-                                        .setRolls(ConstantValue.exactly(1))
-                                        .add(
                                                 LootItem.lootTableItem(Items.LEATHER)
-                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(9, 20)))
+                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 2)))
                                                         .setWeight(1)
                                         )
                         )
@@ -211,16 +197,14 @@ public class EntityLootTableProvider extends FabricEntityLootSubProvider {
 
         this.add(RDEntityTypes.GOBLIN.value(),
                 LootTable.lootTable()
-                        .withPool(item(RDItems.COPPER_COIN, 5, 12))
-                        .withPool(chance(0.35f, Items.IRON_INGOT, 1, 2))
-                        .withPool(chance(0.20f, RDItems.SILVER_NUGGET, 1, 2))
+                        .withPool(chance(0.25f, Items.IRON_INGOT))
+                        .withPool(chance(0.15f, RDItems.SILVER_NUGGET))
         );
 
         this.add(RDEntityTypes.ONI.value(),
                 LootTable.lootTable()
                         .withPool(item(RDItems.ONI_HORN, 1, 1))
-                        .withPool(item(RDItems.SILVER_COIN, 2, 6))
-                        .withPool(chance(0.50f, Items.GOLD_INGOT, 1, 2))
+                        .withPool(chance(0.25f, Items.GOLD_INGOT))
                         .withPool(chance(0.70f, RDItems.POWER, 2, 5))
         );
 
@@ -241,7 +225,7 @@ public class EntityLootTableProvider extends FabricEntityLootSubProvider {
         this.add(RDEntityTypes.ICE_ELEMENTAL.value(),
                 LootTable.lootTable()
                         .withPool(item(RDItems.ICE_SCALES, 1, 3))
-                        .withPool(item(RDBlocks.MAGIC_ICE_BLOCK, 1, 2))
+                        .withPool(chance(0.25f, RDBlocks.MAGIC_ICE_BLOCK))
                         .withPool(chance(0.50f, RDItems.POWER, 1, 3))
         );
     }

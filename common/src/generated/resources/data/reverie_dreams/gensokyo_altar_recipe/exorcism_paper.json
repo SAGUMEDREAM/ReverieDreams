@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:paper",
-    "count": 6
+    "count": 6,
+    "id": "minecraft:paper"
+  },
+  "output": {
+    "count": 16,
+    "id": "reverie_dreams:exorcism_paper"
   },
   "slots": [
     {
-      "id": "minecraft:bone",
-      "count": 12
+      "count": 12,
+      "id": "minecraft:bone"
     },
     {
-      "id": "minecraft:rotten_flesh",
-      "count": 12
+      "count": 12,
+      "id": "minecraft:rotten_flesh"
     },
     {
-      "id": "minecraft:red_dye",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:red_dye"
     },
     {
-      "id": "minecraft:paper",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:paper"
     },
     {
-      "id": "minecraft:paper",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:paper"
     },
     {
-      "id": "minecraft:paper",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:paper"
     },
     {
-      "id": "minecraft:paper",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:paper"
     },
     {
-      "id": "minecraft:redstone",
-      "count": 7
+      "count": 7,
+      "id": "minecraft:redstone"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:exorcism_paper",
-    "count": 16
-  }
+  ]
 }

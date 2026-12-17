@@ -2,20 +2,77 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
-    "particle": "reverie_dreams:block/shoji_pane",
-    "all": "reverie_dreams:block/shoji_pane"
+    "paper": "reverie_dreams:block/shoji_pane",
+    "edge": "reverie_dreams:block/shoji_pane_edge",
+    "particle": "reverie_dreams:block/shoji_pane"
   },
   "elements": [
     {
-      "from": [0, 0, 7],
-      "to": [16, 16, 9],
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
       "faces": {
-        "north": { "uv": [0, 0, 16, 16], "texture": "#all" },
-        "south": { "uv": [0, 0, 16, 16], "texture": "#all" },
-        "east": { "uv": [0, 0, 2, 16], "texture": "#all" },
-        "west": { "uv": [0, 0, 2, 16], "texture": "#all" },
-        "up": { "uv": [0, 0, 16, 2], "texture": "#all" },
-        "down": { "uv": [0, 0, 16, 2], "texture": "#all" }
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#paper"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#paper"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#edge"
+        }
       }
     }
   ]

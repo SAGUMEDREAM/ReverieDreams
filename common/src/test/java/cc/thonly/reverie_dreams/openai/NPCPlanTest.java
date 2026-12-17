@@ -8,6 +8,21 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NPCPlanTest {
+    @Test void transferAcceptsBothPublishedItemFieldSpellingsButRejectsConflictsAndMissingItems() {
+        for (String key : new String[]{"item", "dyeItem"}) {
+            var step = JsonParser.parseString("{\"skill\":\"deposit_items\",\"x\":0,\"y\":64,\"z\":0,\"count\":2}").getAsJsonObject();
+            step.addProperty(key, "minecraft:wheat");
+            var entries = new JsonArray();
+            entries.add(step);
+            assertDoesNotThrow(() -> NPCPlan.load(new NPCPlan("deliver", entries).save()));
+            step.addProperty(key.equals("item") ? "dyeItem" : "item", "minecraft:carrot");
+            assertThrows(IllegalArgumentException.class, () -> new NPCPlan("deliver", entries));
+        }
+        assertThrows(IllegalArgumentException.class, () -> new NPCPlan("deliver", steps("""
+            [{"skill":"deposit_items","x":0,"y":64,"z":0,"count":2}]
+            """)));
+    }
+
     @Test void smeltingAndBreedingHaveBoundedVerifiableIntermediateObjectives() {
         var plan = new NPCPlan("Produce and deliver iron", steps("""
             [{"skill":"smelt","x":0,"y":64,"z":0,"target_item":"minecraft:iron_ingot","target_count":32},

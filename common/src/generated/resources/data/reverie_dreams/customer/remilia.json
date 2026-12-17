@@ -1,9 +1,40 @@
 {
-  "role_type": "reverie_dreams:remilia",
-  "rare": true,
+  "beverages": [
+    "reverie_dreams:high_alcohol",
+    "reverie_dreams:western_wine",
+    "reverie_dreams:sweet",
+    "reverie_dreams:classical"
+  ],
   "budget": {
-    "min": 4950,
-    "max": 5000
+    "max": 5000,
+    "min": 4950
+  },
+  "chats": [
+    "reverie_dreams.role.remilia.chat.0",
+    "reverie_dreams.role.remilia.chat.1",
+    "reverie_dreams.role.remilia.chat.2",
+    "reverie_dreams.role.remilia.chat.3"
+  ],
+  "descriptions": [
+    "reverie_dreams.role.remilia.description.0",
+    "reverie_dreams.role.remilia.description.1"
+  ],
+  "dislikes": [
+    "reverie_dreams:salty",
+    "reverie_dreams:spicy",
+    "reverie_dreams:sour",
+    "reverie_dreams:economical"
+  ],
+  "evaluation": {
+    "bad": "reverie_dreams.role.remilia.evaluation.bad",
+    "exbad": "reverie_dreams.role.remilia.evaluation.exbad",
+    "exgood": "reverie_dreams.role.remilia.evaluation.exgood",
+    "good": "reverie_dreams.role.remilia.evaluation.good",
+    "lackmoneyangry": "reverie_dreams.role.remilia.evaluation.lackmoneyangry",
+    "lackmoneynormal": "reverie_dreams.role.remilia.evaluation.lackmoneynormal",
+    "norm": "reverie_dreams.role.remilia.evaluation.norm",
+    "repell": "reverie_dreams.role.remilia.evaluation.repell",
+    "seenRepell": "reverie_dreams.role.remilia.evaluation.seenRepell"
   },
   "likes": [
     "reverie_dreams:gourmet",
@@ -12,24 +43,6 @@
     "reverie_dreams:sweet",
     "reverie_dreams:raw"
   ],
-  "dislikes": [
-    "reverie_dreams:salty",
-    "reverie_dreams:spicy",
-    "reverie_dreams:sour",
-    "reverie_dreams:economical"
-  ],
-  "beverages": [
-    "reverie_dreams:high_alcohol",
-    "reverie_dreams:western_wine",
-    "reverie_dreams:sweet",
-    "reverie_dreams:classical"
-  ],
-  "chats": [
-    "reverie_dreams.role.remilia.chat.0",
-    "reverie_dreams.role.remilia.chat.1",
-    "reverie_dreams.role.remilia.chat.2",
-    "reverie_dreams.role.remilia.chat.3"
-  ],
   "orders": [
     "reverie_dreams.role.remilia.order.0",
     "reverie_dreams.role.remilia.order.1",
@@ -37,19 +50,6 @@
     "reverie_dreams.role.remilia.order.3",
     "reverie_dreams.role.remilia.order.4"
   ],
-  "descriptions": [
-    "reverie_dreams.role.remilia.description.0",
-    "reverie_dreams.role.remilia.description.1"
-  ],
-  "evaluation": {
-    "exbad": "reverie_dreams.role.remilia.evaluation.exbad",
-    "bad": "reverie_dreams.role.remilia.evaluation.bad",
-    "norm": "reverie_dreams.role.remilia.evaluation.norm",
-    "good": "reverie_dreams.role.remilia.evaluation.good",
-    "exgood": "reverie_dreams.role.remilia.evaluation.exgood",
-    "lackmoneyangry": "reverie_dreams.role.remilia.evaluation.lackmoneyangry",
-    "lackmoneynormal": "reverie_dreams.role.remilia.evaluation.lackmoneynormal",
-    "repell": "reverie_dreams.role.remilia.evaluation.repell",
-    "seenRepell": "reverie_dreams.role.remilia.evaluation.seenRepell"
-  }
+  "rare": true,
+  "role_type": "reverie_dreams:remilia"
 }

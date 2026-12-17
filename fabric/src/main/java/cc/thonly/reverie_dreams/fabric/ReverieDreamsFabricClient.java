@@ -5,6 +5,8 @@ import cc.thonly.reverie_dreams.ReverieDreamsClient;
 import cc.thonly.reverie_dreams.ReverieDreamsConfiguration;
 import cc.thonly.reverie_dreams.api.ReverieDreamsPluginLoader;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.OrbRenderBatch;
+import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuInstancedRenderer;
+import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuSpriteRenderer;
 import dev.architectury.platform.Platform;
 import dev.architectury.platform.client.ConfigurationScreenRegistry;
 import me.shedaniel.autoconfig.AutoConfigClient;
@@ -23,7 +25,12 @@ public class ReverieDreamsFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ReverieDreamsClient.initialize(() -> {});
-        LevelRenderEvents.END_EXTRACTION.register(context -> OrbRenderBatch.prepare(context.levelState()));
+        LevelRenderEvents.END_EXTRACTION.register(context -> {
+            DanmakuInstancedRenderer.prepare(context.levelState());
+            OrbRenderBatch.prepare(context.levelState());
+        });
+        LevelRenderEvents.AFTER_SOLID_FEATURES.register(context -> DanmakuInstancedRenderer.draw(context.levelState()));
+        LevelRenderEvents.AFTER_TRANSLUCENT_FEATURES.register(context -> DanmakuSpriteRenderer.drawTranslucent(context.levelState()));
         ReverieDreamsClient.runLateInit();
         ReverieDreamsPluginLoader.runClientSetup();
     }

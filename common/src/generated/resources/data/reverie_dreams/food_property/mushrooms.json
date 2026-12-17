@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:mushrooms",
   "properties": {
     "values": [
       "minecraft:red_mushroom",
@@ -28,5 +27,6 @@
       "reverie_dreams:cuisine/mad_hatter_tea_party",
       "reverie_dreams:cuisine/the_source_of_life"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:mushrooms"
 }

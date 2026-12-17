@@ -106,6 +106,8 @@ public class RDBuiltinConfigurationFeatures {
             registerFeature("gensokyo_tree", GensokyoTreeFeature::new, GensokyoTreeConfiguration.CODEC);
     private static final RegistrySupplier<Feature<GensokyoUnderstoryConfiguration>> GENSOKYO_UNDERSTORY =
             registerFeature("gensokyo_understory", GensokyoUnderstoryFeature::new, GensokyoUnderstoryConfiguration.CODEC);
+    private static final RegistrySupplier<Feature<SimpleBlockConfiguration>> MAGIC_FOREST_FUNGI =
+            registerFeature("magic_forest_fungi", MagicForestFungiFeature::new, SimpleBlockConfiguration.CODEC);
     private static final RegistrySupplier<Feature<HugeMushroomFeatureConfiguration>> MAGIC_HUGE_MUSHROOM =
             registerFeature("magic_huge_mushroom", MagicHugeMushroomFeature::new, HugeMushroomFeatureConfiguration.CODEC);
     public static final ResourceKey<ConfiguredFeature<?, ?>> HUGE_BLUE_MUSHROOM = MagicMushroomBootstrap.HUGE_BLUE;
@@ -224,6 +226,7 @@ public class RDBuiltinConfigurationFeatures {
         GensokyoForestBootstrap.configured(context, GENSOKYO_TREE.value());
         GensokyoUnderstoryBootstrap.configured(context, GENSOKYO_UNDERSTORY.value());
         MagicMushroomBootstrap.configured(context, MAGIC_HUGE_MUSHROOM.value());
+        MagicMushroomBootstrap.fungi(context, MAGIC_FOREST_FUNGI.value());
         RuleTest stoneReplaceables = new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES);
         RuleTest deepslateReplaceables = new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES);
         RuleTest netherOreReplaceables = new TagMatchTest(BlockTags.NETHER_CARVER_REPLACEABLES);

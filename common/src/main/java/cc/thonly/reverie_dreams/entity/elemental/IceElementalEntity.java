@@ -5,10 +5,12 @@ import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.entity.npc.KeepInventoryTypes;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
+import cc.thonly.reverie_dreams.world.LandEntitySpawnRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
@@ -120,6 +122,8 @@ public class IceElementalEntity extends BaseNPCLikeEntity implements ElementalMo
             BlockPos pos,
             RandomSource random
     ) {
+        if (!LandEntitySpawnRules.isNatural(spawnReason))
+            return Mob.checkMobSpawnRules(type, world, spawnReason, pos, random);
         ServerLevel serverWorld = world.getLevel();
         // 脚下方块
         BlockState ground = world.getBlockState(pos.below());
@@ -133,13 +137,15 @@ public class IceElementalEntity extends BaseNPCLikeEntity implements ElementalMo
         }
 
         // 光照条件（火把等会提高亮度）
-        int light = world.getRawBrightness(pos, 0);
+        int light = serverWorld.getMaxLocalRawBrightness(pos);
 
         // 世界时间（0~23999，0~12000 白天，12000~23999 夜晚）
-        long timeOfDay = serverWorld.getGameTime() % 24000L;
-        boolean isNight = timeOfDay >= 13000 && timeOfDay <= 23000; // 晚上时间段
+        long timeOfDay = Math.floorMod(serverWorld.getOverworldClockTime(), 24000L);
+        boolean isNight = timeOfDay >= 13000 && timeOfDay < 23000;
 
-        return isNight && light <= 7;
+        return world.getDifficulty() != Difficulty.PEACEFUL && isNight && light <= 7
+                && LandEntitySpawnRules.allows(type, world, pos)
+                && SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(world, pos, type);
     }
 
 

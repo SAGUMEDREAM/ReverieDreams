@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.settlement;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.entity.HumanEntity;
 import cc.thonly.reverie_dreams.entity.WhiteWolfTengu;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
@@ -50,7 +51,7 @@ public interface SettlementType {
 
     private static boolean gensokyoProductionContext(@Nullable ServerLevel level) {
         return level != null && level.getServer().isSameThread()
-                && level.dimension().equals(RDBuiltinLevels.GENSOKYO);
+                && GensokyoWorlds.isGensokyo(level);
     }
 
     record HumanVillage() implements SettlementType {

@@ -1,14 +1,16 @@
 {
+  "format_version": "26.1.2",
+  "credit": "Made with Blockbench",
   "parent": "minecraft:block/block",
-  "render_type": "minecraft:translucent",
   "textures": {
-    "particle": "reverie_dreams:block/tsukubai_side",
     "stone": "reverie_dreams:block/tsukubai_side",
     "top": "reverie_dreams:block/tsukubai_top",
-    "water": "reverie_dreams:block/tsukubai_water"
+    "water": "reverie_dreams:block/tsukubai_water",
+    "particle": "reverie_dreams:block/tsukubai_side"
   },
   "elements": [
     {
+      "name": "Basin foot",
       "from": [
         2,
         0,
@@ -20,25 +22,16 @@
         14
       ],
       "faces": {
-        "up": {
-          "uv": [
-            2,
-            2,
-            14,
-            14
-          ],
-          "texture": "#stone"
-        },
-        "down": {
-          "uv": [
-            2,
-            2,
-            14,
-            14
-          ],
-          "texture": "#stone"
-        },
         "north": {
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "east": {
           "uv": [
             2,
             14,
@@ -65,18 +58,28 @@
           ],
           "texture": "#stone"
         },
-        "east": {
+        "up": {
           "uv": [
             2,
+            2,
             14,
+            14
+          ],
+          "texture": "#stone"
+        },
+        "down": {
+          "uv": [
+            2,
+            2,
             14,
-            16
+            14
           ],
           "texture": "#stone"
         }
       }
     },
     {
+      "name": "North stone wall",
       "from": [
         2,
         2,
@@ -84,32 +87,23 @@
       ],
       "to": [
         14,
-        9,
+        8,
         4
       ],
       "faces": {
-        "up": {
+        "north": {
           "uv": [
             2,
-            2,
-            14,
-            4
-          ],
-          "texture": "#top"
-        },
-        "down": {
-          "uv": [
-            2,
-            12,
+            8,
             14,
             14
           ],
           "texture": "#stone"
         },
-        "north": {
+        "east": {
           "uv": [
-            2,
-            7,
+            12,
+            8,
             14,
             14
           ],
@@ -118,33 +112,34 @@
         "south": {
           "uv": [
             2,
-            7,
+            0,
             14,
-            14
+            6
           ],
           "texture": "#stone"
         },
         "west": {
           "uv": [
             2,
-            7,
+            8,
             4,
             14
           ],
           "texture": "#stone"
         },
-        "east": {
+        "up": {
           "uv": [
-            12,
-            7,
+            2,
+            2,
             14,
-            14
+            4
           ],
           "texture": "#stone"
         }
       }
     },
     {
+      "name": "South stone wall",
       "from": [
         2,
         2,
@@ -152,33 +147,24 @@
       ],
       "to": [
         14,
-        9,
+        8,
         14
       ],
       "faces": {
-        "up": {
-          "uv": [
-            2,
-            12,
-            14,
-            14
-          ],
-          "texture": "#top"
-        },
-        "down": {
-          "uv": [
-            2,
-            2,
-            14,
-            4
-          ],
-          "texture": "#stone"
-        },
         "north": {
           "uv": [
             2,
-            7,
+            0,
             14,
+            6
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            2,
+            8,
+            4,
             14
           ],
           "texture": "#stone"
@@ -186,7 +172,7 @@
         "south": {
           "uv": [
             2,
-            7,
+            8,
             14,
             14
           ],
@@ -195,17 +181,17 @@
         "west": {
           "uv": [
             12,
-            7,
+            8,
             14,
             14
           ],
           "texture": "#stone"
         },
-        "east": {
+        "up": {
           "uv": [
             2,
-            7,
-            4,
+            12,
+            14,
             14
           ],
           "texture": "#stone"
@@ -213,6 +199,7 @@
       }
     },
     {
+      "name": "West stone wall",
       "from": [
         2,
         2,
@@ -220,156 +207,491 @@
       ],
       "to": [
         4,
-        9,
-        12
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            2,
-            4,
-            4,
-            12
-          ],
-          "texture": "#top"
-        },
-        "down": {
-          "uv": [
-            2,
-            4,
-            4,
-            12
-          ],
-          "texture": "#stone"
-        },
-        "north": {
-          "uv": [
-            12,
-            7,
-            14,
-            14
-          ],
-          "texture": "#stone"
-        },
-        "south": {
-          "uv": [
-            2,
-            7,
-            4,
-            14
-          ],
-          "texture": "#stone"
-        },
-        "west": {
-          "uv": [
-            4,
-            7,
-            12,
-            14
-          ],
-          "texture": "#stone"
-        },
-        "east": {
-          "uv": [
-            4,
-            7,
-            12,
-            14
-          ],
-          "texture": "#stone"
-        }
-      }
-    },
-    {
-      "from": [
-        12,
-        2,
-        4
-      ],
-      "to": [
-        14,
-        9,
-        12
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            12,
-            4,
-            14,
-            12
-          ],
-          "texture": "#top"
-        },
-        "down": {
-          "uv": [
-            12,
-            4,
-            14,
-            12
-          ],
-          "texture": "#stone"
-        },
-        "north": {
-          "uv": [
-            2,
-            7,
-            4,
-            14
-          ],
-          "texture": "#stone"
-        },
-        "south": {
-          "uv": [
-            12,
-            7,
-            14,
-            14
-          ],
-          "texture": "#stone"
-        },
-        "west": {
-          "uv": [
-            4,
-            7,
-            12,
-            14
-          ],
-          "texture": "#stone"
-        },
-        "east": {
-          "uv": [
-            4,
-            7,
-            12,
-            14
-          ],
-          "texture": "#stone"
-        }
-      }
-    },
-    {
-      "from": [
-        4,
-        7,
-        4
-      ],
-      "to": [
-        12,
         8,
         12
       ],
       "faces": {
-        "up": {
+        "north": {
+          "uv": [
+            12,
+            8,
+            14,
+            14
+          ],
+          "texture": "#stone"
+        },
+        "east": {
           "uv": [
             4,
-            4,
+            0,
             12,
+            6
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            2,
+            8,
+            4,
+            14
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            4,
+            8,
+            12,
+            14
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            2,
+            4,
+            4,
             12
           ],
-          "texture": "#water"
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "name": "East stone wall",
+      "from": [
+        12,
+        2,
+        4
+      ],
+      "to": [
+        14,
+        8,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            8,
+            4,
+            14
+          ],
+          "texture": "#stone"
         },
-        "down": {
+        "east": {
+          "uv": [
+            4,
+            8,
+            12,
+            14
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            12,
+            8,
+            14,
+            14
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            4,
+            0,
+            12,
+            6
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            12,
+            4,
+            14,
+            12
+          ],
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "name": "North bevel",
+      "from": [
+        3,
+        8,
+        2
+      ],
+      "to": [
+        13,
+        9,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            7,
+            13,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            13,
+            7,
+            14,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            3,
+            7,
+            13,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            2,
+            7,
+            3,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            3,
+            2,
+            13,
+            3
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "North lip",
+      "from": [
+        2,
+        8,
+        3
+      ],
+      "to": [
+        14,
+        9,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            7,
+            14,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            12,
+            7,
+            13,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            2,
+            7,
+            14,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            3,
+            7,
+            4,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            2,
+            3,
+            14,
+            4
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "South lip",
+      "from": [
+        2,
+        8,
+        12
+      ],
+      "to": [
+        14,
+        9,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            7,
+            14,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            3,
+            7,
+            4,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            2,
+            7,
+            14,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            12,
+            7,
+            13,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            2,
+            12,
+            14,
+            13
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "South bevel",
+      "from": [
+        3,
+        8,
+        13
+      ],
+      "to": [
+        13,
+        9,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            7,
+            13,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            2,
+            7,
+            3,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            3,
+            7,
+            13,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            13,
+            7,
+            14,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            3,
+            13,
+            13,
+            14
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "West lip",
+      "from": [
+        2,
+        8,
+        4
+      ],
+      "to": [
+        4,
+        9,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            7,
+            14,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            4,
+            7,
+            12,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            2,
+            7,
+            4,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            4,
+            7,
+            12,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            2,
+            4,
+            4,
+            12
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "East lip",
+      "from": [
+        12,
+        8,
+        4
+      ],
+      "to": [
+        14,
+        9,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            7,
+            4,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            4,
+            7,
+            12,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            12,
+            7,
+            14,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            4,
+            7,
+            12,
+            8
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            12,
+            4,
+            14,
+            12
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "Recessed water surface",
+      "from": [
+        4,
+        5,
+        4
+      ],
+      "to": [
+        12,
+        6,
+        12
+      ],
+      "faces": {
+        "up": {
           "uv": [
             4,
             4,

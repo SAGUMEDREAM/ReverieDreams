@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:golden_apple",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:golden_apple"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:bad_apple"
   },
   "slots": [
     {
-      "id": "minecraft:black_dye",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:black_dye"
     },
     {
-      "id": "reverie_dreams:power",
-      "count": 11
+      "count": 11,
+      "id": "reverie_dreams:power"
     },
     {
-      "id": "minecraft:black_dye",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:black_dye"
     },
     {
-      "id": "minecraft:redstone",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:redstone"
     },
     {
-      "id": "minecraft:redstone",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:redstone"
     },
     {
-      "id": "minecraft:black_dye",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:black_dye"
     },
     {
-      "id": "reverie_dreams:point",
-      "count": 8
+      "count": 8,
+      "id": "reverie_dreams:point"
     },
     {
-      "id": "minecraft:black_dye",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:black_dye"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:bad_apple",
-    "count": 1
-  }
+  ]
 }

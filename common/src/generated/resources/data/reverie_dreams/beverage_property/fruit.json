@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:fruit",
   "properties": {
     "values": [
       "reverie_dreams:beverage/fruity_high_ball",
@@ -15,5 +14,6 @@
       "reverie_dreams:beverage/drunk_actor",
       "reverie_dreams:beverage/space_beer"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:fruit"
 }

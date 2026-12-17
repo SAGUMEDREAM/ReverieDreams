@@ -46,7 +46,7 @@ import net.minecraft.resources.Identifier;
  * Transient, server-owned sword actions. Values never retain the weak player key or its world.
  */
 public final class YoumuSwordCombat {
-    public static final int MIN_CHARGE = 8, FULL_CHARGE = 16, PARRY_TICKS = 6;
+    public static final int MIN_CHARGE = 8, FULL_CHARGE = 16, PARRY_TICKS = 7;
     private static final Map<Player, State> STATES = new WeakHashMap<>();
     private static final ThreadLocal<Projectile> INCOMING = new ThreadLocal<>();
 

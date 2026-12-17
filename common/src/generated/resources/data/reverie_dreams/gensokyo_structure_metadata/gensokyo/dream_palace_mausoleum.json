@@ -1,14 +1,7 @@
 {
-  "version": 1,
-  "content_version": 1,
   "actors_version": 1,
   "content_sha256": "f1e958f0835744db125feaf6b6af9a9dd40d06d8d96ecbcf9c553ccd639f1e4c",
-  "source_sha256": "4098c4680fc764812aa8b3882f8361eaa52b2cfdb299cca1763e0d34b5a85f76",
-  "size": [
-    80,
-    109,
-    79
-  ],
+  "content_version": 1,
   "function_points": [
     {
       "id": "daily_rations",
@@ -91,5 +84,12 @@
       ]
     }
   ],
-  "template_sha256": "f1e958f0835744db125feaf6b6af9a9dd40d06d8d96ecbcf9c553ccd639f1e4c"
+  "size": [
+    80,
+    109,
+    79
+  ],
+  "source_sha256": "4098c4680fc764812aa8b3882f8361eaa52b2cfdb299cca1763e0d34b5a85f76",
+  "template_sha256": "f1e958f0835744db125feaf6b6af9a9dd40d06d8d96ecbcf9c553ccd639f1e4c",
+  "version": 1
 }

@@ -1,18 +1,18 @@
 {
-  "recipe_type": "reverie_dreams:steamer",
+  "cost_time": 7.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/butter",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/butter"
     },
     {
-      "id": "reverie_dreams:ingredient/flour",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/flour"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/scones",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/scones"
   },
-  "cost_time": 7.0
+  "recipe_type": "reverie_dreams:steamer"
 }

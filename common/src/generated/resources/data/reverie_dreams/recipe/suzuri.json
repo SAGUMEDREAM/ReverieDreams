@@ -1,16 +1,15 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "pattern": [
-    "I S",
-    "SSS"
-  ],
   "key": {
     "I": "minecraft:ink_sac",
     "S": "minecraft:smooth_stone_slab"
   },
+  "pattern": [
+    "I S",
+    "SSS"
+  ],
   "result": {
-    "id": "reverie_dreams:suzuri",
-    "count": 1
+    "id": "reverie_dreams:suzuri"
   }
 }

@@ -1,0 +1,1638 @@
+{
+  "meta": {
+    "format_version": "5.0",
+    "model_format": "java_block",
+    "box_uv": false
+  },
+  "name": "incense_burner",
+  "parent": "minecraft:block/block",
+  "java_block_version": "1.21.11",
+  "ambientocclusion": true,
+  "front_gui_light": false,
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "variable_placeholders": "",
+  "multi_file_ruleset": "",
+  "variable_placeholder_buttons": [],
+  "unhandled_root_fields": {},
+  "resolution": {
+    "width": 128,
+    "height": 128
+  },
+  "elements": [
+    {
+      "name": "构件_01",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        5,
+        2,
+        5
+      ],
+      "autouv": 0,
+      "color": 1,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            107,
+            14,
+            109,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            107,
+            14,
+            109,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            99,
+            14,
+            101,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            99,
+            14,
+            101,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            99,
+            3,
+            101,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            99,
+            11,
+            101,
+            13
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "560d45a2-098d-c04b-9296-4cf3b5a538cd"
+    },
+    {
+      "name": "构件_02",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        11,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        2,
+        5
+      ],
+      "autouv": 0,
+      "color": 8,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            99,
+            14,
+            101,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            107,
+            14,
+            109,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            107,
+            14,
+            109,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            99,
+            14,
+            101,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            107,
+            3,
+            109,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            107,
+            11,
+            109,
+            13
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "a4095651-2c6c-501e-9699-71819e242406"
+    },
+    {
+      "name": "构件_03",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        3,
+        0,
+        11
+      ],
+      "to": [
+        5,
+        2,
+        13
+      ],
+      "autouv": 0,
+      "color": 1,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            107,
+            14,
+            109,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            99,
+            14,
+            101,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            99,
+            14,
+            101,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            107,
+            14,
+            109,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            99,
+            11,
+            101,
+            13
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            99,
+            3,
+            101,
+            5
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "53efb46f-286e-3ba9-d05b-1443f1d1b5bc"
+    },
+    {
+      "name": "构件_04",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        11,
+        0,
+        11
+      ],
+      "to": [
+        13,
+        2,
+        13
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            99,
+            14,
+            101,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            99,
+            14,
+            101,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            107,
+            14,
+            109,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            107,
+            14,
+            109,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            107,
+            11,
+            109,
+            13
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            107,
+            3,
+            109,
+            5
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "6500e880-dc7e-bec4-82dc-f70b0d9550c1"
+    },
+    {
+      "name": "横板_05",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        2,
+        2,
+        2
+      ],
+      "to": [
+        14,
+        3,
+        14
+      ],
+      "autouv": 0,
+      "color": 7,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            98,
+            13,
+            110,
+            14
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            98,
+            13,
+            110,
+            14
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            98,
+            13,
+            110,
+            14
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            98,
+            13,
+            110,
+            14
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            98,
+            2,
+            110,
+            14
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            98,
+            2,
+            110,
+            14
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "d2ec5b51-8800-74b9-e43b-26f89cae3633"
+    },
+    {
+      "name": "构件_06",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        3,
+        3,
+        3
+      ],
+      "to": [
+        13,
+        6,
+        13
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            99,
+            10,
+            109,
+            13
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            99,
+            10,
+            109,
+            13
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            99,
+            10,
+            109,
+            13
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            99,
+            10,
+            109,
+            13
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            99,
+            3,
+            109,
+            13
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            99,
+            3,
+            109,
+            13
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "2adadcb8-df90-254f-6c81-39e687bf7ce9"
+    },
+    {
+      "name": "横板_07",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        2,
+        6,
+        2
+      ],
+      "to": [
+        14,
+        7,
+        14
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            98,
+            9,
+            110,
+            10
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            98,
+            9,
+            110,
+            10
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            98,
+            9,
+            110,
+            10
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            98,
+            9,
+            110,
+            10
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            98,
+            2,
+            110,
+            14
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            98,
+            2,
+            110,
+            14
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "8f9c19dc-f0e3-831b-440b-20151fc747b6"
+    },
+    {
+      "name": "横板_08",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        4,
+        7,
+        4
+      ],
+      "to": [
+        12,
+        8,
+        12
+      ],
+      "autouv": 0,
+      "color": 4,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            100,
+            24,
+            108,
+            25
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            100,
+            24,
+            108,
+            25
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            100,
+            24,
+            108,
+            25
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            100,
+            24,
+            108,
+            25
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            100,
+            20,
+            108,
+            28
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            100,
+            20,
+            108,
+            28
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "fc8628af-0ab8-8fa5-c2e1-3de180e7a98b"
+    },
+    {
+      "name": "横板_09",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        1,
+        4,
+        7
+      ],
+      "to": [
+        3,
+        5,
+        9
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            77,
+            27,
+            79,
+            28
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            71,
+            27,
+            73,
+            28
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            65,
+            27,
+            67,
+            28
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            71,
+            27,
+            73,
+            28
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            65,
+            23,
+            67,
+            25
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            65,
+            23,
+            67,
+            25
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "cddb315c-5115-8340-7586-f27efa3fc2cb"
+    },
+    {
+      "name": "横板_10",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        13,
+        4,
+        7
+      ],
+      "to": [
+        15,
+        5,
+        9
+      ],
+      "autouv": 0,
+      "color": 8,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            65,
+            27,
+            67,
+            28
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            71,
+            27,
+            73,
+            28
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            77,
+            27,
+            79,
+            28
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            71,
+            27,
+            73,
+            28
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            77,
+            23,
+            79,
+            25
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            77,
+            23,
+            79,
+            25
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "81416ec7-c510-ad80-befa-dcf671f8c16b"
+    },
+    {
+      "name": "立柱_11",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        5,
+        8,
+        7
+      ],
+      "to": [
+        6,
+        14,
+        8
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            42,
+            2,
+            43,
+            8
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            40,
+            2,
+            41,
+            8
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            37,
+            2,
+            38,
+            8
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            39,
+            2,
+            40,
+            8
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": null
+        },
+        "down": {
+          "uv": [
+            37,
+            8,
+            38,
+            9
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "744fa88e-d251-a569-763d-03875907174a"
+    },
+    {
+      "name": "横板_12",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        5,
+        14,
+        7
+      ],
+      "to": [
+        6,
+        15,
+        8
+      ],
+      "autouv": 0,
+      "color": 7,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            106,
+            17,
+            107,
+            18
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            104,
+            17,
+            105,
+            18
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            101,
+            17,
+            102,
+            18
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            103,
+            17,
+            104,
+            18
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            101,
+            23,
+            102,
+            24
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": null
+        }
+      },
+      "type": "cube",
+      "uuid": "fb994202-9361-81a6-f925-4a655107f1ea"
+    },
+    {
+      "name": "立柱_13",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        7,
+        8,
+        8
+      ],
+      "to": [
+        8,
+        14,
+        9
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            40,
+            2,
+            41,
+            8
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            39,
+            2,
+            40,
+            8
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            39,
+            2,
+            40,
+            8
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            40,
+            2,
+            41,
+            8
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": null
+        },
+        "down": {
+          "uv": [
+            39,
+            7,
+            40,
+            8
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "c8fbc170-e6cb-f1bc-d7ec-de92c280440c"
+    },
+    {
+      "name": "横板_14",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        7,
+        14,
+        8
+      ],
+      "to": [
+        8,
+        15,
+        9
+      ],
+      "autouv": 0,
+      "color": 2,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            104,
+            17,
+            105,
+            18
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            103,
+            17,
+            104,
+            18
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            103,
+            17,
+            104,
+            18
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            104,
+            17,
+            105,
+            18
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            103,
+            24,
+            104,
+            25
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": null
+        }
+      },
+      "type": "cube",
+      "uuid": "05a781b0-9b19-79e3-837f-ab1e6a3b74bb"
+    },
+    {
+      "name": "立柱_15",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        9,
+        8,
+        7
+      ],
+      "to": [
+        10,
+        14,
+        8
+      ],
+      "autouv": 0,
+      "color": 8,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            38,
+            2,
+            39,
+            8
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            40,
+            2,
+            41,
+            8
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            41,
+            2,
+            42,
+            8
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            39,
+            2,
+            40,
+            8
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": null
+        },
+        "down": {
+          "uv": [
+            41,
+            8,
+            42,
+            9
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "e45e4843-dfa4-13ac-bcff-453e6dd10f4e"
+    },
+    {
+      "name": "横板_16",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        9,
+        14,
+        7
+      ],
+      "to": [
+        10,
+        15,
+        8
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            102,
+            17,
+            103,
+            18
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            104,
+            17,
+            105,
+            18
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            105,
+            17,
+            106,
+            18
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            103,
+            17,
+            104,
+            18
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            105,
+            23,
+            106,
+            24
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": null
+        }
+      },
+      "type": "cube",
+      "uuid": "548339c0-706e-d12f-0ed6-ff14471315e9"
+    }
+  ],
+  "groups": [],
+  "outliner": [
+    "560d45a2-098d-c04b-9296-4cf3b5a538cd",
+    "a4095651-2c6c-501e-9699-71819e242406",
+    "53efb46f-286e-3ba9-d05b-1443f1d1b5bc",
+    "6500e880-dc7e-bec4-82dc-f70b0d9550c1",
+    "d2ec5b51-8800-74b9-e43b-26f89cae3633",
+    "2adadcb8-df90-254f-6c81-39e687bf7ce9",
+    "8f9c19dc-f0e3-831b-440b-20151fc747b6",
+    "fc8628af-0ab8-8fa5-c2e1-3de180e7a98b",
+    "cddb315c-5115-8340-7586-f27efa3fc2cb",
+    "81416ec7-c510-ad80-befa-dcf671f8c16b",
+    "744fa88e-d251-a569-763d-03875907174a",
+    "fb994202-9361-81a6-f925-4a655107f1ea",
+    "c8fbc170-e6cb-f1bc-d7ec-de92c280440c",
+    "05a781b0-9b19-79e3-837f-ab1e6a3b74bb",
+    "e45e4843-dfa4-13ac-bcff-453e6dd10f4e",
+    "548339c0-706e-d12f-0ed6-ff14471315e9"
+  ],
+  "textures": [
+    {
+      "name": "incense_burner.png",
+      "folder": "block/japanese_shrine",
+      "namespace": "reverie_dreams",
+      "id": "atlas",
+      "group": "",
+      "scope": 0,
+      "width": 128,
+      "height": 128,
+      "uv_width": 128,
+      "uv_height": 128,
+      "particle": false,
+      "use_as_default": false,
+      "layers_enabled": false,
+      "sync_to_project": "",
+      "file_format": "png",
+      "render_mode": "default",
+      "render_sides": "auto",
+      "wrap_mode": "limited",
+      "pbr_channel": "color",
+      "fps": 7,
+      "force_translucent": false,
+      "frame_time": 1,
+      "frame_order_type": "loop",
+      "frame_order": "",
+      "frame_interpolate": false,
+      "visible": true,
+      "internal": true,
+      "saved": false,
+      "uuid": "6b1b52df-c53d-9a2c-39c2-443edd01c78c",
+      "relative_path": "../../../common/src/main/resources/assets/reverie_dreams/textures/block/japanese_shrine/incense_burner.png"
+    },
+    {
+      "name": "stone.png",
+      "path": "textures\\block\\stone.png",
+      "folder": "block",
+      "namespace": "minecraft",
+      "id": "particle",
+      "group": "",
+      "scope": 0,
+      "width": 0,
+      "height": 0,
+      "uv_width": 128,
+      "uv_height": 128,
+      "particle": true,
+      "use_as_default": false,
+      "layers_enabled": false,
+      "sync_to_project": "",
+      "file_format": "png",
+      "render_mode": "default",
+      "render_sides": "auto",
+      "wrap_mode": "limited",
+      "pbr_channel": "color",
+      "fps": 7,
+      "force_translucent": false,
+      "frame_time": 1,
+      "frame_order_type": "loop",
+      "frame_order": "",
+      "frame_interpolate": false,
+      "visible": true,
+      "internal": true,
+      "saved": true,
+      "uuid": "0523978d-7570-8810-0e57-79b528f91c31",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAJUlEQVR4AeyTsQ0AAAyCSP8/uvEGN4MHOBA4ynkAMpBBMhrw4AEAAP//uBwiawAAAAZJREFUAwBJIAAhJFoqZwAAAABJRU5ErkJggg=="
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.8623,
+        0.4494
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.8623,
+        0.486
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0.2133,
+        0
+      ],
+      "scale": [
+        0.4267,
+        0.4267,
+        0.4267
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -135,
+        0
+      ],
+      "translation": [
+        0,
+        0.2133,
+        0
+      ],
+      "scale": [
+        0.4267,
+        0.4267,
+        0.4267
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3.1336,
+        0
+      ],
+      "scale": [
+        0.2667,
+        0.2667,
+        0.2667
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        -135,
+        0
+      ],
+      "translation": [
+        0,
+        1.3868,
+        1.4528
+      ],
+      "scale": [
+        0.8302,
+        0.8302,
+        0.8302
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        -180,
+        0
+      ],
+      "translation": [
+        0,
+        0.2667,
+        0
+      ],
+      "scale": [
+        0.5333,
+        0.5333,
+        0.5333
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        0,
+        -180,
+        0
+      ],
+      "translation": [
+        0,
+        3.2,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}

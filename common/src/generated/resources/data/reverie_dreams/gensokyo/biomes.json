@@ -1,349 +1,353 @@
 {
-  "format_version": 1,
   "biomes": [
     {
-      "id": "minecraft:badlands",
-      "color": "#b89651"
+      "color": "#b89651",
+      "id": "minecraft:badlands"
     },
     {
-      "id": "minecraft:bamboo_jungle",
-      "color": "#5183b8"
+      "color": "#5183b8",
+      "id": "minecraft:bamboo_jungle"
     },
     {
-      "id": "minecraft:basalt_deltas",
-      "color": "#51b888"
+      "color": "#51b888",
+      "id": "minecraft:basalt_deltas"
     },
     {
-      "id": "minecraft:beach",
-      "color": "#a051b8"
+      "color": "#a051b8",
+      "id": "minecraft:beach"
     },
     {
-      "id": "minecraft:birch_forest",
-      "color": "#b86151"
+      "color": "#b86151",
+      "id": "minecraft:birch_forest"
     },
     {
-      "id": "minecraft:cherry_grove",
-      "color": "#9951b8"
+      "color": "#9951b8",
+      "id": "minecraft:cherry_grove"
     },
     {
-      "id": "minecraft:cold_ocean",
-      "color": "#51b851"
+      "color": "#51b851",
+      "id": "minecraft:cold_ocean"
     },
     {
-      "id": "minecraft:crimson_forest",
-      "color": "#5185b8"
+      "color": "#5185b8",
+      "id": "minecraft:crimson_forest"
     },
     {
-      "id": "minecraft:dark_forest",
-      "color": "#b89751"
+      "color": "#b89751",
+      "id": "minecraft:dark_forest"
     },
     {
-      "id": "minecraft:deep_cold_ocean",
-      "color": "#5194b8"
+      "color": "#5194b8",
+      "id": "minecraft:deep_cold_ocean"
     },
     {
-      "id": "minecraft:deep_dark",
-      "color": "#6651b8"
+      "color": "#6651b8",
+      "id": "minecraft:deep_dark"
     },
     {
-      "id": "minecraft:deep_frozen_ocean",
-      "color": "#7fb851"
+      "color": "#7fb851",
+      "id": "minecraft:deep_frozen_ocean"
     },
     {
-      "id": "minecraft:deep_lukewarm_ocean",
-      "color": "#b85a51"
+      "color": "#b85a51",
+      "id": "minecraft:deep_lukewarm_ocean"
     },
     {
-      "id": "minecraft:deep_ocean",
-      "color": "#51b85f"
+      "color": "#51b85f",
+      "id": "minecraft:deep_ocean"
     },
     {
-      "id": "minecraft:desert",
-      "color": "#92b851"
+      "color": "#92b851",
+      "id": "minecraft:desert"
     },
     {
-      "id": "minecraft:dripstone_caves",
-      "color": "#b85169"
+      "color": "#b85169",
+      "id": "minecraft:dripstone_caves"
     },
     {
-      "id": "minecraft:end_barrens",
-      "color": "#77b851"
+      "color": "#77b851",
+      "id": "minecraft:end_barrens"
     },
     {
-      "id": "minecraft:end_highlands",
-      "color": "#518db8"
+      "color": "#518db8",
+      "id": "minecraft:end_highlands"
     },
     {
-      "id": "minecraft:end_midlands",
-      "color": "#51b8a5"
+      "color": "#51b8a5",
+      "id": "minecraft:end_midlands"
     },
     {
-      "id": "minecraft:eroded_badlands",
-      "color": "#51b866"
+      "color": "#51b866",
+      "id": "minecraft:eroded_badlands"
     },
     {
-      "id": "minecraft:flower_forest",
-      "color": "#b851b8"
+      "color": "#b851b8",
+      "id": "minecraft:flower_forest"
     },
     {
-      "id": "minecraft:forest",
-      "color": "#8b51b8"
+      "color": "#8b51b8",
+      "id": "minecraft:forest"
     },
     {
-      "id": "minecraft:frozen_ocean",
-      "color": "#73b851"
+      "color": "#73b851",
+      "id": "minecraft:frozen_ocean"
     },
     {
-      "id": "minecraft:frozen_peaks",
-      "color": "#5bb851"
+      "color": "#5bb851",
+      "id": "minecraft:frozen_peaks"
     },
     {
-      "id": "minecraft:frozen_river",
-      "color": "#51a0b8"
+      "color": "#51a0b8",
+      "id": "minecraft:frozen_river"
     },
     {
-      "id": "minecraft:grove",
-      "color": "#7eb851"
+      "color": "#7eb851",
+      "id": "minecraft:grove"
     },
     {
-      "id": "minecraft:ice_spikes",
-      "color": "#51b5b8"
+      "color": "#51b5b8",
+      "id": "minecraft:ice_spikes"
     },
     {
-      "id": "minecraft:jagged_peaks",
-      "color": "#b8517a"
+      "color": "#b8517a",
+      "id": "minecraft:jagged_peaks"
     },
     {
-      "id": "minecraft:jungle",
-      "color": "#b8a751"
+      "color": "#b8a751",
+      "id": "minecraft:jungle"
     },
     {
-      "id": "minecraft:lukewarm_ocean",
-      "color": "#b85181"
+      "color": "#b85181",
+      "id": "minecraft:lukewarm_ocean"
     },
     {
-      "id": "minecraft:lush_caves",
-      "color": "#b85192"
+      "color": "#b85192",
+      "id": "minecraft:lush_caves"
     },
     {
-      "id": "minecraft:mangrove_swamp",
-      "color": "#6b51b8"
+      "color": "#6b51b8",
+      "id": "minecraft:mangrove_swamp"
     },
     {
-      "id": "minecraft:meadow",
-      "color": "#51a3b8"
+      "color": "#51a3b8",
+      "id": "minecraft:meadow"
     },
     {
-      "id": "minecraft:mushroom_fields",
-      "color": "#5651b8"
+      "color": "#5651b8",
+      "id": "minecraft:mushroom_fields"
     },
     {
-      "id": "minecraft:nether_wastes",
-      "color": "#5167b8"
+      "color": "#5167b8",
+      "id": "minecraft:nether_wastes"
     },
     {
-      "id": "minecraft:ocean",
-      "color": "#afb851"
+      "color": "#afb851",
+      "id": "minecraft:ocean"
     },
     {
-      "id": "minecraft:old_growth_birch_forest",
-      "color": "#5d51b8"
+      "color": "#5d51b8",
+      "id": "minecraft:old_growth_birch_forest"
     },
     {
-      "id": "minecraft:old_growth_pine_taiga",
-      "color": "#b8b551"
+      "color": "#b8b551",
+      "id": "minecraft:old_growth_pine_taiga"
     },
     {
-      "id": "minecraft:old_growth_spruce_taiga",
-      "color": "#9d51b8"
+      "color": "#9d51b8",
+      "id": "minecraft:old_growth_spruce_taiga"
     },
     {
-      "id": "minecraft:pale_garden",
-      "color": "#b85156"
+      "color": "#b85156",
+      "id": "minecraft:pale_garden"
     },
     {
-      "id": "minecraft:plains",
-      "color": "#51b877"
+      "color": "#51b877",
+      "id": "minecraft:plains"
     },
     {
-      "id": "minecraft:river",
-      "color": "#51b894"
+      "color": "#51b894",
+      "id": "minecraft:river"
     },
     {
-      "id": "minecraft:savanna",
-      "color": "#8d51b8"
+      "color": "#8d51b8",
+      "id": "minecraft:savanna"
     },
     {
-      "id": "minecraft:savanna_plateau",
-      "color": "#b89251"
+      "color": "#b89251",
+      "id": "minecraft:savanna_plateau"
     },
     {
-      "id": "minecraft:small_end_islands",
-      "color": "#7fb851"
+      "color": "#7fb851",
+      "id": "minecraft:small_end_islands"
     },
     {
-      "id": "minecraft:snowy_beach",
-      "color": "#51b6b8"
+      "color": "#51b6b8",
+      "id": "minecraft:snowy_beach"
     },
     {
-      "id": "minecraft:snowy_plains",
-      "color": "#51b3b8"
+      "color": "#51b3b8",
+      "id": "minecraft:snowy_plains"
     },
     {
-      "id": "minecraft:snowy_slopes",
-      "color": "#51b5b8"
+      "color": "#51b5b8",
+      "id": "minecraft:snowy_slopes"
     },
     {
-      "id": "minecraft:snowy_taiga",
-      "color": "#96b851"
+      "color": "#96b851",
+      "id": "minecraft:snowy_taiga"
     },
     {
-      "id": "minecraft:soul_sand_valley",
-      "color": "#9eb851"
+      "color": "#9eb851",
+      "id": "minecraft:soul_sand_valley"
     },
     {
-      "id": "minecraft:sparse_jungle",
-      "color": "#b8af51"
+      "color": "#b8af51",
+      "id": "minecraft:sparse_jungle"
     },
     {
-      "id": "minecraft:stony_peaks",
-      "color": "#5db851"
+      "color": "#5db851",
+      "id": "minecraft:stony_peaks"
     },
     {
-      "id": "minecraft:stony_shore",
-      "color": "#51aeb8"
+      "color": "#51aeb8",
+      "id": "minecraft:stony_shore"
     },
     {
-      "id": "minecraft:sunflower_plains",
-      "color": "#b8a051"
+      "color": "#b8a051",
+      "id": "minecraft:sunflower_plains"
     },
     {
-      "id": "minecraft:swamp",
-      "color": "#b85175"
+      "color": "#b85175",
+      "id": "minecraft:swamp"
     },
     {
-      "id": "minecraft:taiga",
-      "color": "#51afb8"
+      "color": "#51afb8",
+      "id": "minecraft:taiga"
     },
     {
-      "id": "minecraft:the_end",
-      "color": "#51b8a3"
+      "color": "#51b8a3",
+      "id": "minecraft:the_end"
     },
     {
-      "id": "minecraft:the_void",
-      "color": "#b89451"
+      "color": "#b89451",
+      "id": "minecraft:the_void"
     },
     {
-      "id": "minecraft:warm_ocean",
-      "color": "#b85351"
+      "color": "#b85351",
+      "id": "minecraft:warm_ocean"
     },
     {
-      "id": "minecraft:warped_forest",
-      "color": "#b8a351"
+      "color": "#b8a351",
+      "id": "minecraft:warped_forest"
     },
     {
-      "id": "minecraft:windswept_forest",
-      "color": "#51b858"
+      "color": "#51b858",
+      "id": "minecraft:windswept_forest"
     },
     {
-      "id": "minecraft:windswept_gravelly_hills",
-      "color": "#b88551"
+      "color": "#b88551",
+      "id": "minecraft:windswept_gravelly_hills"
     },
     {
-      "id": "minecraft:windswept_hills",
-      "color": "#51b872"
+      "color": "#51b872",
+      "id": "minecraft:windswept_hills"
     },
     {
-      "id": "minecraft:windswept_savanna",
-      "color": "#b351b8"
+      "color": "#b351b8",
+      "id": "minecraft:windswept_savanna"
     },
     {
-      "id": "minecraft:wooded_badlands",
-      "color": "#b88a51"
+      "color": "#b88a51",
+      "id": "minecraft:wooded_badlands"
     },
     {
-      "id": "reverie_dreams:basalt_mare",
-      "color": "#5177b8"
+      "color": "#5177b8",
+      "id": "reverie_dreams:basalt_mare"
     },
     {
-      "id": "reverie_dreams:dream",
-      "color": "#518fb8"
+      "color": "#518fb8",
+      "id": "reverie_dreams:dream"
     },
     {
-      "id": "reverie_dreams:gensokyo_bamboo_forest",
-      "color": "#79a646"
+      "color": "#79a646",
+      "id": "reverie_dreams:gensokyo_bamboo_forest"
     },
     {
-      "id": "reverie_dreams:gensokyo_birch_forest",
-      "color": "#8651b8"
+      "color": "#8651b8",
+      "id": "reverie_dreams:gensokyo_birch_forest"
     },
     {
-      "id": "reverie_dreams:gensokyo_cherry_grove",
-      "color": "#a351b8"
+      "color": "#a351b8",
+      "id": "reverie_dreams:gensokyo_cherry_grove"
     },
     {
-      "id": "reverie_dreams:gensokyo_dark_forest",
-      "color": "#5ab851"
+      "color": "#5ab851",
+      "id": "reverie_dreams:gensokyo_dark_forest"
     },
     {
-      "id": "reverie_dreams:gensokyo_forest",
-      "color": "#b8a351"
+      "color": "#b8a351",
+      "id": "reverie_dreams:gensokyo_forest"
     },
     {
-      "id": "reverie_dreams:gensokyo_garden_of_the_sun",
-      "color": "#e4bd42"
+      "color": "#e4bd42",
+      "id": "reverie_dreams:gensokyo_garden_of_the_sun"
     },
     {
-      "id": "reverie_dreams:gensokyo_jungle",
-      "color": "#4d7e3b"
+      "color": "#4d7e3b",
+      "id": "reverie_dreams:gensokyo_jungle"
     },
     {
-      "id": "reverie_dreams:gensokyo_magic_forest",
-      "color": "#51a0b8"
+      "color": "#51a0b8",
+      "id": "reverie_dreams:gensokyo_magic_forest"
     },
     {
-      "id": "reverie_dreams:gensokyo_maple_forest",
-      "color": "#7e51b8"
+      "color": "#7e51b8",
+      "id": "reverie_dreams:gensokyo_maple_forest"
     },
     {
-      "id": "reverie_dreams:gensokyo_muenzuka",
-      "color": "#af89ba"
+      "color": "#af89ba",
+      "id": "reverie_dreams:gensokyo_muenzuka"
     },
     {
-      "id": "reverie_dreams:gensokyo_phantom_meadow",
-      "color": "#9bc46b"
+      "color": "#9bc46b",
+      "id": "reverie_dreams:gensokyo_phantom_meadow"
     },
     {
-      "id": "reverie_dreams:gensokyo_plains",
-      "color": "#8f51b8"
+      "color": "#8f51b8",
+      "id": "reverie_dreams:gensokyo_plains"
     },
     {
-      "id": "reverie_dreams:gensokyo_taiga",
-      "color": "#b86451"
+      "color": "#b86451",
+      "id": "reverie_dreams:gensokyo_taiga"
     },
     {
-      "id": "reverie_dreams:magic_forest",
-      "color": "#b851b5"
+      "color": "#b87751",
+      "id": "reverie_dreams:lunar_ocean"
     },
     {
-      "id": "reverie_dreams:maple_forest",
-      "color": "#b86951"
+      "color": "#b851b5",
+      "id": "reverie_dreams:magic_forest"
     },
     {
-      "id": "reverie_dreams:moon_sea",
-      "color": "#51b85f"
+      "color": "#b86951",
+      "id": "reverie_dreams:maple_forest"
     },
     {
-      "id": "reverie_dreams:nightmare",
-      "color": "#515fb8"
+      "color": "#51b85f",
+      "id": "reverie_dreams:moon_sea"
     },
     {
-      "id": "reverie_dreams:shadow_ice_crater",
-      "color": "#a951b8"
+      "color": "#515fb8",
+      "id": "reverie_dreams:nightmare"
     },
     {
-      "id": "reverie_dreams:the_moon",
-      "color": "#b5b851"
+      "color": "#a951b8",
+      "id": "reverie_dreams:shadow_ice_crater"
+    },
+    {
+      "color": "#b5b851",
+      "id": "reverie_dreams:the_moon"
     }
-  ]
+  ],
+  "format_version": 1
 }

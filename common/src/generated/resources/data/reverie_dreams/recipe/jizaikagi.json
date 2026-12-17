@@ -1,18 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "C": "minecraft:cauldron",
+    "I": "minecraft:iron_chain",
+    "S": "minecraft:stick"
+  },
   "pattern": [
     " I ",
     " S ",
     " C "
   ],
-  "key": {
-    "I": "minecraft:iron_chain",
-    "S": "minecraft:stick",
-    "C": "minecraft:cauldron"
-  },
   "result": {
-    "id": "reverie_dreams:jizaikagi",
-    "count": 1
+    "id": "reverie_dreams:jizaikagi"
   }
 }

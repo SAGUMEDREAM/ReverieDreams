@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "abadcbe6cca47c8dcb5df1d9ea4de2ab0b1074c4bee46913e54b8895bf048efc",
+  "content_version": 2,
+  "function_points": [
+    {
+      "id": "market/reverie_dreams:human_village_gate_2",
+      "pos": [
+        1,
+        1,
+        2
+      ]
+    }
+  ],
+  "size": [
+    5,
+    6,
+    6
+  ],
+  "source_sha256": "4bf0c712c8f6b1a6a773b73262c6b185aa5da008f352c3de24413937fa3a25ca",
+  "template_sha256": "1a458b2392e9259f92afb59ab5e89452ca6b679db05350e7ac4d9538ca424894",
+  "version": 1
+}

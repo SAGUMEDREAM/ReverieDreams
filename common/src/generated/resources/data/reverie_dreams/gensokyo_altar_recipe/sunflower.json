@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:golden_hoe",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:golden_hoe"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:sunflower"
   },
   "slots": [
     {
-      "id": "minecraft:sunflower",
-      "count": 32
+      "count": 32,
+      "id": "minecraft:sunflower"
     },
     {
-      "id": "minecraft:rose_bush",
-      "count": 16
+      "count": 16,
+      "id": "minecraft:rose_bush"
     },
     {
-      "id": "minecraft:peony",
-      "count": 16
+      "count": 16,
+      "id": "minecraft:peony"
     },
     {
-      "id": "reverie_dreams:fairy_dust",
-      "count": 16
+      "count": 16,
+      "id": "reverie_dreams:fairy_dust"
     },
     {
-      "id": "minecraft:bone_meal",
-      "count": 16
+      "count": 16,
+      "id": "minecraft:bone_meal"
     },
     {
-      "id": "minecraft:honeycomb",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:honeycomb"
     },
     {
-      "id": "reverie_dreams:point",
-      "count": 24
+      "count": 24,
+      "id": "reverie_dreams:point"
     },
     {
-      "id": "reverie_dreams:power",
-      "count": 32
+      "count": 32,
+      "id": "reverie_dreams:power"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:sunflower",
-    "count": 1
-  }
+  ]
 }

@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.server.DelayedTask;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
@@ -263,7 +264,7 @@ public final class GensokyoMapInstaller {
                 this.finished = true;
                 return;
             }
-            ServerLevel level = actual.getLevel(RDBuiltinLevels.getGensokyo());
+            ServerLevel level = GensokyoWorlds.getLevel(actual);
             if (level == null || !(level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator)) {
                 this.finished = true;
                 return;

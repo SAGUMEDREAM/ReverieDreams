@@ -1,8 +1,8 @@
 {
-  "order": 38,
   "kind": "site",
-  "x": 10398,
-  "z": 3686,
   "name": "landmark.reverie_dreams.kourindou",
-  "note": "landmark.reverie_dreams.kourindou.note"
+  "note": "landmark.reverie_dreams.kourindou.note",
+  "order": 38,
+  "x": 10398,
+  "z": 3686
 }

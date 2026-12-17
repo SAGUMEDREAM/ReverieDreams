@@ -1,21 +1,4 @@
 {
-  "role_type": "reverie_dreams:erin",
-  "rare": true,
-  "budget": {
-    "min": 2000,
-    "max": 2400
-  },
-  "likes": [
-    "reverie_dreams:homestyle",
-    "reverie_dreams:legendary",
-    "reverie_dreams:cultural_depth",
-    "reverie_dreams:dreamlike",
-    "reverie_dreams:local_specialty"
-  ],
-  "dislikes": [
-    "reverie_dreams:greasy",
-    "reverie_dreams:raw"
-  ],
   "beverages": [
     "reverie_dreams:low_alcohol",
     "reverie_dreams:mid_alcohol",
@@ -25,11 +8,42 @@
     "reverie_dreams:sweet",
     "reverie_dreams:classical"
   ],
+  "budget": {
+    "max": 2400,
+    "min": 2000
+  },
   "chats": [
     "reverie_dreams.role.erin.chat.0",
     "reverie_dreams.role.erin.chat.1",
     "reverie_dreams.role.erin.chat.2",
     "reverie_dreams.role.erin.chat.3"
+  ],
+  "descriptions": [
+    "reverie_dreams.role.erin.description.0",
+    "reverie_dreams.role.erin.description.1",
+    "reverie_dreams.role.erin.description.2"
+  ],
+  "dislikes": [
+    "reverie_dreams:greasy",
+    "reverie_dreams:raw"
+  ],
+  "evaluation": {
+    "bad": "reverie_dreams.role.erin.evaluation.bad",
+    "exbad": "reverie_dreams.role.erin.evaluation.exbad",
+    "exgood": "reverie_dreams.role.erin.evaluation.exgood",
+    "good": "reverie_dreams.role.erin.evaluation.good",
+    "lackmoneyangry": "reverie_dreams.role.erin.evaluation.lackmoneyangry",
+    "lackmoneynormal": "reverie_dreams.role.erin.evaluation.lackmoneynormal",
+    "norm": "reverie_dreams.role.erin.evaluation.norm",
+    "repell": "reverie_dreams.role.erin.evaluation.repell",
+    "seenRepell": "reverie_dreams.role.erin.evaluation.seenRepell"
+  },
+  "likes": [
+    "reverie_dreams:homestyle",
+    "reverie_dreams:legendary",
+    "reverie_dreams:cultural_depth",
+    "reverie_dreams:dreamlike",
+    "reverie_dreams:local_specialty"
   ],
   "orders": [
     "reverie_dreams.role.erin.order.0",
@@ -39,20 +53,6 @@
     "reverie_dreams.role.erin.order.4",
     "reverie_dreams.role.erin.order.5"
   ],
-  "descriptions": [
-    "reverie_dreams.role.erin.description.0",
-    "reverie_dreams.role.erin.description.1",
-    "reverie_dreams.role.erin.description.2"
-  ],
-  "evaluation": {
-    "exbad": "reverie_dreams.role.erin.evaluation.exbad",
-    "bad": "reverie_dreams.role.erin.evaluation.bad",
-    "norm": "reverie_dreams.role.erin.evaluation.norm",
-    "good": "reverie_dreams.role.erin.evaluation.good",
-    "exgood": "reverie_dreams.role.erin.evaluation.exgood",
-    "lackmoneyangry": "reverie_dreams.role.erin.evaluation.lackmoneyangry",
-    "lackmoneynormal": "reverie_dreams.role.erin.evaluation.lackmoneynormal",
-    "repell": "reverie_dreams.role.erin.evaluation.repell",
-    "seenRepell": "reverie_dreams.role.erin.evaluation.seenRepell"
-  }
+  "rare": true,
+  "role_type": "reverie_dreams:erin"
 }

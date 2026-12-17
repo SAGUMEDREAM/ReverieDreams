@@ -138,7 +138,15 @@ public final class GensokyoOldHellTerrain {
             double rim=Math.clamp((chamberRadius(c,x,z)-.50)/.53,0,1);
             relief+=shore*rim*rim*(20+6*rockNoise(x,z,61,457));
         }
-        return sea+c.y+(int)Math.round(relief*(1-upperGroundWeight(x,z)));
+        return sea+c.y+(int)Math.round(relief*(1-upperGroundWeight(x,z))*avenueRelief(x,z));
+    }
+
+    // Blend the shop shoulder and both sides of the avenue into the cave slope.
+    private static double avenueRelief(double x,double z) {
+        if (x<=3904 || x>=3940 || z<=7824 || z>=7876) return 1;
+        double distance=Math.max(x-3927,Math.max(7832-z,z-7863));
+        double t=Math.clamp(distance/13,0,1);
+        return t*t*(3-2*t);
     }
 
     private static double upperGroundWeight(double x,double z) {
@@ -231,7 +239,7 @@ public final class GensokyoOldHellTerrain {
                 double outside=Math.hypot(Math.max(3528-x,Math.max(0,x-3904)),Math.max(7824-z,Math.max(0,z-8048)));
                 double taper=Math.clamp(outside/36,0,1);
                 double band=Math.clamp((q-.32)/.5,0,1)*taper*taper*(3-2*taper);
-                int shelf=(int)Math.round(band*(8+7*rockNoise(x,z,49,557)+4*rockNoise(x,z,19,563)));
+                int shelf=(int)Math.round(band*avenueRelief(x,z)*(8+7*rockNoise(x,z,49,557)+4*rockNoise(x,z,19,563)));
                 if(shelf>0) {
                     int cap=Math.min(floor+shelf,roof-1);
                     spans.add(new Span(floor,cap-2,Blocks.ANDESITE.defaultBlockState()));

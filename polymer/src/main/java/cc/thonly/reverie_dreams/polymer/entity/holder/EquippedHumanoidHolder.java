@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -24,7 +25,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-public class EquippedHumanoidHolder<E extends BaseNPCLikeEntity, A extends AnimatedEntity>
+public class EquippedHumanoidHolder<E extends Mob, A extends AnimatedEntity>
         extends OverlayLivingEntityHolder<E, A> {
     private final ItemDisplayElement rightItem = new ItemDisplayElement();
     private final ItemDisplayElement leftItem = new ItemDisplayElement();

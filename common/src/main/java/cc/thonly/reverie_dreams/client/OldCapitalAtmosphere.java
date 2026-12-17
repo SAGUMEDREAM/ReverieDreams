@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.client;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain;
 import net.minecraft.client.Minecraft;
@@ -12,7 +13,7 @@ public final class OldCapitalAtmosphere {
 
     public static boolean active() {
         var client=Minecraft.getInstance();
-        if(client.level==null||!client.level.dimension().equals(RDBuiltinLevels.GENSOKYO))return false;
+        if(client.level==null||!GensokyoWorlds.isGensokyo(client.level))return false;
         var camera=client.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
         if(camera.fogType!=FogType.NONE||camera.entityRenderState.doesMobEffectBlockSky)return false;
         var pos=camera.pos;

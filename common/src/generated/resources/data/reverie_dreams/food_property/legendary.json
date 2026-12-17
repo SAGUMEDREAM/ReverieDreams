@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:legendary",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/black_pork",
@@ -25,5 +24,6 @@
       "reverie_dreams:cuisine/the_source_of_life",
       "reverie_dreams:cuisine/the_mars"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:legendary"
 }

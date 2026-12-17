@@ -10,13 +10,10 @@ import net.minecraft.server.level.ServerPlayer;
 public final class DebugTestCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("test")
+        return Commands.literal("effect_holders")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(context -> {
-                    ServerPlayer player = context.getSource().getPlayer();
-                    if (player == null) {
-                        return 0;
-                    }
+                    ServerPlayer player = context.getSource().getPlayerOrException();
                     ModTest.ByCommand.onTest(player);
                     return 1;
                 });

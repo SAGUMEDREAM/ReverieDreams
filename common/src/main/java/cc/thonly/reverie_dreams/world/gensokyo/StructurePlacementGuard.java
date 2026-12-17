@@ -18,6 +18,10 @@ public final class StructurePlacementGuard {
     private StructurePlacementGuard() {
     }
 
+    public static boolean isEnabled(ServerLevel level) {
+        return GensokyoWorlds.isGensokyo(level);
+    }
+
     public static boolean isEnabled(ResourceKey<Level> dimension) {
         return dimension != null && ENABLED_DIMENSIONS.contains(dimension);
     }

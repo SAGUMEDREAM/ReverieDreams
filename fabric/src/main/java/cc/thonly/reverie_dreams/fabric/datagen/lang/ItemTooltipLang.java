@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider.Transl
 
 public interface ItemTooltipLang {
     static void add(TranslationBuilder builder) {
+        builder.add("item.tooltip.shift_hint", "按住 Shift 查看详情");
         builder.add(ItemPropDescriptionConsts.GUIDEBOOK_DESCRIPTION_0, "右键打开模组指南。");
         builder.add(ItemPropDescriptionConsts.UPGRADED_HEALTH_DESCRIPTION_0, "使用后基础生命上限增加一颗心，死亡会损失一颗已升级的心。");
         builder.add(ItemPropDescriptionConsts.BOMB_DESCRIPTION_0, "清除周围敌方弹幕，每枚掉落 1 Point，单次最多 24。");
@@ -56,7 +57,7 @@ public interface ItemTooltipLang {
         builder.add("message.reverie_dreams.dream_spool.no_bed", "你还没有在梦境中睡过。");
         builder.add("message.reverie_dreams.dream_spool.blocked", "上次睡觉的地方附近没有安全落脚点。");
         builder.add("message.reverie_dreams.dream_spool.destination", "上次入睡的地方");
-        builder.add(ItemPropDescriptionConsts.TENGU_SHIELD_DESCRIPTION_0, "按住右键举盾，阻挡正面攻击。");
+        builder.add(ItemPropDescriptionConsts.TENGU_SHIELD_DESCRIPTION_0, "按住右键举盾，0.35 秒后可格挡正面攻击。");
         builder.add(ItemPropDescriptionConsts.TENGU_CAMERA_DESCRIPTION_0, "右键拍照，需要携带空白照片。");
         builder.add(ItemPropDescriptionConsts.TENGU_CAMERA_DESCRIPTION_1, "潜行右键调整视野。");
         builder.add(ItemPropDescriptionConsts.HIMEKAIDOU_HATATES_PHONE_DESCRIPTION_0, "拍摄时清除附近的敌方弹幕。");
@@ -81,10 +82,10 @@ public interface ItemTooltipLang {
         builder.add(ItemPropDescriptionConsts.CHEQUE_DESCRIPTION_0, "潜行右键存入身上全部钱币。");
         builder.add(ItemPropDescriptionConsts.CHEQUE_DESCRIPTION_1, "右键兑回余额，至少 10 文才能存入。");
         builder.add(ItemPropDescriptionConsts.EARPHONE_DESCRIPTION_0, "戴上后可看到附近声源的方向。");
-        builder.add(ItemPropDescriptionConsts.KOISHI_HAT_DESCRIPTION_0, "戴上后，潜行缓步时隐身。");
+        builder.add(ItemPropDescriptionConsts.KOISHI_HAT_DESCRIPTION_0, "戴上后，在地面原地潜行或缓步 1 秒进入隐身。");
         builder.add(ItemPropDescriptionConsts.ONI_MASK_DESCRIPTION_0, "每 2 秒使周围 8 格内的敌对怪物虚弱 2 秒。");
         builder.add(ItemPropDescriptionConsts.ONI_MASK_DESCRIPTION_1, "鬼族不会主动攻击佩戴者。");
-        builder.add(ItemPropDescriptionConsts.LOW_GRAVITY_BOOT_DESCRIPTION_0, "穿戴后获得跳跃提升和缓降。");
+        builder.add(ItemPropDescriptionConsts.LOW_GRAVITY_BOOT_DESCRIPTION_0, "穿戴后获得跳跃提升 I 和缓降。");
         builder.add(ItemPropDescriptionConsts.CROWN_OF_THE_UNDERWORLD_DESCRIPTION_0, "普通亡灵不会主动攻击。被你攻击的亡灵可在 8 秒内反击。");
         builder.add(ItemPropDescriptionConsts.CROWN_OF_THE_UNDERWORLD_DESCRIPTION_1, "治疗与伤害药水的效果互换。");
         builder.add(ItemPropDescriptionConsts.DREAM_ARMOR_DESCRIPTION_0, "穿齐四件梦境护甲时持续恢复生命。");
@@ -94,7 +95,7 @@ public interface ItemTooltipLang {
         builder.add(ItemPropDescriptionConsts.BAGUA_FURNACE_DESCRIPTION_1, "潜行按住右键，蓄力放出八卦炉。");
         builder.add(ItemPropDescriptionConsts.WIND_BLESSING_CANE_DESCRIPTION_0, "攻击有概率唤出风弹。");
         builder.add(ItemPropDescriptionConsts.WIND_BLESSING_CANE_DESCRIPTION_1, "雨天潜行右键，蓄力 5 秒祈福。");
-        builder.add(ItemPropDescriptionConsts.WIND_BLESSING_CANE_DESCRIPTION_2, "消耗饱食度，为友方提供幸运与再生。");
+        builder.add(ItemPropDescriptionConsts.WIND_BLESSING_CANE_DESCRIPTION_2, "消耗饱食度，为友方提供幸运 II 和 60 秒再生 I。");
         builder.add(ItemPropDescriptionConsts.MAGIC_BROOM_DESCRIPTION_0, "右键方块放出扫帚，可骑乘飞行。");
         builder.add(ItemPropDescriptionConsts.MAGIC_BROOM_DESCRIPTION_1, "下落时攻击可造成额外伤害。");
         builder.add(ItemPropDescriptionConsts.GUNGNIR_DESCRIPTION_0, "按住右键架枪进入冲锋后，保持右键并按左键投掷。");
@@ -132,10 +133,10 @@ public interface ItemTooltipLang {
         builder.add(ItemPropDescriptionConsts.IBUKIHO_DESCRIPTION_0, "按住右键饮酒，获得力量、速度与跳跃。");
         builder.add(ItemPropDescriptionConsts.IBUKIHO_DESCRIPTION_1, "醉酒也会带来反胃。");
         builder.add(ItemPropDescriptionConsts.SWORD_OF_HISOU_DESCRIPTION_0, "命中时有概率引来雷击。");
-        builder.add(ItemPropDescriptionConsts.SWORD_OF_HISOU_DESCRIPTION_1, "雨天攻击还可能唤出风弹。");
+        builder.add(ItemPropDescriptionConsts.SWORD_OF_HISOU_DESCRIPTION_1, "雨天攻击还可能唤出风弹，触发间隔至少 1 秒。");
         builder.add(ItemPropDescriptionConsts.MANPOZUCHI_DESCRIPTION_0, "潜行右键缩小自己，对生物使用则缩小它。");
         builder.add(ItemPropDescriptionConsts.MANPOZUCHI_DESCRIPTION_1, "反复使用可恢复原大小。");
-        builder.add(ItemPropDescriptionConsts.MANPOZUCHI_DESCRIPTION_2, "下落攻击可重击并震退周围生物。");
+        builder.add(ItemPropDescriptionConsts.MANPOZUCHI_DESCRIPTION_2, "下落攻击可重击并震退周围生物，伤害最多按 12 格落差计算。");
         builder.add(ItemPropDescriptionConsts.NUE_TRIDENT_DESCRIPTION_0, "可当工具挖掘，也可蓄力投掷。");
         builder.add(ItemPropDescriptionConsts.TRUMPET_GUN_DESCRIPTION_0, "右键连续发射弹丸。");
         builder.add(ItemPropDescriptionConsts.TREASURE_HUNTING_ROD_DESCRIPTION_0, "潜行右键探矿，标记附近矿脉。");
@@ -143,7 +144,7 @@ public interface ItemTooltipLang {
         builder.add(ItemPropDescriptionConsts.DEATH_SCYTHE_DESCRIPTION_0, "近战实际伤及敌人时有概率回复生命，同一目标每秒最多判定一次。");
         builder.add(ItemPropDescriptionConsts.KNIFE_DESCRIPTION_0, "右键投出一排飞刀。");
         builder.add(ItemPropDescriptionConsts.IRON_BAR_DESCRIPTION_0, "命中时将目标击退。");
-        builder.add(ItemPropDescriptionConsts.ONI_IRON_BAR_DESCRIPTION_0, "比铁棒伤害更高，击退更强。");
+        builder.add(ItemPropDescriptionConsts.ONI_IRON_BAR_DESCRIPTION_0, "比铁棒伤害更高。站立攻击击退更强，潜行攻击便于追击。");
         builder.add(ItemPropDescriptionConsts.ONI_IRON_BAR_DESCRIPTION_1, "可用鬼角修复。");
         builder.add(ItemPropDescriptionConsts.MUSICAL_INSTRUMENT_DESCRIPTION_0, "右键演奏，潜行右键选择曲目。");
         builder.add(ItemPropDescriptionConsts.MUSICAL_INSTRUMENT_DESCRIPTION_1, "副手持音符弹时，可发射音符弹幕。");
@@ -238,7 +239,7 @@ public interface ItemTooltipLang {
         builder.add("item_view.information.desc.drinks", "获取方式：酒馆老板处可购买");
         builder.add("item_view.information.desc.fishing", "获取方式：通过钓鱼获得");
         builder.add("item_view.information.desc.truffle", "获取方式：破坏橡木/白桦/深色橡木/云杉原木获得");
-        builder.add(ItemPropDescriptionConsts.LEVATIN_TOGGLE_HINT, "潜行右键切换形态。展开炎剑消耗 1 个 Power方块或 9 个 Power，最多维持 60 秒。");
+        builder.add(ItemPropDescriptionConsts.LEVATIN_TOGGLE_HINT, "潜行右键切换形态。展开炎剑消耗 1 个 Power 方块或 7 个 Power，最多维持 60 秒。");
         builder.add(ItemDescriptionConsts.EGG_DESCRIPTION_0, "人里供应的鸡蛋");
         builder.add(ItemDescriptionConsts.EGG_DESCRIPTION_1, "较为常见");
         builder.add(ItemDescriptionConsts.PORKCHOP_DESCRIPTION_0, "人里圈养的家猪肉");

@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:steamer",
+  "cost_time": 9.0,
   "ingredients": [
     {
-      "id": "minecraft:pumpkin",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:pumpkin"
     },
     {
-      "id": "reverie_dreams:ingredient/shrimp",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/shrimp"
     },
     {
-      "id": "reverie_dreams:ingredient/tofu",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/tofu"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/pumpkin_shrimp_cake",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/pumpkin_shrimp_cake"
   },
-  "cost_time": 9.0
+  "recipe_type": "reverie_dreams:steamer"
 }

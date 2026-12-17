@@ -1,18 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "B": "minecraft:book",
+    "C": "minecraft:chest",
+    "P": "#minecraft:planks"
+  },
   "pattern": [
     "PPP",
     "BCB",
     "PPP"
   ],
-  "key": {
-    "P": "#minecraft:planks",
-    "B": "minecraft:book",
-    "C": "minecraft:chest"
-  },
   "result": {
-    "id": "reverie_dreams:book_box",
-    "count": 1
+    "id": "reverie_dreams:book_box"
   }
 }

@@ -1,17 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "C": "minecraft:clay_ball",
+    "S": "minecraft:stone"
+  },
   "pattern": [
     "S S",
     "SCS",
     "SSS"
   ],
-  "key": {
-    "S": "minecraft:stone",
-    "C": "minecraft:clay_ball"
-  },
   "result": {
-    "id": "reverie_dreams:komainu_un",
-    "count": 1
+    "id": "reverie_dreams:komainu_un"
   }
 }

@@ -1,26 +1,26 @@
 {
-  "recipe_type": "reverie_dreams:frying_pan",
+  "cost_time": 12.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/flour",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/flour"
     },
     {
-      "id": "reverie_dreams:ingredient/flour",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/flour"
     },
     {
-      "id": "minecraft:egg",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:egg"
     },
     {
-      "id": "minecraft:egg",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:egg"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/giant_tamagoyaki",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/giant_tamagoyaki"
   },
-  "cost_time": 12.0
+  "recipe_type": "reverie_dreams:frying_pan"
 }

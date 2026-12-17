@@ -85,7 +85,7 @@ GensokyoChunkGenerator
 - 方块模型预览：读取 Mojang blockstate/model JSON + 纹理，显示选中方块的 3D 模型；3D 锚点结构也按 NBT 方块逐块渲染
 - BlockState 编辑：方块属性面板读取 Mojang blockstate 的 variants/multipart，生成 `namespace:id[prop=value,...]`；`surface_palette` 与 `underground.json` 都支持完整状态，旧纯方块 ID 自动按 defaultBlockState 解析。属性修改可撤销/协作同步；3D 地形表面和地下方块仍用颜色/图集近似，方块预览显示精确模型。
 - 方块属性元数据由 datagen 的 `block_states.json` 提供（id → properties/defaults），`blocks.json` 仍只含 id/颜色；两者分离，避免属性数据和颜色资源互相干扰。
-- 游戏内校验命令 `/touhou world gensokyo blockstate check minecraft:oak_stairs[facing=east,half=top]` 用于验证 Java 侧 blockstate 解析。幻想乡功能启用后，具有 gamemaster 权限即可使用。
+- 游戏内校验命令 `/touhou admin diagnostics blockstate check minecraft:oak_stairs[facing=east,half=top]` 用于验证 Java 侧 blockstate 解析。具有 gamemaster 权限即可使用，不依赖幻想乡功能开关。
 - 地下编辑：切片 Y + 笔刷 Y 下限/上限，支持一次落笔覆盖任意 Y 范围（单次最多 256 格）；2D 切片或 3D 悬空切片均可编辑；稀疏覆盖空气/方块，运行时会应用到区块生成。3D 地下模式 Shift+滚轮调整切片 Y；PageUp/PageDown 调切片，Shift+PageUp/PageDown 移动整段范围。
 - 原版 feature 装饰：dev 环境区块生成时按群系运行原版 feature（树木、花草、矿石、湖泊等），随后重新应用稀疏地下覆盖，保证编辑器数据优先；结构仍由锚点安装器负责，生产环境不生成。
 - 3D 地形分块网格：地形按 32×32 网格块缓存，笔刷只重建受影响的块；图层/调色板/全图参数变化仍全量重建，避免大地图每一笔都重建整张地形。3D 拾取使用本地格坐标，适配降采样的大地图。

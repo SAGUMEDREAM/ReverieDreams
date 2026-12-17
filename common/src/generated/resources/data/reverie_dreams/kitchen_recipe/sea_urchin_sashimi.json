@@ -1,18 +1,18 @@
 {
-  "recipe_type": "reverie_dreams:cutting_board",
+  "cost_time": 8.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/sea_urchin",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/sea_urchin"
     },
     {
-      "id": "reverie_dreams:ingredient/dew",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/dew"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/sea_urchin_sashimi",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/sea_urchin_sashimi"
   },
-  "cost_time": 8.0
+  "recipe_type": "reverie_dreams:cutting_board"
 }

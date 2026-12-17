@@ -79,7 +79,7 @@ class GuidebookNavigationTest {
                 count++;
             }
         }
-        assertEquals(24, count);
+        assertEquals(25, count);
     }
 
     @Test void nextAndPreviousWalkAllPagesExactlyOnceInBothDirections() {

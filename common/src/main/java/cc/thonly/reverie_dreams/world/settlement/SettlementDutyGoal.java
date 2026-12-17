@@ -164,6 +164,8 @@ public final class SettlementDutyGoal extends Goal {
         }
 
         BlockPos destination = this.layout.sites().get(this.duty.sites().get(this.cursor));
+        if (this.mob instanceof HumanEntity human)
+            human.setResidenceActivity(this.isAtSite(level, navigation, destination) ? "at_workstation" : "going_to_post");
         if (this.isAtSite(level, navigation, destination)) {
             this.resetRoad(navigation);
             if (this.duty.behavior() == SettlementPilotData.Behavior.INSPECT_ROUTE && now >= this.nextAttempt) {
@@ -181,6 +183,8 @@ public final class SettlementDutyGoal extends Goal {
             return;
         }
         SettlementHaul.Stop stop = haul.carrying() ? haul.destination() : haul.source();
+        if (this.mob instanceof HumanEntity human)
+            human.setResidenceActivity(haul.carrying() ? "delivering_stock" : "collecting_stock");
         if (!level.isPositionEntityTicking(stop.approach()) || !level.isPositionEntityTicking(stop.chest())) {
             this.resetRoad(navigation);
             return;
@@ -203,9 +207,11 @@ public final class SettlementDutyGoal extends Goal {
             if (SettlementChestInventory.putBatch(level, stop.chest(), haul.cargo())) {
                 this.data.completeHaul(this.mob.getUUID());
                 this.nextAttempt = now;
-            }
+            } else if (this.mob instanceof HumanEntity human) human.setResidenceActivity("delivery_chest_full");
         } else {
-            var batch = SettlementChestInventory.takeBatch(level, stop.chest(), haul.item(), haul.count());
+            var batch = haul.template().isEmpty()
+                    ? SettlementChestInventory.takeBatch(level, stop.chest(), haul.item(), haul.count())
+                    : SettlementChestInventory.takeBatch(level, stop.chest(), haul.template());
             if (!batch.isEmpty()) {
                 this.data.collectHaul(this.mob.getUUID(), haul, batch);
                 this.nextAttempt = now;
@@ -219,17 +225,21 @@ public final class SettlementDutyGoal extends Goal {
         // Vanilla completes ground waypoints with separate X and Z tolerances, not a radius.
         double tolerance = Math.max(0.65, navigation.getMaxDistanceToWaypoint());
         return Math.abs(position.x - center.x) <= tolerance && Math.abs(position.z - center.z) <= tolerance
-                && Math.abs(position.y - center.y) < 0.5;
+                && Math.abs(position.y - (this.mob instanceof HumanEntity ? HumanDoorPassage.floorLevel(this.mob.level(), approach) : center.y)) < 0.5;
     }
 
     private void tickRest(ServerLevel level, SettlementGroundNavigation navigation, SettlementPilotData.Routine routine, long now) {
+        if (this.mob instanceof HumanEntity human) human.setResidenceActivity("returning_home");
         BlockPos bed = this.member.bedHead();
         // A failed approach gives the resident time at the fallback site before trying the bed again.
         boolean keepTryingBed = this.approachingBed || now >= this.nextBedAttempt;
-        boolean bedAvailable = bed != null && !this.mob.isOnFire() && this.mob.hurtTime == 0 && keepTryingBed
+        boolean sleepTime = !(this.mob instanceof HumanEntity human) || human.residenceBed() == null
+                || HumanResidenceGoal.isSleepTime(level.getOverworldClockTime());
+        boolean bedAvailable = sleepTime && bed != null && !this.mob.isOnFire() && this.mob.hurtTime == 0 && keepTryingBed
                 && SettlementBed.status(this.mob, level, bed) == SettlementBed.Status.AVAILABLE;
         if (bedAvailable && !hasNearbyFuse(level, this.mob)) {
-            List<BlockPos> approaches = SettlementBed.approaches(level, bed);
+            List<BlockPos> approaches = this.mob instanceof HumanEntity human && human.residenceBed() != null
+                    ? SettlementBed.humanApproaches(level, bed) : SettlementBed.approaches(level, bed);
             if (!approaches.isEmpty()) {
                 this.chooseRestTarget(navigation, bed, true, now);
                 if (approaches.stream().anyMatch(pos -> this.isAt(level, pos))
@@ -362,7 +372,12 @@ public final class SettlementDutyGoal extends Goal {
             return true;
         }
         int stagger = Math.floorMod(this.mob.getUUID().hashCode(), 11);
-        var result = navigation.startPilotPath(level, destinations, this.data);
+        SettlementGroundNavigation.StartResult result;
+        if (this.mob instanceof HumanEntity human && human.residenceBed() != null) {
+            var search = navigation.findResidencePath(level, destinations, null);
+            result = search.result();
+            if (result == SettlementGroundNavigation.StartResult.STARTED) navigation.followResidencePath(search.path());
+        } else result = navigation.startPilotPath(level, destinations, this.data);
         this.nextAttempt = now + switch (result) {
             case STARTED -> 20;
             case BUDGET_EXHAUSTED -> 2 + stagger % 3;
@@ -388,6 +403,8 @@ public final class SettlementDutyGoal extends Goal {
         var routine = layout == null ? null : layout.routines().get(member.role());
         var bed = mob.getSleepingPos().orElse(null);
         if (routine == null || routine.isWorking(level.getOverworldClockTime())
+                || mob instanceof HumanEntity human && human.residenceBed() != null
+                && !HumanResidenceGoal.isSleepTime(level.getOverworldClockTime())
                 || !Objects.equals(member.bedHead(), bed) || isDisrupted(mob)
                 || mob.isOnFire() || mob.hurtTime > 0 || hasNearbyFuse(level, mob)
                 || bed == null || SettlementBed.status(mob, level, bed) != SettlementBed.Status.AVAILABLE) {

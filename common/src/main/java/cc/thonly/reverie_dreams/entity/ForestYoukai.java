@@ -81,6 +81,12 @@ public final class ForestYoukai extends PathfinderMob implements GeoEntity, Frie
 
     public YoukaiSpecies species() { return this.species; }
     public int variant() { return this.entityData.get(VARIANT); }
+    /** Includes the action revision so display adapters can restart repeated attacks. */
+    public int actionToken() { return this.entityData.get(ACTION); }
+    public int actionElapsedTicks() {
+        int action = this.actionToken() & 3;
+        return Math.max(0, this.tickCount - this.actionUntil + (action == 3 ? 18 : action == 1 ? 11 : 12));
+    }
     public boolean isRanged() { return this.entityData.get(RANGED); }
     public int storedMeat() { return this.storedMeat; }
     @Override public String getFactionId() { return "reverie_dreams:forest_youkai"; }

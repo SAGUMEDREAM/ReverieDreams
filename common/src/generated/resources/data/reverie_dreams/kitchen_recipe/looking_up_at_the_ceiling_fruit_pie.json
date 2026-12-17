@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:steamer",
+  "cost_time": 9.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/trout",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/trout"
     },
     {
-      "id": "reverie_dreams:ingredient/flour",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/flour"
     },
     {
-      "id": "reverie_dreams:ingredient/peach",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/peach"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/looking_up_at_the_ceiling_fruit_pie",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/looking_up_at_the_ceiling_fruit_pie"
   },
-  "cost_time": 9.0
+  "recipe_type": "reverie_dreams:steamer"
 }

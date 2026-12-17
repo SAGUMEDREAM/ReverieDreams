@@ -33,6 +33,24 @@ tasks.register("datagen") {
     group = "dev"
     description = "Run Fabric data generation"
     dependsOn(":fabric:runData")
+    doLast {
+        def outputOption = project(':fabric').loom.runs.getByName('data').vmArgs.find {
+            it.startsWith('-Dfabric-api.datagen.output-dir=')
+        }
+        if (outputOption == null) throw new GradleException('Fabric datagen output directory is not configured')
+        def outputRoot = file(outputOption.substring('-Dfabric-api.datagen.output-dir='.length())).toPath()
+        def conflicts = []
+        [':common', ':fabric', ':neoforge'].each { module ->
+            def sourceRoot = project(module).file('src/main/resources').toPath()
+            fileTree(sourceRoot).matching { include 'assets/**', 'data/**' }.files.each { source ->
+                def relative = sourceRoot.relativize(source.toPath())
+                if (java.nio.file.Files.isRegularFile(outputRoot.resolve(relative))) {
+                    conflicts.add("${source} also generated at ${outputRoot.resolve(relative)}")
+                }
+            }
+        }
+        if (!conflicts.empty) throw new GradleException('Multiple resource producers:\n' + conflicts.sort().join('\n'))
+    }
 }
 tasks.register("runClientFabric") {
     group = "dev"

@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:power_surge",
   "properties": {
     "values": [
       "reverie_dreams:cuisine/strength_soup",
@@ -18,5 +17,6 @@
       "reverie_dreams:cuisine/fantasy_is_all_the_rage",
       "reverie_dreams:cuisine/beef_hot_pot"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:power_surge"
 }

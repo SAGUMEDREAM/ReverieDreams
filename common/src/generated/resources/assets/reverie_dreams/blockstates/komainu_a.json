@@ -1,11 +1,11 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "reverie_dreams:block/set2/komainu_a"
-    },
     "facing=east": {
       "model": "reverie_dreams:block/set2/komainu_a",
       "y": 90
+    },
+    "facing=north": {
+      "model": "reverie_dreams:block/set2/komainu_a"
     },
     "facing=south": {
       "model": "reverie_dreams:block/set2/komainu_a",

@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:iron_boots",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:iron_boots"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:low_gravity_boot"
   },
   "slots": [
     {
-      "id": "minecraft:feather",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:feather"
     },
     {
-      "id": "minecraft:feather",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:feather"
     },
     {
-      "id": "minecraft:feather",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:feather"
     },
     {
-      "id": "reverie_dreams:power",
-      "count": 20
+      "count": 20,
+      "id": "reverie_dreams:power"
     },
     {
-      "id": "reverie_dreams:point",
-      "count": 20
+      "count": 20,
+      "id": "reverie_dreams:point"
     },
     {
-      "id": "minecraft:feather",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:feather"
     },
     {
-      "id": "minecraft:feather",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:feather"
     },
     {
-      "id": "minecraft:feather",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:feather"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:low_gravity_boot",
-    "count": 1
-  }
+  ]
 }

@@ -71,6 +71,8 @@ public final class GensokyoRegenerator {
     }
 
     public static Path request(MinecraftServer server, String requestedBy) throws IOException {
+        if (GensokyoWorlds.isOverworld(server))
+            throw new IllegalStateException("Whole-dimension regeneration is unavailable for the Gensokyo overworld; use structure maintenance instead");
         if (!GensokyoFeature.isEnabled()) {
             throw new IllegalStateException("Gensokyo is disabled by GensokyoFeature.ENABLED");
         }
@@ -116,6 +118,10 @@ public final class GensokyoRegenerator {
         if (!Files.isRegularFile(marker)) {
             return;
         }
+        if (GensokyoWorlds.isOverworld(server)) {
+            LOGGER.warn("Gensokyo overworld regeneration is not supported; pending marker kept without moving world files.");
+            return;
+        }
         Path dimension = dimensionPath(server);
         if (!Files.exists(dimension)) {
             deleteMarkerQuietly(marker);
@@ -144,6 +150,9 @@ public final class GensokyoRegenerator {
     }
 
     public static List<String> describe(MinecraftServer server) {
+        if (GensokyoWorlds.isOverworld(server))
+            return List.of("当前存档以幻想乡为主世界，不支持整维度重新生成；请使用建筑维护命令。",
+                    "待处理重新生成标记: " + Files.isRegularFile(markerPath(server)));
         List<String> lines = new ArrayList<>();
         Path marker = markerPath(server);
         Path dimension = dimensionPath(server);
@@ -175,18 +184,7 @@ public final class GensokyoRegenerator {
                 .then(StructureUpdateCommands.command())
                 .then(regenerate()
                         .then(Commands.literal("status").executes(GensokyoRegenerator::statusCommand))
-                        .then(Commands.literal("cancel").executes(GensokyoRegenerator::cancelCommand)))
-                .then(Commands.literal("blockstate").then(blockStateCheck("check")));
-    }
-
-    public static LiteralArgumentBuilder<CommandSourceStack> legacyCommand() {
-        return commandRoot()
-                .then(Commands.literal("status").executes(GensokyoRegenerator::statusCommand))
-                .then(StructureUpdateCommands.legacyRepair())
-                .then(StructureUpdateCommands.command())
-                .then(regenerate())
-                .then(blockStateCheck("blockstate"))
-                .then(Commands.literal("cancel").executes(GensokyoRegenerator::cancelCommand));
+                        .then(Commands.literal("cancel").executes(GensokyoRegenerator::cancelCommand)));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> commandRoot() {
@@ -200,8 +198,8 @@ public final class GensokyoRegenerator {
                 .then(Commands.literal("confirm").executes(GensokyoRegenerator::regenerateCommand));
     }
 
-    private static LiteralArgumentBuilder<CommandSourceStack> blockStateCheck(String name) {
-        return Commands.literal(name).then(Commands.argument("value", StringArgumentType.greedyString())
+    public static LiteralArgumentBuilder<CommandSourceStack> blockStateCheck() {
+        return Commands.literal("check").then(Commands.argument("value", StringArgumentType.greedyString())
                 .executes(GensokyoRegenerator::blockStateCommand));
     }
 
@@ -232,6 +230,10 @@ public final class GensokyoRegenerator {
             return 0;
         }
         MinecraftServer server = source.getServer();
+        if (GensokyoWorlds.isOverworld(server)) {
+            source.sendFailure(Component.literal("当前存档以幻想乡为主世界，不支持整维度重新生成；请使用建筑维护命令。"));
+            return 0;
+        }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (player.level().dimension().equals(RDBuiltinLevels.getGensokyo())) {
                 source.sendFailure(Component.literal("有玩家仍在幻想乡，请先让所有玩家离开该维度再执行。"));

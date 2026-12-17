@@ -9,6 +9,11 @@ import net.minecraft.resources.Identifier;
 
 @SuppressWarnings("SpellCheckingInspection")
 public class NPCRoleTypes {
+    // 官方漫画、小说登场角色
+    public static final NPCRoleType MOTOORI_KOSUZU = registerRole(new NPCRoleType(ReverieDreams.id("motoori_kosuzu"), GensokyoSkinTypes.MOTOORI_KOSUZU));
+    public static final NPCRoleType HIEDA_NO_AKYUU = registerRole(new NPCRoleType(ReverieDreams.id("hieda_no_akyuu"), GensokyoSkinTypes.HIEDA_NO_AKYUU));
+    public static final NPCRoleType OKUNODA_MIYOI = registerRole(new NPCRoleType(ReverieDreams.id("okunoda_miyoi"), GensokyoSkinTypes.OKUNODA_MIYOI));
+    public static final NPCRoleType MORICHIKA_RINNOSUKE = registerRole(new NPCRoleType(ReverieDreams.id("morichika_rinnosuke"), GensokyoSkinTypes.MORICHIKA_RINNOSUKE));
     // 主角组
     public static final NPCRoleType REIMU = registerRole(new NPCRoleType(ReverieDreams.id("reimu"), GensokyoSkinTypes.REIMU));
     public static final NPCRoleType CYAN_REIMU = registerRole(new NPCRoleType(ReverieDreams.id("cyan_reimu"), GensokyoSkinTypes.CYAN_REIMU));

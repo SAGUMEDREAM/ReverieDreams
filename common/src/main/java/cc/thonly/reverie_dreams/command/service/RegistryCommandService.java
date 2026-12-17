@@ -21,7 +21,7 @@ import net.minecraft.resources.ResourceKey;
 public final class RegistryCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("registry")
+        return Commands.literal("entry")
                 .requires(PermissionPredicates.isGameMasters())
                 .then(
                         BuiltInRegistryProviders.getSuggestProvider(this::execute)

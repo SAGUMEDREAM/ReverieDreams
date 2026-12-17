@@ -18,7 +18,7 @@ final class FurnaceAccessTemplate {
 
     static CompoundTag create()throws IOException {
         var access=new FurnaceAccessTemplate();
-        var furnace=GensokyoOldHellTemplateProvider.original("nuclear_fusion_furnace");
+        var furnace=OldHellStructureTemplates.original("nuclear_fusion_furnace");
         var palette=furnace.getListOrEmpty("palette");
         for(var value:furnace.getListOrEmpty("blocks"))if(value instanceof CompoundTag b) {
             String name=palette.getCompoundOrEmpty(b.getIntOr("state",0)).getStringOr("Name","");
@@ -88,7 +88,7 @@ final class FurnaceAccessTemplate {
         });
         root.putInt("DataVersion",SharedConstants.getCurrentVersion().dataVersion().version());
         root.put("size",pos(54,31,57));root.put("palette",palette);root.put("blocks",list);root.put("entities",new ListTag());
-        String hash=GensokyoStructureTemplateProvider.fingerprint(root);
+        String hash=GensokyoTemplateSources.fingerprint(root);
         var metadata=new CompoundTag();metadata.putInt("version",1);metadata.putInt("content_version",2);metadata.putInt("actors_version",1);
         metadata.putString("source_sha256",hash);metadata.putString("content_sha256",hash);metadata.put("size",pos(54,31,57));
         root.put("reverie_structure_metadata",metadata);return root;

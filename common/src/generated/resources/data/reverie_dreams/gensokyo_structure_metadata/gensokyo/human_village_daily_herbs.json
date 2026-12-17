@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "799896d960ef0fe0dd0c92e45f260a799aceef4bb0d82e01da05815192fa8413",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "daily/herbs/side/reverie_dreams:human_village_terakoya",
+      "pos": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "size": [
+    4,
+    5,
+    3
+  ],
+  "source_sha256": "21c2c09ec343a73562349473615a9700326faec8084b7d60da42a602ec8fc6fd",
+  "template_sha256": "8e4762d657f6ed929d347b41f92f0d926c5cdefd7414c070dc53353d7c3bbcba",
+  "version": 1
+}

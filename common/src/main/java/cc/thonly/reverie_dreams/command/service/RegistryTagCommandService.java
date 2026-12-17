@@ -24,7 +24,7 @@ import java.util.List;
 public final class RegistryTagCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("registry_tag")
+        return Commands.literal("tag")
                 .requires(PermissionPredicates.isGameMasters())
                 .then(
                         BuiltInRegistryProviders.getSuggestTagProvider(this::execute)

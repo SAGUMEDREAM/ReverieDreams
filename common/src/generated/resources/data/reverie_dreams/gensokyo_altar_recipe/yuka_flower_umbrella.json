@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:iron_sword",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:iron_sword"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:yuka_flower_umbrella"
   },
   "slots": [
     {
-      "id": "minecraft:sunflower",
-      "count": 16
+      "count": 16,
+      "id": "minecraft:sunflower"
     },
     {
-      "id": "minecraft:netherite_ingot",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:netherite_ingot"
     },
     {
-      "id": "minecraft:white_wool",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:white_wool"
     },
     {
-      "id": "minecraft:rose_bush",
-      "count": 16
+      "count": 16,
+      "id": "minecraft:rose_bush"
     },
     {
-      "id": "reverie_dreams:ingredient/udumbara",
-      "count": 4
+      "count": 4,
+      "id": "reverie_dreams:ingredient/udumbara"
     },
     {
-      "id": "reverie_dreams:point",
-      "count": 24
+      "count": 24,
+      "id": "reverie_dreams:point"
     },
     {
-      "id": "minecraft:bamboo",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:bamboo"
     },
     {
-      "id": "reverie_dreams:power",
-      "count": 36
+      "count": 36,
+      "id": "reverie_dreams:power"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:yuka_flower_umbrella",
-    "count": 1
-  }
+  ]
 }

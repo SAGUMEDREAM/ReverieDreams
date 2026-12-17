@@ -8,6 +8,12 @@ import net.minecraft.world.level.biome.Biome;
 public class RDBiomeTags {
     public static final TagKey<Biome> GENSOKYO = of("gensokyo");
     public static final TagKey<Biome> FOREST_YOUKAI_SPAWN_AREA = of("forest_youkai_spawn_area");
+    public static final TagKey<Biome> YOUKAI_CAT_SPAWN_AREA = of("youkai_cat_spawn_area");
+    public static final TagKey<Biome> YOUKAI_TANUKI_SPAWN_AREA = of("youkai_tanuki_spawn_area");
+    public static final TagKey<Biome> YOUKAI_FOX_SPAWN_AREA = of("youkai_fox_spawn_area");
+    public static final TagKey<Biome> YOUKAI_CAT_PRIMARY_HABITAT = of("youkai_cat_primary_habitat");
+    public static final TagKey<Biome> YOUKAI_TANUKI_PRIMARY_HABITAT = of("youkai_tanuki_primary_habitat");
+    public static final TagKey<Biome> YOUKAI_FOX_PRIMARY_HABITAT = of("youkai_fox_primary_habitat");
     public static final TagKey<Biome> MAGIC_FOREST = of("magic_forest");
     public static final TagKey<Biome> NORMAL_YOUSEI_SPAWN_AREA = of("normal_yousei_spawn_area");
     public static final TagKey<Biome> SUNFLOWER_YOUSEI_SPAWN_AREA = of("sunflower_yousei_spawn_area");

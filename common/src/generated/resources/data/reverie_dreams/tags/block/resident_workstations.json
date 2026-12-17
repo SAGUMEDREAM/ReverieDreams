@@ -1,0 +1,26 @@
+{
+  "values": [
+    "minecraft:crafting_table",
+    "minecraft:furnace",
+    "minecraft:smoker",
+    "minecraft:blast_furnace",
+    "minecraft:loom",
+    "minecraft:smithing_table",
+    "minecraft:stonecutter",
+    "minecraft:fletching_table",
+    "minecraft:grindstone",
+    "minecraft:brewing_stand",
+    "minecraft:composter",
+    "minecraft:lectern",
+    "minecraft:cartography_table",
+    "minecraft:anvil",
+    "minecraft:chipped_anvil",
+    "minecraft:damaged_anvil",
+    "reverie_dreams:brewing_barrel",
+    "reverie_dreams:fumizukue",
+    "reverie_dreams:stone_mill",
+    "reverie_dreams:yagen",
+    "reverie_dreams:herb_drying_tray",
+    "reverie_dreams:suzuri"
+  ]
+}

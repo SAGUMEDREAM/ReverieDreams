@@ -21,17 +21,17 @@ import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.InputStream;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 @Slf4j
 public class ResourcePackGenerator {
-    private static final Set<String> EXPANDABLE = new LinkedHashSet<>(Set.of(
+    private static final List<String> EXPANDABLE = List.of(
             "wall", "fence", "slab", "stairs", "pressure_plate", "button",
             "glass_pane", "lattice", "bars", "carpet", "chain", "lantern",
             "gensokyo_altar", "chair", "table", "ice_making_machine"
-    ));
+    );
+    private static final Vec3 EXPANSION = new Vec3(0.08, 0.08, 0.08);
     public static final Set<String> NAMESPACES = new LinkedHashSet<>();
     public static final Set<HolderResource> HOLDER_RESOURCES_SET = new LinkedHashSet<>();
     public static final List<SignBlock> SIGN_MODELS = new ArrayList<>();
@@ -45,7 +45,7 @@ public class ResourcePackGenerator {
             builder.addResourceConverter(ResourcePackGenerator::convertSpellcardItemDefinition);
             buildVanillaLike(builder);
             buildCustomHolder(builder);
-            try (InputStream inputStream = ReverieDreams.class.getResourceAsStream("assets/minecraft/font/default.json")) {
+            try (InputStream inputStream = ReverieDreams.class.getResourceAsStream("/assets/minecraft/font/default.json")) {
                 byte[] bytes;
                 if (inputStream != null) {
                     bytes = inputStream.readAllBytes();
@@ -80,47 +80,35 @@ public class ResourcePackGenerator {
     }
 
     private static void buildVanillaLike(ResourcePackBuilder builder) {
-        long start = System.nanoTime();
         var atlas = AtlasAsset.builder();
+        var namespaces = NAMESPACES.stream().map(ModelNamespace::new).toList();
 
-        builder.forEachResource(((string, packResource) -> {
-            var bytes = packResource.readAllBytes();
-            for (var expandable : EXPANDABLE) {
-                for (var namespace : NAMESPACES) {
-                    var polymerify_namespace = namespace + "_polymerify";
-                    if (string.contains(expandable) && string.startsWith("assets/%s/models/block/".formatted(namespace))
-                                && !string.startsWith("assets/%s/models/block/cuisine/".formatted(namespace))) {
-                        var asset = ModelAsset.fromJson(new String(bytes, StandardCharsets.UTF_8));
-                        final var expansion = new Vec3(0.08, 0.08, 0.08);
-                        if (asset.parent().isPresent()) {
-                            var parentId = asset.parent().get();
-                            var parentAsset = parentAssetOrReference(builder, parentId);
-
-                            builder.addData(AssetPaths.model(polymerify_namespace, parentId.getPath()) + ".json", new ModelAsset(parentAsset.parent(), parentAsset.elements().map(x -> x.stream()
-                                                                                                                                                                                        .map(element -> new ModelElement(element.from().subtract(expansion), element.to().add(expansion),
-                                                                                                                                                                                                element.faces(), element.rotation(), element.shade(), element.lightEmission())
-                                                                                                                                                                                        ).toList()), parentAsset.textures(), parentAsset.display(), parentAsset.guiLight(), parentAsset.ambientOcclusion()).toBytes());
-                        }
-
-                        if (asset.elements().isPresent()) {
-                            builder.addData(string, new ModelAsset(asset.parent(), asset.elements().map(x -> x.stream()
-                                                                                                              .map(element -> new ModelElement(element.from().subtract(expansion), element.to().add(expansion),
-                                                                                                                      element.faces(), element.rotation(), element.shade(), element.lightEmission())
-                                                                                                              ).toList()), asset.textures(), asset.display(), asset.guiLight(), asset.ambientOcclusion()).toBytes());
-                        }
-                    }
+        builder.forEachResource((path, resource) -> {
+            for (var namespace : namespaces) {
+                if (!namespace.expands(path)) continue;
+                // Do not read PNG/audio/font payloads, or parse the same model once
+                // for every matching keyword (for example a wall with a lantern).
+                var asset = ModelAsset.fromJson(resource.asString());
+                if (asset.parent().isPresent()) {
+                    var parentId = asset.parent().get();
+                    var parent = parentAssetOrReference(builder, parentId);
+                    builder.addData(AssetPaths.model(namespace.polymerNamespace(), parentId.getPath()) + ".json",
+                            expandedModel(parent));
                 }
+                if (asset.elements().isPresent()) {
+                    builder.addData(path, expandedModel(asset));
+                }
+                break;
             }
-        }));
-        for (var namespace : NAMESPACES) {
-            var polymerify_namespace = namespace + "_polymerify";
-            Map<String, List<StateModelVariant>> map = BlockStateModelManager.UV_LOCKED_MODELS.get(namespace);
+        });
+        for (var namespace : namespaces) {
+            var polymerify_namespace = namespace.polymerNamespace();
+            Map<String, List<StateModelVariant>> map = BlockStateModelManager.UV_LOCKED_MODELS.get(namespace.namespace());
             if (map == null) {
                 continue;
             }
             for (var entry : map.entrySet()) {
-                final var expansion = new Vec3(0.08, 0.08, 0.08);
-                var expand = EXPANDABLE.stream().anyMatch(expandable -> entry.getKey().contains(expandable) && entry.getKey().startsWith("block/")) ? expansion : Vec3.ZERO;
+                var expand = entry.getKey().startsWith("block/") && hasExpandableName(entry.getKey()) ? EXPANSION : Vec3.ZERO;
                 for (var v : entry.getValue()) {
                     var suffix = "_uvlock_" + v.x() + "_" + v.y();
                     var modelId = v.model().withSuffix(suffix);
@@ -135,14 +123,7 @@ public class ResourcePackGenerator {
                         var parentId = asset.parent().get();
                         var parentAsset = parentAssetOrReference(builder, parentId);
                         ModelAsset modelAssetExpanded = ModelModifiers.expandModelAndRotateUVLocked(parentAsset, expand, v.x(), v.y());
-                        ModelAsset finalModelAsset = null;
-                        boolean modelWithinBounds = isModelWithinBounds(modelAssetExpanded);
-
-                        if (modelWithinBounds) {
-                            finalModelAsset = modelAssetExpanded;
-                        } else {
-                            finalModelAsset = parentAsset;
-                        }
+                        ModelAsset finalModelAsset = isModelWithinBounds(modelAssetExpanded) ? modelAssetExpanded : parentAsset;
 
                         builder.addData(AssetPaths.model(polymerify_namespace, parentId.getPath() + suffix) + ".json",
                                 finalModelAsset);
@@ -159,18 +140,15 @@ public class ResourcePackGenerator {
             }
 
             builder.addResourceConverter(((string, bytes) -> {
-                if (!string.contains("_uvlock_")) {
-                    for (var expandable : EXPANDABLE) {
-                        if (string.contains(expandable) && string.startsWith("assets/%s/models/block/".formatted(namespace))
-                                && !string.startsWith("assets/%s/models/block/cuisine/".formatted(namespace))) {
-                            String modelJsonStr = bytes.asString();
-                            if (modelJsonStr == null) {
-                                return bytes;
-                            }
-                            var asset = ModelAsset.fromJson(modelJsonStr);
-                            return PackResource.of(new ModelAsset(asset.parent().map(x -> Identifier.fromNamespaceAndPath(polymerify_namespace, x.getPath())), asset.elements(), asset.textures(), asset.display(), asset.guiLight(), asset.ambientOcclusion()).toBytes());
-                        }
+                if (!string.contains("_uvlock_") && namespace.expands(string)) {
+                    String modelJsonStr = bytes.asString();
+                    if (modelJsonStr == null) {
+                        return bytes;
                     }
+                    var asset = ModelAsset.fromJson(modelJsonStr);
+                    return PackResource.of(new ModelAsset(
+                            asset.parent().map(x -> Identifier.fromNamespaceAndPath(polymerify_namespace, x.getPath())),
+                            asset.elements(), asset.textures(), asset.display(), asset.guiLight(), asset.ambientOcclusion()).toBytes());
                 }
                 return bytes;
             }));
@@ -191,6 +169,9 @@ public class ResourcePackGenerator {
     }
 
     private static void buildCustomHolder(ResourcePackBuilder builder) {
+        if (HOLDER_RESOURCES_SET.isEmpty()) {
+            return;
+        }
         builder.forEachResource(((path, bytes) -> {
             for (HolderResource holderResource : HOLDER_RESOURCES_SET) {
                 var namespace = holderResource.namespace();
@@ -307,6 +288,31 @@ public class ResourcePackGenerator {
                 }
                 return bytes;
             }));
+        }
+    }
+
+    private static boolean hasExpandableName(String path) {
+        for (String name : EXPANDABLE) {
+            if (path.contains(name)) return true;
+        }
+        return false;
+    }
+
+    private static ModelAsset expandedModel(ModelAsset asset) {
+        return new ModelAsset(asset.parent(), asset.elements().map(elements -> elements.stream()
+                .map(element -> new ModelElement(element.from().subtract(EXPANSION), element.to().add(EXPANSION),
+                        element.faces(), element.rotation(), element.shade(), element.lightEmission())).toList()),
+                asset.textures(), asset.display(), asset.guiLight(), asset.ambientOcclusion());
+    }
+
+    private record ModelNamespace(String namespace, String blockPrefix, String cuisinePrefix, String polymerNamespace) {
+        ModelNamespace(String namespace) {
+            this(namespace, "assets/" + namespace + "/models/block/",
+                    "assets/" + namespace + "/models/block/cuisine/", namespace + "_polymerify");
+        }
+
+        boolean expands(String path) {
+            return path.startsWith(blockPrefix) && !path.startsWith(cuisinePrefix) && hasExpandableName(path);
         }
     }
 

@@ -19,10 +19,10 @@ class GensokyoRockTest {
     private static final BlockPos ORIGIN = new BlockPos(0, 64, 0);
     @BeforeAll static void setup() { GensokyoForestPreviewExporter.registries(); VanillaTreeTags.bind(); }
 
-    @Test void allTwentyOneProfilesRoundTripAndRockLayersPrecedeNewUnderstory() {
+    @Test void allTwentyFourProfilesRoundTripAndRockLayersPrecedeNewUnderstory() {
         var registry = GensokyoForestPreviewExporter.registries();
         var ops = registry.createSerializationContext(JsonOps.INSTANCE);
-        assertEquals(21, GensokyoRockBootstrap.PROFILES.size());
+        assertEquals(24, GensokyoRockBootstrap.PROFILES.size());
         for (var profile : GensokyoRockBootstrap.PROFILES) {
             var configured = registry.lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(profile.configured()).value();
             var json = ConfiguredFeature.DIRECT_CODEC.encodeStart(ops, configured).getOrThrow();

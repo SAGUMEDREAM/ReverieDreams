@@ -7,12 +7,12 @@ import net.minecraft.util.RandomSource;
  */
 public enum CoinLootTier {
     NONE(0, 0, 0),
-    SMALL(35, 1, 2),
-    COMMON(60, 2, 5),
-    FAIRY(75, 3, 8),
-    ELITE(85, 8, 16),
-    WARDEN(100, 100, 160),
-    WITHER(100, 150, 250);
+    SMALL(25, 1, 1),
+    COMMON(50, 1, 3),
+    FAIRY(65, 1, 4),
+    ELITE(75, 4, 8),
+    WARDEN(100, 30, 50),
+    WITHER(100, 60, 100);
 
     public final int chance, minimum, maximum;
 

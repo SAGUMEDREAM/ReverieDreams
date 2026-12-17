@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.update;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.util.command.FilteredSuggestions;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
@@ -22,7 +23,7 @@ public final class StructureUpdateCommands {
     }
 
     private static StructureUpdateService service(CommandSourceStack source) {
-        var level = source.getServer().getLevel(RDBuiltinLevels.getGensokyo());
+        var level = GensokyoWorlds.getLevel(source.getServer());
         if (level == null || !(level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator))
             throw new IllegalStateException("Gensokyo dimension is unavailable");
         return generator.authoredStructures(level).updates();
@@ -38,13 +39,12 @@ public final class StructureUpdateCommands {
                 action.executes(context -> run(context.getSource(), operation, "*"));
             root.then(action);
         }
-        for (String operation : List.of("job", "cancel", "rollback", "resume"))
-            root.then(Commands.literal(operation).then(Commands.argument("job", StringArgumentType.word()).executes(context -> runJob(context.getSource(), operation, StringArgumentType.getString(context, "job")))));
+        var jobs = Commands.literal("job");
+        for (String operation : List.of("status", "cancel", "rollback", "resume"))
+            jobs.then(Commands.literal(operation).then(Commands.argument("job", StringArgumentType.word())
+                    .executes(context -> runJob(context.getSource(), operation, StringArgumentType.getString(context, "job")))));
+        root.then(jobs);
         return root;
-    }
-
-    public static LiteralArgumentBuilder<CommandSourceStack> legacyRepair() {
-        return Commands.literal("repair").then(landmark("rebuild", "anchor"));
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, Identifier> landmark(String operation, String name) {
@@ -68,7 +68,7 @@ public final class StructureUpdateCommands {
                 for (String line : operation.equals("preview") ? service.preview(selector) : service.status(selector))
                     source.sendSuccess(() -> Component.literal(line), false);
                 if (operation.equals("preview"))
-                    source.sendSuccess(() -> Component.literal("预览说明：upgrade 会保留玩家改动，rebuild 将恢复默认结构（均会保护容器与 NPC）。"), false);
+                    source.sendSuccess(() -> Component.literal("预览说明：update 会保留玩家改动，rebuild 将恢复默认结构（均会保护容器与 NPC）。"), false);
             } else {
                 boolean rebuild = operation.equals("rebuild");
                 for (String id : ids) {

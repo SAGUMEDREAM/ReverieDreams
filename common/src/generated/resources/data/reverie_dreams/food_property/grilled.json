@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:grilled",
   "properties": {
     "values": [
       "reverie_dreams:cuisine/pork_and_trout_smoked",
@@ -11,5 +10,6 @@
       "reverie_dreams:cuisine/horai-dama_no_eda",
       "reverie_dreams:cuisine/one_hit_kill"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:grilled"
 }

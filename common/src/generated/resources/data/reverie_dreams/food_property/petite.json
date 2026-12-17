@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:petite",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/plum",
@@ -28,5 +27,6 @@
       "reverie_dreams:cuisine/peach_blossom_glaze_roll",
       "reverie_dreams:cuisine/molecular_egg"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:petite"
 }

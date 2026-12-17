@@ -97,15 +97,27 @@ final class GensokyoOldCapitalDistrict {
         if(bridge>y+1)spans.add(new Span(y+1,bridge,Blocks.AIR.defaultBlockState()));
         // Crossing lights are flush with the pavement, leaving the shoulders for doorways.
         boolean intersection= Math.abs(x-3632)==3 || Math.abs(x-3740)==3 || Math.abs(x-3852)==4;
-        if ((intersection || x==GensokyoOldHellTerrain.CITY_GATE.x()+4) && edge) spans.add(new Span(y,y+1,Blocks.OCHRE_FROGLIGHT.defaultBlockState()));
+        boolean streetLamp=edge && (intersection || x==GensokyoOldHellTerrain.CITY_GATE.x()+4
+                || x<3760 && Math.floorMod(x-3536,10)==0);
+        boolean quayLamp=(x==3756 || x==3763) && between(z,7930,8040) && z%10==0;
+        if (streetLamp || quayLamp) spans.add(new Span(y,y+1,Blocks.OCHRE_FROGLIGHT.defaultBlockState()));
         if((x==3848 || x==3856 || x==3892 || x==3896) && (z==7866 || z==7918))
             spans.add(new Span(y,y+1,Blocks.OCHRE_FROGLIGHT.defaultBlockState()));
-        if(between(x,3640,3700)&&between(z,7933,7937)&&!GensokyoOldCapitalLandscape.doorApproach(map,x,z)) {
+        if (between(x,3642,3696) && between(z,7933,7937)) {
             int phase=Math.floorMod(x-3642,16);
-            if(phase<=6) {
-                if(z==7934)spans.add(new Span(y+1,y+2,Blocks.BARREL.defaultBlockState()));
-                if(phase==0||phase==6)spans.add(new Span(y+1,y+4,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState()));
-                spans.add(new Span(y+4,y+5,(phase%3==0?Blocks.WHITE_WOOL:Blocks.RED_WOOL).defaultBlockState()));
+            if (phase<=6 && !GensokyoOldCapitalLandscape.doorApproach(map,x,z)) {
+                // Clip whole bays at the door reservation. Keep the posts at both actual
+                // ends, and omit remnants too short to hold a counter between the posts.
+                int first=x, last=x;
+                while (first>x-phase && !GensokyoOldCapitalLandscape.doorApproach(map,first-1,z)) first--;
+                while (last<x-phase+6 && !GensokyoOldCapitalLandscape.doorApproach(map,last+1,z)) last++;
+                if (last-first>=3) {
+                    boolean end=x==first || x==last;
+                    if (end && (z==7933 || z==7937))
+                        spans.add(new Span(y+1,y+4,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState()));
+                    else if (z==7934) spans.add(new Span(y+1,y+2,Blocks.BARREL.defaultBlockState()));
+                    spans.add(new Span(y+4,y+5,(end || phase%3==0 ? Blocks.WHITE_WOOL : Blocks.RED_WOOL).defaultBlockState()));
+                }
             }
         }
         // A lined watercourse separates the brewery stalls from the delivery lane.

@@ -59,6 +59,7 @@ import cc.thonly.reverie_dreams.registry.content.item.*;
 import cc.thonly.reverie_dreams.registry.content.villager.RDPointOfInterestTypes;
 import cc.thonly.reverie_dreams.registry.content.villager.RDVillagerProfessions;
 import cc.thonly.reverie_dreams.server.CustomClickActionRegistry;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
 import cc.thonly.reverie_dreams.server.BookPageManagerImpl;
 import cc.thonly.reverie_dreams.server.DelayedTask;
 import cc.thonly.reverie_dreams.server.GensokyoCompassNavigation;
@@ -224,6 +225,7 @@ public class ReverieDreams {
     private static void registerGameplayEvents() {
         MoonSignalTowers.initialize();
         EntityEvent.LIVING_DEATH.register(CommonEventHandlers::onLivingEntityDeathByDanmaku);
+        EntityEvent.LIVING_HURT.register(ResidentPrototype::hurt);
         ItemEvent.ITEM_ATTACK_HIT.register(CommonEventHandlers::onPostByFrozenEnchantment);
         ItemEvent.ITEM_ATTACK_HIT.register(CommonEventHandlers::onPostByChargeEnchantment);
         ItemEvent.ITEM_HIT_BLOCK.register(CommonEventHandlers::onAttackingBlockChangeCameraFov);
@@ -361,14 +363,17 @@ public class ReverieDreams {
         PlayerEvent.PLAYER_JOIN.register(ServerEventHandlers::onPlayerJoinByCreateComponent);
         PlayerEvent.PLAYER_JOIN.register(ServerEventHandlers::onPlayerJoinBySync);
         PlayerEvent.PLAYER_JOIN.register(ServerEventHandlers::onPlayerJoinByInstallGensokyo);
+        PlayerEvent.PLAYER_JOIN.register(ResidentPrototype::join);
         PlayerEvent.CHANGE_DIMENSION.register(ServerEventHandlers::onPlayerChangeDimension);
         PlayerEvent.PLAYER_QUIT.register(ServerEventHandlers::onPlayerDisconnectionBySavingComponent);
+        PlayerEvent.PLAYER_QUIT.register(ResidentPrototype::disconnect);
         PlayerEvent.PLAYER_QUIT.register(ServerEventHandlers::onPlayerDisconnectionByRemoveModClient);
         LifecycleEvent.SERVER_STARTED.register(ServerEventHandlers::onServerStarted);
         LifecycleEvent.SERVER_STOPPING.register(ServerEventHandlers::onServerStopping);
         LifecycleEvent.SERVER_STOPPING.register(YoumuSwordCombat::clear);
         LifecycleEvent.SERVER_STOPPING.register(BoardGames::clear);
         LifecycleEvent.SERVER_STOPPING.register(NPCSpeech::clear);
+        LifecycleEvent.SERVER_STOPPING.register(ResidentPrototype::stop);
         LifecycleEvent.SERVER_STOPPING.register(GensokyoCompassNavigation::clear);
         LifecycleEvent.SERVER_STOPPED.register(cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateService::stopped);
         LifecycleEvent.SERVER_STOPPED.register(cc.thonly.reverie_dreams.command.service.TeleportLandmarkCommandService::stopped);
@@ -388,6 +393,8 @@ public class ReverieDreams {
         TickEvent.SERVER_POST.register(DanmakuScriptManager::onTick);
         TickEvent.SERVER_POST.register(DialogPlayerManager::tick);
         TickEvent.SERVER_POST.register(NPCSpeech::tick);
+        TickEvent.SERVER_POST.register(ResidentPrototype::tick);
+        TickEvent.SERVER_POST.register(cc.thonly.reverie_dreams.world.settlement.HumanStreetArrivals::tick);
         TickEvent.SERVER_POST.register(LegacySpellcardRuntime::tick);
         TickEvent.SERVER_POST.register(DanmakuDirector::tick);
     }

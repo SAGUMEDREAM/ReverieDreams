@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:frying_pan",
+  "cost_time": 6.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/red_beans",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/red_beans"
     },
     {
-      "id": "minecraft:egg",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:egg"
     },
     {
-      "id": "reverie_dreams:ingredient/flour",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/flour"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/dorayaki",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/dorayaki"
   },
-  "cost_time": 6.0
+  "recipe_type": "reverie_dreams:frying_pan"
 }

@@ -1,18 +1,18 @@
 {
-  "recipe_type": "reverie_dreams:cutting_board",
+  "cost_time": 7.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/red_beans",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/red_beans"
     },
     {
-      "id": "reverie_dreams:ingredient/sticky_rice",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/sticky_rice"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/red_bean_daifuku",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/red_bean_daifuku"
   },
-  "cost_time": 7.0
+  "recipe_type": "reverie_dreams:cutting_board"
 }

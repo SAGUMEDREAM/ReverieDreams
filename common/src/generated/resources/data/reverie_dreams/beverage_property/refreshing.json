@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:refreshing",
   "properties": {
     "values": [
       "reverie_dreams:beverage/scarlet_devil_mansion_black_tea",
@@ -11,5 +10,6 @@
       "reverie_dreams:beverage/demonic_coffee",
       "reverie_dreams:beverage/satellite_iced_coffee"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:refreshing"
 }

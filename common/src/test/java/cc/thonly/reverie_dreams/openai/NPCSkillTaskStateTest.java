@@ -118,4 +118,18 @@ class NPCSkillTaskStateTest {
         var data = JsonParser.parseString(task.context()).getAsJsonObject();
         assertTrue(task.active());
         assertEquals(1, data.getAsJsonObject("plan").get("cursor").getAsInt());
-        assertTr
+        assertTrue(data.get("pending_step").getAsBoolean());
+        assertEquals("completed", data.get("phase").getAsString());
+        assertEquals(plan.save(), data.getAsJsonObject("plan"));
+
+        var output = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
+        task.save(output);
+        var again = new NPCSkillTask();
+        again.load(TagValueInput.create(ProblemReporter.DISCARDING, RegistryAccess.EMPTY, output.buildResult()));
+        var reloaded = JsonParser.parseString(again.context()).getAsJsonObject();
+        assertTrue(again.active());
+        assertTrue(reloaded.get("pending_step").getAsBoolean());
+        assertEquals("completed", reloaded.get("phase").getAsString());
+        assertEquals(data.getAsJsonObject("plan"), reloaded.getAsJsonObject("plan"));
+    }
+}

@@ -20,7 +20,7 @@ import net.minecraft.world.level.Level;
 public class BaguaFurnace extends Item {
     public static final int NORMAL_COOLDOWN_TICKS = 20;
     public static final int DEPLOY_COOLDOWN_TICKS = 20 * 40;
-    public static final int DEPLOY_DURABILITY_COST = 15;
+    public static final int DEPLOY_DURABILITY_COST = 10;
 
     public BaguaFurnace(Properties settings) {
         super(settings);

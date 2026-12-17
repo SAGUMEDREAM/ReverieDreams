@@ -453,7 +453,7 @@ public abstract class BaseDanmakuEntity extends ThrowableItemProjectile {
         DanmakuProperties danmakuProperties = this.getDanmakuProperties();
         ResourceKey<DamageType> resourceKey = danmakuProperties.damageType();
         float damage = danmakuProperties.damage();
-        if (this.getTags().contains(HakureiCane.FOCUSED_SHOT_TAG)
+        if (this.entityTags().contains(HakureiCane.FOCUSED_SHOT_TAG)
                 && target instanceof LivingEntity living && ExorcismPaperItem.isBoss(living)) {
             damage *= 1.15F;
         }

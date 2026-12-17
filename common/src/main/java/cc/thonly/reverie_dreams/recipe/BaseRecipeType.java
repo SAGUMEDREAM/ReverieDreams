@@ -16,6 +16,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.Registry;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.Item;
 
@@ -42,6 +44,27 @@ public abstract class BaseRecipeType<R extends BaseRecipe> {
     public abstract String getTypeId();
 
     public abstract Identifier getId();
+
+    /** Keys identify this custom recipe domain, independently of vanilla crafting recipes. */
+    public ResourceKey<Registry<R>> registryKey() {
+        return ResourceKey.createRegistryKey(getId().withSuffix("_recipe"));
+    }
+
+    /** Compatibility for legacy datagen declarations only; typed keys preserve their actual paths. */
+    public Identifier normalizeRecipeId(Identifier id) {
+        return Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath().replace('/', '-'));
+    }
+
+    public ResourceKey<R> createKey(Identifier id) {
+        return ResourceKey.create(registryKey(), id);
+    }
+
+    public R getRecipeByKey(ResourceKey<R> key) {
+        if (!key.isFor(registryKey())) {
+            throw new IllegalArgumentException("Expected a " + getId() + " recipe key: " + key);
+        }
+        return getRecipeById(key.identifier());
+    }
 
     public synchronized void setAcceptNetworking(boolean acceptNetworking) {
         this.acceptNetworking = acceptNetworking;

@@ -107,6 +107,19 @@ public final class BiomeTagProvider extends FabricTagsProvider<Biome> {
         var magicForest = GensokyoForestBootstrap.biome(GensokyoForestType.MAGIC_FOREST);
         var mapleForest = GensokyoForestBootstrap.biome(GensokyoForestType.MAPLE_FOREST);
 
+        // Retain the shared extension tag; primary tags bias encounters without adding duplicate table entries.
+        builder(RDBiomeTags.YOUKAI_CAT_SPAWN_AREA).addTag(RDBiomeTags.FOREST_YOUKAI_SPAWN_AREA)
+                .addTag(RDBiomeTags.YOUKAI_CAT_PRIMARY_HABITAT);
+        builder(RDBiomeTags.YOUKAI_TANUKI_SPAWN_AREA).addTag(RDBiomeTags.FOREST_YOUKAI_SPAWN_AREA)
+                .addTag(RDBiomeTags.YOUKAI_TANUKI_PRIMARY_HABITAT);
+        builder(RDBiomeTags.YOUKAI_FOX_SPAWN_AREA).addTag(RDBiomeTags.FOREST_YOUKAI_SPAWN_AREA)
+                .addTag(RDBiomeTags.YOUKAI_FOX_PRIMARY_HABITAT);
+        builder(RDBiomeTags.YOUKAI_CAT_PRIMARY_HABITAT).add(Biomes.FOREST, Biomes.BIRCH_FOREST, forest, birchForest);
+        builder(RDBiomeTags.YOUKAI_TANUKI_PRIMARY_HABITAT).add(Biomes.DARK_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST,
+                darkForest, magicForest);
+        builder(RDBiomeTags.YOUKAI_FOX_PRIMARY_HABITAT).add(Biomes.TAIGA, Biomes.SNOWY_TAIGA,
+                Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA, Biomes.CHERRY_GROVE, taiga, cherryGrove);
+
         builder(RDBiomeTags.NORMAL_YOUSEI_SPAWN_AREA)
                 .addOptionalTag(ConventionalBiomeTags.IS_PLAINS)
                 .addOptionalTag(ConventionalBiomeTags.IS_FOREST)

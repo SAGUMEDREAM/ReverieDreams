@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:light",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/tofu",
@@ -36,5 +35,6 @@
       "reverie_dreams:cuisine/the_source_of_life",
       "reverie_dreams:cuisine/heart_porridge_gruel"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:light"
 }

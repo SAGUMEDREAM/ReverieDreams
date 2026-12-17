@@ -1,43 +1,43 @@
 {
   "core": {
-    "id": "minecraft:diamond_axe",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:diamond_axe"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:gungnir"
   },
   "slots": [
     {
-      "id": "minecraft:diamond",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:diamond"
     },
     {
-      "id": "minecraft:iron_ingot",
-      "count": 5
+      "count": 5,
+      "id": "minecraft:iron_ingot"
     },
     {
-      "id": "minecraft:redstone_block",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:redstone_block"
     },
     {
-      "id": "minecraft:soul_sand",
-      "count": 9
+      "count": 9,
+      "id": "minecraft:soul_sand"
     },
     {
-      "id": "minecraft:iron_ingot",
-      "count": 5
+      "count": 5,
+      "id": "minecraft:iron_ingot"
     },
     {
-      "id": "minecraft:breeze_rod",
-      "count": 5
+      "count": 5,
+      "id": "minecraft:breeze_rod"
     },
     {
-      "id": "minecraft:soul_sand",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:soul_sand"
     },
     {
       "id": "minecraft:air"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:gungnir",
-    "count": 1
-  }
+  ]
 }

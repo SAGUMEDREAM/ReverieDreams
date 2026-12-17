@@ -1,21 +1,21 @@
 {
+  "cost_time": 580,
   "materials": [
     {
-      "id": "minecraft:nether_wart",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:nether_wart"
     },
     {
-      "id": "minecraft:wheat",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat"
     },
     {
-      "id": "minecraft:wheat",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/qilin",
-    "count": 1
-  },
-  "cost_time": 580
+    "count": 1,
+    "id": "reverie_dreams:beverage/qilin"
+  }
 }

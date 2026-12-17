@@ -116,7 +116,8 @@ class GensokyoDeadwoodTest {
         }
     }
     @Test void allPreviewConfigurationsAndModelsArePackagedWithNoScatterModifiers() throws Exception {
-        assertEquals(21,GensokyoDeadwoodBootstrap.PROFILES.size());
+        // Jungle is the eighth forest family; all three preview kinds remain packaged.
+        assertEquals(24,GensokyoDeadwoodBootstrap.PROFILES.size());
         for (var profile : GensokyoDeadwoodBootstrap.PROFILES) {
             String path=profile.path();
             var configured=json("data/reverie_dreams/worldgen/configured_feature/"+path+".json");

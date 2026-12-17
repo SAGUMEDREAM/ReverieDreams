@@ -11,15 +11,11 @@ import net.minecraft.world.item.ItemCooldowns;
 public final class DebugResetItemCooldownCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("debug_reset_item_using_time")
+        return Commands.literal("reset_cooldown")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(context -> {
                     CommandSourceStack source = context.getSource();
-                    if (!source.isPlayer()) {
-                        return 0;
-                    }
-                    ServerPlayer player = source.getPlayer();
-                    assert player != null;
+                    ServerPlayer player = source.getPlayerOrException();
                     ItemCooldowns cooldowns = player.getCooldowns();
                     ItemCooldownsAccessor accessor = (ItemCooldownsAccessor) cooldowns;
                     accessor.reverie_dreams$cooldowns().clear();

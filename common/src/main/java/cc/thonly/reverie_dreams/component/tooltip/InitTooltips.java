@@ -11,6 +11,7 @@ import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.item.beverage.BeverageSpecialEffects;
 import cc.thonly.reverie_dreams.item.base.RoleCard;
 import cc.thonly.reverie_dreams.item.danmaku.AbstractDanmakuItem;
+import cc.thonly.reverie_dreams.item.danmaku.CombatTechniqueItem;
 import cc.thonly.reverie_dreams.item.danmaku.SpellcardItem;
 import cc.thonly.reverie_dreams.item.prop.Cheque;
 import cc.thonly.reverie_dreams.item.prop.FumoLicenseItem;
@@ -27,6 +28,7 @@ import cc.thonly.reverie_dreams.registry.content.ItemPropDescriptionConsts;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpellCharacters;
+import cc.thonly.reverie_dreams.registry.content.danmaku.soku.SokuMoves;
 import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
@@ -54,6 +56,7 @@ import java.util.function.Consumer;
 
 @SuppressWarnings("resource")
 public class InitTooltips {
+    public static final String DETAIL_HINT = "item.tooltip.shift_hint";
     public static final Map<ItemLike, List<String>> ITEM_DESCRIPTION_RENDER_DATA = new Object2ObjectOpenHashMap<>(512);
     public static final Map<ItemLike, List<String>> ITEM_DESCRIPTION_FOR_DETAIL_RENDER_DATA = new Object2ObjectOpenHashMap<>(512);
 
@@ -108,6 +111,7 @@ public class InitTooltips {
         registerTooltip(InitTooltips::appendRoleCardItemTooltip);
         registerTooltip(InitTooltips::appendDanmakuPropertiesTooltip);
         registerTooltip(InitTooltips::appendSpellcardTooltip);
+        registerTooltip(InitTooltips::appendCombatTechniqueTooltip);
         registerTooltip(InitTooltips::appendFastRecipeBookTooltip);
         registerTooltip(InitTooltips::appendChequeItem);
         registerTooltip(InitTooltips::appendMagazineTooltip);
@@ -167,12 +171,12 @@ public class InitTooltips {
     }
 
     public static void appendItemDescriptionForDetail(ItemStack itemStack, Item.TooltipContext context, TooltipDisplay display, Player player, Consumer<Component> consumer, TooltipFlag flag) {
-        SafeClientAccess safeClientAccess = SafeClientAccess.safeClientAccess();
-        if (!safeClientAccess.isShiftDown()) {
+        List<String> list = ITEM_DESCRIPTION_FOR_DETAIL_RENDER_DATA.get(itemStack.getItem());
+        if (list == null || list.isEmpty()) {
             return;
         }
-        List<String> list = ITEM_DESCRIPTION_FOR_DETAIL_RENDER_DATA.get(itemStack.getItem());
-        if (list == null) {
+        if (!SafeClientAccess.safeClientAccess().isShiftDown()) {
+            consumer.accept(Component.translatable(DETAIL_HINT).withStyle(ChatFormatting.DARK_GRAY));
             return;
         }
         for (String line : list) {
@@ -310,6 +314,22 @@ public class InitTooltips {
         }
         consumer.accept(Component.translatable("item.tooltip.spellcard.character", Component.translatable(characterKey))
                 .withStyle(ChatFormatting.GRAY));
+    }
+
+    public static void appendCombatTechniqueTooltip(ItemStack itemStack, Item.TooltipContext context, TooltipDisplay display, Player player, Consumer<Component> consumer, TooltipFlag flag) {
+        if (!(itemStack.getItem() instanceof CombatTechniqueItem)) {
+            return;
+        }
+        var move = SokuMoves.find(itemStack.get(RDDataComponentTypes.DANMAKU_PATTERN.value()));
+        if (move == null) {
+            return;
+        }
+        if (!SafeClientAccess.safeClientAccess().isShiftDown()) {
+            consumer.accept(Component.translatable(DETAIL_HINT).withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
+        consumer.accept(Component.translatable(move.characterKey()).withStyle(ChatFormatting.GRAY));
+        consumer.accept(Component.literal(move.game().toUpperCase(Locale.ROOT) + " · " + move.action()).withStyle(ChatFormatting.GRAY));
     }
 
     public static void appendFastRecipeBookTooltip(ItemStack itemStack, Item.TooltipContext context, TooltipDisplay display, Player player, Consumer<Component> consumer, TooltipFlag flag) {

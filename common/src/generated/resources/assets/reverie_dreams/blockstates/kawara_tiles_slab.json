@@ -1,13 +1,49 @@
 {
   "variants": {
-    "type=bottom": {
+    "facing=east,type=bottom": {
+      "model": "reverie_dreams:block/kawara_tiles_slab",
+      "y": 90
+    },
+    "facing=east,type=double": {
+      "model": "reverie_dreams:block/kawara_tiles",
+      "y": 90
+    },
+    "facing=east,type=top": {
+      "model": "reverie_dreams:block/kawara_tiles_slab_top",
+      "y": 90
+    },
+    "facing=north,type=bottom": {
       "model": "reverie_dreams:block/kawara_tiles_slab"
     },
-    "type=double": {
+    "facing=north,type=double": {
       "model": "reverie_dreams:block/kawara_tiles"
     },
-    "type=top": {
+    "facing=north,type=top": {
       "model": "reverie_dreams:block/kawara_tiles_slab_top"
+    },
+    "facing=south,type=bottom": {
+      "model": "reverie_dreams:block/kawara_tiles_slab",
+      "y": 180
+    },
+    "facing=south,type=double": {
+      "model": "reverie_dreams:block/kawara_tiles",
+      "y": 180
+    },
+    "facing=south,type=top": {
+      "model": "reverie_dreams:block/kawara_tiles_slab_top",
+      "y": 180
+    },
+    "facing=west,type=bottom": {
+      "model": "reverie_dreams:block/kawara_tiles_slab",
+      "y": 270
+    },
+    "facing=west,type=double": {
+      "model": "reverie_dreams:block/kawara_tiles",
+      "y": 270
+    },
+    "facing=west,type=top": {
+      "model": "reverie_dreams:block/kawara_tiles_slab_top",
+      "y": 270
     }
   }
 }

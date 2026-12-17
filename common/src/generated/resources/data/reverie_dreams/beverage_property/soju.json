@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:soju",
   "properties": {
     "values": [
       "reverie_dreams:beverage/fruity_sour",
@@ -8,5 +7,6 @@
       "reverie_dreams:beverage/demon_slayer",
       "reverie_dreams:beverage/heaven_and_earth_are_useless"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:soju"
 }

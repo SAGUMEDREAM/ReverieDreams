@@ -1,8 +1,7 @@
 {
   "ingredient": "minecraft:lilac",
   "output": {
-    "id": "minecraft:magenta_dye",
-    "count": 3
-  },
-  "work": 8
+    "count": 3,
+    "id": "minecraft:magenta_dye"
+  }
 }

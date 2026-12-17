@@ -1,21 +1,21 @@
 {
+  "cost_time": 1320,
   "materials": [
     {
-      "id": "minecraft:bread",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:bread"
     },
     {
-      "id": "minecraft:blaze_powder",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:blaze_powder"
     },
     {
-      "id": "minecraft:magma_cream",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:magma_cream"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/demon_slayer",
-    "count": 1
-  },
-  "cost_time": 1320
+    "count": 1,
+    "id": "reverie_dreams:beverage/demon_slayer"
+  }
 }

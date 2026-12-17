@@ -4,10 +4,8 @@ package cc.thonly.reverie_dreams.client.audio.fumo;
  * Low-frequency kick onsets drive motion; a tempo estimate only adjusts the rebound duration.
  */
 public final class FumoBeatDetector {
-    private record Beat(long time, float strength, double period) {
-    }
-
-    private volatile Beat lastBeat = new Beat(Long.MIN_VALUE, 0, .28);
+    private volatile long lastKick = Long.MIN_VALUE;
+    private final FumoBounce bounce = new FumoBounce();
     private final FumoTempoTracker tempo = new FumoTempoTracker();
     private PcmFormat currentFormat;
     private KickBand[] bands;
@@ -66,8 +64,8 @@ public final class FumoBeatDetector {
                 peakRms = valleyRms = Math.max(pendingRms, rms);
                 tempo.addKick(lastOnset);
                 float bpm = tempo.estimate(time).bpm();
-                double period = bpm > 0 ? Math.clamp(60 / bpm * .56, .14, .34) : .28;
-                lastBeat = new Beat(lastOnset, (float) pendingStrength, period);
+                bounce.kick(lastOnset, (float) pendingStrength, bpm);
+                lastKick = lastOnset;
             }
             pendingTime = Long.MIN_VALUE;
         }
@@ -93,13 +91,7 @@ public final class FumoBeatDetector {
     }
 
     public float pulse(long now) {
-        Beat beat = lastBeat;
-        if (beat.time == Long.MIN_VALUE || now < beat.time)
-            return 0;
-        double seconds = (now - beat.time) / 1_000_000_000.0;
-        if (seconds > beat.period * 3)
-            return 0;
-        return (float) (beat.strength * Math.sin(seconds * Math.PI * 2 / beat.period) * Math.exp(-seconds / (beat.period * .57)));
+        return bounce.pulse(now);
     }
 
     public FumoTempoTracker.Estimate tempo(long now) {
@@ -110,15 +102,19 @@ public final class FumoBeatDetector {
      * Capture-clock timestamp of the last confirmed kick, or MIN_VALUE before the first one.
      */
     public long lastKickTime() {
-        return lastBeat.time;
+        return lastKick;
     }
 
     public static float horizontalScale(float base, float pulse) {
-        return Math.clamp(base * (1 + .10f * pulse), .5f, 2f);
+        return Math.clamp(base, .5f, 2f) / (float) Math.sqrt(verticalRatio(pulse));
     }
 
     public static float verticalScale(float base, float pulse) {
-        return Math.clamp(base * (1 - .16f * pulse), .5f, 2f);
+        return Math.clamp(base, .5f, 2f) * verticalRatio(pulse);
+    }
+
+    private static float verticalRatio(float pulse) {
+        return 1 - .08f * Math.clamp(pulse, -1f, 1f);
     }
 
     private static final class KickBand {

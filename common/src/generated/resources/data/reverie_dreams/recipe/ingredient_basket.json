@@ -1,18 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "B": "minecraft:bamboo",
+    "C": "minecraft:chest",
+    "S": "minecraft:string"
+  },
   "pattern": [
     "BSB",
     "BCB",
     "BBB"
   ],
-  "key": {
-    "B": "minecraft:bamboo",
-    "S": "minecraft:string",
-    "C": "minecraft:chest"
-  },
   "result": {
-    "id": "reverie_dreams:ingredient_basket",
-    "count": 1
+    "id": "reverie_dreams:ingredient_basket"
   }
 }

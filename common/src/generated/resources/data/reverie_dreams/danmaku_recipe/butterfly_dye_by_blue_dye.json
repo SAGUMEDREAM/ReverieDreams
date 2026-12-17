@@ -1,43 +1,43 @@
 {
-  "dye": {
-    "id": "minecraft:blue_dye",
-    "count": 4
-  },
   "core": {
-    "id": "reverie_dreams:danmaku_core",
-    "count": 4
+    "count": 4,
+    "id": "reverie_dreams:danmaku_core"
   },
-  "power": {
-    "id": "reverie_dreams:power",
-    "count": 35
-  },
-  "point": {
-    "id": "reverie_dreams:point",
-    "count": 35
+  "dye": {
+    "count": 4,
+    "id": "minecraft:blue_dye"
   },
   "material": {
-    "id": "reverie_dreams:danmaku_shape_blueprint",
-    "count": 1,
     "components": {
       "reverie_dreams:shape": {
-        "id": "reverie_dreams:danmaku/butterfly",
-        "count": 1
+        "count": 1,
+        "id": "reverie_dreams:danmaku/butterfly"
       }
-    }
+    },
+    "count": 1,
+    "id": "reverie_dreams:danmaku_shape_blueprint"
   },
   "output": {
-    "id": "reverie_dreams:danmaku/butterfly",
-    "count": 1,
     "components": {
-      "minecraft:item_name": {
-        "translate": "item.reverie_dreams.danmaku.butterfly",
-        "color": "#0A0AFF"
-      },
       "minecraft:dyed_color": 526591,
+      "minecraft:item_name": {
+        "color": "#0A0AFF",
+        "translate": "item.reverie_dreams.danmaku.butterfly"
+      },
       "minecraft:use_cooldown": {
-        "seconds": 0.5,
-        "cooldown_group": "minecraft:d65b4aba-f666-3191-ac50-334c5ba7516b"
+        "cooldown_group": "minecraft:d65b4aba-f666-3191-ac50-334c5ba7516b",
+        "seconds": 0.5
       }
-    }
+    },
+    "count": 1,
+    "id": "reverie_dreams:danmaku/butterfly"
+  },
+  "point": {
+    "count": 35,
+    "id": "reverie_dreams:point"
+  },
+  "power": {
+    "count": 35,
+    "id": "reverie_dreams:power"
   }
 }

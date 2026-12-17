@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:spicy",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/chili",
@@ -11,5 +10,6 @@
       "reverie_dreams:cuisine/beef_hot_pot",
       "reverie_dreams:cuisine/hula_soup"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:spicy"
 }

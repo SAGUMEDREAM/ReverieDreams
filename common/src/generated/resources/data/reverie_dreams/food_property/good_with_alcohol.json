@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:good_with_alcohol",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/white_radish",
@@ -19,5 +18,6 @@
       "reverie_dreams:cuisine/assorted_tempura",
       "reverie_dreams:cuisine/braised_pork_with_peach"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:good_with_alcohol"
 }

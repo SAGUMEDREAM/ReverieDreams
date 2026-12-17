@@ -1,17 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "P": "reverie_dreams:shikkui_block",
+    "S": "minecraft:stick"
+  },
   "pattern": [
     "SPS",
     "SPS",
     "SPS"
   ],
-  "key": {
-    "S": "minecraft:stick",
-    "P": "reverie_dreams:shikkui_block"
-  },
   "result": {
-    "id": "reverie_dreams:timber_white_wall",
-    "count": 6
+    "count": 6,
+    "id": "reverie_dreams:timber_white_wall"
   }
 }

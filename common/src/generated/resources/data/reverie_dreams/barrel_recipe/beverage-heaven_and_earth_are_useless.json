@@ -1,21 +1,21 @@
 {
+  "cost_time": 780,
   "materials": [
     {
-      "id": "minecraft:blaze_powder",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:blaze_powder"
     },
     {
-      "id": "minecraft:wheat",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat"
     },
     {
-      "id": "minecraft:bone",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:bone"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/heaven_and_earth_are_useless",
-    "count": 1
-  },
-  "cost_time": 780
+    "count": 1,
+    "id": "reverie_dreams:beverage/heaven_and_earth_are_useless"
+  }
 }

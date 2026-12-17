@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:shield",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:shield"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:tengu_shield"
   },
   "slots": [
     {
-      "id": "minecraft:feather",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:feather"
     },
     {
-      "id": "minecraft:feather",
-      "count": 5
+      "count": 5,
+      "id": "minecraft:feather"
     },
     {
-      "id": "minecraft:feather",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:feather"
     },
     {
-      "id": "reverie_dreams:silver_ingot",
-      "count": 7
+      "count": 7,
+      "id": "reverie_dreams:silver_ingot"
     },
     {
-      "id": "reverie_dreams:silver_ingot",
-      "count": 7
+      "count": 7,
+      "id": "reverie_dreams:silver_ingot"
     },
     {
-      "id": "minecraft:diamond",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:diamond"
     },
     {
-      "id": "minecraft:iron_ingot",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:iron_ingot"
     },
     {
-      "id": "minecraft:bone",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:bone"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:tengu_shield",
-    "count": 1
-  }
+  ]
 }

@@ -1,17 +1,17 @@
 {
+  "cost_time": 200,
   "materials": [
     {
-      "id": "minecraft:oak_leaves",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:oak_leaves"
     },
     {
-      "id": "minecraft:oak_leaves",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:oak_leaves"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/green_tea",
-    "count": 1
-  },
-  "cost_time": 200
+    "count": 1,
+    "id": "reverie_dreams:beverage/green_tea"
+  }
 }

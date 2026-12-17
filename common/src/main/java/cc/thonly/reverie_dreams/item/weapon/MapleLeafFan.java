@@ -22,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class MapleLeafFan extends SwordItem {
+    public static final String WIND_CHARGE_TAG = "reverie_dreams:maple_leaf_fan";
     public static final ToolMaterial MAPLE_LEAF_FAN = new ToolMaterial(RDBlockTags.EMPTY, 250, 4.0f, 2.5f, 5, ItemTags.GOLD_TOOL_MATERIALS);
     public static float POWER = 1.5f;
 
@@ -33,7 +34,11 @@ public class MapleLeafFan extends SwordItem {
     public InteractionResult use(Level world, Player user, InteractionHand hand) {
         ItemStack itemStack = user.getItemInHand(hand);
         if (!world.isClientSide() && world instanceof ServerLevel serverWorld) {
-            Projectile.spawnProjectileFromRotation((world2, shooter, stack) -> new WindCharge(user, world, user.position().x(), user.getEyePosition().y(), user.position().z()), serverWorld, itemStack, user, 0.0f, POWER, 1.0f);
+            Projectile.spawnProjectileFromRotation((level, shooter, stack) -> {
+                WindCharge charge = new WindCharge(user, level, shooter.getX(), shooter.getEyeY(), shooter.getZ());
+                charge.addTag(WIND_CHARGE_TAG);
+                return charge;
+            }, serverWorld, itemStack, user, 0.0f, POWER, 1.0f);
             world.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.WIND_CHARGE_THROW, SoundSource.NEUTRAL, 0.5f, 0.4f / (world.getRandom().nextFloat() * 0.4f + 0.8f));
             user.awardStat(Stats.ITEM_USED.get(this));
             if (itemStack.isDamageableItem()) {
@@ -51,6 +56,7 @@ public class MapleLeafFan extends SwordItem {
         double f = random.triangle((double) direction.getStepZ(), 0.11485000000000001);
         Vec3 vec3d = new Vec3(d, e, f);
         WindCharge windChargeEntity = new WindCharge(world, pos.x(), pos.y(), pos.z(), vec3d);
+        windChargeEntity.addTag(WIND_CHARGE_TAG);
         windChargeEntity.setDeltaMovement(vec3d);
         return windChargeEntity;
     }

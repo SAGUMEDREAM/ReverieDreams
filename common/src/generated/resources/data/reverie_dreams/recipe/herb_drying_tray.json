@@ -1,16 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "pattern": [
-    "BSB",
-    "BBB"
-  ],
   "key": {
     "B": "minecraft:bamboo",
     "S": "minecraft:string"
   },
+  "pattern": [
+    "BSB",
+    "BBB"
+  ],
   "result": {
-    "id": "reverie_dreams:herb_drying_tray",
-    "count": 2
+    "count": 2,
+    "id": "reverie_dreams:herb_drying_tray"
   }
 }

@@ -1,13 +1,13 @@
 {
-  "recipe_type": "reverie_dreams:cutting_board",
   "ingredients": [
     {
-      "id": "minecraft:kelp",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:kelp"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/rice_ball",
-    "count": 1
-  }
+    "count": 1,
+    "id": "reverie_dreams:cuisine/rice_ball"
+  },
+  "recipe_type": "reverie_dreams:cutting_board"
 }

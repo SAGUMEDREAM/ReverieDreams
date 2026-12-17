@@ -6,6 +6,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -88,10 +89,12 @@ public enum BlockTypeGroup {
     }
 
     public Collection<Item> items() {
-        return Set.copyOf(this.entries.stream().map(Block::asItem).filter(Objects::nonNull).toList());
+        Set<Item> items = new LinkedHashSet<>();
+        this.entries.stream().map(Block::asItem).filter(Objects::nonNull).forEach(items::add);
+        return Collections.unmodifiableSet(items);
     }
 
     public Collection<Block> blocks() {
-        return Set.copyOf(this.entries);
+        return Collections.unmodifiableSet(new LinkedHashSet<>(this.entries));
     }
 }

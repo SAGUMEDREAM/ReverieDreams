@@ -11,10 +11,8 @@ public final class RecipeCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("recipe").executes(context -> {
-            ServerPlayer player = context.getSource().getPlayer();
-            if (player != null) {
-                RecipeTypeCategoryGui.create(player);
-            }
+            ServerPlayer player = context.getSource().getPlayerOrException();
+            RecipeTypeCategoryGui.create(player);
             return 1;
         });
     }

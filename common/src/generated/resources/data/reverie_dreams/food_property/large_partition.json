@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:large_partition",
   "properties": {
     "values": [
       "reverie_dreams:cuisine/beef_wellington",
@@ -27,5 +26,6 @@
       "reverie_dreams:cuisine/longyin_peach",
       "reverie_dreams:cuisine/superme_seafood_noodles"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:large_partition"
 }

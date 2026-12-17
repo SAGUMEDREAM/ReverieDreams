@@ -49,8 +49,8 @@ class PakSkinAssetsTest {
             assertEquals(64, image.getHeight(), skin);
             decoded++;
         }
-        assertEquals(119, decoded);
-        assertEquals(119, expected.size());
+        assertEquals(123, decoded);
+        assertEquals(123, expected.size());
     }
 
     @Test void unlistedSkinHasNoEncryptedSource() throws Exception {

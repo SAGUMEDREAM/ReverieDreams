@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:steamer",
+  "cost_time": 6.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/cheese",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/cheese"
     },
     {
-      "id": "reverie_dreams:ingredient/ginkgo",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/ginkgo"
     },
     {
-      "id": "reverie_dreams:ingredient/ginkgo",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/ginkgo"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/depressed_cheese_sticks",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/depressed_cheese_sticks"
   },
-  "cost_time": 6.0
+  "recipe_type": "reverie_dreams:steamer"
 }

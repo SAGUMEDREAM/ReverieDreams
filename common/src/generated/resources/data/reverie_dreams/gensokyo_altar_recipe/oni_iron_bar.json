@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "reverie_dreams:iron_bar",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:iron_bar"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:oni_iron_bar"
   },
   "slots": [
     {
-      "id": "reverie_dreams:oni_horn",
-      "count": 4
+      "count": 4,
+      "id": "reverie_dreams:oni_horn"
     },
     {
-      "id": "reverie_dreams:power",
-      "count": 32
+      "count": 32,
+      "id": "reverie_dreams:power"
     },
     {
-      "id": "reverie_dreams:silver_ingot",
-      "count": 16
+      "count": 12,
+      "id": "reverie_dreams:silver_ingot"
     },
     {
-      "id": "minecraft:gold_block",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:gold_block"
     },
     {
-      "id": "minecraft:iron_block",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:iron_block"
     },
     {
-      "id": "minecraft:blaze_powder",
-      "count": 16
+      "count": 16,
+      "id": "minecraft:blaze_powder"
     },
     {
-      "id": "minecraft:magma_cream",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:magma_cream"
     },
     {
-      "id": "minecraft:netherite_ingot",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:netherite_ingot"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:oni_iron_bar",
-    "count": 1
-  }
+  ]
 }

@@ -194,6 +194,8 @@ public interface ConfigLang {
         builder.add("text.autoconfig.reverie_dreams.option.maxCustomerTickTime.@Tooltip", "顾客模式下，非进食期间的换单倒计时；归零后清空手持物品并生成新订单。20 刻约为 1 秒，默认 1200 刻（60 秒）。");
         builder.add("text.autoconfig.reverie_dreams.option.enableYouseiSpawn", "启用妖精生成");
         builder.add("text.autoconfig.reverie_dreams.option.enableYouseiSpawn.@Tooltip", "启用后，允许妖精自然生成。");
+        builder.add("text.autoconfig.reverie_dreams.option.enableGensokyoNpcs", "显示幻想乡固定 NPC");
+        builder.add("text.autoconfig.reverie_dreams.option.enableGensokyoNpcs.@Tooltip", "由服务端控制固定驻点 NPC 的出现。关闭后移除实体，保留驻点和玩家数据；重新开启后恢复。");
         builder.add("text.autoconfig.reverie_dreams.option.enableGhostSpawn", "启用缺觉幽灵");
         builder.add("text.autoconfig.reverie_dreams.option.enableGhostSpawn.@Tooltip", "允许主世界长时间不睡觉的玩家遇到幽灵。");
         builder.add("text.autoconfig.reverie_dreams.option.enableAIReplacesGeneralChat", "使用 AI 对话替代普通对话");
@@ -241,7 +243,8 @@ public interface ConfigLang {
         builder.add("reverie_dreams.settings.client.scope", "仅对本机生效，修改后立即保存。");
         builder.add("reverie_dreams.settings.client.audio", "声音与律动");
         builder.add("reverie_dreams.settings.client.rendering", "画面");
-        builder.add("reverie_dreams.settings.client.batched_orbs", "玉弹批量渲染");
+        builder.add("reverie_dreams.settings.client.batched_orbs", "弹幕高性能渲染");
+        DanmakuRenderLang.add(builder, "zh_cn");
         builder.add("reverie_dreams.fumo.audio.title", "Fumo 音频与律动");
         builder.add("reverie_dreams.fumo.audio.enabled", "音乐律动：%s");
         builder.add("reverie_dreams.fumo.audio.on", "开启");

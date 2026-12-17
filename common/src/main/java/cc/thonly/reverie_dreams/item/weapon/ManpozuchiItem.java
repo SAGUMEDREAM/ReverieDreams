@@ -164,9 +164,7 @@ public class ManpozuchiItem extends PickaxeItem {
             if (!shouldDealAdditionalDamage(livingEntity)) {
                 return 0.0F;
             } else {
-                double d = 3.0;
-                double e = 8.0;
-                double f = livingEntity.fallDistance;
+                double f = Math.min(livingEntity.fallDistance, 12.0D);
                 double g;
                 if (f <= 3.0) {
                     g = 4.0 * f;

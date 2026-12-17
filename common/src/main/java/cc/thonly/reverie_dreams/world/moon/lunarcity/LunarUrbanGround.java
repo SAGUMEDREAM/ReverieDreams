@@ -35,7 +35,13 @@ final class LunarUrbanGround {
         }
         if (marketYard(u, v)) {
             if (u == -79 || v == 208 || v == 183) return Blocks.POLISHED_DEEPSLATE;
-            return v == 202 || u == -66 || u == -48 ? Blocks.STONE_BRICKS : Blocks.PACKED_MUD;
+            if (v == 202 || u == -66 || u == -48) return Blocks.STONE_BRICKS;
+            // Lay out loading bays on both sides of the pedestrian aisle.
+            if (v >= 198 && (u <= -69 || u >= -36)) {
+                if (v == 198 || v == 206 || u == -69 || u == -36) return Blocks.ANDESITE;
+                if (v != 202) return Blocks.SPRUCE_PLANKS;
+            }
+            return Blocks.PACKED_MUD;
         }
         if (herbGarden(u, v)) {
             if (herbPlot(u, v)) return Blocks.ROOTED_DIRT;
@@ -90,6 +96,34 @@ final class LunarUrbanGround {
         if (u > -71 && u < -9 && v > 140 && v < 164) return Blocks.PACKED_MUD;
         if (u > -225 && u < -194 && (Math.abs(v+151)<34 || Math.abs(v-147)<34))
             return Blocks.ANDESITE;
+        return null;
+    }
+
+    /**
+     * Ground-level connections between designed parcels and streets.
+     * Applied only on the terrace outside lot, road, canal and ravine deck columns.
+     */
+    static Block publicApron(int u, int v) {
+        // Match the herb-garden curb at the artisan lane and the two approaches to the apothecary.
+        if (u >= 83 && u <= 136 && v >= 66 && v <= 105
+                || u >= 100 && u <= 140 && v >= 104 && v <= 129
+                || u >= 103 && u <= 136 && v >= 135 && v <= 158) {
+            return v == 68 || v == 131 || u == 101 || u == 134
+                    ? Blocks.STONE_BRICKS : Blocks.TUFF_BRICKS;
+        }
+        // Give the landward side of the observatory and the outdoor instrument court one stone edge.
+        if (u >= 82 && u <= 128 && v >= -70 && v <= -30) {
+            return u == 84 || v == -69 || v == -33 ? Blocks.POLISHED_ANDESITE : Blocks.TUFF_BRICKS;
+        }
+        // Continue the market approach up to the loading-yard curb and around the stalls.
+        if (u >= -86 && u <= -33 && v >= 185 && v <= 212) {
+            return v == 187 || v == 210 || u == -82
+                    ? Blocks.ANDESITE : Blocks.PACKED_MUD;
+        }
+        // Use a dark gravel margin between the tiled instrument terrace and exposed moon rock.
+        if (u >= 246 && u <= 250 && v >= -18 && v <= 28) {
+            return u == 246 ? Blocks.POLISHED_DEEPSLATE : Blocks.TUFF;
+        }
         return null;
     }
 

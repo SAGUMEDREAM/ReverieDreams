@@ -5,6 +5,11 @@ import cc.thonly.reverie_dreams.registry.content.block.RDBlockStateTemplates;
 import cc.thonly.reverie_dreams.block.entity.FumoBlockEntity;
 import cc.thonly.reverie_dreams.state.SixteenDirection;
 import cc.thonly.reverie_dreams.util.FumoGrowth;
+import cc.thonly.reverie_dreams.util.FumoCultivation;
+import cc.thonly.reverie_dreams.registry.content.block.entity.RDBlockEntityTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.mojang.serialization.MapCodec;
 import lombok.Getter;
 import lombok.Setter;
@@ -62,7 +67,8 @@ public class BaseFumoBlock extends HorizontalDirectionalBlock implements EntityB
     }
 
     public BaseFumoBlock(Properties settings) {
-        super(settings.noOcclusion().dynamicShape());
+        super(settings.noOcclusion().dynamicShape()
+                .lightLevel(BaseFumoBlock::fumoLight));
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING_16, SixteenDirection.NORTH));
     }
 
@@ -79,6 +85,10 @@ public class BaseFumoBlock extends HorizontalDirectionalBlock implements EntityB
 
     public boolean supportsGrowth() {
         return true;
+    }
+
+    private static int fumoLight(BlockState state) {
+        return ((BaseFumoBlock) state.getBlock()).supportsGrowth() ? 4 : 0;
     }
 
     @Override
@@ -131,6 +141,14 @@ public class BaseFumoBlock extends HorizontalDirectionalBlock implements EntityB
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new FumoBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide() || !supportsGrowth() || type != RDBlockEntityTypes.FUMO.value()) {
+            return null;
+        }
+        return (world, pos, blockState, entity) -> FumoCultivation.tick((ServerLevel) world, pos);
     }
 
     @Override

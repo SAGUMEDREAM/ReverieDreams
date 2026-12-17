@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:economical",
   "properties": {
     "values": [
       "reverie_dreams:cuisine/seafood_miso_soup",
@@ -12,5 +11,6 @@
       "reverie_dreams:cuisine/roasted_mushrooms",
       "reverie_dreams:cuisine/pickled_cucumbers"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:economical"
 }

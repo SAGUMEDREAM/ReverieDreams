@@ -1,0 +1,449 @@
+{
+  "meta": {
+    "format_version": "5.0",
+    "model_format": "java_block",
+    "box_uv": false
+  },
+  "name": "kotatsu_7",
+  "parent": "minecraft:block/block",
+  "java_block_version": "1.21.11",
+  "ambientocclusion": true,
+  "front_gui_light": false,
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "variable_placeholders": "",
+  "multi_file_ruleset": "",
+  "variable_placeholder_buttons": [],
+  "unhandled_root_fields": {},
+  "resolution": {
+    "width": 512,
+    "height": 512
+  },
+  "elements": [
+    {
+      "name": "横板_01",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        0,
+        7,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "autouv": 0,
+      "color": 1,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            2,
+            18,
+            3
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            38,
+            2,
+            54,
+            3
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            20,
+            2,
+            36,
+            3
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            56,
+            2,
+            72,
+            3
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            74,
+            2,
+            90,
+            18
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            92,
+            2,
+            108,
+            18
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "0b06e44e-b3cb-41de-fdf7-7cc0434e7d79"
+    },
+    {
+      "name": "横板_02",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        1.25,
+        8,
+        0
+      ],
+      "to": [
+        16,
+        8.9,
+        16
+      ],
+      "autouv": 0,
+      "color": 4,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            422,
+            55,
+            437,
+            56
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            456,
+            55,
+            472,
+            56
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            439,
+            55,
+            454,
+            56
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            474,
+            55,
+            490,
+            56
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            492,
+            55,
+            507,
+            71
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            2,
+            73,
+            17,
+            89
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "6fb9709f-d7c6-f74e-d43f-3e34ffbef14b"
+    },
+    {
+      "name": "横板_03",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        1.25,
+        6.25,
+        0
+      ],
+      "to": [
+        16,
+        7,
+        16
+      ],
+      "autouv": 0,
+      "color": 7,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            19,
+            73,
+            34,
+            74
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            53,
+            73,
+            69,
+            74
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            36,
+            73,
+            51,
+            74
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            71,
+            73,
+            87,
+            74
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            89,
+            73,
+            104,
+            89
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            106,
+            73,
+            121,
+            89
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "d2da33ff-d6d4-de8e-decb-23793dcea7b2"
+    },
+    {
+      "name": "侧板_04",
+      "box_uv": false,
+      "render_order": "default",
+      "rescale": false,
+      "locked": false,
+      "shade": true,
+      "light_emission": 0,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        0,
+        1,
+        0
+      ],
+      "to": [
+        0.8,
+        7,
+        16
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            442,
+            2,
+            443,
+            8
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            448,
+            2,
+            464,
+            8
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            445,
+            2,
+            446,
+            8
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            466,
+            2,
+            482,
+            8
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            484,
+            2,
+            485,
+            18
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            487,
+            2,
+            488,
+            18
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "5fa19864-2b3c-73fe-5559-d597cbd23406"
+    }
+  ],
+  "groups": [],
+  "outliner": [
+    "0b06e44e-b3cb-41de-fdf7-7cc0434e7d79",
+    "6fb9709f-d7c6-f74e-d43f-3e34ffbef14b",
+    "d2da33ff-d6d4-de8e-decb-23793dcea7b2",
+    "5fa19864-2b3c-73fe-5559-d597cbd23406"
+  ],
+  "textures": [
+    {
+      "name": "japanese_home.png",
+      "folder": "block",
+      "namespace": "reverie_dreams",
+      "id": "atlas",
+      "group": "",
+      "scope": 0,
+      "width": 512,
+      "height": 512,
+      "uv_width": 512,
+      "uv_height": 512,
+      "particle": false,
+      "use_as_default": false,
+      "layers_enabled": false,
+      "sync_to_project": "",
+      "file_format": "png",
+      "render_mode": "default",
+      "render_sides": "auto",
+      "wrap_mode": "limited",
+      "pbr_channel": "color",
+      "fps": 7,
+      "force_translucent": false,
+      "frame_time": 1,
+      "frame_order_type": "loop",
+      "frame_order": "",
+      "frame_interpolate": false,
+      "visible": true,
+      "internal": true,
+      "saved": false,
+      "uuid": "c0300dc8-0d95-cb2c-3a98-f82b38382dab",
+      "relative_path": "../../../common/src/main/resources/assets/reverie_dreams/textures/block/japanese_home.png"
+    },
+    {
+      "name": "blue_wool.png",
+      "path": "textures\\block\\blue_wool.png",
+      "folder": "block",
+      "namespace": "minecraft",
+      "id": "particle",
+      "group": "",
+      "scope": 0,
+      "width": 16,
+      "height": 16,
+      "uv_width": 512,
+      "uv_height": 512,
+      "particle": true,
+      "use_as_default": false,
+      "layers_enabled": false,
+      "sync_to_project": "",
+      "file_format": "png",
+      "render_mode": "default",
+      "render_sides": "auto",
+      "wrap_mode": "limited",
+      "pbr_channel": "color",
+      "fps": 7,
+      "force_translucent": false,
+      "frame_time": 1,
+      "frame_order_type": "loop",
+      "frame_order": "",
+      "frame_interpolate": false,
+      "visible": true,
+      "internal": true,
+      "saved": true,
+      "uuid": "870c5054-5503-cfc0-02e6-a87c5a84a49c",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAzklEQVR4AaTTQQqEQBADwMGDP/Dk/3+mXvQFXlyrl5FeQXBYIYQkbVoHpjv+eKZpOrpyPvM8l3VdSytv21aioO/7su97aeVz97fgzcvjOJZhGH6WXAVvNhuGvIyOX8jmU5lhyDkdBdl8KjMMOaejIJtPZYYh53QUZNNBObB7qWHIPh0Fd1OQS+U8yD4dBXdT4CVf4ovkPODTmI4CIpsCGoMcA5/GdBQQ2RTQGOQY+DSmo4CoZr0TdL0b8uzT8quAqGYLR4Ety7IUN6uVFXwAAAD//9mo08YAAAAGSURBVAMA0MN1XDNKaoIAAAAASUVORK5CYII="
+    }
+  ]
+}

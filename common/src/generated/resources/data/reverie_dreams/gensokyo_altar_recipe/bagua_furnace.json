@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:compass",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:compass"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:bagua_furnace"
   },
   "slots": [
     {
-      "id": "minecraft:redstone_block",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:redstone_block"
     },
     {
-      "id": "minecraft:iron_ingot",
-      "count": 12
+      "count": 12,
+      "id": "minecraft:iron_ingot"
     },
     {
-      "id": "minecraft:coal_block",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:coal_block"
     },
     {
-      "id": "minecraft:netherite_ingot",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:netherite_ingot"
     },
     {
-      "id": "minecraft:copper_ingot",
-      "count": 16
+      "count": 16,
+      "id": "minecraft:copper_ingot"
     },
     {
-      "id": "minecraft:coal_block",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:coal_block"
     },
     {
-      "id": "minecraft:iron_ingot",
-      "count": 12
+      "count": 12,
+      "id": "minecraft:iron_ingot"
     },
     {
-      "id": "minecraft:redstone_block",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:redstone_block"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:bagua_furnace",
-    "count": 1
-  }
+  ]
 }

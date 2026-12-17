@@ -26,6 +26,7 @@ import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -250,19 +251,16 @@ public class VaisravanasPagodaItem extends Item {
     }
 
     private static void dropTreasure(ServerLevel level, LivingEntity target, float chance) {
-        if (level.getRandom().nextFloat() >= chance) {
+        if (!level.getGameRules().get(GameRules.MOB_DROPS) || !(target instanceof Enemy)
+                || level.getRandom().nextFloat() >= chance) {
             return;
         }
-        Item coin = level.getRandom().nextFloat() < 0.2F
-                ? RDItems.SILVER_COIN.asItem()
-                : RDItems.COPPER_COIN.asItem();
-        int count = level.getRandom().nextIntBetweenInclusive(1, 2);
         ItemEntity itemEntity = new ItemEntity(
                 level,
                 target.getX(),
                 target.getY() + target.getBbHeight() * 0.5D,
                 target.getZ(),
-                new ItemStack(coin, count)
+                new ItemStack(RDItems.COPPER_COIN.asItem(), 1)
         );
         itemEntity.setDefaultPickUpDelay();
         level.addFreshEntity(itemEntity);

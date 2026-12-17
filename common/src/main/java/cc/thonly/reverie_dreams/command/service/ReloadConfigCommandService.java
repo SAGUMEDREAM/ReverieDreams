@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 public final class ReloadConfigCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("reload_config")
+        return Commands.literal("reload")
                 .requires(PermissionPredicates.isGameMasters())
                 .executes(context -> {
                     ConfigHolder<ReverieDreamsConfiguration> configHolder = AutoConfig.getConfigHolder(ReverieDreamsConfiguration.class);
@@ -23,7 +23,10 @@ public final class ReloadConfigCommandService implements CommandService {
                         return 0;
                     }
 
-                    configHolder.load();
+                    if (!configHolder.load()) {
+                        context.getSource().sendFailure(Component.translatable("command.touhou.reload_config.failed"));
+                        return 0;
+                    }
                     context.getSource().sendSystemMessage(Component.translatable("command.touhou.reload_config.success"));
 
                     return 1;

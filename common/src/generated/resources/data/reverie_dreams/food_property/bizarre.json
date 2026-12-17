@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:bizarre",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/cicada_shell",
@@ -17,5 +16,6 @@
       "reverie_dreams:cuisine/poisonous_garden",
       "reverie_dreams:cuisine/bamboo_tube_roasted_drunken_shrimp"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:bizarre"
 }

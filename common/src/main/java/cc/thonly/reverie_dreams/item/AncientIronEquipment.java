@@ -25,20 +25,24 @@ import java.util.function.Function;
  */
 public final class AncientIronEquipment {
     public static final ResourceKey<EquipmentAsset> ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, ReverieDreams.id("ancient_iron"));
+    private static final int EXTRA_DURABILITY = 200;
     private static final ArmorMaterial MATERIAL = new ArmorMaterial(15,
             Map.of(ArmorType.HELMET, 2, ArmorType.CHESTPLATE, 6, ArmorType.LEGGINGS, 5, ArmorType.BOOTS, 2, ArmorType.BODY, 5),
             9, SoundEvents.ARMOR_EQUIP_IRON, 0, 0, ItemTags.REPAIRS_IRON_ARMOR, ASSET);
+    private static final ToolMaterial IRON = ToolMaterial.IRON;
+    private static final ToolMaterial TOOL_MATERIAL = new ToolMaterial(IRON.incorrectBlocksForDrops(),
+            IRON.durability() + EXTRA_DURABILITY, IRON.speed(), IRON.attackDamageBonus(), IRON.enchantmentValue(), IRON.repairItems());
     public static final Map<String, ItemDelegate> ITEMS = new LinkedHashMap<>();
     public static final ItemDelegate HELMET = armor("helmet", ArmorType.HELMET);
     public static final ItemDelegate CHESTPLATE = armor("chestplate", ArmorType.CHESTPLATE);
     public static final ItemDelegate LEGGINGS = armor("leggings", ArmorType.LEGGINGS);
     public static final ItemDelegate BOOTS = armor("boots", ArmorType.BOOTS);
-    public static final ItemDelegate SWORD = item("sword", p -> new SwordItem(ToolMaterial.IRON, 3, -2.4F, p));
-    public static final ItemDelegate PICKAXE = item("pickaxe", p -> new PickaxeItem(ToolMaterial.IRON, 1, -2.8F, p));
-    public static final ItemDelegate AXE = item("axe", p -> new AxeItem(ToolMaterial.IRON, 6, -3.1F, p));
-    public static final ItemDelegate SHOVEL = item("shovel", p -> new ShovelItem(ToolMaterial.IRON, 1.5F, -3, p));
-    public static final ItemDelegate HOE = item("hoe", p -> new HoeItem(ToolMaterial.IRON, -2, -1, p));
-    public static final ItemDelegate SPEAR = item("spear", p -> new CustomSpear(p.spear(ToolMaterial.IRON, .95F, .95F, .6F, 2.5F, 11, 6.75F, 5.1F, 11.25F, 4.6F)));
+    public static final ItemDelegate SWORD = item("sword", p -> new SwordItem(TOOL_MATERIAL, 3, -2.4F, p));
+    public static final ItemDelegate PICKAXE = item("pickaxe", p -> new PickaxeItem(TOOL_MATERIAL, 1, -2.8F, p));
+    public static final ItemDelegate AXE = item("axe", p -> new AxeItem(TOOL_MATERIAL, 6, -3.1F, p));
+    public static final ItemDelegate SHOVEL = item("shovel", p -> new ShovelItem(TOOL_MATERIAL, 1.5F, -3, p));
+    public static final ItemDelegate HOE = item("hoe", p -> new HoeItem(TOOL_MATERIAL, -2, -1, p));
+    public static final ItemDelegate SPEAR = item("spear", p -> new CustomSpear(p.spear(TOOL_MATERIAL, .95F, .95F, .6F, 2.5F, 11, 6.75F, 5.1F, 11.25F, 4.6F)));
 
     private AncientIronEquipment() {
     }
@@ -47,7 +51,7 @@ public final class AncientIronEquipment {
     }
 
     private static ItemDelegate armor(String name, ArmorType type) {
-        return item(name, p -> new ArmorItem(MATERIAL, type, p.durability(type.getDurability(15))));
+        return item(name, p -> new ArmorItem(MATERIAL, type, p, type.getDurability(MATERIAL.durability()) + EXTRA_DURABILITY));
     }
 
     private static ItemDelegate item(String name, Function<Item.Properties, Item> factory) {
@@ -110,16 +114,8 @@ public final class AncientIronEquipment {
         if (target == null)
             return;
         stack.putString("id", target.getId().toString());
-        String type = id.substring("minecraft:netherite_".length());
-        int maximum = switch (type) {
-            case "helmet" -> 165;
-            case "chestplate" -> 240;
-            case "leggings" -> 225;
-            case "boots" -> 195;
-            default -> 250;
-        };
         CompoundTag components = new CompoundTag();
-        components.putInt("minecraft:damage", displayDamage(maximum, salt));
+        components.putInt("minecraft:damage", displayDamage(target.toStack().getMaxDamage(), salt));
         stack.put("components", components);
     }
 }

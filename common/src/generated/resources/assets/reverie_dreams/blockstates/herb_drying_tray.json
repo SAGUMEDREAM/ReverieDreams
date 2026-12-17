@@ -1,11 +1,11 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "reverie_dreams:block/set2/herb_drying_tray"
-    },
     "facing=east": {
       "model": "reverie_dreams:block/set2/herb_drying_tray",
       "y": 90
+    },
+    "facing=north": {
+      "model": "reverie_dreams:block/set2/herb_drying_tray"
     },
     "facing=south": {
       "model": "reverie_dreams:block/set2/herb_drying_tray",

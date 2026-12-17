@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:sake",
   "properties": {
     "values": [
       "reverie_dreams:beverage/qi",
@@ -10,5 +9,6 @@
       "reverie_dreams:beverage/fourteenth_night",
       "reverie_dreams:beverage/big_popsicle"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:sake"
 }

@@ -29,12 +29,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** A sparse farm court on the grass between the southeast curtain wall and the field lane. */
+/** The farm court and orchard lanes outside the southeast curtain wall. */
 final class GensokyoVillageDryingYard {
     private static final Identifier PLAN = Identifier.parse("reverie_dreams:gensokyo/human-village-drying-yard.json");
     private static final Identifier WALL = Identifier.parse("reverie_dreams:human_village_wall");
     private static final String MARKER = "human-village-drying-yard-v1";
-    private record Plan(int x, int z, Map<String, List<String>> palette, List<String> rows) {}
+    private record Entrance(int x, int z, Direction side, int width) {}
+    private record Plan(int x, int z, List<Entrance> entrances, Map<String, List<String>> palette, List<String> rows) {}
     private record Tile(BlockPos floor, List<BlockState> stack) {}
     private final Map<Long, List<Tile>> chunks = new HashMap<>();
     private final Set<Long> columns = new HashSet<>();
@@ -66,6 +67,7 @@ final class GensokyoVillageDryingYard {
         // Keep every other authored building's complete footprint. For the enclosing wall,
         // test its real columns, including the foundations, across all occupied heights.
         var tiles = new ArrayList<Tile>();
+        var entryPavement = new HashSet<BlockPos>();
         var buffered = new HashSet<Long>();
         var wallBox = bounds.get(WALL);
         for (int dz = 0; dz < plan.rows().size(); dz++) {
@@ -81,13 +83,22 @@ final class GensokyoVillageDryingYard {
                 if (!tiles.isEmpty() && tiles.getFirst().floor().getY() != floor.getY()) return;
                 if (!map.surfaceStateAt(x, z).is(Blocks.GRASS_BLOCK) || farm.reserved(floor)
                         || map.roads().pavementY(x, z) != Short.MIN_VALUE) return;
-                if (dz == plan.rows().size() - 1 && !farm.fieldPathAtGrade(floor.south())) return;
+                if (stack.size() == 1 && stack.getFirst().is(Blocks.DIRT_PATH)) entryPavement.add(floor);
                 tiles.add(new Tile(floor, stack));
                 for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++)
                     buffered.add(BlockPos.asLong(x + i, 0, z + j));
             }
         }
-        var site = BoundingBox.encapsulatingPositions(tiles.stream().map(Tile::floor).toList()).orElseThrow();
+        int grade = tiles.getFirst().floor().getY();
+        for (var entrance : plan.entrances()) {
+            var edge = new BlockPos(entrance.x(), grade, entrance.z());
+            for (int i = 0; i < entrance.width(); i++) {
+                var end = entrance.side().getAxis() == Direction.Axis.Z ? edge.east(i) : edge.south(i);
+                if (!entryPavement.contains(end) || !farm.fieldPathAtGrade(end.relative(entrance.side()))) return;
+            }
+        }
+        var site = BoundingBox.encapsulatingPositions(tiles.stream()
+                .map(tile -> tile.floor().above(tile.stack().size() - 1)).toList()).orElseThrow();
         for (var entry : bounds.entrySet()) {
             if (entry.getKey().equals(WALL)) continue;
             var box = entry.getValue();
@@ -104,7 +115,7 @@ final class GensokyoVillageDryingYard {
             if (!info.state().isAir() && buffered.contains(BlockPos.asLong(origin.getX() + info.pos().getX(), 0,
                     origin.getZ() + info.pos().getZ()))) return;
         }
-        extent = site;
+        extent = new BoundingBox(site.minX(), grade, site.minZ(), site.maxX(), site.maxY(), site.maxZ());
         for (var tile : tiles) {
             var p = tile.floor();
             chunks.computeIfAbsent(ChunkPos.containing(p).pack(), key -> new ArrayList<>()).add(tile);
@@ -114,14 +125,14 @@ final class GensokyoVillageDryingYard {
 
     boolean reserved(BlockPos pos) {
         if (extent == null || !extent.intersects(pos.getX(), pos.getZ(), pos.getX(), pos.getZ())) return false;
-        return pos.getY() >= extent.minY() && pos.getY() <= extent.minY() + 4
+        return pos.getY() >= extent.minY() && pos.getY() <= extent.maxY()
                 && columns.contains(BlockPos.asLong(pos.getX(), 0, pos.getZ()));
     }
 
     void generate(ChunkAccess chunk) {
         var tiles = chunks.get(chunk.getPos().pack());
         if (tiles == null || GensokyoStructureChunkState.has(chunk, MARKER)) return;
-        // Racks are authored wholly within individual chunks. Inspect each affected slice before any writes.
+        // Inspect the entire slice before writing its ground and above-ground blocks.
         for (var tile : tiles) {
             if (!chunk.getBlockState(tile.floor()).is(Blocks.GRASS_BLOCK)) return;
             for (int dy = 1; dy <= Math.max(2, tile.stack().size() - 1); dy++) {

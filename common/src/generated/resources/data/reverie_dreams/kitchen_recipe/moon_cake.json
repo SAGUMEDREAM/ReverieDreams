@@ -1,18 +1,18 @@
 {
-  "recipe_type": "reverie_dreams:steamer",
+  "cost_time": 10.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/moonflower",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/moonflower"
     },
     {
-      "id": "reverie_dreams:ingredient/flour",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/flour"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/moon_cake",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/moon_cake"
   },
-  "cost_time": 10.0
+  "recipe_type": "reverie_dreams:steamer"
 }

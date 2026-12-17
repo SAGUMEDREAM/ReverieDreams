@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "f8aa6c4ced242ac8ac55fc8cc9ec59a23ac08e250350406699de9fc7c0238654",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "daily/pantry/side/reverie_dreams:human_village_mystia_restaurant",
+      "pos": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "size": [
+    4,
+    5,
+    3
+  ],
+  "source_sha256": "ee1232f449ef280186189c7a92edc3fe1b0ee7621b3e0f2cf208af8bcefd264b",
+  "template_sha256": "a0e9d717c76fe89ac66e2ef5efe186caa5ba0c2f31fdb7f06107bfb2e0ac63ae",
+  "version": 1
+}

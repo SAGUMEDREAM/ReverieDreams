@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:high_alcohol",
   "properties": {
     "values": [
       "reverie_dreams:beverage/tengu_dance",
@@ -10,5 +9,6 @@
       "reverie_dreams:beverage/heaven_and_earth_are_useless",
       "reverie_dreams:beverage/demonic_coffee"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:high_alcohol"
 }

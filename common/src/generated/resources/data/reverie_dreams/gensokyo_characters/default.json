@@ -1,0 +1,674 @@
+{
+  "reverie_dreams:character/alice": {
+    "anchor": "reverie_dreams:margatroid_residence",
+    "character": "reverie_dreams:alice",
+    "offset": [
+      44,
+      9,
+      17
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/aya": {
+    "anchor": "reverie_dreams:human_village_geidontei",
+    "character": "reverie_dreams:aya",
+    "offset": [
+      1,
+      1,
+      11
+    ],
+    "walk_extents": [
+      1,
+      0,
+      1
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/chen": {
+    "anchor": "reverie_dreams:human_village_mystia_restaurant",
+    "character": "reverie_dreams:chen",
+    "offset": [
+      17,
+      1,
+      17
+    ],
+    "walk_extents": [
+      0,
+      0,
+      2
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/cirno": {
+    "anchor": "reverie_dreams:cirno_house",
+    "character": "reverie_dreams:cirno",
+    "offset": [
+      15,
+      1,
+      3
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/erin": {
+    "anchor": "reverie_dreams:house_of_eternity",
+    "character": "reverie_dreams:erin",
+    "offset": [
+      56,
+      2,
+      31
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/flandre": {
+    "anchor": "reverie_dreams:scarlet_devil_mansion",
+    "character": "reverie_dreams:flandre",
+    "offset": [
+      144,
+      4,
+      128
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/hieda_no_akyuu": {
+    "anchor": "reverie_dreams:human_village_hieda",
+    "character": "reverie_dreams:hieda_no_akyuu",
+    "offset": [
+      26,
+      2,
+      28
+    ],
+    "walk_extents": [
+      1,
+      0,
+      1
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/hijiri_byakuren": {
+    "anchor": "reverie_dreams:myouren_temple",
+    "character": "reverie_dreams:hijiri_byakuren",
+    "offset": [
+      165,
+      6,
+      127
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/houjuu_nue": {
+    "anchor": "reverie_dreams:myouren_temple",
+    "character": "reverie_dreams:houjuu_nue",
+    "offset": [
+      27,
+      1,
+      30
+    ],
+    "walk_radius": 3,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/houraisan_kaguya": {
+    "anchor": "reverie_dreams:house_of_eternity",
+    "character": "reverie_dreams:houraisan_kaguya",
+    "offset": [
+      32,
+      8,
+      30
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/hutatsuiwa_mamizou": {
+    "anchor": "reverie_dreams:myouren_temple",
+    "character": "reverie_dreams:hutatsuiwa_mamizou",
+    "offset": [
+      30,
+      1,
+      219
+    ],
+    "walk_radius": 3,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/ichirin_unzan": {
+    "anchor": "reverie_dreams:myouren_temple",
+    "character": "reverie_dreams:ichirin_unzan",
+    "offset": [
+      127,
+      6,
+      117
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/inaba_tewi": {
+    "anchor": "reverie_dreams:house_of_eternity",
+    "character": "reverie_dreams:inaba_tewi",
+    "offset": [
+      40,
+      2,
+      53
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/kaenbyou_rin": {
+    "anchor": "reverie_dreams:chireiden",
+    "character": "reverie_dreams:kaenbyou_rin",
+    "offset": [
+      156,
+      1,
+      64
+    ],
+    "walk_radius": 3,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/kaku_seiga": {
+    "anchor": "reverie_dreams:shinreibyou",
+    "character": "reverie_dreams:kaku_seiga",
+    "offset": [
+      35,
+      8,
+      50
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/kamishirasawa_keine": {
+    "anchor": "reverie_dreams:human_village_terakoya",
+    "character": "reverie_dreams:kamishirasawa_keine",
+    "offset": [
+      25,
+      5,
+      32
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/kasodani_kyouko": {
+    "anchor": "reverie_dreams:human_village_mystia_restaurant",
+    "character": "reverie_dreams:kasodani_kyouko",
+    "offset": [
+      4,
+      1,
+      7
+    ],
+    "walk_extents": [
+      0,
+      0,
+      2
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/kazami_yuka": {
+    "anchor": "reverie_dreams:human_village_yuuka_florist",
+    "character": "reverie_dreams:kazami_yuka",
+    "offset": [
+      16,
+      2,
+      9
+    ],
+    "walk_extents": [
+      1,
+      0,
+      1
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/kochiuya_sanae": {
+    "anchor": "reverie_dreams:moriya_shrine",
+    "character": "reverie_dreams:kochiuya_sanae",
+    "offset": [
+      11,
+      1,
+      15
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/komakusa_sannyo": {
+    "anchor": "reverie_dreams:human_village_geidontei",
+    "character": "reverie_dreams:komakusa_sannyo",
+    "offset": [
+      15,
+      1,
+      16
+    ],
+    "walk_extents": [
+      2,
+      0,
+      0
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/komeiji_koishi": {
+    "anchor": "reverie_dreams:chireiden",
+    "character": "reverie_dreams:komeiji_koishi",
+    "offset": [
+      36,
+      1,
+      23
+    ],
+    "walk_radius": 3,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/komeiji_satori": {
+    "anchor": "reverie_dreams:chireiden",
+    "character": "reverie_dreams:komeiji_satori",
+    "offset": [
+      90,
+      1,
+      44
+    ],
+    "walk_radius": 3,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/lunar": {
+    "anchor": "reverie_dreams:three_fairies_new_house",
+    "character": "reverie_dreams:lunar",
+    "offset": [
+      57,
+      56,
+      65
+    ],
+    "walk_extents": [
+      0,
+      0,
+      2
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/marisa": {
+    "anchor": "reverie_dreams:kirisame_residence",
+    "character": "reverie_dreams:marisa",
+    "offset": [
+      4,
+      1,
+      39
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/meirin": {
+    "anchor": "reverie_dreams:scarlet_devil_mansion",
+    "character": "reverie_dreams:meirin",
+    "offset": [
+      215,
+      52,
+      98
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/mizuhashi_murasa": {
+    "anchor": "reverie_dreams:myouren_temple",
+    "character": "reverie_dreams:mizuhashi_murasa",
+    "offset": [
+      177,
+      6,
+      120
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/mononobe_no_futo": {
+    "anchor": "reverie_dreams:shinreibyou",
+    "character": "reverie_dreams:mononobe_no_futo",
+    "offset": [
+      44,
+      9,
+      80
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/morichika_rinnosuke": {
+    "anchor": "reverie_dreams:kourindou",
+    "character": "reverie_dreams:morichika_rinnosuke",
+    "offset": [
+      33,
+      2,
+      17
+    ],
+    "walk_extents": [
+      1,
+      0,
+      1
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/moriya_suwako": {
+    "anchor": "reverie_dreams:moriya_shrine",
+    "character": "reverie_dreams:moriya_suwako",
+    "offset": [
+      35,
+      3,
+      20
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/motoori_kosuzu": {
+    "anchor": "reverie_dreams:human_village_suzunaan",
+    "character": "reverie_dreams:motoori_kosuzu",
+    "offset": [
+      9,
+      1,
+      10
+    ],
+    "walk_extents": [
+      1,
+      0,
+      1
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/mystia_lorelei": {
+    "anchor": "reverie_dreams:mystia_treehouse",
+    "character": "reverie_dreams:mystia_lorelei",
+    "offset": [
+      21,
+      15,
+      25
+    ],
+    "walk_extents": [
+      0,
+      0,
+      2
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/nazrin": {
+    "anchor": "reverie_dreams:myouren_temple",
+    "character": "reverie_dreams:nazrin",
+    "offset": [
+      228,
+      1,
+      26
+    ],
+    "walk_radius": 3,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/okunoda_miyoi": {
+    "anchor": "reverie_dreams:human_village_geidontei",
+    "character": "reverie_dreams:okunoda_miyoi",
+    "offset": [
+      17,
+      1,
+      7
+    ],
+    "walk_extents": [
+      1,
+      0,
+      1
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/patchouli": {
+    "anchor": "reverie_dreams:scarlet_devil_mansion",
+    "character": "reverie_dreams:patchouli",
+    "offset": [
+      96,
+      1,
+      98
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/reimu": {
+    "anchor": "reverie_dreams:hakurei_shrine",
+    "character": "reverie_dreams:reimu",
+    "offset": [
+      16,
+      1,
+      26
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/reisen": {
+    "anchor": "reverie_dreams:house_of_eternity",
+    "character": "reverie_dreams:reisen",
+    "offset": [
+      50,
+      2,
+      39
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/reiuji_utsuh": {
+    "anchor": "reverie_dreams:chireiden",
+    "character": "reverie_dreams:reiuji_utsuh",
+    "offset": [
+      35,
+      1,
+      64
+    ],
+    "walk_radius": 3,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/remilia": {
+    "anchor": "reverie_dreams:scarlet_devil_mansion",
+    "character": "reverie_dreams:remilia",
+    "offset": [
+      67,
+      87,
+      151
+    ],
+    "walk_radius": 3,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/ringo": {
+    "anchor": "reverie_dreams:human_village_seiran_ringo",
+    "character": "reverie_dreams:ringo",
+    "offset": [
+      10,
+      1,
+      22
+    ],
+    "walk_extents": [
+      1,
+      0,
+      1
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/rumia": {
+    "anchor": "reverie_dreams:human_village_mystia_restaurant",
+    "character": "reverie_dreams:rumia",
+    "offset": [
+      11,
+      1,
+      16
+    ],
+    "walk_extents": [
+      0,
+      0,
+      2
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/sakuya": {
+    "anchor": "reverie_dreams:scarlet_devil_mansion",
+    "character": "reverie_dreams:sakuya",
+    "offset": [
+      100,
+      52,
+      121
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/seiran": {
+    "anchor": "reverie_dreams:human_village_seiran_ringo",
+    "character": "reverie_dreams:seiran",
+    "offset": [
+      12,
+      1,
+      2
+    ],
+    "walk_extents": [
+      1,
+      0,
+      1
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/sekibanki": {
+    "anchor": "reverie_dreams:human_village_curio_shop",
+    "character": "reverie_dreams:sekibanki",
+    "offset": [
+      15,
+      1,
+      11
+    ],
+    "walk_extents": [
+      0,
+      0,
+      2
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/soga_no_toziko": {
+    "anchor": "reverie_dreams:shinreibyou",
+    "character": "reverie_dreams:soga_no_toziko",
+    "offset": [
+      86,
+      9,
+      80
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/star": {
+    "anchor": "reverie_dreams:three_fairies_new_house",
+    "character": "reverie_dreams:star",
+    "offset": [
+      60,
+      56,
+      65
+    ],
+    "walk_extents": [
+      0,
+      0,
+      2
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/suika": {
+    "anchor": "reverie_dreams:human_village_geidontei",
+    "character": "reverie_dreams:suika",
+    "offset": [
+      6,
+      1,
+      1
+    ],
+    "walk_extents": [
+      1,
+      0,
+      1
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/sunny": {
+    "anchor": "reverie_dreams:three_fairies_new_house",
+    "character": "reverie_dreams:sunny",
+    "offset": [
+      59,
+      56,
+      68
+    ],
+    "walk_extents": [
+      2,
+      0,
+      0
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/tatara_kogasa": {
+    "anchor": "reverie_dreams:human_village_kogasa_smithy",
+    "character": "reverie_dreams:tatara_kogasa",
+    "offset": [
+      4,
+      1,
+      6
+    ],
+    "walk_extents": [
+      1,
+      0,
+      1
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/toramaru_shou": {
+    "anchor": "reverie_dreams:myouren_temple",
+    "character": "reverie_dreams:toramaru_shou",
+    "offset": [
+      142,
+      6,
+      94
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/toyosatomimi_no_miko": {
+    "anchor": "reverie_dreams:shinreibyou",
+    "character": "reverie_dreams:toyosatomimi_no_miko",
+    "offset": [
+      65,
+      9,
+      100
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/wriggle_nightbug": {
+    "anchor": "reverie_dreams:human_village_mystia_restaurant",
+    "character": "reverie_dreams:wriggle_nightbug",
+    "offset": [
+      7,
+      1,
+      16
+    ],
+    "walk_extents": [
+      0,
+      0,
+      2
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/yasaka_kanako": {
+    "anchor": "reverie_dreams:moriya_shrine",
+    "character": "reverie_dreams:yasaka_kanako",
+    "offset": [
+      46,
+      3,
+      15
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  }
+}

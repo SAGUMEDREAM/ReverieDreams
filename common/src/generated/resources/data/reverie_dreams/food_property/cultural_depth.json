@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:cultural_depth",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/moonflower",
@@ -31,5 +30,6 @@
       "reverie_dreams:cuisine/moonlight_over_lotus_pond",
       "reverie_dreams:cuisine/the_mars"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:cultural_depth"
 }

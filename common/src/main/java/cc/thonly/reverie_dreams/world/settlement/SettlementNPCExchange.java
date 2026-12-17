@@ -16,6 +16,9 @@ public final class SettlementNPCExchange {
     }
 
     public static boolean exchange(Mob seller, Mob buyer, BlockPos paymentBox, BlockPos receiveBox) {
+        // Player-facing stockrooms remain outside the autonomous household economy.
+        if ((seller instanceof HumanEntity human && HumanEconomy.participates(human))
+                || (buyer instanceof HumanEntity buyerHuman && HumanEconomy.participates(buyerHuman))) return false;
         if (!(seller instanceof HumanEntity merchant) || seller == buyer || !(seller.level() instanceof ServerLevel level)
                 || buyer.level() != level || !level.getServer().isSameThread()
                 || seller.distanceToSqr(buyer) > MAX_HANDOFF_DISTANCE_SQR

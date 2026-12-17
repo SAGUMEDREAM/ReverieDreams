@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.mixin.client;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.client.GensokyoLoadTrackerAccess;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -78,7 +79,7 @@ public abstract class GensokyoLevelLoadTrackerMixin implements GensokyoLoadTrack
     @Unique
     private boolean rd$hasPlayerTerrain() {
         if (this.rd$player == null || this.rd$level == null || !this.rd$positionReceived
-                || !this.rd$level.dimension().equals(RDBuiltinLevels.getGensokyo())) {
+                || !GensokyoWorlds.isGensokyo(this.rd$level)) {
             return false;
         }
         ChunkPos pos = this.rd$player.chunkPosition();
@@ -89,7 +90,7 @@ public abstract class GensokyoLevelLoadTrackerMixin implements GensokyoLoadTrack
     @Inject(method = "tickClientLoad", at = @At("TAIL"))
     private void rd$recoverMissingSignal(CallbackInfo ci) {
         if (this.rd$level != null && this.rd$player != null
-                && this.rd$level.dimension().equals(RDBuiltinLevels.getGensokyo())
+                && GensokyoWorlds.isGensokyo(this.rd$level)
                 && !this.rd$waitingLogged && Util.getMillis() - this.rd$startedAt >= 10000) {
             this.rd$waitingLogged = true;
             RD_LOAD_LOGGER.warn("Gensokyo login readiness: position={}, loadingSignal={}, playerLitChunk={}, positionAt={}",

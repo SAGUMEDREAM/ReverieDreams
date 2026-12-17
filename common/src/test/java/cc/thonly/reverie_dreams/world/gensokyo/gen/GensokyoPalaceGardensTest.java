@@ -39,6 +39,32 @@ class GensokyoPalaceGardensTest {
             assertTrue(at(column(map,x,7664),243).is(Blocks.LANTERN));
     }
 
+    @Test void straightPromenadesHaveFullWidthAndNoClippedCorners() {
+        var map=GensokyoOldHellTerrainTest.map(640);
+        for (int u=-58;u<=58;u++) for (int v=-13;v<=23;v++) {
+            int x=3920+u,z=7795+v;
+            boolean edge=Math.abs(u)>=54 || v<=-9 || v>=19;
+            boolean branch=u<=0 && Math.abs(v-7)<=1 || u>=0 && Math.abs(v+2)<=1
+                    || Math.abs(u+35)<=1 && v>=2 && v<=7;
+            String point=x+","+z;
+            assertEquals(edge || branch || GensokyoPalaceGardens.southApproach(x,z),
+                    GensokyoPalaceGardens.walkway(x,z),point);
+            if (!edge && !branch) continue;
+            var spans=GensokyoOldHellTerrain.column(map,x,z);
+            for (int y=237;y<=240;y++) assertTrue(at(spans,y).isSolidRender(),point);
+            for (int y=241;y<=243;y++) assertTrue(at(spans,y).isAir(),point);
+        }
+        for (int x : new int[]{3885,3955}) {
+            for (int dx=-12;dx<=12;dx++) for (int dz=-2;dz<=2;dz++) {
+                var spans=column(map,x+dx,7810+dz);
+                assertEquals(Math.abs(dx)<12 && Math.abs(dz)<2,at(spans,240).is(Blocks.WATER));
+                assertTrue(at(spans,239).is(Blocks.SMOOTH_QUARTZ));
+            }
+        }
+        for (int u=-12;u<=12;u++) for (int v=-9;v<=9;v++)
+            assertEquals(Math.abs(u)>9 || Math.abs(v)>6,GensokyoPalaceGardens.walkway(3920+u,7648+v));
+    }
+
     private static List<GensokyoOldHellTerrain.Span> column(GensokyoMapData map,int x,int z) {
         var spans = new ArrayList<GensokyoOldHellTerrain.Span>();
         GensokyoPalaceGardens.column(spans,map,x,z);

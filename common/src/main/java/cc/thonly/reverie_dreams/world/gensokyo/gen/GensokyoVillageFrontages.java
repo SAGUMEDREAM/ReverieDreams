@@ -25,7 +25,7 @@ import java.util.*;
 final class GensokyoVillageFrontages {
     record Entrance(Identifier house,BlockPos door,Direction outward,String use) {}
     record Plan(List<GensokyoVillageDecorations.Group> groups,List<Entrance> entrances,Set<Long> passages,
-                Map<Identifier,String> uses,Set<Long> occupied) {}
+                Map<Identifier,String> uses,Set<Long> occupied,Map<BlockPos,BlockPos> marketPosts,Map<BlockPos,BlockPos> visits) {}
 
     static Plan plan(ServerLevel level,GensokyoMapData map,List<GensokyoMapData.Anchor> houses,
                      Map<Identifier,BoundingBox> bounds,Polygon2D village,Set<Long> existingPassages,Set<Long> reserved, GensokyoVillageRiverStreet riverStreet) {
@@ -33,12 +33,14 @@ final class GensokyoVillageFrontages {
         var headBlocked=new HashSet<Long>();
         var upperHeadBlocked=new HashSet<Long>();
         var authoredVolume=new HashSet<BlockPos>();
+        var water=new HashSet<Long>();
         var passages=new HashSet<>(existingPassages);
         var authored=new LinkedHashMap<Identifier,GensokyoMapData.Anchor>();
         for(var a:houses)authored.put(a.id(),a);
         for(var a:map.anchors())if(a.template()!=null && bounds.containsKey(a.id()))authored.put(a.id(),a);
         var ordinary=new HashSet<>(houses.stream().map(GensokyoMapData.Anchor::id).toList());
         var doors=new ArrayList<Entrance>();
+        var homes = new ArrayList<BlockPos>();
         var uses=new TreeMap<Identifier,String>();
         for(var a:authored.values()) {
             var box=bounds.get(a.id());
@@ -48,9 +50,13 @@ final class GensokyoVillageFrontages {
             var palettes=((StructureTemplateAccessor)level.getStructureManager().getOrCreate(a.template())).reverie$getPalettes();
             if(palettes.isEmpty())continue;
             var rotation=Rotation.valueOf(a.rotation());var mirror=Mirror.valueOf(a.mirror());
+            for (var bed : HumanResidenceSpawns.beds(a, palettes.getFirst().blocks()))
+                homes.add(StructureTemplate.transform(bed.head().subtract(a.pos()), mirror, rotation, BlockPos.ZERO).offset(a.pos()));
             for(var b:palettes.getFirst().blocks()) {
                 var p=StructureTemplate.transform(b.pos(),mirror,rotation,BlockPos.ZERO).offset(a.pos());
-                if(!b.state().isAir() && p.getY()>=GensokyoVillageHeight.ground(map)+1 && p.getY()<=GensokyoVillageHeight.ground(map)+4)authoredVolume.add(p);
+                if(b.state().is(Blocks.WATER) && p.getY()>=GensokyoVillageHeight.ground(map)-5)
+                    water.add(column(p.getX(),p.getZ()));
+                if(!b.state().isAir() && p.getY()>=GensokyoVillageHeight.ground(map)+1 && p.getY()<=GensokyoVillageHeight.ground(map)+5)authoredVolume.add(p);
                 if(!b.state().isAir() && p.getY()>GensokyoVillageHeight.ground(map) && p.getY()<=GensokyoVillageHeight.ground(map)+4)occupied.add(column(p.getX(),p.getZ()));
                 if(!b.state().isAir() && !(b.state().getBlock() instanceof DoorBlock)) {
                     if(p.getY()==GensokyoVillageHeight.ground(map)+2)headBlocked.add(column(p.getX(),p.getZ()));
@@ -94,9 +100,14 @@ final class GensokyoVillageFrontages {
         occupied.addAll(passages);
         entrances.sort(Comparator.comparing((Entrance e)->e.house.toString()).thenComparingLong(e->e.door.asLong()));
         var result=new ArrayList<GensokyoVillageDecorations.Group>();
-        result.addAll(GensokyoVillageStalls.plan(map,village,bounds,occupied,passages,authoredVolume,riverStreet));
+        var marketPosts = new HashMap<BlockPos,BlockPos>();
+        result.addAll(GensokyoVillageStalls.plan(level,map,village,bounds,occupied,passages,authoredVolume,homes,marketPosts));
+        var visits = new LinkedHashMap<BlockPos,BlockPos>();
+        var scenes = VillageDailyScenes.plan(level,map,village,bounds,occupied,passages,entrances,water,authoredVolume,riverStreet,visits);
+        result.addAll(scenes);
         result.addAll(GensokyoVillagePiles.plan(map,village,bounds,occupied,passages));
         var served=new HashSet<Identifier>();
+        for(var scene:scenes) served.add(scene.house());
         for(var e:entrances) {
             if(served.contains(e.house))continue;
             if(furnish(e,level.getSeed(),map,village,occupied,result))served.add(e.house);
@@ -125,7 +136,7 @@ final class GensokyoVillageFrontages {
             }
         }
         riverStreet.arrange(map, village, occupied, result);
-        return new Plan(List.copyOf(result),List.copyOf(entrances),Set.copyOf(passages),Map.copyOf(uses),occupied);
+        return new Plan(List.copyOf(result),List.copyOf(entrances),Set.copyOf(passages),Map.copyOf(uses),occupied,Map.copyOf(marketPosts),Map.copyOf(visits));
     }
 
     private static boolean furnish(Entrance e,long seed,GensokyoMapData map,Polygon2D village,
@@ -134,7 +145,8 @@ final class GensokyoVillageFrontages {
         String[] uses=switch(e.use) {
             case "home"->new String[]{"home","garden"};
             case "rest"->new String[]{"rest","garden"};
-            case "tea","books"->new String[]{e.use,"rest","garden"};
+            case "tea"->new String[]{"tea","rest","garden"};
+            case "books"->new String[]{"rest","garden"};
             case "craft","casks","food"->new String[]{e.use,"stock"};
             default->new String[]{e.use};
         };
@@ -146,9 +158,7 @@ final class GensokyoVillageFrontages {
 
     private static boolean place(Entrance e,int side,boolean compact,long seed,GensokyoMapData map,Polygon2D village,
                                  Set<Long> occupied,List<GensokyoVillageDecorations.Group> result) {
-        int setback=RandomSource.create(seed^GensokyoVillageHeight.seedPosition(map,e.door).asLong()^0x66726f6e74L).nextInt(3);
-        for(int lateral=2;lateral<=7;lateral++)for(int step=0;step<7;step++) {
-            int forward=1+(step+setback)%7;
+        for(int forward=1;forward<=4;forward++)for(int lateral=2;lateral<=6;lateral++) {
             var center=e.door.relative(e.outward,forward);
             boolean pastRoad=false;
             for(int f=1;f<=forward;f++) {
@@ -218,7 +228,8 @@ final class GensokyoVillageFrontages {
         int width=compact?3:5,depth=compact?1:3;
         int variant=RandomSource.create(seed^owner.hashCode()).nextInt(3);
         var blocks=new LinkedHashMap<BlockPos,BlockState>();
-        for(int x=0;x<width;x++)for(int z=0;z<depth;z++)put(blocks,x,-1,z,Blocks.GRAVEL.defaultBlockState());
+        for(int x=0;x<width;x++)for(int z=0;z<depth;z++)
+            if(z==0 || x==1 || x==2)put(blocks,x,-1,z,(z==0?Blocks.ANDESITE:Blocks.PACKED_MUD).defaultBlockState());
         switch(use) {
             case "food" -> {
                 put(blocks,0,0,0,Blocks.MELON.defaultBlockState());
@@ -230,10 +241,6 @@ final class GensokyoVillageFrontages {
                 put(blocks,0,0,0,work(WorkshopKind.MERCHANDISE_SHELF));put(blocks,1,0,0,RDBlocks.WOODEN_BOX.chestBlock().asBlock().defaultBlockState());put(blocks,2,0,0,work(WorkshopKind.INGREDIENT_BASKET));
                 if(!compact){put(blocks,3,0,0,Blocks.BARREL.defaultBlockState());put(blocks,4,0,0,work(WorkshopKind.MERCHANDISE_SHELF));put(blocks,0,0,2,work(WorkshopKind.CONNECTED_COUNTER));put(blocks,1,0,2,work(WorkshopKind.CONNECTED_COUNTER));}
             }
-            case "books" -> {
-                put(blocks,0,0,0,work(WorkshopKind.BOOK_BOX));put(blocks,1,0,0,work(WorkshopKind.BOOK_STACK));put(blocks,2,0,0,work(WorkshopKind.SCROLL_RACK));
-                if(!compact){put(blocks,3,0,0,work(WorkshopKind.FUMIZUKUE));put(blocks,4,0,0,work(WorkshopKind.BOOK_STACK));put(blocks,1,0,2,work(WorkshopKind.SHOP_BENCH));}
-            }
             case "craft" -> {
                 put(blocks,0,0,0,Blocks.CRAFTING_TABLE.defaultBlockState());put(blocks,1,0,0,Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));put(blocks,2,0,0,Blocks.BARREL.defaultBlockState());
                 if(!compact){put(blocks,3,0,0,Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));put(blocks,4,0,0,work(WorkshopKind.INGREDIENT_BASKET));put(blocks,0,0,2,Blocks.CRAFTING_TABLE.defaultBlockState());put(blocks,4,0,2,Blocks.COMPOSTER.defaultBlockState());}
@@ -243,6 +250,7 @@ final class GensokyoVillageFrontages {
                 if(!compact){put(blocks,3,0,0,work(WorkshopKind.SAKE_CASK_RACK));put(blocks,4,0,0,Blocks.BARREL.defaultBlockState());put(blocks,1,0,2,work(WorkshopKind.CONNECTED_COUNTER));}
             }
             case "tea" -> {
+                put(blocks,0,1,0,RDBlocks.TEA_SET.asBlock().defaultBlockState());
                 put(blocks,0,0,0,work(WorkshopKind.CONNECTED_COUNTER));put(blocks,1,0,0,work(WorkshopKind.SHOP_BENCH));put(blocks,2,0,0,RDBlocks.ANDON.asBlock().defaultBlockState());
                 if(!compact){put(blocks,3,0,0,work(WorkshopKind.INGREDIENT_BASKET));put(blocks,4,0,0,work(WorkshopKind.SAKE_CASK_RACK));put(blocks,0,0,2,work(WorkshopKind.SHOP_BENCH));put(blocks,1,0,2,work(WorkshopKind.SHOP_BENCH));}
             }

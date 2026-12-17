@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "03ef861e7c2c08791b66801a104625b79e5d8918828588864a3aef5bba37dd38",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "daily/fishing/water/reverie_dreams:human_village_river_boat_house",
+      "pos": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "size": [
+    4,
+    5,
+    3
+  ],
+  "source_sha256": "375756932d3e8a0fdae6b6b0fcc80529a8b83e70c948cc7bc32be0e370312d99",
+  "template_sha256": "0d872289dce05bc4732cb29f74d84ebc3d24b1104b81130d0dc726fceefc957a",
+  "version": 1
+}

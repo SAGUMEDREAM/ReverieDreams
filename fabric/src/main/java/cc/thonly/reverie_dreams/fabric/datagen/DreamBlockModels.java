@@ -5,8 +5,14 @@ import cc.thonly.reverie_dreams.block.dream.FootstepMossBlock;
 import cc.thonly.reverie_dreams.block.dream.DreamResonanceBlock;
 import cc.thonly.reverie_dreams.block.dream.MirrorBridgeBlock;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+
+import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel;
+import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Element;
+import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Face;
+import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Rotation;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Optional;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
@@ -57,37 +63,13 @@ final class DreamBlockModels {
                         .generate(fading -> plainVariant(fading ? warning : deck))));
     }
 
-    private static JsonObject mirrorDeck(Identifier texture) {
-        JsonObject model = new JsonObject();
-        model.addProperty("ambientocclusion", false);
-        JsonObject textures = new JsonObject();
-        textures.addProperty("deck", texture.toString());
-        textures.addProperty("particle", texture.toString());
-        model.add("textures", textures);
-
-        JsonObject deck = new JsonObject();
-        deck.add("from", coordinates(0, 12, 0));
-        deck.add("to", coordinates(16, 16, 16));
-        JsonObject faces = new JsonObject();
-        for (String direction : List.of("north", "east", "south", "west", "up", "down")) {
-            JsonObject face = new JsonObject();
-            face.addProperty("texture", "#deck");
-            if (!direction.equals("up") && !direction.equals("down")) face.add("uv", coordinates(0, 0, 16, 4));
-            faces.add(direction, face);
+    private static com.google.gson.JsonElement mirrorDeck(Identifier texture) {
+        Map<net.minecraft.core.Direction, Face> faces = new EnumMap<>(net.minecraft.core.Direction.class);
+        for (var direction : net.minecraft.core.Direction.values()) {
+            faces.put(direction, new Face("#deck", direction.getAxis().isHorizontal()
+                    ? Optional.of(GeometryModel.coordinates(0, 0, 16, 4)) : Optional.empty(), 0, Optional.empty()));
         }
-        deck.add("faces", faces);
-        JsonArray elements = new JsonArray();
-        elements.add(deck);
-        model.add("elements", elements);
-        return model;
-    }
-
-    private static JsonArray coordinates(int... values) {
-        JsonArray array = new JsonArray();
-        for (int value : values) array.add(value);
-        return array;
-    }
-
-    private DreamBlockModels() {
+        return new GeometryModel(Optional.empty(), Map.of("deck", texture, "particle", texture),
+                List.of(new Element(GeometryModel.coordinates(0, 12, 0), GeometryModel.coordinates(16, 16, 16), faces)), false).toJson();
     }
 }

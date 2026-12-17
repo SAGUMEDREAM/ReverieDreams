@@ -20,6 +20,9 @@ public final class SimpChineseLangProvider extends FabricLanguageProvider {
         ConfigLang.add(builder);
         AdvancementLang.add(builder);
         CommandLang.add(builder);
+        CommandHelpLang.add(builder, "zh_cn");
+        YoukaiSpawnLang.add(builder, "zh_cn");
+        HumanShopLang.add(builder, "zh_cn");
         EntityLang.add(registries, builder);
         ItemLang.add(builder);
         EffectLang.add(builder);

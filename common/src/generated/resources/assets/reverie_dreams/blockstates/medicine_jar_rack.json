@@ -1,11 +1,5 @@
 {
   "variants": {
-    "facing=north,open=false": {
-      "model": "reverie_dreams:block/set2/medicine_jar_rack"
-    },
-    "facing=north,open=true": {
-      "model": "reverie_dreams:block/set2/medicine_jar_rack_open"
-    },
     "facing=east,open=false": {
       "model": "reverie_dreams:block/set2/medicine_jar_rack",
       "y": 90
@@ -13,6 +7,12 @@
     "facing=east,open=true": {
       "model": "reverie_dreams:block/set2/medicine_jar_rack_open",
       "y": 90
+    },
+    "facing=north,open=false": {
+      "model": "reverie_dreams:block/set2/medicine_jar_rack"
+    },
+    "facing=north,open=true": {
+      "model": "reverie_dreams:block/set2/medicine_jar_rack_open"
     },
     "facing=south,open=false": {
       "model": "reverie_dreams:block/set2/medicine_jar_rack",

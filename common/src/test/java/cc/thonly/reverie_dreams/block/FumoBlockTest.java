@@ -50,6 +50,12 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FumoBlockTest {
+    @Test
+    void fumoEmitsSoftLightWhileHatStaysUnlit() {
+        assertEquals(4, block.defaultBlockState().getLightEmission());
+        assertEquals(0, hat.defaultBlockState().getLightEmission());
+    }
+
     private static Unsafe unsafe;
     private static BaseFumoBlock block;
     private static MarisaHatBlock hat;

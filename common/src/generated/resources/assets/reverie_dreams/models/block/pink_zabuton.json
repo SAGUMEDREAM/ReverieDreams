@@ -1,7 +1,7 @@
 {
   "parent": "reverie_dreams:block/zabuton_colored",
   "textures": {
-    "side": "minecraft:block/pink_concrete",
-    "top": "minecraft:block/pink_wool"
+    "side": "reverie_dreams:block/zabuton/pink",
+    "top": "reverie_dreams:block/zabuton/pink"
   }
 }

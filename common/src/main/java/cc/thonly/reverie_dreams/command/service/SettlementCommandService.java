@@ -35,25 +35,15 @@ public final class SettlementCommandService implements CommandService {
     public LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("settlement")
                 .requires(PermissionPredicates.isGameMasters())
+                .then(cc.thonly.reverie_dreams.world.settlement.HumanEconomyCommands.build())
+                .then(cc.thonly.reverie_dreams.world.settlement.HumanStreetCommands.build())
                 .then(Commands.literal("install")
                         .then(Commands.argument("landmark", IdentifierArgument.id())
                                 .then(Commands.argument("post", BlockPosArgument.blockPos())
                                         .then(Commands.argument("second", BlockPosArgument.blockPos())
                                                 .executes(this::executeInstall)))))
-                .then(Commands.literal("enroll")
-                        .then(Commands.argument("landmark", IdentifierArgument.id())
-                                .then(Commands.argument("resident", EntityArgument.entity())
-                                        .executes(context -> executeEnroll(context, null, false))
-                                        .then(Commands.argument("bed", BlockPosArgument.blockPos())
-                                                .executes(context -> executeEnroll(
-                                                        context, BlockPosArgument.getBlockPos(context, "bed"), false))))))
-                .then(Commands.literal("enroll_trader")
-                        .then(Commands.argument("landmark", IdentifierArgument.id())
-                                .then(Commands.argument("resident", EntityArgument.entity())
-                                        .executes(context -> executeEnroll(context, null, true))
-                                        .then(Commands.argument("bed", BlockPosArgument.blockPos())
-                                                .executes(context -> executeEnroll(
-                                                        context, BlockPosArgument.getBlockPos(context, "bed"), true))))))
+                .then(Commands.literal("resident").then(Commands.literal("enroll")
+                        .then(enroll("resident", false)).then(enroll("trader", true))))
                 .then(Commands.literal("exchange")
                         .then(Commands.argument("seller", EntityArgument.entity())
                                 .then(Commands.argument("buyer", EntityArgument.entity())
@@ -76,7 +66,7 @@ public final class SettlementCommandService implements CommandService {
                                         .then(Commands.argument("source_box", BlockPosArgument.blockPos())
                                                 .then(Commands.argument("destination_site", IdentifierArgument.id())
                                                         .then(Commands.argument("destination_box", BlockPosArgument.blockPos())
-                                                                .then(Commands.argument("dyeItem", ItemArgument.item(commandContext))
+                                                                .then(Commands.argument("item", ItemArgument.item(commandContext))
                                                                         .then(Commands.argument("count", IntegerArgumentType.integer(1))
                                                                                 .executes(this::executeHaul)))))))))
                 .then(Commands.literal("task")
@@ -87,7 +77,8 @@ public final class SettlementCommandService implements CommandService {
                         .then(Commands.literal("cancel")
                                 .then(Commands.argument("resident", EntityArgument.entity())
                                         .executes(this::executeTaskCancel))))
-                .then(Commands.literal("add_site")
+                .then(Commands.literal("site")
+                .then(Commands.literal("add")
                         .then(Commands.argument("landmark", IdentifierArgument.id())
                                 .then(Commands.argument("site", IdentifierArgument.id())
                                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
@@ -97,9 +88,20 @@ public final class SettlementCommandService implements CommandService {
                                 .then(Commands.argument("from", IdentifierArgument.id())
                                         .then(Commands.argument("to", IdentifierArgument.id())
                                                 .executes(this::executeConnect)))))
+                )
                 .then(Commands.literal("status")
                         .then(Commands.argument("landmark", IdentifierArgument.id())
                                 .executes(this::executeStatus)));
+    }
+
+    private LiteralArgumentBuilder<CommandSourceStack> enroll(String role, boolean trader) {
+        return Commands.literal(role)
+                .then(Commands.argument("landmark", IdentifierArgument.id())
+                        .then(Commands.argument("resident", EntityArgument.entity())
+                                .executes(context -> executeEnroll(context, null, trader))
+                                .then(Commands.argument("bed", BlockPosArgument.blockPos())
+                                        .executes(context -> executeEnroll(context,
+                                                BlockPosArgument.getBlockPos(context, "bed"), trader)))));
     }
 
     private int executeInstall(CommandContext<CommandSourceStack> context) {
@@ -177,7 +179,7 @@ public final class SettlementCommandService implements CommandService {
         BlockPos sourceBox = BlockPosArgument.getBlockPos(context, "source_box");
         Identifier destinationSite = IdentifierArgument.getId(context, "destination_site");
         BlockPos destinationBox = BlockPosArgument.getBlockPos(context, "destination_box");
-        var item = ItemArgument.getItem(context, "dyeItem").item().value();
+        var item = ItemArgument.getItem(context, "item").item().value();
         int count = IntegerArgumentType.getInteger(context, "count");
         boolean queued = SettlementPilotData.queueHaul(
                 carrier, sourceSite, sourceBox, destinationSite, destinationBox, item, count);

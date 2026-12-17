@@ -1,8 +1,8 @@
 {
-  "registry_key": "reverie_dreams:toxic",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/toon"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:toxic"
 }

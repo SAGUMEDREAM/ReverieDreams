@@ -1,21 +1,21 @@
 {
+  "cost_time": 940,
   "materials": [
     {
-      "id": "reverie_dreams:ingredient/lemon",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/lemon"
     },
     {
-      "id": "minecraft:gunpowder",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:gunpowder"
     },
     {
-      "id": "minecraft:wheat",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/space_beer",
-    "count": 1
-  },
-  "cost_time": 940
+    "count": 1,
+    "id": "reverie_dreams:beverage/space_beer"
+  }
 }

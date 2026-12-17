@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:japanese_style",
   "properties": {
     "values": [
       "reverie_dreams:cuisine/tofu_miso",
@@ -24,5 +23,6 @@
       "reverie_dreams:cuisine/plum_tea_rice",
       "reverie_dreams:cuisine/peach_blossom_glaze_roll"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:japanese_style"
 }

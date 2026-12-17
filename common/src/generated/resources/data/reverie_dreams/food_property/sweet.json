@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:sweet",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/peach",
@@ -47,5 +46,6 @@
       "reverie_dreams:cuisine/molecular_egg",
       "reverie_dreams:cuisine/heart_porridge_gruel"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:sweet"
 }

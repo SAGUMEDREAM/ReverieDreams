@@ -17,8 +17,7 @@ import cc.thonly.reverie_dreams.command.service.ReloadConfigCommandService;
 import cc.thonly.reverie_dreams.command.service.SetMusicCommandService;
 import cc.thonly.reverie_dreams.command.service.SettlementCommandService;
 import cc.thonly.reverie_dreams.command.service.TeleportLandmarkCommandService;
-import cc.thonly.reverie_dreams.command.service.WithBeveragePropertyCommandService;
-import cc.thonly.reverie_dreams.command.service.WithFoodPropertyCommandService;
+import cc.thonly.reverie_dreams.command.service.ItemPropertyCommandService;
 import cc.thonly.reverie_dreams.command.service.debug.DebugCraftEngineCommandService;
 import cc.thonly.reverie_dreams.command.service.debug.DebugLootChestCommandService;
 import cc.thonly.reverie_dreams.command.service.debug.DebugRecipeBlockCommandService;
@@ -31,16 +30,16 @@ import cc.thonly.reverie_dreams.util.PlatformContext;
 import cc.thonly.reverie_dreams.util.command.PermissionPredicates;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoFeature;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoRegenerator;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.architectury.platform.Platform;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
 public final class CommandTouhou {
-    record Availability(boolean gensokyo, boolean polymer, boolean debug, boolean buildDebug, boolean devEnvironment) {
+    protected record Availability(boolean gensokyo, boolean polymer, boolean debug, boolean buildDebug, boolean devEnvironment) {
     }
 
     public LiteralArgumentBuilder<CommandSourceStack> makeInstance(
@@ -58,103 +57,72 @@ public final class CommandTouhou {
             Availability availability
     ) {
         var commands = Commands.literal("touhou");
-        var legacy = Commands.literal("touhou");
         commands.then(new AboutCommandService().build());
         commands.then(new RecipeCommandService().build());
         commands.then(new SettingsCommandService().build());
-
-        commands.then(Commands.literal("guidebook")
-                .then(migrate(legacy, "open", new LoadRootGuidePageCommandService())));
+        commands.then(new LoadRootGuidePageCommandService().playerCommand());
         commands.then(Commands.literal("media")
-                .then(Commands.literal("music")
-                        .then(migrate(legacy, "set", new SetMusicCommandService()))
-                        .then(migrate(legacy, "convert_midi", new ParseMidiCommandService())))
-                .then(migrate(legacy, "video", new VideoCommandService())));
-        commands.then(Commands.literal("danmaku")
+                .then(Commands.literal("music").then(new SetMusicCommandService().build())));
+        commands.then(Commands.literal("danmaku").requires(PermissionPredicates.isGameMasters())
                 .then(Commands.literal("give")
-                        .then(migrate(legacy, "pattern", new GetPatternCardCommandService()))
-                        .then(migrate(legacy, "spellcard", new GetSpellcardWithConfigCommandService())))
-                .then(migrate(legacy, "cast", new CastPatternCommandService())));
-        commands.then(Commands.literal("item")
-                .then(Commands.literal("property")
-                        .then(migrate(legacy, "food", new WithFoodPropertyCommandService()))
-                        .then(migrate(legacy, "beverage", new WithBeveragePropertyCommandService()))));
-        commands.then(Commands.literal("registry").requires(PermissionPredicates.isGameMasters())
-                .then(migrate(legacy, "entry", new RegistryCommandService()))
-                .then(migrate(legacy, "tag", new RegistryTagCommandService())));
+                        .then(new GetPatternCardCommandService().build())
+                        .then(new GetSpellcardWithConfigCommandService().build()))
+                .then(new CastPatternCommandService().build()));
 
-        var world = Commands.literal("world")
+        var world = Commands.literal("world").requires(PermissionPredicates.isGameMasters())
                 .then(LunarCityCommand.build())
-                .then(Commands.literal("dream")
-                        .then(migrate(legacy, "grid", new DreamGridCommandService())));
+                .then(Commands.literal("dream").then(new DreamGridCommandService().build()));
         if (availability.gensokyo()) {
-            var gensokyo = GensokyoRegenerator.command()
-                    .then(migrate(legacy, "settlement", new SettlementCommandService(registryAccess)))
-                    .then(migrate(legacy, "teleport", new TeleportLandmarkCommandService()))
-                    .then(migrate(legacy, "pregenerate", new cc.thonly.reverie_dreams.command.service.GensokyoPregenerateCommandService()));
-            legacy.then(GensokyoRegenerator.legacyCommand());
-            world.then(gensokyo);
+            world.then(GensokyoRegenerator.command()
+                    .then(new SettlementCommandService(registryAccess).build())
+                    .then(new TeleportLandmarkCommandService().build())
+                    .then(new cc.thonly.reverie_dreams.command.service.GensokyoPregenerateCommandService().build()));
         }
         commands.then(world);
+        if (availability.gensokyo()) {
+            commands.then(ResidentPrototype.challengeCommand());
+            commands.then(cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestCommands.playerCommand());
+        }
 
-        var admin = Commands.literal("admin")
-                .then(Commands.literal("config")
-                        .then(migrate(legacy, "reload", new ReloadConfigCommandService())));
+        var admin = Commands.literal("admin").requires(PermissionPredicates.isGameMasters())
+                .then(Commands.literal("config").then(new ReloadConfigCommandService().build()))
+                .then(Commands.literal("media")
+                        .then(Commands.literal("music").then(new ParseMidiCommandService().build()))
+                        .then(new VideoCommandService().build()))
+                .then(Commands.literal("item").then(new ItemPropertyCommandService().build()))
+                .then(Commands.literal("registry")
+                        .then(new RegistryCommandService().build())
+                        .then(new RegistryTagCommandService().build()))
+                .then(Commands.literal("guidebook").then(new LoadRootGuidePageCommandService().build()))
+                .then(Commands.literal("diagnostics")
+                        .then(new cc.thonly.reverie_dreams.command.service.YoukaiSpawnCommandService().build())
+                        .then(Commands.literal("blockstate").then(GensokyoRegenerator.blockStateCheck())));
         if (availability.polymer()) {
-            admin.then(Commands.literal("polymer")
-                    .then(Commands.literal("skins")
-                            .then(migrate(legacy, "cache", new CacheSkinsCommandService()))));
+            admin.then(Commands.literal("polymer").then(Commands.literal("skins")
+                    .then(new CacheSkinsCommandService().build())));
         }
         commands.then(admin);
 
         var debug = Commands.literal("debug").requires(PermissionPredicates.isGameMasters());
         if (availability.debug()) {
-            debug.then(Commands.literal("loot")
-                    .then(migrate(legacy, "chest", new DebugLootChestCommandService(registryAccess))));
-            debug.then(Commands.literal("recipe")
-                    .then(migrate(legacy, "block", new DebugRecipeBlockCommandService())));
-            debug.then(Commands.literal("dyeItem")
-                    .then(migrate(legacy, "reset_cooldown", new DebugResetItemCooldownCommandService())));
-            debug.then(Commands.literal("craftengine")
-                    .then(migrate(legacy, "generate", new DebugCraftEngineCommandService())));
+            debug.then(Commands.literal("loot").then(new DebugLootChestCommandService(registryAccess).build()));
+            debug.then(Commands.literal("recipe").then(new DebugRecipeBlockCommandService().build()));
+            debug.then(Commands.literal("item").then(new DebugResetItemCooldownCommandService().build()));
+            debug.then(Commands.literal("craftengine").then(new DebugCraftEngineCommandService().build()));
             if (availability.buildDebug()) {
-                debug.then(Commands.literal("test")
-                        .then(migrate(legacy, "effect_holders", new DebugTestCommandService())));
+                debug.then(Commands.literal("test").then(new DebugTestCommandService().build()));
             }
         }
         if (availability.devEnvironment()) {
-            debug.then(Commands.literal("restaurant")
-                    .then(migrate(legacy, "setup", new DebugRestaurantCommandService())));
-        }
-        if (!debug.getArguments().isEmpty()) {
-            commands.then(debug);
-        }
+            debug.then(Commands.literal("restaurant").then(new DebugRestaurantCommandService().build()));
 
-        var help = new HelpCommandService(dispatcher, commands.build());
+        }
+        if (availability.gensokyo()) debug.then(ResidentPrototype.command());
+        if (!debug.getArguments().isEmpty()) commands.then(debug);
+
+        var help = new HelpCommandService(dispatcher);
         var root = Commands.literal("touhou").executes(help::showOverview).then(help.build());
-        for (var child : commands.getArguments()) {
-            // The legacy registry argument is merged below. Keep it out of the help tree.
-            root.then(named(child.getName(), (LiteralCommandNode<CommandSourceStack>) child));
-        }
-        for (var child : legacy.getArguments()) {
-            root.then(child);
-        }
+        commands.getArguments().forEach(root::then);
         return root;
-    }
-
-    private static LiteralArgumentBuilder<CommandSourceStack> migrate(
-            LiteralArgumentBuilder<CommandSourceStack> legacy, String name, CommandService service
-    ) {
-        var original = service.build().build();
-        legacy.then(original);
-        return named(name, original);
-    }
-
-    private static LiteralArgumentBuilder<CommandSourceStack> named(
-            String name, LiteralCommandNode<CommandSourceStack> original
-    ) {
-        var builder = Commands.literal(name).requires(original.getRequirement()).executes(original.getCommand());
-        original.getChildren().forEach(builder::then);
-        return builder;
     }
 }

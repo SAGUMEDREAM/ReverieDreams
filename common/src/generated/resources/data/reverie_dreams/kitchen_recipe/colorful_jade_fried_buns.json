@@ -1,18 +1,18 @@
 {
-  "recipe_type": "reverie_dreams:frying_pan",
+  "cost_time": 8.0,
   "ingredients": [
     {
-      "id": "minecraft:brown_mushroom",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:brown_mushroom"
     },
     {
-      "id": "reverie_dreams:ingredient/black_pork",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/black_pork"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/colorful_jade_fried_buns",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/colorful_jade_fried_buns"
   },
-  "cost_time": 8.0
+  "recipe_type": "reverie_dreams:frying_pan"
 }

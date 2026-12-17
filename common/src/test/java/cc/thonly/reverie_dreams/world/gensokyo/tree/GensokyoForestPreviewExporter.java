@@ -68,15 +68,24 @@ public final class GensokyoForestPreviewExporter {
         var rocks = BuiltInRegistries.FEATURE.containsKey(rockId) ? (GensokyoRockFeature) BuiltInRegistries.FEATURE.getValue(rockId)
                 : new GensokyoRockFeature(GensokyoRockConfiguration.CODEC);
         if (!BuiltInRegistries.FEATURE.containsKey(rockId)) registerHeadlessFeature("gensokyo_rock", rocks);
+        var fungiId = GensokyoForestBootstrap.id("magic_forest_fungi");
+        var fungi = BuiltInRegistries.FEATURE.containsKey(fungiId)
+                ? (MagicForestFungiFeature) BuiltInRegistries.FEATURE.getValue(fungiId)
+                : new MagicForestFungiFeature(net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration.CODEC);
+        if (!BuiltInRegistries.FEATURE.containsKey(fungiId)) registerHeadlessFeature("magic_forest_fungi", fungi);
         var vanilla = VanillaRegistries.createLookup();
-        var jungleVines = new cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration(
+        var jungleVines = BuiltInRegistries.FEATURE.containsKey(GensokyoForestBootstrap.id("gensokyo_jungle_vines"))
+                ? (cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration) BuiltInRegistries.FEATURE.getValue(GensokyoForestBootstrap.id("gensokyo_jungle_vines"))
+                : new cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration(
                 net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC, false);
-        var jungleFallen = new cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration(
+        var jungleFallen = BuiltInRegistries.FEATURE.containsKey(GensokyoForestBootstrap.id("gensokyo_jungle_fallen_log"))
+                ? (cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration) BuiltInRegistries.FEATURE.getValue(GensokyoForestBootstrap.id("gensokyo_jungle_fallen_log"))
+                : new cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration(
                 net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC, true);
-        registerHeadlessFeature("gensokyo_jungle_vines", jungleVines);
-        registerHeadlessFeature("gensokyo_jungle_fallen_log", jungleFallen);
+        if (!BuiltInRegistries.FEATURE.containsKey(GensokyoForestBootstrap.id("gensokyo_jungle_vines"))) registerHeadlessFeature("gensokyo_jungle_vines", jungleVines);
+        if (!BuiltInRegistries.FEATURE.containsKey(GensokyoForestBootstrap.id("gensokyo_jungle_fallen_log"))) registerHeadlessFeature("gensokyo_jungle_fallen_log", jungleFallen);
         var builder = new RegistrySetBuilder()
-                .add(Registries.CONFIGURED_FEATURE, context -> { MaplePreviewFixture.configured(context); GensokyoForestBootstrap.configured(context, feature); GensokyoUnderstoryBootstrap.configured(context, understory); MagicMushroomBootstrap.configured(context, mushrooms); GensokyoRockBootstrap.configured(context, rocks); cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration.configured(context, jungleVines, jungleFallen); })
+                .add(Registries.CONFIGURED_FEATURE, context -> { MaplePreviewFixture.configured(context); GensokyoForestBootstrap.configured(context, feature); GensokyoUnderstoryBootstrap.configured(context, understory); MagicMushroomBootstrap.configured(context, mushrooms); MagicMushroomBootstrap.fungi(context, fungi); GensokyoRockBootstrap.configured(context, rocks); cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration.configured(context, jungleVines, jungleFallen); })
                 .add(Registries.PLACED_FEATURE, context -> { MaplePreviewFixture.placed(context); GensokyoForestBootstrap.placed(context); GensokyoUnderstoryBootstrap.placed(context); MagicMushroomBootstrap.placed(context); GensokyoRockBootstrap.placed(context); cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration.placed(context); })
                 .add(Registries.BIOME, context -> { MaplePreviewFixture.biome(context); GensokyoForestBootstrap.biomes(context); });
         registries = RegistryPatchGenerator.createLookup(CompletableFuture.completedFuture(vanilla), builder).join().full();

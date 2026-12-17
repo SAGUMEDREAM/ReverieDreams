@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:cooking_pot",
+  "cost_time": 8.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/chestnut",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/chestnut"
     },
     {
-      "id": "minecraft:brown_mushroom",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:brown_mushroom"
     },
     {
-      "id": "reverie_dreams:ingredient/truffle",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/truffle"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/tianshi_braised_chestnut_mushrooms",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/tianshi_braised_chestnut_mushrooms"
   },
-  "cost_time": 8.0
+  "recipe_type": "reverie_dreams:cooking_pot"
 }

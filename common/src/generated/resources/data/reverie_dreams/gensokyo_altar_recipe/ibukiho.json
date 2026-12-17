@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:honey_bottle",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:honey_bottle"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:ibukiho"
   },
   "slots": [
     {
-      "id": "minecraft:gold_ingot",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:gold_ingot",
-      "count": 5
+      "count": 5,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:sugar",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:sugar"
     },
     {
-      "id": "minecraft:redstone",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:redstone"
     },
     {
-      "id": "minecraft:ghast_tear",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:ghast_tear"
     },
     {
-      "id": "minecraft:diamond",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:diamond"
     },
     {
-      "id": "minecraft:blaze_rod",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:blaze_rod"
     },
     {
-      "id": "minecraft:fermented_spider_eye",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:fermented_spider_eye"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:ibukiho",
-    "count": 1
-  }
+  ]
 }

@@ -1,8 +1,8 @@
 {
-  "order": 45,
   "kind": "water_region",
-  "x": 11136,
-  "z": 2816,
   "name": "landmark.reverie_dreams.okihori",
-  "note": "landmark.reverie_dreams.okihori.note"
+  "note": "landmark.reverie_dreams.okihori.note",
+  "order": 45,
+  "x": 11136,
+  "z": 2816
 }

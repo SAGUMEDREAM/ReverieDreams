@@ -1,51 +1,51 @@
 {
   "core": {
-    "id": "reverie_dreams:role_card",
-    "count": 1
-  },
-  "slots": [
-    {
-      "id": "reverie_dreams:point",
-      "count": 14
-    },
-    {
-      "id": "reverie_dreams:point",
-      "count": 15
-    },
-    {
-      "id": "minecraft:leather",
-      "count": 26
-    },
-    {
-      "id": "reverie_dreams:point",
-      "count": 16
-    },
-    {
-      "id": "reverie_dreams:power",
-      "count": 18
-    },
-    {
-      "id": "minecraft:porkchop",
-      "count": 20
-    },
-    {
-      "id": "reverie_dreams:power",
-      "count": 19
-    },
-    {
-      "id": "reverie_dreams:power",
-      "count": 20
-    }
-  ],
-  "output": {
-    "id": "reverie_dreams:role_card",
     "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "output": {
     "components": {
+      "minecraft:dyed_color": 7252587,
       "minecraft:item_name": {
         "translate": "reverie_dreams.juuouen_role_card"
       },
-      "minecraft:dyed_color": 7252587,
       "reverie_dreams:role_card_id": "reverie_dreams:juuouen"
+    },
+    "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "slots": [
+    {
+      "count": 14,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 15,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 26,
+      "id": "minecraft:leather"
+    },
+    {
+      "count": 16,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 18,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 20,
+      "id": "minecraft:porkchop"
+    },
+    {
+      "count": 19,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 20,
+      "id": "reverie_dreams:power"
     }
-  }
+  ]
 }

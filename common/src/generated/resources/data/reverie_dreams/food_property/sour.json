@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:sour",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/lemon",
@@ -7,5 +6,6 @@
       "reverie_dreams:cuisine/refreshing_pudding",
       "reverie_dreams:cuisine/burnt_pudding"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:sour"
 }

@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:cooking_pot",
+  "cost_time": 12.0,
   "ingredients": [
     {
-      "id": "minecraft:pufferfish",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:pufferfish"
     },
     {
-      "id": "reverie_dreams:ingredient/hagfish",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/hagfish"
     },
     {
-      "id": "minecraft:kelp",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:kelp"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/snow_white",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/snow_white"
   },
-  "cost_time": 12.0
+  "recipe_type": "reverie_dreams:cooking_pot"
 }

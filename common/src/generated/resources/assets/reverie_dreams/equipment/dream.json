@@ -1,11 +1,11 @@
 {
   "layers": {
-    "humanoid": [
+    "horse_body": [
       {
         "texture": "reverie_dreams:dream"
       }
     ],
-    "humanoid_leggings": [
+    "humanoid": [
       {
         "texture": "reverie_dreams:dream"
       }
@@ -15,7 +15,7 @@
         "texture": "reverie_dreams:dream"
       }
     ],
-    "horse_body": [
+    "humanoid_leggings": [
       {
         "texture": "reverie_dreams:dream"
       }

@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 祝风御币。
  *
- * <p>下雨时攻击有更高概率释放风弹。潜行并持续使用 10 秒可发动
+ * <p>下雨时攻击有更高概率释放风弹。潜行并持续使用 5 秒可发动
  * “风之祝福”，消耗饥饿值并为周围非敌对生物提供幸运与生命恢复。</p>
  */
 public class WindBlessingCane extends SwordItem {
@@ -39,13 +39,13 @@ public class WindBlessingCane extends SwordItem {
     );
 
     private static final float BASE_WIND_CHARGE_CHANCE = 0.33F;
-    private static final float RAIN_WIND_CHARGE_CHANCE = 0.66F;
+    private static final float RAIN_WIND_CHARGE_CHANCE = 0.50F;
     private static final int BLESSING_USE_TICKS = 20 * 5;
     private static final int BLESSING_COOLDOWN_TICKS = 20 * 360;
     private static final float BLESSING_HUNGER_COST = 5.0F; // 25% of a full 20-point hunger bar
     private static final double BLESSING_RADIUS = 24.0D;
     private static final int BLESSING_LUCK_TICKS = 20 * 60 * 3;
-    private static final int BLESSING_REGENERATION_TICKS = 20 * 90;
+    private static final int BLESSING_REGENERATION_TICKS = 20 * 60;
 
     public WindBlessingCane(float attackDamage, float attackSpeed, Properties settings) {
         super(WIND_BLESSING_CANE, attackDamage, attackSpeed, settings);

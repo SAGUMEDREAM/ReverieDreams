@@ -36,6 +36,8 @@ public final class DreamTravel {
         if (!teleport(player, dream, destination)) return false;
         ((DreamSleepAnchor) player).reverie_dreams$setDreamEntryBed(entry);
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 5));
+        cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestEvents.report(player,
+                cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuest.Event.DREAM_ENTER, RDBuiltinLevels.DREAM_WORLD.identifier(), 1);
         return true;
     }
 
@@ -57,7 +59,10 @@ public final class DreamTravel {
             destination = findSafeLanding(player, overworld, overworld.getRespawnData().pos(), 8);
         }
         if (destination.isEmpty()) return blocked(player);
-        return teleport(player, overworld, destination.get());
+        if (!teleport(player, overworld, destination.get())) return false;
+        cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestEvents.report(player,
+                cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuest.Event.DREAM_EXIT, RDBuiltinLevels.DREAM_WORLD.identifier(), 1);
+        return true;
     }
 
     private static Optional<Vec3> findBedExit(ServerPlayer player, ServerLevel level, BlockPos head) {

@@ -38,7 +38,8 @@ public class IronBarItem extends Item {
         double dx = attacker.getX() - target.getX();
         double dz = attacker.getZ() - target.getZ();
 
-        target.knockback(this.knockbackStrength, dx, dz);
+        double strength = attacker.isShiftKeyDown() ? DEFAULT_KNOCKBACK_STRENGTH : this.knockbackStrength;
+        target.knockback(strength, dx, dz);
         SoundEventPlayUtils.playSound(target.level(), target, this.getAttackSound(), SoundSource.NEUTRAL);
     }
 

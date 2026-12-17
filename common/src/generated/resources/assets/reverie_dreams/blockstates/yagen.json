@@ -1,11 +1,11 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "reverie_dreams:block/set2/yagen"
-    },
     "facing=east": {
       "model": "reverie_dreams:block/set2/yagen",
       "y": 90
+    },
+    "facing=north": {
+      "model": "reverie_dreams:block/set2/yagen"
     },
     "facing=south": {
       "model": "reverie_dreams:block/set2/yagen",

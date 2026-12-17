@@ -1,21 +1,21 @@
 {
+  "cost_time": 1320,
   "materials": [
     {
-      "id": "minecraft:rabbit_foot",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:rabbit_foot"
     },
     {
-      "id": "minecraft:red_mushroom",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:red_mushroom"
     },
     {
-      "id": "minecraft:quartz",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:quartz"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/tengu_dance",
-    "count": 1
-  },
-  "cost_time": 1320
+    "count": 1,
+    "id": "reverie_dreams:beverage/tengu_dance"
+  }
 }

@@ -1,21 +1,21 @@
 {
+  "cost_time": 1120,
   "materials": [
     {
-      "id": "minecraft:gold_ingot",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "reverie_dreams:ingredient/sticky_rice",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/sticky_rice"
     },
     {
-      "id": "reverie_dreams:ingredient/sticky_rice",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/sticky_rice"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/otter_festival",
-    "count": 1
-  },
-  "cost_time": 1120
+    "count": 1,
+    "id": "reverie_dreams:beverage/otter_festival"
+  }
 }

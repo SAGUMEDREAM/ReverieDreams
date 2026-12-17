@@ -1,43 +1,43 @@
 {
-  "dye": {
-    "id": "minecraft:magenta_dye",
-    "count": 4
-  },
   "core": {
-    "id": "reverie_dreams:danmaku_core",
-    "count": 4
+    "count": 4,
+    "id": "reverie_dreams:danmaku_core"
   },
-  "power": {
-    "id": "reverie_dreams:power",
-    "count": 35
-  },
-  "point": {
-    "id": "reverie_dreams:point",
-    "count": 35
+  "dye": {
+    "count": 4,
+    "id": "minecraft:magenta_dye"
   },
   "material": {
-    "id": "reverie_dreams:danmaku_shape_blueprint",
-    "count": 1,
     "components": {
       "reverie_dreams:shape": {
-        "id": "reverie_dreams:danmaku/kunai",
-        "count": 1
+        "count": 1,
+        "id": "reverie_dreams:danmaku/kunai"
       }
-    }
+    },
+    "count": 1,
+    "id": "reverie_dreams:danmaku_shape_blueprint"
   },
   "output": {
-    "id": "reverie_dreams:danmaku/kunai",
-    "count": 1,
     "components": {
-      "minecraft:item_name": {
-        "translate": "item.reverie_dreams.danmaku.kunai",
-        "color": "#FF2DD9"
-      },
       "minecraft:dyed_color": 15082670,
+      "minecraft:item_name": {
+        "color": "#FF2DD9",
+        "translate": "item.reverie_dreams.danmaku.kunai"
+      },
       "minecraft:use_cooldown": {
-        "seconds": 0.5,
-        "cooldown_group": "minecraft:201fbc06-48a6-3942-8213-c22af31e973a"
+        "cooldown_group": "minecraft:201fbc06-48a6-3942-8213-c22af31e973a",
+        "seconds": 0.5
       }
-    }
+    },
+    "count": 1,
+    "id": "reverie_dreams:danmaku/kunai"
+  },
+  "point": {
+    "count": 35,
+    "id": "reverie_dreams:point"
+  },
+  "power": {
+    "count": 35,
+    "id": "reverie_dreams:power"
   }
 }

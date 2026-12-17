@@ -13,6 +13,7 @@ import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.entity.npc.NPCCompanionEntity;
 import cc.thonly.reverie_dreams.entity.projectile.BaguaFireball;
 import cc.thonly.reverie_dreams.entity.projectile.ThrownExorcismPaper;
+import cc.thonly.reverie_dreams.entity.projectile.ThrownSealingOfuda;
 import cc.thonly.reverie_dreams.entity.projectile.ThrownIceBlock;
 import cc.thonly.reverie_dreams.entity.projectile.ThrownIceSnowball;
 import cc.thonly.reverie_dreams.entity.projectile.ThrownTouhouTrident;
@@ -24,6 +25,7 @@ import cc.thonly.reverie_dreams.registry.MCBuiltInRegistries;
 import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
 import cc.thonly.reverie_dreams.registry.delegate.ItemDelegate;
 import cc.thonly.reverie_dreams.util.PlatformContext;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity;
 import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.registries.RegistrySupplier;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -68,6 +70,14 @@ public class RDEntityTypes {
             () -> EntityType.Builder.of(NPCCompanionEntity::new, MobCategory.MISC)
                     .ridingOffset(-0.6F),
             BaseNPCLikeEntity::createLivingAttributes);
+    public static final RegistrySupplier<EntityType<ResidentEntity>> GENSOKYO_NPC = registerEntity("gensokyo_npc",
+            () -> EntityType.Builder.of(ResidentEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F).eyeHeight(1.62F).noSummon().noLootTable().clientTrackingRange(8),
+            () -> Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.25));
+    public static final RegistrySupplier<EntityType<ArmorStand>> NPC_PROTOTYPE_TARGET = registerEntity("npc_prototype_target",
+            () -> EntityType.Builder.<ArmorStand>of(ArmorStand::new, MobCategory.MISC)
+                    .sized(0.5F, 1.975F).noSave().noSummon().noLootTable().clientTrackingRange(8),
+            LivingEntity::createLivingAttributes);
     public static final RegistrySupplier<EntityType<DanmakuEntity>> DANMAKU = registerEntity("danmaku_bullet",
             () -> EntityType.Builder.<DanmakuEntity>of(DanmakuEntity::new, MobCategory.MISC)
                     .sized(0.5f, 0.5f)
@@ -290,7 +300,7 @@ public class RDEntityTypes {
             MushroomMonster::createAttributes
     );
     public static RegistrySupplier<EntityType<WildPig>> WILD_PIG = registerEntityWithSpawnEgg("wild_pig", 0x795238,
-            () -> EntityType.Builder.of(WildPig::new, MobCategory.MONSTER)
+            () -> EntityType.Builder.of(WildPig::new, MobCategory.CREATURE)
                     .sized(0.9F, 0.9F),
             () -> {
                 AttributeSupplier.Builder builder = Animal.createAnimalAttributes()
@@ -356,6 +366,9 @@ public class RDEntityTypes {
                     .updateInterval(10),
             null
     );
+    public static final RegistrySupplier<EntityType<ThrownSealingOfuda>> THROWN_SEALING_OFUDA = registerEntity("thrown_sealing_ofuda",
+            () -> EntityType.Builder.<ThrownSealingOfuda>of(ThrownSealingOfuda::new, MobCategory.MISC)
+                    .noLootTable().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(5), null);
     public static final RegistrySupplier<EntityType<BaguaFireball>> BAGUA_FIREBALL = registerEntity("bagua_fireball",
             () -> EntityType.Builder.<BaguaFireball>of(BaguaFireball::new, MobCategory.MISC)
                     .noLootTable()

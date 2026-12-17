@@ -2,22 +2,20 @@
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_material": {
-      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": [
-              "minecraft:iron_chain"
-            ]
+            "items": "minecraft:iron_chain"
           }
         ]
-      }
+      },
+      "trigger": "minecraft:inventory_changed"
     },
     "has_the_recipe": {
-      "trigger": "minecraft:recipe_unlocked",
       "conditions": {
         "recipe": "reverie_dreams:jizaikagi"
-      }
+      },
+      "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [

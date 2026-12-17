@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:mid_alcohol",
   "properties": {
     "values": [
       "reverie_dreams:beverage/sun_moon_star",
@@ -16,5 +15,6 @@
       "reverie_dreams:beverage/qilin",
       "reverie_dreams:beverage/space_beer"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:mid_alcohol"
 }

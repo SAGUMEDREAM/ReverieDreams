@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:steamer",
+  "cost_time": 8.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/grape",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/grape"
     },
     {
-      "id": "reverie_dreams:ingredient/grape",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/grape"
     },
     {
-      "id": "reverie_dreams:ingredient/lemon",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/lemon"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/refreshing_pudding",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/refreshing_pudding"
   },
-  "cost_time": 8.0
+  "recipe_type": "reverie_dreams:steamer"
 }

@@ -18,6 +18,8 @@ import java.util.*;
 final class HumanFarmTemplates {
     private final int width,depth;
     private final Map<BlockPos,BlockState> blocks=new LinkedHashMap<>();
+    private final List<Roof> roofs=new ArrayList<>();
+    private record Roof(int x,int z,int width,int depth,int y,boolean warm,boolean hip) {}
     private HumanFarmTemplates(int width,int depth){this.width=width;this.depth=depth;}
 
     static Map<String,CompoundTag> create(Path directory) throws IOException {
@@ -30,8 +32,8 @@ final class HumanFarmTemplates {
                 case "F1"->{b.house(4,6,15,11,11,true,true,1);b.shed(19,12,4,6);b.dryingRack(7,19);}
                 case "F2"->{b.house(3,6,21,9,13,false,false,1);b.shed(3,15,7,4);b.store(21,16);}
                 case "F3"->{b.house(4,13,20,10,15,true,true,1);b.house(4,5,9,9,8,true,false,1);b.door(8,2,13);b.dryingRack(18,7);}
-                case "F4"->{b.house(3,8,13,11,9,false,true,1);b.house(21,13,7,8,24,false,false,2);b.store(23,16);b.steps(24,12,2);b.dryingRack(5,23);}
-                case "W1"->{b.house(8,13,19,11,23,false,true,1);b.tower(14,9,6,6,16,false);b.rotor(17,15,6,7,4,14);b.store(10,19);}
+                case "F4"->{b.house(3,8,13,11,9,false,true,1);b.house(21,13,7,8,24,false,false,2);b.store(23,3,16);b.steps(24,12,2);b.dryingRack(5,23);}
+                case "W1"->{b.house(8,13,19,11,23,false,true,1);b.tower(14,9,6,6,16,false);b.rotor(17,15,6,7,4,14);b.store(10,2,19);}
                 case "W2"->{b.tower(11,10,8,8,17,true);b.rotor(15,16,7,6,8,16);b.shed(20,18,6,6);b.store(22,21);}
             }
             result.put("farm_"+id.toLowerCase(Locale.ROOT),b.export(source));
@@ -61,13 +63,19 @@ final class HumanFarmTemplates {
     }
 
     private void roof(int x,int z,int w,int d,int y,boolean warm,boolean hip) {
+        roofs.add(new Roof(x,z,w,d,y,warm,hip));
+    }
+
+    private void roofBlocks(int x,int z,int w,int d,int y,boolean warm,boolean hip) {
         var stair=warm?RDWoodBlocks.GINKGO_BUNDLE.stairs().asBlock():Blocks.DEEPSLATE_TILE_STAIRS;
         var slab=warm?RDWoodBlocks.GINKGO_BUNDLE.slab().asBlock():Blocks.DEEPSLATE_TILE_SLAB;
+        var fill=warm?RDWoodBlocks.GINKGO_BUNDLE.planks().asBlock():Blocks.DEEPSLATE_TILES;
         for(int a=0;a<w;a++)for(int c=0;c<d;c++) {
             int rise=Math.min(c,d-1-c);if(hip)rise=Math.min(rise,Math.min(a,w-1-a));
             Direction facing=c<d/2?Direction.SOUTH:Direction.NORTH;
             if(hip&&Math.min(a,w-1-a)<Math.min(c,d-1-c))facing=a<w/2?Direction.EAST:Direction.WEST;
             boolean ridge=rise==Math.min((d-1)/2,hip?(w-1)/2:1000);
+            for(int yy=y;yy<y+rise;yy++)set(x+a,yy,z+c,fill);
             set(x+a,y+rise,z+c,ridge?slab.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM):stair.defaultBlockState().setValue(StairBlock.FACING,facing));
             if(!hip&&(a==1||a==w-2))for(int yy=y;yy<y+rise;yy++)set(x+a,yy,z+c,Blocks.SPRUCE_PLANKS);
         }
@@ -80,7 +88,10 @@ final class HumanFarmTemplates {
         store(x+1,z+d-2);
     }
     private void store(int x,int z) {
-        set(x,1,z,Blocks.HAY_BLOCK);set(x+1,1,z,Blocks.BARREL);set(x,2,z,Blocks.HAY_BLOCK);
+        store(x,1,z);
+    }
+    private void store(int x,int y,int z) {
+        set(x,y,z,Blocks.HAY_BLOCK);set(x+1,y,z,Blocks.BARREL);set(x,y+1,z,Blocks.HAY_BLOCK);
     }
     private void dryingRack(int x,int z) {
         for(int a:new int[]{x,x+5})for(int y=1;y<=3;y++)set(a,y,z,Blocks.SPRUCE_FENCE.defaultBlockState().setValue(FenceBlock.EAST,a==x).setValue(FenceBlock.WEST,a!=x));
@@ -106,6 +117,7 @@ final class HumanFarmTemplates {
         }
         roof(x-1,z-1,w+2,d+2,h,false,true);
         if(!open)door(x+w/2,2,z);
+        steps(x+w/2,z-1,1);
     }
     private void rotor(int cx,int cy,int z,int radius,int count,int back) {
         for(int zz=z;zz<=back;zz++)set(cx,cy,zz,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.Z));
@@ -148,6 +160,8 @@ final class HumanFarmTemplates {
     }
     private static ListTag pos(int x,int y,int z){var p=new ListTag();p.add(IntTag.valueOf(x));p.add(IntTag.valueOf(y));p.add(IntTag.valueOf(z));return p;}
     private CompoundTag export(CompoundTag source) {
+        // Finish intersecting walls first, then close the roof volumes over their shared seams.
+        for(var roof:roofs)roofBlocks(roof.x(),roof.z(),roof.width(),roof.depth(),roof.y(),roof.warm(),roof.hip());
         var result=new CompoundTag();var palette=new ListTag();var entries=new ListTag();var indices=new LinkedHashMap<BlockState,Integer>();
         blocks.forEach((p,state)->{
             int index=indices.computeIfAbsent(state,s->{palette.add(NbtUtils.writeBlockState(s));return indices.size();});
@@ -160,7 +174,7 @@ final class HumanFarmTemplates {
         });
         int h=blocks.keySet().stream().mapToInt(BlockPos::getY).max().orElseThrow()+1;
         result.putInt("DataVersion",source.getIntOr("DataVersion",0));result.put("size",pos(width,h,depth));result.put("palette",palette);result.put("blocks",entries);result.put("entities",new ListTag());
-        var metadata=source.getCompoundOrEmpty("reverie_structure_metadata").copy();metadata.put("size",pos(width,h,depth));metadata.putInt("content_version",1);
+        var metadata=source.getCompoundOrEmpty("reverie_structure_metadata").copy();metadata.put("size",pos(width,h,depth));metadata.putInt("content_version",2);
         metadata.remove("content_sha256");metadata.remove("template_sha256");metadata.remove("function_points");metadata.remove("exterior_ground_columns");metadata.remove("cherry_roots");
         result.put("reverie_structure_metadata",metadata);return result;
     }

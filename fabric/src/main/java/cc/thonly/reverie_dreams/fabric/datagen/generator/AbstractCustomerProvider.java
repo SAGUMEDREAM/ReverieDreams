@@ -4,16 +4,17 @@ import cc.thonly.reverie_dreams.data.*;
 import cc.thonly.reverie_dreams.data.npc.RoleType;
 import cc.thonly.reverie_dreams.fabric.util.DataProviderHelper;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import java.util.LinkedHashMap;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviderKeys;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +24,7 @@ import java.util.concurrent.CompletableFuture;
 public abstract class AbstractCustomerProvider implements DataProvider {
     public final FabricPackOutput output;
     public final CompletableFuture<HolderLookup.Provider> future;
-    private final Map<Identifier, Customer> registries = new Object2ObjectOpenHashMap<>();
+    private final Map<Identifier, Customer> registries = new LinkedHashMap<>();
 
     public AbstractCustomerProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> future) {
         this.output = output;
@@ -36,7 +37,8 @@ public abstract class AbstractCustomerProvider implements DataProvider {
     public CompletableFuture<?> run(CachedOutput cache) {
         return this.future.thenAcceptAsync(provider -> {
             this.configured(provider);
-            DataProviderHelper.outputFile(cache, this.registries, Customer.Data.CODEC, (id, builder) -> builder.toObject(), "customer");
+            var paths = output.createPathProvider(PackOutput.Target.DATA_PACK, "customer");
+            registries.forEach((id, customer) -> DataProviderHelper.write(cache, paths.json(id), Customer.Data.CODEC, customer.toObject(), provider));
         });
     }
 
@@ -61,8 +63,7 @@ public abstract class AbstractCustomerProvider implements DataProvider {
                 new ArrayList<>(descriptions.stream().map(Component::translatable).toList()),
                 evaluation
         );
-        this.registries.put(roleType.identify(), customer);
-        BuiltInRegistryProviders.CUSTOMER.register(BuiltInRegistryProviders.CUSTOMER.createKey(roleType.identify()), customer, RegistrationInfo.BUILT_IN);
+        add(BuiltInRegistryProviders.CUSTOMER.createKey(roleType.identify()), customer);
     }
 
     public void addRare(RoleType roleType,
@@ -74,19 +75,7 @@ public abstract class AbstractCustomerProvider implements DataProvider {
                         List<String> orders,
                         List<String> descriptions,
                         CustomerEvaluation evaluation) {
-        Customer customer = new Customer(roleType,
-                true,
-                budget,
-                likes,
-                dislikes,
-                beverages,
-                new ArrayList<>(chats.stream().map(Component::translatable).toList()),
-                new ArrayList<>(orders.stream().map(Component::translatable).toList()),
-                new ArrayList<>(descriptions.stream().map(Component::translatable).toList()),
-                evaluation
-        );
-        this.registries.put(roleType.identify(), customer);
-        BuiltInRegistryProviders.CUSTOMER.register(BuiltInRegistryProviders.CUSTOMER.createKey(roleType.identify()), customer, RegistrationInfo.BUILT_IN);
+        add(roleType, true, budget, likes, dislikes, beverages, chats, orders, descriptions, evaluation);
     }
 
     public void addSimple(RoleType roleType,
@@ -98,19 +87,16 @@ public abstract class AbstractCustomerProvider implements DataProvider {
                           List<String> orders,
                           List<String> descriptions,
                           CustomerEvaluation evaluation) {
-        Customer customer = new Customer(roleType,
-                false,
-                budget,
-                likes,
-                dislikes,
-                beverages,
-                new ArrayList<>(chats.stream().map(Component::translatable).toList()),
-                new ArrayList<>(orders.stream().map(Component::translatable).toList()),
-                new ArrayList<>(descriptions.stream().map(Component::translatable).toList()),
-                evaluation
-        );
-        this.registries.put(roleType.identify(), customer);
-        BuiltInRegistryProviders.CUSTOMER.register(BuiltInRegistryProviders.CUSTOMER.createKey(roleType.identify()), customer, RegistrationInfo.BUILT_IN);
+        add(roleType, false, budget, likes, dislikes, beverages, chats, orders, descriptions, evaluation);
+    }
+
+    public Customer add(ResourceKey<Customer> key, Customer customer) {
+        if (!key.isFor(BuiltInRegistryProviderKeys.CUSTOMER)) {
+            throw new IllegalArgumentException("Expected a customer key: " + key);
+        }
+        DataProviderHelper.putUnique(registries, key.identifier(), customer, getName());
+        BuiltInRegistryProviders.CUSTOMER.register(key, customer, RegistrationInfo.BUILT_IN);
+        return customer;
     }
 
     @Override

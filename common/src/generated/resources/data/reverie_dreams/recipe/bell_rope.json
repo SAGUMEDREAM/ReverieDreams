@@ -1,17 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "S": "minecraft:string",
+    "W": "minecraft:white_wool"
+  },
   "pattern": [
     "S",
     "S",
     "W"
   ],
-  "key": {
-    "S": "minecraft:string",
-    "W": "minecraft:white_wool"
-  },
   "result": {
-    "id": "reverie_dreams:bell_rope",
-    "count": 4
+    "count": 4,
+    "id": "reverie_dreams:bell_rope"
   }
 }

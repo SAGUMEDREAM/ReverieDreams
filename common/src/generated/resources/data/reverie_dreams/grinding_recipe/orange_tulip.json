@@ -1,8 +1,7 @@
 {
   "ingredient": "minecraft:orange_tulip",
   "output": {
-    "id": "minecraft:orange_dye",
-    "count": 2
-  },
-  "work": 8
+    "count": 2,
+    "id": "minecraft:orange_dye"
+  }
 }

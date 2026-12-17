@@ -6,6 +6,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 
 public class RDBlockTags {
+    public static final TagKey<Block> RESIDENT_WORKSTATIONS = of("resident_workstations");
     public static final TagKey<Block> REACTOR_BEAM_BLOCKERS = of("reactor_beam_blockers");
     public static final TagKey<Block> REACTOR_BEAM_TRANSPARENT = of("reactor_beam_transparent");
     public static final TagKey<Block> MIN_TOOL = of("min_tool");

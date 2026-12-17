@@ -1,8 +1,7 @@
 {
   "ingredient": "reverie_dreams:dried_herbs",
   "output": {
-    "id": "reverie_dreams:herbal_powder",
-    "count": 2
-  },
-  "work": 8
+    "count": 2,
+    "id": "reverie_dreams:herbal_powder"
+  }
 }

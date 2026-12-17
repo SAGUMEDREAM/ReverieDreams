@@ -1,21 +1,21 @@
 {
+  "cost_time": 1560,
   "materials": [
     {
-      "id": "minecraft:wheat_seeds",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat_seeds"
     },
     {
-      "id": "reverie_dreams:ingredient/black_salt",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/black_salt"
     },
     {
-      "id": "reverie_dreams:ingredient/black_salt",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/black_salt"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/qi",
-    "count": 1
-  },
-  "cost_time": 1560
+    "count": 1,
+    "id": "reverie_dreams:beverage/qi"
+  }
 }

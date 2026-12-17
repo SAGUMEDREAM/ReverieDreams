@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.client;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -26,7 +27,7 @@ public final class WindCaveAmbience {
 
     public static void tick(Minecraft client) {
         var player=client.player;var level=client.level;
-        boolean inside=player!=null&&level!=null&&level.dimension().equals(RDBuiltinLevels.GENSOKYO)
+        boolean inside=player!=null&&level!=null&&GensokyoWorlds.isGensokyo(level)
                 &&contains(level.getSeaLevel(),player.getX(),player.getY(),player.getZ())
                 &&level.getBlockState(new BlockPos(3424,level.getSeaLevel()
                     +(int)Math.floor(43+(8656-player.blockPosition().getZ())*(-51.0/128)),player.blockPosition().getZ()))

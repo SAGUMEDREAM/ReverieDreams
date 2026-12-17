@@ -1,18 +1,18 @@
 {
-  "recipe_type": "reverie_dreams:grill",
+  "cost_time": 7.0,
   "ingredients": [
     {
-      "id": "minecraft:porkchop",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:porkchop"
     },
     {
-      "id": "minecraft:honey_bottle",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:honey_bottle"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/honey_bbq_pork",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/honey_bbq_pork"
   },
-  "cost_time": 7.0
+  "recipe_type": "reverie_dreams:grill"
 }

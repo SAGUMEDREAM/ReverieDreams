@@ -23,10 +23,10 @@ class GensokyoUnderstoryTest {
     private static final BlockPos ORIGIN = new BlockPos(0, 64, 0);
     @BeforeAll static void setup() { GensokyoForestPreviewExporter.registries(); VanillaTreeTags.bind(); }
 
-    @Test void allTwentyEightProfilesRoundTripAndAppendExactlyFourLayersPerBiome() {
+    @Test void allThirtyTwoProfilesRoundTripAndAppendExactlyFourLayersPerBiome() {
         var registries = GensokyoForestPreviewExporter.registries();
         var ops = registries.createSerializationContext(JsonOps.INSTANCE);
-        assertEquals(28, GensokyoUnderstoryBootstrap.PROFILES.size());
+        assertEquals(32, GensokyoUnderstoryBootstrap.PROFILES.size());
         for (var profile : GensokyoUnderstoryBootstrap.PROFILES) {
             var feature = registries.lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(profile.configured()).value();
             var json = ConfiguredFeature.DIRECT_CODEC.encodeStart(ops, feature).getOrThrow();

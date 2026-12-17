@@ -30,6 +30,7 @@ public class RDBuiltInDimensionTypes {
     public static final ResourceKey<DimensionType> DREAM_WORLD = getOrCreateRegistryKey("dream_world");
     public static final ResourceKey<DimensionType> THE_MOON = getOrCreateRegistryKey("the_moon");
     public static final ResourceKey<DimensionType> GENSOKYO = getOrCreateRegistryKey("gensokyo");
+    public static final ResourceKey<DimensionType> GENSOKYO_OVERWORLD = getOrCreateRegistryKey("gensokyo_overworld");
 
     public static void bootstrap(BootstrapContext<DimensionType> context) {
         HolderGetter<Timeline> timeLines = context.lookup(Registries.TIMELINE);
@@ -67,40 +68,9 @@ public class RDBuiltInDimensionTypes {
                 timeLines.getOrThrow(TimelineTags.IN_OVERWORLD),
                 Optional.of(clocks.getOrThrow(WorldClocks.OVERWORLD))
         ));
-        var gensokyoMap = GensokyoMapLoader.get(GensokyoChunkGenerator.DEFAULT_MAP);
-        context.register(GENSOKYO, new DimensionType(
-                false,                                  // hasFixedTime: 保留昼夜
-                true,                                   // hasSkyLight
-                false,                                  // hasCeiling
-                false,                                  // hasEnderDragonFight
-                1.0,                                    // coordinateScale
-                gensokyoMap.minY(),                      // minY
-                gensokyoMap.worldHeight(),               // height
-                gensokyoMap.worldHeight(),               // logicalHeight
-                TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("minecraft", "infiniburn_overworld")),
-                0.0f,                                   // ambientLight
-                new DimensionType.MonsterSettings(
-                        UniformInt.of(0, 7),
-                        0
-                ),
-                DimensionType.Skybox.OVERWORLD,
-                CardinalLighting.Type.DEFAULT,
-                EnvironmentAttributeMap.builder()
-                        .set(EnvironmentAttributes.FOG_COLOR, 0xC0D8FF)
-                        .set(EnvironmentAttributes.SKY_COLOR, OverworldBiomes.calculateSkyColor(0.8F))
-                        .set(EnvironmentAttributes.CLOUD_COLOR, ARGB.white(0.8F))
-                        .set(EnvironmentAttributes.CLOUD_HEIGHT, gensokyoMap.seaLevel() + 476F)
-                        .set(EnvironmentAttributes.BACKGROUND_MUSIC, BackgroundMusic.OVERWORLD)
-                        .set(EnvironmentAttributes.AMBIENT_SOUNDS, AmbientSounds.LEGACY_CAVE_SETTINGS)
-                        .set(EnvironmentAttributes.PIGLINS_ZOMBIFY, false)
-                        .set(EnvironmentAttributes.CAN_START_RAID, false)
-                        .set(EnvironmentAttributes.NETHER_PORTAL_SPAWNS_PIGLINS, false)
-                        .set(EnvironmentAttributes.BED_RULE, new BedRule(BedRule.Rule.ALWAYS, BedRule.Rule.NEVER, false, Optional.empty()))
-                        .set(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, false)
-                        .build(),
-                timeLines.getOrThrow(TimelineTags.IN_OVERWORLD),
-                Optional.of(clocks.getOrThrow(WorldClocks.OVERWORLD))
-        ));
+        context.register(GENSOKYO, gensokyo(context,
+                new BedRule(BedRule.Rule.ALWAYS, BedRule.Rule.NEVER, false, Optional.empty())));
+        context.register(GENSOKYO_OVERWORLD, gensokyo(context, BedRule.CAN_SLEEP_WHEN_DARK));
         context.register(THE_MOON, new DimensionType(
                 true,     // hasFixedTime
                 true,                 // hasSkyLight
@@ -139,6 +109,43 @@ public class RDBuiltInDimensionTypes {
                         timeLines.getOrThrow(Timelines.VILLAGER_SCHEDULE), timeLines.getOrThrow(Timelines.EARLY_GAME)),
                 Optional.of(clocks.getOrThrow(WorldClocks.OVERWORLD))
         ));
+    }
+
+    private static DimensionType gensokyo(BootstrapContext<DimensionType> context, BedRule bedRule) {
+        var gensokyoMap = GensokyoMapLoader.get(GensokyoChunkGenerator.DEFAULT_MAP);
+        return new DimensionType(
+                false,                                  // hasFixedTime: 保留昼夜
+                true,                                   // hasSkyLight
+                false,                                  // hasCeiling
+                false,                                  // hasEnderDragonFight
+                1.0,                                    // coordinateScale
+                gensokyoMap.minY(),                      // minY
+                gensokyoMap.worldHeight(),               // height
+                gensokyoMap.worldHeight(),               // logicalHeight
+                TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("minecraft", "infiniburn_overworld")),
+                0.0f,                                   // ambientLight
+                new DimensionType.MonsterSettings(
+                        UniformInt.of(0, 7),
+                        0
+                ),
+                DimensionType.Skybox.OVERWORLD,
+                CardinalLighting.Type.DEFAULT,
+                EnvironmentAttributeMap.builder()
+                        .set(EnvironmentAttributes.FOG_COLOR, 0xC0D8FF)
+                        .set(EnvironmentAttributes.SKY_COLOR, OverworldBiomes.calculateSkyColor(0.8F))
+                        .set(EnvironmentAttributes.CLOUD_COLOR, ARGB.white(0.8F))
+                        .set(EnvironmentAttributes.CLOUD_HEIGHT, gensokyoMap.seaLevel() + 476F)
+                        .set(EnvironmentAttributes.BACKGROUND_MUSIC, BackgroundMusic.OVERWORLD)
+                        .set(EnvironmentAttributes.AMBIENT_SOUNDS, AmbientSounds.LEGACY_CAVE_SETTINGS)
+                        .set(EnvironmentAttributes.PIGLINS_ZOMBIFY, false)
+                        .set(EnvironmentAttributes.CAN_START_RAID, false)
+                        .set(EnvironmentAttributes.NETHER_PORTAL_SPAWNS_PIGLINS, false)
+                        .set(EnvironmentAttributes.BED_RULE, bedRule)
+                        .set(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, false)
+                        .build(),
+                context.lookup(Registries.TIMELINE).getOrThrow(TimelineTags.IN_OVERWORLD),
+                Optional.of(context.lookup(Registries.WORLD_CLOCK).getOrThrow(WorldClocks.OVERWORLD))
+        );
     }
 
     public static void init() {

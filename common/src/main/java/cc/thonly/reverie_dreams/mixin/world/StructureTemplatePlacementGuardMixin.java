@@ -30,7 +30,7 @@ public abstract class StructureTemplatePlacementGuardMixin {
             CallbackInfoReturnable<Boolean> cir
     ) {
         if (!(level instanceof ServerLevel serverLevel)
-                || !StructurePlacementGuard.isEnabled(serverLevel.dimension())) {
+                || !StructurePlacementGuard.isEnabled(serverLevel)) {
             return;
         }
 

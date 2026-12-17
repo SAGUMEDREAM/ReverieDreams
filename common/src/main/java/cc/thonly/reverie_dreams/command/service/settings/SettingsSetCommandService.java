@@ -9,50 +9,31 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 
 public final class SettingsSetCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("set")
-                .then(
-                        Commands.argument(
-                                        "name",
-                                        StringArgumentType.word()
-                                )
-                                .suggests(SettingsCommandService.NAME_SUGGESTIONS)
-                                .then(
-                                        Commands.argument(
-                                                        "value",
-                                                        StringArgumentType.greedyString()
-                                                )
-                                                .executes(context -> {
-                                                    CommandSourceStack source = context.getSource();
-                                                    if (!source.isPlayer()) {
-                                                        return 0;
-                                                    }
-                                                    ServerPlayer player = source.getPlayer();
-                                                    PlayerSettings settings = PlayerSettings.get(player);
-                                                    String name = StringArgumentType.getString(context, "name");
-                                                    PlayerSettings.KeyValue<?> keyValue = settings.get(name);
-                                                    if (keyValue == null) {
-                                                        source.sendFailure(Component.translatable("command.touhou.player_setting.unknown", name));
-                                                        return 0;
-                                                    }
-                                                    Object value;
-                                                    switch (keyValue.type()) {
-                                                        case BOOL -> value = BoolArgumentType.getBool(context, "value");
-                                                        case STRING -> value = StringArgumentType.getString(context, "value");
-                                                        case NUMBER -> value = DoubleArgumentType.getDouble(context, "value");
-                                                        default -> {
-                                                            return 0;
-                                                        }
-                                                    }
-                                                    settings.set(name, value);
-                                                    source.sendSystemMessage(Component.translatable("command.touhou.player_setting.set", name, value));
-                                                    return 1;
-                                                })
-                                )
-                );
+        var root = Commands.literal("set");
+        PlayerSettings.DEFINES.forEach((name, initial) -> {
+            var type = PlayerSettings.ValueType.from(initial);
+            var argument = switch (type) {
+                case BOOL -> Commands.argument("value", BoolArgumentType.bool());
+                case NUMBER -> Commands.argument("value", DoubleArgumentType.doubleArg());
+                case STRING -> Commands.argument("value", StringArgumentType.greedyString());
+            };
+            root.then(Commands.literal(name).then(argument.executes(context -> {
+                var player = context.getSource().getPlayerOrException();
+                Object value = switch (type) {
+                    case BOOL -> BoolArgumentType.getBool(context, "value");
+                    case NUMBER -> DoubleArgumentType.getDouble(context, "value");
+                    case STRING -> StringArgumentType.getString(context, "value");
+                };
+                PlayerSettings.get(player).set(name, value);
+                context.getSource().sendSuccess(() -> Component.translatable(
+                        "command.touhou.player_setting.set", name, value), false);
+                return 1;
+            })));
+        });
+        return root;
     }
 }

@@ -19,14 +19,19 @@ public class ReverieDreamsConfiguration implements ConfigData {
     public int configVersion = 1;
 
     /** Server-side policy; manual structure commands remain available when automatic upgrades are off. */
+    @ConfigEntry.Category("gameplay")
     @ConfigEntry.Gui.Excluded
     public boolean gensokyoStructureAutoUpgrade = false;
+    @ConfigEntry.Category("gameplay")
     @ConfigEntry.Gui.Excluded
     public int gensokyoStructureUpdateBudgetMs = 2;
+    @ConfigEntry.Category("gameplay")
     @ConfigEntry.Gui.Excluded
     public int gensokyoStructureUpdateMaxChunks = 1024;
+    @ConfigEntry.Category("gameplay")
     @ConfigEntry.Gui.Excluded
     public int gensokyoStructureUnloadTimeoutTicks = 1200;
+    @ConfigEntry.Category("gameplay")
     @ConfigEntry.Gui.Excluded
     public java.util.List<String> gensokyoStructureUpdateExcluded = new java.util.ArrayList<>();
 
@@ -45,6 +50,10 @@ public class ReverieDreamsConfiguration implements ConfigData {
     @ConfigEntry.Category("spawning")
     @ConfigEntry.Gui.Tooltip
     public boolean enableYouseiSpawn = true;
+
+    @ConfigEntry.Category("spawning")
+    @ConfigEntry.Gui.Tooltip
+    public boolean enableGensokyoNpcs = true;
 
     @ConfigEntry.Category("spawning")
     @ConfigEntry.Gui.Tooltip

@@ -151,7 +151,7 @@ public class RDItems {
             .durability(600)
             .repairable(ItemTags.IRON_TOOL_MATERIALS).equippableUnswappable(EquipmentSlot.OFFHAND)
             .delayedComponent(DataComponents.BLOCKS_ATTACKS, context -> new BlocksAttacks(
-                    0.25F,
+                    TenguShieldItem.BLOCK_DELAY_SECONDS,
                     1.0F,
                     List.of(new BlocksAttacks.DamageReduction(90.0F,
                             Optional.empty()
@@ -302,6 +302,7 @@ public class RDItems {
 
 
     public static void initialize() {
+        RDOfudaItems.initialize();
         cc.thonly.reverie_dreams.item.AncientIronEquipment.initialize();
         RDWorkshopItems.initialize();
         RDMedicineItems.initialize();

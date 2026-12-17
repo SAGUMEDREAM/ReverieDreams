@@ -13,6 +13,8 @@ import cc.thonly.reverie_dreams.entity.ai.goal.AvoidFireDamageEntityGoal;
 import cc.thonly.reverie_dreams.entity.ai.goal.attack.*;
 import cc.thonly.reverie_dreams.entity.npc.container.NPCFoodDataContainer;
 import cc.thonly.reverie_dreams.inventory.NPCInventoryImpl;
+import cc.thonly.reverie_dreams.loot.CoinDrops;
+import cc.thonly.reverie_dreams.loot.RDLootModifies;
 import cc.thonly.reverie_dreams.mixin.accessor.EntityTrackerAccessor;
 import cc.thonly.reverie_dreams.mixin.accessor.LivingEntityAccessor;
 import cc.thonly.reverie_dreams.mixin.accessor.ServerChunkLoadingManagerAccessor;
@@ -146,6 +148,7 @@ public abstract class BaseNPCLikeEntity extends AbstractNPCEntity implements Ran
     protected boolean saveChanged = false;
     protected boolean lockSlot = false;
     protected boolean fairyFlight = false;
+    private boolean wildDeathLootHandled;
     private static final double FAIRY_MAX_ABOVE_GROUND = 2.0;
     private static final double FAIRY_MAX_ABOVE_TARGET = 2.0;
     public @Nullable NPCFishingHook fishing;
@@ -620,6 +623,16 @@ public abstract class BaseNPCLikeEntity extends AbstractNPCEntity implements Ran
     protected void dropAllDeathLoot(ServerLevel serverLevel, DamageSource damageSource) {
         if (this.getKeepInventoryType() != KeepInventoryTypes.NOT_DROP_ANY) {
             super.dropAllDeathLoot(serverLevel, damageSource);
+        } else if (!this.isTame() && this.isDeadOrDying() && !this.wildDeathLootHandled) {
+            // Wild creatures still have authored loot. Skip equipment/backpack drops,
+            // which may contain their permanent weapons or player-supplied items.
+            this.wildDeathLootHandled = true;
+            if (this.shouldDropLoot(serverLevel)) {
+                this.dropFromLootTable(serverLevel, damageSource, this.lastHurtByPlayerMemoryTime > 0);
+                CoinDrops.drop(serverLevel, this, damageSource);
+                RDLootModifies.dropSupplementalLoot(serverLevel, this, damageSource);
+            }
+            this.dropExperience(serverLevel, damageSource.getEntity());
         }
     }
 

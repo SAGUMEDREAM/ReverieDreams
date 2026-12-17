@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=east": {
+      "model": "reverie_dreams:block/kawara_tiles",
+      "y": 90
+    },
+    "facing=north": {
       "model": "reverie_dreams:block/kawara_tiles"
+    },
+    "facing=south": {
+      "model": "reverie_dreams:block/kawara_tiles",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "reverie_dreams:block/kawara_tiles",
+      "y": 270
     }
   }
 }

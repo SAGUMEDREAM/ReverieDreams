@@ -1,18 +1,18 @@
 {
-  "recipe_type": "reverie_dreams:frying_pan",
+  "cost_time": 10.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/salmon",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/salmon"
     },
     {
-      "id": "reverie_dreams:large_bamboo_shoot",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:large_bamboo_shoot"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/pan_fried_salmon",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/pan_fried_salmon"
   },
-  "cost_time": 10.0
+  "recipe_type": "reverie_dreams:frying_pan"
 }

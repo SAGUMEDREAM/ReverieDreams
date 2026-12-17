@@ -1,8 +1,8 @@
 {
-  "order": 23,
   "kind": "site",
-  "x": 7444,
-  "z": 1676,
   "name": "landmark.reverie_dreams.sacred_asanagi_mountain",
-  "note": "landmark.reverie_dreams.sacred_asanagi_mountain.note"
+  "note": "landmark.reverie_dreams.sacred_asanagi_mountain.note",
+  "order": 23,
+  "x": 7444,
+  "z": 1676
 }

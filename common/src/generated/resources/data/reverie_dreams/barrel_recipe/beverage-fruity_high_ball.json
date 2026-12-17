@@ -1,17 +1,17 @@
 {
+  "cost_time": 600,
   "materials": [
     {
-      "id": "minecraft:wheat_seeds",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat_seeds"
     },
     {
-      "id": "reverie_dreams:ingredient/lemon",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/lemon"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/fruity_high_ball",
-    "count": 1
-  },
-  "cost_time": 600
+    "count": 1,
+    "id": "reverie_dreams:beverage/fruity_high_ball"
+  }
 }

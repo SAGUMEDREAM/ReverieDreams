@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "0490286ea35a3fe81d895e4b7bfd871b6db4b3ed1cba7ff2caca199efdb2e4a9",
+  "content_version": 2,
+  "function_points": [
+    {
+      "id": "market/reverie_dreams:human_village_dragon_statue",
+      "pos": [
+        1,
+        1,
+        2
+      ]
+    }
+  ],
+  "size": [
+    5,
+    6,
+    6
+  ],
+  "source_sha256": "4a758322eab38bc6f623c5d411d066375e5a924ddcb8e93a8ffdaf3275957ebc",
+  "template_sha256": "839eb69acf54b9166f8ee2c78210c55038d8e414ca6d273bb2003c72496ad188",
+  "version": 1
+}

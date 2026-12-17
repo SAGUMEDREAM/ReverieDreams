@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "6f1a5a3a66910637c3242948eca9137cc5cf3d925dc8114d058270b7d2f1d32b",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "daily/well/court/reverie_dreams:human_village_lot_528",
+      "pos": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "size": [
+    4,
+    5,
+    3
+  ],
+  "source_sha256": "a340d51313011e3605f90b6279aaee84f6f032df3e2b20328789c17ecc0a5978",
+  "template_sha256": "d1ec2251fae58759421b9b26a0a29d7edeadc303e8c9a6f071004e1f31411a2e",
+  "version": 1
+}

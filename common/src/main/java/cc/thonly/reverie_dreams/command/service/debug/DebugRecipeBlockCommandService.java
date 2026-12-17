@@ -22,7 +22,7 @@ import java.util.Map;
 public final class DebugRecipeBlockCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        var root = Commands.literal("debug_get_recipe_with_block")
+        var root = Commands.literal("block")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
         for (Map.Entry<String, RecipeWorkbench<?>> mapEntry : RecipeWorkbenchRegistry.entries()) {
             String key = mapEntry.getKey();
@@ -38,26 +38,23 @@ public final class DebugRecipeBlockCommandService implements CommandService {
         return root;
     }
 
-    private static <R extends BaseRecipe> int execute(RecipeWorkbench<R> recipeEntry, CommandContext<CommandSourceStack> context) {
+    private static <R extends BaseRecipe> int execute(RecipeWorkbench<R> recipeEntry, CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        if (!source.isPlayer()) {
-            return 0;
-        }
+        ServerPlayer player = source.getPlayerOrException();
         Identifier recipeId = IdentifierArgument.getId(context, "recipe_id");
         MinecraftServer server = source.getServer();
         RecipeWorkbench.SaveFunction<R> function = recipeEntry.getFunction();
         try {
             ItemStack itemStack = function.save(server.registryAccess(), recipeId, recipeEntry);
             if (itemStack == null || itemStack.isEmpty()) {
+                source.sendFailure(net.minecraft.network.chat.Component.translatable("command.failed"));
                 return 0;
             }
-            ServerPlayer player = source.getPlayer();
-            if (player != null) {
-                player.addItem(itemStack);
-            }
+            if (!player.addItem(itemStack)) player.drop(itemStack, false);
         } catch (Exception e) {
             log.error("Error: ", e);
-            throw new RuntimeException(e);
+            source.sendFailure(net.minecraft.network.chat.Component.translatable("command.failed"));
+            return 0;
         }
         return 1;
     }

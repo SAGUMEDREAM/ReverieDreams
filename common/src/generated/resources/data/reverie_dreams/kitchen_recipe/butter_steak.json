@@ -1,14 +1,14 @@
 {
-  "recipe_type": "reverie_dreams:frying_pan",
+  "cost_time": 7.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/wagyu_beef",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/wagyu_beef"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/butter_steak",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/butter_steak"
   },
-  "cost_time": 7.0
+  "recipe_type": "reverie_dreams:frying_pan"
 }

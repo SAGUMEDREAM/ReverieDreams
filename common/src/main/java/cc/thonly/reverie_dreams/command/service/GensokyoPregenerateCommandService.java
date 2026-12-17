@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.command.service;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.command.CommandService;
 import cc.thonly.reverie_dreams.registry.content.GensokyoLandmarks;
 import cc.thonly.reverie_dreams.server.DelayedTask;
@@ -26,26 +27,33 @@ public final class GensokyoPregenerateCommandService implements CommandService {
         return Commands.literal("pregenerate").requires(PermissionPredicates.isGameMasters())
                 .then(Commands.literal("cancel").executes(context -> {
                     Job job=JOBS.get(context.getSource().getServer());
-                    if(job==null)return 0;
+                    if(job==null){context.getSource().sendFailure(Component.translatableWithFallback("command.touhou.pregenerate.idle", "No pregeneration job is running."));return 0;}
                     job.close();
                     context.getSource().sendSuccess(() -> Component.translatable("command.touhou.pregenerate.cancelled"),false);
                     return 1;
                 }))
-                .then(Commands.argument("id", IdentifierArgument.id()).suggests((context,builder) -> {
+                .then(Commands.literal("status").executes(context -> {
+                    Job job = JOBS.get(context.getSource().getServer());
+                    context.getSource().sendSuccess(() -> Component.translatableWithFallback(
+                            "command.touhou.pregenerate.status", "Pregeneration: %s/%s chunks.", job == null ? 0 : job.completed,
+                            job == null ? 0 : job.total), false);
+                    return job == null ? 0 : 1;
+                }))
+                .then(Commands.literal("start").then(Commands.argument("id", IdentifierArgument.id()).suggests((context,builder) -> {
                     for(var entry:GensokyoLandmarks.sortedEntries()) cc.thonly.reverie_dreams.util.command.FilteredSuggestions.resource(builder,entry.getKey());
                     return builder.buildFuture();
                 }).then(Commands.argument("radius", IntegerArgumentType.integer(1,16)).executes(context -> {
                     var source=context.getSource();
                     var landmark=GensokyoLandmarks.get(IdentifierArgument.getId(context,"id")).orElse(null);
                     if(landmark==null){source.sendFailure(Component.translatable("command.touhou.teleport.unknown",IdentifierArgument.getId(context,"id")));return 0;}
-                    ServerLevel level=source.getServer().getLevel(RDBuiltinLevels.GENSOKYO);
+                    ServerLevel level=GensokyoWorlds.getLevel(source.getServer());
                     if(level==null){source.sendFailure(Component.translatable("command.touhou.teleport.no_level"));return 0;}
                     if(JOBS.containsKey(source.getServer())){source.sendFailure(Component.translatable("command.touhou.pregenerate.busy"));return 0;}
                     Job job=new Job(source,level,landmark.x()>>4,landmark.z()>>4,IntegerArgumentType.getInteger(context,"radius"));
                     JOBS.put(source.getServer(),job);
                     source.sendSuccess(() -> Component.translatable("command.touhou.pregenerate.started",job.total),false);
                     job.poll();return 1;
-                })));
+                }))));
     }
 
     private static final class Job {

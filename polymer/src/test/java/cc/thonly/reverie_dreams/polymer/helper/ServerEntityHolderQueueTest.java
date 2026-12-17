@@ -64,6 +64,26 @@ class ServerEntityHolderQueueTest {
     }
 
     @Test
+    void stoppingServerClearsOnlyItsPendingAndTickingSources() throws Exception {
+        var owner = server();
+        var other = server();
+        var queue = new ServerEntityHolderQueue();
+        var ownerCalls = new AtomicInteger();
+        var otherCalls = new AtomicInteger();
+        queue.add(holder(ownerCalls::incrementAndGet), entity(world(owner)));
+        queue.add(holder(otherCalls::incrementAndGet), entity(world(other)));
+        queue.clear(owner);
+        queue.drain(other);
+        assertEquals(0, ownerCalls.get());
+        assertEquals(1, otherCalls.get());
+        TickHolderEntity.addTickHolder(tickHolder(entity(world(owner)), ownerCalls));
+        var retained = tickHolder(entity(world(other)), otherCalls);
+        TickHolderEntity.addTickHolder(retained);
+        TickHolderEntity.clear(owner);
+        assertEquals(List.of(retained), TickHolderEntity.LIST);
+    }
+
+    @Test
     void entityRemovedBeforeDeferredCreationIsDiscarded() throws Exception {
         var owner = server();
         var queue = new ServerEntityHolderQueue();

@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:frying_pan",
+  "cost_time": 8.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/chili",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/chili"
     },
     {
-      "id": "minecraft:beef",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:beef"
     },
     {
-      "id": "reverie_dreams:ingredient/tofu",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/tofu"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/hula_soup",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/hula_soup"
   },
-  "cost_time": 8.0
+  "recipe_type": "reverie_dreams:frying_pan"
 }

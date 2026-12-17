@@ -24,20 +24,16 @@ import java.util.List;
 public final class GetSpellcardWithConfigCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("get_spellcard_with_config")
+        return Commands.literal("spellcard")
                 .requires(PermissionPredicates.isGameMasters())
                 .then(
                         BuiltInRegistryProviders.getSuggestProvider(this::execute, ResourceKey.createRegistryKey(ReverieDreams.id("danmaku_config")))
                 );
     }
 
-    private int execute(CommandContext<CommandSourceStack> context) {
+    private int execute(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        if (!source.isPlayer()) {
-            return 0;
-        }
-        ServerPlayer player = source.getPlayer();
-        assert player != null;
+        ServerPlayer player = source.getPlayerOrException();
         Identifier id = IdentifierArgument.getId(context, "id");
 
         SpellCardFrameConfig config = BuiltInRegistryProviders.DANMAKU_CONFIG.getValue(id);

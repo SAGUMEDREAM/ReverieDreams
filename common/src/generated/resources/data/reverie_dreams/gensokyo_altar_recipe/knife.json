@@ -1,31 +1,35 @@
 {
   "core": {
-    "id": "reverie_dreams:silver_block",
-    "count": 3
+    "count": 3,
+    "id": "reverie_dreams:silver_block"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:knife"
   },
   "slots": [
     {
-      "id": "reverie_dreams:silver_sword",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:silver_sword"
     },
     {
       "id": "minecraft:air"
     },
     {
-      "id": "reverie_dreams:silver_ingot",
-      "count": 6
+      "count": 6,
+      "id": "reverie_dreams:silver_ingot"
     },
     {
-      "id": "reverie_dreams:silver_sword",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:silver_sword"
     },
     {
-      "id": "minecraft:diamond",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:diamond"
     },
     {
-      "id": "minecraft:stick",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:stick"
     },
     {
       "id": "minecraft:air"
@@ -33,9 +37,5 @@
     {
       "id": "minecraft:air"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:knife",
-    "count": 1
-  }
+  ]
 }

@@ -1,51 +1,51 @@
 {
   "core": {
-    "id": "reverie_dreams:role_card",
-    "count": 1
-  },
-  "slots": [
-    {
-      "id": "reverie_dreams:point",
-      "count": 14
-    },
-    {
-      "id": "reverie_dreams:point",
-      "count": 15
-    },
-    {
-      "id": "minecraft:gold_ingot",
-      "count": 31
-    },
-    {
-      "id": "reverie_dreams:point",
-      "count": 16
-    },
-    {
-      "id": "reverie_dreams:power",
-      "count": 18
-    },
-    {
-      "id": "minecraft:diamond",
-      "count": 23
-    },
-    {
-      "id": "reverie_dreams:power",
-      "count": 19
-    },
-    {
-      "id": "reverie_dreams:power",
-      "count": 20
-    }
-  ],
-  "output": {
-    "id": "reverie_dreams:role_card",
     "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "output": {
     "components": {
+      "minecraft:dyed_color": 15853109,
       "minecraft:item_name": {
         "translate": "reverie_dreams.kouryuudou_role_card"
       },
-      "minecraft:dyed_color": 15853109,
       "reverie_dreams:role_card_id": "reverie_dreams:kouryuudou"
+    },
+    "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "slots": [
+    {
+      "count": 14,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 15,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 31,
+      "id": "minecraft:gold_ingot"
+    },
+    {
+      "count": 16,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 18,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 23,
+      "id": "minecraft:diamond"
+    },
+    {
+      "count": 19,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 20,
+      "id": "reverie_dreams:power"
     }
-  }
+  ]
 }

@@ -1,11 +1,11 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "reverie_dreams:block/shrine_bell"
-    },
     "facing=east": {
       "model": "reverie_dreams:block/shrine_bell",
       "y": 90
+    },
+    "facing=north": {
+      "model": "reverie_dreams:block/shrine_bell"
     },
     "facing=south": {
       "model": "reverie_dreams:block/shrine_bell",

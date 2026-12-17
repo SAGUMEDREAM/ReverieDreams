@@ -1,16 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "R": "minecraft:red_dye",
+    "S": "minecraft:stick"
+  },
   "pattern": [
     "SRS",
     "SRS"
   ],
-  "key": {
-    "S": "minecraft:stick",
-    "R": "minecraft:red_dye"
-  },
   "result": {
-    "id": "reverie_dreams:vermilion_railing",
-    "count": 4
+    "count": 4,
+    "id": "reverie_dreams:vermilion_railing"
   }
 }

@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:local_specialty",
   "properties": {
     "values": [
       "reverie_dreams:cuisine/taketorihime",
@@ -36,5 +35,6 @@
       "reverie_dreams:cuisine/longyin_peach",
       "reverie_dreams:cuisine/heart_porridge_gruel"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:local_specialty"
 }

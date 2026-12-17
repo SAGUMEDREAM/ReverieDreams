@@ -1,14 +1,16 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
-import cc.thonly.reverie_dreams.world.dimension.RDBuiltInDimensions;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoFeature;
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.SavedDataStorage;
@@ -23,15 +25,17 @@ public final class GensokyoWorldLayoutGuard {
 
     public static void beforeLevels(MinecraftServer server) {
         if(!GensokyoFeature.isEnabled())return;
-        var stem=server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM).getValue(RDBuiltInDimensions.GENSOKYO);
+        var key=ResourceKey.create(Registries.LEVEL_STEM, GensokyoWorlds.levelKey(server).identifier());
+        var stem=server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM).getValue(key);
         if(stem==null||!(stem.generator() instanceof GensokyoChunkGenerator current)
                 ||!current.mapId().equals(GensokyoChunkGenerator.DEFAULT_MAP))return;
         var map=current.mapData();
         requireDimensionBounds(map,stem.type().value().minY(),stem.type().value().height());
-        var saved=server.getWorldGenSettings().dimensions().dimensions().get(RDBuiltInDimensions.GENSOKYO);
+        var saved=server.getWorldGenSettings().dimensions().dimensions().get(key);
         var savedLayout=saved!=null&&saved.generator() instanceof GensokyoChunkGenerator generator
                 &&generator.mapId().equals(current.mapId())?generator.savedLayout():null;
-        validate(server.getDataStorage(),server.getWorldPath(LevelResource.ROOT),map,savedLayout);
+        validate(server.getDataStorage(),server.getWorldPath(LevelResource.ROOT),map,savedLayout,
+                GensokyoWorlds.levelKey(server));
     }
 
     static void requireDimensionBounds(GensokyoMapData map,int minY,int height) {
@@ -44,12 +48,17 @@ public final class GensokyoWorldLayoutGuard {
     }
 
     static void validate(SavedDataStorage storage,Path world,GensokyoMapData current,GensokyoVerticalLayout savedLayout) {
+        validate(storage,world,current,savedLayout,RDBuiltinLevels.GENSOKYO);
+    }
+
+    static void validate(SavedDataStorage storage,Path world,GensokyoMapData current,GensokyoVerticalLayout savedLayout,
+                                 ResourceKey<Level> dimension) {
         var state=storage.get(GensokyoWorldLayoutState.TYPE);
         Path file=stateFile(world);
         if(state==null&&Files.exists(file))throw new IllegalStateException("Unreadable Gensokyo vertical layout record: "+file);
         if(state!=null)state.layout.requireCompatible(current);
         if(savedLayout!=null)savedLayout.requireCompatible(current);
-        if(state==null&&savedLayout==null&&hasDimensionFiles(world))GensokyoVerticalLayout.LEGACY.requireCompatible(current);
+        if(state==null&&savedLayout==null&&hasChunkFiles(world,dimension))GensokyoVerticalLayout.LEGACY.requireCompatible(current);
         if(state!=null)return;
         storage.set(GensokyoWorldLayoutState.TYPE,new GensokyoWorldLayoutState(GensokyoVerticalLayout.of(current)));
         storage.saveAndJoin();
@@ -63,13 +72,19 @@ public final class GensokyoWorldLayoutGuard {
         }
     }
 
-    private static boolean hasDimensionFiles(Path world) {
-        Path directory=DimensionType.getStorageFolder(RDBuiltinLevels.GENSOKYO,world);
-        if(!Files.exists(directory))return false;
-        try(var entries=Files.find(directory,3,(path,attributes)->attributes.isRegularFile())) {
-            return entries.findAny().isPresent();
-        }catch(IOException failure) {
-            throw new IllegalStateException("Cannot inspect existing Gensokyo dimension: "+directory,failure);
+    private static boolean hasChunkFiles(Path world,ResourceKey<Level> dimension) {
+        Path directory=DimensionType.getStorageFolder(dimension,world);
+        // Saved data and LOD caches can exist before the first chunk. Only chunk stores
+        // establish historical terrain; include entity/POI stores even without terrain regions.
+        for(String name:new String[]{"region","entities","poi"}) {
+            Path chunks=directory.resolve(name);
+            if(!Files.exists(chunks))continue;
+            try(var entries=Files.list(chunks)) {
+                if(entries.anyMatch(Files::isRegularFile))return true;
+            }catch(IOException failure) {
+                throw new IllegalStateException("Cannot inspect existing Gensokyo chunk storage: "+chunks,failure);
+            }
         }
+        return false;
     }
 }

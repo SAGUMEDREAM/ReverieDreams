@@ -1,48 +1,50 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
-import com.google.gson.*;
-import java.nio.file.*;
+import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel;
+import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Element;
+import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Face;
+import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Rotation;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
+import static cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.coordinates;
+
 import java.util.*;
 
 /** Integer UV geometry: one texel per model unit, timber cabinets and copper/iron mechanisms. */
 final class RedstoneDeviceModels {
     private RedstoneDeviceModels() {}
-    private static JsonArray array(double... values) { var out = new JsonArray(); for (double v : values) out.add(v); return out; }
-    private static JsonObject face(String texture, double... uv) {
-        var face = new JsonObject(); face.addProperty("texture", "#" + texture); face.add("uv", array(uv)); return face;
+    private static Face face(String texture, double... uv) {
+        return new Face("#" + texture, coordinates(uv), 0);
     }
-    private static JsonObject root(boolean powered, String name) {
-        var model = new JsonObject(); model.addProperty("parent", "minecraft:block/block");
-        var textures = new JsonObject();
-        textures.addProperty("particle", "minecraft:block/spruce_planks");
-        textures.addProperty("wood", "minecraft:block/spruce_planks");
-        textures.addProperty("frame", "minecraft:block/stripped_spruce_log");
-        textures.addProperty("copper", "minecraft:block/copper_block");
-        textures.addProperty("iron", "minecraft:block/iron_block");
-        textures.addProperty("dark", "minecraft:block/polished_blackstone");
-        textures.addProperty("dial", "minecraft:block/quartz_block_side");
-        textures.addProperty("indicator", powered ? "minecraft:block/redstone_block" : "minecraft:block/red_nether_bricks");
-        if (name != null) textures.addProperty("rail", "reverie_dreams:block/" + name + (powered ? "_on" : ""));
-        model.add("textures", textures); return model;
+    private static Map<String, Identifier> textures(boolean powered, String name) {
+        Map<String, Identifier> textures = new LinkedHashMap<>();
+        textures.put("particle", Identifier.withDefaultNamespace("block/spruce_planks"));
+        textures.put("wood", Identifier.withDefaultNamespace("block/spruce_planks"));
+        textures.put("frame", Identifier.withDefaultNamespace("block/stripped_spruce_log"));
+        textures.put("copper", Identifier.withDefaultNamespace("block/copper_block"));
+        textures.put("iron", Identifier.withDefaultNamespace("block/iron_block"));
+        textures.put("dark", Identifier.withDefaultNamespace("block/polished_blackstone"));
+        textures.put("dial", Identifier.withDefaultNamespace("block/quartz_block_side"));
+        textures.put("indicator", Identifier.withDefaultNamespace(powered ? "block/redstone_block" : "block/red_nether_bricks"));
+        if (name != null) textures.put("rail", cc.thonly.reverie_dreams.ReverieDreams.id("block/" + name + (powered ? "_on" : "")));
+        return textures;
     }
-    private static void box(JsonArray out, String texture, double x, double y, double z, double xx, double yy, double zz) {
-        var part = new JsonObject(); part.add("from", array(x,y,z)); part.add("to", array(xx,yy,zz));
-        var faces = new JsonObject();
-        for (String side : List.of("north","south","east","west","up","down")) {
-            JsonObject f = switch (side) {
-                case "north", "south" -> face(texture, x, 16-yy, xx, 16-y);
-                case "east", "west" -> face(texture, z, 16-yy, zz, 16-y);
-                default -> face(texture, x, z, xx, zz);
+    private static void box(List<Element> out, String texture, double x, double y, double z, double xx, double yy, double zz) {
+        Map<Direction, Face> faces = new EnumMap<>(Direction.class);
+        for (Direction side : Direction.values()) {
+            Face face = switch(side.getAxis()) {
+                case Z -> face(texture,x,16-yy,xx,16-y);
+                case X -> face(texture,z,16-yy,zz,16-y);
+                case Y -> face(texture,x,z,xx,zz);
             };
-            if (side.equals("north") && z==0 || side.equals("south") && zz==16 || side.equals("east") && xx==16
-                    || side.equals("west") && x==0 || side.equals("up") && yy==16 || side.equals("down") && y==0)
-                f.addProperty("cullface", side);
-            faces.add(side, f);
+            if (side==Direction.NORTH && z==0 || side==Direction.SOUTH && zz==16 || side==Direction.EAST && xx==16
+                    || side==Direction.WEST && x==0 || side==Direction.UP && yy==16 || side==Direction.DOWN && y==0) face=face.culled(side);
+            faces.put(side,face);
         }
-        part.add("faces", faces); out.add(part);
+        out.add(new Element(coordinates(x,y,z),coordinates(xx,yy,zz),faces));
     }
-    static JsonObject model(String name, boolean powered) {
-        var model = root(powered, null); var e = new JsonArray();
+    static GeometryModel model(String name, boolean powered) {
+        var textures = textures(powered, null); var e = new ArrayList<Element>();
         box(e,"wood",2,2,4,14,14,15);
         box(e,"wood",1,2,2,2,14,15); box(e,"wood",14,2,2,15,14,15);
         box(e,"frame",0,0,0,16,2,16); box(e,"frame",0,14,0,16,16,16);
@@ -85,13 +87,14 @@ final class RedstoneDeviceModels {
                 box(e,"indicator",13,3,0,14,4,1);
             }
         }
-        model.add("elements",mesh(e)); return model;
+        return new GeometryModel(GeometryModel.BLOCK_PARENT, textures, mesh(e));
     }
-    static JsonObject rail(String name, boolean powered, int slope) {
-        var model = root(powered, name); model.addProperty("ambientocclusion",false);
-        var e = new JsonArray(); var base = new JsonObject(); base.add("from",array(0,1,0)); base.add("to",array(16,1,16));
-        var faces = new JsonObject(); faces.add("up",face("rail",0,0,16,16)); faces.add("down",face("rail",0,16,16,0));
-        base.add("faces",faces); e.add(base);
+    static GeometryModel rail(String name, boolean powered, int slope) {
+        var textures=textures(powered,name);
+        var e=new ArrayList<Element>();
+        Map<Direction, Face> faces=new EnumMap<>(Direction.class);
+        faces.put(Direction.UP,face("rail",0,0,16,16));faces.put(Direction.DOWN,face("rail",0,16,16,0));
+        var base=new Element(coordinates(0,1,0),coordinates(16,1,16),faces);e.add(base);
         box(e,"copper",4,1,3,5,2,13); box(e,"copper",11,1,3,12,2,13);
         box(e,"copper",5,1,3,11,2,4); box(e,"copper",5,1,12,11,2,13);
         if (name.equals("rail_controller_block")) {
@@ -101,35 +104,31 @@ final class RedstoneDeviceModels {
                 box(e,"iron",5,1,z,11,2,z+2); box(e,"indicator",7,1,z,9,2,z+2);
             }
         }
-        JsonArray hardware = new JsonArray();
-        for (int i=1;i<e.size();i++) hardware.add(e.get(i));
-        JsonArray merged = new JsonArray(); merged.add(base);
-        for (var item : mesh(hardware)) {
-            var part=item.getAsJsonObject();
-            // The rail plane already supplies the underside.
-            if (part.getAsJsonObject("faces").has("down")) continue;
-            merged.add(part);
+        var merged=new ArrayList<Element>();merged.add(base);
+        for(var part:mesh(e.subList(1,e.size()))) {
+            if(!part.faces().containsKey(Direction.DOWN)) merged.add(part);
         }
-        e = merged;
-        if (slope!=0) for (var item : e) {
-            var part=item.getAsJsonObject();
-            for (String key:List.of("from","to")) part.getAsJsonArray(key).set(1,new JsonPrimitive(part.getAsJsonArray(key).get(1).getAsDouble()+8));
-            var rotation=new JsonObject(); rotation.add("origin",array(8,9,8)); rotation.addProperty("axis","x"); rotation.addProperty("angle",slope*45); rotation.addProperty("rescale",true); part.add("rotation",rotation);
-            for (var entry:part.getAsJsonObject("faces").entrySet()) entry.getValue().getAsJsonObject().remove("cullface");
+        if(slope!=0) for(int i=0;i<merged.size();i++) {
+            var part=merged.get(i);
+            Map<Direction,Face> slopedFaces=new EnumMap<>(Direction.class);
+            part.faces().forEach((side,face)->slopedFaces.put(side,face.withoutCull()));
+            merged.set(i,new Element(coordinates(part.from().get(0),part.from().get(1)+8,part.from().get(2)),
+                    coordinates(part.to().get(0),part.to().get(1)+8,part.to().get(2)),slopedFaces,
+                    Optional.of(new Rotation(coordinates(8,9,8),Direction.Axis.X,slope*45,true)),part.shade()));
         }
-        model.add("elements",e); return model;
+        return new GeometryModel(Optional.of(GeometryModel.BLOCK_PARENT),textures,merged,false);
     }
 
     /** Union the integer mechanisms, remove hidden/overlapping faces, merge coplanar texels. */
-    private static JsonArray mesh(JsonArray boxes) {
+    private static List<Element> mesh(List<Element> boxes) {
         String[][][] cells = new String[16][16][16];
         for (var item : boxes) {
-            var b=item.getAsJsonObject(); var f=b.getAsJsonArray("from"); var t=b.getAsJsonArray("to");
-            String material=b.getAsJsonObject("faces").getAsJsonObject("up").get("texture").getAsString().substring(1);
-            for(int x=f.get(0).getAsInt();x<t.get(0).getAsInt();x++) for(int y=f.get(1).getAsInt();y<t.get(1).getAsInt();y++)
-                for(int z=f.get(2).getAsInt();z<t.get(2).getAsInt();z++) cells[x][y][z]=material;
+            var b=item; var f=b.from(); var t=b.to();
+            String material=b.faces().get(Direction.UP).texture().substring(1);
+            for(int x=f.get(0).intValue();x<t.get(0).intValue();x++) for(int y=f.get(1).intValue();y<t.get(1).intValue();y++)
+                for(int z=f.get(2).intValue();z<t.get(2).intValue();z++) cells[x][y][z]=material;
         }
-        var out=new JsonArray();
+        var out=new ArrayList<Element>();
         for (String side:List.of("north","south","east","west","up","down")) {
             int axis=side.equals("east")||side.equals("west")?0:side.equals("up")||side.equals("down")?1:2;
             int uAxis=axis==0?2:0, vAxis=axis==1?2:1;
@@ -152,25 +151,14 @@ final class RedstoneDeviceModels {
                     for(int x=0;x<width;x++)for(int y=0;y<height;y++)grid[u+x][v+y]=null;
                     double[] from=new double[3],to=new double[3];from[axis]=to[axis]=plane;
                     from[uAxis]=u;to[uAxis]=u+width;from[vAxis]=v;to[vAxis]=v+height;
-                    var part=new JsonObject();part.add("from",array(from));part.add("to",array(to));
-                    var surfaces=new JsonObject();var surface=axis==1?face(material,u,v,u+width,v+height):face(material,u,16-v-height,u+width,16-v);
-                    if(plane==0||plane==16)surface.addProperty("cullface",side);
-                    surfaces.add(side,surface);part.add("faces",surfaces);out.add(part);
+
+                    var surfaces=new EnumMap<Direction,Face>(Direction.class);var surface=axis==1?face(material,u,v,u+width,v+height):face(material,u,16-v-height,u+width,16-v);
+                    if(plane==0||plane==16)surface=surface.culled(Direction.byName(side));
+                    surfaces.put(Direction.byName(side),surface);out.add(new Element(coordinates(from),coordinates(to),surfaces));
                 }
             }
         }
         return out;
     }
 
-    public static void main(String[] args) throws Exception {
-        Path output = Path.of(args[0]); Files.createDirectories(output);
-        var gson = new GsonBuilder().setPrettyPrinting().create();
-        for (String name : List.of("remote_server", "remote_client", "signal_delayer", "speaker"))
-            for (boolean on : new boolean[]{false, true}) Files.writeString(output.resolve(name + (on ? "_on" : "") + ".json"), gson.toJson(model(name, on)) + "\n");
-        for (String name : List.of("rail_controller_block", "signal_rails")) for (boolean on : new boolean[]{false, true})
-            for (int slope : new int[]{0, 1, -1}) {
-                String suffix = slope == 0 ? "" : slope > 0 ? "_raised_ne" : "_raised_sw";
-                Files.writeString(output.resolve(name + (on ? "_on" : "") + suffix + ".json"), gson.toJson(rail(name, on, slope)) + "\n");
-            }
-    }
 }

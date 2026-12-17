@@ -1,21 +1,21 @@
 {
+  "cost_time": 760,
   "materials": [
     {
-      "id": "reverie_dreams:ingredient/grape",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/grape"
     },
     {
-      "id": "reverie_dreams:ingredient/grape",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/grape"
     },
     {
-      "id": "minecraft:rose_bush",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:rose_bush"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/red_mist",
-    "count": 1
-  },
-  "cost_time": 760
+    "count": 1,
+    "id": "reverie_dreams:beverage/red_mist"
+  }
 }

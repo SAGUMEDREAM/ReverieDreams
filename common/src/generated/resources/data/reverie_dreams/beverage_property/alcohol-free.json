@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:alcohol-free",
   "properties": {
     "values": [
       "reverie_dreams:beverage/green_tea",
@@ -20,5 +19,6 @@
       "reverie_dreams:beverage/mango_pomelo_sago",
       "reverie_dreams:beverage/satellite_iced_coffee"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:alcohol-free"
 }

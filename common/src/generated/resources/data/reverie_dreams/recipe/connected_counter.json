@@ -1,18 +1,18 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "C": "minecraft:chest",
+    "P": "#minecraft:planks",
+    "S": "minecraft:stick"
+  },
   "pattern": [
     "PPP",
     "PCP",
     "S S"
   ],
-  "key": {
-    "P": "#minecraft:planks",
-    "C": "minecraft:chest",
-    "S": "minecraft:stick"
-  },
   "result": {
-    "id": "reverie_dreams:connected_counter",
-    "count": 2
+    "count": 2,
+    "id": "reverie_dreams:connected_counter"
   }
 }

@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:can_heated",
   "properties": {
     "values": [
       "reverie_dreams:beverage/moon_rocket",
@@ -17,5 +16,6 @@
       "reverie_dreams:beverage/coffee",
       "reverie_dreams:beverage/demonic_coffee"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:can_heated"
 }

@@ -1,0 +1,46 @@
+{
+  "access": {
+    "accept": [
+      "reverie_dreams:prototype_handoff"
+    ]
+  },
+  "dialogue": {
+    "active": {
+      "text": "这里可以领取跨角色登记测试。请把登记结果交给记录员。"
+    },
+    "available": {
+      "action": "查看委托",
+      "text": "这里可以领取跨角色登记测试。请把登记结果交给记录员。"
+    },
+    "cleared": {
+      "text": "这里可以领取跨角色登记测试。请把登记结果交给记录员。"
+    },
+    "ready": {
+      "action": "查看委托",
+      "text": "这里可以领取跨角色登记测试。请把登记结果交给记录员。"
+    },
+    "rewarded": {
+      "text": "这里可以领取跨角色登记测试。请把登记结果交给记录员。"
+    }
+  },
+  "name": "原型引导员",
+  "quests": {
+    "reverie_dreams:prototype_handoff": {
+      "objectives": {
+        "type": "count",
+        "amount": 1,
+        "event": "interact",
+        "id": "reverie_dreams:meet_recorder",
+        "target": "reverie_dreams:prototype_recorder"
+      },
+      "title": "跨角色登记"
+    }
+  },
+  "reward": "登记已完成。",
+  "visit_offset": [
+    4,
+    0,
+    0
+  ],
+  "walk_radius": 1
+}

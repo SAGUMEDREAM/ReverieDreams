@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
  * The single outstanding pilot shipment for a resident. Nonempty cargo is held by the dimension.
  */
 public record SettlementHaul(Identifier settlement, Identifier role, Stop source, Stop destination,
-                             Item item, int count, ItemStack cargo) {
+                             Item item, int count, ItemStack cargo, ItemStack template) {
     static final int MAX_COUNT = 99;
     static final Codec<SettlementHaul> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Identifier.CODEC.fieldOf("settlement").forGetter(SettlementHaul::settlement),
@@ -21,7 +21,8 @@ public record SettlementHaul(Identifier settlement, Identifier role, Stop source
             Stop.CODEC.fieldOf("destination").forGetter(SettlementHaul::destination),
             BuiltInRegistries.ITEM.byNameCodec().fieldOf("dyeItem").forGetter(SettlementHaul::item),
             Codec.intRange(1, MAX_COUNT).fieldOf("count").forGetter(SettlementHaul::count),
-            ItemStack.CODEC.optionalFieldOf("cargo", ItemStack.EMPTY).forGetter(SettlementHaul::cargo)
+            ItemStack.CODEC.optionalFieldOf("cargo", ItemStack.EMPTY).forGetter(SettlementHaul::cargo),
+            ItemStack.CODEC.optionalFieldOf("template", ItemStack.EMPTY).forGetter(SettlementHaul::template)
     ).apply(instance, SettlementHaul::new));
 
     public record Stop(Identifier site, BlockPos approach, BlockPos chest) {
@@ -43,7 +44,15 @@ public record SettlementHaul(Identifier settlement, Identifier role, Stop source
 
     public SettlementHaul {
         cargo = cargo.copy();
+        template = template.copy();
     }
+
+    public SettlementHaul(Identifier settlement, Identifier role, Stop source, Stop destination,
+                          Item item, int count, ItemStack cargo) {
+        this(settlement, role, source, destination, item, count, cargo, ItemStack.EMPTY);
+    }
+
+    @Override public ItemStack template() { return this.template.copy(); }
 
     @Override
     public ItemStack cargo() {
@@ -70,11 +79,13 @@ public record SettlementHaul(Identifier settlement, Identifier role, Stop source
                 && !this.source.chest().equals(this.destination.chest())
                 && this.source.isAdjacent() && this.destination.isAdjacent()
                 && this.count >= 1 && this.count <= MAX_COUNT
+                && (this.template.isEmpty() || this.template.is(this.item) && this.template.getCount() == this.count)
                 && (!this.carrying() || (this.cargo.is(this.item) && this.cargo.getCount() == this.count
-                && this.count <= this.cargo.getMaxStackSize()));
+                && this.count <= this.cargo.getMaxStackSize()
+                && (this.template.isEmpty() || ItemStack.isSameItemSameComponents(this.template, this.cargo))));
     }
 
     SettlementHaul withCargo(ItemStack batch) {
-        return new SettlementHaul(this.settlement, this.role, this.source, this.destination, this.item, this.count, batch);
+        return new SettlementHaul(this.settlement, this.role, this.source, this.destination, this.item, this.count, batch, this.template);
     }
 }

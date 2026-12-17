@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:oak_leaves",
-    "count": 48
+    "count": 48,
+    "id": "minecraft:oak_leaves"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:maple_leaf_fan"
   },
   "slots": [
     {
-      "id": "minecraft:wind_charge",
-      "count": 16
+      "count": 16,
+      "id": "minecraft:wind_charge"
     },
     {
-      "id": "minecraft:gold_ingot",
-      "count": 9
+      "count": 9,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:wind_charge",
-      "count": 16
+      "count": 16,
+      "id": "minecraft:wind_charge"
     },
     {
-      "id": "minecraft:gold_ingot",
-      "count": 9
+      "count": 9,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:gold_ingot",
-      "count": 9
+      "count": 9,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:breeze_rod",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:breeze_rod"
     },
     {
-      "id": "minecraft:gold_ingot",
-      "count": 9
+      "count": 9,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:wind_charge",
-      "count": 16
+      "count": 16,
+      "id": "minecraft:wind_charge"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:maple_leaf_fan",
-    "count": 1
-  }
+  ]
 }

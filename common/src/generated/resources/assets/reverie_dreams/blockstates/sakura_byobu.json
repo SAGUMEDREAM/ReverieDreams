@@ -1,11 +1,11 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "reverie_dreams:block/set2/sakura_byobu"
-    },
     "facing=east": {
       "model": "reverie_dreams:block/set2/sakura_byobu",
       "y": 90
+    },
+    "facing=north": {
+      "model": "reverie_dreams:block/set2/sakura_byobu"
     },
     "facing=south": {
       "model": "reverie_dreams:block/set2/sakura_byobu",

@@ -77,3 +77,29 @@ All implementations and redraws in this project are independently created unless
    - Permission: Used with permission.
 
 </details>
+
+### Commands
+
+Only the following command groups are supported. Legacy flat commands and renamed paths have been removed.
+
+- Players: `/touhou help`, `about`, `recipe`, `guidebook`, `settings get <name>`, `settings set <name> <value>`, `media music set <file>`.
+- Administrators: `/touhou admin config reload`, `admin media music convert_midi <file>`, `admin media video play|reload`, `admin item property food|beverage <id>`, `admin registry entry|tag <registry> <id>`, `admin guidebook open <namespace>`, `admin diagnostics blockstate check <state>`.
+- Content authors: `/touhou danmaku give pattern|spellcard <id>`, `danmaku cast <id>`.
+- World maintenance: `/touhou world moon city teleport`, `world dream grid preview|repair`, `world gensokyo teleport <id>`, `world gensokyo pregenerate start <id> <radius>`, `world gensokyo pregenerate status|cancel`.
+- Settlements: `/touhou world gensokyo settlement resident enroll resident|trader <landmark> <entity> [bed]`, `settlement site add|connect ...`; existing `install`, `exchange`, `trade`, `haul`, `task` and `status` remain beneath `settlement`.
+- Structure maintenance: `/touhou world gensokyo structure status|preview|update|rebuild <landmark|*>`, `structure job status|cancel|rollback|resume <job>`.
+- Dimension regeneration: `/touhou world gensokyo regenerate confirm|status|cancel` (separate from structure maintenance).
+- Developer tools: `/touhou debug loot chest`, `debug recipe block`, `debug item reset_cooldown`, `debug craftengine generate`, `debug test effect_holders`, `debug restaurant setup`. Original debug/development gates still apply.
+- NPC prototype (development environment only): `/touhou debug npc place|remove`; players leave the challenge with `/touhou challenge leave`.
+
+`/touhou help <group>` lists the commands available to the current caller. Music selection uses the same file validation, eight-block distance and redstone rules as the selection dialog. Existing command blocks and scripts must use the paths above.
+
+### /touhou help
+
+- /touhou help [page]: browse categories, eight entries per page.
+- /touhou help <topic> [page]: browse a category; join nested topics with dots, e.g. world.gensokyo.structure.job.
+- /touhou help all [page]: list every available executable usage.
+- /touhou help search "<query>" [page]: search command paths and argument names, including quoted phrases.
+- Click navigation to browse; click a command to suggest it without executing it. Console users can enter the same page commands.
+- Descriptions, navigation, tooltips and errors support Simplified Chinese, Traditional Chinese, English and Japanese.
+- Contributors: help follows the registered tree and permissions automatically. Add descriptions to CommandHelpLang; missing descriptions inherit their category text. Other translations are kept in Fabric datagen/lang inputs, then generated through root datagen.

@@ -1,17 +1,17 @@
 {
+  "cost_time": 60,
   "materials": [
     {
-      "id": "minecraft:sugar",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:sugar"
     },
     {
-      "id": "minecraft:sugar",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:sugar"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/soda",
-    "count": 1
-  },
-  "cost_time": 60
+    "count": 1,
+    "id": "reverie_dreams:beverage/soda"
+  }
 }

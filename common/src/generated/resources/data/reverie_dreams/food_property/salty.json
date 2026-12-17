@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:salty",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/black_salt",
@@ -17,5 +16,6 @@
       "reverie_dreams:cuisine/hell_thrill_warning",
       "reverie_dreams:cuisine/biscay_biscuits"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:salty"
 }

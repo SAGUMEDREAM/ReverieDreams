@@ -1,139 +1,69 @@
 package cc.thonly.reverie_dreams.fabric.datagen.generator;
 
-import cc.thonly.reverie_dreams.fabric.util.DataGeneratorUtil;
 import cc.thonly.reverie_dreams.fabric.util.DataProviderHelper;
 import cc.thonly.reverie_dreams.registry.RegistryTagSet;
 import cc.thonly.reverie_dreams.registry.impl.RegistryProvider;
-import com.google.common.hash.HashCode;
-import com.google.gson.JsonElement;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.JsonOps;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import lombok.extern.slf4j.Slf4j;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
-import net.minecraft.resources.Identifier;
+import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
-
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
-@Slf4j
-@SuppressWarnings("unchecked")
-public abstract class AbstractCustomRegistryTagProvider<E, T> implements DataProvider {
+public abstract class AbstractCustomRegistryTagProvider<E> implements DataProvider {
     public final FabricPackOutput output;
     public final CompletableFuture<HolderLookup.Provider> future;
     private final RegistryProvider<E> registryProvider;
-    private final Map<TagKey<E>, TagAppender<E, T>> registries = new Object2ObjectOpenHashMap<>();
+    private final Map<TagKey<E>, TagAppender<E>> tags = new LinkedHashMap<>();
 
-    public AbstractCustomRegistryTagProvider(RegistryProvider<E> registryProvider, FabricPackOutput output, CompletableFuture<HolderLookup.Provider> future) {
+    protected AbstractCustomRegistryTagProvider(RegistryProvider<E> registryProvider, FabricPackOutput output, CompletableFuture<HolderLookup.Provider> future) {
         this.registryProvider = registryProvider;
         this.output = output;
         this.future = future;
     }
-
     public abstract void addTags(HolderLookup.Provider provider);
-
-    protected TagAppender<E, T> valueLookupBuilder(TagKey<E> tag) {
-        return this.getOrCreateRawBuilder(tag);
+    protected TagAppender<E> valueLookupBuilder(TagKey<E> tag) {
+        if (!tag.isFor(registryProvider.key())) throw new IllegalArgumentException("Wrong registry for tag " + tag);
+        return tags.computeIfAbsent(tag, key -> new TagAppender<>(registryProvider, key));
     }
-
-    private TagAppender<E, T> getOrCreateRawBuilder(TagKey<E> tag) {
-        List<TagKey<E>> keys = new ArrayList<>();
-        List<ResourceKey<E>> ids = new ArrayList<>();
-        RegistryTagSet.Result<E> result = new RegistryTagSet.Result<>(keys, ids);
-        return this.registries.computeIfAbsent(tag, _ -> new TagAppender<>(this.registryProvider, tag, result));
-    }
-
-    @Override
-    public CompletableFuture<?> run(CachedOutput cache) {
-        return this.future.thenAcceptAsync(provider -> {
-            this.addTags(provider);
-            this.outputFile(cache);
+    @Override public CompletableFuture<?> run(CachedOutput cache) {
+        return future.thenAcceptAsync(provider -> {
+            tags.clear();
+            addTags(provider);
+            var paths = output.createPathProvider(PackOutput.Target.DATA_PACK, "tags/" + registryProvider.key().identifier().getPath());
+            tags.forEach((key, appender) -> DataProviderHelper.write(cache, paths.json(key.location()),
+                    RegistryTagSet.CODEC, RegistryTagSet.fromEntries(appender.entries, appender.replace)));
         });
     }
-
-    private void outputFile(CachedOutput writer) {
-        Path outputDir = Paths.get(DataGeneratorUtil.OUTPUT_DIR);
-        for (Map.Entry<TagKey<E>, TagAppender<E, T>> entry : this.registries.entrySet()) {
-            try {
-                TagAppender<E, T> tagAppender = entry.getValue();
-                TagKey<E> tag = tagAppender.tag;
-                Identifier location = tag.location();
-                RegistryTagSet.Result<E> entries = tagAppender.entries;
-                RegistryTagSet builder = entries.builder();
-                DataResult<JsonElement> result = RegistryTagSet.CODEC.encodeStart(JsonOps.INSTANCE, builder);
-                JsonElement element = result.getOrThrow();
-                Path path = DataGeneratorUtil.getData(outputDir, location.getNamespace(), "tags/" + this.registryProvider.key().identifier().getPath(), null);
-                Path filePath = path.resolve(location.getPath() + ".json");
-                String jsonString = DataProviderHelper.gson.toJson(element);
-                byte[] bytes = jsonString.getBytes(StandardCharsets.UTF_8);
-                Files.createDirectories(filePath.getParent());
-
-                writer.writeIfNeeded(filePath, bytes, HashCode.fromBytes(bytes));
-            } catch (Exception e) {
-                throw new IllegalStateException("Failed to generate custom registry tag " + entry.getKey(), e);
-            }
-        }
-    }
-
-    @Override
-    public String getName() {
-        return "Custom Registry Tag Provider";
-    }
-
-    @SuppressWarnings("unused")
-    public static class TagAppender<E, T> {
-        private final RegistryProvider<E> registryProvider;
+    @Override public String getName() { return "Custom Registry Tag Provider"; }
+    public static final class TagAppender<E> {
+        private final RegistryProvider<E> registry;
         private final TagKey<E> tag;
-        private final RegistryTagSet.Result<E> entries;
-
-        public TagAppender(RegistryProvider<E> registryProvider, TagKey<E> tag, RegistryTagSet.Result<E> entries) {
-            this.registryProvider = registryProvider;
-            this.tag = tag;
-            this.entries = entries;
+        private final List<TagEntry> entries = new ArrayList<>();
+        private boolean replace;
+        private TagAppender(RegistryProvider<E> registry, TagKey<E> tag) { this.registry = registry; this.tag = tag; }
+        public TagAppender<E> replace(boolean replace) { this.replace = replace; return this; }
+        public TagAppender<E> add(E value) {
+            return add(registry.getResourceKey(value).orElseThrow(() -> new IllegalArgumentException("Unregistered required member of " + tag + ": " + value)));
         }
-
-        public TagAppender<E, T> add(E element) {
-            this.registryProvider.getResourceKey(element).ifPresent(resourceKey -> this.entries.ids().add(resourceKey));
-            return this;
+        public TagAppender<E> add(ResourceKey<E> key) { check(key); entries.add(TagEntry.element(key.identifier())); return this; }
+        public TagAppender<E> addOptional(ResourceKey<E> key) { check(key); entries.add(TagEntry.optionalElement(key.identifier())); return this; }
+        public TagAppender<E> addOptional(E value) { registry.getResourceKey(value).ifPresent(this::addOptional); return this; }
+        public TagAppender<E> addTag(TagKey<E> key) { check(key); entries.add(TagEntry.tag(key.location())); return this; }
+        public TagAppender<E> addOptionalTag(TagKey<E> key) { check(key); entries.add(TagEntry.optionalTag(key.location())); return this; }
+        @SafeVarargs public final TagAppender<E> add(E... values) { return addAll(Arrays.stream(values)); }
+        public TagAppender<E> addAll(Collection<E> values) { return addAll(values.stream()); }
+        public TagAppender<E> addAll(Stream<E> values) { values.forEachOrdered(this::add); return this; }
+        private void check(ResourceKey<E> key) {
+            if (!key.isFor(registry.key())) throw new IllegalArgumentException("Wrong registry for " + tag + ": " + key);
         }
-
-        public TagAppender<E, T> add(final E... elements) {
-            return this.addAll(Arrays.stream(elements));
-        }
-
-        public TagAppender<E, T> addAll(final Collection<E> elements) {
-            elements.forEach(this::add);
-            return this;
-        }
-
-        public TagAppender<E, T> addAll(final Stream<E> elements) {
-            elements.forEach(this::add);
-            return this;
-        }
-
-        public TagAppender<E, T> addOptional(E element) {
-            this.add(element);
-            return this;
-        }
-
-        public TagAppender<E, T> addTag(TagKey<T> tag) {
-            this.entries.keys().add((TagKey<E>) tag);
-            return this;
-        }
-
-        public TagAppender<E, T> addOptionalTag(TagKey<T> tag) {
-            this.entries.keys().add((TagKey<E>) tag);
-            return this;
+        private void check(TagKey<E> key) {
+            if (!key.isFor(registry.key())) throw new IllegalArgumentException("Wrong registry for " + tag + ": " + key);
         }
     }
 }

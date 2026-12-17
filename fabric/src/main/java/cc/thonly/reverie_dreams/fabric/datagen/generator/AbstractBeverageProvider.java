@@ -1,45 +1,31 @@
 package cc.thonly.reverie_dreams.fabric.datagen.generator;
 
-import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.data.BeverageProperty;
-import cc.thonly.reverie_dreams.fabric.util.DataGeneratorUtil;
 import cc.thonly.reverie_dreams.fabric.util.DataProviderHelper;
 import cc.thonly.reverie_dreams.registry.content.BeverageProperties;
 import cc.thonly.reverie_dreams.util.IdCompletableFuture;
 import cc.thonly.reverie_dreams.util.IdCompletableFutureKeys;
-import com.google.common.hash.HashCode;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.Pair;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import java.util.LinkedHashMap;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
-@Slf4j
 @SuppressWarnings("rawTypes")
 public abstract class AbstractBeverageProvider implements DataProvider {
     public final FabricPackOutput output;
     public final CompletableFuture<HolderLookup.Provider> future;
-    private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
-    private final Map<Identifier, Factory> registries = new Object2ObjectOpenHashMap<>();
+    private final Map<Identifier, Factory> registries = new LinkedHashMap<>();
 
     public AbstractBeverageProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> future) {
         this.output = output;
@@ -49,7 +35,9 @@ public abstract class AbstractBeverageProvider implements DataProvider {
     public Factory createFactory(BeverageProperty property) {
         Identifier id = property.getId();
         if (this.registries.containsKey(id)) {
-            return this.registries.get(id);
+            Factory existing = this.registries.get(id);
+            if (existing.property != property) throw new IllegalArgumentException("Conflicting property factory " + id);
+            return existing;
         }
         Factory factory = new Factory(id, property);
         this.registries.put(id, factory);
@@ -73,7 +61,9 @@ public abstract class AbstractBeverageProvider implements DataProvider {
                 );
             }
 
-            DataProviderHelper.outputFile(writer, this.registries, BeverageProperty.Data.CODEC, (id, factory) -> new BeverageProperty.Data(id, factory.getList()), "beverage_property");
+            var paths = output.createPathProvider(PackOutput.Target.DATA_PACK, "beverage_property");
+            registries.forEach((id, factory) -> DataProviderHelper.write(writer, paths.json(id),
+                    BeverageProperty.Data.CODEC, new BeverageProperty.Data(id, factory.getList()), provider));
         });
 
         IdCompletableFuture.register(IdCompletableFutureKeys.BEVERAGE_PROVIDER, future);
@@ -82,29 +72,6 @@ public abstract class AbstractBeverageProvider implements DataProvider {
 
     protected abstract void configured(HolderLookup.Provider provider);
 
-    public void export(CachedOutput writer) {
-        Path path = Paths.get(DataGeneratorUtil.OUTPUT_DIR);
-        try {
-            for (var entry : this.registries.entrySet()) {
-                Identifier identifier = entry.getKey();
-                Factory factory = entry.getValue();
-                BeverageProperty.Data data = new BeverageProperty.Data(identifier, factory.getList());
-                Path generatePath = DataGeneratorUtil.getData(path, ReverieDreams.MOD_ID, "beverage_property", null);
-
-                DataResult<JsonElement> result = BeverageProperty.Data.CODEC.encodeStart(JsonOps.INSTANCE, data);
-                JsonElement element = result.getOrThrow();
-                Path output = generatePath.resolve(identifier.getPath() + ".json");
-                String jsonString = this.gson.toJson(element);
-                byte[] bytes = jsonString.getBytes(StandardCharsets.UTF_8);
-                Files.createDirectories(output.getParent());
-
-                writer.writeIfNeeded(output, bytes, HashCode.fromBytes(bytes));
-
-            }
-        } catch (Exception err) {
-            throw new IllegalStateException("Failed to generate AbstractBeverageProvider", err);
-        }
-    }
 
     @Setter
     @Getter

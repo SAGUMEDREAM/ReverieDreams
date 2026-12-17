@@ -56,7 +56,7 @@ public final class DebugRestaurantCommandService implements CommandService {
 
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("debug_restaurant")
+        return Commands.literal("setup")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(context -> generate(context.getSource()));
     }

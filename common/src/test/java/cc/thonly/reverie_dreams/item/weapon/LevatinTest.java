@@ -167,12 +167,12 @@ class LevatinTest {
         var player = player(false);
         player.inventory.setItem(0, new ItemStack(Items.IRON_SWORD));
         player.inventory.setItem(1, new ItemStack(power, 5));
-        player.inventory.setItem(2, new ItemStack(power, 3));
+        player.inventory.setItem(2, new ItemStack(power, 1));
         weapon.use(player.world, player, InteractionHand.MAIN_HAND);
         assertFalse(Levatin.isFlameForm(player.main));
         assertEquals(1, player.inventory.getItem(0).getCount());
         assertEquals(5, player.inventory.getItem(1).getCount());
-        assertEquals(3, player.inventory.getItem(2).getCount());
+        assertEquals(1, player.inventory.getItem(2).getCount());
         assertEquals(0, player.world.fireSounds);
         assertFalse(player.cooldowns.isOnCooldown(player.main));
     }
@@ -196,14 +196,14 @@ class LevatinTest {
         assertEquals(9, player.inventory.getItem(1).getCount());
     }
 
-    @Test void ninePowerCanBePaidAcrossSeveralStacks() throws Exception {
+    @Test void sevenPowerCanBePaidAcrossSeveralStacks() throws Exception {
         var player = player(false);
         player.inventory.setItem(0, new ItemStack(power, 4));
         player.inventory.setItem(1, new ItemStack(power, 7));
         weapon.use(player.world, player, InteractionHand.MAIN_HAND);
         assertTrue(Levatin.isFlameForm(player.main));
         assertTrue(player.inventory.getItem(0).isEmpty());
-        assertEquals(2, player.inventory.getItem(1).getCount());
+        assertEquals(4, player.inventory.getItem(1).getCount());
         assertEquals(1, player.world.fireSounds);
     }
 

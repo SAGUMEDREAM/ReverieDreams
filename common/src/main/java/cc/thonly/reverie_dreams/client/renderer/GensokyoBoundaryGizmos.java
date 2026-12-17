@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.client.renderer;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -40,7 +41,7 @@ public final class GensokyoBoundaryGizmos {
         if (player == null || level == null) {
             return;
         }
-        if (!level.dimension().equals(RDBuiltinLevels.GENSOKYO)) {
+        if (!GensokyoWorlds.isGensokyo(level)) {
             return;
         }
         if (player.isSpectator()) {

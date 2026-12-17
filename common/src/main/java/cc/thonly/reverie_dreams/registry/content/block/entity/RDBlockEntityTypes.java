@@ -30,6 +30,10 @@ import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseSet2Blocks;
 public class RDBlockEntityTypes {
     @SuppressWarnings("rawtypes")
     public static final List<Holder<BlockEntityType>> ENTITIES = new ArrayList<>();
+    public static final RegistrySupplier<BlockEntityType<PlacedOfudaBlockEntity>> PLACED_OFUDA = registerBlockEntity("placed_ofuda", PlacedOfudaBlockEntity::new,
+            cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.WARD_OFUDA,
+            cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.ALARM_OFUDA,
+            cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.GUIDANCE_OFUDA);
     public static final RegistrySupplier<BlockEntityType<RestaurantBlockEntity>> RESTAURANT = registerBlockEntity("restaurant", RestaurantBlockEntity::new, RDBlocks.MYSTIA_BELL, RDBlocks.MENU_BOOK);
     public static final RegistrySupplier<BlockEntityType<BoardGameBlockEntity>> BOARD_GAME = registerBlockEntity("board_game", BoardGameBlockEntity::new,
             RDBlocks.XIANGQI_BOARD, RDBlocks.CHESS_BOARD, RDBlocks.GO_BOARD, RDBlocks.CHABUDAI);

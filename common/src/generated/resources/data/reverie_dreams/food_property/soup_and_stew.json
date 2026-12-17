@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:soup_and_stew",
   "properties": {
     "values": [
       "reverie_dreams:cuisine/seafood_miso_soup",
@@ -13,5 +12,6 @@
       "reverie_dreams:cuisine/the_source_of_life",
       "reverie_dreams:cuisine/hula_soup"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:soup_and_stew"
 }

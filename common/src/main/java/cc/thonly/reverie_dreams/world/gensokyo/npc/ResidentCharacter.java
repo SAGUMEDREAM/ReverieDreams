@@ -1,0 +1,45 @@
+package cc.thonly.reverie_dreams.world.gensokyo.npc;
+
+import cc.thonly.reverie_dreams.data.npc.NPCRoleType;
+import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviderKeys;
+import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+
+/** A character's authored station, independent of quests and companion behaviour. */
+public record ResidentCharacter(ResourceKey<NPCRoleType> character, Identifier anchor,
+                                BlockPos offset, int walkRadius, float yaw, java.util.Optional<BlockPos> walkExtents) {
+    public static final Codec<ResidentCharacter> CODEC = RecordCodecBuilder.create(i -> i.group(
+            ResourceKey.codec(BuiltInRegistryProviderKeys.NPC_ROLE_TYPE).fieldOf("character").forGetter(ResidentCharacter::character),
+            Identifier.CODEC.fieldOf("anchor").forGetter(ResidentCharacter::anchor),
+            BlockPos.CODEC.fieldOf("offset").forGetter(ResidentCharacter::offset),
+            Codec.intRange(0, 8).fieldOf("walk_radius").forGetter(ResidentCharacter::walkRadius),
+            Codec.floatRange(-180, 180).fieldOf("yaw").forGetter(ResidentCharacter::yaw),
+            BlockPos.CODEC.optionalFieldOf("walk_extents").forGetter(ResidentCharacter::walkExtents)
+    ).apply(i, ResidentCharacter::new));
+
+    public ResidentCharacter {
+        if (!character.isFor(BuiltInRegistryProviderKeys.NPC_ROLE_TYPE))
+            throw new IllegalArgumentException("Character key is not an NPC role: " + character);
+        offset = offset.immutable();
+        walkExtents = walkExtents.map(BlockPos::immutable);
+        walkExtents.ifPresent(extent -> {
+            if (extent.getY() != 0 || extent.getX() < 0 || extent.getZ() < 0
+                    || extent.getX() > walkRadius || extent.getZ() > walkRadius)
+                throw new IllegalArgumentException("Walk extents exceed station radius");
+        });
+    }
+
+    public ResidentCharacter(ResourceKey<NPCRoleType> character, Identifier anchor, BlockPos offset, int walkRadius, float yaw) {
+        this(character, anchor, offset, walkRadius, yaw, java.util.Optional.empty());
+    }
+
+    public NPCRoleType role() {
+        var role = BuiltInRegistryProviders.NPC_ROLE_TYPE.findValue(character.identifier()).orElse(null);
+        if (role == null) throw new IllegalStateException("Unknown resident character " + character.identifier());
+        return role;
+    }
+}

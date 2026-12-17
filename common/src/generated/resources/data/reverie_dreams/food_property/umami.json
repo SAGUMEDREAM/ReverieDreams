@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:umami",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/onion",
@@ -46,5 +45,6 @@
       "reverie_dreams:cuisine/bamboo_tube_roasted_drunken_shrimp",
       "reverie_dreams:cuisine/superme_seafood_noodles"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:umami"
 }

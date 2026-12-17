@@ -1,18 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "C": "minecraft:chest",
+    "D": "minecraft:paper",
+    "P": "#minecraft:planks"
+  },
   "pattern": [
     "PPP",
     "DCD",
     "PPP"
   ],
-  "key": {
-    "P": "#minecraft:planks",
-    "D": "minecraft:paper",
-    "C": "minecraft:chest"
-  },
   "result": {
-    "id": "reverie_dreams:oshiire",
-    "count": 1
+    "id": "reverie_dreams:oshiire"
   }
 }

@@ -1,19 +1,363 @@
 {
-  "x": 7228,
-  "z": 5348,
+  "x": 7195,
+  "z": 5284,
+  "entrances": [
+    {
+      "x": 7235,
+      "z": 5376,
+      "side": "SOUTH",
+      "width": 4
+    },
+    {
+      "x": 7256,
+      "z": 5290,
+      "side": "EAST",
+      "width": 2
+    },
+    {
+      "x": 7256,
+      "z": 5332,
+      "side": "EAST",
+      "width": 2
+    }
+  ],
   "palette": {
-    "=": [
-      "minecraft:dirt_path"
+    "!": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "#": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "$": [
+      "minecraft:packed_mud",
+      "minecraft:composter[level=3]",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_slab[type=bottom]"
+    ],
+    "%": [
+      "minecraft:coarse_dirt",
+      "minecraft:spruce_fence",
+      "minecraft:air",
+      "minecraft:stripped_spruce_log[axis=z]",
+      "minecraft:spruce_planks",
+      "minecraft:spruce_planks",
+      "minecraft:spruce_slab[type=bottom]"
+    ],
+    "&": [
+      "minecraft:grass_block",
+      "minecraft:fern",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "(": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    ")": [
+      "minecraft:grass_block",
+      "minecraft:short_grass",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "*": [
+      "minecraft:grass_block",
+      "minecraft:oxeye_daisy",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "+": [
+      "minecraft:rooted_dirt",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    ",": [
+      "minecraft:packed_mud",
+      "minecraft:stripped_spruce_log[axis=y]",
+      "minecraft:stripped_spruce_log[axis=y]",
+      "minecraft:stripped_spruce_log[axis=y]",
+      "minecraft:spruce_stairs[facing=north]"
+    ],
+    "-": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "/": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "0": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "1": [
+      "minecraft:rooted_dirt"
+    ],
+    "2": [
+      "minecraft:packed_mud",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_slab[type=bottom]"
+    ],
+    "3": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "4": [
+      "minecraft:grass_block",
+      "minecraft:short_grass"
+    ],
+    "5": [
+      "minecraft:grass_block",
+      "minecraft:fern"
+    ],
+    "6": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "7": [
+      "minecraft:rooted_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "8": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "9": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
     ],
     ":": [
       "minecraft:coarse_dirt"
     ],
-    "c": [
-      "minecraft:packed_mud"
+    ";": [
+      "minecraft:grass_block",
+      "minecraft:short_grass",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
     ],
-    "m": [
+    "<": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_stairs[facing=south]"
+    ],
+    "=": [
+      "minecraft:dirt_path"
+    ],
+    ">": [
+      "minecraft:coarse_dirt",
+      "minecraft:spruce_planks",
+      "minecraft:spruce_planks",
+      "minecraft:stripped_spruce_log[axis=z]",
+      "minecraft:spruce_planks",
+      "minecraft:spruce_stairs[facing=south]"
+    ],
+    "?": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "@": [
+      "minecraft:grass_block",
+      "minecraft:short_grass",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "A": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "B": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "C": [
+      "minecraft:grass_block",
+      "minecraft:fern",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "D": [
+      "minecraft:grass_block",
+      "minecraft:fern",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "E": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "F": [
+      "minecraft:grass_block",
+      "minecraft:short_grass",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "G": [
+      "minecraft:coarse_dirt",
+      "minecraft:spruce_planks",
+      "minecraft:spruce_planks",
+      "minecraft:stripped_spruce_log[axis=z]",
+      "minecraft:spruce_planks",
+      "minecraft:spruce_stairs[facing=north]"
+    ],
+    "H": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "I": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "J": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "K": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_stairs[facing=south]"
+    ],
+    "L": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "M": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "N": [
       "minecraft:packed_mud",
-      "minecraft:bamboo_mosaic_slab[type=bottom]"
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_stairs[facing=north]"
+    ],
+    "O": [
+      "minecraft:grass_block",
+      "minecraft:short_grass",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
     ],
     "P": [
       "minecraft:coarse_dirt",
@@ -21,11 +365,123 @@
       "minecraft:spruce_fence",
       "minecraft:spruce_slab[type=bottom]"
     ],
-    "h": [
+    "Q": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "R": [
+      "minecraft:grass_block",
+      "minecraft:short_grass",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "S": [
+      "minecraft:coarse_dirt",
+      "minecraft:hay_block[axis=x]",
+      "minecraft:hay_block[axis=z]"
+    ],
+    "T": [
+      "minecraft:grass_block",
+      "minecraft:short_grass",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "U": [
+      "minecraft:rooted_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "V": [
+      "minecraft:grass_block",
+      "minecraft:oxeye_daisy"
+    ],
+    "W": [
       "minecraft:packed_mud",
       "minecraft:air",
-      "minecraft:hay_block[axis=y]",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_stairs[facing=north]"
+    ],
+    "X": [
+      "minecraft:grass_block",
+      "minecraft:short_grass",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "Y": [
+      "minecraft:rooted_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "Z": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "[": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "]": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "^": [
+      "minecraft:packed_mud",
+      "minecraft:crafting_table",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_stairs[facing=south]"
+    ],
+    "_": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
       "minecraft:spruce_slab[type=bottom]"
+    ],
+    "a": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_stairs[facing=north]"
     ],
     "b": [
       "minecraft:packed_mud",
@@ -33,45 +489,590 @@
       "minecraft:air",
       "minecraft:spruce_slab[type=bottom]"
     ],
+    "c": [
+      "minecraft:packed_mud"
+    ],
+    "d": [
+      "minecraft:rooted_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "e": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "f": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "g": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_stairs[facing=south]"
+    ],
+    "h": [
+      "minecraft:packed_mud",
+      "minecraft:air",
+      "minecraft:hay_block[axis=y]",
+      "minecraft:spruce_slab[type=bottom]"
+    ],
+    "i": [
+      "minecraft:grass_block",
+      "minecraft:fern",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "j": [
+      "minecraft:coarse_dirt",
+      "minecraft:spruce_planks",
+      "minecraft:spruce_planks",
+      "minecraft:air",
+      "minecraft:spruce_stairs[facing=south]"
+    ],
+    "k": [
+      "minecraft:rooted_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "l": [
+      "minecraft:rooted_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "m": [
+      "minecraft:packed_mud",
+      "minecraft:bamboo_mosaic_slab[type=bottom]"
+    ],
+    "n": [
+      "minecraft:rooted_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "o": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "p": [
+      "minecraft:rooted_dirt",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "q": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "r": [
+      "minecraft:grass_block",
+      "minecraft:fern",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
     "s": [
       "minecraft:coarse_dirt",
       "minecraft:hay_block[axis=x]"
     ],
-    "S": [
+    "t": [
       "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "u": [
+      "minecraft:coarse_dirt",
+      "minecraft:stripped_spruce_log[axis=y]",
+      "minecraft:stripped_spruce_log[axis=y]",
+      "minecraft:stripped_spruce_log[axis=y]",
+      "minecraft:spruce_stairs[facing=south]"
+    ],
+    "v": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "w": [
+      "minecraft:rooted_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "x": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "y": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "z": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "{": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "|": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "}": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "~": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "ϩ": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "Ϫ": [
+      "minecraft:grass_block",
+      "minecraft:fern",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "ϫ": [
+      "minecraft:grass_block",
+      "minecraft:short_grass",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "Ϭ": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "ϭ": [
+      "minecraft:coarse_dirt",
+      "minecraft:stripped_spruce_log[axis=y]",
+      "minecraft:stripped_spruce_log[axis=y]",
+      "minecraft:stripped_spruce_log[axis=y]",
+      "minecraft:spruce_stairs[facing=north]"
+    ],
+    "Ϯ": [
+      "minecraft:packed_mud",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_stairs[facing=south]"
+    ],
+    "ϯ": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "ϰ": [
+      "minecraft:coarse_dirt",
+      "minecraft:spruce_planks",
+      "minecraft:spruce_planks",
+      "minecraft:stripped_spruce_log[axis=z]",
+      "minecraft:spruce_planks",
+      "minecraft:spruce_planks",
+      "minecraft:spruce_slab[type=bottom]"
+    ],
+    "ϱ": [
+      "minecraft:packed_mud",
+      "minecraft:hay_block[axis=z]",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_stairs[facing=south]"
+    ],
+    "ϲ": [
+      "minecraft:rooted_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "ϳ": [
+      "minecraft:rooted_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "ϴ": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_stairs[facing=north]"
+    ],
+    "ϵ": [
+      "minecraft:rooted_dirt",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "϶": [
+      "minecraft:grass_block",
+      "minecraft:short_grass",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "Ϸ": [
+      "minecraft:coarse_dirt",
+      "minecraft:spruce_fence",
+      "minecraft:air",
+      "minecraft:stripped_spruce_log[axis=z]",
+      "minecraft:spruce_planks",
+      "minecraft:spruce_stairs[facing=north]"
+    ],
+    "ϸ": [
+      "minecraft:packed_mud",
+      "minecraft:barrel[facing=up]",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_stairs[facing=south]"
+    ],
+    "Ϲ": [
+      "minecraft:grass_block",
+      "minecraft:short_grass",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "Ϻ": [
+      "minecraft:grass_block",
+      "minecraft:short_grass",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "ϻ": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "ϼ": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "Ͻ": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "Ͼ": [
+      "minecraft:rooted_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "Ͽ": [
+      "minecraft:coarse_dirt",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_stairs[facing=north]"
+    ],
+    "Ѐ": [
+      "minecraft:packed_mud",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:lantern[hanging=true]",
+      "minecraft:spruce_stairs[facing=north]"
+    ],
+    "Ё": [
+      "minecraft:rooted_dirt",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]"
+    ],
+    "Ђ": [
+      "minecraft:grass_block",
+      "minecraft:short_grass",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "Ѓ": [
+      "minecraft:packed_mud",
       "minecraft:hay_block[axis=x]",
-      "minecraft:hay_block[axis=z]"
+      "minecraft:hay_block[axis=y]",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_stairs[facing=south]"
+    ],
+    "Є": [
+      "minecraft:coarse_dirt",
+      "minecraft:spruce_planks",
+      "minecraft:spruce_planks",
+      "minecraft:stripped_spruce_log[axis=y]",
+      "minecraft:spruce_stairs[facing=south]"
+    ],
+    "Ѕ": [
+      "minecraft:grass_block",
+      "minecraft:oxeye_daisy",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
+    ],
+    "І": [
+      "minecraft:packed_mud",
+      "minecraft:barrel[facing=up]",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:air",
+      "minecraft:spruce_slab[type=bottom]"
+    ],
+    "Ї": [
+      "minecraft:coarse_dirt",
+      "minecraft:spruce_fence",
+      "minecraft:air",
+      "minecraft:stripped_spruce_log[axis=z]",
+      "minecraft:spruce_planks",
+      "minecraft:spruce_stairs[facing=south]"
+    ],
+    "Ј": [
+      "minecraft:rooted_dirt",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:oak_log[axis=y]",
+      "minecraft:flowering_azalea_leaves[persistent=true,distance=1]",
+      "minecraft:oak_leaves[persistent=true,distance=1]"
     ]
   },
   "rows": [
-    "......:=======:",
-    "....:=============:",
-    "...:cccccccccccc===:",
-    "...:cccPbhhhbPcc=====:",
-    "..:ccccccccccccc======:",
-    "..:ccccccccccccc======:",
-    ".:====mmm=============:",
-    ".:====mmm=============:",
-    ".:===================:",
-    ":=cccccc=====PhbbhbPc:",
-    ".:cccccc=======ccccccc:",
-    ".:cccmmc=======cccccc:",
-    "..:ccmmc=======ccsSc:",
-    "...:cccc=======ccss:",
-    ".....:cc=======cc:",
-    "......:c=======:",
-    ".......:======:",
-    "........:====:",
-    ".........====",
-    ".........====",
-    ".........====",
-    ".........====",
-    "........====",
-    "........====",
-    "........====",
-    "........====",
-    ".......====",
-    ".......====",
-    ".......===="
+    "..............................................544",
+    "..............................................V4.44",
+    "..............................................4.4",
+    "............................................44.:.5",
+    "...........................................4.........5",
+    "..........................................:.........4...====",
+    ".........................................:::.......5...=======",
+    "........................................4::..........5========",
+    "........................................4:L9E.::....4:======",
+    ".......................................41l63361:....:====",
+    "......................................44:t3II3l.....====:",
+    ".........................................6IpI3L....:===:",
+    ".........................................6II339....====",
+    ".........................................E63699....===54.4",
+    ".......................................44.999::...====44454",
+    "........................................5...::11.:===:.4455",
+    "...................................444.9RC....:11.===.4V144",
+    "...................................54*9636L.....1:===.4.llR4",
+    "...................................44OX@XX6......====4t33w6445",
+    "....................................4)X@p@)444..5===5.63I33L54",
+    "................................4....R3r@@6.4..4:===:933pIId54",
+    "......................................63X3O4.444:===.933IIMk1",
+    "...............................4.......969444..4V===..963Md1:4",
+    "...........................................4....===:...E9ll1.4",
+    "...............................4...........:V44:===4.....111:4",
+    "...................................JE..:1...444.===5.....1111",
+    "...............................1:.00f0E::...4.4===:.....EEk115",
+    "...............................1:ffAAA}1......:===.4...Ef000:",
+    "...............................11E0A+A!H......====44...00AAfE4",
+    "...............................11E00A0fE.....:===:.44.JfA+A0D",
+    "...............................1:Eff0fE.....:===:544.:.fAAA0E4",
+    "...............................:...EE.....::====444.:..J00ffЅ",
+    "..........................................:1===544......EEE.44",
+    "...........................................:===..5..........44",
+    ".................................9E9.......===:............:5V",
+    ".................................633MH.....===445..........144",
+    "................................93IIwd9...:===5441::..B9B.114",
+    "................................33Ip339...===:.441:.(#8#ϯ.115",
+    "................................933I33.11:===4444..98ϻZ/8B::45",
+    "................................993369.11:===..44..98IЁe#(..4",
+    "..................................ELH...1===:454.99633[8#q.4",
+    "...................................11....===44.5.E3III#8B...5",
+    "...................................1:....====....66IpI39B",
+    "..................................:1.....4===:...9)III39",
+    "..................................:111:..:===:....)3366",
+    "...................................:111.4.====....4999",
+    ".....................................::...:===...........5",
+    "...............................KKKKKKKKKKKK===:.......:V====",
+    "...............................<ujjjjЄjjju<=====::..==========",
+    "...............................g>Ϯϸ^ϮϮЃϱϮЇg:==================",
+    "..............................._ϰІ222222$%_:================",
+    "..............................._ϰ22222222%_.===:=====.:",
+    "...............................ϿGWWWWWWWWϷϿ.===:.::",
+    "...............................ϴϭNNЀN,NNNϭϴ.:===",
+    "...............................aaaaaaaaaaaa.:===",
+    "...............................::cccc.ccc::.====:",
+    "...............................=================:",
+    "...............................==================",
+    "...............................=============::===",
+    "................................::.::44::.:...====",
+    "....................................4.444......===",
+    ".....................................444.......====",
+    ".....................................44.........===",
+    "...................................4............====",
+    "...............................1:44....:=======:.===:",
+    "...............................144445:=============:",
+    "...............................44544:cccccccccccc===::",
+    "................................454.:cccPbhhhbPcc=====:",
+    "...............................11:::ccccccccccccc======:",
+    "...............................111.:ccccccccccccc======:",
+    "...............................111:====mmm=============:",
+    "...............................L11:====mmm=============:",
+    "4..............EEJE...115...663dll:===================::",
+    "..54:....:1::11}00ff..11:..933v7w:=cccccc=====PhbbhbPc:",
+    "..5..........1kUUA00E.114...37p7wd:cccccc=======ccccccc:",
+    "..4..:..9E9...kUY+ϼ0J..:5...6MII39:cccmmc=======cccccc:",
+    ".4.441.663699:1UYϼAfJ.......93336..:ccmmc=======ccsSc:=:",
+    ".4444.933I3w11:E0f0f.........9E9....:cccc=======ccss:==:",
+    "..4.54)3Ipvwk1.EEfE..:.B9..........9E.:cc=======cc:====",
+    "..5...D3II7d11:......1L8ϻ8B......93636.:c=======:.=====",
+    ".....44)3XMd11:......Ϭn?e[Q9....E6III6C4:======:.=====:",
+    ".....4499OR111.......9ϲϳЈx89....93IpIXR..:====:.=====",
+    "..........411l969....9~ϳϾϻ8B....933I33RV..====:=====",
+    "..........411dM33E....ϯQ8Q9B.....6636RR4..=========",
+    "..........4:lwwI3ϩ9....B9B........99444...=======",
+    "...........4dw7pI3..........ϽE...5........======",
+    "..........4.)MII33.........]y{yq44.......======:",
+    ".........45.433639........o{|z|F444.....:====",
+    ".........445.999..........E-Ϫϵ|yϹ4.......====",
+    "..........4..........44.44OT&ϫ϶;q54......====",
+    "............4........4544.q;ϺЂiO4.......====",
+    "......................44...4qD..........====",
+    "......................54................===="
   ]
 }

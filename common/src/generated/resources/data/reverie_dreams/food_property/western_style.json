@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:western_style",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/cream",
@@ -18,5 +17,6 @@
       "reverie_dreams:cuisine/cat_pizza",
       "reverie_dreams:cuisine/mad_hatter_tea_party"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:western_style"
 }

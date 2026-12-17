@@ -1,0 +1,123 @@
+{
+  "format": 1,
+  "converter": "tools/model-authoring/import-forest-youkai.py",
+  "models": [
+    {
+      "model": "youkai_cat_female_01",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/youkai_cat_female_01.geo.json": "48674e17d96f46cac4fca9d2fdeb7044b7947ec2c2f5c9fcfe5f503fad8d884d",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/youkai_cat_female_01.animation.json": "3e701ccc06a6c3a3031725e0a85b094b08b69996b1279f027f4b4bec4e18fe8e",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/youkai_cat_female_01.png": "03d5f97225eef41e8c7dc7bb8ac4bb540584cd1f749edd1aa26138677e0e2ad3"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/youkai_cat_female_01.bbmodel",
+      "sha256": "26a56167afe5b7b679849f23afebca6d2998fae757d04d89d5cc1975952b2d51",
+      "bones": 22,
+      "cubes": 33,
+      "animations": 9
+    },
+    {
+      "model": "youkai_cat_female_02",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/youkai_cat_female_02.geo.json": "b5e96ba5e5121cee596f42fb1335498e4baa325f2ec62c9869710cb6426734fe",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/youkai_cat_female_02.animation.json": "3e701ccc06a6c3a3031725e0a85b094b08b69996b1279f027f4b4bec4e18fe8e",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/youkai_cat_female_02.png": "8eb56e5a2542b1568272b4201a1eb1dcbb6da27b0953a81bea543b7199603ae1"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/youkai_cat_female_02.bbmodel",
+      "sha256": "173152ba5b378ecea18528e0be5216ea4bcbd01bad6605e74fcd96a877278e78",
+      "bones": 22,
+      "cubes": 35,
+      "animations": 9
+    },
+    {
+      "model": "youkai_cat_female_03",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/youkai_cat_female_03.geo.json": "d2cd582a5b8e0b9bd4766527b8d6067c4d6867a50c3277c998642c7556d724f3",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/youkai_cat_female_03.animation.json": "3e701ccc06a6c3a3031725e0a85b094b08b69996b1279f027f4b4bec4e18fe8e",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/youkai_cat_female_03.png": "20b45625b5df2b33918a8b2756e5dc892d83577d5534552aac284bcf7dac8080"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/youkai_cat_female_03.bbmodel",
+      "sha256": "56f8f8fa1368ba61ffea52ca9d494f91805458f70fe17d1ef0f3bda7e9580107",
+      "bones": 22,
+      "cubes": 36,
+      "animations": 9
+    },
+    {
+      "model": "youkai_tanuki_female_01",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/youkai_tanuki_female_01.geo.json": "2910b77aef50310fc92e20eaf08384b67e5cffdb5f48d22e73384cba56f1cb33",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/youkai_tanuki_female_01.animation.json": "35f5637cfae0d90e53dea6170110a2f12a66ed1e748c71786b29e789105ab633",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/youkai_tanuki_female_01.png": "c9b3b475f27ced29d921e92c636e69b708b5a3050a8b73902325fac33a5f05ac"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/youkai_tanuki_female_01.bbmodel",
+      "sha256": "cda047a422d4ad0d6ef26b672f6d64ffead60d13cee521f456e8b531f7c2c149",
+      "bones": 20,
+      "cubes": 32,
+      "animations": 9
+    },
+    {
+      "model": "youkai_tanuki_female_02",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/youkai_tanuki_female_02.geo.json": "568ad5282d7c543a3acbf4f4603ce75200601d738f083d4090009c3b2d84084e",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/youkai_tanuki_female_02.animation.json": "35f5637cfae0d90e53dea6170110a2f12a66ed1e748c71786b29e789105ab633",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/youkai_tanuki_female_02.png": "b20f6fe3de458ce60a6929d3584ee141ad1795927d86f2de489ab9c93d51fdeb"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/youkai_tanuki_female_02.bbmodel",
+      "sha256": "ce923a075df37e1abc89f951170a0d8d82164dd06bb0c23b195c70e09f149211",
+      "bones": 20,
+      "cubes": 34,
+      "animations": 9
+    },
+    {
+      "model": "youkai_tanuki_female_03",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/youkai_tanuki_female_03.geo.json": "0f5e4844af1f2660387a08ba078f13678675b1473db793422a86a180b644bad6",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/youkai_tanuki_female_03.animation.json": "83ff7ad0ca2f087d2594eb68f452cfbdf866fcad5ad98d1cfe005a36cb89eab5",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/youkai_tanuki_female_03.png": "af9e3b38954db7407e86169435354f52633b8d49458c758279daa748c8c493be"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/youkai_tanuki_female_03.bbmodel",
+      "sha256": "678b9bbfda6af248ea515e0385a70cb1c90e6c7e78268ce18e597c54407e8df7",
+      "bones": 20,
+      "cubes": 27,
+      "animations": 9
+    },
+    {
+      "model": "youkai_fox_female_01",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/youkai_fox_female_01.geo.json": "a612d5c045f70e71b140e2a7177de668c389f3c44ab6dc3db8226c747b629ef0",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/youkai_fox_female_01.animation.json": "8dcb3565a4e3ad4fd4ca32b34c7c231a6f5a8cd239200b2317686fcd0bb8e8cb",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/youkai_fox_female_01.png": "edbd938310cfe587742c58ce81aef59b17921cf036d9c31f3c6f25edb08c9585"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/youkai_fox_female_01.bbmodel",
+      "sha256": "a2a834acc00468284cab117a00e967154bac85ed87b2e285b1ce26a8f79b638d",
+      "bones": 20,
+      "cubes": 33,
+      "animations": 9
+    },
+    {
+      "model": "youkai_fox_female_02",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/youkai_fox_female_02.geo.json": "d3b827298931d61d6d2268967659c84a3c1acaef4a7f4391d2694b4d0da99ce1",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/youkai_fox_female_02.animation.json": "8dcb3565a4e3ad4fd4ca32b34c7c231a6f5a8cd239200b2317686fcd0bb8e8cb",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/youkai_fox_female_02.png": "bb5b5e1f93099d1176852286183f04d348c5b7daba9dac8ca6beda582043b611"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/youkai_fox_female_02.bbmodel",
+      "sha256": "140bb921ebdfdbb33867494dfac28062681913ee20917c5f89b8b6847f184218",
+      "bones": 20,
+      "cubes": 35,
+      "animations": 9
+    },
+    {
+      "model": "youkai_fox_female_03",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/youkai_fox_female_03.geo.json": "a6851d09e5e5ef25289f2394e70ce71df3b10c741266df8229e15c86372092cd",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/youkai_fox_female_03.animation.json": "8dcb3565a4e3ad4fd4ca32b34c7c231a6f5a8cd239200b2317686fcd0bb8e8cb",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/youkai_fox_female_03.png": "03b96dce7cd81079f73c0233fd8733dcc08699eabf684f31e21ca7c54404f085"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/youkai_fox_female_03.bbmodel",
+      "sha256": "2bf6eb115fc2526d98cfd49e610d991e93ef276c5ecb5970fe52b14c9577be00",
+      "bones": 20,
+      "cubes": 35,
+      "animations": 9
+    }
+  ]
+}

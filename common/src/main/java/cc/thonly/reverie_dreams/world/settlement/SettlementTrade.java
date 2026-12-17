@@ -25,8 +25,7 @@ public record SettlementTrade(Identifier settlement, Identifier role, Identifier
         }
 
         boolean isValid(BlockPos post) {
-            return !goods.equals(till) && goods.getY() == post.getY() && till.getY() == post.getY()
-                    && goods.distManhattan(post) == 1 && till.distManhattan(post) == 1;
+            return !goods.equals(till) && goods.distSqr(post) <= 24 * 24 && till.distSqr(post) <= 24 * 24;
         }
     }
 

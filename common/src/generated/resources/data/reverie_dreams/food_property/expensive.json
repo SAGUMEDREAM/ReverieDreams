@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:expensive",
   "properties": {
     "values": [
       "reverie_dreams:cuisine/game_soup",
@@ -71,5 +70,6 @@
       "reverie_dreams:cuisine/the_mars",
       "reverie_dreams:cuisine/superme_seafood_noodles"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:expensive"
 }

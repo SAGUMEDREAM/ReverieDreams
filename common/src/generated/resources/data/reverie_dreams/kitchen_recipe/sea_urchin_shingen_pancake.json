@@ -1,26 +1,26 @@
 {
-  "recipe_type": "reverie_dreams:cooking_pot",
+  "cost_time": 12.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/sea_urchin",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/sea_urchin"
     },
     {
-      "id": "reverie_dreams:ingredient/tuna",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/tuna"
     },
     {
-      "id": "reverie_dreams:ingredient/tremella",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/tremella"
     },
     {
-      "id": "reverie_dreams:ingredient/dew",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/dew"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/sea_urchin_shingen_pancake",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/sea_urchin_shingen_pancake"
   },
-  "cost_time": 12.0
+  "recipe_type": "reverie_dreams:cooking_pot"
 }

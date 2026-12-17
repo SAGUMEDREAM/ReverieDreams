@@ -1,17 +1,17 @@
 {
+  "cost_time": 60,
   "materials": [
     {
-      "id": "minecraft:cocoa_beans",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:cocoa_beans"
     },
     {
-      "id": "minecraft:blaze_powder",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:blaze_powder"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/coffee",
-    "count": 1
-  },
-  "cost_time": 60
+    "count": 1,
+    "id": "reverie_dreams:beverage/coffee"
+  }
 }

@@ -76,3 +76,29 @@
     - 授权情况：已获得作者授权。
 
 </details>
+
+### 命令规范
+
+仅支持下列命令分组。旧一级命令和被替换的路径已移除，不保留兼容。
+
+- 玩家： `/touhou help`, `about`, `recipe`, `guidebook`, `settings get <name>`, `settings set <name> <value>`, `media music set <file>`.
+- 管理员： `/touhou admin config reload`, `admin media music convert_midi <file>`, `admin media video play|reload`, `admin item property food|beverage <id>`, `admin registry entry|tag <registry> <id>`, `admin guidebook open <namespace>`, `admin diagnostics blockstate check <state>`.
+- 内容作者： `/touhou danmaku give pattern|spellcard <id>`, `danmaku cast <id>`.
+- 世界维护： `/touhou world moon city teleport`, `world dream grid preview|repair`, `world gensokyo teleport <id>`, `world gensokyo pregenerate start <id> <radius>`, `world gensokyo pregenerate status|cancel`.
+- 聚落： `/touhou world gensokyo settlement resident enroll resident|trader <landmark> <entity> [bed]`, `settlement site add|connect ...`; `install`、`exchange`、`trade`、`haul`、`task` 和 `status` 保留在 `settlement` 下。
+- 建筑维护： `/touhou world gensokyo structure status|preview|update|rebuild <landmark|*>`, `structure job status|cancel|rollback|resume <job>`.
+- 维度重生成： `/touhou world gensokyo regenerate confirm|status|cancel` （与建筑维护分开）.
+- 开发工具： `/touhou debug loot chest`, `debug recipe block`, `debug item reset_cooldown`, `debug craftengine generate`, `debug test effect_holders`, `debug restaurant setup`. 仍遵循原有调试与开发环境限制。
+- NPC 原型（仅开发环境）： `/touhou debug npc place|remove`; 玩家退出挑战使用 `/touhou challenge leave`.
+
+`/touhou help <group>` 按执行者权限显示可用命令。音乐命令与选曲界面共用文件校验、8 格距离和红石播放规则。已有命令方块和脚本须改用以上路径。
+
+### /touhou help
+
+- /touhou help [页码]：分类目录，每页 8 项，点击分类进入帮助。
+- /touhou help <分类> [页码]：查看分类下全部用法；子分类用点连接，例如 world.gensokyo.structure.job。
+- /touhou help all [页码]：列出当前权限可用的所有命令。
+- /touhou help search "关键词" [页码]：搜索命令路径或参数名，支持带空格的关键词。
+- 上一页、下一页和目录可点击；点击具体命令只填入聊天框。控制台可直接使用相同页码命令。
+- 帮助包含实际注册的命令和自身用法，按权限与功能开关过滤；说明、导航、悬浮提示、空结果和页码错误支持简体中文、繁体中文、英语、日语。
+- 维护：新增命令注册后自动出现在帮助中；说明统一写在 CommandHelpLang，缺失时继承分类说明。其他译文在 Fabric datagen/lang 输入清单维护，通过根 datagen 生成。

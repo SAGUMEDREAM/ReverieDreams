@@ -49,7 +49,7 @@ public final class ParseMidiCommandService implements CommandService {
 
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("parse_nbs_midi")
+        return Commands.literal("convert_midi")
                 .requires(PermissionPredicates.isGameMasters())
                 .then(Commands.argument("file_name", StringArgumentType.string())
                         .suggests(SUGGESTIONS)
@@ -62,6 +62,11 @@ public final class ParseMidiCommandService implements CommandService {
         CommandSourceStack source = context.getSource();
 
         try {
+            if (!"*".equals(fileName) && (!Path.of(fileName).getFileName().toString().equals(fileName)
+                    || Path.of(fileName).isAbsolute() || fileName.contains("/") || fileName.contains("\\"))) {
+                source.sendFailure(Component.translatable("command.touhou.parse_midi.not_midi", fileName));
+                return 0;
+            }
             Files.createDirectories(NOTA_DIR);
             if ("*".equals(fileName)) {
                 return convertBatch(source);
@@ -69,6 +74,7 @@ public final class ParseMidiCommandService implements CommandService {
             return convertSingle(source, fileName);
         } catch (Exception e) {
             log.error("Failed to import MIDI files", e);
+            source.sendFailure(Component.translatable("command.touhou.parse_midi.failure_generic"));
         }
 
         return 0;

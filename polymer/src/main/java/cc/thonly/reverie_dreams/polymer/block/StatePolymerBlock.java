@@ -29,11 +29,13 @@ import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import lombok.extern.slf4j.Slf4j;
 
 import java.nio.file.Files;
 import java.util.*;
 import java.util.function.Predicate;
 
+@Slf4j
 public record StatePolymerBlock(Map<BlockState, BlockState> map, FactoryBlock fallback) implements FactoryBlock, PolymerTexturedBlock, BSMMParticleBlock {
 
     public static StatePolymerBlock of(Block block, BlockModelType type) {
@@ -54,6 +56,12 @@ public record StatePolymerBlock(Map<BlockState, BlockState> map, FactoryBlock fa
 
             decoded = BlockStateAsset.CODEC.decode(JsonOps.INSTANCE, JsonParser.parseString(Files.readString(path))).getOrThrow().getFirst();
 
+            // Multipart states (mushroom faces, for example) are rendered by the
+            // already registered FactoryTools model holder instead of variants.
+            if (decoded.variants().isEmpty()) {
+                return new StatePolymerBlock(Map.of(), fallback);
+            }
+
             var list = new ArrayList<Tuple<BlockStatePredicate, List<StateModelVariant>>>();
             var cache = new HashMap<List<StateModelVariant>, BlockState>();
 
@@ -73,8 +81,9 @@ public record StatePolymerBlock(Map<BlockState, BlockState> map, FactoryBlock fa
             }
 
             return new StatePolymerBlock(map, fallback);
-        } catch (Throwable e) {
-            return null;
+        } catch (Exception e) {
+            log.error("Unable to allocate Polymer block variants for {}; using model holder", BuiltInRegistries.BLOCK.getKey(block), e);
+            return new StatePolymerBlock(Map.of(), fallback);
         }
     }
 

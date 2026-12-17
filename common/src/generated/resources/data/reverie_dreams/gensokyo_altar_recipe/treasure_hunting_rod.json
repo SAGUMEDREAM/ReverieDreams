@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:diamond_pickaxe",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:diamond_pickaxe"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:treasure_hunting_rod"
   },
   "slots": [
     {
-      "id": "minecraft:iron_ingot",
-      "count": 5
+      "count": 5,
+      "id": "minecraft:iron_ingot"
     },
     {
-      "id": "minecraft:iron_ingot",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:iron_ingot"
     },
     {
-      "id": "minecraft:rabbit_foot",
-      "count": 9
+      "count": 9,
+      "id": "minecraft:rabbit_foot"
     },
     {
-      "id": "minecraft:netherite_ingot",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:netherite_ingot"
     },
     {
-      "id": "minecraft:gold_ingot",
-      "count": 10
+      "count": 10,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:netherite_ingot",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:netherite_ingot"
     },
     {
-      "id": "minecraft:redstone",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:redstone"
     },
     {
-      "id": "minecraft:stone_button",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:stone_button"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:treasure_hunting_rod",
-    "count": 1
-  }
+  ]
 }

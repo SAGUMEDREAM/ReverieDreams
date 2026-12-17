@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:frying_pan",
+  "cost_time": 9.0,
   "ingredients": [
     {
-      "id": "minecraft:honey_bottle",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:honey_bottle"
     },
     {
-      "id": "reverie_dreams:ingredient/flour",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/flour"
     },
     {
-      "id": "minecraft:egg",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:egg"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/hot_waffles",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/hot_waffles"
   },
-  "cost_time": 9.0
+  "recipe_type": "reverie_dreams:frying_pan"
 }

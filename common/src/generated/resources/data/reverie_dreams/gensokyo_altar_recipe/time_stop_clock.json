@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:clock",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:clock"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:time_stop_clock"
   },
   "slots": [
     {
-      "id": "minecraft:purple_dye",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:purple_dye"
     },
     {
-      "id": "minecraft:redstone_block",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:redstone_block"
     },
     {
-      "id": "minecraft:purple_dye",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:purple_dye"
     },
     {
-      "id": "minecraft:gold_ingot",
-      "count": 5
+      "count": 5,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:echo_shard",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:echo_shard"
     },
     {
-      "id": "minecraft:purple_dye",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:purple_dye"
     },
     {
-      "id": "minecraft:redstone_block",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:redstone_block"
     },
     {
-      "id": "minecraft:purple_dye",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:purple_dye"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:time_stop_clock",
-    "count": 1
-  }
+  ]
 }

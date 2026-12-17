@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "26dffbe001e0ebefae891c8a6b16aecc08c8d45ebb634b438911aa91ed4a44bb",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "daily/repairs/side/reverie_dreams:human_village_kogasa_smithy",
+      "pos": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "size": [
+    4,
+    5,
+    3
+  ],
+  "source_sha256": "38639f91694796fbdac8e7b59ff297bb19a2c6e4ead62d2e8c8e6a3efd17b03f",
+  "template_sha256": "20d18ecbcff3b274a143f75ae3275568e9b60b64f442dbd7ee2cbc500c07fa15",
+  "version": 1
+}

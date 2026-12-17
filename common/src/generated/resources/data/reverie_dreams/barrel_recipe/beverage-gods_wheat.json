@@ -1,21 +1,21 @@
 {
+  "cost_time": 1120,
   "materials": [
     {
-      "id": "minecraft:wheat",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat"
     },
     {
-      "id": "minecraft:wheat",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat"
     },
     {
-      "id": "minecraft:wheat",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/gods_wheat",
-    "count": 1
-  },
-  "cost_time": 1120
+    "count": 1,
+    "id": "reverie_dreams:beverage/gods_wheat"
+  }
 }

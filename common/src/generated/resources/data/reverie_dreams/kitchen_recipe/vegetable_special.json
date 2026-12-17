@@ -1,21 +1,21 @@
 {
-  "recipe_type": "reverie_dreams:cutting_board",
   "ingredients": [
     {
-      "id": "minecraft:potato",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:potato"
     },
     {
-      "id": "reverie_dreams:ingredient/onion",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/onion"
     },
     {
-      "id": "minecraft:pumpkin",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:pumpkin"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/vegetable_special",
-    "count": 1
-  }
+    "count": 1,
+    "id": "reverie_dreams:cuisine/vegetable_special"
+  },
+  "recipe_type": "reverie_dreams:cutting_board"
 }

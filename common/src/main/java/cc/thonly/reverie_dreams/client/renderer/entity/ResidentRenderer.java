@@ -1,0 +1,84 @@
+package cc.thonly.reverie_dreams.client.renderer.entity;
+
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.npc.VillagerModel;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.*;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.VillagerRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.ClientAsset;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.PlayerSkin;
+
+/** Preserves prototypes while displaying characters with their registered local skins. */
+public final class ResidentRenderer extends EntityRenderer<ResidentEntity, ResidentRenderer.State> {
+    private final PrototypeRenderer prototype;
+    private final CharacterRenderer slim;
+    private final CharacterRenderer wide;
+
+    public ResidentRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        shadowRadius = .5F;
+        prototype = new PrototypeRenderer(context);
+        slim = new CharacterRenderer(context, true);
+        wide = new CharacterRenderer(context, false);
+    }
+
+    public static final class State extends EntityRenderState {
+        private AvatarRenderState character;
+        private VillagerRenderState prototype;
+        private boolean slim;
+    }
+
+    @Override public State createRenderState() { return new State(); }
+
+    @Override public void extractRenderState(ResidentEntity entity, State state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        if (entity.isCharacter()) {
+            state.slim = entity.characterSkin().isSlim();
+            state.character = (state.slim ? slim : wide).createRenderState(entity, partialTick);
+            state.prototype = null;
+        } else {
+            state.prototype = prototype.createRenderState(entity, partialTick);
+            state.character = null;
+        }
+    }
+
+    @Override public void submit(State state, PoseStack poses, SubmitNodeCollector nodes, CameraRenderState camera) {
+        if (state.character != null) (state.slim ? slim : wide).submit(state.character, poses, nodes, camera);
+        else if (state.prototype != null) prototype.submit(state.prototype, poses, nodes, camera);
+    }
+
+    private static final class PrototypeRenderer extends MobRenderer<ResidentEntity, VillagerRenderState, VillagerModel> {
+        private PrototypeRenderer(EntityRendererProvider.Context context) {
+            super(context, new VillagerModel(context.bakeLayer(ModelLayers.VILLAGER)), .5F);
+        }
+        @Override public VillagerRenderState createRenderState() { return new VillagerRenderState(); }
+        @Override public Identifier getTextureLocation(VillagerRenderState state) {
+            return Identifier.withDefaultNamespace("textures/entity/villager/villager.png");
+        }
+    }
+
+    private static final class CharacterRenderer extends MobRenderer<ResidentEntity, AvatarRenderState, PlayerModel> {
+        private CharacterRenderer(EntityRendererProvider.Context context, boolean slim) {
+            super(context, new PlayerModel(context.bakeLayer(slim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slim), .5F);
+        }
+        @Override public AvatarRenderState createRenderState() { return new AvatarRenderState(); }
+        @Override public void extractRenderState(ResidentEntity entity, AvatarRenderState state, float partialTick) {
+            super.extractRenderState(entity, state, partialTick);
+            HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTick, itemModelResolver);
+            var skin = entity.characterSkin();
+            state.skin = new PlayerSkin(new ClientAsset.ResourceTexture(skin.getTexture()), null, null,
+                    skin.isSlim() ? PlayerModelType.SLIM : PlayerModelType.WIDE, false);
+            state.showHat = state.showJacket = state.showLeftSleeve = state.showRightSleeve = true;
+            state.showLeftPants = state.showRightPants = true;
+        }
+        @Override public Identifier getTextureLocation(AvatarRenderState state) { return state.skin.body().texturePath(); }
+    }
+}

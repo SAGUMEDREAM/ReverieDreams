@@ -79,10 +79,7 @@ public class BiomeModificationInit {
                 RDEntityTypes.GOBLIN,
                 SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                (entity, world, reason, pos, random) ->
-                        world.getBlockState(pos.below()).is(Blocks.GRASS_BLOCK)
-                                && world.getRawBrightness(pos, 0) > 8
-                                && world.getBlockState(pos).isAir()
+                LandEntitySpawnRules::goblin
         );
         SpawnPlacementsRegistry.register(
                 RDEntityTypes.ICE_ELEMENTAL,
@@ -118,7 +115,7 @@ public class BiomeModificationInit {
                 RDEntityTypes.KILLER_BEE,
                 SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                Animal::checkAnimalSpawnRules
+                LandEntitySpawnRules::killerBee
         );
         SpawnPlacementsRegistry.register(
                 RDEntityTypes.MUSHROOM_MONSTER,
@@ -136,33 +133,7 @@ public class BiomeModificationInit {
                 RDEntityTypes.ONI,
                 SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                (entityType, world, reason, pos, random) -> {
-                    if (world.getBlockState(pos.below()).is(Blocks.AIR))
-                        return false;
-
-                    if (world.getRawBrightness(pos, 0) <= 8)
-                        return false;
-
-                    if (!world.getBlockState(pos).isAir())
-                        return false;
-
-                    int nearby = world.getEntitiesOfClass(
-                            RDEntityTypes.ONI.value().getBaseClass(),
-                            new AABB(
-                                    pos.getX() - 16,
-                                    pos.getY() - 8,
-                                    pos.getZ() - 16,
-                                    pos.getX() + 16,
-                                    pos.getY() + 8,
-                                    pos.getZ() + 16
-                            )
-                    ).size();
-
-                    if (nearby > 2)
-                        return false;
-
-                    return random.nextFloat() < 0.6f;
-                }
+                LandEntitySpawnRules::oni
         );
     }
 

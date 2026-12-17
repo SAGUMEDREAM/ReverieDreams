@@ -54,9 +54,11 @@ class FumoAudioTest {
     @Test void squashReboundIsBoundedAtMaximumGrowth() {
         for (float base : new float[] {1, 1.5f, 2}) for (int i = -100; i <= 100; i++) {
             float pulse = i / 100f, x = FumoBeatDetector.horizontalScale(base, pulse), y = FumoBeatDetector.verticalScale(base, pulse);
-            assertTrue(x > 0 && x <= 2); assertTrue(y > 0 && y <= 2);
+            assertEquals(x / base, FumoBeatDetector.horizontalScale(1, pulse), .000001f);
+            assertEquals(y / base, FumoBeatDetector.verticalScale(1, pulse), .000001f);
+            assertEquals(base * base * base, x * x * y, .000003f);
         }
-        assertEquals(2, FumoBeatDetector.horizontalScale(2, 1));
+        assertTrue(FumoBeatDetector.horizontalScale(2, 1) > 2);
         assertTrue(FumoBeatDetector.verticalScale(2, 1) < 2);
     }
     @Test void deviceSwitchAndDisableCloseSessionsWithoutOverlap() throws Exception {

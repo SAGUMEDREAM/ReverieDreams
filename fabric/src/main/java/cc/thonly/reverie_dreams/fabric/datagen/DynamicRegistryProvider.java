@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.registry.content.variant.RDCowVariants;
+import cc.thonly.reverie_dreams.world.dimension.RDBuiltinWorldPresets;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider;
 import net.minecraft.core.HolderLookup;
@@ -35,6 +36,7 @@ public class DynamicRegistryProvider extends FabricDynamicRegistryProvider {
         entries.addAll(registries.lookupOrThrow(Registries.TEMPLATE_POOL));
         entries.addAll(registries.lookupOrThrow(Registries.DIMENSION_TYPE));
         entries.addAll(registries.lookupOrThrow(Registries.LEVEL_STEM));
+        entries.add(registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(RDBuiltinWorldPresets.GENSOKYO));
     }
 
     @Override

@@ -36,6 +36,8 @@ public final class MagicForestBiomeCreator {
             }
         }
         generation.addFeature(vegetation, features.getOrThrow(MagicMushroomBootstrap.GIANTS));
+        for (String fungi : MagicMushroomBootstrap.FUNGI)
+            generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION.ordinal(), features.getOrThrow(MagicMushroomBootstrap.fungiPlaced(fungi)));
         generation.addFeature(vegetation, features.getOrThrow(RDBuiltinPlacedFeatures.FICUS_MICROCARPA_KEY));
         generation.addFeature(vegetation, features.getOrThrow(RDBuiltinPlacedFeatures.PUFF_YO_BUSH_KEY));
 

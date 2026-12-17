@@ -20,14 +20,12 @@ final class GensokyoVillagePiles {
     static List<GensokyoVillageDecorations.Group> plan(GensokyoMapData map, Polygon2D village,
             Map<Identifier, BoundingBox> bounds, Set<Long> occupied, Set<Long> passages) {
         var nodes = Map.ofEntries(
-                Map.entry("human_village_carpenter", List.of("oak", "spruce", "birch", "dark_oak")),
+                Map.entry("human_village_carpenter", List.of("oak", "spruce")),
                 Map.entry("human_village_river_boat_house", List.of("oak", "barrels")),
                 Map.entry("human_village_riverside_warehouse", List.of("crates", "barrels")),
-                Map.entry("human_village_rice_granary", List.of("hay", "hay", "crates")),
+                Map.entry("human_village_rice_granary", List.of("hay", "crates")),
                 Map.entry("human_village_sake_brewery", List.of("barrels", "crates")),
-                Map.entry("human_village_miso_workshop", List.of("barrels")),
-                Map.entry("human_village_mystia_restaurant", List.of("melons", "pumpkins")),
-                Map.entry("human_village_yuuka_florist", List.of("melons", "pumpkins")));
+                Map.entry("human_village_miso_workshop", List.of("barrels")));
         var result = new ArrayList<GensokyoVillageDecorations.Group>();
         for (var node : new TreeMap<>(nodes).entrySet()) {
             var owner = Identifier.fromNamespaceAndPath("reverie_dreams", node.getKey());
@@ -54,22 +52,27 @@ final class GensokyoVillagePiles {
                 if (best == null) continue;
                 var group = scene(owner, kind, best.origin(), best.facing());
                 result.add(group);
-                GensokyoVillageFrontages.reserve(occupied, group);
-                for (int lane = 1; lane <= 2; lane++) {
-                    var front = transform(group, best.facing(), lane, 0);
-                    for (int step = 1; step <= 5; step++) {
-                        var p = front.relative(best.facing(), step);
-                        occupied.add(BlockPos.asLong(p.getX(), 0, p.getZ()));
-                        passages.add(BlockPos.asLong(p.getX(), 0, p.getZ()));
-                        if (map.roads().pavementY(p.getX(), p.getZ()) == GensokyoVillageHeight.ground(map)) break;
-                    }
-                }
+                reserve(map, occupied, passages, group, best.facing());
             }
         }
         return List.copyOf(result);
     }
 
-    private static boolean access(GensokyoMapData map, Polygon2D village, Set<Long> occupied,
+    static void reserve(GensokyoMapData map, Set<Long> occupied, Set<Long> passages,
+                        GensokyoVillageDecorations.Group group, Direction facing) {
+        GensokyoVillageFrontages.reserve(occupied, group);
+        for (int lane = 1; lane <= 2; lane++) {
+            var front = transform(group, facing, lane, 0);
+            for (int step = 1; step <= 5; step++) {
+                var p = front.relative(facing, step);
+                occupied.add(BlockPos.asLong(p.getX(), 0, p.getZ()));
+                passages.add(BlockPos.asLong(p.getX(), 0, p.getZ()));
+                if (map.roads().pavementY(p.getX(), p.getZ()) == GensokyoVillageHeight.ground(map)) break;
+            }
+        }
+    }
+
+    static boolean access(GensokyoMapData map, Polygon2D village, Set<Long> occupied,
                                   GensokyoVillageDecorations.Group group, Direction facing) {
         for (int lane = 1; lane <= 2; lane++) {
             var front = transform(group, facing, lane, 0);
@@ -101,16 +104,12 @@ final class GensokyoVillagePiles {
         BlockState stock = switch (kind) {
             case "oak" -> Blocks.OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
             case "spruce" -> Blocks.SPRUCE_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
-            case "birch" -> Blocks.BIRCH_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
-            case "dark_oak" -> Blocks.DARK_OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
             case "barrels" -> Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.NORTH);
             case "crates" -> RDBlocks.WOODEN_BOX.chestBlock().asBlock().defaultBlockState();
             case "hay" -> Blocks.HAY_BLOCK.defaultBlockState();
-            case "melons" -> Blocks.MELON.defaultBlockState();
-            case "pumpkins" -> Blocks.PUMPKIN.defaultBlockState();
             default -> throw new IllegalArgumentException(kind);
         };
-        boolean timber = Set.of("oak", "spruce", "birch", "dark_oak").contains(kind);
+        boolean timber = kind.equals("oak") || kind.equals("spruce");
         if (timber || kind.equals("hay")) {
             for (int x = 0; x < 3; x++) for (int z = 1; z <= 2; z++) {
                 b.put(new BlockPos(x, 0, z), stock);
@@ -126,4 +125,5 @@ final class GensokyoVillagePiles {
         var props = b.entrySet().stream().map(e -> new GensokyoVillageDecorations.Prop(origin.offset(e.getKey()), e.getValue())).toList();
         return GensokyoVillageDecorations.orient(owner, "pile_" + kind, origin, props, 4, 3, facing, false);
     }
+
 }

@@ -38,6 +38,7 @@ import eu.pb4.polymer.core.api.item.PolymerCreativeModeTabUtils;
 import eu.pb4.polymer.core.api.other.PolymerComponent;
 import eu.pb4.polymer.core.api.other.PolymerPotion;
 import eu.pb4.polymer.core.api.other.PolymerSoundEvent;
+import eu.pb4.polymer.core.api.utils.PolymerUtils;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import eu.pb4.polymer.resourcepack.extras.api.ResourcePackExtras;
 import eu.pb4.polymer.rsm.api.RegistrySyncUtils;
@@ -62,6 +63,8 @@ import org.jspecify.annotations.NonNull;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 
 import java.util.Iterator;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.world.entity.EntityType;
 
@@ -82,8 +85,17 @@ public class PolymerInitializer {
     @SuppressWarnings("rawtypes")
     public static void polymerify() {
         PolymerEntityGetterCallback.EVENT.register(PolymerEntity::get);
-        for (Holder<Block> holder : RDBlocks.HOLDERS) {
-            PolymerBlockHelper.registerOverlay(holder.value());
+        Set<Block> blocks = new LinkedHashSet<>();
+        RDBlocks.HOLDERS.forEach(holder -> blocks.add(holder.value()));
+        // Some technical blocks (for example the temporary mirror bridge) have no item
+        // and are registered directly rather than through RDBlocks' decoration list.
+        BuiltInRegistries.BLOCK.forEach(block -> {
+            if (BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(ReverieDreams.MOD_ID)) {
+                blocks.add(block);
+            }
+        });
+        for (Block block : blocks) {
+            PolymerBlockHelper.registerOverlay(block);
         }
         for (Holder<DataComponentType> component : RDDataComponentTypes.COMPONENTS) {
             PolymerComponent.registerDataComponent(component.value());
@@ -131,6 +143,9 @@ public class PolymerInitializer {
         }
         BuiltInRegistryProviders.ROOT.forEach((key, registryProvider) -> {
             RegistrySyncUtils.setServerEntry((Registry) BuiltInRegistries.REGISTRY, (Registry) registryProvider);
+            // Custom registry contents and tags reach modded clients through RegistrySyncer.
+            // The vanilla tag packet must not name registries absent on vanilla clients.
+            PolymerUtils.markAsServerOnlyRegistry(key);
         });
         PolymerComponent.registerDataComponent(GeckoLibConstants.STACK_ANIMATABLE_ID_COMPONENT.get());
         RegistrySyncUtils.setServerEntry(FabricEntityDataRegistryImplAccessor.getHandlerRegistry(), DanmakuProperties.SERIALIZER);
@@ -161,17 +176,17 @@ public class PolymerInitializer {
         PolymerResourcePackUtils.markAsRequired();
         ResourcePackExtras.forDefault().addBridgedModelsFolder(
                 ReverieDreams.id("block"),
-                ReverieDreams.id("dyeItem"),
+                ReverieDreams.id("item"),
                 ReverieDreams.id("entity"),
                 ReverieDreams.id("font"),
                 ReverieDreams.id("mob_effect")
         );
         ResourcePackExtras.forDefault().addBridgedModelsFolder(
                 polymerifyId("block"),
-                polymerifyId("dyeItem"),
+                polymerifyId("item"),
                 polymerifyId("entity"),
                 polymerifyId("font"),
-                ReverieDreams.id("mob_effect")
+                polymerifyId("mob_effect")
         );
         ResourcePackGenerator.registerEvent();
     }

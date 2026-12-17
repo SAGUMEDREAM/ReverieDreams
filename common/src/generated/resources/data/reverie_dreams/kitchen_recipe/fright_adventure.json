@@ -1,26 +1,26 @@
 {
-  "recipe_type": "reverie_dreams:steamer",
+  "cost_time": 12.0,
   "ingredients": [
     {
-      "id": "minecraft:brown_mushroom",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:brown_mushroom"
     },
     {
-      "id": "reverie_dreams:ingredient/udumbara",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/udumbara"
     },
     {
-      "id": "minecraft:honey_bottle",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:honey_bottle"
     },
     {
-      "id": "reverie_dreams:ingredient/cream",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/cream"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/fright_adventure",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/fright_adventure"
   },
-  "cost_time": 12.0
+  "recipe_type": "reverie_dreams:steamer"
 }

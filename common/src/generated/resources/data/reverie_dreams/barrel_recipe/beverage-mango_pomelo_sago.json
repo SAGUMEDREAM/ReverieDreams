@@ -1,25 +1,25 @@
 {
+  "cost_time": 60,
   "materials": [
     {
-      "id": "reverie_dreams:ingredient/lemon",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/lemon"
     },
     {
-      "id": "reverie_dreams:ingredient/butter",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/butter"
     },
     {
-      "id": "minecraft:oak_leaves",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:oak_leaves"
     },
     {
-      "id": "minecraft:sugar",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:sugar"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/mango_pomelo_sago",
-    "count": 1
-  },
-  "cost_time": 60
+    "count": 1,
+    "id": "reverie_dreams:beverage/mango_pomelo_sago"
+  }
 }

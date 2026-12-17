@@ -1,9 +1,35 @@
 {
-  "role_type": "reverie_dreams:flandre",
-  "rare": true,
+  "beverages": [
+    "reverie_dreams:mid_alcohol",
+    "reverie_dreams:high_alcohol",
+    "reverie_dreams:can_heated",
+    "reverie_dreams:pungent"
+  ],
   "budget": {
-    "min": 2500,
-    "max": 3200
+    "max": 3200,
+    "min": 2500
+  },
+  "chats": [
+    "reverie_dreams.role.flandre.chat.0",
+    "reverie_dreams.role.flandre.chat.1",
+    "reverie_dreams.role.flandre.chat.2",
+    "reverie_dreams.role.flandre.chat.3"
+  ],
+  "descriptions": [
+    "reverie_dreams.role.flandre.description.0",
+    "reverie_dreams.role.flandre.description.1",
+    "reverie_dreams.role.flandre.description.2"
+  ],
+  "evaluation": {
+    "bad": "reverie_dreams.role.flandre.evaluation.bad",
+    "exbad": "reverie_dreams.role.flandre.evaluation.exbad",
+    "exgood": "reverie_dreams.role.flandre.evaluation.exgood",
+    "good": "reverie_dreams.role.flandre.evaluation.good",
+    "lackmoneyangry": "reverie_dreams.role.flandre.evaluation.lackmoneyangry",
+    "lackmoneynormal": "reverie_dreams.role.flandre.evaluation.lackmoneynormal",
+    "norm": "reverie_dreams.role.flandre.evaluation.norm",
+    "repell": "reverie_dreams.role.flandre.evaluation.repell",
+    "seenRepell": "reverie_dreams.role.flandre.evaluation.seenRepell"
   },
   "likes": [
     "reverie_dreams:raw",
@@ -12,18 +38,6 @@
     "reverie_dreams:fiery",
     "reverie_dreams:bizarre",
     "reverie_dreams:spicy"
-  ],
-  "beverages": [
-    "reverie_dreams:mid_alcohol",
-    "reverie_dreams:high_alcohol",
-    "reverie_dreams:can_heated",
-    "reverie_dreams:pungent"
-  ],
-  "chats": [
-    "reverie_dreams.role.flandre.chat.0",
-    "reverie_dreams.role.flandre.chat.1",
-    "reverie_dreams.role.flandre.chat.2",
-    "reverie_dreams.role.flandre.chat.3"
   ],
   "orders": [
     "reverie_dreams.role.flandre.order.0",
@@ -34,20 +48,6 @@
     "reverie_dreams.role.flandre.order.5",
     "reverie_dreams.role.flandre.order.6"
   ],
-  "descriptions": [
-    "reverie_dreams.role.flandre.description.0",
-    "reverie_dreams.role.flandre.description.1",
-    "reverie_dreams.role.flandre.description.2"
-  ],
-  "evaluation": {
-    "exbad": "reverie_dreams.role.flandre.evaluation.exbad",
-    "bad": "reverie_dreams.role.flandre.evaluation.bad",
-    "norm": "reverie_dreams.role.flandre.evaluation.norm",
-    "good": "reverie_dreams.role.flandre.evaluation.good",
-    "exgood": "reverie_dreams.role.flandre.evaluation.exgood",
-    "lackmoneyangry": "reverie_dreams.role.flandre.evaluation.lackmoneyangry",
-    "lackmoneynormal": "reverie_dreams.role.flandre.evaluation.lackmoneynormal",
-    "repell": "reverie_dreams.role.flandre.evaluation.repell",
-    "seenRepell": "reverie_dreams.role.flandre.evaluation.seenRepell"
-  }
+  "rare": true,
+  "role_type": "reverie_dreams:flandre"
 }

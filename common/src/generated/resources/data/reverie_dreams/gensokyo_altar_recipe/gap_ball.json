@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:compass",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:compass"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:gap_ball"
   },
   "slots": [
     {
-      "id": "minecraft:purple_dye",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:purple_dye"
     },
     {
-      "id": "minecraft:ender_pearl",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:ender_pearl"
     },
     {
-      "id": "minecraft:redstone_block",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:redstone_block"
     },
     {
-      "id": "minecraft:magenta_dye",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:magenta_dye"
     },
     {
-      "id": "minecraft:copper_ingot",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:copper_ingot"
     },
     {
-      "id": "minecraft:copper_ingot",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:copper_ingot"
     },
     {
-      "id": "minecraft:copper_ingot",
-      "count": 7
+      "count": 7,
+      "id": "minecraft:copper_ingot"
     },
     {
-      "id": "minecraft:copper_ingot",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:copper_ingot"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:gap_ball",
-    "count": 1
-  }
+  ]
 }

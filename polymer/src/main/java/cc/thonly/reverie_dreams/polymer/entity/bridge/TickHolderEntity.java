@@ -23,12 +23,28 @@ public interface TickHolderEntity {
         ELEMENT_BINDS.put(entity, holder);
     }
 
+    static void releaseSource(Entity entity) {
+        LIST.removeIf(adapter -> adapter.getSource() == entity);
+        var holder = ELEMENT_BINDS.remove(entity);
+        if (holder != null) holder.destroy();
+    }
+
+    static void clear(MinecraftServer server) {
+        for (var adapter : List.copyOf(LIST)) {
+            var source = adapter.getSource();
+            if (source != null && source.level() instanceof ServerLevel level && level.getServer() == server) {
+                releaseSource(source);
+            }
+        }
+    }
+
     static void tick(MinecraftServer server) {
         LIST.removeIf(e -> {
             LivingEntity entity = e.getSource();
             if (entity == null || entity.isRemoved()
                     || !(entity.level() instanceof ServerLevel level) || level.getServer() != server) {
-                ELEMENT_BINDS.remove(entity);
+                var holder = ELEMENT_BINDS.remove(entity);
+                if (holder != null) holder.destroy();
                 return true;
             }
             e.onTick();

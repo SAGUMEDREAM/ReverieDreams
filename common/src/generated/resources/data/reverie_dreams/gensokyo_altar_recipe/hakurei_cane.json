@@ -1,42 +1,42 @@
 {
   "core": {
-    "id": "minecraft:wooden_sword",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:wooden_sword"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:hakurei_cane"
   },
   "slots": [
     {
       "id": "minecraft:air"
     },
     {
-      "id": "minecraft:paper",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:paper"
     },
     {
-      "id": "minecraft:paper",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:paper"
     },
     {
-      "id": "minecraft:iron_ingot",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:iron_ingot"
     },
     {
-      "id": "minecraft:paper",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:paper"
     },
     {
-      "id": "minecraft:stick",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:stick"
     },
     {
       "id": "minecraft:air"
     },
     {
-      "id": "minecraft:paper",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:paper"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:hakurei_cane",
-    "count": 1
-  }
+  ]
 }

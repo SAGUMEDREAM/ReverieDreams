@@ -129,8 +129,8 @@ public final class SettlementTradeGameTest implements CustomTestMethodInvoker {
                 "the matching duty site accepts the explicit trade");
 
         ServerPlayer distantPlayer = mockPlayerAt(helper, new BlockPos(1, 1, 2));
-        helper.assertFalse(resident.mobInteract(distantPlayer, InteractionHand.MAIN_HAND).consumesAction(),
-                "a resident away from its post cannot open the trade menu");
+        helper.assertTrue(resident.mobInteract(distantPlayer, InteractionHand.MAIN_HAND).consumesAction(),
+                "an away resident handles the interaction with feedback");
         helper.assertFalse(resident.settlementTradeSession().isActive(),
                 "the rejected interaction leaves no active session");
 
@@ -141,8 +141,8 @@ public final class SettlementTradeGameTest implements CustomTestMethodInvoker {
         helper.assertTrue(resident.settlementTradeSession().isActive(), "the customer owns the single active session");
 
         ServerPlayer secondCustomer = mockPlayerAt(helper, new BlockPos(5, 1, 7));
-        helper.assertFalse(resident.mobInteract(secondCustomer, InteractionHand.MAIN_HAND).consumesAction(),
-                "a second customer cannot replace the active single session");
+        helper.assertTrue(resident.mobInteract(secondCustomer, InteractionHand.MAIN_HAND).consumesAction(),
+                "a second customer receives handled busy feedback");
         helper.assertTrue(secondCustomer.containerMenu == secondCustomer.inventoryMenu,
                 "the second customer does not receive the first customer's menu");
 

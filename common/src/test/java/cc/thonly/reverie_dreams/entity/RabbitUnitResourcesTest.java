@@ -69,6 +69,30 @@ class RabbitUnitResourcesTest {
         }
     }
 
+    @Test void portraitsKeepThePlayerSkinsEightPixelGrid() throws Exception {
+        for (int variant = 0; variant < 3; variant++) {
+            String file = "rabbit_unit_" + variant + ".png";
+            var face = source(variant).getAsJsonArray("elements").asList().stream()
+                    .map(element -> element.getAsJsonObject())
+                    .filter(cube -> "face".equals(cube.get("name").getAsString()))
+                    .findFirst().orElseThrow();
+            var uv = face.getAsJsonObject("faces").getAsJsonObject("north").getAsJsonArray("uv");
+            int u = uv.get(0).getAsInt(), v = uv.get(1).getAsInt();
+            assertEquals(16, uv.get(2).getAsInt() - u);
+            assertEquals(16, uv.get(3).getAsInt() - v);
+            try (var atlasStream = resource("assets/reverie_dreams/textures/entity/" + file);
+                 var skinStream = resource("assets/reverie_dreams/textures/entity/player/skin/" + file)) {
+                var atlas = ImageIO.read(atlasStream);
+                var skin = ImageIO.read(skinStream);
+                // A valid 16x16 UV can still mix half-size details into an 8x8 face.
+                for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+                    assertEquals(skin.getRGB(8 + x / 2, 8 + y / 2), atlas.getRGB(u + x, v + y),
+                            file + " face at " + x + "," + y);
+                }
+            }
+        }
+    }
+
     @Test void repeatedOutwardFacesDoNotOverlapAndFlicker() throws Exception {
         for (int variant = 0; variant < 3; variant++) {
             var cubes = new ArrayList<JsonObject>();

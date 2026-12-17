@@ -1,26 +1,26 @@
 {
-  "recipe_type": "reverie_dreams:cutting_board",
+  "cost_time": 8.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/dew",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/dew"
     },
     {
-      "id": "minecraft:pumpkin",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:pumpkin"
     },
     {
-      "id": "minecraft:potato",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:potato"
     },
     {
-      "id": "minecraft:honey_bottle",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:honey_bottle"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/scarlet_devils_cake",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/scarlet_devils_cake"
   },
-  "cost_time": 8.0
+  "recipe_type": "reverie_dreams:cutting_board"
 }

@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.fabric.datagen.tag;
 
-import cc.thonly.reverie_dreams.block.BlockTypeGroup;
 import cc.thonly.reverie_dreams.block.bundle.WoodBundle;
 import cc.thonly.reverie_dreams.data.FumoType;
 import cc.thonly.reverie_dreams.registry.content.FumoTypes;
@@ -15,19 +14,12 @@ import lombok.Getter;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.tags.TagAppender;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-import java.util.Collection;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind;
@@ -47,6 +39,16 @@ public class BlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider wrapperLookup) {
+        valueLookupBuilder(RDBlockTags.RESIDENT_WORKSTATIONS).add(
+                Blocks.CRAFTING_TABLE, Blocks.FURNACE, Blocks.SMOKER, Blocks.BLAST_FURNACE, Blocks.LOOM,
+                Blocks.SMITHING_TABLE, Blocks.STONECUTTER, Blocks.FLETCHING_TABLE, Blocks.GRINDSTONE,
+                Blocks.BREWING_STAND, Blocks.COMPOSTER, Blocks.LECTERN, Blocks.CARTOGRAPHY_TABLE,
+                Blocks.ANVIL, Blocks.CHIPPED_ANVIL, Blocks.DAMAGED_ANVIL,
+                RDBlocks.BREWING_BARREL.asBlock(), RDJapaneseSet2Blocks.get(WorkshopKind.FUMIZUKUE).asBlock(),
+                RDJapaneseSet2Blocks.get(WorkshopKind.STONE_MILL).asBlock(),
+                RDJapaneseSet2Blocks.get(WorkshopKind.YAGEN).asBlock(),
+                RDJapaneseSet2Blocks.get(WorkshopKind.HERB_DRYING_TRAY).asBlock(),
+                RDJapaneseSet2Blocks.get(WorkshopKind.SUZURI).asBlock());
         valueLookupBuilder(RDBlockTags.REACTOR_BEAM_BLOCKERS).add(Blocks.BEDROCK, Blocks.TINTED_GLASS);
         valueLookupBuilder(RDBlockTags.REACTOR_BEAM_TRANSPARENT).add(Blocks.GLASS);
         valueLookupBuilder(BlockTags.SUPPORTS_CROPS).add(RDBlocks.PADDY_FIELD.asBlock());
@@ -120,26 +122,9 @@ public class BlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
             fumo.add(instance.block());
         }
 
-        Map<TagKey<Block>, Collection<? extends ItemLike>> blockItemGroups = Map.of(
-                BlockTags.FENCES, BlockTypeGroup.FENCE.blocks(),
-                BlockTags.FENCE_GATES, BlockTypeGroup.FENCE_GATE.blocks(),
-                BlockTags.WALLS, BlockTypeGroup.WALL.blocks(),
-                BlockTags.STAIRS, BlockTypeGroup.STAIR.blocks(),
-                BlockTags.SLABS, BlockTypeGroup.SLAB.blocks(),
-                BlockTags.BUTTONS, BlockTypeGroup.BUTTON.blocks(),
-                BlockTags.WOODEN_PRESSURE_PLATES, BlockTypeGroup.PRESSURE_PLATE.blocks(),
-                BlockTags.TRAPDOORS, BlockTypeGroup.TRAPDOOR.blocks(),
-                BlockTags.DOORS, BlockTypeGroup.DOOR.blocks(),
-                BlockTags.LEAVES, BlockTypeGroup.LEAVES.blocks()
-        );
-        blockItemGroups.forEach((tag, list) -> {
-            TagAppender<Block, Block> builder = valueLookupBuilder(tag);
-            for (ItemLike itemConvertible : list) {
-                if (itemConvertible instanceof Block block) {
-                    builder.add(block);
-                }
-            }
-        });
+        for (BlockFamilyTags family : BlockFamilyTags.FAMILIES) {
+            valueLookupBuilder(family.blockTag()).addAll(family.group().blocks());
+        }
         villagerJobSites.add(
                 RDBlocks.WOODEN_BOX.chestBlock().asBlock(),
                 RDBlocks.CASH_BOX_BLOCK.asBlock()

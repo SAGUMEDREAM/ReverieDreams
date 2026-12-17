@@ -26,7 +26,15 @@ public class ArmorItem extends Item {
     public static final List<ArmorItem> ITEMS = new ArrayList<>();
 
     public ArmorItem(ArmorMaterial material, ArmorType type, Properties settings) {
-        super(settings.stacksTo(1).humanoidArmor(material, type));
+        this(type, settings.stacksTo(1).humanoidArmor(material, type));
+    }
+
+    public ArmorItem(ArmorMaterial material, ArmorType type, Properties settings, int durability) {
+        this(type, settings.stacksTo(1).humanoidArmor(material, type).durability(durability));
+    }
+
+    private ArmorItem(ArmorType type, Properties settings) {
+        super(settings);
         if (type.equals(ArmorType.HELMET)) {
             HEAD_ITEMS.add(this);
         } else if (type.equals(ArmorType.CHESTPLATE)) {

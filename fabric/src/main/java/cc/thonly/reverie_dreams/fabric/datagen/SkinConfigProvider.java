@@ -23,6 +23,10 @@ public class SkinConfigProvider extends AbstractSkinConfigProvider {
 
     @Override
     public void configured(HolderLookup.Provider provider) {
+        this.addConfig(GensokyoSkinTypes.MOTOORI_KOSUZU, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
+        this.addConfig(GensokyoSkinTypes.HIEDA_NO_AKYUU, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
+        this.addConfig(GensokyoSkinTypes.OKUNODA_MIYOI, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
+        this.addConfig(GensokyoSkinTypes.MORICHIKA_RINNOSUKE, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.REIMU, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.CYAN_REIMU, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.MARISA, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
@@ -137,6 +141,10 @@ public class SkinConfigProvider extends AbstractSkinConfigProvider {
 
         this.addConfig(MobSkinTypes.UNDEFINED, new SkinConfig(SkinConfig.ModelType.WIDE, Optional.empty(), Optional.empty()));
         this.addConfig(MobSkinTypes.DEFAULT, new SkinConfig(SkinConfig.ModelType.WIDE, Optional.empty(), Optional.empty()));
+        for (var skin : MobSkinTypes.HUMAN_VARIANTS) {
+            this.addConfig(skin, new SkinConfig(skin.isSlim() ? SkinConfig.ModelType.SLIM : SkinConfig.ModelType.WIDE,
+                    Optional.empty(), Optional.empty()));
+        }
         this.addConfig(MobSkinTypes.GHOST, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(MobSkinTypes.YOUSEI01, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(MobSkinTypes.YOUSEI02, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));

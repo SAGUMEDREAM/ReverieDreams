@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "9732d4a658bb23c13fd983abf532cd1dcdd6b31fdf3d3c4278398ce9b9c74aa6",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "daily/garden/shop/reverie_dreams:human_village_yuuka_florist",
+      "pos": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "size": [
+    4,
+    5,
+    3
+  ],
+  "source_sha256": "49ad627725c4a5dbc004f89f3411d37051e4651b3b9df2650500b40c4a9731d4",
+  "template_sha256": "de9ba2c07d8ae3812d0a0cd73a01bc867a81ac59f13c7aea74202df16fab7864",
+  "version": 1
+}

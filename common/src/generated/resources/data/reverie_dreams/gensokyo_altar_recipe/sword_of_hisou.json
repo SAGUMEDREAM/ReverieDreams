@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:diamond_sword",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:diamond_sword"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:sword_of_hisou"
   },
   "slots": [
     {
-      "id": "minecraft:gold_ingot",
-      "count": 7
+      "count": 7,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:diamond",
-      "count": 5
+      "count": 5,
+      "id": "minecraft:diamond"
     },
     {
-      "id": "minecraft:copper_ingot",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:copper_ingot"
     },
     {
-      "id": "minecraft:redstone",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:redstone"
     },
     {
-      "id": "minecraft:redstone",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:redstone"
     },
     {
-      "id": "minecraft:blaze_rod",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:blaze_rod"
     },
     {
-      "id": "reverie_dreams:ingredient/peach",
-      "count": 7
+      "count": 7,
+      "id": "reverie_dreams:ingredient/peach"
     },
     {
-      "id": "minecraft:apple",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:apple"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:sword_of_hisou",
-    "count": 1
-  }
+  ]
 }

@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -27,12 +27,12 @@ final class SettlementChestInventory {
     private record PutPlan(ItemStack batch, List<SlotAmount> puts) {
     }
 
-    private record ExchangePlan(ChestBlockEntity goodsChest, ChestBlockEntity tillChest,
+    private record ExchangePlan(RandomizableContainerBlockEntity goodsChest, RandomizableContainerBlockEntity tillChest,
                                 TakePlan goods, PutPlan payment) {
     }
 
-    private record FourChestExchangePlan(ChestBlockEntity goodsChest, ChestBlockEntity tillChest,
-                                         ChestBlockEntity buyerPaymentChest, ChestBlockEntity buyerGoodsChest,
+    private record FourChestExchangePlan(RandomizableContainerBlockEntity goodsChest, RandomizableContainerBlockEntity tillChest,
+                                         RandomizableContainerBlockEntity buyerPaymentChest, RandomizableContainerBlockEntity buyerGoodsChest,
                                          TakePlan goods, PutPlan payment,
                                          TakePlan buyerPayment, PutPlan buyerGoods) {
     }
@@ -44,8 +44,13 @@ final class SettlementChestInventory {
         return availableChest(level, chestPos) != null;
     }
 
+    static boolean hasBatch(ServerLevel level, BlockPos pos, ItemStack goods) {
+        var chest = availableChest(level, pos);
+        return chest != null && planTakeBatch(chest, goods, goods.getCount()) != null;
+    }
+
     static ItemStack takeBatch(ServerLevel level, BlockPos chestPos, Item item, int count) {
-        ChestBlockEntity chest = availableChest(level, chestPos);
+        RandomizableContainerBlockEntity chest = availableChest(level, chestPos);
         if (chest == null || item == null || count <= 0) {
             return ItemStack.EMPTY;
         }
@@ -56,6 +61,23 @@ final class SettlementChestInventory {
         }
         applyTakePlan(chest, plan);
         return plan.batch();
+    }
+
+    static ItemStack takeBatch(ServerLevel level, BlockPos pos, ItemStack template) {
+        var chest = availableChest(level, pos);
+        var plan = chest == null ? null : planTakeBatch(chest, template, template.getCount());
+        if (plan == null) return ItemStack.EMPTY;
+        applyTakePlan(chest, plan);
+        return plan.batch();
+    }
+
+    static int count(ServerLevel level, BlockPos pos, ItemStack template) {
+        var chest = availableChest(level, pos);
+        if (chest == null) return 0;
+        int total = 0;
+        for (int slot = 0; slot < chest.getContainerSize(); slot++)
+            if (isSameVariant(template, chest.getItem(slot))) total += chest.getItem(slot).getCount();
+        return total;
     }
 
     static boolean canExchange(ServerLevel level, BlockPos goodsChest, ItemStack goods,
@@ -87,7 +109,7 @@ final class SettlementChestInventory {
     }
 
     static boolean putBatch(ServerLevel level, BlockPos chestPos, ItemStack batch) {
-        ChestBlockEntity chest = availableChest(level, chestPos);
+        RandomizableContainerBlockEntity chest = availableChest(level, chestPos);
         if (chest == null || batch == null || batch.isEmpty()) {
             return false;
         }
@@ -109,8 +131,8 @@ final class SettlementChestInventory {
             return null;
         }
 
-        ChestBlockEntity goodsContainer = availableChest(level, goodsChest);
-        ChestBlockEntity tillContainer = availableChest(level, tillChest);
+        RandomizableContainerBlockEntity goodsContainer = availableChest(level, goodsChest);
+        RandomizableContainerBlockEntity tillContainer = availableChest(level, tillChest);
         if (goodsContainer == null || tillContainer == null) {
             return null;
         }
@@ -135,10 +157,10 @@ final class SettlementChestInventory {
             return null;
         }
 
-        ChestBlockEntity goodsContainer = availableChest(level, goods);
-        ChestBlockEntity tillContainer = availableChest(level, till);
-        ChestBlockEntity buyerPaymentContainer = availableChest(level, buyerPayment);
-        ChestBlockEntity buyerGoodsContainer = availableChest(level, buyerGoods);
+        RandomizableContainerBlockEntity goodsContainer = availableChest(level, goods);
+        RandomizableContainerBlockEntity tillContainer = availableChest(level, till);
+        RandomizableContainerBlockEntity buyerPaymentContainer = availableChest(level, buyerPayment);
+        RandomizableContainerBlockEntity buyerGoodsContainer = availableChest(level, buyerGoods);
         if (goodsContainer == null || tillContainer == null
                 || buyerPaymentContainer == null || buyerGoodsContainer == null) {
             return null;
@@ -158,7 +180,7 @@ final class SettlementChestInventory {
     }
 
     @Nullable
-    private static TakePlan planTakeBatch(ChestBlockEntity chest, Item item, int count) {
+    private static TakePlan planTakeBatch(RandomizableContainerBlockEntity chest, Item item, int count) {
         int size = chest.getContainerSize();
         for (int anchor = 0; anchor < size; anchor++) {
             ItemStack template = chest.getItem(anchor);
@@ -175,7 +197,7 @@ final class SettlementChestInventory {
     }
 
     @Nullable
-    private static TakePlan planTakeBatch(ChestBlockEntity chest, ItemStack template, int count) {
+    private static TakePlan planTakeBatch(RandomizableContainerBlockEntity chest, ItemStack template, int count) {
         if (template.isEmpty() || count <= 0 || count > template.getMaxStackSize()) {
             return null;
         }
@@ -202,12 +224,12 @@ final class SettlementChestInventory {
         return new TakePlan(template.copyWithCount(count), takes);
     }
 
-    private static void applyTakePlan(ChestBlockEntity chest, TakePlan plan) {
+    private static void applyTakePlan(RandomizableContainerBlockEntity chest, TakePlan plan) {
         applyTakePlanSlots(chest, plan);
         chest.setChanged();
     }
 
-    private static void applyTakePlanSlots(ChestBlockEntity chest, TakePlan plan) {
+    private static void applyTakePlanSlots(RandomizableContainerBlockEntity chest, TakePlan plan) {
         for (SlotAmount take : plan.takes()) {
             ItemStack slotItem = chest.getItem(take.slot());
             if (take.amount() == slotItem.getCount()) {
@@ -219,7 +241,7 @@ final class SettlementChestInventory {
     }
 
     @Nullable
-    private static PutPlan planPutBatch(ChestBlockEntity chest, ItemStack batch) {
+    private static PutPlan planPutBatch(RandomizableContainerBlockEntity chest, ItemStack batch) {
         if (batch.isEmpty()) {
             return null;
         }
@@ -256,12 +278,12 @@ final class SettlementChestInventory {
         return new PutPlan(batch.copy(), puts);
     }
 
-    private static void applyPutPlan(ChestBlockEntity chest, PutPlan plan) {
+    private static void applyPutPlan(RandomizableContainerBlockEntity chest, PutPlan plan) {
         applyPutPlanSlots(chest, plan);
         chest.setChanged();
     }
 
-    private static void applyPutPlanSlots(ChestBlockEntity chest, PutPlan plan) {
+    private static void applyPutPlanSlots(RandomizableContainerBlockEntity chest, PutPlan plan) {
         for (SlotAmount put : plan.puts()) {
             ItemStack slotItem = chest.getItem(put.slot());
             if (slotItem.isEmpty()) {
@@ -287,7 +309,7 @@ final class SettlementChestInventory {
     }
 
     @Nullable
-    private static ChestBlockEntity availableChest(ServerLevel level, BlockPos chestPos) {
+    private static RandomizableContainerBlockEntity availableChest(ServerLevel level, BlockPos chestPos) {
         if (level == null || chestPos == null) {
             return null;
         }
@@ -299,14 +321,15 @@ final class SettlementChestInventory {
         }
 
         BlockState state = chunk.getBlockState(pos);
-        if (state.getBlock() != Blocks.CHEST || state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+        boolean chestBlock = state.is(Blocks.CHEST) && state.getValue(ChestBlock.TYPE) == ChestType.SINGLE;
+        if (!chestBlock && !state.is(Blocks.BARREL)) {
             return null;
         }
 
         BlockEntity blockEntity = chunk.getBlockEntity(pos);
         if (blockEntity == null
-                || blockEntity.getType() != BlockEntityType.CHEST
-                || !(blockEntity instanceof ChestBlockEntity chest)
+                || blockEntity.getType() != (chestBlock ? BlockEntityType.CHEST : BlockEntityType.BARREL)
+                || !(blockEntity instanceof RandomizableContainerBlockEntity chest)
                 || !chest.getBlockPos().equals(pos)
                 || chest.getLevel() != level
                 || !chest.isValidBlockState(state)

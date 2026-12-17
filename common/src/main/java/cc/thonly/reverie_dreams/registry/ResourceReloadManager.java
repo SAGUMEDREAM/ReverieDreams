@@ -40,6 +40,8 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 import cc.thonly.reverie_dreams.ai.npc.NPCItemNames;
 import cc.thonly.reverie_dreams.ai.npc.NPCPersonas;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentDefinition;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentCharacters;
 
 @SuppressWarnings({"rawtypes", "unchecked"})
 @Slf4j
@@ -70,107 +72,35 @@ public class ResourceReloadManager {
                 });
                 registry.validate();
             }
+            ResidentDefinition.reload(rm);
+            ResidentCharacters.reload(rm);
             CookingInputRecipeManager.getInstance().clearItems();
             ItemCateManager.getInstance().clearTags();
             BookPageManager.getInstance().reload();
         });
     }
 
-    public static <T> void reloadTag(RegistryProvider<T> registryProvider, ResourceManager manager) {
-        Map<TagKey<T>, RegistryTagSet.Result<T>> temp = new Object2ObjectLinkedOpenHashMap<>();
-
-        ResourceKey<? extends Registry<T>> registryKey = registryProvider.key();
-        String registryPath = registryKey.identifier().getPath();
-        String resourcePath = "tags/%s".formatted(registryPath);
-
-        Map<Identifier, List<Resource>> resources = manager.listResourceStacks(resourcePath, id -> id.getPath().endsWith(".json"));
-
-        for (Map.Entry<Identifier, List<Resource>> entry : resources.entrySet()) {
-            Identifier resourceId = entry.getKey();
-
-            String prefix = resourcePath + "/";
-            String resourceFilePath = resourceId.getPath();
-
-            if (!resourceFilePath.startsWith(prefix)) {
-                continue;
-            }
-
-            String tagPath = resourceFilePath.substring(prefix.length()).replaceFirst("\\.json$", "");
-            Identifier tagId = Identifier.fromNamespaceAndPath(resourceId.getNamespace(), tagPath);
-            TagKey<T> tagKey = TagKey.create(registryProvider.key(), tagId);
-            List<TagKey<T>> keys = new ArrayList<>();
-            List<ResourceKey<T>> ids = new ArrayList<>();
+    public static <T> void reloadTag(RegistryProvider<T> registry, ResourceManager manager) {
+        String directory = "tags/" + registry.key().identifier().getPath();
+        var converter = net.minecraft.resources.FileToIdConverter.json(directory);
+        Map<Identifier, List<net.minecraft.tags.TagLoader.EntryWithSource>> entries = new java.util.LinkedHashMap<>();
+        converter.listMatchingResourceStacks(manager).entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry -> {
+            Identifier id = converter.fileToId(entry.getKey());
+            List<net.minecraft.tags.TagLoader.EntryWithSource> values = entries.computeIfAbsent(id, ignored -> new ArrayList<>());
             for (Resource resource : entry.getValue()) {
-                try (InputStream stream = resource.open(); InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-                    JsonElement json = JsonParser.parseReader(reader);
-                    DataResult<RegistryTagSet> dataResult = RegistryTagSet.CODEC.parse(JsonOps.INSTANCE, json);
-                    Optional<RegistryTagSet> optional = dataResult.resultOrPartial(error -> {
-                        log.error("Failed to parse tag {}: {}", tagId, error);
-                    });
-                    if (optional.isEmpty()) {
-                        continue;
-                    }
-                    RegistryTagSet registryTagSet = optional.get();
-                    RegistryTagSet.Result<T> parsed = registryTagSet.result(registryProvider);
-                    if (registryTagSet.replace()) {
-                        keys.clear();
-                        ids.clear();
-                    }
-                    keys.addAll(parsed.keys());
-                    ids.addAll(parsed.ids());
-
-                } catch (IOException | RuntimeException e) {
-                    log.error("Failed to load tag {} from {}: {}", tagId, resource.sourcePackId(), e.getMessage(), e);
+                try (var reader = resource.openAsReader()) {
+                    RegistryTagSet parsed = RegistryTagSet.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(reader)).getOrThrow();
+                    if (parsed.replace()) values.clear();
+                    parsed.entries().forEach(value -> values.add(new net.minecraft.tags.TagLoader.EntryWithSource(value, resource.sourcePackId())));
+                } catch (IOException | RuntimeException failure) {
+                    log.error("Failed to load tag {} from {}", id, resource.sourcePackId(), failure);
                 }
             }
-            temp.put(tagKey, new RegistryTagSet.Result<>(keys, ids));
-        }
-        Map<TagKey<T>, List<Holder<T>>> result = new Object2ObjectLinkedOpenHashMap<>();
-        for (TagKey<T> tagKey : temp.keySet()) {
-            List<Holder<T>> holders = resolveTag(tagKey, temp, result, registryProvider, new ArrayList<>());
-            result.put(tagKey, holders);
-        }
-//        System.out.println("Loaded Tag %s".formatted(registryProvider.key()));
-//        if (!result.isEmpty()) {
-//            System.out.println(result);
-//        }
-        registryProvider.bindTags(result);
-    }
-
-    private static <T> List<Holder<T>> resolveTag(TagKey<T> tagKey, Map<TagKey<T>, RegistryTagSet.Result<T>> temp, Map<TagKey<T>, List<Holder<T>>> result, RegistryProvider<T> registryProvider, List<TagKey<T>> resolving) {
-        List<Holder<T>> cached = result.get(tagKey);
-        if (cached != null) {
-            return cached;
-        }
-        if (resolving.contains(tagKey)) {
-            log.error("Detected circular tag reference: {} -> {}", resolving, tagKey);
-            return List.of();
-        }
-        RegistryTagSet.Result<T> tagResult = temp.get(tagKey);
-        if (tagResult == null) {
-            return List.of();
-        }
-        List<TagKey<T>> nextResolving = new ArrayList<>(resolving);
-        nextResolving.add(tagKey);
-        List<Holder<T>> holders = new ArrayList<>();
-        for (ResourceKey<T> id : tagResult.ids()) {
-            registryProvider.get(id).ifPresent(holder -> {
-                if (!holders.contains(holder)) {
-                    holders.add(holder);
-                }
-            });
-        }
-        for (TagKey<T> subTagKey : tagResult.keys()) {
-            List<Holder<T>> subHolders = resolveTag(subTagKey, temp, result, registryProvider, nextResolving);
-            for (Holder<T> holder : subHolders) {
-                if (!holders.contains(holder)) {
-                    holders.add(holder);
-                }
-            }
-        }
-
-        result.put(tagKey, holders);
-
-        return holders;
+        });
+        var loader = new net.minecraft.tags.TagLoader<Holder<T>>((id, required) -> registry.get(ResourceKey.create(registry.key(), id)), directory);
+        Map<TagKey<T>, List<Holder<T>>> resolved = new java.util.LinkedHashMap<>();
+        loader.build(entries).entrySet().stream().sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> resolved.put(TagKey.create(registry.key(), entry.getKey()), entry.getValue()));
+        registry.bindTags(resolved);
     }
 }

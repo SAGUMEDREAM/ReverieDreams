@@ -19,11 +19,8 @@ import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpells;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.util.item.ItemStackTemplateHelper;
-import dev.architectury.event.EventResult;
-import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.event.events.common.LootEvent;
 import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -39,6 +36,7 @@ import net.minecraft.world.entity.monster.skeleton.Stray;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -170,10 +168,6 @@ public class RDLootModifies {
             }
         });
         // Preserve vanilla/datapack bamboo sapling loot; custom shoot drops belong on a separate plant.
-        EntityEvent.LIVING_DEATH.register((entity, damageSource) -> {
-            RDLootModifies.modifyDrops(entity, damageSource);
-            return EventResult.pass();
-        });
     }
 
     public static void registerTruffleDrops(ResourceKey<LootTable> key, LootEvent.LootTableModificationContext context, boolean builtin) {
@@ -375,7 +369,9 @@ public class RDLootModifies {
         return keys;
     }
 
-    private static void modifyDrops(LivingEntity entity, DamageSource damageSource) {
+    /** Only called after vanilla commits death loot, alongside the single currency payout. */
+    public static void dropSupplementalLoot(ServerLevel level, LivingEntity entity, DamageSource damageSource) {
+        if (!level.getGameRules().get(GameRules.MOB_DROPS)) return;
         dropPointPower(entity, damageSource);
         dropIceScales(entity, damageSource);
         dropWildSeeds(entity, damageSource);
@@ -383,16 +379,21 @@ public class RDLootModifies {
 
     private static void dropPointPower(LivingEntity entity, DamageSource damageSource) {
         Identifier entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
-        RegistryAccess registryAccess = entity.registryAccess();
+        // These entities already declare their own themed power/point rewards.
+        if (entityId.getNamespace().equals("reverie_dreams") && switch (entityId.getPath()) {
+            case "ufo", "ghost", "yousei", "maid_yousei", "sunflower_yousei", "ice_fairy",
+                 "killer_bee", "oni", "water_elemental", "fire_elemental", "ice_elemental" -> true;
+            default -> false;
+        }) return;
         Level world = entity.level();
         if ((entity instanceof Hairball || entity instanceof Monster || entity instanceof YouseiType) && world instanceof ServerLevel serverWorld) {
-            RandomSource random = RandomSource.create();
-            int dropChance = 45;
-            int maxDropCount = 3;
+            RandomSource random = serverWorld.getRandom();
+            int dropChance = 35;
+            int maxDropCount = 2;
 
             if (random.nextInt(100) < dropChance) {
-                entity.spawnAtLocation(serverWorld, new ItemStack(RDItems.POWER.asItem(), random.nextInt(maxDropCount + 1) + 1));
-                entity.spawnAtLocation(serverWorld, new ItemStack(RDItems.POINT.asItem(), random.nextInt(maxDropCount + 1) + 1));
+                entity.spawnAtLocation(serverWorld, new ItemStack(RDItems.POWER.asItem(), random.nextIntBetweenInclusive(1, maxDropCount)));
+                entity.spawnAtLocation(serverWorld, new ItemStack(RDItems.POINT.asItem(), random.nextIntBetweenInclusive(1, maxDropCount)));
             }
         }
 
@@ -400,13 +401,11 @@ public class RDLootModifies {
 
     private static void dropIceScales(LivingEntity entity, DamageSource damageSource) {
         Level world = entity.level();
-        RegistryAccess registryAccess = entity.registryAccess();
         if (world instanceof ServerLevel serverWorld && (entity instanceof Stray)) {
-            RandomSource random = RandomSource.create();
-            int dropChance = 45;
-            int maxDropCount = 3;
+            RandomSource random = serverWorld.getRandom();
+            int dropChance = 25;
             if (random.nextInt(100) < dropChance) {
-                entity.spawnAtLocation(serverWorld, new ItemStack(RDItems.ICE_SCALES.asItem(), random.nextInt(maxDropCount + 1) + 1));
+                entity.spawnAtLocation(serverWorld, new ItemStack(RDItems.ICE_SCALES.asItem(), 1));
             }
         }
     }
@@ -429,7 +428,7 @@ public class RDLootModifies {
         if (seed == null) {
             return;
         }
-        RandomSource random = RandomSource.create();
+        RandomSource random = serverWorld.getRandom();
         if (random.nextInt(100) < 3) {
             entity.spawnAtLocation(serverWorld, new ItemStack(seed, 1));
         }

@@ -4,24 +4,6 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider.Transl
 
 public interface CommandLang {
     static void add(TranslationBuilder builder) {
-        builder.add("command.touhou.help.header", "§6【夢見る幻想郷】命令帮助");
-        builder.add("command.touhou.help.common", "§e常用命令");
-        builder.add("command.touhou.help.help", "§f/touhou help §7- 显示此帮助菜单");
-        builder.add("command.touhou.help.about", "§f/touhou about §7- 查看模组信息");
-        builder.add("command.touhou.help.recipe", "§f/touhou recipe §7- 打开配方管理器");
-        builder.add("command.touhou.help.set_music", "§f/touhou set_music <file_name> §7- 设置音乐方块或手持乐器播放的音乐");
-        builder.add("command.touhou.help.settings", "§e玩家设置");
-        builder.add("command.touhou.help.settings_get", "§f/touhou settings get <name> §7- 查看玩家设置");
-        builder.add("command.touhou.help.settings_set", "§f/touhou settings set <name> <value> §7- 修改玩家设置");
-        builder.add("command.touhou.help.resources", "§e资源与模型");
-        builder.add("command.touhou.help.parse_midi", "§f/touhou parse_nbs_midi <file_name> §7- 将 MIDI 文件转换为 NBS");
-        builder.add("command.touhou.help.reload_config", "§f/touhou reload_config §7- 重载模组配置");
-        builder.add("command.touhou.help.registry", "§f/touhou registry <registry_key> <id> §7- 查询注册表条目");
-        builder.add("command.touhou.help.registry_tag", "§f/touhou registry_tag <registry_key> <id> §7- 查询注册表标签");
-        builder.add("command.touhou.help.video", "§e视频");
-        builder.add("command.touhou.help.video_play", "§f/touhou video play <target> <file> [sound] §7- 播放视频");
-        builder.add("command.touhou.help.video_reload", "§f/touhou video reload §7- 重载视频资源");
-        builder.add("command.touhou.help.footer", "§8使用 /touhou help 查看帮助");
         builder.add("command.touhou.about.line1", "");
         builder.add("command.touhou.about.line2", "");
         builder.add("command.touhou.about.line3", "");
@@ -54,6 +36,13 @@ public interface CommandLang {
         builder.add("command.touhou.parse_midi.saved", "转换成功，已保存至：%s");
         builder.add("command.touhou.parse_midi.failure_generic", "MIDI 转换失败");
         builder.add("command.touhou.parse_midi.cannot_access_generic", "无法访问 MIDI 文件");
+        builder.add("command.touhou.guidebook.failed", "无法打开手册：%s");
+        builder.add("command.touhou.item.empty", "请在主手持有物品。");
+        builder.add("command.touhou.item.unknown_property", "未知属性：%s");
+        builder.add("command.touhou.item.property_added", "已添加属性：%s");
+        builder.add("command.touhou.video.failed", "视频播放失败，请检查文件与服务端日志。");
+        builder.add("command.touhou.pregenerate.status", "预生成进度：%s/%s 个区块。");
+        builder.add("command.touhou.pregenerate.idle", "当前没有预生成任务。");
         builder.add("command.touhou.player_setting.unknown", "未知设置：%s");
         builder.add("command.touhou.player_setting.set", "设置已修改：%s = %s");
         builder.add("command.touhou.reload_config.success", "配置重载成功！");

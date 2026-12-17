@@ -20,6 +20,7 @@ import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -75,8 +76,14 @@ public final class AquaticSpawning {
                 return;
             for (AquaticSpecies species : AquaticSpecies.values()) {
                 if (context.hasTag(biomeTag(species))) {
+                    var type = RDAquaticEntities.type(species).value();
+                    var group = switch (species) {
+                        case SUPREME_TUNA -> new MobSpawnSettings.SpawnerData(type, 1, 1);
+                        case TUNA, OCTOPUS -> new MobSpawnSettings.SpawnerData(type, 1, 2);
+                        default -> new MobSpawnSettings.SpawnerData(type, 2, 3);
+                    };
                     mutable.getSpawnProperties().addSpawn(MobCategory.WATER_AMBIENT,
-                            new MobSpawnSettings.SpawnerData(RDAquaticEntities.type(species).value(), 2, 6), 2);
+                            group, 2);
                 }
             }
         });
@@ -109,12 +116,18 @@ public final class AquaticSpawning {
         if (!isSourceWater(world, pos) || !isSourceWater(world, pos.north()) || !isSourceWater(world, pos.south())
                 || !isSourceWater(world, pos.east()) || !isSourceWater(world, pos.west()))
             return false;
+        // Retain the fixed map's river fish, but reserve tuna for unusually deep channels.
+        int requiredDepth = minimumWaterColumn(species);
+        if (world.getBiome(pos).is(Biomes.RIVER)) {
+            if (species == AquaticSpecies.TUNA) requiredDepth = 10;
+            if (species == AquaticSpecies.SUPREME_TUNA) requiredDepth = 16;
+        }
         int depth = 1;
-        for (int dy = 1; dy < 12 && isSourceWater(world, pos.above(dy)); dy++)
+        for (int dy = 1; depth < requiredDepth && dy < requiredDepth && isSourceWater(world, pos.above(dy)); dy++)
             depth++;
-        for (int dy = 1; dy < 12 && isSourceWater(world, pos.below(dy)); dy++)
+        for (int dy = 1; depth < requiredDepth && dy < requiredDepth && isSourceWater(world, pos.below(dy)); dy++)
             depth++;
-        if (depth < minimumWaterColumn(species))
+        if (depth < requiredDepth)
             return false;
         if (species == AquaticSpecies.TROUT || species == AquaticSpecies.SALMON
                 || species == AquaticSpecies.TUNA || species == AquaticSpecies.SUPREME_TUNA)

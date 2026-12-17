@@ -1,30 +1,30 @@
 {
-  "recipe_type": "reverie_dreams:cooking_pot",
+  "cost_time": 12.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/udumbara",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/udumbara"
     },
     {
-      "id": "reverie_dreams:large_bamboo_shoot",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:large_bamboo_shoot"
     },
     {
-      "id": "reverie_dreams:ingredient/truffle",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/truffle"
     },
     {
-      "id": "reverie_dreams:ingredient/pine_nut",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/pine_nut"
     },
     {
-      "id": "reverie_dreams:ingredient/lotus_nuts",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/lotus_nuts"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/luohan_vegetarian",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/luohan_vegetarian"
   },
-  "cost_time": 12.0
+  "recipe_type": "reverie_dreams:cooking_pot"
 }

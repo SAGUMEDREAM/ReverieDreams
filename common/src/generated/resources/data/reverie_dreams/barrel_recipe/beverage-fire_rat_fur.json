@@ -1,21 +1,21 @@
 {
+  "cost_time": 1140,
   "materials": [
     {
-      "id": "minecraft:blaze_powder",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:blaze_powder"
     },
     {
-      "id": "minecraft:magma_cream",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:magma_cream"
     },
     {
-      "id": "reverie_dreams:ingredient/chili",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/chili"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/fire_rat_fur",
-    "count": 1
-  },
-  "cost_time": 1140
+    "count": 1,
+    "id": "reverie_dreams:beverage/fire_rat_fur"
+  }
 }

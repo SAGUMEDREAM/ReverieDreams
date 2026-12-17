@@ -14,7 +14,10 @@ import com.mojang.datafixers.util.Pair;
 import eu.pb4.polymer.core.api.entity.PolymerEntity;
 import eu.pb4.polymer.core.api.entity.PolymerEntityUtils;
 import eu.pb4.polymer.virtualentity.api.ElementHolder;
+import eu.pb4.polymer.virtualentity.api.VirtualEntityUtils;
+import eu.pb4.polymer.virtualentity.api.attachment.EntityAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
+import org.joml.Vector3f;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
@@ -36,6 +39,26 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 public interface PlayerPolymerEntity extends PolymerEntity, PolymerHolderEntity {
+
+    @Override
+    default void onCreated() {
+        var entity = this.getEntity();
+        var existing = PolymerEntityHelper.POLYMER_PLAYER_ELEMENTS.get(entity);
+        if (entity.isRemoved()) return;
+        if (existing != null && existing.getHolder() != null && existing.getHolder().getAttachment() != null) {
+            return;
+        }
+        PolymerEntityHelper.releasePlayerElement(entity);
+        var element = new ItemDisplayElement();
+        var holder = new ElementHolder();
+        element.setInvisible(true);
+        element.setTeleportDuration(3);
+        element.setScale(new Vector3f(0.5f));
+        holder.addElement(element);
+        EntityAttachment.of(holder, entity);
+        VirtualEntityUtils.addVirtualPassenger(entity, element.getEntityId());
+        PolymerEntityHelper.POLYMER_PLAYER_ELEMENTS.put(entity, element);
+    }
 
     @Override
     default void onEntityPacketSent(Consumer<Packet<?>> consumer, Packet<?> packet) {
@@ -99,15 +122,8 @@ public interface PlayerPolymerEntity extends PolymerEntity, PolymerHolderEntity 
     }
 
     default void onTrackingStopped(ServerPlayer player) {
-        var e = this.getEntity();
-        ItemDisplayElement element = PolymerEntityHelper.POLYMER_PLAYER_ELEMENTS.get(e);
-        if (element != null) {
-            ElementHolder holder = element.getHolder();
-            if (holder != null) {
-                holder.destroy();
-            }
-        }
-        PolymerEntityHelper.POLYMER_PLAYER_ELEMENTS.remove(e);
+        // The holder is shared by every viewer; the source unload event releases it.
+        // One viewer leaving must only remove that viewer's player-list profile.
         player.connection.send(new ClientboundPlayerInfoRemovePacket(List.of((this.getEntity().getUUID()))));
     }
 

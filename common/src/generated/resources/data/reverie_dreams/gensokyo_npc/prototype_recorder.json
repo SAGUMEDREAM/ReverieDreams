@@ -1,0 +1,35 @@
+{
+  "access": {
+    "turn_in": [
+      "reverie_dreams:prototype_handoff"
+    ]
+  },
+  "dialogue": {
+    "active": {
+      "text": "我负责接收跨角色登记。"
+    },
+    "available": {
+      "action": "查看委托",
+      "text": "我负责接收跨角色登记。"
+    },
+    "cleared": {
+      "text": "我负责接收跨角色登记。"
+    },
+    "ready": {
+      "action": "查看委托",
+      "text": "我负责接收跨角色登记。"
+    },
+    "rewarded": {
+      "text": "我负责接收跨角色登记。"
+    }
+  },
+  "name": "原型记录员",
+  "quests": {},
+  "reward": "登记已完成。",
+  "visit_offset": [
+    4,
+    0,
+    0
+  ],
+  "walk_radius": 1
+}

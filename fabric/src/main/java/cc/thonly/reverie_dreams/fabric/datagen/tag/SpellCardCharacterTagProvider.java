@@ -19,14 +19,14 @@ import java.util.concurrent.CompletableFuture;
  * path 即角色短键（如 reverie_dreams:yuyuko），内容为该角色的全部已实现符卡。
  * 供日后按角色从标签中抽取符卡（registry.getHolder(tag) 遍历）。
  */
-public class SpellCardCharacterTagProvider extends AbstractCustomRegistryTagProvider<DanmakuPattern, DanmakuPattern> {
+public class SpellCardCharacterTagProvider extends AbstractCustomRegistryTagProvider<DanmakuPattern> {
     public SpellCardCharacterTagProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> future) {
         super(BuiltInRegistryProviders.DANMAKU_PATTERN, output, future);
     }
 
     @Override
     public void addTags(HolderLookup.Provider provider) {
-        Map<String, TagAppender<DanmakuPattern, DanmakuPattern>> appenders = new HashMap<>();
+        Map<String, TagAppender<DanmakuPattern>> appenders = new HashMap<>();
         for (var entry : BuiltInRegistryProviders.DANMAKU_PATTERN.streamIdToValue().toList()) {
             Identifier id = entry.getKey();
             String characterKey = TouhouSpells.characterKeyOf(id);

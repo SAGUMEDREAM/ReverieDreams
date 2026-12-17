@@ -22,7 +22,7 @@ public class LowGravityBootItem extends ArmorItem {
     public void inventoryTick(ItemStack itemStack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
         super.inventoryTick(itemStack, level, owner, slot);
         if (EquipmentSlotHelper.isArmorSlot(slot) && owner instanceof LivingEntity livingEntity) {
-            livingEntity.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 10, 1, false, false, false));
+            livingEntity.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 10, 0, false, false, false));
             livingEntity.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 10, 1, false, false, false));
         }
     }

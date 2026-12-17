@@ -59,9 +59,8 @@ record GensokyoVillageRiverStreet(Verge clearVerge, String shop, List<String> bo
     }
 
     Group labelBookStall(Group stall, Direction facing) {
-        if (!stall.house().toString().equals(shop) || !stall.theme().equals("stall_books_cloth")) return stall;
-        // Centre of the existing wool canopy's street-facing edge, above the customer apron.
-        var face = GensokyoVillageStalls.transform(stall, facing, 2, 1).above(3);
+        if (!stall.house().toString().equals(shop) || !stall.theme().equals("daily_books")) return stall;
+        var face = GensokyoVillagePiles.transform(stall, facing, 1, 0).above(3);
         var props = new ArrayList<>(stall.props());
         props.add(new Prop(face, Blocks.BIRCH_WALL_SIGN.defaultBlockState()
                 .setValue(WallSignBlock.FACING, facing), bookSign));

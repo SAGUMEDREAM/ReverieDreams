@@ -18,6 +18,7 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +30,18 @@ import java.util.UUID;
  * Explicit registrations for the pilot. Each dimension owns its own layouts and membership.
  */
 public final class SettlementPilotData extends SavedData {
+    /** Recent physical transfers only; cargo ownership remains exclusively in hauls. */
+    public record HaulReceipt(long sequence, UUID resident, String action, BlockPos source, BlockPos destination, ItemStack batch) {
+        private static final Codec<HaulReceipt> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.LONG.fieldOf("sequence").forGetter(HaulReceipt::sequence),
+                UUIDUtil.STRING_CODEC.fieldOf("resident").forGetter(HaulReceipt::resident),
+                Codec.STRING.fieldOf("action").forGetter(HaulReceipt::action),
+                BlockPos.CODEC.fieldOf("source").forGetter(HaulReceipt::source),
+                BlockPos.CODEC.fieldOf("destination").forGetter(HaulReceipt::destination),
+                ItemStack.CODEC.fieldOf("batch").forGetter(HaulReceipt::batch)).apply(i, HaulReceipt::new));
+        public HaulReceipt { batch = batch.copy(); }
+        @Override public ItemStack batch() { return batch.copy(); }
+    }
     private static final String MEMBER_HINT = "reverie_dreams:settlement_pilot";
     private static final int MAX_SITES = 32;
     private static final int MAX_DUTY_STOPS = 8;
@@ -175,7 +188,9 @@ public final class SettlementPilotData extends SavedData {
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, SettlementTrade.CODEC).optionalFieldOf("trades", Map.of())
                     .forGetter(data -> data.trades),
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, SettlementTask.CODEC).optionalFieldOf("tasks", Map.of())
-                    .forGetter(data -> data.tasks)
+                    .forGetter(data -> data.tasks),
+            HaulReceipt.CODEC.listOf().optionalFieldOf("haul_receipts", List.of()).forGetter(data -> data.haulReceipts),
+            Codec.LONG.optionalFieldOf("haul_sequence", 0L).forGetter(data -> data.haulSequence)
     ).apply(instance, SettlementPilotData::new));
 
     public static final SavedDataType<SettlementPilotData> TYPE = new SavedDataType<>(
@@ -187,8 +202,12 @@ public final class SettlementPilotData extends SavedData {
     private final Map<UUID, SettlementHaul> hauls = new HashMap<>();
     private final Map<UUID, SettlementTrade> trades = new HashMap<>();
     private final Map<UUID, SettlementTask> tasks = new HashMap<>();
+    private final List<HaulReceipt> haulReceipts = new ArrayList<>();
+    private long haulSequence;
     private long budgetTick = Long.MIN_VALUE;
     private int pathsThisTick;
+    private long residenceSurveyTick = Long.MIN_VALUE;
+    private long residencePathTick = Long.MIN_VALUE;
     private final Map<UUID, Long> waitingPaths = new LinkedHashMap<>();
 
     private SettlementPilotData() {
@@ -196,7 +215,9 @@ public final class SettlementPilotData extends SavedData {
 
     private SettlementPilotData(int version, Map<Identifier, Layout> layouts, Map<UUID, Member> members,
                                 Map<UUID, SettlementHaul> hauls, Map<UUID, SettlementTrade> trades,
-                                Map<UUID, SettlementTask> tasks) {
+                                Map<UUID, SettlementTask> tasks, List<HaulReceipt> receipts, long haulSequence) {
+        this.haulReceipts.addAll(receipts.stream().skip(Math.max(0, receipts.size() - 64)).toList());
+        this.haulSequence = haulSequence;
         layouts.forEach((id, layout) -> {
             if (layout.isValid()) {
                 this.layouts.put(id, layout);
@@ -394,6 +415,16 @@ public final class SettlementPilotData extends SavedData {
         return this.trades.get(resident);
     }
 
+    boolean repriceTrade(UUID resident, SettlementTrade expected, ItemStack payment) {
+        if (this.trade(resident) != expected) return false;
+        var replacement = new SettlementTrade(expected.settlement(), expected.role(), expected.site(), expected.position(),
+                payment, expected.result(), expected.stock(), expected.uses(), expected.stockroom());
+        if (!replacement.isValid()) return false;
+        this.trades.put(resident, replacement);
+        this.setDirty();
+        return true;
+    }
+
     void completeTrade(UUID resident, SettlementTrade expected, int count) {
         if (this.trade(resident) != expected || count <= 0 || count > expected.stock() - expected.uses()) {
             throw new IllegalStateException("Settlement trade no longer matches the active offer");
@@ -407,6 +438,17 @@ public final class SettlementPilotData extends SavedData {
      */
     public static boolean queueHaul(Mob mob, Identifier sourceSite, BlockPos sourceChest, Identifier destinationSite,
                                     BlockPos destinationChest, Item item, int count) {
+        return queueHaul(mob, sourceSite, sourceChest, destinationSite, destinationChest, item, count, ItemStack.EMPTY);
+    }
+
+    public static boolean queueHaul(Mob mob, Identifier sourceSite, BlockPos sourceChest, Identifier destinationSite,
+                                    BlockPos destinationChest, ItemStack batch) {
+        return !batch.isEmpty() && queueHaul(mob, sourceSite, sourceChest, destinationSite, destinationChest,
+                batch.getItem(), batch.getCount(), batch);
+    }
+
+    private static boolean queueHaul(Mob mob, Identifier sourceSite, BlockPos sourceChest, Identifier destinationSite,
+                                    BlockPos destinationChest, Item item, int count, ItemStack template) {
         if (!(mob instanceof HumanEntity human) || !(mob.level() instanceof ServerLevel level)
                 || !level.getServer().isSameThread() || !human.isAlive() || human.isTame()) {
             return false;
@@ -427,13 +469,15 @@ public final class SettlementPilotData extends SavedData {
         }
         var haul = new SettlementHaul(member.settlement(), member.role(),
                 new SettlementHaul.Stop(sourceSite, source, sourceChest),
-                new SettlementHaul.Stop(destinationSite, destination, destinationChest), item, count, ItemStack.EMPTY);
-        if (!haul.isValid() || (source.distSqr(destination) > SettlementGroundNavigation.MAX_LEG_SQR
+                new SettlementHaul.Stop(destinationSite, destination, destinationChest), item, count, ItemStack.EMPTY, template);
+        int maxLeg = human.residenceBed() != null ? 48 * 48 : SettlementGroundNavigation.MAX_LEG_SQR;
+        if (!haul.isValid() || (source.distSqr(destination) > maxLeg
                 && SettlementRoadGraph.route(layout.sites(), layout.roads(), source, destination,
                 pos -> true, Set.of()).isEmpty())) {
             return false;
         }
         data.hauls.put(mob.getUUID(), haul);
+        data.recordHaul(mob.getUUID(), "queued", haul);
         data.setDirty();
         return true;
     }
@@ -456,17 +500,39 @@ public final class SettlementPilotData extends SavedData {
             return false;
         }
         data.hauls.remove(resident);
+        data.recordHaul(resident, haul.carrying() ? "returned_to_source" : "cancelled_before_pickup", haul);
         data.setDirty();
         return true;
     }
 
     void collectHaul(UUID resident, SettlementHaul order, ItemStack batch) {
         this.hauls.put(resident, order.withCargo(batch));
+        this.recordHaul(resident, "picked_up", order.withCargo(batch));
         this.setDirty();
     }
 
     void completeHaul(UUID resident) {
-        this.hauls.remove(resident);
+        SettlementHaul haul = this.hauls.remove(resident);
+        if (haul != null) this.recordHaul(resident, "delivered", haul);
+        this.setDirty();
+    }
+
+    public List<HaulReceipt> haulReceipts() { return List.copyOf(this.haulReceipts); }
+
+    public static void noteCarrier(Mob mob, String action) {
+        var data = existingFor(mob);
+        if (data != null) data.noteCarrier(mob.getUUID(), action);
+    }
+
+    public void noteCarrier(UUID resident, String action) {
+        var haul = this.hauls.get(resident);
+        if (haul != null) this.recordHaul(resident, action, haul);
+    }
+
+    private void recordHaul(UUID resident, String action, SettlementHaul haul) {
+        var batch = haul.carrying() ? haul.cargo() : !haul.template().isEmpty() ? haul.template() : new ItemStack(haul.item(), haul.count());
+        this.haulReceipts.add(new HaulReceipt(++this.haulSequence, resident, action, haul.source().chest(), haul.destination().chest(), batch));
+        if (this.haulReceipts.size() > 64) this.haulReceipts.removeFirst();
         this.setDirty();
     }
 
@@ -510,6 +576,18 @@ public final class SettlementPilotData extends SavedData {
             }
         }
         return false;
+    }
+
+    boolean takeResidenceSurveyBudget(long tick) {
+        if (this.residenceSurveyTick == tick) return false;
+        this.residenceSurveyTick = tick;
+        return true;
+    }
+
+    boolean takeResidencePathBudget(long tick, UUID resident) {
+        if (this.residencePathTick == tick || !this.takePathBudget(tick, resident)) return false;
+        this.residencePathTick = tick;
+        return true;
     }
 
     void withdrawPathRequest(UUID resident) {

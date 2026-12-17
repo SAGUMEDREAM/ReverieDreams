@@ -1,25 +1,25 @@
 {
+  "cost_time": 840,
   "materials": [
     {
-      "id": "minecraft:kelp",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:kelp"
     },
     {
-      "id": "minecraft:bone_meal",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:bone_meal"
     },
     {
-      "id": "reverie_dreams:ingredient/black_salt",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/black_salt"
     },
     {
-      "id": "minecraft:snowball",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:snowball"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/mojito_burst_ball",
-    "count": 1
-  },
-  "cost_time": 840
+    "count": 1,
+    "id": "reverie_dreams:beverage/mojito_burst_ball"
+  }
 }

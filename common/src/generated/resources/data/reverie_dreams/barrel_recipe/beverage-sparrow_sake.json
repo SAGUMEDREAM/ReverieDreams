@@ -1,21 +1,21 @@
 {
+  "cost_time": 1120,
   "materials": [
     {
-      "id": "reverie_dreams:ingredient/sticky_rice",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/sticky_rice"
     },
     {
-      "id": "minecraft:bamboo",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:bamboo"
     },
     {
-      "id": "reverie_dreams:ingredient/dew",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/dew"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/sparrow_sake",
-    "count": 1
-  },
-  "cost_time": 1120
+    "count": 1,
+    "id": "reverie_dreams:beverage/sparrow_sake"
+  }
 }

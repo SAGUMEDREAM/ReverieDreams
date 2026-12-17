@@ -1,8 +1,7 @@
 {
   "ingredient": "minecraft:oxeye_daisy",
   "output": {
-    "id": "minecraft:light_gray_dye",
-    "count": 2
-  },
-  "work": 8
+    "count": 2,
+    "id": "minecraft:light_gray_dye"
+  }
 }

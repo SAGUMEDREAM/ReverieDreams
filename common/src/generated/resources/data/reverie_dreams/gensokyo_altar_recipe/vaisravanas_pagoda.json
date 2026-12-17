@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "reverie_dreams:power_block",
-    "count": 10
+    "count": 10,
+    "id": "reverie_dreams:power_block"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:vaisravanas_pagoda"
   },
   "slots": [
     {
-      "id": "minecraft:stone",
-      "count": 15
+      "count": 15,
+      "id": "minecraft:stone"
     },
     {
-      "id": "minecraft:gold_ingot",
-      "count": 20
+      "count": 20,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:stone",
-      "count": 15
+      "count": 15,
+      "id": "minecraft:stone"
     },
     {
-      "id": "minecraft:copper_ingot",
-      "count": 10
+      "count": 10,
+      "id": "minecraft:copper_ingot"
     },
     {
-      "id": "minecraft:blaze_powder",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:blaze_powder"
     },
     {
-      "id": "minecraft:stone",
-      "count": 15
+      "count": 15,
+      "id": "minecraft:stone"
     },
     {
-      "id": "minecraft:iron_ingot",
-      "count": 20
+      "count": 20,
+      "id": "minecraft:iron_ingot"
     },
     {
-      "id": "minecraft:stone",
-      "count": 15
+      "count": 15,
+      "id": "minecraft:stone"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:vaisravanas_pagoda",
-    "count": 1
-  }
+  ]
 }

@@ -37,7 +37,13 @@ public final class EntityBiomeSpawns {
     }
 
     public record Rule(Supplier<? extends EntityType<?>> entity, MobCategory category, TagKey<Biome> area,
-                       TagKey<Biome> primary, Population ordinary, Population resident, boolean fairy) {
+                       TagKey<Biome> primary, Population ordinary, Population resident, boolean fairy,
+                       Population denseOrdinary, Population densePrimary) {
+        public Rule(Supplier<? extends EntityType<?>> entity, MobCategory category, TagKey<Biome> area,
+                    TagKey<Biome> primary, Population ordinary, Population resident, boolean fairy) {
+            this(entity, category, area, primary, ordinary, resident, fairy, ordinary, resident);
+        }
+
         public boolean allows(Predicate<TagKey<Biome>> hasTag, boolean fairiesEnabled) {
             return (!fairy || fairiesEnabled) && hasTag.test(area);
         }
@@ -48,7 +54,7 @@ public final class EntityBiomeSpawns {
             boolean primaryHabitat = primary != null && hasTag.test(primary);
             Population selected = primaryHabitat ? resident : ordinary;
             if (fairy && !dreamBiome && !hasTag.test(YOUSEI_LOW_DENSITY_SPAWN_AREA)) {
-                return population(selected.weight() * (primaryHabitat ? 2 : 5), 2, 3);
+                return primaryHabitat ? densePrimary : denseOrdinary;
             }
             return selected;
         }
@@ -59,15 +65,21 @@ public final class EntityBiomeSpawns {
     }
 
     public static final List<Rule> RULES = List.of(
-            new Rule(RDEntityTypes.YOUKAI_CAT, MobCategory.MONSTER, FOREST_YOUKAI_SPAWN_AREA, null, population(1, 1, 2), null, false),
-            new Rule(RDEntityTypes.YOUKAI_TANUKI, MobCategory.MONSTER, FOREST_YOUKAI_SPAWN_AREA, null, population(1, 1, 2), null, false),
-            new Rule(RDEntityTypes.YOUKAI_FOX, MobCategory.MONSTER, FOREST_YOUKAI_SPAWN_AREA, null, population(1, 1, 2), null, false),
+            new Rule(RDEntityTypes.YOUKAI_CAT, MobCategory.MONSTER, YOUKAI_CAT_SPAWN_AREA, YOUKAI_CAT_PRIMARY_HABITAT,
+                    population(3, 1, 2), population(9, 1, 2), false),
+            new Rule(RDEntityTypes.YOUKAI_TANUKI, MobCategory.MONSTER, YOUKAI_TANUKI_SPAWN_AREA, YOUKAI_TANUKI_PRIMARY_HABITAT,
+                    population(3, 1, 2), population(9, 1, 2), false),
+            new Rule(RDEntityTypes.YOUKAI_FOX, MobCategory.MONSTER, YOUKAI_FOX_SPAWN_AREA, YOUKAI_FOX_PRIMARY_HABITAT,
+                    population(3, 1, 2), population(9, 1, 2), false),
             new Rule(RDEntityTypes.YOUSEI, MobCategory.MONSTER, NORMAL_YOUSEI_SPAWN_AREA, NORMAL_YOUSEI_PRIMARY_HABITAT,
-                    population(4, 1, 2), population(12, 1, 2), true),
+                    population(4, 1, 2), population(12, 1, 2), true,
+                    population(20, 2, 3), population(24, 2, 3)),
             new Rule(RDEntityTypes.SUNFLOWER_YOUSEI, MobCategory.MONSTER, SUNFLOWER_YOUSEI_SPAWN_AREA, SUNFLOWER_YOUSEI_PRIMARY_HABITAT,
-                    population(2, 1, 1), population(24, 1, 2), true),
+                    population(2, 1, 1), population(24, 1, 2), true,
+                    population(10, 2, 3), population(48, 2, 3)),
             new Rule(RDEntityTypes.MAID_YOUSEI, MobCategory.MONSTER, MAID_YOUSEI_SPAWN_AREA, MAID_YOUSEI_PRIMARY_HABITAT,
-                    population(2, 1, 1), population(8, 1, 2), true),
+                    population(2, 1, 1), population(8, 1, 2), true,
+                    population(10, 2, 3), population(16, 2, 3)),
             new Rule(RDEntityTypes.HAIRBALL, MobCategory.MONSTER, HAIR_BALL_SPAWN_AREA, HAIR_BALL_PRIMARY_HABITAT,
                     population(2, 1, 1), population(6, 1, 2), false),
             new Rule(RDEntityTypes.WHITE_WOLF_TENGU, MobCategory.MONSTER, TENGU_SPAWN_AREA, TENGU_PRIMARY_HABITAT,
@@ -76,7 +88,7 @@ public final class EntityBiomeSpawns {
                     population(1, 1, 1), population(8, 1, 2), false),
             new Rule(RDEntityTypes.YOUKAI_RABBIT, MobCategory.CREATURE, YOUKAI_RABBIT_SPAWN_AREA, YOUKAI_RABBIT_PRIMARY_HABITAT,
                     population(1, 1, 2), population(3, 1, 2), false),
-            new Rule(RDEntityTypes.WILD_PIG, MobCategory.MONSTER, WILD_PIG_SPAWN_AREA, null, population(1, 1, 1), null, false),
+            new Rule(RDEntityTypes.WILD_PIG, MobCategory.CREATURE, WILD_PIG_SPAWN_AREA, null, population(1, 1, 2), null, false),
             new Rule(RDEntityTypes.KILLER_BEE, MobCategory.MONSTER, KILLER_BEE_SPAWN_AREA, null, population(2, 1, 2), null, false),
             new Rule(RDEntityTypes.GOBLIN, MobCategory.MONSTER, GOBLIN_SPAWN_AREA, null, population(10, 1, 1), null, false),
             new Rule(RDEntityTypes.ONI, MobCategory.MONSTER, ONI_SPAWN_AREA, null, population(1, 1, 1), null, false),

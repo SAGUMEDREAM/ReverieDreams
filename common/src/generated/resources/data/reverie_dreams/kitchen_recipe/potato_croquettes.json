@@ -1,14 +1,14 @@
 {
-  "recipe_type": "reverie_dreams:frying_pan",
+  "cost_time": 7.0,
   "ingredients": [
     {
-      "id": "minecraft:potato",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:potato"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/potato_croquettes",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/potato_croquettes"
   },
-  "cost_time": 7.0
+  "recipe_type": "reverie_dreams:frying_pan"
 }

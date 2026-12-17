@@ -1,11 +1,11 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "reverie_dreams:block/set2/taiko_bridge_crown"
-    },
     "facing=east": {
       "model": "reverie_dreams:block/set2/taiko_bridge_crown",
       "y": 90
+    },
+    "facing=north": {
+      "model": "reverie_dreams:block/set2/taiko_bridge_crown"
     },
     "facing=south": {
       "model": "reverie_dreams:block/set2/taiko_bridge_crown",

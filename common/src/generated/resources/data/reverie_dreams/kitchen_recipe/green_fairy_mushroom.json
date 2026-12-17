@@ -1,18 +1,18 @@
 {
-  "recipe_type": "reverie_dreams:cooking_pot",
+  "cost_time": 6.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/toon",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/toon"
     },
     {
-      "id": "minecraft:brown_mushroom",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:brown_mushroom"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/green_fairy_mushroom",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/green_fairy_mushroom"
   },
-  "cost_time": 6.0
+  "recipe_type": "reverie_dreams:cooking_pot"
 }

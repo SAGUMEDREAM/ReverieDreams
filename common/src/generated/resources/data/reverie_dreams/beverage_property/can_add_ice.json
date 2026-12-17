@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:can_add_ice",
   "properties": {
     "values": [
       "reverie_dreams:beverage/fruity_high_ball",
@@ -29,5 +28,6 @@
       "reverie_dreams:beverage/demon_slayer",
       "reverie_dreams:beverage/mango_pomelo_sago"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:can_add_ice"
 }

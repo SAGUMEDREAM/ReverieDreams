@@ -1,21 +1,21 @@
 {
+  "cost_time": 1300,
   "materials": [
     {
-      "id": "minecraft:apple",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:apple"
     },
     {
-      "id": "reverie_dreams:ingredient/sticky_rice",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/sticky_rice"
     },
     {
-      "id": "reverie_dreams:ingredient/sticky_rice",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/sticky_rice"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/daiginjo",
-    "count": 1
-  },
-  "cost_time": 1300
+    "count": 1,
+    "id": "reverie_dreams:beverage/daiginjo"
+  }
 }

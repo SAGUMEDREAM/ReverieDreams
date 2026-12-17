@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.server;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.api.dialog.DialogVideoAPI;
 import cc.thonly.reverie_dreams.api.player.PlayerComponentManager;
@@ -53,13 +54,13 @@ public class ServerEventHandlers {
      * 玩家真正进入 Gensokyo 后再分批安装结构，不能放在 SERVER_STARTED 里阻塞首次创建存档的加载界面。
      */
     public static void onPlayerJoinByInstallGensokyo(ServerPlayer player) {
-        if (player.level().dimension().equals(RDBuiltinLevels.getGensokyo())) {
+        if (GensokyoWorlds.isGensokyo(player.level())) {
             requestGensokyoInstall(player);
         }
     }
 
     public static void onPlayerChangeDimension(ServerPlayer player, ResourceKey<Level> from, ResourceKey<Level> to) {
-        if (to.equals(RDBuiltinLevels.getGensokyo())) {
+        if (GensokyoWorlds.isGensokyo(player.level())) {
             requestGensokyoInstall(player);
         }
     }
@@ -77,7 +78,7 @@ public class ServerEventHandlers {
      */
     public static void onServerTickInstallGensokyo(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (player.level().dimension().equals(RDBuiltinLevels.getGensokyo())) {
+            if (GensokyoWorlds.isGensokyo(player.level())) {
                 GensokyoMapInstaller.install(server);
                 return;
             }

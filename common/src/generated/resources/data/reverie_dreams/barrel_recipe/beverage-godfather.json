@@ -1,21 +1,21 @@
 {
+  "cost_time": 1320,
   "materials": [
     {
-      "id": "minecraft:wheat",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat"
     },
     {
-      "id": "minecraft:wheat",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat"
     },
     {
-      "id": "reverie_dreams:ingredient/ginkgo",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/ginkgo"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/godfather",
-    "count": 1
-  },
-  "cost_time": 1320
+    "count": 1,
+    "id": "reverie_dreams:beverage/godfather"
+  }
 }

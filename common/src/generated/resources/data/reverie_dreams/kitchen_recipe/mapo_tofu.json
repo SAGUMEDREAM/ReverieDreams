@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:frying_pan",
+  "cost_time": 6.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/tofu",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/tofu"
     },
     {
-      "id": "minecraft:porkchop",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:porkchop"
     },
     {
-      "id": "reverie_dreams:ingredient/chili",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/chili"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/mapo_tofu",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/mapo_tofu"
   },
-  "cost_time": 6.0
+  "recipe_type": "reverie_dreams:frying_pan"
 }

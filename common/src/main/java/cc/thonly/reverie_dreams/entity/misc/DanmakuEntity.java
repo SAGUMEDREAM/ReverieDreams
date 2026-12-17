@@ -21,6 +21,8 @@ public class DanmakuEntity extends BaseDanmakuEntity {
     @Nullable
     private DanmakuVisualPosition visualPosition;
     @Nullable
+    private DanmakuVisualDirection visualDirection;
+    @Nullable
     private Predicate<Entity> impactFilter;
 
     public void setImpactFilter(Predicate<Entity> impactFilter) {
@@ -66,7 +68,9 @@ public class DanmakuEntity extends BaseDanmakuEntity {
             return;
         }
         Vec3 start = this.position();
+        DanmakuVisualDirection direction = this.getVisualDirection();
         super.tick();
+        direction.sample(this.getDeltaMovement());
         if (this.visualPosition == null) {
             this.visualPosition = new DanmakuVisualPosition(start);
         }
@@ -76,6 +80,15 @@ public class DanmakuEntity extends BaseDanmakuEntity {
     @Nullable
     public DanmakuVisualPosition getVisualPosition() {
         return this.visualPosition;
+    }
+
+    public DanmakuVisualDirection getVisualDirection() {
+        if (this.visualDirection == null) {
+            Vec3 velocity = this.getDeltaMovement();
+            this.visualDirection = new DanmakuVisualDirection(velocity.lengthSqr() > 1.0E-8D
+                    ? velocity : this.getDanmakuMotion().velocity());
+        }
+        return this.visualDirection;
     }
 
     public static DanmakuEntity create(LivingEntity owner, ItemStack itemStack, float inaccuracy) {

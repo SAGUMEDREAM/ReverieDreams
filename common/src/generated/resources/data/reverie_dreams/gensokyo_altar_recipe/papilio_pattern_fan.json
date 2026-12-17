@@ -1,42 +1,42 @@
 {
   "core": {
-    "id": "minecraft:iron_ingot",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:iron_ingot"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:papilio_pattern_fan"
   },
   "slots": [
     {
       "id": "minecraft:air"
     },
     {
-      "id": "minecraft:blue_wool",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:blue_wool"
     },
     {
-      "id": "minecraft:purple_wool",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:purple_wool"
     },
     {
-      "id": "minecraft:soul_sand",
-      "count": 9
+      "count": 9,
+      "id": "minecraft:soul_sand"
     },
     {
-      "id": "minecraft:pink_wool",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:pink_wool"
     },
     {
-      "id": "minecraft:stripped_cherry_log",
-      "count": 5
+      "count": 5,
+      "id": "minecraft:stripped_cherry_log"
     },
     {
-      "id": "minecraft:cherry_sapling",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:cherry_sapling"
     },
     {
       "id": "minecraft:air"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:papilio_pattern_fan",
-    "count": 1
-  }
+  ]
 }

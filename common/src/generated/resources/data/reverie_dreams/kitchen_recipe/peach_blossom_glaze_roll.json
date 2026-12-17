@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:steamer",
+  "cost_time": 8.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/peach",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/peach"
     },
     {
-      "id": "reverie_dreams:ingredient/red_beans",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/red_beans"
     },
     {
-      "id": "reverie_dreams:ingredient/ficus_microcarpa",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/ficus_microcarpa"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/peach_blossom_glaze_roll",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/peach_blossom_glaze_roll"
   },
-  "cost_time": 8.0
+  "recipe_type": "reverie_dreams:steamer"
 }

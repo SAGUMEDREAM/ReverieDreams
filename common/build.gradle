@@ -86,6 +86,8 @@ sourceSets {
     }
 }
 
+sourceSets.test.runtimeClasspath += files('src/generated/resources')
+
 artifacts {
     commonJava sourceSets.main.java.sourceDirectories.singleFile
     commonResources sourceSets.main.resources.sourceDirectories.singleFile
@@ -107,5 +109,7 @@ tasks.named('processTestResources') {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    // Authored map decoding exceeds the default 512 MiB test heap.
+    maxHeapSize = '4G'
     jvmArgs('--enable-native-access=ALL-UNNAMED')
 }

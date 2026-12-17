@@ -10,6 +10,7 @@ public final class DanmakuRenderOptions implements ConfigData {
     private static DanmakuRenderOptions options;
 
     public boolean batchedOrbRendering = true;
+    public boolean spriteRendering = true;
 
     public static void initialize() {
         if (options == null) {
@@ -18,11 +19,20 @@ public final class DanmakuRenderOptions implements ConfigData {
     }
 
     public static boolean batchOrbs() {
-        return options != null && options.batchedOrbRendering;
+        return options != null && AutoConfig.getConfigHolder(DanmakuRenderOptions.class).getConfig().batchedOrbRendering;
     }
 
     public static void setBatchOrbs(boolean enabled) {
-        options.batchedOrbRendering = enabled;
+        AutoConfig.getConfigHolder(DanmakuRenderOptions.class).getConfig().batchedOrbRendering = enabled;
+        AutoConfig.getConfigHolder(DanmakuRenderOptions.class).save();
+    }
+
+    public static boolean spriteRendering() {
+        return batchOrbs() && AutoConfig.getConfigHolder(DanmakuRenderOptions.class).getConfig().spriteRendering;
+    }
+
+    public static void setSpriteRendering(boolean enabled) {
+        AutoConfig.getConfigHolder(DanmakuRenderOptions.class).getConfig().spriteRendering = enabled;
         AutoConfig.getConfigHolder(DanmakuRenderOptions.class).save();
     }
 }

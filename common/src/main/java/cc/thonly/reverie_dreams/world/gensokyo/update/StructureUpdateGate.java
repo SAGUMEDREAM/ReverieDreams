@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.update;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import com.google.gson.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -31,7 +32,7 @@ public final class StructureUpdateGate {
     }
 
     public static synchronized boolean blocks(ServerLevel level, long key) {
-        if (!level.dimension().identifier().toString().equals("reverie_dreams:gensokyo"))
+        if (!GensokyoWorlds.isGensokyo(level))
             return false;
         var gates = GATES.get(level.getServer());
         if (gates == null)

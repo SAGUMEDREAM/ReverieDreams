@@ -35,49 +35,57 @@ public class ReverieDreamsDataGenerator implements DataGeneratorEntrypoint {
 //        }
 
         FabricDataGenerator.Pack pack = fabricDataGenerator.createPack();
-        // Other locales are maintained in common/src/main/resources/assets/reverie_dreams/lang.
-        pack.addProvider(SimpChineseLangProvider::new);
-        pack.addProvider(ItemTagProvider::new);
-        pack.addProvider(BlockTagProvider::new);
-        pack.addProvider(BiomeTagProvider::new);
-//        pack.addProvider(TestFoodPropertyTagProvider::new);
-        pack.addProvider(VillagerTradeTagProvider::new);
-        pack.addProvider(PointOfInterestTypeProvider::new);
-        pack.addProvider(EntityTagProvider::new);
-        pack.addProvider(DamageTypeTagProvider::new);
-        pack.addProvider(EnchantmentTagProvider::new);
-        pack.addProvider(SpellCardCharacterTagProvider::new);
-        pack.addProvider(ModelProvider::new);
-        pack.addProvider(RecipeProvider::new);
-        pack.addProvider(BlockLootTableProvider::new);
-        pack.addProvider(ChestLootTableProvider::new);
-        pack.addProvider(EntityLootTableProvider::new);
-        pack.addProvider(EquipmentAssetProvider::new);
-        pack.addProvider(JukeboxProvider::new);
-        pack.addProvider(SoundProvider::new);
-        pack.addProvider(SulfurDataProvider::new);
-        pack.addProvider(FoodIngredientProvider::new);
-        pack.addProvider(BeverageProvider::new);
-        pack.addProvider(CraftingConflictProvider::new);
-        pack.addProvider(CustomRecipeTypeProvider::new);
-        pack.addProvider(DanmakuRecipeProvider::new);
-        pack.addProvider(ShapeDrawRecipeProvider::new);
-        pack.addProvider(GensokyoAltarRecipeProvider::new);
-        pack.addProvider(BrewingBarrelRecipeTypeProvider::new);
-        pack.addProvider(KitchenRecipeProvider::new);
+        var outputs = new cc.thonly.reverie_dreams.fabric.datagen.generator.ProviderOutputs();
+        // Existing translations are imported by LocalizedLangProvider; help text has one typed source.
+        outputs.add(pack, SimpChineseLangProvider::new);
+        for (String locale : java.util.List.of("en_us", "zh_tw", "ja_jp")) {
+            outputs.add(pack, (output, lookup) -> new cc.thonly.reverie_dreams.fabric.datagen.LocalizedLangProvider(output, lookup, locale));
+        }
+        outputs.add(pack, ItemTagProvider::new);
+        outputs.add(pack, BlockTagProvider::new);
+        outputs.add(pack, BiomeTagProvider::new);
+        outputs.add(pack, cc.thonly.reverie_dreams.fabric.datagen.tag.WorldPresetTagProvider::new);
+//        outputs.add(pack, TestFoodPropertyTagProvider::new);
+        outputs.add(pack, VillagerTradeTagProvider::new);
+        outputs.add(pack, PointOfInterestTypeProvider::new);
+        outputs.add(pack, EntityTagProvider::new);
+        outputs.add(pack, DamageTypeTagProvider::new);
+        outputs.add(pack, EnchantmentTagProvider::new);
+        outputs.add(pack, SpellCardCharacterTagProvider::new);
+        outputs.add(pack, ModelProvider::new);
+        outputs.add(pack, RecipeProvider::new);
+        outputs.add(pack, BlockLootTableProvider::new);
+        outputs.add(pack, ChestLootTableProvider::new);
+        outputs.add(pack, EntityLootTableProvider::new);
+        outputs.add(pack, EquipmentAssetProvider::new);
+        outputs.add(pack, JukeboxProvider::new);
+        outputs.add(pack, SoundProvider::new);
+        outputs.add(pack, SulfurDataProvider::new);
+        outputs.add(pack, FoodIngredientProvider::new);
+        outputs.add(pack, BeverageProvider::new);
+        outputs.add(pack, CraftingConflictProvider::new);
+        outputs.add(pack, DanmakuRecipeProvider::new);
+        outputs.add(pack, ShapeDrawRecipeProvider::new);
+        outputs.add(pack, GensokyoAltarRecipeProvider::new);
+        outputs.add(pack, BrewingBarrelRecipeTypeProvider::new);
+        outputs.add(pack, KitchenRecipeProvider::new);
+        outputs.add(pack, WorkshopRecipeProvider::new);
 
-        pack.addProvider(DynamicRegistryProvider::new);
-        pack.addProvider(SkinConfigProvider::new);
-        pack.addProvider(AdvancementProvider::new);
-        pack.addProvider(JsonElementWriterProvider::new);
-        pack.addProvider(BlockPaletteProvider::new);
-        pack.addProvider(BiomePaletteProvider::new);
-        pack.addProvider(CustomerProvider::new);
-        pack.addProvider(GensokyoLandmarkProvider::new);
-        pack.addProvider(GensokyoStructureTemplateProvider::new);
-        pack.addProvider(GensokyoOldHellTemplateProvider::new);
-        pack.addProvider(GensokyoFarmlandProvider::new);
-        pack.addProvider(GensokyoRegionProvider::new);
+        outputs.add(pack, DynamicRegistryProvider::new);
+        outputs.add(pack, SkinConfigProvider::new);
+        outputs.add(pack, AdvancementProvider::new);
+        outputs.add(pack, BlockPaletteProvider::new);
+        outputs.add(pack, BiomePaletteProvider::new);
+        outputs.add(pack, CustomerProvider::new);
+        outputs.add(pack, GensokyoLandmarkProvider::new);
+        outputs.add(pack, output -> new ResidentPrototypeProvider(output));
+        outputs.add(pack, ResidentCharactersProvider::new);
+        outputs.add(pack, output -> new ResidentPrototypeProvider(output, ResidentPrototypeProvider.GUIDE));
+        outputs.add(pack, output -> new ResidentPrototypeProvider(output, ResidentPrototypeProvider.RECORDER));
+        outputs.add(pack, output -> new ResidentPrototypeProvider(output, ResidentPrototypeProvider.STORY_HOST));
+        outputs.add(pack, GensokyoStructureTemplateProvider::new);
+        outputs.add(pack, GensokyoFarmlandProvider::new);
+        outputs.add(pack, GensokyoRegionProvider::new);
     }
 
     @Override
@@ -101,6 +109,7 @@ public class ReverieDreamsDataGenerator implements DataGeneratorEntrypoint {
         builder.add(Registries.TEMPLATE_POOL, RDBuiltinTemplatePools::bootstrap);
         builder.add(Registries.DIMENSION_TYPE, RDBuiltInDimensionTypes::bootstrap);
         builder.add(Registries.LEVEL_STEM, RDBuiltInDimensions::bootstrap);
+        builder.add(Registries.WORLD_PRESET, cc.thonly.reverie_dreams.world.dimension.RDBuiltinWorldPresets::bootstrap);
     }
 
     public static void disablePackOutput() {

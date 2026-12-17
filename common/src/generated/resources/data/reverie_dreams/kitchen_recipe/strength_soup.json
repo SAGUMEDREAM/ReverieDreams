@@ -1,18 +1,18 @@
 {
-  "recipe_type": "reverie_dreams:cooking_pot",
+  "cost_time": 7.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/wild_boar_meat",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/wild_boar_meat"
     },
     {
-      "id": "minecraft:kelp",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:kelp"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/strength_soup",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/strength_soup"
   },
-  "cost_time": 7.0
+  "recipe_type": "reverie_dreams:cooking_pot"
 }

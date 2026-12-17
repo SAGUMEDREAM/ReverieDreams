@@ -11,6 +11,12 @@ plugins {
 
 apply from: rootProject.file('repositories.gradle')
 apply from: rootProject.file('pak/core/gradle/native-resources.gradle')
+
+dependencies {
+    testImplementation('org.junit.jupiter:junit-jupiter:5.11.4')
+    testRuntimeOnly('org.junit.platform:junit-platform-launcher:1.11.4')
+}
+tasks.withType(Test).configureEach { useJUnitPlatform() }
 dependencies {
     // Pure Java MPEG decoder; output uses Minecraft/OpenAL, never JavaSound devices.
     implementation include('javazoom:jlayer:1.0.1')

@@ -9,6 +9,8 @@ import cc.thonly.reverie_dreams.entity.variant.OniAppearance;
 import cc.thonly.reverie_dreams.entity.variant.TenguAppearance;
 import cc.thonly.reverie_dreams.entity.variant.RabbitUnitAppearance;
 import cc.thonly.reverie_dreams.entity.variant.YoukaiRabbitAppearance;
+import cc.thonly.reverie_dreams.entity.variant.YoukaiSpecies;
+import net.minecraft.resources.Identifier;
 import cc.thonly.reverie_dreams.polymer.entity.*;
 import cc.thonly.reverie_dreams.data.npc.NPCRoleType;
 import cc.thonly.reverie_dreams.polymer.entity.bridge.PolymerHolderEntity;
@@ -21,6 +23,9 @@ import eu.pb4.polymer.core.api.entity.PolymerEntity;
 import eu.pb4.polymer.core.api.entity.PolymerEntityUtils;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import eu.pb4.polymer.virtualentity.api.VirtualEntityUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -45,6 +50,26 @@ public class PolymerEntityHelper {
     private static final Map<GensokyoFairyAppearance, Model> FAIRY_APPEARANCES = createFairyAppearances();
     private static final Map<OniAppearance, Model> ONI_MODELS = createOniModels();
     private static final Map<RabbitUnitAppearance, Model> RABBIT_UNIT_MODELS = createRabbitUnitModels();
+    private static final Map<Identifier, Model> FOREST_YOUKAI_MODELS = createForestYoukaiModels();
+    private static final Map<Identifier, ForestYoukaiPoseMixer> FOREST_YOUKAI_POSES = new HashMap<>();
+
+    public static ForestYoukaiPoseMixer getForestYoukaiPoses(Identifier appearance) {
+        return FOREST_YOUKAI_POSES.computeIfAbsent(appearance,
+                id -> new ForestYoukaiPoseMixer(id, getForestYoukaiModel(id)));
+    }
+
+    private static Map<Identifier, Model> createForestYoukaiModels() {
+        Map<Identifier, Model> models = new HashMap<>();
+        for (var species : YoukaiSpecies.values()) for (int variant = 0; variant < 3; variant++) {
+            var id = species.appearance(variant);
+            models.put(id, ModelUtil.loadBBModel(id));
+        }
+        return Map.copyOf(models);
+    }
+
+    public static Model getForestYoukaiModel(Identifier appearance) {
+        return Objects.requireNonNull(FOREST_YOUKAI_MODELS.get(appearance), "Unknown forest youkai appearance: " + appearance);
+    }
 
     private static Map<YoukaiRabbitAppearance, Model> createYoukaiRabbitModels() {
         Map<YoukaiRabbitAppearance, Model> models = new EnumMap<>(YoukaiRabbitAppearance.class);
@@ -109,6 +134,9 @@ public class PolymerEntityHelper {
             registerOverlay(RDAquaticEntities.type(species).value(), CuisineAquaticImpl::new);
         }
         registerOverlay(RDEntityTypes.CUSHION_SEAT.value(), seat -> context -> EntityType.BLOCK_DISPLAY);
+        registerOverlay(RDEntityTypes.NIGHTMARE_GUARDIAN.value(), guardian -> context -> EntityType.SKELETON);
+        registerOverlay(RDEntityTypes.GENSOKYO_NPC.value(), resident -> context -> EntityType.VILLAGER);
+        registerOverlay(RDEntityTypes.NPC_PROTOTYPE_TARGET.value(), target -> context -> EntityType.ARMOR_STAND);
         registerOverlay(RDEntityTypes.SUNFLOWER_YOUSEI.value(), SunflowerYouseiImpl::new);
         registerOverlay(RDEntityTypes.YOUSEI.value(), YouseiImpl::new);
         registerOverlay(RDEntityTypes.MAID_YOUSEI.value(), MaidYouseiImpl::new);
@@ -121,6 +149,9 @@ public class PolymerEntityHelper {
         registerOverlay(RDEntityTypes.MAGIC_BROOM.value(), MagicBroomImpl::new);
         registerOverlay(RDEntityTypes.WHEEL_CHAIR.value(), WheelChairImpl::new);
         registerOverlay(RDEntityTypes.YOUKAI_RABBIT.value(), YoukaiRabbitImpl::new);
+        registerOverlay(RDEntityTypes.YOUKAI_CAT.value(), ForestYoukaiImpl::new);
+        registerOverlay(RDEntityTypes.YOUKAI_TANUKI.value(), ForestYoukaiImpl::new);
+        registerOverlay(RDEntityTypes.YOUKAI_FOX.value(), ForestYoukaiImpl::new);
         registerOverlay(RDEntityTypes.LEGACY_MOON_RABBIT.value(), YoukaiRabbitImpl::new);
         registerOverlay(RDEntityTypes.KILLER_BEE.value(), KillerBeeImpl::new);
         registerOverlay(RDEntityTypes.ORE_ESP.value(), OreEspImpl::new);
@@ -132,6 +163,7 @@ public class PolymerEntityHelper {
         registerOverlay(RDEntityTypes.DANMAKU_FAMILIAR.value(), FamiliarImpl::new);
         registerOverlay(RDEntityTypes.DANMAKU_LASER.value(), LaserImpl::new);
         registerOverlay(RDEntityTypes.THROWN_EXORCISM_PAPER.value(), ThrownItemProjectileImpl::new);
+        registerOverlay(RDEntityTypes.THROWN_SEALING_OFUDA.value(), ThrownItemProjectileImpl::new);
         registerOverlay(RDEntityTypes.THROWN_CUISINE_ITEM.value(), ThrownItemProjectileImpl::new);
         registerOverlay(RDEntityTypes.THROWN_ICE_BLOCK.value(), ThrownItemProjectileImpl::new);
         registerOverlay(RDEntityTypes.THROWN_ICE_SNOWBALL.value(), ThrownItemProjectileImpl::new);
@@ -159,6 +191,27 @@ public class PolymerEntityHelper {
         }
 
         ServerTickEvents.START_SERVER_TICK.register(PolymerEntityHelper::tickServer);
+        ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+            releasePlayerElement(entity);
+            TickHolderEntity.releaseSource(entity);
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            TickHolderEntity.clear(server);
+            HOLD_RENDER_QUEUE.clear(server);
+            for (var entity : List.copyOf(POLYMER_PLAYER_ELEMENTS.keySet())) {
+                if (entity.level() instanceof net.minecraft.server.level.ServerLevel level && level.getServer() == server) {
+                    releasePlayerElement(entity);
+                }
+            }
+        });
+    }
+
+    public static void releasePlayerElement(Entity entity) {
+        var element = POLYMER_PLAYER_ELEMENTS.remove(entity);
+        if (element == null) return;
+        VirtualEntityUtils.removeVirtualPassenger(entity, element.getEntityId());
+        var holder = element.getHolder();
+        if (holder != null) holder.destroy();
     }
 
     private static void tickServer(MinecraftServer server) {

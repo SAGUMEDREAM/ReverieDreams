@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:signature",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/hagfish",
@@ -24,5 +23,6 @@
       "reverie_dreams:cuisine/poisonous_garden",
       "reverie_dreams:cuisine/eel_egg_donburi"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:signature"
 }

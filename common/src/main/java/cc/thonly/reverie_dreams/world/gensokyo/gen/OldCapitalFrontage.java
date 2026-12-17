@@ -3,6 +3,8 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import java.util.List;
 import java.util.Locale;
@@ -17,6 +19,26 @@ final class OldCapitalFrontage {
     }
 
     private OldCapitalFrontage() {}
+
+    // Chunk generation writes the final state directly, without a neighbour update.
+    static BlockState yardState(Map<Long,Yard> yards,int x,int z,Block block) {
+        var state=block.defaultBlockState();
+        if (block!=Blocks.SPRUCE_FENCE && block!=Blocks.TUFF_BRICK_WALL) return state;
+        boolean n=joins(yards,x,z-1,block),s=joins(yards,x,z+1,block);
+        boolean w=joins(yards,x-1,z,block),e=joins(yards,x+1,z,block);
+        if (block==Blocks.SPRUCE_FENCE) return state.setValue(FenceBlock.NORTH,n).setValue(FenceBlock.SOUTH,s)
+                .setValue(FenceBlock.WEST,w).setValue(FenceBlock.EAST,e);
+        return state.setValue(WallBlock.NORTH,n?WallSide.LOW:WallSide.NONE)
+                .setValue(WallBlock.SOUTH,s?WallSide.LOW:WallSide.NONE)
+                .setValue(WallBlock.WEST,w?WallSide.LOW:WallSide.NONE)
+                .setValue(WallBlock.EAST,e?WallSide.LOW:WallSide.NONE)
+                .setValue(WallBlock.UP,!(n&&s&&!w&&!e || w&&e&&!n&&!s));
+    }
+
+    private static boolean joins(Map<Long,Yard> yards,int x,int z,Block block) {
+        var yard=yards.get(BlockPos.asLong(x,0,z));
+        return yard!=null && !yard.stack.isEmpty() && yard.stack.getFirst()==block;
+    }
 
     static void plan(Map<Long,Tile> tiles, GensokyoMapData.Anchor anchor, BlockPos size) {
         if (anchor.scale() != 1) return;
@@ -37,11 +59,11 @@ final class OldCapitalFrontage {
             Block paving = row==7 ? Blocks.POLISHED_ANDESITE : bath ? Blocks.SMOOTH_STONE
                     : freight ? Blocks.COBBLESTONE : shop ? Blocks.BRICKS : Blocks.ANDESITE;
             Block furniture=null, top=null;
-            if (row==2 && side>=4 && side<=6) {
+            if (row==1 && side>=4 && side<=6) {
                 furniture=freight ? Blocks.BARREL : bath ? Blocks.DARK_OAK_SLAB : Blocks.SPRUCE_SLAB;
                 if (freight && side==5) top=Blocks.BARREL;
                 if (shop && side==6) { furniture=Blocks.SPRUCE_PLANKS; top=Blocks.FLOWER_POT; }
-            } else if (row==2 && side==-5) {
+            } else if (row==1 && side==-5) {
                 furniture=Blocks.CHISELED_STONE_BRICKS;
                 top=bath || shop ? Blocks.LANTERN : Blocks.POTTED_FERN;
             }
@@ -60,6 +82,9 @@ final class OldCapitalFrontage {
         String kind=anchor.template().getPath();
         boolean goods=kind.endsWith("warehouse")||kind.endsWith("brewery")||kind.endsWith("storehouse")||kind.endsWith("workshop");
         boolean bath=kind.endsWith("bathhouse");
+        boolean lodging=kind.contains("residence") || kind.endsWith("house") && !bath && !goods;
+        int courtyard=lodging ? Math.floorMod(anchor.id().getPath().hashCode(),4)
+                : bath || kind.endsWith("spring_pavilion") ? 1 : kind.endsWith("market") ? 2 : 3;
         int middle=size.getX()/2;
         for(int localZ=-8;localZ<=size.getZ()+8;localZ++) {
             boolean rear=localZ>=size.getZ();
@@ -94,7 +119,7 @@ final class OldCapitalFrontage {
                 Yard tile=new Yard(paving);
                 int side=u-middle;
                 if(Math.abs(side)>=4 && row<=3 && u>=1 && u<size.getX()-1)
-                    tile=yardFurniture(paving,side,row,rear,goods,bath);
+                    tile=yardFurniture(paving,side,row,rear,goods,bath,courtyard);
                 long key=BlockPos.asLong(x,0,worldZ);
                 if(tile.stack.isEmpty()) yards.putIfAbsent(key,tile);
                 else yards.put(key,tile);
@@ -102,7 +127,7 @@ final class OldCapitalFrontage {
         }
     }
 
-    private static Yard yardFurniture(Block floor,int side,int row,boolean rear,boolean goods,boolean bath) {
+    private static Yard yardFurniture(Block floor,int side,int row,boolean rear,boolean goods,boolean bath,int courtyard) {
         if(goods) {
             if(side>=4 && side<=8 && row<=2) {
                 if(side==4||side==8) return new Yard(floor,Blocks.STRIPPED_SPRUCE_LOG,Blocks.SPRUCE_SLAB);
@@ -111,6 +136,13 @@ final class OldCapitalFrontage {
             }
             if(side==-5 && row==2) return new Yard(floor,Blocks.CHISELED_TUFF,Blocks.LANTERN);
         } else if(rear) {
+            if (courtyard==1 && row==2) {
+                if (side>=4 && side<=6) return new Yard(floor,Blocks.DARK_OAK_SLAB);
+                if (side==7) return new Yard(floor,Blocks.POLISHED_TUFF,Blocks.POTTED_FERN);
+            }
+            if (courtyard==2 && row==1 && side<=-4 && side>=-6)
+                return new Yard(floor,Blocks.MOSS_BLOCK,side==-5 ? Blocks.FLOWERING_AZALEA : Blocks.FERN);
+            if (courtyard!=0) return new Yard(floor);
             if(row==2 && side>=4 && side<=8) {
                 if(side==4||side==8) return new Yard(floor,Blocks.SPRUCE_FENCE,Blocks.SPRUCE_FENCE,Blocks.DARK_OAK_SLAB);
                 return new Yard(floor,Blocks.AIR,side==6?Blocks.LIGHT_GRAY_WOOL:Blocks.BLUE_WOOL,Blocks.DARK_OAK_SLAB);

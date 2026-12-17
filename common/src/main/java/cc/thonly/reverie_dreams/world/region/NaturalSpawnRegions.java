@@ -1,7 +1,10 @@
 package cc.thonly.reverie_dreams.world.region;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
+import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.registry.tag.RDEntityTypeTags;
 import com.google.gson.*;
+import com.mojang.serialization.JsonOps;
 import dev.architectury.platform.Platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -63,7 +66,9 @@ public final class NaturalSpawnRegions {
     /** Keep one tenth of otherwise valid vanilla hostile natural spawns below authored terrain. */
     public static boolean thinsUnderground(EntityType<?> type, ServerLevelAccessor level,
                                           EntitySpawnReason reason, BlockPos pos, RandomSource random) {
-        if (!undergroundCandidate(level.getLevel().dimension().identifier(),
+        var dimension = GensokyoWorlds.isGensokyo(level.getLevel())
+                ? RDBuiltinLevels.GENSOKYO.identifier() : level.getLevel().dimension().identifier();
+        if (!undergroundCandidate(dimension,
                 type.builtInRegistryHolder().key().identifier(), type.getCategory(), reason)) return false;
         if (!(level.getLevel().getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator)) return false;
         var map = generator.mapData();
@@ -78,29 +83,12 @@ public final class NaturalSpawnRegions {
     }
 
     public static List<Region> parse(JsonObject root) {
-        var result = new ArrayList<Region>();var ids = new HashSet<String>();
-        for (var value : root.getAsJsonArray("regions")) {
-            var region = value.getAsJsonObject();String id = region.get("id").getAsString();
-            if (!ids.add(id)) throw new IllegalArgumentException("Duplicate region id: "+id);
-            var vertices = region.getAsJsonArray("vertices");double[] xs = new double[vertices.size()], zs = new double[vertices.size()];
-            for (int i=0; i<xs.length; i++) {
-                var p = vertices.get(i).getAsJsonArray();
-                if (p.size()!=2) throw new IllegalArgumentException("Region vertex must contain X/Z: "+id);
-                xs[i]=p.get(0).getAsDouble();zs[i]=p.get(1).getAsDouble();
-            }
-            int minY = region.has("min_y") ? region.get("min_y").getAsInt() : Integer.MIN_VALUE;
-            int maxY = region.has("max_y") ? region.get("max_y").getAsInt() : Integer.MAX_VALUE;
-            if (minY > maxY) throw new IllegalArgumentException("Inverted region height range: " + id);
-            result.add(new Region(id, Identifier.parse(region.get("dimension").getAsString()),
-                    new Polygon2D(xs,zs,region.has("buffer") ? region.get("buffer").getAsDouble() : 0),
-                    region.has("vanilla_monsters_only") && region.get("vanilla_monsters_only").getAsBoolean(), minY, maxY));
-        }
-        return List.copyOf(result);
+        return SpawnRegionConfig.CODEC.parse(JsonOps.INSTANCE, root).getOrThrow(IllegalArgumentException::new).compile();
     }
 
     /** Upgrade old installations once, without replacing user-authored regions or overrides. */
     static boolean upgradeDefaults(JsonObject config, JsonObject defaults) {
-        if (config.has("default_revision") && config.get("default_revision").getAsInt() >= 1) return false;
+        if (config.has("default_revision") && config.get("default_revision").getAsInt() >= SpawnRegionConfig.CURRENT_REVISION) return false;
         var regions = config.getAsJsonArray("regions");
         boolean exists = false;
         for (var value : regions)
@@ -116,7 +104,7 @@ public final class NaturalSpawnRegions {
                 }
             if (!exists) throw new IllegalArgumentException("Missing default treehouse spawn region");
         }
-        config.addProperty("default_revision", 1);
+        config.addProperty("default_revision", SpawnRegionConfig.CURRENT_REVISION);
         return true;
     }
 
@@ -165,7 +153,10 @@ public final class NaturalSpawnRegions {
                     Files.deleteIfExists(pending);
                 }
             }
-            return result;
+            // Map IDs in authored config follow the active world without rewriting user configuration.
+            var dimension = GensokyoWorlds.levelKey(server).identifier();
+            return result.stream().map(region -> region.dimension().equals(RDBuiltinLevels.GENSOKYO.identifier())
+                    ? new Region(region.id(), dimension, region.polygon(), region.vanillaMonstersOnly(), region.minY(), region.maxY()) : region).toList();
         } catch (IOException | RuntimeException e) {
             throw new IllegalStateException("Could not load natural spawn regions: "+file,e);
         }

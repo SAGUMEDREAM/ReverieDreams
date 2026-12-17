@@ -21,12 +21,13 @@ public final class SettingsGetCommandService implements CommandService {
                                 .suggests(SettingsCommandService.NAME_SUGGESTIONS)
                                 .executes(context -> {
                                     CommandSourceStack source = context.getSource();
-                                    if (!source.isPlayer()) {
-                                        return 0;
-                                    }
-                                    ServerPlayer player = source.getPlayer();
+                                    ServerPlayer player = source.getPlayerOrException();
                                     PlayerSettings playerSettings = PlayerSettings.get(player);
                                     String name = StringArgumentType.getString(context, "name");
+                                    if (!PlayerSettings.DEFINES.containsKey(name)) {
+                                        source.sendFailure(Component.translatable("command.touhou.player_setting.unknown", name));
+                                        return 0;
+                                    }
                                     Object object = playerSettings.get(name);
                                     source.sendSystemMessage(Component.literal("Get %s = %s".formatted(name, object)));
                                     return 1;

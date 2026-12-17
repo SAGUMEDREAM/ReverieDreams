@@ -1,8 +1,8 @@
 {
-  "order": 43,
   "kind": "terrain",
-  "x": 10160,
-  "z": 2304,
   "name": "landmark.reverie_dreams.genbu_ravine",
-  "note": "landmark.reverie_dreams.genbu_ravine.note"
+  "note": "landmark.reverie_dreams.genbu_ravine.note",
+  "order": 43,
+  "x": 10160,
+  "z": 2304
 }

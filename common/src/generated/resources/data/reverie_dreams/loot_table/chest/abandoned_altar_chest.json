@@ -77,7 +77,18 @@
         },
         {
           "type": "minecraft:item",
-          "name": "reverie_dreams:gold_coin",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 2.0,
+                "min": 1.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "reverie_dreams:silver_coin",
           "weight": 5
         },
         {

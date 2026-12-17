@@ -20,10 +20,12 @@ public class RDStatusEffects {
     public static final MobEffectDelegate KANJU_KUSURI = register("kanju_kansuri", KanjuKusuriEffect::new);
     public static final MobEffectDelegate ANTI_ALCOHOL = register("anti_alcohol", AntiAlcohol::new);
     public static final MobEffectDelegate TIPSY = register("tipsy", TipsyEffect::new);
+    public static final MobEffectDelegate SEALED = register("sealed", () -> new OfudaSealEffect(true));
+    public static final MobEffectDelegate SEAL_RESISTANCE = register("seal_resistance", () -> new OfudaSealEffect(false));
 
     public static void initialize() {
         RDMedicineEffects.initialize();
-        EFFECTS.addAll(List.of(EMPTY, ELIXIR_OF_LIFE, MENTAL_DISORDER, BACK_OF_LIFE, KANJU_KUSURI, ANTI_ALCOHOL, TIPSY));
+        EFFECTS.addAll(List.of(EMPTY, ELIXIR_OF_LIFE, MENTAL_DISORDER, BACK_OF_LIFE, KANJU_KUSURI, ANTI_ALCOHOL, TIPSY, SEALED, SEAL_RESISTANCE));
     }
 
     public static MobEffectDelegate register(String name, Supplier<MobEffect> supplier) {

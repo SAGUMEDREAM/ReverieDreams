@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.prop;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.server.dialog.compass.GensokyoCompassDialog;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import net.minecraft.network.chat.Component;
@@ -21,7 +22,7 @@ public class GensokyoCompassItem extends Item {
         if (!(user instanceof ServerPlayer player)) {
             return InteractionResult.SUCCESS;
         }
-        if (!player.level().dimension().equals(RDBuiltinLevels.GENSOKYO)) {
+        if (!GensokyoWorlds.isGensokyo(player.level())) {
             player.sendSystemMessage(Component.translatable(
                     "message.reverie_dreams.gensokyo_compass.wrong_dimension"), false);
             return InteractionResult.SUCCESS_SERVER;

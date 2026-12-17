@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:iron_helmet",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:iron_helmet"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:oni_mask"
   },
   "slots": [
     {
-      "id": "reverie_dreams:oni_horn",
-      "count": 2
+      "count": 2,
+      "id": "reverie_dreams:oni_horn"
     },
     {
-      "id": "reverie_dreams:power",
-      "count": 16
+      "count": 16,
+      "id": "reverie_dreams:power"
     },
     {
-      "id": "minecraft:iron_ingot",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:iron_ingot"
     },
     {
-      "id": "minecraft:leather",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:leather"
     },
     {
-      "id": "minecraft:red_dye",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:red_dye"
     },
     {
-      "id": "minecraft:gold_ingot",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:coal",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:coal"
     },
     {
-      "id": "minecraft:bone",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:bone"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:oni_mask",
-    "count": 1
-  }
+  ]
 }

@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:photogenic",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/ginkgo",
@@ -53,5 +52,6 @@
       "reverie_dreams:cuisine/moonlight_over_lotus_pond",
       "reverie_dreams:cuisine/the_mars"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:photogenic"
 }

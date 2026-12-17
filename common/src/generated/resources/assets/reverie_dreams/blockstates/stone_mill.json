@@ -1,11 +1,11 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "reverie_dreams:block/set2/stone_mill"
-    },
     "facing=east": {
       "model": "reverie_dreams:block/set2/stone_mill",
       "y": 90
+    },
+    "facing=north": {
+      "model": "reverie_dreams:block/set2/stone_mill"
     },
     "facing=south": {
       "model": "reverie_dreams:block/set2/stone_mill",

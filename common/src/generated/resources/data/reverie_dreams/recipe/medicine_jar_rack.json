@@ -1,18 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "C": "minecraft:chest",
+    "F": "minecraft:flower_pot",
+    "P": "#minecraft:planks"
+  },
   "pattern": [
     "PPP",
     "FCF",
     "PPP"
   ],
-  "key": {
-    "P": "#minecraft:planks",
-    "F": "minecraft:flower_pot",
-    "C": "minecraft:chest"
-  },
   "result": {
-    "id": "reverie_dreams:medicine_jar_rack",
-    "count": 1
+    "id": "reverie_dreams:medicine_jar_rack"
   }
 }

@@ -1,26 +1,26 @@
 {
-  "recipe_type": "reverie_dreams:cooking_pot",
+  "cost_time": 14.0,
   "ingredients": [
     {
-      "id": "minecraft:brown_mushroom",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:brown_mushroom"
     },
     {
-      "id": "reverie_dreams:ingredient/shrimp",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/shrimp"
     },
     {
-      "id": "reverie_dreams:ingredient/octopus",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/octopus"
     },
     {
-      "id": "reverie_dreams:ingredient/chili",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/chili"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/mushroom_girls_dance_stew",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/mushroom_girls_dance_stew"
   },
-  "cost_time": 14.0
+  "recipe_type": "reverie_dreams:cooking_pot"
 }

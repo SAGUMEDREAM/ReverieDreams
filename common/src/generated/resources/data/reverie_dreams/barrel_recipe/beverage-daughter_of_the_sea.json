@@ -1,21 +1,21 @@
 {
+  "cost_time": 840,
   "materials": [
     {
-      "id": "minecraft:sugar",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:sugar"
     },
     {
-      "id": "minecraft:sea_pickle",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:sea_pickle"
     },
     {
-      "id": "reverie_dreams:ingredient/dew",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/dew"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/daughter_of_the_sea",
-    "count": 1
-  },
-  "cost_time": 840
+    "count": 1,
+    "id": "reverie_dreams:beverage/daughter_of_the_sea"
+  }
 }

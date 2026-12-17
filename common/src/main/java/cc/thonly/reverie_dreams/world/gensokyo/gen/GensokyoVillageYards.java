@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
+import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.region.Polygon2D;
 import net.minecraft.core.BlockPos;
@@ -172,6 +173,14 @@ final class GensokyoVillageYards {
                 for(int x=2;x<w-2;x++)for(int z=d-3;z<=d-2;z++)for(int y=0;y<=1;y++)put(blocks,x,y,z,Blocks.SPRUCE_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.Z));
             }
             case "yard_wash" -> {
+                for(int x=1;x<w-1;x++) {
+                    put(blocks,x,3,d-1,Blocks.BAMBOO_SLAB.defaultBlockState());
+                    if(x==1 || x==w-2) {
+                        for(int y=1;y<=2;y++)put(blocks,x,y,d-1,Blocks.BAMBOO_FENCE.defaultBlockState());
+                    } else if(x==2 || x==w-3) {
+                        put(blocks,x,2,d-1,(x==2?RDBlocks.NOREN_WHITE:RDBlocks.NOREN_INDIGO).asBlock().defaultBlockState());
+                    }
+                }
                 put(blocks,1,0,d-2,Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON,3));
                 put(blocks,w-2,0,d-2,Blocks.COMPOSTER.defaultBlockState());
                 put(blocks,1,0,2,work(cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind.SHOP_BENCH));
@@ -183,6 +192,7 @@ final class GensokyoVillageYards {
                 put(blocks,w-2,0,2,work(cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind.INGREDIENT_BASKET));
             }
             case "yard_reading","yard_tea","yard_rest","yard_flower" -> {
+                if(theme.equals("yard_tea"))put(blocks,1,1,1,RDBlocks.TEA_SET.asBlock().defaultBlockState());
                 var bench=work(cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind.SHOP_BENCH);
                 for(int x=1;x<w-1;x++)put(blocks,x,0,d-2,bench);
                 put(blocks,1,0,1,theme.equals("yard_reading")?work(cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind.BOOK_BOX):theme.equals("yard_tea")?work(cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind.CONNECTED_COUNTER):Blocks.FLOWERING_AZALEA.defaultBlockState());

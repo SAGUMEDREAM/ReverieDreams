@@ -1,31 +1,35 @@
 {
   "core": {
-    "id": "minecraft:diamond_sword",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:diamond_sword"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:rokanken"
   },
   "slots": [
     {
-      "id": "minecraft:soul_sand",
-      "count": 7
+      "count": 7,
+      "id": "minecraft:soul_sand"
     },
     {
-      "id": "minecraft:soul_sand",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:soul_sand"
     },
     {
-      "id": "reverie_dreams:silver_ingot",
-      "count": 12
+      "count": 12,
+      "id": "reverie_dreams:silver_ingot"
     },
     {
-      "id": "minecraft:soul_sand",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:soul_sand"
     },
     {
       "id": "minecraft:air"
     },
     {
-      "id": "minecraft:stripped_cherry_log",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:stripped_cherry_log"
     },
     {
       "id": "minecraft:air"
@@ -33,9 +37,5 @@
     {
       "id": "minecraft:air"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:rokanken",
-    "count": 1
-  }
+  ]
 }

@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class SettlementRoadCapacityGameTest implements CustomTestMethodInvoker {
-    private static final int[] TIER_COUNTS = {16, 32, 64};
+    private static final int[] TIER_COUNTS = {10, 25, 50, 100};
     private static final int MAX_RESIDENTS = TIER_COUNTS[TIER_COUNTS.length - 1];
     private static final int LANE_SPACING = 3;
     private static final int LANE_LENGTH = 16;
@@ -40,7 +40,7 @@ public final class SettlementRoadCapacityGameTest implements CustomTestMethodInv
     }
 
     @GameTest(setupTicks = 10, maxTicks = 4800)
-    public void sixteenThirtyTwoAndSixtyFourResidentsUseIsolatedElevatedRoads(GameTestHelper helper) {
+    public void tenTwentyFiftyAndOneHundredResidentsUseIsolatedElevatedRoads(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(4, 80, 4));
         List<BlockPos> starts = new ArrayList<>();

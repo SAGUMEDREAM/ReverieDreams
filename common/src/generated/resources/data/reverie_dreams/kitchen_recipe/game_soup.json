@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:cooking_pot",
+  "cost_time": 7.0,
   "ingredients": [
     {
-      "id": "minecraft:potato",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:potato"
     },
     {
-      "id": "minecraft:pumpkin",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:pumpkin"
     },
     {
-      "id": "reverie_dreams:ingredient/black_pork",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/black_pork"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/game_soup",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/game_soup"
   },
-  "cost_time": 7.0
+  "recipe_type": "reverie_dreams:cooking_pot"
 }

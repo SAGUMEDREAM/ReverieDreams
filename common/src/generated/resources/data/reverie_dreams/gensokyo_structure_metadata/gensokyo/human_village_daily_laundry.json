@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "2535ed496a40e9307671404bcc212b5030d8a1dda3fba6b86d36e76e6a0d7c99",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "daily/laundry/side/reverie_dreams:human_village_bathhouse",
+      "pos": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "size": [
+    4,
+    5,
+    3
+  ],
+  "source_sha256": "0088b5c5095c9f1dbb5532e9e99f55a40b956b260b046cb221dbd1cc40f8c7f8",
+  "template_sha256": "432d90b12bb89160d9e16705ccbb4c3ebe8acce2131a573037d5385432d017bf",
+  "version": 1
+}

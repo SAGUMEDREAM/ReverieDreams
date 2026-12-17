@@ -44,6 +44,7 @@ public abstract class RegistryProvider<T> implements WritableRegistry<T>, Regist
     private final List<RegistryBootstrap<T>> bootstraps = new LinkedList<>();
     private final List<RegistryReloadStep<T>> reloadableSteps = new LinkedList<>();
     private final Map<Identifier, T> builtins = new Object2ObjectLinkedOpenHashMap<>();
+    private final Set<Identifier> explicitBuiltinIds = new HashSet<>();
     private final Map<TagKey<T>, HolderSet.Named<T>> tags = new Object2ObjectLinkedOpenHashMap<>();
     private final Lifecycle lifecycle;
     private Identifier defaultId;
@@ -219,11 +220,18 @@ public abstract class RegistryProvider<T> implements WritableRegistry<T>, Regist
         return new LinkedHashSet<>(this.valueToEntry.keySet());
     }
 
+    /** Returns whether the ID was explicitly registered as built-in, independently of BuiltinObject retention. */
+    public boolean isExplicitBuiltin(Identifier id) {
+        return this.explicitBuiltinIds.contains(id);
+    }
+
     public void setBuiltin(Identifier id, T value) {
-        if (this.builtins.containsKey(id) || this.builtins.containsValue(value)) {
-            return;
+        if (!this.builtins.containsKey(id) && !this.builtins.containsValue(value)) {
+            this.builtins.put(id, value);
         }
-        this.builtins.put(id, value);
+        if (this.builtins.containsKey(id)) {
+            this.explicitBuiltinIds.add(id);
+        }
     }
 
     public ResourceKey<? extends Registry<T>> getRegistryKey() {
@@ -264,6 +272,7 @@ public abstract class RegistryProvider<T> implements WritableRegistry<T>, Regist
         }
 
         this.builtins.remove(id);
+        this.explicitBuiltinIds.remove(id);
         int oldRawId = this.rawIdToEntry.inverse().get(oldEntry.get());
         this.rawIdToEntry.remove(oldRawId);
 
@@ -307,6 +316,7 @@ public abstract class RegistryProvider<T> implements WritableRegistry<T>, Regist
 
         // 5. builtins
         this.builtins.remove(id);
+        this.explicitBuiltinIds.remove(id);
 
         log.debug("Unregistered registry entry {}", id);
     }

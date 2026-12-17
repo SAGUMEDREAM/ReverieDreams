@@ -10,6 +10,7 @@ import net.minecraft.util.Util;
 
 public interface  WorldLang {
     static void add(TranslationBuilder builder) {
+        addPreset(builder, "zh_cn");
         builder.add(Util.makeDescriptionId("biome", RDBuiltinBiomes.DREAM.identifier()), "梦境");
         builder.add(Util.makeDescriptionId("biome", RDBuiltinBiomes.NIGHTMARE.identifier()), "黯梦");
         builder.add(Util.makeDescriptionId("biome", MapleForestRegion.MAPLE_FOREST.identifier()), "枫树森林");
@@ -35,4 +36,18 @@ public interface  WorldLang {
         builder.add(Util.makeDescriptionId("biome", BambooForestBootstrap.BIOME.identifier()),"迷途竹林");
     }
 
+    static void addPreset(TranslationBuilder builder, String locale) {
+        builder.add("generator.reverie_dreams.gensokyo", switch (locale) {
+            case "en_us" -> "Gensokyo";
+            case "ja_jp" -> "幻想郷";
+            case "zh_tw" -> "幻想鄉";
+            default -> "幻想乡";
+        });
+        builder.add("item.reverie_dreams.boundary_ofuda.already_home", switch (locale) {
+            case "en_us" -> "Gensokyo is this world's overworld; no boundary crossing is needed.";
+            case "ja_jp" -> "このワールドのオーバーワールドは幻想郷です。境界を渡る必要はありません。";
+            case "zh_tw" -> "目前存檔以幻想鄉為主世界，無需使用境界符往返。";
+            default -> "当前存档以幻想乡为主世界，无需使用境界符往返。";
+        });
+    }
 }

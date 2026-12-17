@@ -1,17 +1,17 @@
 {
+  "cost_time": 1020,
   "materials": [
     {
-      "id": "minecraft:cherry_leaves",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:cherry_leaves"
     },
     {
-      "id": "reverie_dreams:ingredient/peach",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/peach"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/drunk_actor",
-    "count": 1
-  },
-  "cost_time": 1020
+    "count": 1,
+    "id": "reverie_dreams:beverage/drunk_actor"
+  }
 }

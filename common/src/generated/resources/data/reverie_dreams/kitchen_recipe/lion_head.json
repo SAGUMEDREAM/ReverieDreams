@@ -1,14 +1,14 @@
 {
-  "recipe_type": "reverie_dreams:cooking_pot",
+  "cost_time": 7.0,
   "ingredients": [
     {
-      "id": "minecraft:beef",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:beef"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/lion_head",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/lion_head"
   },
-  "cost_time": 7.0
+  "recipe_type": "reverie_dreams:cooking_pot"
 }

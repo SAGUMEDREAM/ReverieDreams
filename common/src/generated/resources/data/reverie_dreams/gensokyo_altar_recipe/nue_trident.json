@@ -1,7 +1,11 @@
 {
   "core": {
-    "id": "minecraft:trident",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:trident"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:nue_trident"
   },
   "slots": [
     {
@@ -11,31 +15,27 @@
       "id": "minecraft:air"
     },
     {
-      "id": "minecraft:compass",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:compass"
     },
     {
-      "id": "minecraft:heart_of_the_sea",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:heart_of_the_sea"
     },
     {
-      "id": "minecraft:cod",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:cod"
     },
     {
-      "id": "minecraft:netherite_ingot",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:netherite_ingot"
     },
     {
-      "id": "minecraft:oak_log",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:oak_log"
     },
     {
       "id": "minecraft:air"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:nue_trident",
-    "count": 1
-  }
+  ]
 }

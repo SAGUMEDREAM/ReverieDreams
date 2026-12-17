@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:crossbow",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:crossbow"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:trumpet_gun"
   },
   "slots": [
     {
-      "id": "reverie_dreams:power_block",
-      "count": 5
+      "count": 5,
+      "id": "reverie_dreams:power_block"
     },
     {
-      "id": "minecraft:fermented_spider_eye",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:fermented_spider_eye"
     },
     {
-      "id": "minecraft:rabbit_foot",
-      "count": 5
+      "count": 5,
+      "id": "minecraft:rabbit_foot"
     },
     {
-      "id": "reverie_dreams:power_block",
-      "count": 4
+      "count": 4,
+      "id": "reverie_dreams:power_block"
     },
     {
-      "id": "minecraft:gold_ingot",
-      "count": 5
+      "count": 5,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:honeycomb",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:honeycomb"
     },
     {
-      "id": "minecraft:iron_nugget",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:iron_nugget"
     },
     {
-      "id": "minecraft:blaze_rod",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:blaze_rod"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:trumpet_gun",
-    "count": 1
-  }
+  ]
 }

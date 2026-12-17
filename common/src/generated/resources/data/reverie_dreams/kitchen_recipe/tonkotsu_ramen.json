@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:cooking_pot",
+  "cost_time": 8.0,
   "ingredients": [
     {
-      "id": "minecraft:porkchop",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:porkchop"
     },
     {
-      "id": "minecraft:egg",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:egg"
     },
     {
-      "id": "minecraft:kelp",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:kelp"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/tonkotsu_ramen",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/tonkotsu_ramen"
   },
-  "cost_time": 8.0
+  "recipe_type": "reverie_dreams:cooking_pot"
 }

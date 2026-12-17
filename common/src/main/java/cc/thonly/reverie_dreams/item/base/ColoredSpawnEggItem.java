@@ -62,8 +62,9 @@ public class ColoredSpawnEggItem extends SpawnEggItem {
 
     public void setColor(long color) {
         this.color = color;
+        DyedItemColor dyedColor = color == -1 ? DEFAULT_COLOR : new DyedItemColor((int) color);
         DataComponentInitializersAccess.modifyEntry(this.itemKey, modifier -> {
-            modifier.set(DataComponents.DYED_COLOR, new DyedItemColor(16777215));
+            modifier.set(DataComponents.DYED_COLOR, dyedColor);
         });
     }
 
@@ -73,7 +74,7 @@ public class ColoredSpawnEggItem extends SpawnEggItem {
         if (this.color != -1) {
             itemStack.set(DataComponents.DYED_COLOR, new DyedItemColor((int) this.color));
         } else {
-            itemStack.set(DataComponents.DYED_COLOR, new DyedItemColor(16777215));
+            itemStack.set(DataComponents.DYED_COLOR, DEFAULT_COLOR);
         }
         return itemStack;
     }

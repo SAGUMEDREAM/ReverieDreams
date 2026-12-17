@@ -1,26 +1,26 @@
 {
-  "recipe_type": "reverie_dreams:steamer",
+  "cost_time": 11.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/supreme_tuna",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/supreme_tuna"
     },
     {
-      "id": "reverie_dreams:ingredient/twin_lotus",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/twin_lotus"
     },
     {
-      "id": "reverie_dreams:ingredient/lotus_nuts",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/lotus_nuts"
     },
     {
-      "id": "reverie_dreams:ingredient/dew",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/dew"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/lotus_fish_rice_bowl",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/lotus_fish_rice_bowl"
   },
-  "cost_time": 11.0
+  "recipe_type": "reverie_dreams:steamer"
 }

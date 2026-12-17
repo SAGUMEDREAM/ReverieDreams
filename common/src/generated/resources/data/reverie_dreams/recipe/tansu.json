@@ -1,18 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "C": "minecraft:chest",
+    "I": "minecraft:iron_nugget",
+    "P": "#minecraft:planks"
+  },
   "pattern": [
     "PPP",
     "ICI",
     "PPP"
   ],
-  "key": {
-    "P": "#minecraft:planks",
-    "I": "minecraft:iron_nugget",
-    "C": "minecraft:chest"
-  },
   "result": {
-    "id": "reverie_dreams:tansu",
-    "count": 1
+    "id": "reverie_dreams:tansu"
   }
 }

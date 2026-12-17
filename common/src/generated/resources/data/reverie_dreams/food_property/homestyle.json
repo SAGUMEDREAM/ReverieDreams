@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:homestyle",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/tofu",
@@ -43,5 +42,6 @@
       "reverie_dreams:cuisine/hula_soup",
       "reverie_dreams:cuisine/superme_seafood_noodles"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:homestyle"
 }

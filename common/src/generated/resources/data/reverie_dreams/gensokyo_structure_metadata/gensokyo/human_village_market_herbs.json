@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "761185310644236b3438f649b9d60bfe1c69093e5935e594b5c4e7fd1d41ef6b",
+  "content_version": 2,
+  "function_points": [
+    {
+      "id": "market/reverie_dreams:human_village_bathhouse",
+      "pos": [
+        1,
+        2,
+        2
+      ]
+    }
+  ],
+  "size": [
+    5,
+    6,
+    6
+  ],
+  "source_sha256": "8b88d6fb3b581d474f951d26cdfd9c006377a55657a8130022afe5332afc5cc1",
+  "template_sha256": "a93258f75698e8af6583ba446600223a00b6f860fdaacd0dc85874d713d962f6",
+  "version": 1
+}

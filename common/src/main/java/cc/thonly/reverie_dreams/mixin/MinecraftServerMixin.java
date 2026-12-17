@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.mixin;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltInDimensions;
 import cc.thonly.reverie_dreams.world.dream.DreamGeneratorUpgrade;
 import net.minecraft.core.registries.Registries;
@@ -9,10 +10,15 @@ import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import dev.architectury.platform.Platform;
 import net.minecraft.core.Registry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.progress.LevelLoadListener;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.ServerLevelData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -26,6 +32,16 @@ import java.util.stream.Collectors;
 
 @Mixin(MinecraftServer.class)
 public class MinecraftServerMixin {
+    @Redirect(method = "setInitialSpawn", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/biome/Climate$Sampler;findSpawnPosition()Lnet/minecraft/core/BlockPos;"))
+    private static BlockPos reverie$mapSpawn(Climate.Sampler sampler, ServerLevel level, ServerLevelData data,
+            boolean bonusChest, boolean debug, LevelLoadListener listener) {
+        // Retain vanilla's safe-column search and bonus chest placement around the authored spawn.
+        return GensokyoWorlds.isGensokyo(level)
+                && level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator
+                ? generator.mapData().spawnPos() : sampler.findSpawnPosition();
+    }
+
     @Inject(method = "reloadResources", at = @At("RETURN"))
     private void reverie$reloadStructureVersions(java.util.Collection<String> packs, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<java.util.concurrent.CompletableFuture<Void>> ci) {
         var server = (MinecraftServer) (Object) this;
@@ -51,6 +67,8 @@ public class MinecraftServerMixin {
     private void reverie_dreams$processGensokyoRegeneration(CallbackInfo ci) {
         MinecraftServer server = (MinecraftServer) (Object) this;
         GensokyoMapLoader.configureSharedCache(Platform.getGameFolder(), server.getWorldPath(LevelResource.ROOT));
+        if (GensokyoWorlds.isOverworld(server) && !GensokyoFeature.isEnabled())
+            throw new IllegalStateException("The Gensokyo world preset requires GensokyoFeature.ENABLED");
         cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoWorldLayoutGuard.beforeLevels(server);
         GensokyoRegenerator.processPending(server);
         cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateGate.restore(server);
@@ -70,7 +88,7 @@ public class MinecraftServerMixin {
     }
 
     /**
-     * 当 GensokyoFeature.ENABLED 为 false 时不创建幻想乡维度。
+     * 功能禁用或幻想乡已作为主世界时，不再创建独立幻想乡维度。
      *
      * <p>只过滤 createLevels 遍历的 LevelStem，不动动态注册表本身：
      * 维度 JSON 仍能被正常解析，其他维度不受影响，旧存档也不会因为注册表缺项而崩溃。
@@ -87,13 +105,13 @@ public class MinecraftServerMixin {
             Registry<LevelStem> registry) {
         Set<Map.Entry<ResourceKey<LevelStem>, LevelStem>> entries = DreamGeneratorUpgrade.entries(
                 registry.entrySet(), ((MinecraftServer) (Object) this).registryAccess().lookupOrThrow(Registries.BIOME));
-        if (GensokyoFeature.isEnabled()) {
+        if (GensokyoFeature.isEnabled() && !GensokyoWorlds.isOverworld((MinecraftServer) (Object) this)) {
             return entries;
         }
         if (entries.stream().noneMatch(entry -> entry.getKey().equals(RDBuiltInDimensions.GENSOKYO))) {
             return entries;
         }
-        GensokyoFeature.logDisabledOnce();
+        if (!GensokyoFeature.isEnabled()) GensokyoFeature.logDisabledOnce();
         return entries.stream()
                 .filter(entry -> !entry.getKey().equals(RDBuiltInDimensions.GENSOKYO))
                 .collect(Collectors.toCollection(LinkedHashSet::new));

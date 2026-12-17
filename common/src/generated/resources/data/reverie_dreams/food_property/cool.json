@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:cool",
   "properties": {
     "values": [
       "reverie_dreams:magic_ice",
@@ -22,5 +21,6 @@
       "reverie_dreams:cuisine/moonlight_over_lotus_pond",
       "reverie_dreams:cuisine/longyin_peach"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:cool"
 }

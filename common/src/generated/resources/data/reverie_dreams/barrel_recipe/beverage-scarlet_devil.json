@@ -1,21 +1,21 @@
 {
+  "cost_time": 840,
   "materials": [
     {
-      "id": "minecraft:wheat_seeds",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat_seeds"
     },
     {
-      "id": "reverie_dreams:ingredient/lemon",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/lemon"
     },
     {
-      "id": "reverie_dreams:ingredient/tomato",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/tomato"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/scarlet_devil",
-    "count": 1
-  },
-  "cost_time": 840
+    "count": 1,
+    "id": "reverie_dreams:beverage/scarlet_devil"
+  }
 }

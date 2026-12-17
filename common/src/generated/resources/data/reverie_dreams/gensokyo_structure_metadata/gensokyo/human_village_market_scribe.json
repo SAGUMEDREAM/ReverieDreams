@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "b557a72cca72f184ba0fb8c4a4d7d5a2ac790da8758e0be9d4df17437c5c7756",
+  "content_version": 2,
+  "function_points": [
+    {
+      "id": "market/reverie_dreams:human_village_terakoya",
+      "pos": [
+        1,
+        1,
+        2
+      ]
+    }
+  ],
+  "size": [
+    5,
+    6,
+    6
+  ],
+  "source_sha256": "f0d8e76f38dea825db9698d430d4cde2620a198b299c6562b3c7fded529f5485",
+  "template_sha256": "f6acb82dcacdaebc9cb1eb98ffc24d3e9e0e8463f0358666b319e8f71007d902",
+  "version": 1
+}

@@ -154,17 +154,29 @@ public final class MusicSelectionDialog {
             return;
         }
 
+        select(player, target, file);
+    }
+
+    public static int selectBlock(ServerPlayer player, BlockPos pos, String file) {
+        return select(player, Target.block(pos), file);
+    }
+
+    public static int selectInstrument(ServerPlayer player, InteractionHand hand, String file) {
+        return select(player, Target.instrument(hand), file);
+    }
+
+    private static int select(ServerPlayer player, Target target, String file) {
         // 不信任客户端 payload，避免用 ../ 之类的路径读取任意文件
-        if (!NotaUtils.getFileNames().contains(file)) {
+        if (!NotaUtils.isAvailableSong(file)) {
             player.sendSystemMessage(Component.translatable("dialog.music.empty"), false);
-            return;
+            return 0;
         }
 
         if (target.block) {
             if (!canUseBlock(player, target.pos)
                     || !(player.level().getBlockEntity(target.pos) instanceof MusicBlockEntity blockEntity)) {
                 player.sendSystemMessage(Component.translatable("dialog.music.block_missing"), false);
-                return;
+                return 0;
             }
 
             blockEntity.setSelect(file);
@@ -178,7 +190,7 @@ public final class MusicSelectionDialog {
             } else {
                 player.sendSystemMessage(Component.translatable("dialog.music.waiting_redstone", file), false);
             }
-            return;
+            return 1;
         }
 
         InteractionHand hand = target.hand;
@@ -194,7 +206,7 @@ public final class MusicSelectionDialog {
 
         if (!(stack.getItem() instanceof MusicalInstrumentItem instrument)) {
             player.sendSystemMessage(Component.translatable("dialog.music.no_instrument"), false);
-            return;
+            return 0;
         }
 
         stack.set(RDDataComponentTypes.PLAYING_MUSIC.value(), file);
@@ -215,6 +227,7 @@ public final class MusicSelectionDialog {
                 false
         );
         SimpleTriggerFactory.create(SimpleTriggerKeys.USE_MUSICAL_INSTRUMENTS).trigger(player);
+        return 1;
     }
 
     public static void handlePage(ServerPlayer player, ServerboundCustomClickActionPacket packet) {

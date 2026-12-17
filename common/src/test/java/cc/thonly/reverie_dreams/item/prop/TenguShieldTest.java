@@ -50,7 +50,7 @@ class TenguShieldTest {
         unsafe = (Unsafe) field.get(null);
         shield = (TenguShieldItem) unsafe.allocateInstance(TenguShieldItem.class);
         // Supply vanilla blocking data without initializing every loader-owned mod registry.
-        var block = new BlocksAttacks(0.25f, 1, List.of(new BlocksAttacks.DamageReduction(90, Optional.empty(), 0, 1)),
+        var block = new BlocksAttacks(TenguShieldItem.BLOCK_DELAY_SECONDS, 1, List.of(new BlocksAttacks.DamageReduction(90, Optional.empty(), 0, 1)),
                 new BlocksAttacks.ItemDamageFunction(3, 1, 1), Optional.empty(), Optional.empty(), Optional.empty());
         shieldHolder = Holder.direct(shield, DataComponentMap.builder().set(DataComponents.MAX_STACK_SIZE, 1)
                 .set(DataComponents.MAX_DAMAGE, 600).set(DataComponents.DAMAGE, 0).set(DataComponents.BLOCKS_ATTACKS, block).build());
@@ -58,15 +58,15 @@ class TenguShieldTest {
         blocking = parse("tengu_shield_blocking");
     }
 
-    @Test void bothHandsUseTheVanillaBlockingLifecycleAndFiveTickDelay() throws Exception {
+    @Test void bothHandsUseTheVanillaBlockingLifecycleAndSevenTickDelay() throws Exception {
         for (var hand : InteractionHand.values()) {
             var player = player();
             player.stack = new ItemStack(shieldHolder);
             assertEquals(InteractionResult.CONSUME, shield.use(null, player, hand));
             assertEquals(hand, player.hand);
-            player.elapsed(4);
+            player.elapsed(6);
             assertNull(player.getItemBlockingWith());
-            player.elapsed(5);
+            player.elapsed(7);
             assertSame(player.stack, player.getItemBlockingWith());
             player.using = false;
             assertNull(player.getItemBlockingWith());
@@ -142,13 +142,13 @@ class TenguShieldTest {
     }
 
     @Test void blockingUsesTheSameGeometryAndInventoryPresentationAsIdle() throws Exception {
-        assertEquals(Identifier.parse("reverie_dreams:dyeItem/tengu_shield"), blocking.parent());
+        assertEquals(Identifier.parse("reverie_dreams:item/tengu_shield"), blocking.parent());
         assertNull(blocking.geometry());
         assertSame(ItemTransform.NO_TRANSFORM, blocking.transforms().getTransform(ItemDisplayContext.GUI));
         var item = json("assets/reverie_dreams/items/tengu_shield.json").getAsJsonObject("model");
         assertEquals("minecraft:using_item", item.get("property").getAsString());
-        assertEquals("reverie_dreams:dyeItem/tengu_shield", item.getAsJsonObject("on_false").get("model").getAsString());
-        assertEquals("reverie_dreams:dyeItem/tengu_shield_blocking", item.getAsJsonObject("on_true").get("model").getAsString());
+        assertEquals("reverie_dreams:item/tengu_shield", item.getAsJsonObject("on_false").get("model").getAsString());
+        assertEquals("reverie_dreams:item/tengu_shield_blocking", item.getAsJsonObject("on_true").get("model").getAsString());
     }
 
     private static Matrix4f matrix(CuboidModel model, ItemDisplayContext context) {

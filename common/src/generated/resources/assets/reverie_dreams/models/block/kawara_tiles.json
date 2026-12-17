@@ -1,6 +1,12 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "all": "reverie_dreams:block/kawara_tiles"
+    "down": "reverie_dreams:block/kawara_tiles_bottom",
+    "east": "reverie_dreams:block/kawara_tiles_verge",
+    "north": "reverie_dreams:block/kawara_tiles_side",
+    "particle": "reverie_dreams:block/kawara_tiles",
+    "south": "reverie_dreams:block/kawara_tiles_side",
+    "up": "reverie_dreams:block/kawara_tiles",
+    "west": "reverie_dreams:block/kawara_tiles_verge"
   }
 }

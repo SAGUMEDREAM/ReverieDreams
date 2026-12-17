@@ -2,9 +2,9 @@ package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 
-import cc.thonly.reverie_dreams.fabric.datagen.generator.AbstractJsonElementWriterProvider;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+import cc.thonly.reverie_dreams.fabric.datagen.generator.AbstractPaletteProvider;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -12,37 +12,33 @@ import net.minecraft.resources.Identifier;
 
 import java.util.Comparator;
 import java.util.Locale;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
  * Exports the complete biome registry for the map editor's biome palette.
  * This includes vanilla biomes as well as biomes registered by mods.
  */
-public class BiomePaletteProvider extends AbstractJsonElementWriterProvider {
+public class BiomePaletteProvider extends AbstractPaletteProvider {
     public BiomePaletteProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> future) {
         super(output, future);
     }
 
     @Override
-    protected void configured(HolderLookup.Provider provider) {
-        JsonArray biomes = new JsonArray();
-        provider.lookupOrThrow(Registries.BIOME).listElements()
-                .sorted(Comparator.comparing(holder -> holder.unwrapKey()
-                        .orElseThrow()
-                        .identifier()
-                        .toString()))
-                .forEach(holder -> {
-                    Identifier id = holder.unwrapKey().orElseThrow().identifier();
-                    JsonObject entry = new JsonObject();
-                    entry.addProperty("id", id.toString());
-                    entry.addProperty("color", colorOf(id));
-                    biomes.add(entry);
-                });
+    protected void generate(HolderLookup.Provider provider, PaletteOutput output) {
+        var biomes = provider.lookupOrThrow(Registries.BIOME).listElements()
+                .map(holder -> holder.key().identifier())
+                .sorted(Comparator.comparing(Identifier::toString))
+                .map(id -> new ColorEntry(id, colorOf(id)))
+                .toList();
+        output.write("biomes", Biomes.CODEC, new Biomes(1, biomes));
+    }
 
-        JsonObject root = new JsonObject();
-        root.addProperty("format_version", 1);
-        root.add("biomes", biomes);
-        this.path2JsonElement.put("data/reverie_dreams/gensokyo/biomes.json", root);
+    private record Biomes(int formatVersion, List<ColorEntry> biomes) {
+        private static final Codec<Biomes> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.fieldOf("format_version").forGetter(Biomes::formatVersion),
+                ColorEntry.CODEC.listOf().fieldOf("biomes").forGetter(Biomes::biomes)
+        ).apply(instance, Biomes::new));
     }
 
     private static String colorOf(Identifier id) {

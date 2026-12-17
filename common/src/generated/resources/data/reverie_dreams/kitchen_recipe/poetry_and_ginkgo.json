@@ -1,18 +1,18 @@
 {
-  "recipe_type": "reverie_dreams:steamer",
+  "cost_time": 8.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/ginkgo",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/ginkgo"
     },
     {
-      "id": "minecraft:honey_bottle",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:honey_bottle"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/poetry_and_ginkgo",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/poetry_and_ginkgo"
   },
-  "cost_time": 8.0
+  "recipe_type": "reverie_dreams:steamer"
 }

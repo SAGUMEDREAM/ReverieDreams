@@ -1,14 +1,14 @@
 {
-  "recipe_type": "reverie_dreams:cooking_pot",
+  "cost_time": 7.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/tofu",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/tofu"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/tofu_miso",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/tofu_miso"
   },
-  "cost_time": 7.0
+  "recipe_type": "reverie_dreams:cooking_pot"
 }

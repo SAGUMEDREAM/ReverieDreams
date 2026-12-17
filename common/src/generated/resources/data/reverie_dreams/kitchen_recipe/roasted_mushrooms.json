@@ -1,14 +1,14 @@
 {
-  "recipe_type": "reverie_dreams:grill",
+  "cost_time": 6.0,
   "ingredients": [
     {
-      "id": "minecraft:brown_mushroom",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:brown_mushroom"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/roasted_mushrooms",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/roasted_mushrooms"
   },
-  "cost_time": 6.0
+  "recipe_type": "reverie_dreams:grill"
 }

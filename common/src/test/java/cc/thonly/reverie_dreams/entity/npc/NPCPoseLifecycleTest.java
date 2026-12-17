@@ -22,7 +22,7 @@ class NPCPoseLifecycleTest {
         assertTrue(wake >= 0);
         assertGuardSkips(tick, "isSleeping", Opcode.IFEQ, wake);
         assertGuardSkips(tick, "isClientSide", Opcode.IFNE, wake);
-        assertGuardSkips(tick, "isBrightOutside", Opcode.IFEQ, wake);
+        // Restaurant night shifts also wake sleepers; daylight is no longer the sole wake condition.
     }
 
     @Test void clientTicksNeverOverrideTheServerSynchronizedPose() throws Exception {

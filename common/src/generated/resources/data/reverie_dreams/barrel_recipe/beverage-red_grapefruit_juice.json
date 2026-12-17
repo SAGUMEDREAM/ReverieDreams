@@ -1,25 +1,25 @@
 {
+  "cost_time": 60,
   "materials": [
     {
-      "id": "minecraft:sweet_berries",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:sweet_berries"
     },
     {
-      "id": "minecraft:sweet_berries",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:sweet_berries"
     },
     {
-      "id": "reverie_dreams:ingredient/lemon",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/lemon"
     },
     {
-      "id": "minecraft:honey_bottle",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:honey_bottle"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/red_grapefruit_juice",
-    "count": 1
-  },
-  "cost_time": 60
+    "count": 1,
+    "id": "reverie_dreams:beverage/red_grapefruit_juice"
+  }
 }

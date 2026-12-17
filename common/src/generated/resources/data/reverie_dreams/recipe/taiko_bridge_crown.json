@@ -1,17 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "R": "minecraft:red_dye",
+    "S": "minecraft:stick"
+  },
   "pattern": [
     "PRP",
     "S S"
   ],
-  "key": {
-    "P": "#minecraft:planks",
-    "S": "minecraft:stick",
-    "R": "minecraft:red_dye"
-  },
   "result": {
-    "id": "reverie_dreams:taiko_bridge_crown",
-    "count": 4
+    "count": 4,
+    "id": "reverie_dreams:taiko_bridge_crown"
   }
 }

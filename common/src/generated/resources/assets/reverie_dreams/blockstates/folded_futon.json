@@ -1,11 +1,11 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "reverie_dreams:block/folded_futon"
-    },
     "facing=east": {
       "model": "reverie_dreams:block/folded_futon",
       "y": 90
+    },
+    "facing=north": {
+      "model": "reverie_dreams:block/folded_futon"
     },
     "facing=south": {
       "model": "reverie_dreams:block/folded_futon",

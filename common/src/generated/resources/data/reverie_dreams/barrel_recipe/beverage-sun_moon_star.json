@@ -1,21 +1,21 @@
 {
+  "cost_time": 940,
   "materials": [
     {
-      "id": "reverie_dreams:ingredient/sticky_rice",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/sticky_rice"
     },
     {
-      "id": "reverie_dreams:ingredient/sticky_rice",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/sticky_rice"
     },
     {
-      "id": "reverie_dreams:ingredient/sticky_rice",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/sticky_rice"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/sun_moon_star",
-    "count": 1
-  },
-  "cost_time": 940
+    "count": 1,
+    "id": "reverie_dreams:beverage/sun_moon_star"
+  }
 }

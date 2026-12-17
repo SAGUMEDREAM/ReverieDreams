@@ -3,8 +3,15 @@ package cc.thonly.reverie_dreams.fabric.datagen;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.block.decor.RakedGravelBlock;
 import cc.thonly.reverie_dreams.block.decor.RakedGravelGeometry;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+
+import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel;
+import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Element;
+import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Face;
+import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Rotation;
+import java.util.*;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.data.models.model.ModelTemplate;
+import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
@@ -17,8 +24,8 @@ final class RakedGravelModels {
     private RakedGravelModels() { }
     static void generate(BlockModelGenerators generator, Block block) {
         for (var shape : RakedGravelBlock.Shape.values()) for (int connections = 0; connections < 4; connections++) {
-            JsonObject model = model(shape,connections);
-            generator.modelOutput.accept(ReverieDreams.id("block/" + RakedGravelBlock.modelName(shape,connections)), () -> model);
+            GeometryModel model = model(shape,connections);
+            generator.modelOutput.accept(ReverieDreams.id("block/" + RakedGravelBlock.modelName(shape,connections)), () -> model.toJson());
         }
         generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(
                 RakedGravelBlock.SHAPE,RakedGravelBlock.NORTH,RakedGravelBlock.EAST,RakedGravelBlock.SOUTH,RakedGravelBlock.WEST)
@@ -26,35 +33,29 @@ final class RakedGravelModels {
                     int connections = (connected(shape.first,n,e,s,w) ? 1 : 0) | (connected(shape.second,n,e,s,w) ? 2 : 0);
                     return plainVariant(ReverieDreams.id("block/" + RakedGravelBlock.modelName(shape,connections)));
                 })));
-        JsonObject legacy = new JsonObject();
-        legacy.addProperty("parent",ReverieDreams.id("block/" + RakedGravelBlock.modelName(RakedGravelBlock.Shape.NORTH_SOUTH,0)).toString());
-        generator.modelOutput.accept(ReverieDreams.id("block/raked_gravel"), () -> legacy);
+        var parent = ReverieDreams.id("block/" + RakedGravelBlock.modelName(RakedGravelBlock.Shape.NORTH_SOUTH,0));
+        new ModelTemplate(Optional.of(parent), Optional.empty()).create(ReverieDreams.id("block/raked_gravel"), new TextureMapping(), generator.modelOutput);
         generator.registerSimpleItemModel(block,ReverieDreams.id("block/raked_gravel"));
     }
     private static boolean connected(Direction direction, boolean n, boolean e, boolean s, boolean w) {
         return switch (direction) { case NORTH -> n; case EAST -> e; case SOUTH -> s; case WEST -> w; default -> false; };
     }
-    private static JsonObject model(RakedGravelBlock.Shape shape, int connections) {
-        JsonObject model = new JsonObject(); model.addProperty("parent","minecraft:block/block");
-        JsonObject textures = new JsonObject();
-        textures.addProperty("particle","minecraft:block/gravel");
-        textures.addProperty("gravel","minecraft:block/gravel");
-        textures.addProperty("groove","minecraft:block/gray_concrete_powder");
-        model.add("textures",textures);
-        JsonArray elements = new JsonArray();
-        JsonObject base = box(0,0,0,16,RakedGravelGeometry.BASE,16,"gravel");
-        base.getAsJsonObject("faces").remove("up"); elements.add(base);
+    private static GeometryModel model(RakedGravelBlock.Shape shape, int connections) {
+        Map<String, Identifier> textures = Map.of("particle", Identifier.withDefaultNamespace("block/gravel"),
+                "gravel", Identifier.withDefaultNamespace("block/gravel"),
+                "groove", Identifier.withDefaultNamespace("block/gray_concrete_powder"));
+        List<Element> elements = new ArrayList<>();
+        Element base = box(0,0,0,16,RakedGravelGeometry.BASE,16,"gravel");
+        base.faces().remove(Direction.UP); elements.add(base);
         for (var patch : RakedGravelGeometry.patches(shape,connections)) {
             double top = patch.groove() ? RakedGravelGeometry.GROOVE : RakedGravelGeometry.RIDGE;
-            JsonObject part = box(patch.x1(),RakedGravelGeometry.BASE,patch.z1(),patch.x2(),top,patch.z2(),patch.groove() ? "groove" : "gravel");
-            JsonObject faces = part.getAsJsonObject("faces"); faces.remove("down");
-            if (hidden(shape,connections,patch,Direction.NORTH)) faces.remove("north");
-            if (hidden(shape,connections,patch,Direction.EAST)) faces.remove("east");
-            if (hidden(shape,connections,patch,Direction.SOUTH)) faces.remove("south");
-            if (hidden(shape,connections,patch,Direction.WEST)) faces.remove("west");
+            Element part = box(patch.x1(),RakedGravelGeometry.BASE,patch.z1(),patch.x2(),top,patch.z2(),patch.groove() ? "groove" : "gravel");
+            part.faces().remove(Direction.DOWN);
+            for (Direction side : List.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST))
+                if (hidden(shape,connections,patch,side)) part.faces().remove(side);
             elements.add(part);
         }
-        model.add("elements",elements); return model;
+        return new GeometryModel(GeometryModel.BLOCK_PARENT,textures,elements);
     }
     private static boolean hidden(RakedGravelBlock.Shape shape, int connections, RakedGravelGeometry.Patch p, Direction side) {
         if (side == Direction.NORTH && p.z1()==0 || side == Direction.SOUTH && p.z2()==16
@@ -69,16 +70,13 @@ final class RakedGravelModels {
         }
         return true;
     }
-    private static JsonObject box(double x1,double y1,double z1,double x2,double y2,double z2,String material) {
-        JsonObject element = new JsonObject();element.add("from",array(x1,y1,z1));element.add("to",array(x2,y2,z2));
-        JsonObject faces = new JsonObject();
-        for (String direction : new String[]{"up","down","north","east","south","west"}) {
-            JsonObject face = new JsonObject();face.addProperty("texture","#"+(direction.equals("up") ? material : "gravel"));
-            face.add("uv",direction.equals("up") || direction.equals("down") ? array(x1,z1,x2,z2)
-                    : array(0,16-y2,direction.equals("north") || direction.equals("south") ? x2-x1 : z2-z1,16-y1));
-            faces.add(direction,face);
+    private static Element box(double x1,double y1,double z1,double x2,double y2,double z2,String material) {
+        Map<Direction, Face> faces = new EnumMap<>(Direction.class);
+        for (Direction direction : Direction.values()) {
+            var uv = direction.getAxis()==Direction.Axis.Y ? GeometryModel.coordinates(x1,z1,x2,z2)
+                    : GeometryModel.coordinates(0,16-y2,direction.getAxis()==Direction.Axis.Z ? x2-x1 : z2-z1,16-y1);
+            faces.put(direction,new Face("#"+(direction==Direction.UP ? material : "gravel"),uv,0));
         }
-        element.add("faces",faces);return element;
+        return new Element(GeometryModel.coordinates(x1,y1,z1),GeometryModel.coordinates(x2,y2,z2),faces);
     }
-    private static JsonArray array(double... values) { JsonArray array=new JsonArray();for(double v:values)array.add(v);return array; }
 }

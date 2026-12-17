@@ -13,10 +13,21 @@ import java.util.List;
 @Getter
 public class SellerGui extends MerchantGui {
     private final AbstractSeller self;
+    private final ServerPlayer customer;
 
     public SellerGui(ServerPlayer player, AbstractSeller self) {
         super(player, false);
         this.self = self;
+        this.customer = player;
+        this.setSlot(2, new eu.pb4.sgui.impl.virtual.merchant.VirtualTradeOutputSlot(player, this.merchant, this.merchantInventory, 2, 0, 0) {
+            @Override public void onTake(net.minecraft.world.entity.player.Player actor, net.minecraft.world.item.ItemStack stack) {
+                var offer = SellerGui.this.merchantInventory.getActiveOffer();
+                int before = offer == null ? 0 : offer.getUses();
+                super.onTake(actor, stack);
+                if (offer != null && offer.getUses() > before)
+                    cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestEvents.traded(customer, offer, offer.getUses() - before);
+            }
+        });
         this.init();
     }
 

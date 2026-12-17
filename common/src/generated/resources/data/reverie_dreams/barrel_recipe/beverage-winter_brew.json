@@ -1,25 +1,25 @@
 {
+  "cost_time": 1020,
   "materials": [
     {
-      "id": "reverie_dreams:ingredient/flowers",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/flowers"
     },
     {
-      "id": "minecraft:wheat",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat"
     },
     {
-      "id": "minecraft:wheat_seeds",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat_seeds"
     },
     {
-      "id": "minecraft:wheat_seeds",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat_seeds"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/winter_brew",
-    "count": 1
-  },
-  "cost_time": 1020
+    "count": 1,
+    "id": "reverie_dreams:beverage/winter_brew"
+  }
 }

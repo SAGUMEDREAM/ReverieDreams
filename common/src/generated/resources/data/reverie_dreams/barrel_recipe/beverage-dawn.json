@@ -1,21 +1,21 @@
 {
+  "cost_time": 1320,
   "materials": [
     {
-      "id": "minecraft:wheat",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat"
     },
     {
-      "id": "reverie_dreams:ingredient/sticky_rice",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/sticky_rice"
     },
     {
-      "id": "reverie_dreams:soy_beans_seeds",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:soy_beans_seeds"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/dawn",
-    "count": 1
-  },
-  "cost_time": 1320
+    "count": 1,
+    "id": "reverie_dreams:beverage/dawn"
+  }
 }

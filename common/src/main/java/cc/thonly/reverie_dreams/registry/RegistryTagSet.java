@@ -2,95 +2,66 @@ package cc.thonly.reverie_dreams.registry;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
-
 import java.util.ArrayList;
 import java.util.List;
 
-@Slf4j
-public class RegistryTagSet {
-    public static final Codec<RegistryTagSet> CODEC = Codec.lazyInitialized(() -> RecordCodecBuilder.create(instance -> instance.group(
-            Codec.STRING.listOf().optionalFieldOf("values", new ArrayList<>()).forGetter(RegistryTagSet::contents),
+/** Shared tag format; native entries preserve optional references and declaration order. */
+public final class RegistryTagSet {
+    public static final Codec<RegistryTagSet> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            TagEntry.CODEC.listOf().optionalFieldOf("values", List.of()).forGetter(RegistryTagSet::entries),
             Codec.BOOL.optionalFieldOf("replace", false).forGetter(RegistryTagSet::replace)
-    ).apply(instance, RegistryTagSet::new)));
-    private final List<String> values = new ArrayList<>();
-    private boolean replace;
+    ).apply(instance, RegistryTagSet::fromEntries));
+    private final List<TagEntry> entries;
+    private final boolean replace;
 
-    public RegistryTagSet() {
-    }
-
-    public RegistryTagSet(List<String> values) {
-        this();
-        this.values.addAll(values);
-    }
-
-    public RegistryTagSet(List<String> values, boolean replace) {
-        this(values);
+    private RegistryTagSet(boolean replace, List<TagEntry> entries) {
+        this.entries = List.copyOf(entries);
         this.replace = replace;
     }
-
-    public boolean replace() {
-        return replace;
+    public RegistryTagSet() { this(List.of()); }
+    public RegistryTagSet(List<String> values) { this(values, false); }
+    public RegistryTagSet(List<String> values, boolean replace) {
+        this(replace, values.stream().map(value -> value.startsWith("#")
+                ? TagEntry.tag(Identifier.parse(value.substring(1))) : TagEntry.element(Identifier.parse(value))).toList());
     }
-
-    public List<String> contents() {
-        return this.values;
+    public static RegistryTagSet fromEntries(List<TagEntry> entries, boolean replace) {
+        return new RegistryTagSet(replace, entries);
     }
+    public List<TagEntry> entries() { return entries; }
+    public boolean replace() { return replace; }
+    /** Legacy text view; use entries() when optional metadata matters. */
+    @Deprecated public List<String> contents() { return entries.stream().map(TagEntry::toString).toList(); }
 
     public <T> Result<T> result(Registry<T> registry) {
         List<TagKey<T>> keys = new ArrayList<>();
         List<ResourceKey<T>> ids = new ArrayList<>();
-        for (String value : this.values) {
-            if (value.startsWith("#")) {
-                String tagValue = value.substring(1);
-
-                Identifier tagId = Identifier.tryParse(tagValue);
-
-                if (tagId == null) {
-                    log.error("Error: {} is not a valid tag identifier", value);
-                    continue;
-                }
-
-                keys.add(TagKey.create(
-                        registry.key(),
-                        tagId
-                ));
-
-                continue;
+        var lookup = new TagEntry.Lookup<ResourceKey<T>>() {
+            @Override public ResourceKey<T> element(Identifier id, boolean required) {
+                ResourceKey<T> key = ResourceKey.create(registry.key(), id);
+                ids.add(key);
+                return key;
             }
-            Identifier entryId = Identifier.tryParse(value);
-            if (entryId == null) {
-                log.error("Error: {} is not a identifier", value);
-                continue;
+            @Override public List<ResourceKey<T>> tag(Identifier id) {
+                keys.add(TagKey.create(registry.key(), id));
+                return List.of();
             }
-            ids.add(ResourceKey.create(registry.key(), entryId));
-        }
-        return new Result<>(keys, ids);
+        };
+        entries.forEach(entry -> entry.build(lookup, ignored -> {}));
+        return new Result<>(List.copyOf(keys), List.copyOf(ids), entries, replace);
     }
-
-    public record Result<T>(
-            List<TagKey<T>> keys,
-            List<ResourceKey<T>> ids
-    ) {
-        public RegistryTagSet builder() {
-            List<String> values = new ArrayList<>(
-                    this.ids.size() + this.keys.size()
-            );
-
-            for (ResourceKey<T> id : this.ids) {
-                values.add(id.identifier().toString());
-            }
-
-            for (TagKey<T> key : this.keys) {
-                values.add("#" + key.location().toString());
-            }
-
-            return new RegistryTagSet(values);
+    public record Result<T>(List<TagKey<T>> keys, List<ResourceKey<T>> ids, List<TagEntry> entries, boolean replace) {
+        public Result(List<TagKey<T>> keys, List<ResourceKey<T>> ids) { this(keys, ids, legacyEntries(keys, ids), false); }
+        private static <T> List<TagEntry> legacyEntries(List<TagKey<T>> keys, List<ResourceKey<T>> ids) {
+            List<TagEntry> entries = new ArrayList<>();
+            ids.forEach(key -> entries.add(TagEntry.element(key.identifier())));
+            keys.forEach(key -> entries.add(TagEntry.tag(key.location())));
+            return entries;
         }
+        public RegistryTagSet builder() { return RegistryTagSet.fromEntries(entries, replace); }
     }
 }

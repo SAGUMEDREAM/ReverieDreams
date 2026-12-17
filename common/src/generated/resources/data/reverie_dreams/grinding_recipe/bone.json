@@ -1,8 +1,7 @@
 {
   "ingredient": "minecraft:bone",
   "output": {
-    "id": "minecraft:bone_meal",
-    "count": 4
-  },
-  "work": 8
+    "count": 4,
+    "id": "minecraft:bone_meal"
+  }
 }

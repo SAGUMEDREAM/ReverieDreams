@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:golden_helmet",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:golden_helmet"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:crown_of_the_underworld"
   },
   "slots": [
     {
-      "id": "reverie_dreams:ghost_veil",
-      "count": 16
+      "count": 16,
+      "id": "reverie_dreams:ghost_veil"
     },
     {
-      "id": "minecraft:cherry_leaves",
-      "count": 11
+      "count": 11,
+      "id": "minecraft:cherry_leaves"
     },
     {
-      "id": "minecraft:cherry_leaves",
-      "count": 11
+      "count": 11,
+      "id": "minecraft:cherry_leaves"
     },
     {
-      "id": "reverie_dreams:power",
-      "count": 20
+      "count": 20,
+      "id": "reverie_dreams:power"
     },
     {
-      "id": "minecraft:netherite_ingot",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:netherite_ingot"
     },
     {
-      "id": "reverie_dreams:power",
-      "count": 20
+      "count": 20,
+      "id": "reverie_dreams:power"
     },
     {
-      "id": "minecraft:wither_skeleton_skull",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:wither_skeleton_skull"
     },
     {
-      "id": "reverie_dreams:power",
-      "count": 20
+      "count": 20,
+      "id": "reverie_dreams:power"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:crown_of_the_underworld",
-    "count": 1
-  }
+  ]
 }

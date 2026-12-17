@@ -1,25 +1,29 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
-import cc.thonly.reverie_dreams.fabric.datagen.generator.AbstractJsonElementWriterProvider;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import cc.thonly.reverie_dreams.fabric.datagen.generator.AbstractImportedResourcesProvider;
+import com.google.gson.JsonElement;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
-import net.minecraft.core.HolderLookup;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.concurrent.CompletableFuture;
 
-/** Original Mojang JSON is provider input; models, states and items still pass through datagen. */
-public final class SulfurDataProvider extends AbstractJsonElementWriterProvider {
-    public SulfurDataProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> lookup) { super(output, lookup); }
-    public static JsonObject source() {
-        try (var stream = SulfurDataProvider.class.getResourceAsStream("/datagen/sulfur-26.2.json")) {
-            if (stream == null) throw new IllegalStateException("Missing original 26.2 sulfur asset catalog");
-            return JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-        } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+import java.util.function.BiConsumer;
+
+/** Original Mojang spike geometry and its authored item display; standard resources use native builders. */
+public final class SulfurDataProvider extends AbstractImportedResourcesProvider {
+    public SulfurDataProvider(FabricPackOutput output) {
+        super(output);
     }
-    @Override protected void configured(HolderLookup.Provider lookup) {
-        source().getAsJsonObject("files").entrySet().forEach(entry -> path2JsonElement.put(entry.getKey(), entry.getValue()));
+
+    @Override
+    protected void importResources(BiConsumer<String, JsonElement> sink) {
+        SulfurAssets.read().files().forEach((path, model) -> {
+            if (!path.matches("assets/reverie_dreams/models/(block/sulfur_spike_[a-z_]+|item/sulfur_spike)[.]json")) {
+                throw new IllegalArgumentException("Unexpected Sulfur asset path " + path);
+            }
+            sink.accept(path, model);
+        });
     }
-    @Override public String getName() { return "26.2 decorative sulfur assets"; }
+
+    @Override
+    public String getName() {
+        return "26.2 decorative sulfur assets";
+    }
 }

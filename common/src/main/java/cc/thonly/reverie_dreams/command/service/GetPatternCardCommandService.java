@@ -23,20 +23,16 @@ import net.minecraft.world.item.ItemStack;
 public final class GetPatternCardCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("get_pattern_card")
+        return Commands.literal("pattern")
                 .requires(PermissionPredicates.isGameMasters())
                 .then(
                         BuiltInRegistryProviders.getSuggestProvider(this::execute, ResourceKey.createRegistryKey(ReverieDreams.id("danmaku_pattern")))
                 );
     }
 
-    private int execute(CommandContext<CommandSourceStack> context) {
+    private int execute(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        if (!source.isPlayer()) {
-            return 0;
-        }
-        ServerPlayer player = source.getPlayer();
-        assert player != null;
+        ServerPlayer player = source.getPlayerOrException();
         Identifier id = IdentifierArgument.getId(context, "id");
         DanmakuPattern pattern = BuiltInRegistryProviders.DANMAKU_PATTERN.findValue(id).orElse(null);
         if (pattern == null) {

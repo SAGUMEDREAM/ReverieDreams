@@ -16,8 +16,22 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 
 public interface EntityLang {
     static void add(HolderLookup.Provider registries, TranslationBuilder builder) {
+        addRole(builder, NPCRoleTypes.MOTOORI_KOSUZU, "本居小铃", "刷怪蛋");
+        addRole(builder, NPCRoleTypes.HIEDA_NO_AKYUU, "稗田阿求", "刷怪蛋");
+        addRole(builder, NPCRoleTypes.OKUNODA_MIYOI, "奥野田美宵", "刷怪蛋");
+        addRole(builder, NPCRoleTypes.MORICHIKA_RINNOSUKE, "森近霖之助", "刷怪蛋");
         builder.add(RDEntityTypes.DREAM_COCOON.value(), "梦茧");
         builder.add(RDEntityTypes.NIGHTMARE_GUARDIAN.value(), "黯梦守卫");
+        builder.add(RDEntityTypes.NPC_SIMPLE_ENTITY.value(), "幻想乡角色");
+        builder.add(RDEntityTypes.GENSOKYO_NPC.value(), "幻想乡居民");
+        builder.add(RDEntityTypes.NPC_PROTOTYPE_TARGET.value(), "训练靶");
+        builder.add(RDEntityTypes.DANMAKU.value(), "弹幕");
+        builder.add(RDEntityTypes.KNIFE.value(), "飞刀");
+        builder.add(RDEntityTypes.ORE_ESP.value(), "矿物探测标记");
+        builder.add(RDEntityTypes.SEAT.value(), "座位");
+        builder.add(RDEntityTypes.CUSHION_SEAT.value(), "坐垫座位");
+        builder.add(RDEntityTypes.THROWN_CUISINE_ITEM.value(), "抛出的料理");
+        builder.add(RDEntityTypes.BAGUA_FIREBALL.value(), "八卦炉火球");
         addEntity(builder, RDEntityTypes.FUMO_SELLER_VILLAGER, "Fumo贩卖商人", "Fumo贩卖商人刷怪蛋");
         addEntity(builder, RDEntityTypes.KILLER_BEE, "杀人蜂", "杀人蜂刷怪蛋");
         addEntity(builder, RDEntityTypes.GHOST, "幽灵", "幽灵刷怪蛋");

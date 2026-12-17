@@ -1,8 +1,8 @@
 {
-  "registry_key": "reverie_dreams:dark_cuisine",
   "properties": {
     "values": [
       "reverie_dreams:cuisine/dark_cuisine"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:dark_cuisine"
 }

@@ -1,11 +1,13 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
-import com.google.gson.JsonObject;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.model.ModelLocationUtils;
+import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TextureMapping;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
@@ -21,13 +23,8 @@ final class MagicMushroomModels {
             var model = ModelLocationUtils.getModelLocation(block);
             generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, plainVariant(model)));
             // The placed model uses a block atlas, but the inventory sprite lives in textures/dyeItem.
-            var itemModel = model.withPath("item/" + model.getPath().substring("block/".length()));
-            JsonObject flat = new JsonObject();
-            flat.addProperty("parent", "minecraft:item/generated");
-            JsonObject textures = new JsonObject();
-            textures.addProperty("layer0", itemModel.toString());
-            flat.add("textures", textures);
-            generator.modelOutput.accept(itemModel, () -> flat);
+            var itemModel = ModelLocationUtils.getModelLocation(block.asItem());
+            ModelTemplates.FLAT_ITEM.create(itemModel, TextureMapping.layer0(new Material(itemModel)), generator.modelOutput);
             generator.registerSimpleItemModel(block, itemModel);
         }
         for (var entry : List.of(RDBlocks.BLUE_MUSHROOM_BLOCK, RDBlocks.PURPLE_MUSHROOM_BLOCK, RDBlocks.MAGIC_MUSHROOM_STEM)) {

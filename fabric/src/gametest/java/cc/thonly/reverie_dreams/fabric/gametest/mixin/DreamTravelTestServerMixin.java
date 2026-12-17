@@ -16,17 +16,19 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import java.util.Optional;
 
-/** Vanilla GameTest deliberately discards datapack dimensions; include only the real dream for these tests. */
+/** Include the datapack dimensions exercised by native GameTests. */
 @Mixin(GameTestServer.class)
 public abstract class DreamTravelTestServerMixin {
     @ModifyArg(method = "lambda$create$1", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/levelgen/WorldDimensions;bake(Lnet/minecraft/core/Registry;)Lnet/minecraft/world/level/levelgen/WorldDimensions$Complete;"), index = 0)
-    private static Registry<LevelStem> reverie_dreams$includeDream(Registry<LevelStem> ignored,
+    private static Registry<LevelStem> reverie_dreams$includeTestDimensions(Registry<LevelStem> ignored,
                                                                  @Local(argsOnly = true) WorldLoader.DataLoadContext context) {
-        var dream = context.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM)
-                .getValueOrThrow(RDBuiltInDimensions.DREAM_WORLD);
+        var available = context.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
         var dimensions = new MappedRegistry<LevelStem>(Registries.LEVEL_STEM, Lifecycle.stable());
-        dimensions.register(RDBuiltInDimensions.DREAM_WORLD, dream, new RegistrationInfo(Optional.empty(), Lifecycle.stable()));
+        var info = new RegistrationInfo(Optional.empty(), Lifecycle.stable());
+        dimensions.register(RDBuiltInDimensions.DREAM_WORLD, available.getValueOrThrow(RDBuiltInDimensions.DREAM_WORLD), info);
+        dimensions.register(RDBuiltInDimensions.NPC_PROTOTYPE_ARENA,
+                available.getValueOrThrow(RDBuiltInDimensions.NPC_PROTOTYPE_ARENA), info);
         return dimensions.freeze();
     }
 }

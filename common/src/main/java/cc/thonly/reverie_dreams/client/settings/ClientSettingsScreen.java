@@ -17,6 +17,9 @@ final class ClientSettingsScreen extends SettingsMenuScreen {
         addHeading("reverie_dreams.settings.client.rendering");
         addToggle(Component.translatable("reverie_dreams.settings.client.batched_orbs"),
                 DanmakuRenderOptions.batchOrbs(), DanmakuRenderOptions::setBatchOrbs);
+        addToggle(Component.translatable("reverie_dreams.settings.client.sprite_renderer"),
+                DanmakuRenderOptions.spriteRendering(), DanmakuRenderOptions::setSpriteRendering);
+        addExplanation("reverie_dreams.settings.client.sprite_renderer_hint");
         addHeading("reverie_dreams.settings.client.audio");
         addAction(Component.translatable("reverie_dreams.fumo.audio.title"), () ->
                 minecraft.setScreen(new FumoAudioScreen(this)));

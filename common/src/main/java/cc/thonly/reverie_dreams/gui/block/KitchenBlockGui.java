@@ -117,6 +117,10 @@ public class KitchenBlockGui<R extends BaseRecipe> extends SimpleGui implements 
     }
 
     private void handleCrafting(ItemStack output, List<IngredientStack> inputs, KitchenRecipe recipe) {
+        if (!this.blockEntity.acceptsQuestCooking()) {
+            this.player.sendSystemMessage(Component.literal("上一批料理正在登记，请稍后再试。"));
+            return;
+        }
         SoundEventPlayUtils.playUISound(this.player, 1.0f, 1.0f);
         SimpleContainer inventory = this.blockEntity.getInventory();
         for (int i = 0; i < 5; i++) {
@@ -132,6 +136,7 @@ public class KitchenBlockGui<R extends BaseRecipe> extends SimpleGui implements 
             }
         }
         this.blockEntity.setOutput(new IngredientStack(output.copy()), recipe.getCostTime() * 20.0 + 20 * 0.25 * inputs.size());
+        this.blockEntity.setQuestCooker(this.player.getUUID());
         Set<KitchenBlockGui<?>> session = KitchenwareBlockEntity.SESSIONS.computeIfAbsent(this.blockEntity.getUuid(), (map) -> new WeakHashSet<>());
         for (KitchenBlockGui<?> gui : session) {
             if (gui.isOpen()) {

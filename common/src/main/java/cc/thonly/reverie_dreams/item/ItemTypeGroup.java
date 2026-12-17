@@ -13,6 +13,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ShovelItem;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -65,6 +66,6 @@ public enum ItemTypeGroup {
     }
 
     public Collection<Item> items() {
-        return Set.copyOf(this.entries);
+        return Collections.unmodifiableSet(new LinkedHashSet<>(this.entries));
     }
 }

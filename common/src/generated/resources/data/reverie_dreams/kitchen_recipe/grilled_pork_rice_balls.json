@@ -1,14 +1,14 @@
 {
-  "recipe_type": "reverie_dreams:cutting_board",
+  "cost_time": 6.0,
   "ingredients": [
     {
-      "id": "minecraft:porkchop",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:porkchop"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/grilled_pork_rice_balls",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/grilled_pork_rice_balls"
   },
-  "cost_time": 6.0
+  "recipe_type": "reverie_dreams:cutting_board"
 }

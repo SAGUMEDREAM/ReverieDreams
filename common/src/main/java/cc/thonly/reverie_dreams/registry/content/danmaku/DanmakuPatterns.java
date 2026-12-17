@@ -1,6 +1,11 @@
 package cc.thonly.reverie_dreams.registry.content.danmaku;
 
+import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuBulletSpec;
+import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuDefaults;
+import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuEmitter;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
+import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.impl.RegistryProvider;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpells;
@@ -29,10 +34,14 @@ import java.util.Optional;
 @Slf4j
 public class DanmakuPatterns {
     public static final String RESOURCE_DIRECTORY = "danmaku_pattern";
+    public static final Identifier NPC_PROTOTYPE_PRACTICE = ReverieDreams.id("npc_prototype/practice");
 
     public static void bootstrap(RegistryProvider<DanmakuPattern> registry) {
         TouhouSpells.register((id, pattern) -> BuiltInRegistryProviders.registerForBuiltin(registry, id, pattern));
         SokuMoves.register((id, pattern) -> BuiltInRegistryProviders.registerForBuiltin(registry, id, pattern));
+        var practiceBullet = DanmakuBulletSpec.of(DanmakuDefaults.DEFAULT_TYPE, 0.22F).withLifetime(36);
+        var practice = DanmakuPattern.of(DanmakuEmitter.of(EmitShape.fan(5, 42F), practiceBullet).withTiming(10, 110, 16));
+        BuiltInRegistryProviders.registerForBuiltin(registry, NPC_PROTOTYPE_PRACTICE, practice);
     }
 
     public static void reload(ResourceManager manager) {

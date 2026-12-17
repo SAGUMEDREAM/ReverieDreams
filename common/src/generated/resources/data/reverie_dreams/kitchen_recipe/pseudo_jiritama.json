@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:cooking_pot",
+  "cost_time": 12.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/venison",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/venison"
     },
     {
-      "id": "reverie_dreams:ingredient/truffle",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/truffle"
     },
     {
-      "id": "reverie_dreams:ingredient/cicada_shell",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/cicada_shell"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/pseudo_jiritama",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/pseudo_jiritama"
   },
-  "cost_time": 12.0
+  "recipe_type": "reverie_dreams:cooking_pot"
 }

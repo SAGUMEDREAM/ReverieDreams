@@ -1,120 +1,59 @@
 package cc.thonly.reverie_dreams.fabric.datagen.generator;
 
-import cc.thonly.reverie_dreams.fabric.datagen.entry.SoundEventBuilder;
-import cc.thonly.reverie_dreams.fabric.util.DataGeneratorUtil;
+import cc.thonly.reverie_dreams.fabric.datagen.entry.SoundDefinition;
+import cc.thonly.reverie_dreams.fabric.util.DataProviderHelper;
 import cc.thonly.reverie_dreams.sound.JukeBoxEntry;
-import com.google.common.hash.HashCode;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import lombok.extern.slf4j.Slf4j;
+import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.item.JukeboxSong;
-import org.jetbrains.annotations.Nullable;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.LinkedHashMap;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
-@SuppressWarnings({"UnusedReturnValue", "ReplaceNullCheck"})
-@Slf4j
 public abstract class AbstractSoundProvider implements DataProvider {
-    public final FabricPackOutput output;
-    public final CompletableFuture<HolderLookup.Provider> future;
-    private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
-    private final Map<Identifier, SoundEventBuilder> identifierSoundEventMap = new Object2ObjectOpenHashMap<>();
+    private static final Codec<Map<String, SoundDefinition>> CODEC = Codec.unboundedMap(Codec.STRING, SoundDefinition.CODEC);
+    private final FabricPackOutput output;
+    private final Map<String, Map<String, SoundDefinition>> soundsByNamespace = new LinkedHashMap<>();
 
-    public AbstractSoundProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> future) {
+    protected AbstractSoundProvider(FabricPackOutput output) {
         this.output = output;
-        this.future = future;
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput writer) {
+    public final CompletableFuture<?> run(CachedOutput writer) {
         return CompletableFuture.runAsync(() -> {
-            this.configured();
-            this.outputFile(writer);
+            configured();
+            soundsByNamespace.forEach((namespace, events) -> {
+                var path = Identifier.fromNamespaceAndPath(namespace, "sounds.json")
+                        .resolveAgainst(output.getOutputFolder(PackOutput.Target.RESOURCE_PACK));
+                DataProviderHelper.write(writer, path, CODEC, events);
+            });
         });
     }
 
-    public AbstractSoundProvider add(Identifier id, SoundEventBuilder entry) {
-        this.identifierSoundEventMap.put(id, entry);
-        return this;
+    protected void add(Identifier id, SoundDefinition entry) {
+        var events = soundsByNamespace.computeIfAbsent(id.getNamespace(), ignored -> new LinkedHashMap<>());
+        if (events.putIfAbsent(id.getPath(), entry) != null) {
+            throw new IllegalArgumentException("Duplicate sound definition " + id);
+        }
     }
 
-    public AbstractSoundProvider addWithSoundEvent(SoundEvent soundEvent, @Nullable String soundPath) {
+    protected void addSoundEvent(SoundEvent soundEvent) {
         Identifier id = soundEvent.location();
-        SoundEventBuilder entry = new SoundEventBuilder(id);
-        entry.setSubtitle(id);
-        if (soundPath != null) {
-            entry.addSounds(soundPath);
-        } else {
-            entry.addSounds(id.toString());
-        }
-        this.identifierSoundEventMap.put(id, entry);
-        return this;
+        add(id, SoundDefinition.file(id.toLanguageKey("sound"), id.toString()));
     }
 
-    public AbstractSoundProvider addWithRecords(JukeBoxEntry jukeBoxEntry, @Nullable String soundPath) {
-        JukeboxSong ref = jukeBoxEntry.getEntryByProvider();
-        Identifier id = ref.soundEvent().value().location();
-        SoundEventBuilder entry = new SoundEventBuilder(id);
-        entry.setSubtitle(id);
-        if (soundPath != null) {
-            entry.addSoundsByName(soundPath);
-        } else {
-            entry.addSoundsByName(id.getNamespace() + ":" + id.getPath());
-        }
-        this.identifierSoundEventMap.put(id, entry);
-        return this;
+    protected void addRecord(JukeBoxEntry entry) {
+        Identifier id = entry.getEntryByProvider().soundEvent().value().location();
+        add(id, SoundDefinition.namedFile(id.toLanguageKey("sound"), id.toString()));
     }
 
-    public abstract void configured();
-
-    //    @SuppressWarnings("deprecation")
-    public void outputFile(CachedOutput writer) {
-        try {
-            Path path = Paths.get(DataGeneratorUtil.OUTPUT_DIR);
-            Map<String, List<SoundEventBuilder>> namespaceToBuild = new LinkedHashMap<>();
-            for (var entry : this.identifierSoundEventMap.entrySet()) {
-                String namespace = entry.getKey().getNamespace();
-                SoundEventBuilder ref = entry.getValue();
-                List<SoundEventBuilder> list = namespaceToBuild.computeIfAbsent(namespace, k -> new LinkedList<>());
-                list.add(ref);
-            }
-            for (var entry : namespaceToBuild.entrySet()) {
-                String namespace = entry.getKey();
-                Path generatePath = DataGeneratorUtil.getAssetsByNullable(path, namespace, null, null);
-                Path output = generatePath.resolve("sounds.json");
-                Files.createDirectories(generatePath);
-                List<SoundEventBuilder> list = entry.getValue();
-                JsonObject object = new JsonObject();
-                for (var builder : list) {
-                    Identifier key = builder.getKey();
-                    JsonElement element = builder.toObject();
-                    object.add(key.getPath(), element);
-                }
-                String jsonString = this.gson.toJson(object);
-                byte[] bytes = jsonString.getBytes(StandardCharsets.UTF_8);
-                writer.writeIfNeeded(output, bytes, HashCode.fromBytes(bytes));
-            }
-        } catch (Exception err) {
-            throw new IllegalStateException("Failed to export sounds.json", err);
-        }
-    }
+    protected abstract void configured();
 
     @Override
     public String getName() {

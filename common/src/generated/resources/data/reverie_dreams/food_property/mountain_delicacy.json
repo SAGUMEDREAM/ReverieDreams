@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:mountain_delicacy",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/black_pork",
@@ -18,5 +17,6 @@
       "reverie_dreams:cuisine/green_bamboo_welcomes_spring",
       "reverie_dreams:cuisine/beef_hot_pot"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:mountain_delicacy"
 }

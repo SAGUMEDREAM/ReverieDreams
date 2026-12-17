@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:armor_stand",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:armor_stand"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:cursed_decoy_doll"
   },
   "slots": [
     {
-      "id": "minecraft:soul_sand",
-      "count": 16
+      "count": 16,
+      "id": "minecraft:soul_sand"
     },
     {
-      "id": "minecraft:red_wool",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:red_wool"
     },
     {
-      "id": "minecraft:string",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:string"
     },
     {
-      "id": "minecraft:paper",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:paper"
     },
     {
-      "id": "minecraft:gunpowder",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:gunpowder"
     },
     {
-      "id": "minecraft:glowstone_dust",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:glowstone_dust"
     },
     {
-      "id": "minecraft:gold_ingot",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:ink_sac",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:ink_sac"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:cursed_decoy_doll",
-    "count": 1
-  }
+  ]
 }

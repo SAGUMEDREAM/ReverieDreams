@@ -1,42 +1,42 @@
 {
   "core": {
-    "id": "minecraft:iron_helmet",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:iron_helmet"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:earphone"
   },
   "slots": [
     {
-      "id": "minecraft:amethyst_shard",
-      "count": 5
+      "count": 5,
+      "id": "minecraft:amethyst_shard"
     },
     {
-      "id": "minecraft:gold_ingot",
-      "count": 6
+      "count": 6,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:amethyst_shard",
-      "count": 5
+      "count": 5,
+      "id": "minecraft:amethyst_shard"
     },
     {
-      "id": "minecraft:sculk_sensor",
-      "count": 9
+      "count": 9,
+      "id": "minecraft:sculk_sensor"
     },
     {
-      "id": "minecraft:sculk_sensor",
-      "count": 9
+      "count": 9,
+      "id": "minecraft:sculk_sensor"
     },
     {
       "id": "minecraft:air"
     },
     {
-      "id": "minecraft:redstone",
-      "count": 18
+      "count": 18,
+      "id": "minecraft:redstone"
     },
     {
       "id": "minecraft:air"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:earphone",
-    "count": 1
-  }
+  ]
 }

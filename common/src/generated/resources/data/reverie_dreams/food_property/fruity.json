@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:fruity",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/peach",
@@ -20,5 +19,6 @@
       "reverie_dreams:cuisine/longyin_peach",
       "reverie_dreams:cuisine/the_mars"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:fruity"
 }

@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.prop;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.api.player.PlayerComponentManager;
 import cc.thonly.reverie_dreams.entity.misc.GapPortalEntity;
 import cc.thonly.reverie_dreams.server.player.BoundaryReturnComponent;
@@ -89,12 +90,12 @@ public class BoundaryOfuda extends Item {
         BlockPos destinationPos;
         boolean enteringGensokyo;
 
-        if (sourceLevel.dimension().equals(RDBuiltinLevels.GENSOKYO)) {
+        if (GensokyoWorlds.isGensokyo(sourceLevel)) {
             enteringGensokyo = false;
             BoundaryReturnComponent record = returnRecord(player);
             ResourceKey<Level> recordedDimension = parseDimension(record.getReturnDimension());
             ServerLevel recordedLevel = recordedDimension == null ? null : server.getLevel(recordedDimension);
-            if (recordedLevel == null || recordedLevel.dimension().equals(RDBuiltinLevels.GENSOKYO)) {
+            if (recordedLevel == null || GensokyoWorlds.isGensokyo(recordedLevel)) {
                 destinationLevel = server.overworld();
                 destinationPos = landingArea(destinationLevel, destinationLevel.getRespawnData().pos());
             } else {
@@ -108,7 +109,7 @@ public class BoundaryOfuda extends Item {
                         "item.reverie_dreams.boundary_ofuda.disabled"), false);
                 return InteractionResult.SUCCESS_SERVER;
             }
-            ServerLevel gensokyo = server.getLevel(RDBuiltinLevels.GENSOKYO);
+            ServerLevel gensokyo = GensokyoWorlds.getLevel(server);
             if (gensokyo == null) {
                 player.sendSystemMessage(Component.translatable(
                         "item.reverie_dreams.boundary_ofuda.disabled"), false);
@@ -125,6 +126,11 @@ public class BoundaryOfuda extends Item {
             destinationPos = destination;
         }
 
+        if (destinationLevel == sourceLevel) {
+            player.sendSystemMessage(Component.translatable("item.reverie_dreams.boundary_ofuda.already_home"), false);
+            return InteractionResult.SUCCESS_SERVER;
+        }
+
         // The talisman is pressed onto a block: the rift opens against the face
         // that was clicked, not somewhere in the air near the player.
         BlockPos portalPos = findPortalSpace(sourceLevel, context.getClickedPos(), context.getClickedFace());
@@ -137,9 +143,9 @@ public class BoundaryOfuda extends Item {
         // Two ends, one talisman: the rift against the clicked block and the rift
         // that leads back, so the passage works in both directions for three minutes.
         openRift(sourceLevel, portalPos, destinationLevel, destinationPos,
-                dimensionName(destinationLevel.dimension()), player);
+                dimensionName(destinationLevel), player);
         openRift(destinationLevel, destinationPos, sourceLevel, portalPos,
-                dimensionName(sourceLevel.dimension()), player);
+                dimensionName(sourceLevel), player);
 
         if (enteringGensokyo) {
             BoundaryReturnComponent record = returnRecord(player);
@@ -171,8 +177,9 @@ public class BoundaryOfuda extends Item {
         return id == null ? null : ResourceKey.create(Registries.DIMENSION, id);
     }
 
-    private static Component dimensionName(ResourceKey<Level> dimension) {
-        if (dimension.equals(RDBuiltinLevels.GENSOKYO)) {
+    private static Component dimensionName(ServerLevel level) {
+        var dimension = level.dimension();
+        if (GensokyoWorlds.isGensokyo(level)) {
             return Component.translatable("item.reverie_dreams.boundary_ofuda.world_gensokyo");
         }
         if (dimension.equals(Level.OVERWORLD)) {

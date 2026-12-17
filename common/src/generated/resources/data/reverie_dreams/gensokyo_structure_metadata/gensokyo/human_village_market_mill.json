@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "33c7d3950e1fc782d07c19a21b857ffa6ccdbee24f6e773c42242ab4bbf2c149",
+  "content_version": 2,
+  "function_points": [
+    {
+      "id": "market/reverie_dreams:human_village_rice_granary",
+      "pos": [
+        1,
+        1,
+        2
+      ]
+    }
+  ],
+  "size": [
+    5,
+    6,
+    6
+  ],
+  "source_sha256": "4c7c86e7e2076e625d4a55e380f570369441242f36fb15a1a7b0ae6a068be5c8",
+  "template_sha256": "cb187275989b8e1f00a455264193e1d328cf4538a59ba17e4ef55ca5ae4c8884",
+  "version": 1
+}

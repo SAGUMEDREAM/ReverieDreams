@@ -1,18 +1,18 @@
 {
-  "recipe_type": "reverie_dreams:cutting_board",
+  "cost_time": 8.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/onion",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/onion"
     },
     {
-      "id": "reverie_dreams:ingredient/trout",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/trout"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/warm_rice_ball",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/warm_rice_ball"
   },
-  "cost_time": 8.0
+  "recipe_type": "reverie_dreams:cutting_board"
 }

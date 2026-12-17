@@ -10,6 +10,7 @@ import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import dev.architectury.registry.client.level.entity.EntityRendererRegistry;
 import dev.architectury.registry.registries.RegistrySupplier;
+import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 import net.minecraft.client.renderer.entity.BeeRenderer;
 import net.minecraft.client.renderer.entity.CowRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -20,6 +21,8 @@ import net.minecraft.world.entity.EntityType;
 public class RDEntityRenderers {
     public static void initialize() {
         EntityRendererRegistry.register(RDEntityTypes.NIGHTMARE_GUARDIAN, SkeletonRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.GENSOKYO_NPC, ResidentRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.NPC_PROTOTYPE_TARGET, ArmorStandRenderer::new);
         // EmptyRenderer
         for (NPCRoleType npcRole : BuiltInRegistryProviders.NPC_ROLE_TYPE) {
             RegistrySupplier<EntityType<NPCSimpleRedirectEntity>> entityType = npcRole.getEntityType();
@@ -36,6 +39,7 @@ public class RDEntityRenderers {
         EntityRendererRegistry.register(RDEntityTypes.FISHING_BOBBER, NPCFishingHookRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.THROWN_CUISINE_ITEM, ThrownItemRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.THROWN_EXORCISM_PAPER, ThrownItemRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.THROWN_SEALING_OFUDA, ThrownItemRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.BAGUA_FIREBALL, ThrownItemRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.THROWN_ICE_BLOCK, ThrownItemRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.THROWN_ICE_SNOWBALL, ThrownItemRenderer::new);
@@ -76,7 +80,7 @@ public class RDEntityRenderers {
         EntityRendererProvider<BaseNPCLikeEntity> slimNPCLikeRendererProvider = context -> new BaseNPCLikeEntityRenderer<>(context, true);
         EntityRendererProvider<BaseNPCLikeEntity> wideNPCLikeRendererProvider = context -> new BaseNPCLikeEntityRenderer<>(context, false);
         EntityRendererRegistry.register(RDEntityTypes.NPC_SIMPLE_ENTITY, slimNPCLikeRendererProvider);
-        EntityRendererRegistry.register(RDEntityTypes.HUMAN, wideNPCLikeRendererProvider);
+        EntityRendererRegistry.register(RDEntityTypes.HUMAN, cc.thonly.reverie_dreams.client.renderer.entity.HumanEntityRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.GHOST, slimNPCLikeRendererProvider);
         EntityRendererRegistry.register(RDEntityTypes.YOUSEI, GensokyoFairyRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.MAID_YOUSEI, GensokyoFairyRenderer::new);

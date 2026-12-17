@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "adc33caf53e736100a730535577457a7b72d9a1b20a1e4ffcb549f772d646a14",
+  "content_version": 2,
+  "function_points": [
+    {
+      "id": "market/reverie_dreams:human_village_sake_brewery",
+      "pos": [
+        1,
+        1,
+        2
+      ]
+    }
+  ],
+  "size": [
+    5,
+    6,
+    6
+  ],
+  "source_sha256": "ddb7b6ce41b7e095eaeb9e792ee761e88376480afa6338e018fdb3ff9cbaec00",
+  "template_sha256": "7a4cba1575ee1f6020b9f3f4759fe650fa3cb41facceda8bd82879b7b1b3156a",
+  "version": 1
+}

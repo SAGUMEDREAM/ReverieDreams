@@ -1,17 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "C": "minecraft:campfire",
+    "P": "#minecraft:planks"
+  },
   "pattern": [
     "PPP",
     "PCP",
     "PPP"
   ],
-  "key": {
-    "P": "#minecraft:planks",
-    "C": "minecraft:campfire"
-  },
   "result": {
-    "id": "reverie_dreams:irori",
-    "count": 1
+    "id": "reverie_dreams:irori"
   }
 }

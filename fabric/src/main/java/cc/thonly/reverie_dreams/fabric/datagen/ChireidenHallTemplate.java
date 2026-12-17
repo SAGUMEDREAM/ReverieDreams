@@ -174,7 +174,7 @@ final class ChireidenHallTemplate {
         metadata.putInt("content_version", 1);
         metadata.putInt("actors_version", 1);
         metadata.putIntArray("size", new int[]{width, height, depth});
-        metadata.putString("source_sha256", GensokyoStructureTemplateProvider.fingerprint(template));
+        metadata.putString("source_sha256", GensokyoTemplateSources.fingerprint(template));
         template.put("reverie_structure_metadata", metadata);
         return template;
     }

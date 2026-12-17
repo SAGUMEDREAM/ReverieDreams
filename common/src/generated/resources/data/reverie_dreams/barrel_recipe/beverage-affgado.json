@@ -1,21 +1,21 @@
 {
+  "cost_time": 60,
   "materials": [
     {
-      "id": "minecraft:ice",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:ice"
     },
     {
-      "id": "minecraft:snowball",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:snowball"
     },
     {
-      "id": "minecraft:cocoa_beans",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:cocoa_beans"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/affgado",
-    "count": 1
-  },
-  "cost_time": 60
+    "count": 1,
+    "id": "reverie_dreams:beverage/affgado"
+  }
 }

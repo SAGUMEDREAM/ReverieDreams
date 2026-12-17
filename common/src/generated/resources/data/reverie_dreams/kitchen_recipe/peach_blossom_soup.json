@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:cooking_pot",
+  "cost_time": 8.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/peach",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/peach"
     },
     {
-      "id": "reverie_dreams:magic_ice",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:magic_ice"
     },
     {
-      "id": "reverie_dreams:ingredient/dew",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/dew"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/peach_blossom_soup",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/peach_blossom_soup"
   },
-  "cost_time": 8.0
+  "recipe_type": "reverie_dreams:cooking_pot"
 }

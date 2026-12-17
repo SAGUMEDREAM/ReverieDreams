@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:redstone_block",
-    "count": 3
+    "count": 3,
+    "id": "minecraft:redstone_block"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:magic_broom"
   },
   "slots": [
     {
-      "id": "minecraft:hay_block",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:hay_block"
     },
     {
-      "id": "minecraft:lead",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:lead"
     },
     {
-      "id": "minecraft:saddle",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:saddle"
     },
     {
-      "id": "minecraft:hay_block",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:hay_block"
     },
     {
-      "id": "minecraft:stick",
-      "count": 3
+      "count": 3,
+      "id": "minecraft:stick"
     },
     {
-      "id": "minecraft:hay_block",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:hay_block"
     },
     {
-      "id": "minecraft:slime_ball",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:slime_ball"
     },
     {
-      "id": "minecraft:ender_pearl",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:ender_pearl"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:magic_broom",
-    "count": 1
-  }
+  ]
 }

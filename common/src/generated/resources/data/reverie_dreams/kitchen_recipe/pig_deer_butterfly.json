@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:steamer",
+  "cost_time": 8.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/wild_boar_meat",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/wild_boar_meat"
     },
     {
-      "id": "reverie_dreams:ingredient/venison",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/venison"
     },
     {
-      "id": "reverie_dreams:ingredient/moonflower",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/moonflower"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/pig_deer_butterfly",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/pig_deer_butterfly"
   },
-  "cost_time": 8.0
+  "recipe_type": "reverie_dreams:steamer"
 }

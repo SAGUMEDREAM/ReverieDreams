@@ -1,18 +1,18 @@
 {
+  "cost_time": 60,
   "materials": [
     {
-      "id": "reverie_dreams:ingredient/flowers",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/flowers"
     },
     {
-      "id": "reverie_dreams:ingredient/dew",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/dew"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/fairy_rain",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:beverage/fairy_rain"
   },
-  "cost_time": 60,
   "servings": 3
 }

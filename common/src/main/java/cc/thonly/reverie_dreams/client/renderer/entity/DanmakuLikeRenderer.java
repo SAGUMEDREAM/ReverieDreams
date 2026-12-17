@@ -1,10 +1,12 @@
 package cc.thonly.reverie_dreams.client.renderer.entity;
 
 import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions;
+import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuInstancedRenderer;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.OrbSpriteCache;
+import cc.thonly.reverie_dreams.client.renderer.danmaku.CachedDanmakuRenderer;
+import cc.thonly.reverie_dreams.client.renderer.danmaku.IrisShaderStatus;
 import cc.thonly.reverie_dreams.client.renderer.entity.state.DanmakuEntityRenderState;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuType;
-import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuMath;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuVisualPosition;
 import cc.thonly.reverie_dreams.item.weapon.LunarBulletVisuals;
@@ -29,7 +31,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
-import org.joml.Vector3f;
 
 public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEntityRenderState> {
     protected static final float MIN_DISTANCE = 2;
@@ -61,6 +62,12 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
             state.z = Mth.lerp((double) partialTick, from.z, to.z);
         }
         state.display = false;
+        state.itemRenderState = null;
+        state.orbSprite = null;
+        state.orbFrame = null;
+        state.instanceSprite = null;
+        state.cachedSprite = null;
+        state.instanceFrame = null;
         state.itemStack = entity.getItemStack();
         state.properties = entity.getDanmakuProperties();
         state.trailTicks = 0;
@@ -68,11 +75,18 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
             extractPapilioTrail(entity, state);
         }
         state.scale = state.properties.scale() * 0.85f;
-        boolean directionalSprite = isType(state, DanmakuTypes.ARROW) || isType(state, DanmakuTypes.OVAL);
-        state.alignToFlight = directionalSprite || isType(state, DanmakuTypes.NEEDLE)
+        state.alignToFlight = isType(state, DanmakuTypes.AMULET)
+                || isType(state, DanmakuTypes.ARROWHEAD) || isType(state, DanmakuTypes.ARROW)
+                || isType(state, DanmakuTypes.BULLET) || isType(state, DanmakuTypes.KUNAI)
+                || isType(state, DanmakuTypes.RICE) || isType(state, DanmakuTypes.ICICLE)
+                || isType(state, DanmakuTypes.THROWING_KNIFE)
+                || isType(state, DanmakuTypes.OVAL) || isType(state, DanmakuTypes.NEEDLE)
                 || isType(state, DanmakuTypes.WATER_DROP)
                 || isType(state, DanmakuTypes.BACILLUS);
-        state.flight = directionalSprite ? entity.currentDirection() : Vec3.ZERO;
+        state.flightOrientation = state.alignToFlight
+                ? entity.getVisualDirection().orientation(partialTick) : null;
+        state.flightRotation = state.alignToFlight && state.flightOrientation == null && this.entityRenderDispatcher.camera != null
+                ? entity.getVisualDirection().rotation(this.entityRenderDispatcher.camera.rotation(), partialTick) : 0f;
         state.yinYang = isType(state, DanmakuTypes.YIN_YANG);
         state.tile = state.properties.tile() || state.alignToFlight || state.yinYang
                 || isType(state, DanmakuTypes.HEART) || isType(state, DanmakuTypes.SAKURA_PETAL);
@@ -88,6 +102,20 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
         }
         if (!state.itemStack.isEmpty()) {
             state.display = true;
+            if (state.tile && state.scale > 0 && entity.getType() == RDEntityTypes.DANMAKU.value()
+                    && DanmakuInstancedRenderer.enabled()) {
+                var sprite = this.orbSprites.resolveBillboard(state.itemStack, this.itemModelResolver);
+                if (sprite != null) {
+                    if (sprite.supportsInstancing()) {
+                        state.instanceSprite = sprite;
+                        return;
+                    }
+                    if (!IrisShaderStatus.active()) {
+                        state.cachedSprite = sprite;
+                        return;
+                    }
+                }
+            }
             if (state.tile && state.scale > 0 && entity.getType() == RDEntityTypes.DANMAKU.value()
                     && DanmakuRenderOptions.batchOrbs() && !state.alignToFlight && !state.yinYang
                     && !isType(state, DanmakuTypes.STAR)) {
@@ -115,6 +143,18 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
             return;
         }
         if (state.trailTicks > 0) submitPapilioTrail(state, matrices, nodeCollector, cameraRenderState.pos);
+        if (state.instanceFrame != null && state.outlineColor == 0) {
+            this.modifyPoseStack(state, matrices);
+            boolean accepted = state.instanceFrame.append(state, matrices.last());
+            matrices.popPose();
+            if (accepted) return;
+        }
+        if (state.cachedSprite != null && state.outlineColor == 0) {
+            this.modifyPoseStack(state, matrices);
+            boolean accepted = CachedDanmakuRenderer.submit(state, matrices, nodeCollector);
+            matrices.popPose();
+            if (accepted) return;
+        }
         if (state.orbFrame != null && state.outlineColor == 0) {
             state.orbFrame.append(state, matrices, nodeCollector, cameraRenderState);
             return;
@@ -143,18 +183,13 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
         matrices.pushPose();
         matrices.scale(state.scale, state.scale, state.scale);
         matrices.translate(0.0f, 0.25f, 0.0f);
-        if (this.entityRenderDispatcher.camera != null) {
+        if (state.flightOrientation != null) {
+            matrices.mulPose(state.flightOrientation);
+        } else if (this.entityRenderDispatcher.camera != null) {
             var cameraRotation = this.entityRenderDispatcher.camera.rotation();
             matrices.mulPose(cameraRotation);
             if (state.alignToFlight) {
-                var flight = state.flight.lengthSqr() > 1.0E-8D ? state.flight
-                        : DanmakuMath.direction(Mth.rotLerp(state.partialTick, state.xRotO, state.xRot),
-                        Mth.rotLerp(state.partialTick, state.yRotO, state.yRot));
-                var screen = cameraRotation.transformInverse(new Vector3f((float) flight.x, (float) flight.y, (float) flight.z));
-                // An end-on shot has no stable screen heading; keep its upright silhouette.
-                if (screen.x * screen.x + screen.y * screen.y > 0.0025f) {
-                    matrices.mulPose(Axis.ZP.rotation((float) Math.atan2(-screen.x, screen.y)));
-                }
+                matrices.mulPose(Axis.ZP.rotation(state.flightRotation));
             }
         }
         matrices.mulPose(Axis.YP.rotationDegrees(180.0f));

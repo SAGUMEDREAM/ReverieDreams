@@ -16,7 +16,7 @@ import java.util.List;
 
 public final class RDBambooBlocks {
     public static final BlockDelegate LARGE_BAMBOO=RDBlocks.registerSimpleBlock("large_bamboo",LargeBambooBlock::new,
-            BlockBehaviour.Properties.ofFullCopy(Blocks.BAMBOO).offsetType(BlockBehaviour.OffsetType.NONE).randomTicks(),item("tooltip.reverie_dreams.large_bamboo"));
+            BlockBehaviour.Properties.ofFullCopy(Blocks.BAMBOO).offsetType(BlockBehaviour.OffsetType.NONE).randomTicks());
     public static final BlockDelegate LARGE_BAMBOO_SHOOT=RDBlocks.registerSimpleBlock("large_bamboo_shoot",LargeBambooShootBlock::new,
             RDPlantBlocks.createPlantSettings().offsetType(BlockBehaviour.OffsetType.NONE).randomTicks(),()->item("tooltip.reverie_dreams.large_bamboo_shoot")
                     .component(RDDataComponentTypes.INGREDIENT_ITEM_TYPE.value(),Unit.INSTANCE)

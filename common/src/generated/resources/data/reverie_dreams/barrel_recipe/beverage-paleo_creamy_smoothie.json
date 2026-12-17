@@ -1,25 +1,25 @@
 {
+  "cost_time": 60,
   "materials": [
     {
-      "id": "minecraft:milk_bucket",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:milk_bucket"
     },
     {
-      "id": "minecraft:sugar",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:sugar"
     },
     {
-      "id": "minecraft:ice",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:ice"
     },
     {
-      "id": "minecraft:snowball",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:snowball"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/paleo_creamy_smoothie",
-    "count": 1
-  },
-  "cost_time": 60
+    "count": 1,
+    "id": "reverie_dreams:beverage/paleo_creamy_smoothie"
+  }
 }

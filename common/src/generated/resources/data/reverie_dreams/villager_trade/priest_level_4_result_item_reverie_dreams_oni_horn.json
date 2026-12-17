@@ -2,18 +2,19 @@
   "given_item_modifiers": [
     {
       "add": false,
-      "count": 8.0,
+      "count": 2.0,
       "function": "minecraft:set_count"
     }
   ],
   "gives": {
-    "id": "reverie_dreams:silver_coin"
+    "count": 2,
+    "id": "reverie_dreams:oni_horn"
   },
   "max_uses": 6.0,
   "reputation_discount": 0.2,
   "wants": {
-    "count": 2.0,
-    "id": "reverie_dreams:oni_horn"
+    "count": 8.0,
+    "id": "reverie_dreams:silver_coin"
   },
   "xp": 15.0
 }

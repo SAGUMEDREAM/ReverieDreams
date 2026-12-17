@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 public final class CacheSkinsCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("start_cached_skins")
+        return Commands.literal("cache")
                 .requires(PermissionPredicates.isGameMasters())
                 .executes(context -> {
                     for (SkinType skinType : BuiltInRegistryProviders.SKIN_TYPE_MERGED) {

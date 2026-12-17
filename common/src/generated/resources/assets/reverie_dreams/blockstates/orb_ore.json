@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "color=blue": {
+      "model": "reverie_dreams:block/orb_ore_blue"
+    },
+    "color=green": {
+      "model": "reverie_dreams:block/orb_ore_green"
+    },
+    "color=purple": {
       "model": "reverie_dreams:block/orb_ore"
+    },
+    "color=red": {
+      "model": "reverie_dreams:block/orb_ore_red"
+    },
+    "color=yellow": {
+      "model": "reverie_dreams:block/orb_ore_yellow"
     }
   }
 }

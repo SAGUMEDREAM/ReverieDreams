@@ -1,25 +1,25 @@
 {
+  "cost_time": 1300,
   "materials": [
     {
-      "id": "reverie_dreams:ingredient/grape",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/grape"
     },
     {
-      "id": "reverie_dreams:ingredient/lemon",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/lemon"
     },
     {
-      "id": "minecraft:snowball",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:snowball"
     },
     {
-      "id": "reverie_dreams:ingredient/ginkgo",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/ginkgo"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/negroni",
-    "count": 1
-  },
-  "cost_time": 1300
+    "count": 1,
+    "id": "reverie_dreams:beverage/negroni"
+  }
 }

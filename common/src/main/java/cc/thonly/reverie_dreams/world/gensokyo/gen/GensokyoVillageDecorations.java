@@ -14,6 +14,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.Container;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -35,6 +41,7 @@ final class GensokyoVillageDecorations {
     private final boolean trialBlock;
     private final GensokyoVillageQuarter.Layout quarter;
     private final GensokyoMapData map;
+    private final ServerLevel level;
     private final HolderLookup.Provider registries;
     private final GensokyoVillageGrounds grounds;
     private final Polygon2D village;
@@ -73,6 +80,7 @@ final class GensokyoVillageDecorations {
     GensokyoVillageDecorations(ServerLevel level, GensokyoMapData map,
                                List<GensokyoMapData.Anchor> houses, Map<Identifier, BoundingBox> bounds) {
         this.map = map;
+        this.level = level;
         this.registries = level.registryAccess();
         village = villageBoundary(level);
         trialBlock = GensokyoVillageBlock.active(houses);
@@ -132,6 +140,7 @@ final class GensokyoVillageDecorations {
                 chunk.setBlockState(prop.pos,prop.state,Block.UPDATE_NONE);
                 if (prop.state.getBlock() instanceof EntityBlock block) {
                     var entity=block.newBlockEntity(prop.pos,prop.state);
+                    if (entity instanceof Container container) stock(group, prop, container);
                     if (entity instanceof SignBlockEntity sign && !prop.inscription().isEmpty()) {
                         var text = new SignText();
                         for (int line = 0; line < prop.inscription().size(); line++)
@@ -148,6 +157,21 @@ final class GensokyoVillageDecorations {
         }
         GensokyoStructureChunkState.mark(chunk,MARKER);
         chunk.markUnsaved();
+    }
+
+    private void stock(Group group, Prop prop, Container container) {
+        var table = VillageSupplies.table(group, prop);
+        if (table == null) return;
+        long seed = (level.getSeed() ^ net.minecraft.util.Mth.getSeed(prop.pos())) | 1L;
+        if (container instanceof RandomizableContainerBlockEntity barrel) {
+            barrel.setLootTable(table, seed);
+        } else {
+            // Workshop displays and wooden boxes persist items, not deferred loot keys.
+            var params = new LootParams.Builder(level)
+                    .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(prop.pos()))
+                    .create(LootContextParamSets.CHEST);
+            level.getServer().reloadableRegistries().getLootTable(table).fill(container, params, seed);
+        }
     }
 
     private boolean available(ChunkAccess chunk, Group group) {

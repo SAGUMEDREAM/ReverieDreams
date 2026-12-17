@@ -1,8 +1,8 @@
 {
   "ingredient": "#reverie_dreams:workshop_fresh_herbs",
   "output": {
-    "id": "reverie_dreams:dried_herbs",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:dried_herbs"
   },
   "work": 1200
 }

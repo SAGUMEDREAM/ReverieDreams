@@ -1,17 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "R": "minecraft:red_dye"
+  },
   "pattern": [
     " PR",
     "PPP",
     "PPP"
   ],
-  "key": {
-    "P": "#minecraft:planks",
-    "R": "minecraft:red_dye"
-  },
   "result": {
-    "id": "reverie_dreams:taiko_bridge_rise",
-    "count": 4
+    "count": 4,
+    "id": "reverie_dreams:taiko_bridge_rise"
   }
 }

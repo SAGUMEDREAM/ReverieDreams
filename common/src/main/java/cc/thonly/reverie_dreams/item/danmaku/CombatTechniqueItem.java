@@ -12,6 +12,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -38,10 +41,22 @@ public final class CombatTechniqueItem extends Item {
         ItemStack stack = RDItems.COMBAT_TECHNIQUE.createStack();
         stack.set(RDDataComponentTypes.DANMAKU_PATTERN.value(), id);
         SpellcardCooldown.ensureGroup(stack, id);
-        stack.set(DataComponents.LORE, new ItemLore(List.of(
-                Component.translatable(move.characterKey()),
-                Component.literal(move.game().toUpperCase(java.util.Locale.ROOT) + " · " + move.action()))));
         return stack;
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
+        ItemLore lore = stack.get(DataComponents.LORE);
+        if (lore == null) {
+            return;
+        }
+        var move = SokuMoves.find(stack.get(RDDataComponentTypes.DANMAKU_PATTERN.value()));
+        // Retire only this item's old generated lore; keep player-authored lines and styles.
+        if (move != null && lore.equals(new ItemLore(List.of(Component.translatable(move.characterKey()),
+                Component.literal(move.game().toUpperCase(java.util.Locale.ROOT) + " · " + move.action()))))) {
+            stack.remove(DataComponents.LORE);
+        }
     }
 
     @Override

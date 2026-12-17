@@ -1,0 +1,40 @@
+{
+  "core": {
+    "count": 8,
+    "id": "reverie_dreams:ofuda"
+  },
+  "output": {
+    "count": 8,
+    "id": "reverie_dreams:sealing_ofuda"
+  },
+  "slots": [
+    {
+      "id": "minecraft:air"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:blue_dye"
+    },
+    {
+      "id": "minecraft:air"
+    },
+    {
+      "count": 2,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:iron_chain"
+    },
+    {
+      "id": "minecraft:air"
+    },
+    {
+      "count": 2,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "id": "minecraft:air"
+    }
+  ]
+}

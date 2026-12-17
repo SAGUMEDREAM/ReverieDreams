@@ -1,9 +1,41 @@
 {
-  "role_type": "reverie_dreams:komeiji_satori",
-  "rare": true,
+  "beverages": [
+    "reverie_dreams:alcohol-free",
+    "reverie_dreams:bitter",
+    "reverie_dreams:bubble",
+    "reverie_dreams:refreshing"
+  ],
   "budget": {
-    "min": 500,
-    "max": 600
+    "max": 600,
+    "min": 500
+  },
+  "chats": [
+    "reverie_dreams.role.komeiji_satori.chat.0",
+    "reverie_dreams.role.komeiji_satori.chat.1",
+    "reverie_dreams.role.komeiji_satori.chat.2",
+    "reverie_dreams.role.komeiji_satori.chat.3"
+  ],
+  "descriptions": [
+    "reverie_dreams.role.komeiji_satori.description.0",
+    "reverie_dreams.role.komeiji_satori.description.1",
+    "reverie_dreams.role.komeiji_satori.description.2"
+  ],
+  "dislikes": [
+    "reverie_dreams:mountain_delicacy",
+    "reverie_dreams:fiery",
+    "reverie_dreams:bizarre",
+    "reverie_dreams:large_partition"
+  ],
+  "evaluation": {
+    "bad": "reverie_dreams.role.komeiji_satori.evaluation.bad",
+    "exbad": "reverie_dreams.role.komeiji_satori.evaluation.exbad",
+    "exgood": "reverie_dreams.role.komeiji_satori.evaluation.exgood",
+    "good": "reverie_dreams.role.komeiji_satori.evaluation.good",
+    "lackmoneyangry": "reverie_dreams.role.komeiji_satori.evaluation.lackmoneyangry",
+    "lackmoneynormal": "reverie_dreams.role.komeiji_satori.evaluation.lackmoneynormal",
+    "norm": "reverie_dreams.role.komeiji_satori.evaluation.norm",
+    "repell": "reverie_dreams.role.komeiji_satori.evaluation.repell",
+    "seenRepell": "reverie_dreams.role.komeiji_satori.evaluation.seenRepell"
   },
   "likes": [
     "reverie_dreams:homestyle",
@@ -13,24 +45,6 @@
     "reverie_dreams:dreamlike",
     "reverie_dreams:local_specialty"
   ],
-  "dislikes": [
-    "reverie_dreams:mountain_delicacy",
-    "reverie_dreams:fiery",
-    "reverie_dreams:bizarre",
-    "reverie_dreams:large_partition"
-  ],
-  "beverages": [
-    "reverie_dreams:alcohol-free",
-    "reverie_dreams:bitter",
-    "reverie_dreams:bubble",
-    "reverie_dreams:refreshing"
-  ],
-  "chats": [
-    "reverie_dreams.role.komeiji_satori.chat.0",
-    "reverie_dreams.role.komeiji_satori.chat.1",
-    "reverie_dreams.role.komeiji_satori.chat.2",
-    "reverie_dreams.role.komeiji_satori.chat.3"
-  ],
   "orders": [
     "reverie_dreams.role.komeiji_satori.order.0",
     "reverie_dreams.role.komeiji_satori.order.1",
@@ -39,20 +53,6 @@
     "reverie_dreams.role.komeiji_satori.order.4",
     "reverie_dreams.role.komeiji_satori.order.5"
   ],
-  "descriptions": [
-    "reverie_dreams.role.komeiji_satori.description.0",
-    "reverie_dreams.role.komeiji_satori.description.1",
-    "reverie_dreams.role.komeiji_satori.description.2"
-  ],
-  "evaluation": {
-    "exbad": "reverie_dreams.role.komeiji_satori.evaluation.exbad",
-    "bad": "reverie_dreams.role.komeiji_satori.evaluation.bad",
-    "norm": "reverie_dreams.role.komeiji_satori.evaluation.norm",
-    "good": "reverie_dreams.role.komeiji_satori.evaluation.good",
-    "exgood": "reverie_dreams.role.komeiji_satori.evaluation.exgood",
-    "lackmoneyangry": "reverie_dreams.role.komeiji_satori.evaluation.lackmoneyangry",
-    "lackmoneynormal": "reverie_dreams.role.komeiji_satori.evaluation.lackmoneynormal",
-    "repell": "reverie_dreams.role.komeiji_satori.evaluation.repell",
-    "seenRepell": "reverie_dreams.role.komeiji_satori.evaluation.seenRepell"
-  }
+  "rare": true,
+  "role_type": "reverie_dreams:komeiji_satori"
 }

@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.command.service;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.command.CommandService;
 import cc.thonly.reverie_dreams.data.gensokyo.GensokyoLandmark;
 import cc.thonly.reverie_dreams.registry.content.GensokyoLandmarks;
@@ -115,7 +116,7 @@ public final class TeleportLandmarkCommandService implements CommandService {
             return 0;
         }
 
-        ServerLevel gensokyo = source.getServer().getLevel(RDBuiltinLevels.GENSOKYO);
+        ServerLevel gensokyo = GensokyoWorlds.getLevel(source.getServer());
         if (gensokyo == null) {
             source.sendFailure(Component.translatable("command.touhou.teleport.no_level"));
             return 0;

@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:aquatic_products",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/trout",
@@ -48,5 +47,6 @@
       "reverie_dreams:cuisine/the_mars",
       "reverie_dreams:cuisine/superme_seafood_noodles"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:aquatic_products"
 }

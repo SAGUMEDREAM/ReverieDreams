@@ -27,5 +27,9 @@ final class ServerEntityHolderQueue {
         }
     }
 
+    void clear(MinecraftServer server) {
+        this.pending.removeIf(entry -> entry.source().level() instanceof ServerLevel level && level.getServer() == server);
+    }
+
     private record Pending(PolymerHolderEntity holder, Entity source) {}
 }

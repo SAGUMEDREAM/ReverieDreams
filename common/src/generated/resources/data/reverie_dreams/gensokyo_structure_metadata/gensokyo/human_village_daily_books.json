@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "6ce950061c86f6e488137b4f32d2abae353297ae2719452154e5aa2d4e067c22",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "daily/books/shop/reverie_dreams:human_village_suzunaan",
+      "pos": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "size": [
+    4,
+    5,
+    3
+  ],
+  "source_sha256": "df0236417c5b2556535a192bba88e3ab194ff8acd5fbdcd0c22459c26091f12e",
+  "template_sha256": "e834d3d5853f41e84c228ad4cfeb654bab0faf2216501f080f897b7bdee167ea",
+  "version": 1
+}

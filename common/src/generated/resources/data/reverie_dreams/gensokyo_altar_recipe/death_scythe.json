@@ -1,43 +1,43 @@
 {
   "core": {
-    "id": "minecraft:netherite_hoe",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:netherite_hoe"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:death_scythe"
   },
   "slots": [
     {
-      "id": "minecraft:soul_sand",
-      "count": 32
+      "count": 32,
+      "id": "minecraft:soul_sand"
     },
     {
-      "id": "minecraft:soul_sand",
-      "count": 16
+      "count": 16,
+      "id": "minecraft:soul_sand"
     },
     {
-      "id": "minecraft:soul_sand",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:soul_sand"
     },
     {
-      "id": "minecraft:netherite_ingot",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:netherite_ingot"
     },
     {
-      "id": "minecraft:diamond",
-      "count": 5
+      "count": 5,
+      "id": "minecraft:diamond"
     },
     {
-      "id": "minecraft:rotten_flesh",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:rotten_flesh"
     },
     {
-      "id": "minecraft:bone",
-      "count": 7
+      "count": 7,
+      "id": "minecraft:bone"
     },
     {
       "id": "minecraft:air"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:death_scythe",
-    "count": 1
-  }
+  ]
 }

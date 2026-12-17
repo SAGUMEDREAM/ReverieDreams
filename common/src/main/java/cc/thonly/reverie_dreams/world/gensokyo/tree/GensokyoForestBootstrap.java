@@ -164,6 +164,8 @@ public final class GensokyoForestBootstrap {
             if (type == GensokyoForestType.MAGIC_FOREST) {
                 generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION.ordinal(),
                         features.getOrThrow(MagicMushroomBootstrap.GIANTS));
+                for (String fungi : MagicMushroomBootstrap.FUNGI)
+                    generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION.ordinal(), features.getOrThrow(MagicMushroomBootstrap.fungiPlaced(fungi)));
                 generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION.ordinal(),
                         features.getOrThrow(RDBuiltinPlacedFeatures.FICUS_MICROCARPA_KEY));
                 generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION.ordinal(),

@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.LevelResource;
 
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
@@ -111,10 +112,44 @@ public final class StructureUpdateStorage {
     }
 
     private static void move(Path from, Path to) throws IOException {
-        try {
-            Files.move(from, to, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        } catch (AtomicMoveNotSupportedException e) {
-            Files.move(from, to, StandardCopyOption.REPLACE_EXISTING);
+        move(from, to, Files::move, Thread::sleep);
+    }
+
+    @FunctionalInterface
+    interface FileMove {
+        void move(Path from, Path to, CopyOption... options) throws IOException;
+    }
+
+    @FunctionalInterface
+    interface RetryWait {
+        void pause(long millis) throws InterruptedException;
+    }
+
+    static void move(Path from, Path to, FileMove mover, RetryWait wait) throws IOException {
+        // Keep server-thread stalls bounded: two waits totalling 15 ms.
+        for (int attempt = 0; ; attempt++) {
+            if (Thread.currentThread().isInterrupted())
+                throw new InterruptedIOException("Interrupted before replacing structure data: " + to);
+            try {
+                try {
+                    mover.move(from, to, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                } catch (AtomicMoveNotSupportedException unsupported) {
+                    mover.move(from, to, StandardCopyOption.REPLACE_EXISTING);
+                }
+                return;
+            } catch (AccessDeniedException denied) {
+                if (attempt >= 2)
+                    throw denied;
+                try {
+                    wait.pause(5L << attempt);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    var failure = new InterruptedIOException("Interrupted while replacing structure data: " + to);
+                    failure.initCause(interrupted);
+                    failure.addSuppressed(denied);
+                    throw failure;
+                }
+            }
         }
     }
 

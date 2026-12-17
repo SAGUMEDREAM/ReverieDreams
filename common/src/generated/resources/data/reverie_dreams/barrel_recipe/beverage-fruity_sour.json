@@ -1,21 +1,21 @@
 {
+  "cost_time": 900,
   "materials": [
     {
-      "id": "minecraft:wheat_seeds",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:wheat_seeds"
     },
     {
-      "id": "reverie_dreams:ingredient/black_salt",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/black_salt"
     },
     {
-      "id": "minecraft:sweet_berries",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:sweet_berries"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/fruity_sour",
-    "count": 1
-  },
-  "cost_time": 900
+    "count": 1,
+    "id": "reverie_dreams:beverage/fruity_sour"
+  }
 }

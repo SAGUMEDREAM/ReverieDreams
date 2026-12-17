@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.world.region;
 
 import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.MobCategory;
@@ -9,6 +10,25 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NaturalSpawnRegionsTest {
+    @Test
+    void regionCodecRoundTripsLegacyDefaultsAndRejectsDuplicateIds() {
+        var source = JsonParser.parseString("""
+                {"regions":[{"id":"garden","dimension":"test:one",
+                  "vertices":[[0.5,0],[10,0],[10,10.25]]}]}
+                """).getAsJsonObject();
+        var config = SpawnRegionConfig.CODEC.parse(JsonOps.INSTANCE, source).getOrThrow();
+        assertEquals(1024, config.gensokyoSeaLevel());
+        assertEquals(Integer.MIN_VALUE, config.regions().getFirst().minY());
+        assertEquals(new SpawnRegionConfig.Vertex(10.0, 10.25), config.regions().getFirst().vertices().getLast());
+        var encoded = SpawnRegionConfig.CODEC.encodeStart(JsonOps.INSTANCE, config).getOrThrow();
+        assertEquals(source, encoded);
+        assertEquals(config, SpawnRegionConfig.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow());
+        var entries = source.getAsJsonArray("regions");
+        entries.add(entries.get(0).deepCopy());
+        var duplicate = SpawnRegionConfig.CODEC.parse(JsonOps.INSTANCE, source);
+        assertTrue(duplicate.error().orElseThrow().message().contains("Duplicate region id: garden"));
+    }
+
     @Test void undergroundDensityTargetsOnlyVanillaNaturalMonstersInGensokyo() {
         var gensokyo=Identifier.parse("reverie_dreams:gensokyo");
         var zombie=Identifier.parse("minecraft:zombie");

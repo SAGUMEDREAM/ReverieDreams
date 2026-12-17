@@ -1,17 +1,17 @@
 {
+  "cost_time": 60,
   "materials": [
     {
-      "id": "minecraft:sugar",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:sugar"
     },
     {
-      "id": "minecraft:milk_bucket",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:milk_bucket"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/milk",
-    "count": 1
-  },
-  "cost_time": 60
+    "count": 1,
+    "id": "reverie_dreams:beverage/milk"
+  }
 }

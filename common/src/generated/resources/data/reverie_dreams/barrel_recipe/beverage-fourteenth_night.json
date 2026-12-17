@@ -1,17 +1,17 @@
 {
+  "cost_time": 1300,
   "materials": [
     {
-      "id": "reverie_dreams:ingredient/moonflower",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/moonflower"
     },
     {
-      "id": "minecraft:bamboo",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:bamboo"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/fourteenth_night",
-    "count": 1
-  },
-  "cost_time": 1300
+    "count": 1,
+    "id": "reverie_dreams:beverage/fourteenth_night"
+  }
 }

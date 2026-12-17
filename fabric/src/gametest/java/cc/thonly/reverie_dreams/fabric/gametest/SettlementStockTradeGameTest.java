@@ -70,8 +70,8 @@ public final class SettlementStockTradeGameTest implements CustomTestMethodInvok
 
         helper.assertTrue(fixture.resident().mobInteract(firstPlayer, InteractionHand.MAIN_HAND).consumesAction(),
                 "the first player opens the physical merchant menu");
-        helper.assertFalse(fixture.resident().mobInteract(secondPlayer, InteractionHand.MAIN_HAND).consumesAction(),
-                "a second player cannot replace the active physical menu");
+        helper.assertTrue(fixture.resident().mobInteract(secondPlayer, InteractionHand.MAIN_HAND).consumesAction(),
+                "a second player receives handled busy feedback");
         helper.assertTrue(secondPlayer.containerMenu == secondPlayer.inventoryMenu,
                 "the second player does not receive the first player's menu");
 
@@ -122,8 +122,8 @@ public final class SettlementStockTradeGameTest implements CustomTestMethodInvok
         helper.assertTrue(firstPlayer.containerMenu == firstPlayer.inventoryMenu,
                 "closing the session removes the first player's menu");
 
-        helper.assertFalse(fixture.resident().mobInteract(secondPlayer, InteractionHand.MAIN_HAND).consumesAction(),
-                "the second player cannot reopen after the last physical goods were taken");
+        helper.assertTrue(fixture.resident().mobInteract(secondPlayer, InteractionHand.MAIN_HAND).consumesAction(),
+                "the second player receives handled sold-out feedback after the last goods were taken");
         helper.assertTrue(secondPlayer.containerMenu == secondPlayer.inventoryMenu,
                 "the second player still has no merchant menu");
         helper.assertFalse(fixture.resident().settlementTradeSession().isActive(),
@@ -140,8 +140,9 @@ public final class SettlementStockTradeGameTest implements CustomTestMethodInvok
         ServerPlayer player = mockPlayerAt(helper, new BlockPos(5, 1, 4));
         helper.assertTrue(SettlementPilotData.registerStockTrade(fixture.resident(), POST, payment(), result(),
                 fixture.goodsChestPos(), fixture.tillChestPos()), "register an empty shop");
-        helper.assertFalse(fixture.resident().mobInteract(player, InteractionHand.MAIN_HAND).consumesAction(),
-                "an empty shop refuses to sell");
+        helper.assertTrue(fixture.resident().mobInteract(player, InteractionHand.MAIN_HAND).consumesAction(),
+                "an empty shop handles the interaction with sold-out feedback");
+        helper.assertTrue(player.containerMenu == player.inventoryMenu, "sold-out feedback opens no merchant menu");
 
         BlockPos sourceLocal = new BlockPos(1, 1, 1);
         BlockPos deliveryLocal = new BlockPos(4, 1, 2);

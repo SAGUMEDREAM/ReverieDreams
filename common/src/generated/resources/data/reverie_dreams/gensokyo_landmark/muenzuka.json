@@ -1,8 +1,8 @@
 {
-  "order": 50,
   "kind": "region",
-  "x": 12208,
-  "z": 1680,
   "name": "landmark.reverie_dreams.muenzuka",
-  "note": "landmark.reverie_dreams.muenzuka.note"
+  "note": "landmark.reverie_dreams.muenzuka.note",
+  "order": 50,
+  "x": 12208,
+  "z": 1680
 }

@@ -174,7 +174,11 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
 
     @Override
     public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> structureSetLookup, RandomState randomState, long seed) {
-        // 固定地图建筑由 map anchors 安装；随机结构集暂不启用，避免与指定位置的建筑重叠。
+        // Use a private view of the map for the lifetime of this level. Caves, terrain,
+        // structure installation and /locate must all see the same rotated lots.
+        var source = GensokyoMapLoader.get(this.mapId);
+        if (expectedLayout != null) expectedLayout.requireCompatible(source);
+        this.mapData = OldCapitalSettlement.resolve(source, seed);
         return ChunkGeneratorStructureState.createForFlat(randomState, seed, this.biomeSource, Stream.empty());
     }
 

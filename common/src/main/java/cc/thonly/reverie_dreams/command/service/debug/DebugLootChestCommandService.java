@@ -27,31 +27,28 @@ public final class DebugLootChestCommandService implements CommandService {
 
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("debug_get_loot_with_chest")
+        return Commands.literal("chest")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("loot_table", ResourceOrIdArgument.lootTable(CommandBuildContext.simple(registryAccess, FeatureFlagSet.of())))
                         .executes(context -> {
                             CommandSourceStack source = context.getSource();
-                            if (!source.isPlayer()) {
-                                return 0;
-                            }
-                            ServerPlayer player = source.getPlayer();
-                            assert player != null;
+                            ServerPlayer player = source.getPlayerOrException();
                             try {
                                 Holder<LootTable> holder = ResourceOrIdArgument.getLootTable(context, "loot_table");
-                                holder.unwrapKey().ifPresent(key -> {
-                                    ItemStack itemStack = Items.CHEST.getDefaultInstance();
-                                    itemStack.set(DataComponents.CONTAINER_LOOT, new SeededContainerLoot(key, 0L));
-                                    boolean success = player.getInventory().add(itemStack);
-                                    if (!success) {
-                                        player.drop(itemStack, false);
-                                    }
-                                });
+                                var key = holder.unwrapKey().orElse(null);
+                                if (key == null) {
+                                    source.sendFailure(net.minecraft.network.chat.Component.translatable("command.failed"));
+                                    return 0;
+                                }
+                                ItemStack itemStack = Items.CHEST.getDefaultInstance();
+                                itemStack.set(DataComponents.CONTAINER_LOOT, new SeededContainerLoot(key, 0L));
+                                if (!player.getInventory().add(itemStack)) player.drop(itemStack, false);
+                                return 1;
                             } catch (Exception err) {
                                 log.error("Error: ", err);
-                                return 1;
+                                source.sendFailure(net.minecraft.network.chat.Component.translatable("command.failed"));
+                                return 0;
                             }
-                            return 0;
                         }));
     }
 }

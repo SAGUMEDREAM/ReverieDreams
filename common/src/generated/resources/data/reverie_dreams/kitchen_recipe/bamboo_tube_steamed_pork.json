@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:steamer",
+  "cost_time": 9.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:large_bamboo_shoot",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:large_bamboo_shoot"
     },
     {
-      "id": "reverie_dreams:ingredient/dew",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/dew"
     },
     {
-      "id": "reverie_dreams:ingredient/black_pork",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/black_pork"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/bamboo_tube_steamed_pork",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/bamboo_tube_steamed_pork"
   },
-  "cost_time": 9.0
+  "recipe_type": "reverie_dreams:steamer"
 }

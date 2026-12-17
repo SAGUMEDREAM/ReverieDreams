@@ -2,11 +2,16 @@ package cc.thonly.reverie_dreams.registry.content;
 
 import cc.thonly.reverie_dreams.component.tooltip.InitTooltips;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDMedicineItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDBambooBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDBambooForestBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseLivingBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseShrineBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseSet2Blocks;
 import cc.thonly.reverie_dreams.block.base.BaseFumoBlock;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.ItemLike;
 
 import java.util.List;
@@ -260,6 +265,15 @@ public class ItemPropDescriptionConsts {
     }
 
     public static void initialize() {
+        for (var item : RDOfudaItems.ALL) {
+            String key = BuiltInRegistries.ITEM.getKey(item.asItem()).toLanguageKey("tooltip");
+            addItemForDetail(item.asItem(), List.of(key + ".0", key + ".1", key + ".2"));
+        }
+        for (var item : RDMedicineItems.ALL) {
+            addItemForDetail(item.asItem(), BuiltInRegistries.ITEM.getKey(item.asItem()).toLanguageKey("tooltip"));
+        }
+        addItemForDetail(RDBambooBlocks.LARGE_BAMBOO.asItem(), "tooltip.reverie_dreams.large_bamboo");
+        addItemForDetail(RDBambooForestBlocks.DEBRIS.asItem(), "tooltip.reverie_dreams.bamboo_debris");
         addItemForDetail(RDItems.GHOST_VEIL.asItem(), "tooltip.reverie_dreams.ghost_veil.source");
         for (var orb : List.of(RDItems.RED_ORB, RDItems.BLUE_ORB, RDItems.GREEN_ORB, RDItems.YELLOW_ORB))
             addItemForDetail(orb.asItem(), "tooltip.reverie_dreams.orb.source");

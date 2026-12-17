@@ -11,6 +11,8 @@ import cc.thonly.reverie_dreams.block.base.PaneBlock;
 import cc.thonly.reverie_dreams.block.bundle.ChestBlockBundle;
 import cc.thonly.reverie_dreams.block.decor.ChabudaiBlock;
 import cc.thonly.reverie_dreams.block.decor.ChochinBlock;
+import cc.thonly.reverie_dreams.block.decor.KawaraBlock;
+import cc.thonly.reverie_dreams.block.decor.KawaraSlabBlock;
 import cc.thonly.reverie_dreams.block.decor.ShojiPaneBlock;
 import cc.thonly.reverie_dreams.block.decor.TatamiBlock;
 import cc.thonly.reverie_dreams.block.decor.ThinDecorBlock;
@@ -64,6 +66,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
+
 import cc.thonly.reverie_dreams.block.decor.BoardGameBlock;
 import cc.thonly.reverie_dreams.block.restaurant.MenuBookBlock;
 import cc.thonly.reverie_dreams.block.restaurant.MystiaBellBlock;
@@ -71,15 +74,21 @@ import cc.thonly.reverie_dreams.board.BoardKind;
 import cc.thonly.reverie_dreams.world.gensokyo.understory.MagicMushroomBootstrap;
 import net.minecraft.world.level.block.HugeMushroomBlock;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 @Getter
 public class RDBlocks {
-    public static final Set<Holder<Block>> BLOCKS = new LinkedHashSet<>();
-    public static final Set<Holder<Block>> HOLDERS = new LinkedHashSet<>(128);
+    public static final Set<Holder<Block>> BLOCKS = new LinkedHashSet<>(32);
+    public static final Set<Holder<Block>> HOLDERS = new LinkedHashSet<>(32);
     public static final BlockDelegate NETHERWORLD_BARRIER = registerBlock("netherworld_barrier",
             NetherworldBarrierBlock::new,
-            BlockBehaviour.Properties.of().noCollision().noOcclusion().strength(0.3F)
-                    .lightLevel(state -> 11).sound(SoundType.GLASS));
+            BlockBehaviour.Properties.of()
+                    .noCollision()
+                    .noOcclusion()
+                    .strength(-1.0F, 3600000.0F)
+                    .lightLevel(state -> 11).sound(SoundType.GLASS)
+                    .pushReaction(PushReaction.BLOCK)
+    );
     public static final BlockDelegate BLUE_MUSHROOM = registerBlock("blue_mushroom", p -> new MagicMushroomBlock(
             MagicMushroomBootstrap.HUGE_BLUE, p), BlockBehaviour.Properties.ofFullCopy(Blocks.BROWN_MUSHROOM).mapColor(MapColor.COLOR_BLUE));
     public static final BlockDelegate PURPLE_MUSHROOM = registerBlock("purple_mushroom", p -> new MagicMushroomBlock(
@@ -380,12 +389,12 @@ public class RDBlocks {
     );
 
     public static final BlockDelegate KAWARA_TILES = registerBlock("kawara_tiles",
-            Block::new,
+            KawaraBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS).sound(SoundType.STONE)
     );
 
     public static final BlockDelegate KAWARA_TILES_SLAB = registerBlock("kawara_tiles_slab",
-            SlabBlock::new,
+            KawaraSlabBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICK_SLAB).sound(SoundType.STONE)
     );
 

@@ -16,10 +16,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.Level;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 public class SwordOfHisou extends SwordItem {
     public static final ToolMaterial HISOU = new ToolMaterial(RDBlockTags.EMPTY, 1200, 7.5f, 4.0f, 12, RDItemTags.PEACH);
     private static final float LIGHTNING_CHANCE = 0.11F;
     private static final float WIND_CHANCE = 0.15F;
+    private static final int WIND_INTERVAL_TICKS = 20;
+    private final Map<LivingEntity, Long> nextWindTick = new WeakHashMap<>();
 
     public SwordOfHisou(float attackDamage, float attackSpeed, Properties settings) {
         super(HISOU, attackDamage, attackSpeed, settings);
@@ -54,7 +59,10 @@ public class SwordOfHisou extends SwordItem {
                 );
             }
 
-            if (serverLevel.isRaining() && serverLevel.getRandom().nextFloat() < WIND_CHANCE) {
+            long now = serverLevel.getGameTime();
+            if (serverLevel.isRaining() && now >= nextWindTick.getOrDefault(attacker, 0L)
+                    && serverLevel.getRandom().nextFloat() < WIND_CHANCE) {
+                nextWindTick.put(attacker, now + WIND_INTERVAL_TICKS);
                 if (serverLevel.isThundering()) {
                     target.setRemainingFireTicks(2 * 20);
                     serverLevel.playSound(

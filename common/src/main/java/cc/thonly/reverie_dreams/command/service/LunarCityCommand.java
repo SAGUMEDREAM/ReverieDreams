@@ -18,7 +18,7 @@ import java.util.Set;
 public final class LunarCityCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("moon").requires(PermissionPredicates.isGameMasters())
-                .then(Commands.literal("city").then(Commands.literal("tp")
+                .then(Commands.literal("city").then(Commands.literal("teleport")
                         .executes(ctx -> teleport(ctx.getSource()))));
     }
 

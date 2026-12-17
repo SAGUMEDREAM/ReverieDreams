@@ -1,11 +1,11 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "reverie_dreams:block/wind_chime"
-    },
     "facing=east": {
       "model": "reverie_dreams:block/wind_chime",
       "y": 90
+    },
+    "facing=north": {
+      "model": "reverie_dreams:block/wind_chime"
     },
     "facing=south": {
       "model": "reverie_dreams:block/wind_chime",

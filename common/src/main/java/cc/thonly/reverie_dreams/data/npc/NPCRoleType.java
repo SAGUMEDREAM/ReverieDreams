@@ -10,6 +10,7 @@ import cc.thonly.reverie_dreams.api.registry.RegistryEntryOwnerBindable;
 import cc.thonly.reverie_dreams.api.registry.SerializableProvider;
 import cc.thonly.reverie_dreams.registry.*;
 import cc.thonly.reverie_dreams.registry.content.NPCRoleTypes;
+import cc.thonly.reverie_dreams.registry.content.TouhouCharacterCatalog;
 import cc.thonly.reverie_dreams.registry.delegate.ItemDelegate;
 import cc.thonly.reverie_dreams.api.registry.RegistryProviderLookup;
 import cc.thonly.reverie_dreams.util.lazy.LazySupplier;
@@ -164,7 +165,10 @@ public class NPCRoleType implements SerializableProvider<NPCRoleType>,
             RegistrySupplier<EntityType<NPCSimpleRedirectEntity>> registrySupplier = registerEntity(entityPath, builderSupplier);
             EntityAttributeRegistry.register(registrySupplier, BaseNPCLikeEntity::createLivingAttributes);
             String spawnEggId = entityPath + "_spawn_egg";
-            ItemDelegate spawnEgg = registerNPCSpawnEggItem(spawnEggId, properties -> new ColoredSpawnEggItem(spawnEggId, registrySupplier.value(), properties));
+            var character = TouhouCharacterCatalog.find(this.id);
+            int eggColor = character == null ? ColoredSpawnEggItem.DEFAULT_COLOR.rgb() : character.eggColor();
+            ItemDelegate spawnEgg = registerNPCSpawnEggItem(spawnEggId,
+                    properties -> new ColoredSpawnEggItem(spawnEggId, registrySupplier.value(), properties, eggColor));
             this.entityType = registrySupplier;
             this.spawnEgg = spawnEgg;
             this.initialized = true;

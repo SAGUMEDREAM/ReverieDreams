@@ -36,7 +36,7 @@ public class Levatin extends SwordItem {
     public static final int FLAME_DURATION_TICKS = 60 * 20;
     private static final Identifier POWER_BLOCK = Identifier.fromNamespaceAndPath("reverie_dreams", "power_block");
     private static final Identifier POWER = Identifier.fromNamespaceAndPath("reverie_dreams", "power");
-    private static final int POWER_COST = 9;
+    private static final int POWER_COST = 7;
     private static final String FLAME_UNTIL = "reverie_dreams:levatin_flame_until";
 
 

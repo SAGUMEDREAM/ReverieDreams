@@ -1,0 +1,47 @@
+{
+  "dialogue": {
+    "active": {
+      "text": "靠近观测点就能完成登记，然后回来找我。"
+    },
+    "available": {
+      "action": "接取观测委托",
+      "text": "你好。我在测试这里的访客登记。愿意帮我到观测点走一趟吗？"
+    },
+    "cleared": {
+      "action": "再练一次",
+      "text": "你已经通过练习。场地仍可再次使用。"
+    },
+    "ready": {
+      "action": "交付委托",
+      "text": "观测完成了。登记以后，你就可以试试练习场。"
+    },
+    "rewarded": {
+      "action": "确认进入练习场",
+      "text": "练习场会生成符卡弹幕。在场内坚持到计时结束即可。"
+    }
+  },
+  "name": "原型接待员",
+  "quests": {
+    "reverie_dreams:prototype": {
+      "objectives": {
+        "type": "count",
+        "amount": 1,
+        "event": "visit",
+        "id": "reverie_dreams:visit_observation_point",
+        "target": "reverie_dreams:prototype"
+      },
+      "title": "观测委托"
+    }
+  },
+  "reward": "已获得练习场通行资格。",
+  "trial": {
+    "pattern": "reverie_dreams:npc_prototype/practice",
+    "ticks": 120
+  },
+  "visit_offset": [
+    5,
+    0,
+    0
+  ],
+  "walk_radius": 2
+}

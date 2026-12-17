@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.client.renderer.item;
 import cc.thonly.reverie_dreams.block.MarisaHatBlock;
 import cc.thonly.reverie_dreams.block.base.BaseFumoBlock;
 import cc.thonly.reverie_dreams.util.FumoGrowth;
+import cc.thonly.reverie_dreams.client.audio.fumo.FumoBeatDetector;
 import cc.thonly.reverie_dreams.mixin.client.ItemLayerRenderStateAccessor;
 import cc.thonly.reverie_dreams.mixin.client.ItemStackRenderStateAccessor;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -192,18 +193,24 @@ class FumoHeldItemRendererTest {
     }
 
     @Test
-    void musicSquashesAndReboundsAtEveryGrowthSizeWithoutExceedingTwo() {
+    void musicKeepsTheSameRelativeSquashAndReboundAtEveryGrowthSize() {
         for (float base : new float[]{1f, 1.5f, 2f}) {
             for (float pulse : new float[]{-1f, 0f, 1f}) {
                 ItemTransform animated = FumoHeldItemRenderer.scaleTransform(ItemTransform.NO_TRANSFORM, base, pulse);
-                assertTrue(animated.scale().x() <= 2f && animated.scale().y() <= 2f);
-                assertTrue(animated.scale().x() >= .5f && animated.scale().y() >= .5f);
+                assertEquals(FumoBeatDetector.horizontalScale(1, pulse), animated.scale().x() / base, .000001f);
+                assertEquals(FumoBeatDetector.verticalScale(1, pulse), animated.scale().y() / base, .000001f);
                 assertEquals(animated.scale().x(), animated.scale().z());
-                if (pulse > 0) assertTrue(animated.scale().y() < base);
-                if (pulse < 0) assertTrue(animated.scale().x() < base);
+                if (pulse > 0) {
+                    assertTrue(animated.scale().y() < base);
+                    assertTrue(animated.scale().x() > base);
+                }
+                if (pulse < 0) {
+                    assertTrue(animated.scale().x() < base);
+                    assertTrue(animated.scale().y() > base);
+                }
             }
         }
-        assertEquals(1.68f, FumoHeldItemRenderer.scaleTransform(ItemTransform.NO_TRANSFORM, 2, 1).scale().y(), .00001f);
+        assertEquals(1.84f, FumoHeldItemRenderer.scaleTransform(ItemTransform.NO_TRANSFORM, 2, 1).scale().y(), .00001f);
     }
 
     // Test accessors read actual vanilla fields; native clear(), newLayer(), apply() and bounds stay in use.

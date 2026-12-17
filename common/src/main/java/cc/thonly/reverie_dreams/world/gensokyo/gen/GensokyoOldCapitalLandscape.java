@@ -30,7 +30,9 @@ import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain
 final class GensokyoOldCapitalLandscape {
     private record Point(int x, int z) {}
     private record Green(int x, int z, int rx, int rz) {}
-    private record HouseLots(GensokyoMapData map, GensokyoChunkIndex<BoundingBox> bounds, java.util.Set<Long> doors, Map<Long,OldCapitalFrontage.Tile> frontage, Map<Long,OldCapitalFrontage.Yard> yards, Map<Long,List<Span>> trees) {}
+    private record HouseLots(GensokyoMapData map, GensokyoChunkIndex<BoundingBox> bounds, java.util.Set<Long> doors,
+                             Map<Long,OldCapitalFrontage.Tile> frontage, Map<Long,OldCapitalFrontage.Yard> yards,
+                             java.util.Set<Long> lanes, Map<Long,List<Span>> trees, Map<Long,List<Span>> festival) {}
     record Planting(int x, int z, int ground, GensokyoTreeProfile profile, Block log, Block leaves) {}
     private static final List<Point> RIVER = List.of(
             new Point(3768,7809), new Point(3740,7807), new Point(3714,7800), new Point(3680,7796),
@@ -143,16 +145,30 @@ final class GensokyoOldCapitalLandscape {
         if (outside(x,z) || map.anchors().isEmpty()) return;
         var lots=houseLots;
         if(lots==null || lots.map!=map) lots=indexHouseLots(map);
-        var yard=lots.yards.get(BlockPos.asLong(x,0,z));
-        if(yard==null) return;
-        int y=map.seaLevel()-400;
-        spans.add(new Span(y-3,y,Blocks.STONE.defaultBlockState()));
-        spans.add(new Span(y,y+1,yard.paving().defaultBlockState()));
-        spans.add(new Span(y+1,y+6,Blocks.AIR.defaultBlockState()));
-        for(var block:yard.stack()) {
-            y++;
-            spans.add(new Span(y,y+1,block.defaultBlockState()));
+        long cell=BlockPos.asLong(x,0,z);
+        if (lots.lanes.contains(cell)) {
+            int grade=map.seaLevel()-400;
+            boolean curb=!lots.lanes.contains(BlockPos.asLong(x-1,0,z)) || !lots.lanes.contains(BlockPos.asLong(x+1,0,z));
+            Block paving=curb ? (Math.floorMod(z,12)==0 ? Blocks.OCHRE_FROGLIGHT : Blocks.POLISHED_BASALT)
+                    : Blocks.TUFF_BRICKS;
+            spans.add(new Span(grade-3,grade,Blocks.STONE.defaultBlockState()));
+            spans.add(new Span(grade,grade+1,paving.defaultBlockState()));
+            spans.add(new Span(grade+1,grade+7,Blocks.AIR.defaultBlockState()));
+            return;
         }
+        var yard=lots.yards.get(cell);
+        int y=map.seaLevel()-400;
+        if(yard!=null) {
+            spans.add(new Span(y-3,y,Blocks.STONE.defaultBlockState()));
+            spans.add(new Span(y,y+1,yard.paving().defaultBlockState()));
+            spans.add(new Span(y+1,y+6,Blocks.AIR.defaultBlockState()));
+            int h=y;
+            for(var block:yard.stack()) {
+                h++;
+                spans.add(new Span(h,h+1,OldCapitalFrontage.yardState(lots.yards,x,z,block)));
+            }
+        }
+        treeColumn(spans,lots.festival,y,x,z);
     }
 
     private static boolean outside(int x, int z) {
@@ -185,6 +201,7 @@ final class GensokyoOldCapitalLandscape {
         if (houseLots!=null && houseLots.map==map) return houseLots;
         var bounds=new ArrayList<BoundingBox>();
         var doors=new HashSet<Long>();
+        var rearPassages=new HashSet<Long>();
         var frontage=new HashMap<Long,OldCapitalFrontage.Tile>();
         var yards=new HashMap<Long,OldCapitalFrontage.Yard>();
         for (var anchor : map.anchors()) {
@@ -200,6 +217,16 @@ final class GensokyoOldCapitalLandscape {
                 var door=net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.transform(local,mirror,rotation,BlockPos.ZERO).offset(anchor.pos());
                 doors.add(BlockPos.asLong(door.getX(),0,door.getZ()));
             }
+            // The short counters open through their rear wall. A perpendicular lot's
+            // garden fence must stop clear of these exits, regardless of anchor order.
+            if (size.getX()<=15) {
+                for (int dx=-1;dx<=1;dx++) for (int dz=0;dz<8;dz++) {
+                    var local=new BlockPos(size.getX()/2+dx,0,size.getZ()+dz);
+                    var exit=net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate
+                            .transform(local,mirror,rotation,BlockPos.ZERO).offset(anchor.pos());
+                    rearPassages.add(BlockPos.asLong(exit.getX(),0,exit.getZ()));
+                }
+            }
             OldCapitalFrontage.plan(frontage,anchor,size);
             OldCapitalFrontage.planSouthernYards(yards,anchor,size);
         }
@@ -208,9 +235,17 @@ final class GensokyoOldCapitalLandscape {
             int x=BlockPos.getX(entry.getKey()),z=BlockPos.getZ(entry.getKey());
             return insideHouseLot(index,x,z) || riverMargin(x,z)<=12 || distance(WEST_WALK,x,z)<=2.5;
         });
+        for (long cell:rearPassages)
+            yards.computeIfPresent(cell,(key,yard)->new OldCapitalFrontage.Yard(Blocks.GRAVEL));
+        var lanes=OldCapitalSettlement.lanes(bounds);
         var cleared=new HashSet<>(frontage.keySet());
+        cleared.addAll(lanes);
+        yards.keySet().removeAll(lanes);
         cleared.addAll(yards.keySet());
-        return houseLots=new HouseLots(map,index,java.util.Set.copyOf(doors),Map.copyOf(frontage),Map.copyOf(yards),cityTrees(index,cleared));
+        var trees=cityTrees(index,cleared);
+        var festival=bounds.isEmpty() ? Map.<Long,List<Span>>of() : OldCapitalFestival.plan(
+                bounds,doors,rearPassages,lanes,trees.keySet(),yards,OldCapitalFestival.Materials.registered());
+        return houseLots=new HouseLots(map,index,java.util.Set.copyOf(doors),Map.copyOf(frontage),Map.copyOf(yards),lanes,trees,festival);
     }
 
     static boolean doorApproach(GensokyoMapData map,int x,int z) {

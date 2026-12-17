@@ -81,6 +81,7 @@ public final class YoukaiRabbitTradeGui extends MerchantGui {
         var entry = this.entries.get(offer);
         if (entry == null) return;
         for (int i = 0; i < count; i++) this.rabbit.completeTrade(this.customer, entry, this.day);
+        cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestEvents.traded(this.customer, offer, count);
     }
     @Override public void onTick() {
         if (!this.valid()) { this.close(); return; }

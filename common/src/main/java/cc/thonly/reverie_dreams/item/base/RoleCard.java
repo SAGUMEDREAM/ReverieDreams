@@ -8,6 +8,7 @@ import cc.thonly.reverie_dreams.registry.BuiltinObject;
 import cc.thonly.reverie_dreams.api.registry.SerializableProvider;
 import cc.thonly.reverie_dreams.api.registry.RegistryEntryOwnerBindable;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
+import cc.thonly.reverie_dreams.registry.content.TouhouCharacterCatalog;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.api.registry.RegistryProviderLookup;
@@ -20,7 +21,6 @@ import lombok.ToString;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.DyedItemColor;
 import org.jetbrains.annotations.Nullable;
@@ -103,8 +103,9 @@ public class RoleCard implements SerializableProvider<RoleCard>, RegistryEntryOw
         this.itemId = Identifier.fromNamespaceAndPath(this.id.getNamespace(), this.id.getPath() + "_role_card");
         ReverieDreams.COMMON_LATE_INIT.add(() -> {
             for (NPCRoleType entry : this.entries) {
-                Item egg = entry.getEgg().asItem();
-                if (egg instanceof ColoredSpawnEggItem eggItem) {
+                // Catalogued eggs already carry their work's color, including characters in multiple cards.
+                if (TouhouCharacterCatalog.find(entry.getId()) == null
+                        && entry.getEgg().asItem() instanceof ColoredSpawnEggItem eggItem) {
                     eggItem.setColor(this.color);
                 }
             }

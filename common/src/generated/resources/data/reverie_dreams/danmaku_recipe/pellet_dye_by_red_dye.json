@@ -1,43 +1,43 @@
 {
-  "dye": {
-    "id": "minecraft:red_dye",
-    "count": 4
-  },
   "core": {
-    "id": "reverie_dreams:danmaku_core",
-    "count": 4
+    "count": 4,
+    "id": "reverie_dreams:danmaku_core"
   },
-  "power": {
-    "id": "reverie_dreams:power",
-    "count": 18
-  },
-  "point": {
-    "id": "reverie_dreams:point",
-    "count": 18
+  "dye": {
+    "count": 4,
+    "id": "minecraft:red_dye"
   },
   "material": {
-    "id": "reverie_dreams:danmaku_shape_blueprint",
-    "count": 1,
     "components": {
       "reverie_dreams:shape": {
-        "id": "reverie_dreams:danmaku/pellet",
-        "count": 1
+        "count": 1,
+        "id": "reverie_dreams:danmaku/pellet"
       }
-    }
+    },
+    "count": 1,
+    "id": "reverie_dreams:danmaku_shape_blueprint"
   },
   "output": {
-    "id": "reverie_dreams:danmaku/pellet",
-    "count": 1,
     "components": {
-      "minecraft:item_name": {
-        "translate": "item.reverie_dreams.danmaku.pellet",
-        "color": "#FF3D3D"
-      },
       "minecraft:dyed_color": 16724273,
+      "minecraft:item_name": {
+        "color": "#FF3D3D",
+        "translate": "item.reverie_dreams.danmaku.pellet"
+      },
       "minecraft:use_cooldown": {
-        "seconds": 0.5,
-        "cooldown_group": "minecraft:a4bc4044-b376-3463-9e7c-094c0c7b8100"
+        "cooldown_group": "minecraft:a4bc4044-b376-3463-9e7c-094c0c7b8100",
+        "seconds": 0.5
       }
-    }
+    },
+    "count": 1,
+    "id": "reverie_dreams:danmaku/pellet"
+  },
+  "point": {
+    "count": 18,
+    "id": "reverie_dreams:point"
+  },
+  "power": {
+    "count": 18,
+    "id": "reverie_dreams:power"
   }
 }

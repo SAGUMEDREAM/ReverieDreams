@@ -1,14 +1,14 @@
 {
-  "recipe_type": "reverie_dreams:cooking_pot",
+  "cost_time": 6.0,
   "ingredients": [
     {
-      "id": "minecraft:kelp",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:kelp"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/seafood_miso_soup",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/seafood_miso_soup"
   },
-  "cost_time": 6.0
+  "recipe_type": "reverie_dreams:cooking_pot"
 }

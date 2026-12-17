@@ -43,9 +43,31 @@ public final class MagicMushroomBootstrap {
     }
 
     public static void placed(BootstrapContext<PlacedFeature> context) {
+        for (String name : FUNGI) {
+            PlacementModifier density = name.endsWith("_block") ? RarityFilter.onAverageOnceEvery(3) : CountPlacement.of(2);
+            context.register(fungiPlaced(name), new PlacedFeature(context.lookup(Registries.CONFIGURED_FEATURE).getOrThrow(
+                    GensokyoForestBootstrap.configured("gensokyo/fungi/" + name)), List.of(density,
+                    InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_OCEAN_FLOOR, BiomeFilter.biome())));
+        }
+
         context.register(GIANTS, new PlacedFeature(context.lookup(Registries.CONFIGURED_FEATURE).getOrThrow(
                 GensokyoForestBootstrap.configured("gensokyo/magic_mushroom_giants")), List.of(
                 RarityFilter.onAverageOnceEvery(8), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_NO_LEAVES, BiomeFilter.biome())));
+    }
+
+    public static final List<String> FUNGI = List.of("red_mushroom_block", "brown_mushroom_block", "red_mushroom", "brown_mushroom", "blue_mushroom", "purple_mushroom");
+
+    public static ResourceKey<PlacedFeature> fungiPlaced(String name) {
+        return GensokyoForestBootstrap.placed("gensokyo/fungi/" + name);
+    }
+
+    public static void fungi(BootstrapContext<ConfiguredFeature<?, ?>> context,
+                             Feature<net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration> feature) {
+        for (String name : FUNGI) {
+            var block = BuiltInRegistries.BLOCK.getValue(Identifier.parse((name.startsWith("blue") || name.startsWith("purple") ? ReverieDreams.MOD_ID : "minecraft") + ":" + name));
+            context.register(GensokyoForestBootstrap.configured("gensokyo/fungi/" + name), new ConfiguredFeature<>(feature,
+                    new net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration(BlockStateProvider.simple(block))));
+        }
     }
 
     private MagicMushroomBootstrap() {

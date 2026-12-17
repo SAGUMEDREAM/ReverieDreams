@@ -1,25 +1,12 @@
 {
-  "role_type": "reverie_dreams:youmu",
-  "rare": true,
-  "budget": {
-    "min": 300,
-    "max": 400
-  },
-  "likes": [
-    "reverie_dreams:homestyle",
-    "reverie_dreams:light",
-    "reverie_dreams:umami",
-    "reverie_dreams:power_surge"
-  ],
-  "dislikes": [
-    "reverie_dreams:greasy",
-    "reverie_dreams:salty",
-    "reverie_dreams:bizarre"
-  ],
   "beverages": [
     "reverie_dreams:alcohol-free",
     "reverie_dreams:can_heated"
   ],
+  "budget": {
+    "max": 400,
+    "min": 300
+  },
   "chats": [
     "reverie_dreams.role.youmu.chat.0",
     "reverie_dreams.role.youmu.chat.1",
@@ -30,15 +17,28 @@
   "descriptions": [
     "reverie_dreams.role.youmu.description.0"
   ],
+  "dislikes": [
+    "reverie_dreams:greasy",
+    "reverie_dreams:salty",
+    "reverie_dreams:bizarre"
+  ],
   "evaluation": {
-    "exbad": "reverie_dreams.role.youmu.evaluation.exbad",
     "bad": "reverie_dreams.role.youmu.evaluation.bad",
-    "norm": "reverie_dreams.role.youmu.evaluation.norm",
-    "good": "reverie_dreams.role.youmu.evaluation.good",
+    "exbad": "reverie_dreams.role.youmu.evaluation.exbad",
     "exgood": "reverie_dreams.role.youmu.evaluation.exgood",
+    "good": "reverie_dreams.role.youmu.evaluation.good",
     "lackmoneyangry": "reverie_dreams.role.youmu.evaluation.lackmoneyangry",
     "lackmoneynormal": "reverie_dreams.role.youmu.evaluation.lackmoneynormal",
+    "norm": "reverie_dreams.role.youmu.evaluation.norm",
     "repell": "reverie_dreams.role.youmu.evaluation.repell",
     "seenRepell": "reverie_dreams.role.youmu.evaluation.seenRepell"
-  }
+  },
+  "likes": [
+    "reverie_dreams:homestyle",
+    "reverie_dreams:light",
+    "reverie_dreams:umami",
+    "reverie_dreams:power_surge"
+  ],
+  "rare": true,
+  "role_type": "reverie_dreams:youmu"
 }

@@ -1,33 +1,33 @@
 {
   "variants": {
-    "facing=north,end=true": {
-      "model": "reverie_dreams:block/jizaikagi"
+    "end=false,facing=east": {
+      "model": "reverie_dreams:block/jizaikagi_middle",
+      "y": 90
     },
-    "facing=north,end=false": {
+    "end=false,facing=north": {
       "model": "reverie_dreams:block/jizaikagi_middle"
     },
-    "facing=east,end=true": {
-      "model": "reverie_dreams:block/jizaikagi",
-      "y": 90
-    },
-    "facing=east,end=false": {
-      "model": "reverie_dreams:block/jizaikagi_middle",
-      "y": 90
-    },
-    "facing=south,end=true": {
-      "model": "reverie_dreams:block/jizaikagi",
-      "y": 180
-    },
-    "facing=south,end=false": {
+    "end=false,facing=south": {
       "model": "reverie_dreams:block/jizaikagi_middle",
       "y": 180
     },
-    "facing=west,end=true": {
-      "model": "reverie_dreams:block/jizaikagi",
+    "end=false,facing=west": {
+      "model": "reverie_dreams:block/jizaikagi_middle",
       "y": 270
     },
-    "facing=west,end=false": {
-      "model": "reverie_dreams:block/jizaikagi_middle",
+    "end=true,facing=east": {
+      "model": "reverie_dreams:block/jizaikagi",
+      "y": 90
+    },
+    "end=true,facing=north": {
+      "model": "reverie_dreams:block/jizaikagi"
+    },
+    "end=true,facing=south": {
+      "model": "reverie_dreams:block/jizaikagi",
+      "y": 180
+    },
+    "end=true,facing=west": {
+      "model": "reverie_dreams:block/jizaikagi",
       "y": 270
     }
   }

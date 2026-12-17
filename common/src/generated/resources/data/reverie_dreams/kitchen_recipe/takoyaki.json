@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:frying_pan",
+  "cost_time": 8.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/flour",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/flour"
     },
     {
-      "id": "minecraft:kelp",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:kelp"
     },
     {
-      "id": "reverie_dreams:ingredient/octopus",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/octopus"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/takoyaki",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/takoyaki"
   },
-  "cost_time": 8.0
+  "recipe_type": "reverie_dreams:frying_pan"
 }

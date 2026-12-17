@@ -1,43 +1,43 @@
 {
-  "dye": {
-    "id": "minecraft:brown_dye",
-    "count": 4
-  },
   "core": {
-    "id": "reverie_dreams:danmaku_core",
-    "count": 4
+    "count": 4,
+    "id": "reverie_dreams:danmaku_core"
   },
-  "power": {
-    "id": "reverie_dreams:power",
-    "count": 35
-  },
-  "point": {
-    "id": "reverie_dreams:point",
-    "count": 35
+  "dye": {
+    "count": 4,
+    "id": "minecraft:brown_dye"
   },
   "material": {
-    "id": "reverie_dreams:danmaku_shape_blueprint",
-    "count": 1,
     "components": {
       "reverie_dreams:shape": {
-        "id": "reverie_dreams:danmaku/rice",
-        "count": 1
+        "count": 1,
+        "id": "reverie_dreams:danmaku/rice"
       }
-    }
+    },
+    "count": 1,
+    "id": "reverie_dreams:danmaku_shape_blueprint"
   },
   "output": {
-    "id": "reverie_dreams:danmaku/rice",
-    "count": 1,
     "components": {
-      "minecraft:item_name": {
-        "translate": "item.reverie_dreams.danmaku.rice",
-        "color": "#C83000"
-      },
       "minecraft:dyed_color": 10495744,
+      "minecraft:item_name": {
+        "color": "#C83000",
+        "translate": "item.reverie_dreams.danmaku.rice"
+      },
       "minecraft:use_cooldown": {
-        "seconds": 0.5,
-        "cooldown_group": "minecraft:ccf8ee7c-dca2-3c1c-87f5-19a6454ea8fc"
+        "cooldown_group": "minecraft:ccf8ee7c-dca2-3c1c-87f5-19a6454ea8fc",
+        "seconds": 0.5
       }
-    }
+    },
+    "count": 1,
+    "id": "reverie_dreams:danmaku/rice"
+  },
+  "point": {
+    "count": 28,
+    "id": "reverie_dreams:point"
+  },
+  "power": {
+    "count": 28,
+    "id": "reverie_dreams:power"
   }
 }

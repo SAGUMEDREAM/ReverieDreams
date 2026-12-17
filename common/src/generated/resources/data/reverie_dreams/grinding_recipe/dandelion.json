@@ -1,8 +1,7 @@
 {
   "ingredient": "minecraft:dandelion",
   "output": {
-    "id": "minecraft:yellow_dye",
-    "count": 2
-  },
-  "work": 8
+    "count": 2,
+    "id": "minecraft:yellow_dye"
+  }
 }

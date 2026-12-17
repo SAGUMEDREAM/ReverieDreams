@@ -1,107 +1,96 @@
 package cc.thonly.reverie_dreams.fabric.util;
 
-import cc.thonly.reverie_dreams.fabric.datagen.generator.AbstractRecipeTypeProvider;
-import cc.thonly.reverie_dreams.recipe.BaseRecipe;
-import com.google.common.hash.HashCode;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
+import com.google.common.hash.Hashing;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import com.google.gson.stream.JsonWriter;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
-import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
-import lombok.extern.slf4j.Slf4j;
 import net.minecraft.data.CachedOutput;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.DataProvider;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Map;
-import java.util.function.BiFunction;
-import java.util.function.Function;
 
-@Slf4j
-public class DataProviderHelper {
-    public static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
+public final class DataProviderHelper {
+    private DataProviderHelper() {}
 
-    public static synchronized <R extends BaseRecipe> void outputFile(
-            CachedOutput writer,
-            Map<Identifier, ? extends AbstractRecipeTypeProvider.Factory<R>> factories,
-            Function<AbstractRecipeTypeProvider.Factory<R>, Codec<R>> codecMapper,
-            Function<AbstractRecipeTypeProvider.Factory<R>, Map<Identifier, R>> registryMapper,
-            Function<AbstractRecipeTypeProvider.Factory<R>, String> dirnameMapper
-    ) {
+    public static <T> T readResource(Class<?> owner, String path, Codec<T> codec) {
+        var stream = owner.getResourceAsStream(path);
+        if (stream == null) {
+            throw new IllegalStateException("Missing datagen input " + path);
+        }
+        try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            return codec.parse(JsonOps.INSTANCE, JsonParser.parseReader(reader))
+                    .mapError(error -> "Could not decode " + path + ": " + error)
+                    .getOrThrow();
+        } catch (IOException | com.google.gson.JsonParseException error) {
+            throw new IllegalStateException("Could not read datagen input " + path, error);
+        }
+    }
+
+    public static <T> void writeEntries(CachedOutput cache, PackOutput.PathProvider paths,
+                                        Map<Identifier, T> entries, Codec<T> codec) {
+        entries.forEach((id, value) -> write(cache, paths.json(id), codec, value));
+    }
+
+    public static <T> void writeEntries(CachedOutput cache, PackOutput.PathProvider paths,
+                                        Map<Identifier, T> entries, Codec<T> codec, HolderLookup.Provider lookup) {
+        entries.forEach((id, value) -> write(cache, paths.json(id), codec, value, lookup));
+    }
+
+    public static <K, V> V putUnique(Map<K, V> entries, K key, V value, String owner) {
+        if (key == null || value == null) {
+            throw new IllegalArgumentException(owner + " has a null key or value: " + key);
+        }
+        if (entries.putIfAbsent(key, value) != null) {
+            throw new IllegalArgumentException(owner + " already owns resource " + key);
+        }
+        return value;
+    }
+
+    public static <T> void write(CachedOutput cache, Path path, Codec<T> codec, T value,
+                                 HolderLookup.Provider lookup) {
+        JsonElement json = codec.encodeStart(lookup.createSerializationContext(JsonOps.INSTANCE), value)
+                .mapError(error -> "Could not encode " + path + ": " + error)
+                .getOrThrow();
+        write(cache, path, json);
+    }
+
+    public static <T> void write(CachedOutput cache, Path path, Codec<T> codec, T value) {
+        JsonElement json = codec.encodeStart(JsonOps.INSTANCE, value)
+                .mapError(error -> "Could not encode " + path + ": " + error)
+                .getOrThrow();
+        write(cache, path, json);
+    }
+
+    public static void write(CachedOutput cache, Path path, JsonElement json) {
         try {
-            for (AbstractRecipeTypeProvider.Factory<R> factory : factories.values()) {
-                Codec<R> codec = codecMapper.apply(factory);
-                Map<Identifier, R> registries = registryMapper.apply(factory);
-                String dirname = dirnameMapper.apply(factory);
-
-                outputFile(
-                        writer,
-                        registries,
-                        codec,
-                        dirname
-                );
+            StringWriter text = new StringWriter();
+            try (JsonWriter writer = new JsonWriter(text)) {
+                writer.setSerializeNulls(false);
+                writer.setIndent("  ");
+                GsonHelper.writeValue(writer, json, DataProvider.KEY_COMPARATOR);
             }
-        } catch (Exception e) {
-            throw new IllegalStateException("Failed to generate recipe data", e);
+            write(cache, path, text.toString().getBytes(StandardCharsets.UTF_8));
+        } catch (IOException error) {
+            throw new IllegalStateException("Could not encode generated resource " + path, error);
         }
     }
 
-    public static synchronized <T, R> void outputFile(CachedOutput writer,
-                                                      Map<Identifier, T> registries,
-                                                      Function<R, Codec<R>> codecMapper,
-                                                      BiFunction<Identifier, T, R> mapper,
-                                                      Function<R, String> dirnameMapper
-    ) {
-        Map<Identifier, R> newRegistries = new Object2ObjectLinkedOpenHashMap<>(128);
-        for (Map.Entry<Identifier, T> mapEntry : registries.entrySet()) {
-            R apply = mapper.apply(mapEntry.getKey(), mapEntry.getValue());
-            Codec<R> codec = codecMapper.apply(apply);
-            newRegistries.put(mapEntry.getKey(), apply);
-            outputFile(writer, newRegistries, codec, dirnameMapper.apply(apply));
-        }
-    }
-
-    public static synchronized <T, R> void outputFile(CachedOutput writer,
-                                                      Map<Identifier, T> registries,
-                                                      Codec<R> codec,
-                                                      BiFunction<Identifier, T, R> mapper,
-                                                      String dirname
-    ) {
-        Map<Identifier, R> newRegistries = new Object2ObjectLinkedOpenHashMap<>(128);
-        for (Map.Entry<Identifier, T> mapEntry : registries.entrySet()) {
-            R apply = mapper.apply(mapEntry.getKey(), mapEntry.getValue());
-            newRegistries.put(mapEntry.getKey(), apply);
-        }
-        outputFile(writer, newRegistries, codec, dirname);
-    }
-
-    public static synchronized <T> void outputFile(CachedOutput writer,
-                                                   Map<Identifier, T> registries,
-                                                   Codec<T> codec,
-                                                   String dirname
-    ) {
-        Path outputDir = Paths.get(DataGeneratorUtil.OUTPUT_DIR);
-        for (var entry : registries.entrySet()) {
-            Identifier key = entry.getKey();
-            Path path = DataGeneratorUtil.getData(outputDir, key.getNamespace(), dirname, null);
-            Path filePath = path.resolve(key.getPath() + ".json");
-            try {
-                T value = entry.getValue();
-                DataResult<JsonElement> result = codec.encodeStart(JsonOps.INSTANCE, value);
-                JsonElement element = result.getOrThrow();
-                String jsonString = gson.toJson(element);
-                byte[] bytes = jsonString.getBytes(StandardCharsets.UTF_8);
-                Files.createDirectories(filePath.getParent());
-
-                writer.writeIfNeeded(filePath, bytes, HashCode.fromBytes(bytes));
-            } catch (Exception e) {
-                throw new IllegalStateException("Failed to generate " + key + " at " + filePath, e);
-            }
+    public static void write(CachedOutput cache, Path path, byte[] content) {
+        try {
+            cache.writeIfNeeded(path, content, Hashing.sha1().hashBytes(content));
+        } catch (IOException error) {
+            throw new IllegalStateException("Could not write generated resource " + path, error);
         }
     }
 }

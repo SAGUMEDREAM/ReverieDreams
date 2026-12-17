@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:sweet",
   "properties": {
     "values": [
       "reverie_dreams:beverage/fruity_high_ball",
@@ -18,5 +17,6 @@
       "reverie_dreams:beverage/komeiji_ice_cream",
       "reverie_dreams:beverage/drunk_actor"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:sweet"
 }

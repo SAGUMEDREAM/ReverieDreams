@@ -1,15 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "B": "minecraft:book"
+  },
   "pattern": [
     "BB",
     "BB"
   ],
-  "key": {
-    "B": "minecraft:book"
-  },
   "result": {
-    "id": "reverie_dreams:book_stack",
-    "count": 1
+    "id": "reverie_dreams:book_stack"
   }
 }

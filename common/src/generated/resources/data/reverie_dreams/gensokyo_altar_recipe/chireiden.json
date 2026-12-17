@@ -1,51 +1,51 @@
 {
   "core": {
-    "id": "reverie_dreams:role_card",
-    "count": 1
-  },
-  "slots": [
-    {
-      "id": "reverie_dreams:point",
-      "count": 14
-    },
-    {
-      "id": "reverie_dreams:point",
-      "count": 15
-    },
-    {
-      "id": "minecraft:rose_bush",
-      "count": 40
-    },
-    {
-      "id": "reverie_dreams:point",
-      "count": 16
-    },
-    {
-      "id": "reverie_dreams:power",
-      "count": 18
-    },
-    {
-      "id": "minecraft:netherrack",
-      "count": 45
-    },
-    {
-      "id": "reverie_dreams:power",
-      "count": 19
-    },
-    {
-      "id": "reverie_dreams:power",
-      "count": 20
-    }
-  ],
-  "output": {
-    "id": "reverie_dreams:role_card",
     "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "output": {
     "components": {
+      "minecraft:dyed_color": 41777,
       "minecraft:item_name": {
         "translate": "reverie_dreams.chireiden_role_card"
       },
-      "minecraft:dyed_color": 41777,
       "reverie_dreams:role_card_id": "reverie_dreams:chireiden"
+    },
+    "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "slots": [
+    {
+      "count": 14,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 15,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 40,
+      "id": "minecraft:rose_bush"
+    },
+    {
+      "count": 16,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 18,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 45,
+      "id": "minecraft:netherrack"
+    },
+    {
+      "count": 19,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 20,
+      "id": "reverie_dreams:power"
     }
-  }
+  ]
 }

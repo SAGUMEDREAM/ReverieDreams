@@ -1,22 +1,22 @@
 {
+  "cost_time": 60,
   "materials": [
     {
-      "id": "minecraft:sugar",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:sugar"
     },
     {
-      "id": "minecraft:birch_leaves",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:birch_leaves"
     },
     {
-      "id": "minecraft:birch_leaves",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:birch_leaves"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/qi_health",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:beverage/qi_health"
   },
-  "cost_time": 60,
   "servings": 4
 }

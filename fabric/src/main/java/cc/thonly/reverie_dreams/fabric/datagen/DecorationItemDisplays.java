@@ -1,8 +1,8 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
-import cc.thonly.reverie_dreams.fabric.datagen.generator.AbstractJsonElementWriterProvider;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.fabric.util.DataProviderHelper;
+import com.mojang.serialization.Codec;
 import net.minecraft.client.data.models.ItemModelOutput;
 import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.renderer.item.ClientItem;
@@ -10,25 +10,22 @@ import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.Objects;
-import java.io.IOException;
+import java.util.Map;
 
 /** Keep dyeItem-only transforms after datagen without changing any placed block model. */
 final class DecorationItemDisplays {
-    private static final JsonObject MANIFEST = load();
-    private static JsonObject load() {
-        try (var reader = new InputStreamReader(Objects.requireNonNull(DecorationItemDisplays.class.getResourceAsStream(
-                "/reverie_dreams/datagen/decoration_item_displays.json")), StandardCharsets.UTF_8)) {
-            return JsonParser.parseReader(reader).getAsJsonObject();
-        } catch (IOException error) { throw new IllegalStateException("Decoration dyeItem displays", error); }
+    private record Manifest(Map<String, Identifier> replacements) {
+        private static final Codec<Manifest> CODEC = Codec.unboundedMap(Codec.STRING, Identifier.CODEC)
+                .fieldOf("replacements").codec().xmap(Manifest::new, Manifest::replacements);
     }
+
+    private static final Manifest MANIFEST = DataProviderHelper.readResource(DecorationItemDisplays.class,
+            "/reverie_dreams/datagen/decoration_item_displays.json", Manifest.CODEC);
+
     private static Identifier replacement(Item item) {
         var id = BuiltInRegistries.ITEM.getKey(item);
         if (!id.getNamespace().equals("reverie_dreams")) return null;
-        var value = MANIFEST.getAsJsonObject("replacements").get(id.getPath());
-        return value == null ? null : Identifier.parse(value.getAsString());
+        return MANIFEST.replacements().get(id.getPath());
     }
     static ItemModelOutput wrap(ItemModelOutput delegate) {
         return new ItemModelOutput() {
@@ -42,16 +39,6 @@ final class DecorationItemDisplays {
                 else delegate.accept(acceptor, ItemModelUtils.plainModel(target));
             }
         };
-    }
-    static void writeCustomItems(JsonElementWriterProvider provider) {
-        for (var entry : MANIFEST.getAsJsonArray("json_items")) {
-            String id = entry.getAsString();
-            JsonObject model = new JsonObject(); model.addProperty("type", "minecraft:model");
-            model.addProperty("model", MANIFEST.getAsJsonObject("replacements").get(id).getAsString());
-            JsonObject item = new JsonObject(); item.add("model", model);
-            provider.addElement(AbstractJsonElementWriterProvider.Type.ASSETS,
-                    Identifier.fromNamespaceAndPath("reverie_dreams", id), "items", item);
-        }
     }
     private DecorationItemDisplays() {}
 }

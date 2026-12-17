@@ -107,6 +107,8 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
 
     @Override
     public void generate() {
+        // Placed consumable papers burn when detached; breaking one cannot refresh its lifetime.
+        cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.PLACED.forEach(block -> add(block.asBlock(), LootTable.lootTable()));
         cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks.ALL.forEach(block -> dropSelf(block.asBlock()));
         for (RDWoolBlocks.Family wool : RDWoolBlocks.FAMILIES) {
             Block slab = wool.slab().asBlock();

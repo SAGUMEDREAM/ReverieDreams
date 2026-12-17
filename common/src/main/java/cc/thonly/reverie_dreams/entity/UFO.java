@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.entity;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.registry.content.sound.RDSoundEvents;
 import cc.thonly.reverie_dreams.util.entity.IAnimationHelper;
+import cc.thonly.reverie_dreams.world.LandEntitySpawnRules;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -73,12 +75,19 @@ public class UFO extends Monster implements Enemy, GeoEntity {
             BlockPos pos,
             RandomSource random
     ) {
+        if (!Mob.checkMobSpawnRules(type, level, reason, pos, random))
+            return false;
+        if (!LandEntitySpawnRules.isNatural(reason))
+            return true;
+        if (level.getDifficulty() == Difficulty.PEACEFUL || !LandEntitySpawnRules.allows(type, level, pos)
+                || !SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, type))
+            return false;
         int max = 3;
         int radius = 32;
 
         List<UFO> nearby = level.getEntitiesOfClass(
                 UFO.class,
-                new AABB(pos).inflate(radius)
+                new AABB(pos).inflate(radius), UFO::isAlive
         );
 
         return nearby.size() < max;

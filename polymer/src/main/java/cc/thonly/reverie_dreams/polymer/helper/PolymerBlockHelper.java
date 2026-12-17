@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.block.*;
 import cc.thonly.reverie_dreams.block.kitchen.*;
 import cc.thonly.reverie_dreams.block.props.*;
+import cc.thonly.reverie_dreams.block.dream.MirrorBridgeBlock;
 import cc.thonly.reverie_dreams.block.decor.ZabutonBlock;
 import cc.thonly.reverie_dreams.block.decor.TatamiBlock;
 import cc.thonly.reverie_dreams.block.decor.ChabudaiBlock;
@@ -82,6 +83,16 @@ public class PolymerBlockHelper {
         });
 
         return switch (block) {
+            case PlacedOfudaBlock ignored -> BaseFactoryBlock.SAPLING;
+            case MirrorBridgeBlock ignored -> new BaseFactoryBlock(
+                    PolymerBlockResourceUtils.requestEmpty(BlockModelType.SLAB_TOP),
+                    false, ShiftyBlockStateModel::longRange) {
+                @Override
+                public BlockState getPolymerBlockState(BlockState state, net.fabricmc.fabric.api.networking.v1.context.PacketContext context) {
+                    return clientState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED,
+                            state.getValue(MirrorBridgeBlock.WATERLOGGED));
+                }
+            };
             case CuisineBlock ignored -> BaseFactoryBlock.SAPLING;
             case RestaurantBlock restaurant -> new RestaurantImpl(restaurant);
             case RailControllerBlock ignored -> RailPolymerBlock.INSTANCE;

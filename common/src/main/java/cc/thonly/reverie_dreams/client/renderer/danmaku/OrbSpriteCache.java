@@ -2,13 +2,16 @@ package cc.thonly.reverie_dreams.client.renderer.danmaku;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
+import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -24,9 +27,10 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.HashMap;
 
 /**
- * Resolves only the known flat orb models. A new baked model identity invalidates the cache on reload.
+ * Captures known generated projectile models. A new baked identity invalidates the cache on reload.
  */
 public final class OrbSpriteCache {
     private static final int TEST_DYE = 0x5ABCEF;
@@ -38,10 +42,28 @@ public final class OrbSpriteCache {
             DanmakuTypes.HIGHLIGHT_ORB.getItemHolder().asItem(), new Entry("highlight_orb"),
             DanmakuTypes.LIGHT_ORB.getItemHolder().asItem(), new Entry("light_orb")
     );
+    private final Map<Item, Entry> billboards = new HashMap<>();
+
+    /** Keeps the complete baked mesh, including extrusion visible near the edge of the screen. */
+    @Nullable
+    public Sprite resolveBillboard(ItemStack stack, ItemModelResolver resolver) {
+        if (billboards.isEmpty()) {
+            for (var type : BuiltInRegistryProviders.DANMAKU_TYPE.values()) {
+                if (ReverieDreams.MOD_ID.equals(type.getId().getNamespace())) {
+                    billboards.put(type.getItemHolder().asItem(), new Entry(type.getId().getPath(), false));
+                }
+            }
+        }
+        return resolve(stack, resolver, billboards.get(stack.getItem()));
+    }
 
     @Nullable
     public Sprite resolve(ItemStack stack, ItemModelResolver resolver) {
-        Entry entry = entries.get(stack.getItem());
+        return resolve(stack, resolver, entries.get(stack.getItem()));
+    }
+
+    @Nullable
+    private Sprite resolve(ItemStack stack, ItemModelResolver resolver, Entry entry) {
         if (entry == null || !entry.id.equals(stack.get(DataComponents.ITEM_MODEL)) || stack.hasFoil()) {
             return null;
         }
@@ -54,19 +76,20 @@ public final class OrbSpriteCache {
             if (!entry.isOverridden(client.getResourceManager())) {
                 ItemStack sample = stack.getItem().getDefaultInstance();
                 sample.remove(DataComponents.DYED_COLOR);
-                entry.plain = capture(resolver, sample, entry.id, false);
+                entry.plain = capture(resolver, sample, entry.id, false, entry.frontOnly);
                 sample.set(DataComponents.DYED_COLOR, new DyedItemColor(TEST_DYE));
-                entry.dyed = capture(resolver, sample, entry.id, true);
+                entry.dyed = capture(resolver, sample, entry.id, true, entry.frontOnly);
             }
         }
         return stack.has(DataComponents.DYED_COLOR) ? entry.dyed : entry.plain;
     }
 
     @Nullable
-    private static Sprite capture(ItemModelResolver resolver, ItemStack sample, Identifier id, boolean dyed) {
+    private static Sprite capture(ItemModelResolver resolver, ItemStack sample, Identifier id, boolean dyed, boolean frontOnly) {
         CapturedItem output = new CapturedItem();
         resolver.updateForTopItem(output, sample, ItemDisplayContext.FIXED, null, null, 0);
-        if (output.layerCount != 1 || output.special || output.isAnimated()) {
+        // Atlas animation changes texels; the baked geometry and UVs remain fixed.
+        if (output.layerCount != 1 || output.special) {
             return null;
         }
         var layer = output.layer;
@@ -79,17 +102,19 @@ public final class OrbSpriteCache {
         output.itemTransform.apply(false, local.last());
         local.last().mulPose(output.localTransform);
         var faces = new ArrayList<Face>(dyed ? 2 : 1);
+        var textures = new ArrayList<TextureAtlasSprite>();
+        int frontFaces = 0;
         for (var quad : layer.prepareQuadList()) {
             var material = quad.materialInfo();
-            if (material.itemRenderType() != Sheets.cutoutItemSheet() || material.lightEmission() != 0) {
-                // Keep any translucent dyeItem in Minecraft's original sorting and compositing path.
+            if (material.lightEmission() != 0 || (material.itemRenderType() != Sheets.cutoutItemSheet()
+                    && (frontOnly || material.itemRenderType() != Sheets.translucentItemSheet()))) {
                 return null;
             }
             Vector3f normal = local.last().transformNormal(quad.direction().getUnitVec3f(), new Vector3f());
             // The existing renderer turns fixed-context models 180 degrees about the camera's up axis.
-            if (normal.z() > -0.999f) {
-                continue;
-            }
+            boolean front = normal.z() <= -0.999f;
+            if (frontOnly && !front) continue;
+            if (front) frontFaces++;
             int tint = material.tintIndex();
             boolean overlay = dyed && tint == 1;
             Identifier expected = id.withPath("item/" + id.getPath() + (overlay ? "_overlay" : ""));
@@ -97,6 +122,7 @@ public final class OrbSpriteCache {
                 return null;
             }
             float[] vertices = new float[4 * Face.STRIDE];
+            if (!textures.contains(material.sprite())) textures.add(material.sprite());
             for (int i = 0; i < 4; i++) {
                 Vector3f point = local.last().pose().transformPosition(quad.position(i), new Vector3f());
                 int vertex = i * Face.STRIDE;
@@ -106,29 +132,45 @@ public final class OrbSpriteCache {
                 vertices[vertex + 3] = UVPair.unpackU(quad.packedUV(i));
                 vertices[vertex + 4] = UVPair.unpackV(quad.packedUV(i));
             }
-            faces.add(new Face(vertices, overlay));
+            normal.normalize();
+            faces.add(new Face(vertices, overlay, normal.x, normal.y, normal.z, material.itemRenderType()));
         }
-        if (faces.size() != (dyed ? 2 : 1) || faces.getFirst().dyed || (dyed && !faces.getLast().dyed)) {
+        if (frontFaces != (dyed ? 2 : 1) || faces.getFirst().dyed || (dyed && !faces.getLast().dyed)) {
             return null;
         }
-        return new Sprite(faces.toArray(Face[]::new));
+        var groups = new java.util.LinkedHashMap<RenderType, ArrayList<Face>>();
+        for (Face face : faces) groups.computeIfAbsent(face.renderType(), ignored -> new ArrayList<>()).add(face);
+        Part[] parts = groups.entrySet().stream().map(e -> new Part(e.getKey(), e.getValue().toArray(Face[]::new))).toArray(Part[]::new);
+        return new Sprite(faces.toArray(Face[]::new), textures.toArray(TextureAtlasSprite[]::new), parts);
     }
 
-    public record Sprite(Face[] faces) {
+    public record Sprite(Face[] faces, TextureAtlasSprite[] textures, Part[] parts) {
+        public boolean supportsInstancing() {
+            return parts.length == 1 && parts[0].renderType() == Sheets.cutoutItemSheet();
+        }
     }
 
-    public record Face(float[] vertices, boolean dyed) {
+    public record Part(RenderType renderType, Face[] faces) {
+    }
+
+    public record Face(float[] vertices, boolean dyed, float normalX, float normalY, float normalZ, RenderType renderType) {
         static final int STRIDE = 5;
     }
 
     private static final class Entry {
         final Identifier id;
+        final boolean frontOnly;
         ItemModel baked;
         Sprite plain;
         Sprite dyed;
 
         Entry(String path) {
+            this(path, true);
+        }
+
+        Entry(String path, boolean frontOnly) {
             this.id = ReverieDreams.id("danmaku/" + path);
+            this.frontOnly = frontOnly;
         }
 
         boolean isOverridden(ResourceManager resources) {

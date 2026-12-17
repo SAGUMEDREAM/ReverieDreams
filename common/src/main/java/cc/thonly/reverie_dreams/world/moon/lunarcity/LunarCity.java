@@ -544,6 +544,7 @@ public final class LunarCity {
                         }
                         if (Math.abs(u) < 252 && Math.abs(v) < 255 && surface == floor) {
                             var ground = LunarUrbanGround.surface(u, v, coast.seed());
+                            if (ground == null) ground = LunarUrbanGround.publicApron(u, v);
                             if (ground == null) continue;
                             chunk.setBlockState(pos.set(x, floor, z), ground.defaultBlockState(), Block.UPDATE_NONE);
                             var plant = LunarUrbanGround.planting(u, v, coast.seed());

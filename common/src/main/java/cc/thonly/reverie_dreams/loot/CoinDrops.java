@@ -1,7 +1,6 @@
 package cc.thonly.reverie_dreams.loot;
 
 import cc.thonly.reverie_dreams.api.entity.type.YouseiType;
-import cc.thonly.reverie_dreams.entity.Goblin;
 import cc.thonly.reverie_dreams.util.item.ItemUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
@@ -45,12 +44,11 @@ public final class CoinDrops {
         var id = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType());
         String path = id.getPath();
         if (id.getNamespace().equals("reverie_dreams")) {
-            if (victim instanceof YouseiType || victim instanceof Goblin)
-                return CoinLootTier.FAIRY;
             return switch (path) {
                 case "oni", "crow_tengu", "white_wolf_tengu", "rabbit_unit" -> CoinLootTier.ELITE;
+                case "yousei", "maid_yousei", "sunflower_yousei", "ice_fairy", "goblin" -> CoinLootTier.FAIRY;
                 case "hairball" -> CoinLootTier.SMALL;
-                default -> CoinLootTier.NONE;
+                default -> victim instanceof YouseiType ? CoinLootTier.FAIRY : CoinLootTier.NONE;
             };
         }
         if (victim.getType().getCategory() != MobCategory.MONSTER)

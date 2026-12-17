@@ -1,26 +1,26 @@
 {
-  "recipe_type": "reverie_dreams:grill",
+  "cost_time": 9.0,
   "ingredients": [
     {
-      "id": "minecraft:beef",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:beef"
     },
     {
-      "id": "reverie_dreams:ingredient/black_salt",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/black_salt"
     },
     {
-      "id": "reverie_dreams:ingredient/chili",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/chili"
     },
     {
-      "id": "minecraft:honey_bottle",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:honey_bottle"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/pirate_bacon",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/pirate_bacon"
   },
-  "cost_time": 9.0
+  "recipe_type": "reverie_dreams:grill"
 }

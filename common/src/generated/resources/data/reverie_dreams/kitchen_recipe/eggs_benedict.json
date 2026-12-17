@@ -1,26 +1,26 @@
 {
-  "recipe_type": "reverie_dreams:frying_pan",
+  "cost_time": 7.0,
   "ingredients": [
     {
-      "id": "minecraft:egg",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:egg"
     },
     {
-      "id": "reverie_dreams:large_bamboo_shoot",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:large_bamboo_shoot"
     },
     {
-      "id": "reverie_dreams:ingredient/butter",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/butter"
     },
     {
-      "id": "reverie_dreams:ingredient/flour",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/flour"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/eggs_benedict",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/eggs_benedict"
   },
-  "cost_time": 7.0
+  "recipe_type": "reverie_dreams:frying_pan"
 }

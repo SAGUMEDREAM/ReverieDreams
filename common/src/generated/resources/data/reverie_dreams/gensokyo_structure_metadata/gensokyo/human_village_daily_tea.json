@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "c29c534c2cb298c0cdfcabe23b186197888457a69ccff83658e6437ab03c737c",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "daily/tea/shop/reverie_dreams:human_village_geidontei",
+      "pos": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "size": [
+    4,
+    5,
+    3
+  ],
+  "source_sha256": "a42f15722480e8679ee8fe270ecbf77d2d6bab786c0ca470db14ee4bdf83cae9",
+  "template_sha256": "2e61c34a5e30b9bacd31108c073bce601d0a44bec7ba39c33fabd0fd62f6c431",
+  "version": 1
+}

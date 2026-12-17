@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:greasy",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/butter",
@@ -24,5 +23,6 @@
       "reverie_dreams:cuisine/assorted_tempura",
       "reverie_dreams:cuisine/fantasy_is_all_the_rage"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:greasy"
 }

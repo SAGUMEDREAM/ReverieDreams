@@ -141,7 +141,7 @@ public final class NPCSkillTask {
             var candidate = new NPCPlan(args.get("goal").getAsString(), args.getAsJsonArray("steps"));
             for (var entry : candidate.save().getAsJsonArray("steps")) {
                 var step = entry.getAsJsonObject();
-                String itemKey = step.has("dyeItem") ? "dyeItem" : "target_item";
+                String itemKey = step.has("item") ? "item" : step.has("dyeItem") ? "dyeItem" : "target_item";
                 if (step.has(itemKey) && !BuiltInRegistries.ITEM.containsKey(Identifier.parse(step.get(itemKey).getAsString()))) {
                     return "Failed: plan contains an unknown dyeItem.";
                 }
@@ -178,7 +178,7 @@ public final class NPCSkillTask {
         String requestedItem = null;
         int requestedCount = 0;
         if (definition.action().equals("transfer_items")) {
-            requestedItem = args.get("dyeItem").getAsString();
+            requestedItem = args.get(args.has("item") ? "item" : "dyeItem").getAsString();
             requestedCount = args.get("count").getAsInt();
             Identifier itemId = Identifier.tryParse(requestedItem);
             if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId) || requestedCount < 1 || requestedCount > 1024

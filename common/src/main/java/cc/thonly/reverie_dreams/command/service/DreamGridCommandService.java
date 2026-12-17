@@ -20,7 +20,7 @@ public final class DreamGridCommandService implements CommandService {
 
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("dream_grid")
+        return Commands.literal("grid")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(operation("preview", false))
                 .then(operation("repair", true));

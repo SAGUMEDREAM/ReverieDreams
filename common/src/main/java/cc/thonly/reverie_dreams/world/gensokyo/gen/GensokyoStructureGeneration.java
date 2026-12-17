@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.mixin.accessor.StructureTemplateAccessor;
+import cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletDisplayRewards;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.core.BlockPos;
@@ -38,6 +39,12 @@ import java.util.concurrent.CompletableFuture;
  * Fixed authored blocks finish in FEATURES, before lighting/FULL/client publication.
  */
 public final class GensokyoStructureGeneration implements cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateTargets {
+    private static final Identifier SCARLET_MANSION_TEMPLATE = Identifier.parse("reverie_dreams:gensokyo/scarlet_devil_mansion");
+    private static final Set<String> VILLAGE_PUBLIC_INFRASTRUCTURE = Set.of(
+            "gensokyo/human_village_public_realm", "gensokyo/human_village_waterfront_realm",
+            "gensokyo/human_village_wall", "gensokyo/human_village_canalworks",
+            "gensokyo/human_village_bridge", "gensokyo/human_village_gate",
+            "gensokyo/human_village_dock_landing", "gensokyo/human_village_dragon_statue");
     private final ServerLevel level;
     private final List<Plan> plans = new ArrayList<>();
     private final GensokyoMapData mapData;
@@ -174,6 +181,51 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
         return false;
     }
 
+    public boolean humanResidenceAt(BlockPos pos) {
+        return humanResidence(pos).isPresent();
+    }
+
+    public Optional<GensokyoMapData.Anchor> humanResidence(BlockPos pos) {
+        for (Plan plan : chunkPlans.at(pos.getX() >> 4, pos.getZ() >> 4))
+            if (plan.humanResidence() && plan.bounds.isInside(pos)) return Optional.of(plan.anchor);
+        return Optional.empty();
+    }
+
+    public Map<BlockPos, BlockPos> marketPosts() {
+        if (villageDecorations == null || villageDecorations.frontages() == null) return Map.of();
+        return villageDecorations.frontages().marketPosts();
+    }
+
+    public Map<BlockPos, BlockPos> villageVisits() {
+        if (villageDecorations == null || villageDecorations.frontages() == null) return Map.of();
+        return villageDecorations.frontages().visits();
+    }
+
+    public List<GensokyoFarmField> humanFarmFields() {
+        return farmlands == null ? List.of() : farmlands.farmFields();
+    }
+
+    public java.util.Optional<GensokyoFarmField> humanFarmField(int parcel) {
+        return this.humanFarmFields().stream().filter(field -> field.parcel() == parcel).findFirst();
+    }
+
+    public boolean humanFarmFieldAt(BlockPos pos, int parcel) {
+        return farmlands != null && farmlands.isField(pos, parcel);
+    }
+
+    public List<BlockPos> humanFarmWorkPositions(int parcel, BlockPos around, int radius) {
+        return farmlands == null ? List.of() : farmlands.fieldWorkPositions(parcel, around, radius);
+    }
+
+    public boolean fixedHumanBuildingAt(BlockPos pos) {
+        for (Plan plan : chunkPlans.at(pos.getX() >> 4, pos.getZ() >> 4))
+            if (plan.anchor.id().getNamespace().equals("reverie_dreams")
+                    && plan.anchor.id().getPath().startsWith("human_village_")
+                    && !VILLAGE_PUBLIC_INFRASTRUCTURE.contains(plan.anchor.template().getPath())
+                    && !plan.humanResidence() && plan.bounds.isInside(pos)) return true;
+        return false;
+    }
+
     public void generate(ChunkAccess chunk) {
         farmlands.generate(chunk);
         for (Plan plan : chunkPlans.at(chunk.getPos().x(), chunk.getPos().z())) {
@@ -208,6 +260,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
 
     public boolean finishReady(long deadline) {
         // Each deferred chunk is visited at most once per call; keep progress across ticks.
+        int residentAttempts = 0;
         int remaining = finalization.size();
         while (remaining-- > 0 && System.nanoTime() < deadline) {
             Finalization task = finalization.removeFirst();
@@ -216,13 +269,32 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
             boolean done = false;
             if (!updates().paused(plan.anchor.id().toString()) && chunk != null
                     && GensokyoStructureChunkState.has(chunk, plan.blocksKey())) {
-                done = GensokyoStructureChunkState.has(chunk, plan.entitiesKey());
+                boolean decorationsDone = GensokyoStructureChunkState.has(chunk, plan.entitiesKey());
+                boolean residentsDone = !plan.humanResidence() || GensokyoStructureChunkState.has(chunk, plan.residentsKey());
+                done = decorationsDone && residentsDone;
                 if (!done && neighborsReady(plan, task.x(), task.z())) {
                     var future = plan.prepare();
                     if (future.isDone()) {
                         Piece piece = future.join().get(chunk.getPos().pack());
-                        done = piece == null || piece.spawnEntities(level, plan);
-                        if (done) GensokyoStructureChunkState.mark(chunk, plan.entitiesKey());
+                        if (!decorationsDone) {
+                            decorationsDone = piece == null || piece.spawnEntities(level, plan);
+                            if (decorationsDone) GensokyoStructureChunkState.mark(chunk, plan.entitiesKey());
+                        }
+                        if (!residentsDone && decorationsDone) {
+                            residentsDone = true;
+                            if (piece != null) for (var bed : piece.beds) {
+                                if (GensokyoStructureChunkState.has(chunk, bed.marker())) continue;
+                                if (level.getGameTime() < plan.residentRetryAt.getOrDefault(bed.head(), 0L)) { residentsDone = false; continue; }
+                                if (residentAttempts >= 4 || System.nanoTime() >= deadline) { residentsDone = false; break; }
+                                residentAttempts++;
+                                if (!HumanResidenceSpawns.place(level, chunk, bed)) {
+                                    residentsDone = false;
+                                    plan.residentRetryAt.put(bed.head(), level.getGameTime() + 100);
+                                } else plan.residentRetryAt.remove(bed.head());
+                            }
+                            if (residentsDone) GensokyoStructureChunkState.mark(chunk, plan.residentsKey());
+                        }
+                        done = decorationsDone && residentsDone;
                     }
                 }
             }
@@ -362,6 +434,14 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
             return key + ":entities";
         }
 
+        boolean humanResidence() {
+            return HumanResidenceSpawns.allowsResidence(anchor);
+        }
+
+        final Map<BlockPos, Long> residentRetryAt = new HashMap<>();
+
+        String residentsKey() { return key + ":human_residents_v1"; }
+
         boolean supportsReady(Entity entity) {
             AABB box = entity.getBoundingBox().inflate(1);
             for (int cx = ((int) Math.floor(box.minX)) >> 4; cx <= ((int) Math.floor(box.maxX)) >> 4; cx++)
@@ -423,6 +503,10 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
                 }
             }
             addExteriorTerrainRepairs(builders);
+            for (var bed : HumanResidenceSpawns.beds(anchor, base.blocks())) {
+                builders.computeIfAbsent(chunkKey(bed.head().getX() >> 4, bed.head().getZ() >> 4), k -> new Builder()).beds.add(bed);
+            }
+            boolean scarletMansion = anchor.template().equals(SCARLET_MANSION_TEMPLATE);
             int index = 0;
             for (var source : base.entities()) {
                 Vec3 pos = transform(source.pos);
@@ -442,12 +526,15 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
                 String actorId = tag.getStringOr("reverie_structure_id", "");
                 if (actorId.isBlank())
                     throw new IllegalStateException("Structure entity missing stable ID");
+                if (scarletMansion) {
+                    ScarletDisplayRewards.configure(tag, actorId, level.getSeed() ^ actorId.hashCode());
+                }
                 UUID id = UUID.nameUUIDFromBytes((level.getSeed() + "|" + level.dimension().identifier() + "|" + anchor.id() + "|actor|" + actorId).getBytes(StandardCharsets.UTF_8));
                 builders.computeIfAbsent(chunkKey(blockPos.getX() >> 4, blockPos.getZ() >> 4), k -> new Builder()).entities.add(new Decoration(pos, tag, id, legacyId, actorId, tag.getStringOr("reverie_structure_kind", "decoration")));
             }
             Map<Long, Piece> result = new HashMap<>();
             builders.forEach((chunk, b) -> result.put(chunk, new Piece(chunk, b.positions.toIntArray(), b.states.toArray(BlockState[]::new),
-                    Map.copyOf(b.blockEntities), List.copyOf(b.entities), Set.copyOf(b.terrainRepairs))));
+                    Map.copyOf(b.blockEntities), List.copyOf(b.entities), Set.copyOf(b.terrainRepairs), List.copyOf(b.beds))));
             // The compact per-chunk representation owns copied NBT; retain no giant template object.
             return Map.copyOf(result);
         }
@@ -521,6 +608,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
         final List<BlockState> states = new ArrayList<>();
         final Map<Integer, CompoundTag> blockEntities = new HashMap<>();
         final List<Decoration> entities = new ArrayList<>();
+        final List<HumanResidenceSpawns.Bed> beds = new ArrayList<>();
         final Set<Integer> terrainRepairs = new HashSet<>();
     }
 
@@ -528,7 +616,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
     }
 
     private record Piece(long chunkKey, int[] positions, BlockState[] states, Map<Integer, CompoundTag> blockEntities,
-                         List<Decoration> entities, Set<Integer> terrainRepairs) {
+                         List<Decoration> entities, Set<Integer> terrainRepairs, List<HumanResidenceSpawns.Bed> beds) {
         void write(ChunkAccess chunk, boolean repair) {
             ChunkPos cp = chunk.getPos();
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

@@ -1,9 +1,39 @@
 {
-  "role_type": "reverie_dreams:huziwara_no_mokou",
-  "rare": true,
+  "beverages": [
+    "reverie_dreams:soju",
+    "reverie_dreams:pungent",
+    "reverie_dreams:bitter"
+  ],
   "budget": {
-    "min": 300,
-    "max": 600
+    "max": 600,
+    "min": 300
+  },
+  "chats": [
+    "reverie_dreams.role.huziwara_no_mokou.chat.0",
+    "reverie_dreams.role.huziwara_no_mokou.chat.1",
+    "reverie_dreams.role.huziwara_no_mokou.chat.2",
+    "reverie_dreams.role.huziwara_no_mokou.chat.3",
+    "reverie_dreams.role.huziwara_no_mokou.chat.4"
+  ],
+  "descriptions": [
+    "reverie_dreams.role.huziwara_no_mokou.description.0",
+    "reverie_dreams.role.huziwara_no_mokou.description.1",
+    "reverie_dreams.role.huziwara_no_mokou.description.2"
+  ],
+  "dislikes": [
+    "reverie_dreams:gourmet",
+    "reverie_dreams:expensive"
+  ],
+  "evaluation": {
+    "bad": "reverie_dreams.role.huziwara_no_mokou.evaluation.bad",
+    "exbad": "reverie_dreams.role.huziwara_no_mokou.evaluation.exbad",
+    "exgood": "reverie_dreams.role.huziwara_no_mokou.evaluation.exgood",
+    "good": "reverie_dreams.role.huziwara_no_mokou.evaluation.good",
+    "lackmoneyangry": "reverie_dreams.role.huziwara_no_mokou.evaluation.lackmoneyangry",
+    "lackmoneynormal": "reverie_dreams.role.huziwara_no_mokou.evaluation.lackmoneynormal",
+    "norm": "reverie_dreams.role.huziwara_no_mokou.evaluation.norm",
+    "repell": "reverie_dreams.role.huziwara_no_mokou.evaluation.repell",
+    "seenRepell": "reverie_dreams.role.huziwara_no_mokou.evaluation.seenRepell"
   },
   "likes": [
     "reverie_dreams:fiery",
@@ -12,22 +42,6 @@
     "reverie_dreams:flaming",
     "reverie_dreams:spicy"
   ],
-  "dislikes": [
-    "reverie_dreams:gourmet",
-    "reverie_dreams:expensive"
-  ],
-  "beverages": [
-    "reverie_dreams:soju",
-    "reverie_dreams:pungent",
-    "reverie_dreams:bitter"
-  ],
-  "chats": [
-    "reverie_dreams.role.huziwara_no_mokou.chat.0",
-    "reverie_dreams.role.huziwara_no_mokou.chat.1",
-    "reverie_dreams.role.huziwara_no_mokou.chat.2",
-    "reverie_dreams.role.huziwara_no_mokou.chat.3",
-    "reverie_dreams.role.huziwara_no_mokou.chat.4"
-  ],
   "orders": [
     "reverie_dreams.role.huziwara_no_mokou.order.0",
     "reverie_dreams.role.huziwara_no_mokou.order.1",
@@ -35,20 +49,6 @@
     "reverie_dreams.role.huziwara_no_mokou.order.3",
     "reverie_dreams.role.huziwara_no_mokou.order.4"
   ],
-  "descriptions": [
-    "reverie_dreams.role.huziwara_no_mokou.description.0",
-    "reverie_dreams.role.huziwara_no_mokou.description.1",
-    "reverie_dreams.role.huziwara_no_mokou.description.2"
-  ],
-  "evaluation": {
-    "exbad": "reverie_dreams.role.huziwara_no_mokou.evaluation.exbad",
-    "bad": "reverie_dreams.role.huziwara_no_mokou.evaluation.bad",
-    "norm": "reverie_dreams.role.huziwara_no_mokou.evaluation.norm",
-    "good": "reverie_dreams.role.huziwara_no_mokou.evaluation.good",
-    "exgood": "reverie_dreams.role.huziwara_no_mokou.evaluation.exgood",
-    "lackmoneyangry": "reverie_dreams.role.huziwara_no_mokou.evaluation.lackmoneyangry",
-    "lackmoneynormal": "reverie_dreams.role.huziwara_no_mokou.evaluation.lackmoneynormal",
-    "repell": "reverie_dreams.role.huziwara_no_mokou.evaluation.repell",
-    "seenRepell": "reverie_dreams.role.huziwara_no_mokou.evaluation.seenRepell"
-  }
+  "rare": true,
+  "role_type": "reverie_dreams:huziwara_no_mokou"
 }

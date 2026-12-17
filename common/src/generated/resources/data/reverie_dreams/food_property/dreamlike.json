@@ -1,5 +1,4 @@
 {
-  "registry_key": "reverie_dreams:dreamlike",
   "properties": {
     "values": [
       "reverie_dreams:ingredient/udumbara",
@@ -29,5 +28,6 @@
       "reverie_dreams:cuisine/mad_hatter_tea_party",
       "reverie_dreams:cuisine/peach_blossom_glaze_roll"
     ]
-  }
+  },
+  "registry_key": "reverie_dreams:dreamlike"
 }

@@ -23,7 +23,7 @@ public final class VideoPlayCommandService implements CommandService {
     public LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("play")
                 .then(
-                        Commands.argument("target", EntityArgument.entity())
+                        Commands.argument("target", EntityArgument.player())
                                 .then(
                                         Commands.argument("file", StringArgumentType.string())
                                                 .suggests(new DialogFiles.FilesSuggestionProvider())
@@ -50,12 +50,16 @@ public final class VideoPlayCommandService implements CommandService {
             if (soundEventId != null) {
                 soundEvent = SoundEvent.createVariableRangeEvent(soundEventId);
             }
-            context.getSource().sendSuccess(() -> Component.translatable("command.touhou.video.reload"), false);
-            DialogVideoAPI.play(player, file, soundEvent);
+            if (DialogVideoAPI.play(player, file, soundEvent) == null) {
+                context.getSource().sendFailure(Component.translatableWithFallback("command.touhou.video.failed", "Video playback failed. Check the file and server log."));
+                return 0;
+            }
             context.getSource().sendSuccess(() -> Component.translatable("command.touhou.video.load.done"), false);
+            return 1;
         } catch (Exception err) {
             log.error("Can't play video", err);
+            context.getSource().sendFailure(Component.translatableWithFallback("command.touhou.video.failed", "Video playback failed. Check the file and server log."));
         }
-        return 1;
+        return 0;
     }
 }

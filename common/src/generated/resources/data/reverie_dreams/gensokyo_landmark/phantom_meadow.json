@@ -1,8 +1,8 @@
 {
-  "order": 52,
   "kind": "region",
-  "x": 11072,
-  "z": 9648,
   "name": "landmark.reverie_dreams.phantom_meadow",
-  "note": "landmark.reverie_dreams.phantom_meadow.note"
+  "note": "landmark.reverie_dreams.phantom_meadow.note",
+  "order": 52,
+  "x": 11072,
+  "z": 9648
 }

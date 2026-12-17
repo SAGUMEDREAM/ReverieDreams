@@ -1,11 +1,5 @@
 {
   "variants": {
-    "facing=north,open=false": {
-      "model": "reverie_dreams:block/tansu"
-    },
-    "facing=north,open=true": {
-      "model": "reverie_dreams:block/tansu_open"
-    },
     "facing=east,open=false": {
       "model": "reverie_dreams:block/tansu",
       "y": 90
@@ -13,6 +7,12 @@
     "facing=east,open=true": {
       "model": "reverie_dreams:block/tansu_open",
       "y": 90
+    },
+    "facing=north,open=false": {
+      "model": "reverie_dreams:block/tansu"
+    },
+    "facing=north,open=true": {
+      "model": "reverie_dreams:block/tansu_open"
     },
     "facing=south,open=false": {
       "model": "reverie_dreams:block/tansu",

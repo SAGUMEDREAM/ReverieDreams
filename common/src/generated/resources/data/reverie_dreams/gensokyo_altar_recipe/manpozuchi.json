@@ -1,44 +1,44 @@
 {
   "core": {
-    "id": "minecraft:mace",
-    "count": 1
+    "count": 1,
+    "id": "minecraft:mace"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:manpozuchi"
   },
   "slots": [
     {
-      "id": "minecraft:gold_ingot",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:gold_ingot"
     },
     {
-      "id": "minecraft:end_rod",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:end_rod"
     },
     {
-      "id": "minecraft:iron_ingot",
-      "count": 2
+      "count": 2,
+      "id": "minecraft:iron_ingot"
     },
     {
-      "id": "minecraft:redstone",
-      "count": 8
+      "count": 8,
+      "id": "minecraft:redstone"
     },
     {
-      "id": "minecraft:copper_ingot",
-      "count": 7
+      "count": 7,
+      "id": "minecraft:copper_ingot"
     },
     {
-      "id": "minecraft:iron_nugget",
-      "count": 18
+      "count": 18,
+      "id": "minecraft:iron_nugget"
     },
     {
-      "id": "minecraft:diamond",
-      "count": 4
+      "count": 4,
+      "id": "minecraft:diamond"
     },
     {
-      "id": "minecraft:gold_nugget",
-      "count": 18
+      "count": 18,
+      "id": "minecraft:gold_nugget"
     }
-  ],
-  "output": {
-    "id": "reverie_dreams:manpozuchi",
-    "count": 1
-  }
+  ]
 }

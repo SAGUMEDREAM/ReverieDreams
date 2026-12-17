@@ -308,7 +308,7 @@ public final class NotaUtils {
             return fileListCache;
         try (var stream = Files.list(PATH)) {
             fileListCache = stream
-                    .filter(Files::isRegularFile)
+                    .filter(path -> Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS))
                     .filter(path -> path.getFileName().toString().toLowerCase().endsWith(".nbs"))
                     .map(path -> path.getFileName().toString())
                     .sorted(String.CASE_INSENSITIVE_ORDER)
@@ -318,6 +318,18 @@ public final class NotaUtils {
         } catch (Exception e) {
             log.warn("Failed to scan music directory", e);
             return new ArrayList<>();
+        }
+    }
+
+    public static boolean isAvailableSong(String filename) {
+        if (!getFileNames().contains(filename)) return false;
+        try {
+            Path root = PATH.toRealPath();
+            Path file = PATH.resolve(filename);
+            return Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && file.toRealPath().getParent().equals(root);
+        } catch (java.io.IOException | java.nio.file.InvalidPathException failure) {
+            return false;
         }
     }
 

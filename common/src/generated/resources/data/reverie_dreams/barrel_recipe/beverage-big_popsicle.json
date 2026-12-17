@@ -1,21 +1,21 @@
 {
+  "cost_time": 60,
   "materials": [
     {
-      "id": "minecraft:ice",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:ice"
     },
     {
-      "id": "minecraft:honey_bottle",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:honey_bottle"
     },
     {
-      "id": "minecraft:snowball",
-      "count": 1
+      "count": 1,
+      "id": "minecraft:snowball"
     }
   ],
   "output": {
-    "id": "reverie_dreams:beverage/big_popsicle",
-    "count": 1
-  },
-  "cost_time": 60
+    "count": 1,
+    "id": "reverie_dreams:beverage/big_popsicle"
+  }
 }

@@ -1,12 +1,15 @@
 {
-  "type": "minecraft:ore",
+  "type": "reverie_dreams:orb_ore",
   "config": {
     "discard_chance_on_air_exposure": 0.65,
     "size": 5,
     "targets": [
       {
         "state": {
-          "Name": "reverie_dreams:orb_ore"
+          "Name": "reverie_dreams:orb_ore",
+          "Properties": {
+            "color": "purple"
+          }
         },
         "target": {
           "predicate_type": "minecraft:tag_match",
@@ -15,7 +18,10 @@
       },
       {
         "state": {
-          "Name": "reverie_dreams:deepslate_orb_ore"
+          "Name": "reverie_dreams:deepslate_orb_ore",
+          "Properties": {
+            "color": "purple"
+          }
         },
         "target": {
           "predicate_type": "minecraft:tag_match",

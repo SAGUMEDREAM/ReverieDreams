@@ -1,8 +1,7 @@
 {
   "ingredient": "minecraft:wither_rose",
   "output": {
-    "id": "minecraft:black_dye",
-    "count": 2
-  },
-  "work": 8
+    "count": 2,
+    "id": "minecraft:black_dye"
+  }
 }

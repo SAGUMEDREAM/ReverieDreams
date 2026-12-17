@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.server;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.data.gensokyo.GensokyoLandmark;
 import cc.thonly.reverie_dreams.item.prop.GensokyoCompassItem;
 import cc.thonly.reverie_dreams.registry.content.GensokyoLandmarks;
@@ -40,7 +41,7 @@ public final class GensokyoCompassNavigation {
         if (player.level().isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
-        if (!player.level().dimension().equals(RDBuiltinLevels.GENSOKYO)) {
+        if (!GensokyoWorlds.isGensokyo(player.level())) {
             hide(player.getUUID());
             return;
         }

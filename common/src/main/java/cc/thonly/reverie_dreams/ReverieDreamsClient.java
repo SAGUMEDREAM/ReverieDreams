@@ -18,6 +18,7 @@ import cc.thonly.reverie_dreams.client.midi.MidiListenerAPIImpl;
 import cc.thonly.reverie_dreams.client.registry.RDBlockEntityRenderers;
 import cc.thonly.reverie_dreams.client.registry.RDEntityRenderers;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions;
+import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuInstancedRenderer;
 import cc.thonly.reverie_dreams.client.settings.ReverieSettingsScreen;
 import cc.thonly.reverie_dreams.registry.delegate.BlockDelegate;
 import dev.architectury.event.events.client.ClientLifecycleEvent;
@@ -25,7 +26,9 @@ import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.architectury.event.events.client.ClientTickEvent;
 import dev.architectury.platform.Platform;
 import dev.architectury.platform.client.ConfigurationScreenRegistry;
+import dev.architectury.registry.ReloadListenerRegistry;
 import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
+import net.minecraft.server.packs.PackType;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,6 +49,11 @@ public class ReverieDreamsClient {
         FumoAudioClient.initialize();
         RadioAudioClient.initialize();
         DanmakuRenderOptions.initialize();
+        ReloadListenerRegistry.register(PackType.CLIENT_RESOURCES,
+                (state, prepare, barrier, apply) -> barrier.wait(null).thenRunAsync(DanmakuInstancedRenderer::reset, apply),
+                ReverieDreams.id("danmaku_renderer"));
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> DanmakuInstancedRenderer.reset());
+        ClientLifecycleEvent.CLIENT_STOPPING.register(client -> DanmakuInstancedRenderer.reset());
         RDBlockEntityRenderers.initialize();
         RDEntityRenderers.initialize();
         RDKeyMappings.initialize();

@@ -1,18 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "key": {
+    "F": "minecraft:pink_dye",
+    "P": "minecraft:paper",
+    "S": "minecraft:stick"
+  },
   "pattern": [
     "SSS",
     "PFP",
     "SSS"
   ],
-  "key": {
-    "S": "minecraft:stick",
-    "P": "minecraft:paper",
-    "F": "minecraft:pink_dye"
-  },
   "result": {
-    "id": "reverie_dreams:sakura_byobu",
-    "count": 1
+    "id": "reverie_dreams:sakura_byobu"
   }
 }

@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.mixin.entity;
 
 import cc.thonly.reverie_dreams.loot.CoinDrops;
+import cc.thonly.reverie_dreams.loot.RDLootModifies;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,7 +26,9 @@ public abstract class CoinDeathLootMixin {
         if (reverieDreams$coinLootHandled || !victim.isDeadOrDying())
             return;
         reverieDreams$coinLootHandled = true;
-        if (shouldDropLoot(level))
+        if (shouldDropLoot(level)) {
             CoinDrops.drop(level, victim, source);
+            RDLootModifies.dropSupplementalLoot(level, victim, source);
+        }
     }
 }

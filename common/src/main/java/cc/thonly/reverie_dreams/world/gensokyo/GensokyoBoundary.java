@@ -46,7 +46,7 @@ public final class GensokyoBoundary {
     }
 
     public static boolean applies(Level level) {
-        return level.dimension().equals(RDBuiltinLevels.GENSOKYO) && GensokyoFeature.isEnabled();
+        return GensokyoWorlds.isGensokyo(level);
     }
 
     /**
@@ -57,7 +57,7 @@ public final class GensokyoBoundary {
     }
 
     public static boolean isOutsideMap(ServerLevel level, BlockPos pos) {
-        if (!level.dimension().equals(RDBuiltinLevels.GENSOKYO)) {
+        if (!GensokyoWorlds.isGensokyo(level)) {
             return false;
         }
         GensokyoMapData map = GensokyoMapLoader.get(GensokyoChunkGenerator.DEFAULT_MAP);

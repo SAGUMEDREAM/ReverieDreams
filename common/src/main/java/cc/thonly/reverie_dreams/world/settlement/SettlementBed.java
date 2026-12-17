@@ -101,6 +101,8 @@ final class SettlementBed {
         List<BlockPos> candidates = List.of(
                 parts.foot().relative(parts.facing().getOpposite()),
                 parts.foot().relative(side),
+                parts.foot().relative(side.getOpposite()),
+                parts.head().relative(side),
                 parts.head().relative(side.getOpposite()),
                 parts.head().relative(parts.facing())
         );
@@ -111,6 +113,15 @@ final class SettlementBed {
             }
         }
         return List.copyOf(loaded);
+    }
+
+    static List<BlockPos> humanApproaches(ServerLevel level, BlockPos head) {
+        List<BlockPos> standing = new ArrayList<>();
+        for (BlockPos candidate : approaches(level, head)) {
+            BlockPos node = HumanDoorPassage.standingNode(level, candidate);
+            if (node != null && !standing.contains(node)) standing.add(node);
+        }
+        return List.copyOf(standing);
     }
 
     private static Inspection inspect(ServerLevel level, BlockPos head) {

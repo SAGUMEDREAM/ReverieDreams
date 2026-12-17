@@ -20,7 +20,7 @@ final class GensokyoVillageGrounds {
     private final int Y;
     private static final String MARKER="human-village-ground-v2";
     private final Map<Long,List<BlockPos>> chunks=new HashMap<>();
-    private final Set<Long> columns=new HashSet<>(), passages=new HashSet<>();
+    private final Set<Long> columns=new HashSet<>(), passages=new HashSet<>(), tracks=new HashSet<>();
 
     GensokyoVillageGrounds(ServerLevel level,GensokyoMapData map,List<GensokyoMapData.Anchor> houses,
                           Map<Identifier,BoundingBox> bounds, GensokyoVillageRiverStreet street) {
@@ -71,6 +71,7 @@ final class GensokyoVillageGrounds {
                     }
                     if(road) for(long key:strip) {
                         var q=BlockPos.of(key);passages.add(key);add(map,occupied,q.getX(),q.getZ());
+                        if(q.getX()==p.getX() || q.getZ()==p.getZ())tracks.add(key);
                     }
                 }
             }
@@ -105,7 +106,8 @@ final class GensokyoVillageGrounds {
             // Authored steps, floor tiles, plants and player blocks take precedence over a ground apron.
             if(!chunk.getBlockState(p).is(Blocks.GRASS_BLOCK) || !chunk.getBlockState(p.above()).isAir()
                     || !chunk.getBlockState(p.above(2)).isAir()) continue;
-            chunk.setBlockState(p,Blocks.GRAVEL.defaultBlockState(),Block.UPDATE_NONE);
+            var surface = tracks.contains(column(p.getX(),p.getZ())) ? Blocks.PACKED_MUD : Blocks.GRAVEL;
+            chunk.setBlockState(p,surface.defaultBlockState(),Block.UPDATE_NONE);
         }
         GensokyoStructureChunkState.mark(chunk,MARKER);chunk.markUnsaved();
     }

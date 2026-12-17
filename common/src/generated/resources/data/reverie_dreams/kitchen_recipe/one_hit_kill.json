@@ -1,22 +1,22 @@
 {
-  "recipe_type": "reverie_dreams:grill",
+  "cost_time": 9.0,
   "ingredients": [
     {
-      "id": "reverie_dreams:ingredient/wild_boar_meat",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/wild_boar_meat"
     },
     {
-      "id": "reverie_dreams:ingredient/venison",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/venison"
     },
     {
-      "id": "reverie_dreams:ingredient/onion",
-      "count": 1
+      "count": 1,
+      "id": "reverie_dreams:ingredient/onion"
     }
   ],
   "output": {
-    "id": "reverie_dreams:cuisine/one_hit_kill",
-    "count": 1
+    "count": 1,
+    "id": "reverie_dreams:cuisine/one_hit_kill"
   },
-  "cost_time": 9.0
+  "recipe_type": "reverie_dreams:grill"
 }

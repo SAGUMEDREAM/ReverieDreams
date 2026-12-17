@@ -5,8 +5,11 @@
       "bonus_rolls": 0.0,
       "conditions": [
         {
-          "chance": 0.25,
-          "condition": "minecraft:random_chance"
+          "block": "reverie_dreams:deepslate_orb_ore",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "color": "red"
+          }
         }
       ],
       "entries": [
@@ -21,24 +24,11 @@
       "bonus_rolls": 0.0,
       "conditions": [
         {
-          "chance": 0.25,
-          "condition": "minecraft:random_chance"
-        }
-      ],
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "reverie_dreams:blue_orb"
-        }
-      ],
-      "rolls": 1.0
-    },
-    {
-      "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "chance": 0.25,
-          "condition": "minecraft:random_chance"
+          "block": "reverie_dreams:deepslate_orb_ore",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "color": "yellow"
+          }
         }
       ],
       "entries": [
@@ -53,8 +43,11 @@
       "bonus_rolls": 0.0,
       "conditions": [
         {
-          "chance": 0.25,
-          "condition": "minecraft:random_chance"
+          "block": "reverie_dreams:deepslate_orb_ore",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "color": "green"
+          }
         }
       ],
       "entries": [
@@ -69,37 +62,33 @@
       "bonus_rolls": 0.0,
       "conditions": [
         {
-          "chance": 0.25,
-          "condition": "minecraft:random_chance"
+          "block": "reverie_dreams:deepslate_orb_ore",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "color": "blue"
+          }
         }
       ],
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "reverie_dreams:purple_orb"
+          "name": "reverie_dreams:blue_orb"
         }
       ],
       "rolls": 1.0
     },
     {
       "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "reverie_dreams:deepslate_orb_ore",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "color": "purple"
+          }
+        }
+      ],
       "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "reverie_dreams:red_orb"
-        },
-        {
-          "type": "minecraft:item",
-          "name": "reverie_dreams:blue_orb"
-        },
-        {
-          "type": "minecraft:item",
-          "name": "reverie_dreams:yellow_orb"
-        },
-        {
-          "type": "minecraft:item",
-          "name": "reverie_dreams:green_orb"
-        },
         {
           "type": "minecraft:item",
           "name": "reverie_dreams:purple_orb"

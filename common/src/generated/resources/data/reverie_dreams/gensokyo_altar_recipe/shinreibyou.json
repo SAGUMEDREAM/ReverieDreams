@@ -1,51 +1,51 @@
 {
   "core": {
-    "id": "reverie_dreams:role_card",
-    "count": 1
-  },
-  "slots": [
-    {
-      "id": "reverie_dreams:point",
-      "count": 14
-    },
-    {
-      "id": "reverie_dreams:point",
-      "count": 15
-    },
-    {
-      "id": "minecraft:soul_sand",
-      "count": 38
-    },
-    {
-      "id": "reverie_dreams:point",
-      "count": 16
-    },
-    {
-      "id": "reverie_dreams:power",
-      "count": 18
-    },
-    {
-      "id": "minecraft:rotten_flesh",
-      "count": 18
-    },
-    {
-      "id": "reverie_dreams:power",
-      "count": 19
-    },
-    {
-      "id": "reverie_dreams:power",
-      "count": 20
-    }
-  ],
-  "output": {
-    "id": "reverie_dreams:role_card",
     "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "output": {
     "components": {
+      "minecraft:dyed_color": 16775603,
       "minecraft:item_name": {
         "translate": "reverie_dreams.shinreibyou_role_card"
       },
-      "minecraft:dyed_color": 16775603,
       "reverie_dreams:role_card_id": "reverie_dreams:shinreibyou"
+    },
+    "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "slots": [
+    {
+      "count": 14,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 15,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 38,
+      "id": "minecraft:soul_sand"
+    },
+    {
+      "count": 16,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 18,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 18,
+      "id": "minecraft:rotten_flesh"
+    },
+    {
+      "count": 19,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 20,
+      "id": "reverie_dreams:power"
     }
-  }
+  ]
 }

@@ -42,7 +42,7 @@ public final class NPCPlan {
                     throw new IllegalArgumentException("Transfer steps use dyeItem/count");
                 requireItemCount(step, "dyeItem", "count");
             } else {
-                if (step.has("dyeItem") || step.has("count"))
+                if (step.has("item") || step.has("dyeItem") || step.has("count"))
                     throw new IllegalArgumentException("Work steps use target_item/target_count");
                 if (step.has("target_count") || step.has("target_item") || step.has("target_entity")) {
                     if (skill.equals("breed_animals")) {
@@ -62,7 +62,13 @@ public final class NPCPlan {
     }
 
     private static void requireItemCount(JsonObject step, String item, String count) {
-        String id = step.get(item).getAsString();
+        String key = item.equals("dyeItem") && step.has("item") ? "item" : item;
+        if (!step.has(key) || !step.has(count))
+            throw new IllegalArgumentException("Missing item/quantity");
+        if (item.equals("dyeItem") && step.has("item") && step.has("dyeItem")
+                && !step.get("item").equals(step.get("dyeItem")))
+            throw new IllegalArgumentException("Conflicting item fields");
+        String id = step.get(key).getAsString();
         int amount = step.get(count).getAsInt();
         if (!id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+") || amount < 1 || amount > 1024 || step.get(count).getAsDouble() != amount) {
             throw new IllegalArgumentException("Invalid dyeItem/quantity");
