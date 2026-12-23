@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.weapon;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.item.base.IDanmakuItem;
@@ -36,8 +37,9 @@ public class TrumpetGun extends Item implements IDanmakuItem {
                 return InteractionResult.FAIL;
             }
             ServerLevel serverWorld = (ServerLevel) world;
-            float pitch = user.getXRot();
-            float yaw = user.getYRot();
+            var aim = DanmakuCombat.Aim.from(user, user.getEyePosition());
+            float pitch = aim.pitch();
+            float yaw = aim.yaw();
             boolean[] fired = {false};
             DelayedTask.repeat(world.getServer(), 3, 2, () -> {
                 if (!player.isAlive() || player.isRemoved() || player.level() != serverWorld || player.getItemInHand(hand) != stack) {

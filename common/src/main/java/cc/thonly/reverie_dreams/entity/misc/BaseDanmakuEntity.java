@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.entity.misc;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryFlight;
 import cc.thonly.reverie_dreams.api.entity.type.FriendlyFaction;
 import cc.thonly.reverie_dreams.util.GrazeHandler;
@@ -234,6 +235,7 @@ public abstract class BaseDanmakuEntity extends ThrowableItemProjectile {
     @Override
     protected boolean canHitEntity(Entity target) {
         return super.canHitEntity(target)
+                && DanmakuCombat.canHit(this, target)
                 && (this.playerTrajectoryFlight == null || this.playerTrajectoryFlight.canHit(target, this.getOwner()));
     }
 

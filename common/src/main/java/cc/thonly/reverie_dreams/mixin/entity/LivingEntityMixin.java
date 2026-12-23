@@ -336,6 +336,24 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
     @Unique private long reverie_dreams$nextScytheDrain;
 
     @Inject(method = "actuallyHurt", at = @At("HEAD"))
+    private void reverie_dreams$beforeSpellDamage(ServerLevel level, DamageSource source, float amount, CallbackInfo ci,
+            @Share("spellHealth") LocalFloatRef before) {
+        if ((Object) this instanceof net.minecraft.server.level.ServerPlayer player) {
+            before.set(player.getHealth() + player.getAbsorptionAmount());
+        }
+    }
+
+    @Inject(method = "actuallyHurt", at = @At("RETURN"))
+    private void reverie_dreams$afterSpellDamage(ServerLevel level, DamageSource source, float amount, CallbackInfo ci,
+            @Share("spellHealth") LocalFloatRef before) {
+        if ((Object) this instanceof net.minecraft.server.level.ServerPlayer player
+                && before.get() > player.getHealth() + player.getAbsorptionAmount()) {
+            var score = cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat.score(player);
+            if (score != null) score.hit();
+        }
+    }
+
+    @Inject(method = "actuallyHurt", at = @At("HEAD"))
     private void reverie_dreams$beforeScytheHit(ServerLevel level, DamageSource source, float amount, CallbackInfo ci,
             @Share("scytheHealth") LocalFloatRef before) {
         LivingEntity target = (LivingEntity)(Object)this;

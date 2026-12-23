@@ -1,4 +1,5 @@
 import http from "node:http";
+import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { copyFile, mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
@@ -9,7 +10,10 @@ import { createAuth } from "./auth.mjs";
 import { SaveSessions } from "./save-sessions.mjs";
 import { writeAtomic } from "./atomic-file.mjs";
 import { assertRoadResizeSafe, validateRoadNetwork } from "./road-network.mjs";
-import { runtimeLayerFilesFor, decodeRawSurfaceLayer } from "./runtime-layer-format.mjs";
+import { validateAuthorMap, validateUnderground } from "./author-validation.mjs";
+import { createAuthorApi } from "./author-api.mjs";
+import { exclusive, clearAbandonedLock, digest } from "./author-storage.mjs";
+import { assertAuthorIdle } from "./author-file-set.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..");
@@ -21,9 +25,9 @@ const sourcePath = sourceOverride
   ? (path.extname(sourceOverride).toLowerCase() === ".json"
     ? sourceOverride
     : path.join(sourceOverride, "map.json"))
-  : path.join(repoRoot, "map_source", "gensokyo", "map.json");
+  : path.join(repoRoot, ".agent", "workspaces", "gensokyo-author", "source", "map.json");
 const undergroundSourcePath = path.join(path.dirname(sourcePath), "underground.json");
-const runtimePath = path.join(
+const runtimePath = process.env.GENSOYO_EDITOR_RUNTIME ? path.resolve(process.env.GENSOYO_EDITOR_RUNTIME) : path.join(
   repoRoot,
   "common",
   "src",
@@ -34,7 +38,6 @@ const runtimePath = path.join(
   "gensokyo",
   "map.json",
 );
-const undergroundRuntimePath = path.join(path.dirname(runtimePath), "underground.json");
 const structureDir = path.join(
   repoRoot,
   "common",
@@ -77,6 +80,17 @@ const MAX_MAP_SIZE = Math.max(4096, Number(process.env.GENSOYO_EDITOR_MAX_MAP_SI
 const MAX_MAP_CELLS = Math.max(MAX_MAP_SIZE, Number(process.env.GENSOYO_EDITOR_MAX_MAP_CELLS) || 134_217_728);
 const LAYER_NAMES = ["heightmap", "biomes", "surfaces"];
 const collabClients = new Map();
+const authorApi = createAuthorApi({sourceMap:sourcePath,runtimeMap:runtimePath,templates:dataRoot,
+  beforeWrite(){
+    if(saveSessions.current || workingRevision!==committedRevision || collabClients.size)
+      throw new Error("旧编辑器存在在线协作或未保存修改，请保存并断开协作后再继续");
+  },
+  async onSaved(){
+    await invalidateLayerCaches();
+    committedRevision=bumpWorkingRevision();lastSaveKind="author";
+    invalidateCollabMeta();await persistRevision();
+  },
+});
 const collabEvents = [];
 const COLLAB_EVENT_LIMIT = 2000;
 let collabSequence = 0;
@@ -395,19 +409,46 @@ async function applyCollabMetaPayload(payload) {
   return { applied, conflicts, appliedAny };
 }
 
+async function invalidateLayerCaches(){
+  // Cached raw-layer views must not survive an out-of-band author checkpoint.
+  let map;try{map=JSON.parse(await readFile(sourcePath,"utf8"));}catch(error){if(error.code!=="ENOENT")throw error;}
+  if(!map?.layers)return;
+  const dir=path.dirname(sourcePath),names=await readdir(dir);
+  for(const layer of Object.values(map.layers))for(const name of names){
+    if(name===`${layer}.gz` || (name.startsWith(`${layer}.overview`)&&/^\d+\.bin$/.test(name.slice(`${layer}.overview`.length))))
+      await rm(path.join(dir,name),{force:true});
+  }
+}
+
+async function sourceSignature(){
+  let bytes;try{bytes=await readFile(sourcePath);}catch(e){if(e.code==='ENOENT')return null;throw e;}
+  const map=JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/,'')),entries=[digest(bytes)];
+  for(const name of [...LAYER_NAMES.map(n=>layerFilename(map,n)),"underground.json"].filter(Boolean)){
+    try{const s=await stat(path.join(path.dirname(sourcePath),name));entries.push([name,s.size,s.mtimeMs,s.ctimeMs,s.ino]);}
+    catch(e){if(e.code!=='ENOENT')throw e;entries.push([name,null]);}
+  }
+  return digest(Buffer.from(JSON.stringify(entries)));
+}
+
 async function loadRevision() {
+  let savedSignature;
   try {
     const data = JSON.parse(await readFile(revisionPath, "utf8"));
     committedRevision = Number.isInteger(data?.revision) && data.revision >= 0 ? data.revision : 0;
+    savedSignature=data?.sourceSignature;
   } catch {
     committedRevision = 0;
   }
   workingRevision = committedRevision;
+  // Detect an offline publication, or a crash after publication but before the revision receipt.
+  if(savedSignature!==undefined && savedSignature!==await sourceSignature()){
+    workingRevision=++committedRevision;await invalidateLayerCaches();await persistRevision();
+  } else if(savedSignature===undefined)await persistRevision();
 }
 
 async function persistRevision() {
   await mkdir(path.dirname(revisionPath), { recursive: true });
-  await writeAtomic(revisionPath, `${JSON.stringify({ revision: committedRevision }, null, 2)}\n`);
+  await writeAtomic(revisionPath, `${JSON.stringify({ revision: committedRevision, sourceSignature:await sourceSignature() }, null, 2)}\n`);
 }
 
 function bumpWorkingRevision() {
@@ -436,6 +477,7 @@ function rejectIfSaving(res) {
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
@@ -534,237 +576,8 @@ async function writeMapToDisk(file, map) {
   await writeAtomic(file, `${JSON.stringify(clean, null, 2)}\n`);
 }
 
-function asInt(value) {
-  return Number.isInteger(value) ? value : null;
-}
-
 function validateMap(map) {
-  const errors = [];
-  const fail = (message) => errors.push(message);
-
-  if (!map || typeof map !== "object" || Array.isArray(map)) {
-    return ["map 必须是一个 JSON 对象"];
-  }
-
-  if (map.format_version !== 1) {
-    fail(`不支持的 format_version: ${map.format_version}`);
-  }
-  if (asInt(map.map_version) === null || map.map_version < 1) {
-    fail("map_version 必须是 >= 1 的整数");
-  }
-  if (typeof map.id !== "string" || map.id.length === 0) {
-    fail("id 必须是非空字符串");
-  }
-
-  const width = asInt(map.width);
-  const depth = asInt(map.depth);
-  if (width === null || width <= 0) fail("width 必须是正整数");
-  if (depth === null || depth <= 0) fail("depth 必须是正整数");
-  if (width !== null && width > MAX_MAP_SIZE) fail(`width 不能超过 ${MAX_MAP_SIZE}`);
-  if (depth !== null && depth > MAX_MAP_SIZE) fail(`depth 不能超过 ${MAX_MAP_SIZE}`);
-  if (errors.length > 0) return errors;
-
-  const cells = width * depth;
-  if (!Number.isSafeInteger(cells) || cells > MAX_MAP_CELLS) {
-    return [`地图太大: ${width}x${depth}，总格数上限 ${MAX_MAP_CELLS}`];
-  }
-
-  if (!Array.isArray(map.origin) || map.origin.length !== 2 || map.origin.some((v) => asInt(v) === null)) {
-    fail("origin 必须是 2 个整数");
-  }
-
-  const minY = asInt(map.min_y);
-  const worldHeight = asInt(map.world_height);
-  const seaLevel = asInt(map.sea_level);
-  if (minY === null) fail("min_y 必须是整数");
-  if (worldHeight === null || worldHeight <= 0) fail("world_height 必须是正整数");
-  if (seaLevel === null) fail("sea_level 必须是整数");
-  if (minY !== null && worldHeight !== null && seaLevel !== null) {
-    if (seaLevel < minY || seaLevel >= minY + worldHeight) {
-      fail("sea_level 必须在地图高度范围内");
-    }
-  }
-  if (map.biome_transition !== undefined) {
-    const transition = asInt(map.biome_transition);
-    if (transition === null || transition < 0 || transition > 64) {
-      fail("biome_transition 必须是 0..64 的整数");
-    }
-  }
-  if (Array.isArray(map.anchors)) {
-    for (const anchor of map.anchors) {
-      if (anchor?.scale !== undefined
-          && (!Number.isFinite(Number(anchor.scale)) || Number(anchor.scale) < 0.25 || Number(anchor.scale) > 4)) {
-        fail("anchor.scale 必须在 0.25..4 之间");
-      }
-    }
-  }
-
-  const hasLayers = map.layers !== null && typeof map.layers === "object" && !Array.isArray(map.layers);
-  const checkLayer = (name, value, maxValue, allowNegativeSentinel = false) => {
-    if (!Array.isArray(value)) {
-      fail(`${name} 必须是数组`);
-      return;
-    }
-    if (value.length !== cells) {
-      fail(`${name} 长度应为 ${cells}，实际为 ${value.length}`);
-      return;
-    }
-    for (let i = 0; i < value.length; i++) {
-      const v = value[i];
-      if (!Number.isInteger(v)) {
-        fail(`${name}[${i}] 不是整数`);
-        return;
-      }
-      if (allowNegativeSentinel && v === -32768) continue;
-      if (v < 0 || v > maxValue) {
-        fail(`${name}[${i}] 超出范围 0..${maxValue}`);
-        return;
-      }
-    }
-  };
-
-  if (Array.isArray(map.biome_palette)) {
-    if (map.biome_palette.length === 0) fail("biome_palette 不能为空");
-    if (!hasLayers) {
-      checkLayer("biomes", map.biomes, Math.max(0, map.biome_palette.length - 1));
-    }
-  } else {
-    fail("biome_palette 必须是数组");
-  }
-
-  if (Array.isArray(map.surface_palette)) {
-    if (map.surface_palette.length === 0) fail("surface_palette 不能为空");
-    if (!hasLayers) {
-      checkLayer("surfaces", map.surfaces, Math.max(0, map.surface_palette.length - 1));
-    }
-  } else {
-    fail("surface_palette 必须是数组");
-  }
-
-  if (hasLayers) {
-    for (const name of LAYER_NAMES) {
-      const filename = map.layers[name];
-      if (typeof filename !== "string" || filename.length === 0) {
-        fail(`layers.${name} 必须是非空文件名`);
-      } else if (filename.includes("..") || filename.startsWith("/")) {
-        fail(`layers.${name} 包含非法路径: ${filename}`);
-      }
-    }
-  } else if (minY !== null && worldHeight !== null) {
-    if (!Array.isArray(map.heights)) {
-      fail("heights 必须是数组");
-    } else if (map.heights.length !== cells) {
-      fail(`heights 长度应为 ${cells}，实际为 ${map.heights.length}`);
-    } else {
-      const maxY = minY + worldHeight - 1;
-      for (let i = 0; i < map.heights.length; i++) {
-        const v = map.heights[i];
-        if (!Number.isInteger(v)) {
-          fail(`heights[${i}] 不是整数`);
-          break;
-        }
-        if (v !== -32768 && (v < minY || v > maxY)) {
-          fail(`heights[${i}]=${v} 超出 ${minY}..${maxY}`);
-          break;
-        }
-      }
-    }
-  }
-
-  const originX = Array.isArray(map.origin) ? asInt(map.origin[0]) : null;
-  const originZ = Array.isArray(map.origin) ? asInt(map.origin[1]) : null;
-  const inside = (x, z) =>
-    originX !== null &&
-    originZ !== null &&
-    x >= originX &&
-    x < originX + width &&
-    z >= originZ &&
-    z < originZ + depth;
-
-  const spawnPos = map.spawn && Array.isArray(map.spawn.pos) ? map.spawn.pos : null;
-  if (!spawnPos || spawnPos.length !== 3 || spawnPos.some((v) => asInt(v) === null)) {
-    fail("spawn.pos 必须是 3 个整数");
-  } else {
-    if (!inside(spawnPos[0], spawnPos[2])) {
-      fail("spawn 必须在地图范围内");
-    }
-    if (minY !== null && worldHeight !== null) {
-      const maxY = minY + worldHeight;
-      if (spawnPos[1] < minY || spawnPos[1] > maxY) {
-        fail(`spawn Y 必须在 ${minY}..${maxY} 内`);
-      }
-    }
-  }
-
-  if (map.anchors !== undefined) {
-    if (!Array.isArray(map.anchors)) {
-      fail("anchors 必须是数组");
-    } else {
-      map.anchors.forEach((anchor, index) => {
-        if (!anchor || typeof anchor !== "object") {
-          fail(`anchors[${index}] 必须是对象`);
-          return;
-        }
-        if (typeof anchor.id !== "string" || anchor.id.length === 0) {
-          fail(`anchors[${index}].id 必须是非空字符串`);
-        }
-        const pos = Array.isArray(anchor.pos) ? anchor.pos : null;
-        if (!pos || pos.length !== 3 || pos.some((v) => asInt(v) === null)) {
-          fail(`anchors[${index}].pos 必须是 3 个整数`);
-          return;
-        }
-        if (!inside(pos[0], pos[2])) {
-          fail(`anchors[${index}] 必须在地图范围内`);
-        }
-      });
-    }
-  }
-
-  errors.push(...validateRoadNetwork(map));
-  return errors;
-}
-
-function validateUnderground(map, data) {
-  const errors = [];
-  if (!data || typeof data !== "object" || Array.isArray(data)) {
-    return ["underground 必须是一个 JSON 对象"];
-  }
-  if (data.format_version !== 1) {
-    errors.push(`不支持的 underground format_version: ${data.format_version}`);
-  }
-  if (!Array.isArray(data.blocks)) {
-    return [...errors, "underground.blocks 必须是数组"];
-  }
-  if (data.blocks.length > 5000000) {
-    return [...errors, "underground.blocks 数量过大（上限 5,000,000）"];
-  }
-  const minY = map.min_y;
-  const maxY = map.min_y + map.world_height - 1;
-  for (let i = 0; i < data.blocks.length; i++) {
-    const entry = data.blocks[i];
-    if (!entry || typeof entry !== "object") {
-      errors.push(`blocks[${i}] 不是对象`);
-      break;
-    }
-    if (typeof entry.block !== "string" || entry.block.length === 0) {
-      errors.push(`blocks[${i}].block 必须是非空方块 ID`);
-      break;
-    }
-    const pos = entry.pos;
-    if (!Array.isArray(pos) || pos.length !== 3 || pos.some((value) => !Number.isInteger(value))) {
-      errors.push(`blocks[${i}].pos 必须是 3 个整数`);
-      break;
-    }
-    if (pos[0] < 0 || pos[0] >= map.width || pos[2] < 0 || pos[2] >= map.depth) {
-      errors.push(`blocks[${i}] 在地图水平范围外`);
-      break;
-    }
-    if (pos[1] < minY || pos[1] > maxY) {
-      errors.push(`blocks[${i}] Y 超出维度高度`);
-      break;
-    }
-  }
-  return errors;
+  return validateAuthorMap(map,{maxMapSize:MAX_MAP_SIZE,maxMapCells:MAX_MAP_CELLS});
 }
 
 async function pruneBackups() {
@@ -1102,169 +915,6 @@ async function validateLayerFiles(map, directory) {
   return errors;
 }
 
-async function copyLayerFiles(map, sourceDir, targetDir) {
-  if (!map.layers || typeof map.layers !== "object") {
-    return;
-  }
-  await mkdir(targetDir, { recursive: true });
-  for (const name of LAYER_NAMES) {
-    const filename = layerFilename(map, name);
-    if (!filename) {
-      continue;
-    }
-    await copyFile(path.join(sourceDir, filename), path.join(targetDir, filename));
-  }
-}
-
-function packPalette4(raw, expected, elementSize) {
-  const packed = Buffer.alloc((expected + 1) >> 1);
-  for (let i = 0; i < expected; i++) {
-    const value = elementSize === 2 ? raw.readUInt16LE(i * 2) : raw[i];
-    if (value > 15) {
-      throw new Error(`palette index ${value} at ${i} does not fit 4 bits`);
-    }
-    if ((i & 1) === 0) {
-      packed[i >> 1] = value << 4;
-    } else {
-      packed[i >> 1] |= value;
-    }
-  }
-  return packed;
-}
-
-function unpackPalette4(packed, expected) {
-  if (packed.length !== ((expected + 1) >> 1)) {
-    throw new Error(`palette4 size mismatch: expected ${(expected + 1) >> 1}, got ${packed.length}`);
-  }
-  const out = Buffer.alloc(expected);
-  for (let i = 0; i < expected; i++) {
-    const value = packed[i >> 1];
-    out[i] = (i & 1) === 0 ? (value >> 4) & 15 : value & 15;
-  }
-  return out;
-}
-
-async function writeCompressedRuntime(map, sourceDir, targetDir) {
-  const width = map.width;
-  const depth = map.depth;
-  const expected = width * depth;
-  const sourceFiles = Object.fromEntries(LAYER_NAMES.map((name) => [name, layerFilename(map, name)]));
-  const heightRaw = await readFile(path.join(sourceDir, sourceFiles.heightmap));
-  const surfaceRaw = await readFile(path.join(sourceDir, sourceFiles.surfaces));
-  const biomeRaw = await readFile(path.join(sourceDir, sourceFiles.biomes));
-  if (heightRaw.length !== expected * 2 || surfaceRaw.length !== expected * 2 || biomeRaw.length !== expected) {
-    throw new Error("source layers are not the expected raw sizes");
-  }
-
-  const delta = Buffer.alloc(expected * 2);
-  for (let z = 0; z < depth; z++) {
-    for (let x = 0; x < width; x++) {
-      const i = z * width + x;
-      const value = heightRaw.readInt16LE(i * 2);
-      const previous = z === 0 ? 0 : heightRaw.readInt16LE((i - width) * 2);
-      delta.writeInt16LE(z === 0 ? value : value - previous, i * 2);
-    }
-  }
-  await mkdir(targetDir, { recursive: true });
-  const runtimeLayers = runtimeLayerFilesFor(map);
-  await writeAtomic(path.join(targetDir, runtimeLayers.heightmap), gzipSync(delta, { level: 6 }));
-  await writeAtomic(
-    path.join(targetDir, runtimeLayers.surfaces),
-    gzipSync(runtimeLayers.surfaces.includes(".pal4") ? packPalette4(surfaceRaw, expected, 2) : surfaceRaw, { level: 6 }),
-  );
-  if (runtimeLayers.biomes.includes(".pal4")) {
-    await writeAtomic(
-      path.join(targetDir, runtimeLayers.biomes),
-      gzipSync(packPalette4(biomeRaw, expected, 1), { level: 6 }),
-    );
-  } else {
-    await writeAtomic(path.join(targetDir, runtimeLayers.biomes), gzipSync(biomeRaw, { level: 6 }));
-  }
-
-  const runtimeMap = structuredClone(map);
-  runtimeMap.layers = { ...runtimeLayers };
-  await writeMapToDisk(path.join(targetDir, "map.json"), runtimeMap);
-
-  for (const name of ["heightmap.bin", "biomes.bin", "biomes.pal4.gz", "surfaces.bin", "biomes.bin.gz", "surfaces.pal4.gz", "surfaces.bin.gz"] ) {
-    if (Object.values(runtimeLayers).includes(name)) continue;
-    try {
-      await rm(path.join(targetDir, name), { force: true });
-    } catch {
-      // Ignore missing legacy raw files.
-    }
-  }
-  return runtimeMap;
-}
-
-async function readCompressedRuntimeLayers(directory, map) {
-  const width = map.width;
-  const depth = map.depth;
-  const expected = width * depth;
-  const names = {};
-  for (const name of LAYER_NAMES) {
-    names[name] = layerFilename(map, name);
-  }
-
-  const heightPacked = await readFile(path.join(directory, names.heightmap));
-  let heightRaw;
-  if (names.heightmap.endsWith(".gz") && names.heightmap.includes("delta")) {
-    const delta = gunzipSync(heightPacked);
-    if (delta.length !== expected * 2) {
-      throw new Error(`delta heightmap size mismatch: ${delta.length}`);
-    }
-    heightRaw = Buffer.alloc(expected * 2);
-    for (let z = 0; z < depth; z++) {
-      for (let x = 0; x < width; x++) {
-        const i = z * width + x;
-        const value = z === 0
-          ? delta.readInt16LE(i * 2)
-          : heightRaw.readInt16LE((i - width) * 2) + delta.readInt16LE(i * 2);
-        heightRaw.writeInt16LE(value, i * 2);
-      }
-    }
-  } else {
-    if (heightPacked.length !== expected * 2) {
-      throw new Error(`heightmap size mismatch: ${heightPacked.length}`);
-    }
-    heightRaw = heightPacked;
-  }
-
-  const surfacePacked = await readFile(path.join(directory, names.surfaces));
-  let surfaceRaw;
-  if (names.surfaces.includes(".pal4")) {
-    const indices = unpackPalette4(gunzipSync(surfacePacked), expected);
-    surfaceRaw = Buffer.alloc(expected * 2);
-    for (let i = 0; i < expected; i++) {
-      surfaceRaw.writeUInt16LE(indices[i], i * 2);
-    }
-  } else {
-    surfaceRaw = decodeRawSurfaceLayer(surfacePacked, expected, names.surfaces);
-  }
-
-  const biomePacked = await readFile(path.join(directory, names.biomes));
-  const biomeRaw = names.biomes.includes(".pal4")
-    ? unpackPalette4(gunzipSync(biomePacked), expected)
-    : names.biomes.endsWith(".gz")
-      ? gunzipSync(biomePacked)
-      : biomePacked;
-  if (biomeRaw.length !== expected) {
-    throw new Error(`biomes size mismatch: ${biomeRaw.length}`);
-  }
-  return { heightRaw, surfaceRaw, biomeRaw };
-}
-
-async function copyUnderground(from, to) {
-  try {
-    await writeAtomic(to, await readFile(from));
-  } catch (error) {
-    if (error && error.code === "ENOENT") {
-      await writeFile(to, `${JSON.stringify({ format_version: 1, blocks: [] })}\n`, "utf8");
-      return;
-    }
-    throw error;
-  }
-}
-
 function sendBinary(res, status, data, type = "application/octet-stream") {
   res.writeHead(status, {
     "Content-Type": type,
@@ -1354,7 +1004,8 @@ async function handleApi(req, res) {
       return true;
     }
     const mutating = req.method !== "GET" && req.method !== "HEAD";
-    if (authSession.role === "viewer" && mutating) {
+    const readOnlyAuthor=url.pathname==="/api/author/region" || /^\/api\/author\/tasks\/[a-zA-Z0-9_-]+\/validate$/.test(url.pathname);
+    if (authSession.role === "viewer" && mutating && !readOnlyAuthor) {
       sendJson(res, 403, { ok: false, error: "只读角色不能修改地图" });
       return true;
     }
@@ -1362,6 +1013,19 @@ async function handleApi(req, res) {
 
   if (url.pathname === "/api/health") {
     sendJson(res, 200, { ok: true });
+    return true;
+  }
+
+  if (url.pathname.startsWith("/api/author/")) {
+    const origin=req.headers.origin;
+    if ((origin && origin!==`http://${req.headers.host}`) || req.headers["sec-fetch-site"]==="cross-site") {
+      sendJson(res,403,{ok:false,error:"Author API requires same-origin access"});return true;
+    }
+    try {
+      const body=req.method==="POST"?await readRequestBody(req):{};
+      const result=await authorApi(req.method,url.pathname,body);
+      sendJson(res,200,{ok:true,result});
+    } catch(error) {sendJson(res,409,{ok:false,error:error.message});}
     return true;
   }
 
@@ -2120,7 +1784,7 @@ async function handleApi(req, res) {
             }
           }
         }
-        writeFile(cacheFile, overview).catch(() => {});
+        await writeFile(cacheFile, overview).catch(error=>console.warn(`Overview cache unavailable: ${error.message}`));
       }
       res.writeHead(200, {
         "Content-Type": "application/octet-stream",
@@ -2241,7 +1905,7 @@ async function handleApi(req, res) {
         if (!compressed) {
           const data = await readFile(file);
           compressed = gzipSync(data, { level: 1 });
-          writeFile(gzipFile, compressed).catch(() => {});
+          await writeFile(gzipFile, compressed).catch(error=>console.warn(`Layer gzip cache unavailable: ${error.message}`));
         }
         res.writeHead(200, {
           "Content-Type": "application/octet-stream",
@@ -2459,70 +2123,8 @@ async function handleApi(req, res) {
     return true;
   }
 
-  if (url.pathname === "/api/sync" && req.method === "POST") {
-    if (rejectIfSaving(res)) return true;
-    const map = await readMapFromDisk();
-    const errors = validateMap(map);
-    if (errors.length === 0) {
-      errors.push(...await validateLayerFiles(map, path.dirname(sourcePath)));
-    }
-    if (errors.length > 0) {
-      sendJson(res, 400, { ok: false, errors });
-      return true;
-    }
-    await writeCompressedRuntime(map, path.dirname(sourcePath), path.dirname(runtimePath));
-    await copyUnderground(undergroundSourcePath, undergroundRuntimePath);
-    sendJson(res, 200, {
-      ok: true,
-      path: path.relative(repoRoot, runtimePath),
-      layers: Object.keys(runtimeLayerFilesFor(map)),
-    });
-    return true;
-  }
-
-  if (url.pathname === "/api/import-runtime" && req.method === "POST") {
-    if (rejectIfSaving(res)) return true;
-    const runtimeMap = JSON.parse(await readFile(runtimePath, "utf8"));
-    const runtimeDir = path.dirname(runtimePath);
-    const errors = validateMap(runtimeMap);
-    if (errors.length > 0) {
-      sendJson(res, 400, { ok: false, errors });
-      return true;
-    }
-    let layers;
-    try {
-      layers = await readCompressedRuntimeLayers(runtimeDir, runtimeMap);
-    } catch (error) {
-      sendJson(res, 400, { ok: false, errors: [String(error?.message || error)] });
-      return true;
-    }
-    const sourceMap = structuredClone(runtimeMap);
-    sourceMap.layers = {
-      heightmap: "heightmap.bin",
-      biomes: "biomes.bin",
-      surfaces: "surfaces.bin",
-    };
-    await writeMapToDisk(sourcePath, sourceMap);
-    const sourceDir = path.dirname(sourcePath);
-    await writeFile(path.join(sourceDir, "heightmap.bin"), layers.heightRaw);
-    await writeFile(path.join(sourceDir, "biomes.bin"), layers.biomeRaw);
-    await writeFile(path.join(sourceDir, "surfaces.bin"), layers.surfaceRaw);
-    await copyUnderground(undergroundRuntimePath, undergroundSourcePath);
-    const importErrors = validateMap(sourceMap);
-    if (importErrors.length === 0) {
-      importErrors.push(...await validateLayerFiles(sourceMap, sourceDir));
-    }
-    if (importErrors.length > 0) {
-      sendJson(res, 400, { ok: false, errors: importErrors });
-      return true;
-    }
-    await collabReset("import-runtime");
-    sendJson(res, 200, {
-      ok: true,
-      path: path.relative(repoRoot, sourcePath),
-      from: path.relative(repoRoot, runtimePath),
-      layers: Object.keys(sourceMap.layers),
-    });
+  if (["/api/sync", "/api/import-runtime"].includes(url.pathname) && req.method === "POST") {
+    sendJson(res,409,{ok:false,error:"请在作者工作台先预览导入/资源同步计划，再显式执行",workbench:"/author.html"});
     return true;
   }
 
@@ -2585,11 +2187,20 @@ async function serveStatic(req, res) {
   }
 }
 
+let apiQueue=Promise.resolve();
+function queuedApi(req,res){
+  const run=apiQueue.then(async()=>{
+    const pathname=new URL(req.url,`http://${req.headers.host || "localhost"}`).pathname;
+    if(pathname.startsWith("/api/author/") || pathname.startsWith("/api/auth/") || pathname==="/api/health")return handleApi(req,res);
+    return exclusive(sourcePath,async()=>{await assertAuthorIdle(path.dirname(sourcePath));return handleApi(req,res);});
+  });
+  apiQueue=run.catch(()=>{});return run;
+}
 const server = http.createServer(async (req, res) => {
   try {
     res.__acceptGzip = String(req.headers["accept-encoding"] || "").toLowerCase().includes("gzip");
     if (req.url?.startsWith("/api/")) {
-      const handled = await handleApi(req, res);
+      const handled = await queuedApi(req, res);
       if (!handled) {
         sendText(res, 404, "Not Found");
       }
@@ -2606,14 +2217,23 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+await mkdir(path.dirname(sourcePath),{recursive:true});
+await clearAbandonedLock(sourcePath);
 await loadRevision();
 await rm(stagingRoot, { recursive: true, force: true });
 
 server.listen(port, host, () => {
-  console.log(`Gensokyo map editor: http://${host}:${port}`);
+  console.log(`Gensokyo map editor: http://${host}:${server.address().port}`);
   console.log(`source:  ${path.relative(repoRoot, sourcePath)}`);
   console.log(`runtime: ${path.relative(repoRoot, runtimePath)}`);
   console.log(`revision: ${workingRevision}`);
+  if(process.argv.includes("--open-author")){
+    const url=`http://127.0.0.1:${server.address().port}/author.html`;
+    const child=process.platform==="win32"
+      ? spawn("powershell.exe",["-NoProfile","-WindowStyle","Hidden","-Command",`Start-Process '${url}'`],{windowsHide:true,stdio:"ignore"})
+      : spawn(process.platform==="darwin"?"open":"xdg-open",[url],{stdio:"ignore"});
+    child.on("error",()=>console.warn(`Open author workbench manually: ${url}`));child.unref();
+  }
 });
 
 server.on("error", (error) => {

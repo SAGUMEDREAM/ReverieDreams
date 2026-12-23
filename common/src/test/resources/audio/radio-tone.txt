@@ -1,0 +1,1 @@
+Generated test audio: 2 seconds, mono44100Hz, 440Hz sine, signed16-bit amplitude8000; encoded using LameJS1.2.1 at128kbps. Generated2026-12-18; no external recording or music. Generation script preserved in .agent/workspaces/remaining-fixes-20261218/docs/generate-radio-fixture.cjs. Encoder package https://www.npmjs.com/package/lamejs/v/1.2.1 (LGPL3); the encoder is not bundled.

@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.util;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.entity.misc.BaseDanmakuEntity;
 import cc.thonly.reverie_dreams.registry.content.sound.RDSoundEvents;
 import net.minecraft.server.level.ServerLevel;
@@ -62,7 +63,7 @@ public final class GrazeHandler {
         }
 
         // A bullet already intersecting the player's hitbox is a hit, not a graze.
-        if (player.getBoundingBox().inflate(HIT_EXCLUSION).intersects(bullet.getBoundingBox())) {
+        if (DanmakuCombat.hitbox(player).inflate(HIT_EXCLUSION).intersects(bullet.getBoundingBox())) {
             return;
         }
 
@@ -74,13 +75,15 @@ public final class GrazeHandler {
             return;
         }
 
+        // Count all qualifying bullets, even inside the audio throttle window.
+        bullet.markGrazed();
+        DanmakuCombat.graze(player, bullet);
         int now = level.getServer().getTickCount();
         Integer lastSound = LAST_GRAZE_SOUND.get(player.getUUID());
         if (lastSound != null && now - lastSound < SOUND_COOLDOWN_TICKS) {
             return;
         }
 
-        bullet.markGrazed();
         LAST_GRAZE_SOUND.put(player.getUUID(), now);
         level.playSound(
                 null,

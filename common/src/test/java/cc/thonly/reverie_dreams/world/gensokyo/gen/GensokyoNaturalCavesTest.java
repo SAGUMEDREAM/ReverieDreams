@@ -3,7 +3,9 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -32,6 +34,24 @@ class GensokyoNaturalCavesTest {
                 List.of(Biomes.PLAINS.identifier()), List.of(Blocks.GRASS_BLOCK.defaultBlockState(),
                 Blocks.WATER.defaultBlockState(), Blocks.LAVA.defaultBlockState()), heights, new byte[256 * 256],
                 surfaces, anchors, underground);
+    }
+
+    @Test void optimizedPredicateMatchesOriginalNoiseAcrossBothFadeBands() {
+        var caves = new GensokyoNaturalCaves(map(200, 0, List.of(), Map.of()));
+        var a = new ImprovedNoise(RandomSource.create(0x47454e534f4b594fL));
+        var b = new ImprovedNoise(RandomSource.create(0x434156455f425f31L));
+        var rooms = new ImprovedNoise(RandomSource.create(0x434156455f435f32L));
+        for (int x = -32; x < 32; x++) for (int z = -32; z < 32; z++) {
+            int roof = 33 + Math.floorMod(31 * x + z, 160);
+            for (int y = 31; y <= roof + 1; y++) {
+                double fade = Math.min(1, Math.min(y - 32, roof - y) / 16.0);
+                double first = Math.abs(a.noise(x / 48.0, y / 32.0, z / 48.0));
+                double second = Math.abs(b.noise(x / 48.0, y / 32.0, z / 48.0));
+                boolean expected = first < .075 * fade && second < .075 * fade
+                        || first < .24 * fade && rooms.noise(x / 80.0, y / 48.0, z / 80.0) > .58 + (1 - fade) * .3;
+                if (caves.cave(x, y, z, roof) != expected) fail("Mismatch at " + x + "," + y + "," + z);
+            }
+        }
     }
 
     @Test void buriedCavesExistHaveStandingSpaceAndAreDeterministic() {

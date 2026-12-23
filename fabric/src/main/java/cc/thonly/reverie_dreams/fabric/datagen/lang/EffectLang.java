@@ -23,6 +23,7 @@ public interface EffectLang {
         builder.add(RDStatusEffects.KANJU_KUSURI.value(), "绀珠");
         builder.add(RDStatusEffects.ANTI_ALCOHOL.value(), "抗酒精");
         builder.add(RDStatusEffects.TIPSY.value(), "微醺");
+        builder.add(RDStatusEffects.NIGHT_CLARITY.value(), "夜明");
         addPotion(builder, RDPotions.ELIXIR_OF_LIFE_POTION.value(), "蓬莱之药", "喷溅型蓬莱之药", "滞留型蓬莱之药");
         addPotion(builder, RDPotions.MENTAL_DISORDER_POTION.value(), "精神错乱药水", "喷溅型精神错乱药水", "滞留型精神错乱药水");
         addPotion(builder, RDPotions.BACK_OF_LIFE_POTION.value(), "还生药", "喷溅型还生药", "滞留型还生药");

@@ -6,6 +6,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.junit.jupiter.api.Test;
 import java.util.HashSet;
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class GensokyoBorderTerrainTest {
@@ -17,6 +18,77 @@ class GensokyoBorderTerrainTest {
     }
     static FlatMap map(String surface, String biome) {
         return new FlatMap(384, 256, -127, 75, 0, 1536, 1024, 1050, surface, biome);
+    }
+    @Test void higanContinuesTheFlowerFieldAroundTheNorthwestCornerOnly() {
+        var t = new GensokyoBorderTerrain(new FlatMap(12800, 10240, 0, 0, 0, 1280, 640, 667,
+                "minecraft:poppy", "minecraft:forest"));
+        var seam = t.sample(-1, 5200);
+        assertEquals(667, seam.visibleY());
+        assertEquals(666, seam.groundY());
+        assertEquals("minecraft:poppy", seam.flower());
+        int flowers = 0;
+        for (int d = 1; d <= 1024; d++) {
+            for (var c : List.of(t.sample(-d, 5200), t.sample(1540, -d), t.sample(-d, -d))) {
+                assertEquals("minecraft:plains", c.biome());
+                assertTrue(c.surface().equals("minecraft:grass_block")
+                        || (c.flower() != null && c.surface().equals("minecraft:dirt")));
+                assertTrue(Math.abs(c.groundY() - 666) <= 7);
+                if (c.flower() != null) flowers++;
+            }
+        }
+        assertTrue(flowers > 600 && flowers < 2500);
+        assertTrue(t.sample(-1024, 8000).groundY() > 750);
+        // X=4500 belongs to the gravel shore. The mountain belt starts farther east.
+        assertTrue(t.sample(5500, -1024).groundY() > 750);
+    }
+    @Test void fixedShoreAndPhantomMeadowKeepTheirLowRelief() {
+        var t = new GensokyoBorderTerrain(new FlatMap(12800, 10240, 0, 0, 0, 1280, 640, 665,
+                "minecraft:grass_block", "reverie_dreams:gensokyo_phantom_meadow"));
+        for (int d : new int[]{24, 64, 128, 384, 640}) {
+            var shore = t.sample(3500, -d);
+            assertEquals("minecraft:gravel", shore.surface());
+            assertEquals("minecraft:plains", shore.biome());
+            assertTrue(Math.abs(shore.groundY() - 665) <= 8);
+            for (var c : List.of(t.sample(11700, 10239 + d), t.sample(12799 + d, 9700),
+                    t.sample(12799 + d, 10239 + d))) {
+                assertEquals("reverie_dreams:gensokyo_phantom_meadow", c.biome());
+                assertTrue(Math.abs(c.groundY() - 665) <= 8);
+            }
+        }
+    }
+    @Test void narrowSandbarsEndWithoutSplittingTheOuterRiver() {
+        var t = new GensokyoBorderTerrain(new GensokyoBorderTerrain.MapView() {
+            public int width() { return 12800; }
+            public int depth() { return 10240; }
+            public int minY() { return 0; }
+            public int worldHeight() { return 1280; }
+            public int seaLevel() { return 640; }
+            public int originX() { return 0; }
+            public int originZ() { return 0; }
+            public int heightAt(int x, int z) { return 662; }
+            public String surfaceAt(int x, int z) {
+                return z == 10239 && (x == 7700 || (x >= 7500 && x <= 7540 && x != 7514))
+                        ? "minecraft:water" : "minecraft:grass_block";
+            }
+            public String biomeAt(int x, int z) { return "minecraft:forest"; }
+        });
+        assertFalse(t.sample(7514, 10240).water());
+        assertEquals(662, t.sample(7513, 10240).waterY());
+        assertTrue(t.sample(7514, 10287).water());
+        assertTrue(t.sample(7700, 10240).water());
+        assertFalse(t.sample(7700, 10287).water());
+        assertFalse(t.sample(7514, 10440).water());
+    }
+    @Test void warmLowlandNoiseCannotCreateSnowOrStoneStripes() {
+        var t = new GensokyoBorderTerrain(new FlatMap(12800, 10240, 0, 0, 0, 1280, 640, 679,
+                "minecraft:grass_block", "reverie_dreams:gensokyo_jungle"));
+        for (int x = 4600; x < 4700; x++) {
+            for (int d = 1; d <= 96; d += 4) {
+                var c = t.sample(x, 10239 + d);
+                assertEquals("minecraft:grass_block", c.surface());
+                assertEquals("reverie_dreams:gensokyo_jungle", c.biome());
+            }
+        }
     }
     @Test void allFourEdgesMeetAuthoredHeightAndCornersStayContinuous() {
         var m = map("minecraft:grass_block", "reverie_dreams:gensokyo_forest");

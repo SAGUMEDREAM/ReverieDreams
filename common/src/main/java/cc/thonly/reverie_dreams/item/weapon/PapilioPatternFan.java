@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.weapon;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.item.base.SwordItem;
 import cc.thonly.reverie_dreams.registry.tag.RDBlockTags;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuMath;
@@ -98,6 +99,10 @@ public class PapilioPatternFan extends SwordItem {
     }
 
     static Vec3 aim(ServerLevel level, ServerPlayer caster, Vec3 start) {
+        var locked = DanmakuCombat.target(caster);
+        if (locked != null && start.distanceToSqr(locked.getBoundingBox().getCenter()) <= RANGE * RANGE) {
+            return locked.getBoundingBox().getCenter();
+        }
         Vec3 look = caster.getLookAngle();
         Vec3 end = level.clip(new ClipContext(start, start.add(look.scale(RANGE)), ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE, caster)).getLocation();

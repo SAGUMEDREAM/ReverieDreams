@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.fabric.datagen.lang.CommandHelpLang;
+import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.fabric.util.DataProviderHelper;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
@@ -22,7 +23,13 @@ public final class LocalizedLangProvider extends FabricLanguageProvider {
         var entries = DataProviderHelper.readResource(LocalizedLangProvider.class,
                 "/reverie_dreams/datagen/lang/" + locale + ".json", Codec.unboundedMap(Codec.STRING, Codec.STRING));
         entries.entrySet().stream().filter(e -> !e.getKey().startsWith("command.touhou.help."))
+                .filter(e -> !cc.thonly.reverie_dreams.fabric.datagen.lang.WorldLang.overridesCatalog(e.getKey()))
                 .sorted(java.util.Map.Entry.comparingByKey()).forEach(e -> builder.add(e.getKey(), e.getValue()));
+        builder.add(RDBlocks.DIRT_PATH_SLAB.asBlock(), switch (locale) {
+            case "ja_jp" -> "土の道のハーフブロック";
+            case "zh_tw" -> "草徑半磚";
+            default -> "Dirt Path Slab";
+        });
         CommandHelpLang.add(builder, locale);
         cc.thonly.reverie_dreams.fabric.datagen.lang.YoukaiSpawnLang.add(builder, locale);
         cc.thonly.reverie_dreams.fabric.datagen.lang.DanmakuRenderLang.add(builder, locale);

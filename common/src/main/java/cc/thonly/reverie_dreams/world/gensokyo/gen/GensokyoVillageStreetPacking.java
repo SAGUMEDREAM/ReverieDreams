@@ -17,7 +17,7 @@ import java.util.*;
 /** Fit the remaining street frontages before furnishing the yards. Planning runs once per level. */
 final class GensokyoVillageStreetPacking {
     private static final Identifier POOL=Identifier.parse("reverie_dreams:gensokyo/human_village/courtyard_homes/start");
-    private record Front(int x,int z,Direction outward,long order) {}
+    private record Front(int x,int z,Direction outward,int distance,long order) {}
     private record Home(GensokyoMapData.Anchor anchor,BoundingBox box,BlockPos entry) {}
 
     static List<GensokyoMapData.Anchor> arrange(ServerLevel level,GensokyoMapData map,
@@ -41,23 +41,25 @@ final class GensokyoVillageStreetPacking {
             if(!village.contains(x,z)||blocked.contains(column(x,z))||!land(map,x,z)) continue;
             for(var d:Direction.Plane.HORIZONTAL) {
                 // A short, straight approach joins an existing street; no new roads are invented.
-                boolean road=false;
-                for(int step=1;step<=3;step++) {
+                int distance=0;
+                for(int step=1;step<=7;step++) {
                     int xx=x+d.getStepX()*step,zz=z+d.getStepZ()*step;
-                    if(map.roads().pavementY(xx,zz)==GensokyoVillageHeight.ground(map)){road=true;break;}
+                    if(map.roads().pavementY(xx,zz)==GensokyoVillageHeight.ground(map)){distance=step;break;}
                     if(blocked.contains(column(xx,zz))||!land(map,xx,zz))break;
                 }
-                if(!road)continue;
+                if(distance==0)continue;
                 // Reject narrow strips before asking native jigsaw for a weighted house.
                 boolean room=true;var side=d.getClockWise();
                 for(int depth=1;depth<=7&&room;depth++) for(int width=-3;width<=3;width++) {
                     int xx=x-d.getStepX()*depth+side.getStepX()*width,zz=z-d.getStepZ()*depth+side.getStepZ()*width;
                     if(blocked.contains(column(xx,zz))||!land(map,xx,zz)||!village.contains(xx,zz)){room=false;break;}
                 }
-                if(room)fronts.add(new Front(x,z,d,Mth.getSeed(new BlockPos(x,d.ordinal(),z))^seed*0x632BE59BD9B4E019L));
+                if(room)fronts.add(new Front(x,z,d,distance,Mth.getSeed(new BlockPos(x,d.ordinal(),z))^seed*0x632BE59BD9B4E019L));
             }
         }
-        fronts.sort(Comparator.comparingLong(Front::order).thenComparingInt(Front::x).thenComparingInt(Front::z));
+        // Keep all original street lots ahead of homes with a longer setback.
+        fronts.sort(Comparator.comparingInt((Front f) -> f.distance <= 3 ? 0 : f.distance)
+                .thenComparingLong(Front::order).thenComparingInt(Front::x).thenComparingInt(Front::z));
         var options=new EnumMap<Direction,List<Home>>(Direction.class);
         for(var d:Direction.Plane.HORIZONTAL) {
             Rotation rotation=switch(d){case EAST->Rotation.CLOCKWISE_90;case SOUTH->Rotation.CLOCKWISE_180;case WEST->Rotation.COUNTERCLOCKWISE_90;default->Rotation.NONE;};
@@ -73,7 +75,11 @@ final class GensokyoVillageStreetPacking {
             }
             options.put(d,List.copyOf(choices));
         }
+        int additions = 0;
         for(var f:fronts) {
+            boolean recessed = f.distance > 3;
+            if (recessed && additions >= 8) break;
+            if (recessed && !clearApproach(f, blocked, village, map)) continue;
             if(blocked.contains(column(f.x,f.z)))continue;
             var choices=options.get(f.outward);int start=Math.floorMod(f.order,choices.size());
             for(int i=0;i<choices.size();i++) {
@@ -84,10 +90,26 @@ final class GensokyoVillageStreetPacking {
                 if(!fits)continue;
                 var id=Identifier.parse("reverie_dreams:human_village_frontage_"+f.x+"_"+f.z+"_"+f.outward.getSerializedName());
                 var a=new GensokyoMapData.Anchor(id,"template",h.anchor.template(),null,h.anchor.pos().offset(dx,0,dz),h.anchor.rotation(),"NONE",1,1);
+                if (recessed) {
+                    additions++;
+                    for (int step = 1; step < f.distance; step++)
+                        blocked.add(column(f.x + step * f.outward.getStepX(), f.z + step * f.outward.getStepZ()));
+                }
                 result.add(a);reserve(blocked,b,1);reserveDoors(level,a,blocked,map);break;
             }
         }
         return List.copyOf(result);
+    }
+
+    // Earlier lots may have filled a gap since the initial street scan.
+    private static boolean clearApproach(Front f, Set<Long> blocked,
+            cc.thonly.reverie_dreams.world.region.Polygon2D village, GensokyoMapData map) {
+        for (int step = 1; step < f.distance; step++) {
+            int x = f.x + step * f.outward.getStepX();
+            int z = f.z + step * f.outward.getStepZ();
+            if (blocked.contains(column(x,z)) || !village.contains(x,z) || !land(map,x,z)) return false;
+        }
+        return true;
     }
 
     private static boolean land(GensokyoMapData map,int x,int z){return map.heightAt(x,z)==GensokyoVillageHeight.ground(map) && map.surfaceStateAt(x,z).is(Blocks.GRASS_BLOCK)&&map.roads().pavementY(x,z)==GensokyoMapData.NO_SURFACE;}

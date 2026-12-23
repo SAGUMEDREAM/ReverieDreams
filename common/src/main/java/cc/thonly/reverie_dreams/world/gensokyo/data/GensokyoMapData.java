@@ -31,9 +31,9 @@ public record GensokyoMapData(
         Spawn spawn,
         List<Identifier> biomePalette,
         List<BlockState> surfacePalette,
-        short[] heights,
-        byte[] biomes,
-        short[] surfaces,
+        GensokyoMapLayer heightLayer,
+        GensokyoMapLayer biomeLayer,
+        GensokyoMapLayer surfaceLayer,
         List<Anchor> anchors,
         Map<Long, List<UndergroundBlock>> underground,
         GensokyoRoadNetwork roads
@@ -49,6 +49,21 @@ public record GensokyoMapData(
                 GensokyoRoadNetwork.EMPTY);
     }
 
+    public GensokyoMapData(int formatVersion, int mapVersion, Identifier id, int width, int depth, int originX, int originZ,
+                           int minY, int worldHeight, int seaLevel, int dirtDepth, int biomeTransition, Spawn spawn,
+                           List<Identifier> biomePalette, List<BlockState> surfacePalette, short[] heights, byte[] biomes,
+                           short[] surfaces, List<Anchor> anchors, Map<Long, List<UndergroundBlock>> underground,
+                           GensokyoRoadNetwork roads) {
+        this(formatVersion, mapVersion, id, width, depth, originX, originZ, minY, worldHeight, seaLevel, dirtDepth,
+                biomeTransition, spawn, biomePalette, surfacePalette, GensokyoMapLayer.raw(width, heights),
+                GensokyoMapLayer.raw(width, biomes), GensokyoMapLayer.raw(width, surfaces), anchors, underground, roads);
+    }
+
+    /** Bulk exports allocate snapshots for compressed layers. Prefer coordinate queries. */
+    public short[] heights() { return heightLayer.shorts(); }
+    public byte[] biomes() { return biomeLayer.octets(); }
+    public short[] surfaces() { return surfaceLayer.shorts(); }
+
     public int index(int worldX, int worldZ) {
         return (worldX - this.originX) + (worldZ - this.originZ) * this.width;
     }
@@ -59,23 +74,36 @@ public record GensokyoMapData(
         return x >= 0 && x < this.width && z >= 0 && z < this.depth;
     }
 
+    public GensokyoMapLayer.Columns columns() {
+        return new GensokyoMapLayer.Columns(heightLayer, biomeLayer, surfaceLayer, originX, originZ, depth);
+    }
+
+    public void prefetch(int x, int z) {
+        if (contains(x, z)) heightLayer.prefetch(x - originX, z - originZ);
+    }
+
+    public void maintainPageBudget() { heightLayer.maintainBudget(); }
+
     public int heightAt(int worldX, int worldZ) {
-        return this.contains(worldX, worldZ) ? this.heights[this.index(worldX, worldZ)] : NO_SURFACE;
+        return this.contains(worldX, worldZ) ? heightLayer.get(worldX - originX, worldZ - originZ) : NO_SURFACE;
     }
 
     public int biomeIndexAt(int worldX, int worldZ) {
-        return this.contains(worldX, worldZ) ? this.biomes[this.index(worldX, worldZ)] & 0xFF : 0;
+        return this.contains(worldX, worldZ) ? biomeLayer.get(worldX - originX, worldZ - originZ) & 0xFF : 0;
     }
 
     public int surfaceIndexAt(int worldX, int worldZ) {
-        return this.contains(worldX, worldZ) ? this.surfaces[this.index(worldX, worldZ)] & 0xFFFF : 0;
+        return this.contains(worldX, worldZ) ? surfaceLayer.get(worldX - originX, worldZ - originZ) & 0xFFFF : 0;
     }
 
     public BlockState surfaceStateAt(int worldX, int worldZ) {
         if (!this.contains(worldX, worldZ)) {
             return Blocks.AIR.defaultBlockState();
         }
-        int index = this.surfaceIndexAt(worldX, worldZ);
+        return surfaceState(surfaceIndexAt(worldX, worldZ));
+    }
+
+    public BlockState surfaceState(int index) {
         return index >= 0 && index < this.surfacePalette.size()
                 ? this.surfacePalette.get(index)
                 : Blocks.AIR.defaultBlockState();

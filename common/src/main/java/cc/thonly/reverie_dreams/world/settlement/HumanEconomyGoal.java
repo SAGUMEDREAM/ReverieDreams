@@ -21,7 +21,7 @@ public final class HumanEconomyGoal extends Goal {
     public HumanEconomyGoal(HumanEntity human) { this.human = human; this.setFlags(EnumSet.of(Flag.MOVE)); }
     @Override public boolean canUse() {
         var visit = this.human.economy().visit();
-        return visit != null && HumanEconomy.ready(this.human)
+        return !this.human.isChild() && visit != null && HumanEconomy.ready(this.human)
                 && this.human.level() instanceof ServerLevel level && level.getGameTime() <= visit.quote().expires()
                 && HumanEconomy.working(this.human);
     }

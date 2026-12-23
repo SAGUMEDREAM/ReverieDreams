@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.server;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.api.dialog.DialogVideoAPI;
@@ -137,6 +138,7 @@ public class ServerEventHandlers {
     public static void onServerStopping(MinecraftServer server) {
         AIRequestContext.cancelForServer(server);
         GrazeHandler.clear();
+        DanmakuCombat.clear();
         LegacySpellcardRuntime.cancelAll();
         DanmakuDirector.cancelAll();
         DialogPlayerManager.PLAYER_INSTANCES.clear();

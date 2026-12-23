@@ -648,7 +648,7 @@ export class Terrain3DView {
         const columns = coords.map(([px, pz]) => sample(px, pz));
         quad(coords.map(([px, pz], i) => [px, columns[i].groundY, pz]), positions);
         for (const i of [0, 1, 2, 0, 2, 3]) {
-          const c = colorToLinear(colors[columns[i].surface] ?? [109, 139, 75]);
+          const c = colorToLinear(columns[i].flower ? [184, 57, 42] : colors[columns[i].surface] ?? [109, 139, 75]);
           vertexColors.push(c.r, c.g, c.b);
         }
         if (columns.every(c => c.water)) quad(coords.map(([px, pz], i) => [px, columns[i].waterY + .08, pz]), waterPositions);

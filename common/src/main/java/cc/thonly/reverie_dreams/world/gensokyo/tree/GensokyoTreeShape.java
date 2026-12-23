@@ -69,6 +69,12 @@ public final class GensokyoTreeShape {
         return new Builder(settings, random).build();
     }
 
+    // Local forward is downhill. Keep the trunk face-connected even through the dipping bend.
+    static Tree cliff(Settings settings, RandomGenerator random, int dx, int dz, int drop) {
+        var builder = new Builder(settings, random);
+        return builder.cliff(dx, dz, drop);
+    }
+
     private static final class Builder {
         private final Settings settings;
         private final RandomGenerator random;
@@ -99,6 +105,67 @@ public final class GensokyoTreeShape {
                 case ROOTED_CANOPY -> rootedCanopy();
                 case JUNGLE_YOUNG -> jungleYoung();
             }
+            return finish(height, form);
+        }
+
+        private Tree cliff(int dx, int dz, int drop) {
+            int hand = random.nextBoolean() ? 1 : -1;
+            int style = random.nextInt(drop >= 5 ? 5 : 4);
+            int reach = (style == 0 ? 3 : style == 3 ? 4 : 5) + random.nextInt(2);
+            int bend = switch (style) {
+                case 0 -> 3;   // rising
+                case 4 -> -2;  // below the lip, then back up
+                default -> 0;
+            };
+            int lift = style == 2 ? 2 : 3 + random.nextInt(2);
+            Point base = new Point(0, 0, 0);
+            Point knee = base.offset(dx, style == 3 ? 2 : 0, dz);
+            Point elbow = base.offset(dx * (reach - 1), knee.y() + bend, dz * (reach - 1));
+            Point top = elbow.offset(dx - dz * hand, lift, dz + dx * hand);
+            line(base, knee);
+            if (style == 1 || style == 2) {
+                Point crook = knee.offset(dx * 2 - dz * hand, 1, dz * 2 + dx * hand);
+                elbow = elbow.offset(-dz * hand, 1, dx * hand);
+                top = top.offset(-dz * hand, 1, dx * hand);
+                line(knee, crook);
+                line(crook, elbow);
+            } else {
+                line(knee, elbow);
+            }
+            line(elbow, top);
+            // Exposed roots follow the lip. Reject the whole tree if the shelf blocks them.
+            if (style == 3) {
+                line(base, base.offset(dz * hand, 0, -dx * hand));
+                line(base, base.offset(dx, -1, dz));
+            }
+            Point fork = elbow.offset(0, 1, 0);
+            Point side = fork.offset(dx + dz * hand * 2, 0, dz - dx * hand * 2);
+            line(elbow, fork);
+            line(fork, side);
+            pad(side, 2, 2);
+            pad(top, 2 + random.nextInt(2), 2);
+            if (style == 2 || style == 1) {
+                Point tip = top.offset(dx * 3, -1, dz * 3);
+                line(top, tip);
+                pad(tip, 2, 2);
+            }
+            return finish(top.y() + 3, Form.WINDSWEPT);
+        }
+
+        private void pad(Point center, int rx, int rz) {
+            for (int x = -rx; x <= rx; x++) {
+                for (int z = -rz; z <= rz; z++) {
+                    double r = (double) x * x / (rx * rx) + (double) z * z / (rz * rz);
+                    if (r > 1.18 || r > 0.74 && random.nextInt(4) == 0)
+                        continue;
+                    leaves.put(center.offset(x, 0, z), true);
+                    if (r < 0.85) leaves.put(center.offset(x, 1, z), true);
+                    if (r < 0.32 && random.nextBoolean()) leaves.put(center.offset(x, 2, z), true);
+                }
+            }
+        }
+
+        private Tree finish(int height, Form form) {
             // Actual six-neighbor leaf paths, rather than a Manhattan estimate through air.
             Map<Point, Integer> distances = new LinkedHashMap<>();
             ArrayDeque<Point> queue = new ArrayDeque<>(logs.keySet());

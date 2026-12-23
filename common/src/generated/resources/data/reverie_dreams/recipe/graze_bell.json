@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "reverie_dreams:dream_crystal_fragment",
+    "G": "minecraft:gold_ingot",
+    "P": "reverie_dreams:point",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    " S ",
+    "GCG",
+    " P "
+  ],
+  "result": {
+    "id": "reverie_dreams:graze_bell"
+  }
+}

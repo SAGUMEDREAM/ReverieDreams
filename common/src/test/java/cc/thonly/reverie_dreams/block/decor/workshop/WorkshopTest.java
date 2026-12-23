@@ -101,26 +101,29 @@ class WorkshopTest {
         var manifest=json("data/reverie_dreams/japanese_set2_shapes.json");int faces=0;
         for(var entry:manifest.entrySet()) {
             String id=entry.getKey();var model=json("assets/reverie_dreams/models/block/set2/"+id+".json");var shape=Shapes.empty();
-            boolean rack=model.getAsJsonObject("textures").get("atlas").getAsString().equals("reverie_dreams:block/shrine_racks");
-            var faceAtlas=rack?ImageIO.read(WorkshopTest.class.getResourceAsStream("/assets/reverie_dreams/textures/block/shrine_racks.png")):atlas;
-            double density=faceAtlas.getWidth()/16.0;
             for(var value:model.getAsJsonArray("elements")) {
                 var e=value.getAsJsonObject();var a=e.getAsJsonArray("from");var b=e.getAsJsonArray("to");
                 shape=Shapes.or(shape,Block.box(a.get(0).getAsDouble(),a.get(1).getAsDouble(),a.get(2).getAsDouble(),b.get(0).getAsDouble(),b.get(1).getAsDouble(),b.get(2).getAsDouble()));
                 for(int axis=0;axis<3;axis++) {assertEquals(Math.rint(a.get(axis).getAsDouble()),a.get(axis).getAsDouble(),id);assertTrue(b.get(axis).getAsDouble()>a.get(axis).getAsDouble(),id);}
                 for(var face:e.getAsJsonObject("faces").entrySet()) {
                     int u=face.getKey().matches("east|west")?2:0,v=face.getKey().matches("up|down")?2:1;
-                    var uv=face.getValue().getAsJsonObject().getAsJsonArray("uv");
-                    assertEquals(b.get(u).getAsDouble()-a.get(u).getAsDouble(),(uv.get(2).getAsDouble()-uv.get(0).getAsDouble())*density,id);
-                    assertEquals(b.get(v).getAsDouble()-a.get(v).getAsDouble(),(uv.get(3).getAsDouble()-uv.get(1).getAsDouble())*density,id);
-                    for(int y=(int)(uv.get(1).getAsDouble()*density);y<uv.get(3).getAsDouble()*density;y++)for(int x=(int)(uv.get(0).getAsDouble()*density);x<uv.get(2).getAsDouble()*density;x++)assertEquals(255,faceAtlas.getRGB(x,y)>>>24,id);
+                    var faceData=face.getValue().getAsJsonObject();
+                    String texture=faceData.get("texture").getAsString();
+                    while(texture.startsWith("#")) texture=model.getAsJsonObject("textures").get(texture.substring(1)).getAsString();
+                    String[] textureId=texture.split(":",2);
+                    var faceAtlas=ImageIO.read(WorkshopTest.class.getResourceAsStream("/assets/"+textureId[0]+"/textures/"+textureId[1]+".png"));
+                    double uDensity=faceAtlas.getWidth()/16.0,vDensity=faceAtlas.getHeight()/16.0;
+                    var uv=faceData.getAsJsonArray("uv");
+                    assertEquals(b.get(u).getAsDouble()-a.get(u).getAsDouble(),(uv.get(2).getAsDouble()-uv.get(0).getAsDouble())*uDensity,id);
+                    assertEquals(b.get(v).getAsDouble()-a.get(v).getAsDouble(),(uv.get(3).getAsDouble()-uv.get(1).getAsDouble())*vDensity,id);
+                    for(int y=(int)(uv.get(1).getAsDouble()*vDensity);y<uv.get(3).getAsDouble()*vDensity;y++)for(int x=(int)(uv.get(0).getAsDouble()*uDensity);x<uv.get(2).getAsDouble()*uDensity;x++)assertEquals(255,faceAtlas.getRGB(x,y)>>>24,id);
                     faces++;
                 }
             }
             var rotated=Shapes.rotateHorizontal(shape);
             for(var direction:Direction.Plane.HORIZONTAL)assertFalse(Shapes.joinIsNotEmpty(rotated.get(direction),WorkshopShapes.shape(id,direction),BooleanOp.NOT_SAME),id+direction);
         }
-        assertEquals(107,manifest.size());assertTrue(faces>4000);
+        assertEquals(108,manifest.size());assertTrue(faces>4000);
     }
     @Test void allStatesHaveValidSelectionAndDeliberateCollision() {
         for(var kind:WorkshopKind.values())for(var state:BLOCKS.get(kind).getStateDefinition().getPossibleStates()) {

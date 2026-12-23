@@ -443,6 +443,7 @@ const SURFACE_COLOR_TABLE = {
   grass_block: [106, 170, 76],
   dirt: [134, 96, 67],
   dirt_path: [176, 138, 88],
+  "dirt_path_slab[type=bottom,waterlogged=false]": [176, 138, 88],
   coarse_dirt: [116, 84, 55],
   podzol: [92, 66, 36],
   mycelium: [128, 110, 128],
@@ -3807,54 +3808,14 @@ async function saveUnderground(token = null) {
   log(`已保存地下覆盖 ${blocks.length} 块`);
 }
 
-async function syncRuntime() {
-  if (!canEdit()) {
-    log("只读角色不能同步运行时地图");
-    return;
-  }
-  if (state.dirty) {
-    const saved = await saveMap();
-    if (!saved) {
-      return;
-    }
-  }
-  try {
-    const response = await syncRuntimeMap();
-    const result = await response.json();
-    if (!response.ok || !result.ok) {
-      log(`同步失败：${(result.errors ?? [result.error ?? response.statusText]).join("; ")}`);
-      return;
-    }
-    log(`已同步到 ${result.path}`);
-  } catch (error) {
-    log(`同步失败：${error instanceof Error ? error.message : String(error)}`);
-  }
+async function openAuthorWorkbench() {
+  if (state.dirty && !(await saveMap())) return;
+  location.assign("/author.html");
 }
-
-async function importCommonMap() {
-  if (!canEdit()) {
-    log("只读角色不能导入地图");
-    return;
-  }
-  if (state.dirty && !window.confirm("当前地图有未保存修改，仍从 common 导入并覆盖 map_source 吗？")) {
-    return;
-  }
-  importCommonBtn.disabled = true;
-  try {
-    const response = await fetch("/api/import-runtime", { method: "POST" });
-    const result = await response.json();
-    if (!response.ok || !result.ok) {
-      log(`从 common 导入失败：${(result.errors ?? [result.error ?? response.statusText]).join("; ")}`);
-      return;
-    }
-    log(`已从 ${result.from ?? result.path} 导入 common 地图`);
-    await loadMap();
-  } catch (error) {
-    log(`从 common 导入失败：${error instanceof Error ? error.message : String(error)}`);
-  } finally {
-    importCommonBtn.disabled = false;
-  }
-}
+async function syncRuntime() { await openAuthorWorkbench(); }
+async function importCommonMap() { await openAuthorWorkbench(); }
+const authorWorkbenchLink=document.getElementById("authorWorkbenchLink");
+if(authorWorkbenchLink)authorWorkbenchLink.addEventListener("click",event=>{event.preventDefault();void openAuthorWorkbench();});
 
 function pickCellAt(cell) {
   if (!cell || !state.map || !state.heights) {

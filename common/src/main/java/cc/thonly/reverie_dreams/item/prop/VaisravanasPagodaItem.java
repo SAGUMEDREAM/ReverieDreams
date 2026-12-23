@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.prop;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
@@ -95,7 +96,10 @@ public class VaisravanasPagodaItem extends Item {
 
     private static void fireBarrage(ServerLevel level, ServerPlayer player, ItemStack stack) {
         Vec3 origin = player.getEyePosition();
-        LivingEntity target = findNearestTarget(level, player, origin, ATTACK_RANGE);
+        LivingEntity target = DanmakuCombat.target(player);
+        if (target == null || origin.distanceToSqr(target.getEyePosition()) > ATTACK_RANGE * ATTACK_RANGE) {
+            target = findNearestTarget(level, player, origin, ATTACK_RANGE);
+        }
 
         float pitch;
         float yaw;

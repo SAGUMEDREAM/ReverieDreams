@@ -18,11 +18,13 @@ dependencies {
     api(project(':pak-core'))
     compileOnly("org.spongepowered:mixin:${mixin_version}")
     compileOnly("io.github.llamalad7:mixinextras-common:0.5.5")
+    compileOnly("org.ow2.asm:asm-tree:9.10.1")
 }
 
 apply from: rootProject.file('repositories.gradle')
 dependencies {
     implementation("dev.architectury:architectury:${architectury_api_version}")
+    compileOnly("eu.pb4:trinkets:${trinkets_version}") { transitive = false }
     implementation("com.github.luben:zstd-jni:${zstd_jni_version}")
     implementation("gg.moonflower:molang-compiler:3.1.1.19")
     implementation("com.geckolib:geckolib-common-${minecraft_version}:${geckolib_version}")
@@ -113,3 +115,5 @@ tasks.named('test', Test) {
     maxHeapSize = '4G'
     jvmArgs('--enable-native-access=ALL-UNNAMED')
 }
+
+apply from: rootProject.file('gradle/gensokyo-pages.gradle')

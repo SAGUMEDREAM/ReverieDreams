@@ -23,7 +23,7 @@ import java.util.TreeMap;
 public record ResidentDefinition(String name, int walkRadius, BlockPos visitOffset, String reward,
                                  Map<Progress, Dialogue> dialogue, Optional<Trial> trial,
                                  Map<Identifier, ResidentQuest> quests, Optional<Access> access, Optional<ResidentDialogue> story,
-                                 Map<Identifier, ResidentTaskActivity.Definition> activities, Map<Identifier, ResidentSharedTask> shared) {
+                                 Map<Identifier, ResidentTaskActivity.Definition> activities, Map<Identifier, ResidentSharedTask> shared, String ysmModel) {
     public static final String DIRECTORY = "gensokyo_npc";
     public static final Identifier PROTOTYPE = ReverieDreams.id("prototype");
     private record Catalog(Map<Identifier, ResidentDefinition> roles, Map<Identifier, ResidentQuest> quests) {}
@@ -38,7 +38,15 @@ public record ResidentDefinition(String name, int walkRadius, BlockPos visitOffs
                               Map<Progress, Dialogue> dialogue, Optional<Trial> trial, Map<Identifier, ResidentQuest> quests, Optional<Access> access) {
         this(name, walkRadius, visitOffset, reward, dialogue, trial, quests, access, Optional.empty(), Map.of());
     }
+    public ResidentDefinition(String name, int walkRadius, BlockPos visitOffset, String reward,
+                              Map<Progress, Dialogue> dialogue, Optional<Trial> trial,
+                              Map<Identifier, ResidentQuest> quests, Optional<Access> access, Optional<ResidentDialogue> story,
+                              Map<Identifier, ResidentTaskActivity.Definition> activities, Map<Identifier, ResidentSharedTask> shared) {
+        this(name, walkRadius, visitOffset, reward, dialogue, trial, quests, access, story, activities, shared, "");
+    }
+
     public ResidentDefinition {
+        if (!ResidentYsmModel.isValid(ysmModel)) throw new IllegalArgumentException("Invalid ysm_model");
         visitOffset = visitOffset.immutable();
         var orderedDialogue = new EnumMap<Progress, Dialogue>(Progress.class);
         orderedDialogue.putAll(dialogue);
@@ -119,10 +127,11 @@ public record ResidentDefinition(String name, int walkRadius, BlockPos visitOffs
             Access.CODEC.optionalFieldOf("access").forGetter(ResidentDefinition::access),
             ResidentDialogue.CODEC.optionalFieldOf("story").forGetter(ResidentDefinition::story),
             Codec.unboundedMap(Identifier.CODEC, ResidentTaskActivity.Definition.CODEC).optionalFieldOf("activities", Map.of()).forGetter(ResidentDefinition::activities),
-            Codec.unboundedMap(Identifier.CODEC, ResidentSharedTask.CODEC).optionalFieldOf("shared", Map.of()).forGetter(ResidentDefinition::shared)
-    ).apply(instance, (name, radius, offset, reward, dialogue, trial, quests, access, story, activities, shared) ->
+            Codec.unboundedMap(Identifier.CODEC, ResidentSharedTask.CODEC).optionalFieldOf("shared", Map.of()).forGetter(ResidentDefinition::shared),
+            ResidentYsmModel.CODEC.optionalFieldOf("ysm_model", "").forGetter(ResidentDefinition::ysmModel)
+    ).apply(instance, (name, radius, offset, reward, dialogue, trial, quests, access, story, activities, shared, ysmModel) ->
             new ResidentDefinition(name, radius, offset, reward, dialogue, trial,
-                    quests.orElseGet(ResidentDefinition::defaultQuests), access, story, activities, shared))).validate(ResidentDefinition::validate);
+                    quests.orElseGet(ResidentDefinition::defaultQuests), access, story, activities, shared, ysmModel))).validate(ResidentDefinition::validate);
 
     private DataResult<ResidentDefinition> validate() {
         long distance = Math.abs((long) visitOffset.getX()) + Math.abs((long) visitOffset.getY()) + Math.abs((long) visitOffset.getZ());

@@ -208,6 +208,7 @@ public class BlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 RDBlocks.TSUKUBAI.asBlock(),
                 RDBlocks.STEPPING_STONE.asBlock()
         );
+        shovelMineables.add(RDBlocks.DIRT_PATH_SLAB.asBlock());
         shovelMineables.add(RDBlocks.RAKED_GRAVEL.asBlock());
         for (var entry : RDJapaneseLivingBlocks.ALL) {
             String name = entry.unwrapKey().orElseThrow().identifier().getPath();

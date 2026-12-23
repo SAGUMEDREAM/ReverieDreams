@@ -43,6 +43,7 @@ public class DecorationCreativeTab implements ItemGroupContentHelper {
         Set<Item> items = new LinkedHashSet<>();
 
         // Five rows fill the first screen with building details and everyday furnishings.
+        add(items, RDBlocks.DIRT_PATH_SLAB);
         add(items, RDBlocks.SHIKKUI_BLOCK, RDBlocks.SHIKKUI_STAIRS, RDBlocks.SHIKKUI_SLAB, RDBlocks.SHIKKUI_WALL,
                 RDJapaneseLivingBlocks.TIMBER_WHITE_WALL, RDJapaneseLivingBlocks.TIMBER_WHITE_WALL_HORIZONTAL,
                 RDJapaneseLivingBlocks.TIMBER_WHITE_WALL_CROSS, RDBlocks.RANMA, RDBlocks.MUSHIKO_MADO);

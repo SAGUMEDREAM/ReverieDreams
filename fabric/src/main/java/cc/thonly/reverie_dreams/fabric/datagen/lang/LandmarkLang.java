@@ -87,6 +87,11 @@ public interface LandmarkLang {
         builder.add("landmark.reverie_dreams.sunflower_field", "太阳花田");
         builder.add("landmark.reverie_dreams.sunflower_field.note", "终日盛放向日葵的灿烂花海。");
 
+        builder.add("landmark.reverie_dreams.aki_sisters_residence", "秋姐妹的住所");
+        builder.add("landmark.reverie_dreams.aki_sisters_residence.note", "妖怪之山南麓、红叶林边缘的秋姐妹住所。依据秋静叶的山林活动与秋穰子的田地信仰选址；建筑及精确位置为本地图改编。");
+        builder.add("landmark.reverie_dreams.eternity_larva_cave", "拉尔瓦的冬眠地穴");
+        builder.add("landmark.reverie_dreams.eternity_larva_cave.note", "魔法森林地下的冬眠别墅。《东方三月精》记载拉尔瓦冬季在森林地穴冬眠，其他季节以太阳花田为据点；建筑及精确位置为本地图改编。");
+
         builder.add("landmark.reverie_dreams.senkai_entrance_ibara", "仙界入口（茨华仙邸）");
         builder.add("landmark.reverie_dreams.senkai_entrance_ibara.note", "隐于群山之上的茨华仙宅邸入口。");
 

@@ -166,6 +166,7 @@ public final class HumanVillageShop {
     }
 
     public void tick() {
+        if (this.human.isChild()) return;
         if (this.finished || !(this.human.level() instanceof ServerLevel level) || this.human.residenceBed() == null
                 || level.getGameTime() < this.nextAttempt) return;
         this.nextAttempt = level.getGameTime() + 40 + Math.floorMod(this.human.getUUID().hashCode(), 20);
@@ -211,6 +212,7 @@ public final class HumanVillageShop {
 
     /** Registers once, seeds only an untouched empty shop, and never resets live inventories. */
     public static boolean install(ServerLevel level, HumanEntity human, Locations locations) {
+        if (human.isChild()) return false;
         if (!level.getServer().isSameThread() || human.level() != level || human.residenceBed() == null
                 || human.isTame() || !human.isAlive()) return false;
         State state = level.getDataStorage().computeIfAbsent(State.TYPE);

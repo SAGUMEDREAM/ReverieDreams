@@ -1,0 +1,43 @@
+// Compile only the editor inputs. No Minecraft bootstrap, datagen or loader dependencies.
+def mapDir = 'data/reverie_dreams/gensokyo'
+def sourceDir = file("src/main/resources/$mapDir")
+def rawNames = ['heightmap.delta.gz', 'biomes.bin.gz', 'surfaces.bin.gz', 'underground.json']
+def packedDir = layout.buildDirectory.dir('generated/gensokyoPages')
+def output = packedDir.map { it.file("$mapDir/map.pages") }
+def compilerDeps = configurations.create('mapCompilerClasspath') {
+    canBeConsumed = false
+    canBeResolved = true
+}
+dependencies {
+    mapCompilerClasspath("com.github.luben:zstd-jni:${zstd_jni_version}")
+    mapCompilerClasspath('com.google.code.gson:gson:2.13.2') { transitive = false }
+}
+def compileTool = tasks.register('compileMapCompiler', JavaCompile) {
+    source fileTree('src/mapCompiler/java')
+    source fileTree('src/main/java') {
+        include 'cc/thonly/reverie_dreams/world/gensokyo/data/GensokyoPageCodec.java'
+        include 'cc/thonly/reverie_dreams/world/gensokyo/data/GensokyoLayerDecoder.java'
+    }
+    classpath = compilerDeps
+    options.encoding = 'UTF-8'
+    destinationDirectory = layout.buildDirectory.dir('classes/mapCompiler')
+}
+def pack = tasks.register('compileGensokyoPages', JavaExec) {
+    dependsOn compileTool
+    inputs.files((rawNames + ['map.json']).collect { new File(sourceDir, it) })
+            .withPathSensitivity(PathSensitivity.NAME_ONLY)
+    outputs.file(output)
+    classpath = files(compileTool.flatMap { it.destinationDirectory }, compilerDeps)
+    mainClass = 'cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapCompiler'
+    maxHeapSize = '1536m'
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+    args sourceDir.absolutePath, output.get().asFile.absolutePath
+}
+
+[project, project(':fabric'), project(':neoforge')].each { target ->
+    target.tasks.named('processResources').configure {
+        dependsOn pack
+        rawNames.each { name -> exclude "$mapDir/$name" }
+        from(packedDir) { include "$mapDir/map.pages" }
+    }
+}

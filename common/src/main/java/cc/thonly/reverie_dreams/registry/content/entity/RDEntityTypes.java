@@ -331,17 +331,26 @@ public class RDEntityTypes {
     );
     public static RegistrySupplier<EntityType<Oni>> ONI = registerEntityWithSpawnEgg("oni", 0xA9472C,
             () -> EntityType.Builder.of(Oni::new, MobCategory.MONSTER),
-            () -> LivingEntity.createLivingAttributes()
-                    .add(Attributes.MAX_HEALTH, 25.0)
-                    .add(Attributes.FLYING_SPEED, 0.8f)
-                    .add(Attributes.MOVEMENT_SPEED, Oni.MOVEMENT_SPEED)
-                    .add(Attributes.ATTACK_DAMAGE, 0.5)
-                    .add(Attributes.SCALE, 1.85f)
-                    .add(Attributes.KNOCKBACK_RESISTANCE, 0.1)
-                    .add(Attributes.FOLLOW_RANGE, 16.0)
-                    .add(Attributes.TEMPT_RANGE, 10.0)
-                    .add(Attributes.ENTITY_INTERACTION_RANGE, 2.2)
+            () -> oniAttributes(1.85f)
     );
+    public static final RegistrySupplier<EntityType<OldCapitalResident>> OLD_CAPITAL_RESIDENT = registerEntity("old_capital_resident",
+            () -> EntityType.Builder.of(OldCapitalResident::new, MobCategory.MISC).sized(0.6f, 1.8f),
+            () -> oniAttributes(1.1f)
+    );
+
+    private static AttributeSupplier.Builder oniAttributes(float scale) {
+        return LivingEntity.createLivingAttributes()
+                .add(Attributes.MAX_HEALTH, 25.0)
+                .add(Attributes.FLYING_SPEED, 0.8f)
+                .add(Attributes.MOVEMENT_SPEED, Oni.MOVEMENT_SPEED)
+                .add(Attributes.ATTACK_DAMAGE, 0.5)
+                .add(Attributes.SCALE, scale)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.1)
+                .add(Attributes.FOLLOW_RANGE, 16.0)
+                .add(Attributes.TEMPT_RANGE, 10.0)
+                .add(Attributes.ENTITY_INTERACTION_RANGE, 2.2);
+    }
+
     public static final RegistrySupplier<EntityType<WhiteWolfTengu>> WHITE_WOLF_TENGU = registerEntityWithSpawnEgg("white_wolf_tengu", 0xBCBDAE,
             () -> EntityType.Builder.of(WhiteWolfTengu::new, MobCategory.MONSTER),
             () -> BaseNPCLikeEntity.createLivingAttributes().add(Attributes.MAX_HEALTH,24).add(Attributes.MOVEMENT_SPEED,.28)

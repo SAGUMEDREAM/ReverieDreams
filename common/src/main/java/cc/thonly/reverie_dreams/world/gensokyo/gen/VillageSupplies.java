@@ -29,7 +29,20 @@ public final class VillageSupplies {
     @Nullable
     static ResourceKey<LootTable> table(GensokyoVillageDecorations.Group group, GensokyoVillageDecorations.Prop prop) {
         var state = prop.state();
+        if(state.is(Blocks.BARREL)&&group.theme().startsWith("livestock_"))return switch(group.theme()) {
+            case "livestock_pig" -> PANTRY;
+            case "livestock_chicken" -> GARDEN;
+            default -> GRAIN;
+        };
         if (group.theme().startsWith("market/")) {
+            if (state.is(Blocks.BARREL)) {
+                switch (group.theme()) {
+                    case "market/wall_scribe": return BOOKS;
+                    case "market/wall_herbs": return HERBS;
+                    case "market/wall_mending": return LAUNDRY;
+                    case "market/wall_milling": return GRAIN;
+                }
+            }
             if (state.is(Blocks.BARREL) && prop.pos().getY() == group.origin().getY())
                 return group.house().getPath().endsWith("_brewery") ? GRAIN : PANTRY;
             if (state.getBlock() instanceof WorkshopStorageBlock storage) {
@@ -44,6 +57,14 @@ public final class VillageSupplies {
             return null;
         }
         boolean crate = state.is(RDBlocks.WOODEN_BOX.chestBlock().asBlock());
+        if (state.is(Blocks.BARREL)) {
+            switch (group.theme()) {
+                case "commons_laundry": return LAUNDRY;
+                case "commons_garden": return GARDEN;
+                case "commons_woodwork": return REPAIRS;
+                case "commons_store": return GRAIN;
+            }
+        }
         return switch (group.theme()) {
             case "daily_herbs" -> state.is(RDJapaneseSet2Blocks.get(WorkshopKind.MEDICINE_CABINET).asBlock()) ? HERBS : null;
             case "daily_laundry" -> crate ? LAUNDRY : null;

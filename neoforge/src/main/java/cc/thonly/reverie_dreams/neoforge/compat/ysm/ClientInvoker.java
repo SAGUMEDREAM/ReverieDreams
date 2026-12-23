@@ -4,7 +4,7 @@ import cc.thonly.reverie_dreams.client.gui.NPCActionWheelScreen;
 import cc.thonly.reverie_dreams.compat.ysm.NPCAnimationActions;
 import cc.thonly.reverie_dreams.compat.ysm.NPCModelSelection;
 import cc.thonly.reverie_dreams.entity.npc.NPCSimpleEntity;
-import cc.thonly.reverie_dreams.neoforge.integration.sparkle.NPCActionCatalog;
+import cc.thonly.reverie_dreams.neoforge.compat.sparkle.NPCActionCatalog;
 import com.micaftic.morpher.client.ClientModelManager;
 import com.micaftic.morpher.client.gui.ModernPlayerModelScreen;
 import dev.architectury.networking.NetworkManager;
@@ -17,6 +17,42 @@ public final class ClientInvoker {
     }
 
     public static void bootstrap() {
+        cc.thonly.reverie_dreams.client.renderer.entity.NPCModelRendering.install(
+                new cc.thonly.reverie_dreams.client.renderer.entity.NPCModelRendering.Backend() {
+                    public boolean render(cc.thonly.reverie_dreams.client.renderer.entity.state.NPCAvatarRenderState state,
+                            float yaw, float tick, com.mojang.blaze3d.vertex.PoseStack pose,
+                            net.minecraft.client.renderer.SubmitNodeCollector collector) {
+                        return cc.thonly.reverie_dreams.neoforge.compat.sparkle.SparkleClient.render(state, yaw, tick, pose, collector);
+                    }
+                    public void remove(net.minecraft.world.entity.LivingEntity entity) {
+                        cc.thonly.reverie_dreams.neoforge.compat.sparkle.SparkleClient.remove(entity);
+                    }
+                    public Object loadResourceModel(String id, byte[] data) throws Exception {
+                        com.micaftic.morpher.resource.pojo.RawYsmModel raw;
+                        int version = com.micaftic.morpher.legacy.compat.LegacyCompatModelFormat.detectCryptoVersion(data);
+                        if (version == 1 || version == 2) {
+                            try (var reader = new com.micaftic.morpher.resource.YSMFolderDeserializer(
+                                    com.micaftic.morpher.legacy.compat.LegacyCompatModelFormat.read(data))) {
+                                raw = reader.deserialize();
+                            }
+                        } else {
+                            try (var reader = new com.micaftic.morpher.resource.YSMBinaryDeserializer(
+                                    com.micaftic.morpher.core.security.YsmCrypt.decryptYsmFile(data))) {
+                                raw = reader.deserializeKeepOpen();
+                                reader.parseYSMFooter(raw);
+                            }
+                        }
+                        var bundle = com.micaftic.morpher.resource.bundle.ClientModelBundleAssembler.buildParsedBundle(
+                                raw, cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentYsmModel.runtimeId(id));
+                        return com.micaftic.morpher.client.model.ModelAssemblyFactory.buildAssembly(bundle, false, false);
+                    }
+                    public void releaseResourceModel(Object model) {
+                        ((com.micaftic.morpher.client.model.ModelAssembly) model).close();
+                    }
+                    public void pruneResidents(boolean all) {
+                        cc.thonly.reverie_dreams.neoforge.compat.sparkle.SparkleClient.pruneResidents(all);
+                    }
+                });
         boolean clientCatalog = NPCModelSelection.usesSparkleClientCatalog();
         NPCModelSelection.setClientPicker(target -> openScreen(target, clientCatalog), clientCatalog);
         NPCAnimationActions.setClientOpener(ClientInvoker::openActionWheel);

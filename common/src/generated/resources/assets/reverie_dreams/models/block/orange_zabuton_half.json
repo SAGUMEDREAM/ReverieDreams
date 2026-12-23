@@ -1,0 +1,184 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#top",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            13.0,
+            16.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            13.0,
+            16.0,
+            14.0
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            13.0,
+            16.0,
+            14.0
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            13.0,
+            16.0,
+            14.0
+          ]
+        }
+      },
+      "from": [
+        0.0,
+        -8.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        -7.0,
+        16.0
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#top",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ]
+        }
+      },
+      "from": [
+        1.0,
+        -7.0,
+        1.0
+      ],
+      "to": [
+        15.0,
+        -7.0,
+        15.0
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            1.0
+          ]
+        }
+      },
+      "from": [
+        0.0,
+        -7.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        -7.0,
+        1.0
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            15.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        0.0,
+        -7.0,
+        15.0
+      ],
+      "to": [
+        16.0,
+        -7.0,
+        16.0
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            1.0,
+            1.0,
+            15.0
+          ]
+        }
+      },
+      "from": [
+        0.0,
+        -7.0,
+        1.0
+      ],
+      "to": [
+        1.0,
+        -7.0,
+        15.0
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#side",
+          "uv": [
+            15.0,
+            1.0,
+            16.0,
+            15.0
+          ]
+        }
+      },
+      "from": [
+        15.0,
+        -7.0,
+        1.0
+      ],
+      "to": [
+        16.0,
+        -7.0,
+        15.0
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "reverie_dreams:block/zabuton/orange",
+    "side": "reverie_dreams:block/zabuton/orange",
+    "top": "reverie_dreams:block/zabuton/orange"
+  }
+}

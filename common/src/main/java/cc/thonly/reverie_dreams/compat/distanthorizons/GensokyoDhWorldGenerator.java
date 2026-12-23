@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.compat.distanthorizons;
 
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoBoundary;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
+import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLayer;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoLodSampler;
 import com.seibel.distanthorizons.api.DhApi;
 import com.seibel.distanthorizons.api.enums.worldGeneration.EDhApiDistantGeneratorMode;
@@ -162,28 +163,37 @@ public final class GensokyoDhWorldGenerator implements IDhApiWorldGenerator {
         int samplesPerQuart = Math.max(1, 4 / columnWidth);
         var biomesAtZ = new IDhApiBiomeWrapper[(width + samplesPerQuart - 1) / samplesPerQuart];
 
-        for (int columnX = 0; columnX < width; columnX++) {
-            if (Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException("LOD cancelled");
-            int blockX = minX + (columnX << detailLevel) + columnCenterOffset;
-            for (int columnZ = 0; columnZ < width; columnZ++) {
-                int blockZ = minZ + (columnZ << detailLevel) + columnCenterOffset;
-                int biomeIndex = columnZ / samplesPerQuart;
-                if (columnX % samplesPerQuart == 0 && columnZ % samplesPerQuart == 0) {
-                    biomesAtZ[biomeIndex] = this.biomeWrappers.computeIfAbsent(this.sampler.biomeAt(blockX, blockZ),
-                            holder -> DhApi.Delayed.wrapperFactory.getBiomeWrapper(new Object[]{holder}, this.levelWrapper));
+        var columns = this.sampler.map().columns();
+        // A high-detail stride can touch more pages per row than the LOD cache
+        // holds. Finish one 256-block strip before moving on to the next.
+        int strip = Math.max(1, 256 / columnWidth);
+        for (int firstZ = 0; firstZ < width; firstZ += strip) {
+            for (int columnX = 0; columnX < width; columnX++) {
+                if ((columnX & 7) == 0 && sampler.generationPriority().busy())
+                    java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);
+                if (Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException("LOD cancelled");
+                int blockX = minX + (columnX << detailLevel) + columnCenterOffset;
+                for (int columnZ = firstZ; columnZ < Math.min(width, firstZ + strip); columnZ++) {
+                    int blockZ = minZ + (columnZ << detailLevel) + columnCenterOffset;
+                    int biomeIndex = columnZ / samplesPerQuart;
+                    if (columnX % samplesPerQuart == 0 && columnZ % samplesPerQuart == 0) {
+                        biomesAtZ[biomeIndex] = this.biomeWrappers.computeIfAbsent(this.sampler.biomeAt(blockX, blockZ),
+                                holder -> DhApi.Delayed.wrapperFactory.getBiomeWrapper(new Object[]{holder}, this.levelWrapper));
+                    }
+                    dataSource.setApiDataPointColumn(columnX, columnZ, this.dataPoints(blockX, blockZ, biomesAtZ[biomeIndex], columns));
                 }
-                dataSource.setApiDataPointColumn(columnX, columnZ, this.dataPoints(blockX, blockZ, biomesAtZ[biomeIndex]));
             }
         }
         resultConsumer.accept(dataSource);
     }
 
-    private List<DhApiTerrainDataPoint> dataPoints(int blockX, int blockZ, IDhApiBiomeWrapper biome) {
+    private List<DhApiTerrainDataPoint> dataPoints(int blockX, int blockZ, IDhApiBiomeWrapper biome,
+                                                    GensokyoMapLayer.Columns columns) {
         if (this.beyondBorder(blockX, blockZ)) {
             return this.emptyColumn(biome);
         }
         List<DhApiTerrainDataPoint> points = new ArrayList<>(8);
-        this.sampler.forEachSpan(blockX, blockZ, (bottomY, topY, state) -> points.add(DhApiTerrainDataPoint.create(
+        this.sampler.forEachSpan(blockX, blockZ, columns, (bottomY, topY, state) -> points.add(DhApiTerrainDataPoint.create(
                 (byte) 0, 0, this.skyLight, bottomY, topY, this.blockWrapper(state), biome)));
         return points;
     }

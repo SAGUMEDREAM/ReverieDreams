@@ -396,10 +396,9 @@ test("save protocol rejects stale and concurrent saves, commits atomically, pers
     const writtenMap = JSON.parse(await readFile(path.join(dir, "map.json"), "utf8"));
     assert.equal("revision" in writtenMap, false);
     assert.equal("liveRevision" in writtenMap, false);
-    assert.deepEqual(
-      JSON.parse(await readFile(path.join(dir, ".editor-revision.json"), "utf8")),
-      { revision: 5 },
-    );
+    const revisionReceipt=JSON.parse(await readFile(path.join(dir, ".editor-revision.json"), "utf8"));
+    assert.equal(revisionReceipt.revision,5);
+    assert.match(revisionReceipt.sourceSignature,/^[a-f0-9]{64}$/);
 
     // Abort releases a session without writing.
     result = await postJson(`${base}/api/save/begin`, {

@@ -3,7 +3,7 @@ package cc.thonly.reverie_dreams.neoforge.mixin.client;
 import cc.thonly.reverie_dreams.client.renderer.entity.BaseNPCLikeEntityRenderer;
 import cc.thonly.reverie_dreams.client.renderer.entity.state.NPCAvatarRenderState;
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
-import cc.thonly.reverie_dreams.neoforge.integration.sparkle.SparkleClient;
+import cc.thonly.reverie_dreams.client.renderer.entity.NPCModelRendering;
 import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.client.model.player.PlayerModel;
@@ -45,7 +45,7 @@ public abstract class BaseNPCLikeEntityRendererMixin<NPCEntity extends BaseNPCLi
                 return;
             }
 
-            boolean rendered = SparkleClient.render(renderState,
+            boolean rendered = NPCModelRendering.render(renderState,
                     renderState.yRot,
                     renderState.partialTick,
                     poseStack, submitNodeCollector

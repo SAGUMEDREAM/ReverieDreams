@@ -38,7 +38,7 @@ class MoonEnvironmentTest {
         Bootstrap.bootStrap();
         registries = RegistryPatchGenerator.createLookup(
                 CompletableFuture.completedFuture(VanillaRegistries.createLookup()),
-                new RegistrySetBuilder().add(Registries.DIMENSION_TYPE, RDBuiltInDimensionTypes::bootstrap)).join().full();
+                new RegistrySetBuilder().add(Registries.DIMENSION_TYPE, RDBuiltInDimensionTypes::bootstrapMoon)).join().full();
         moon = registries.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(RDBuiltInDimensionTypes.THE_MOON).value();
     }
 

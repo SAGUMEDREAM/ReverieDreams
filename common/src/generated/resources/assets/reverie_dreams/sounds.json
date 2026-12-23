@@ -317,6 +317,48 @@
     ],
     "subtitle": "subtitles.block.generic.footsteps"
   },
+  "combat/bomb": {
+    "sounds": [
+      "reverie_dreams:combat/bomb"
+    ],
+    "subtitle": "sound.reverie_dreams.combat/bomb"
+  },
+  "combat/capture": {
+    "sounds": [
+      "reverie_dreams:combat/capture"
+    ],
+    "subtitle": "sound.reverie_dreams.combat/capture"
+  },
+  "combat/dash": {
+    "sounds": [
+      "reverie_dreams:combat/dash"
+    ],
+    "subtitle": "sound.reverie_dreams.combat/dash"
+  },
+  "combat/flight": {
+    "sounds": [
+      "reverie_dreams:combat/flight"
+    ],
+    "subtitle": "sound.reverie_dreams.combat/flight"
+  },
+  "combat/lock": {
+    "sounds": [
+      "reverie_dreams:combat/lock"
+    ],
+    "subtitle": "sound.reverie_dreams.combat/lock"
+  },
+  "combat/phase": {
+    "sounds": [
+      "reverie_dreams:combat/phase"
+    ],
+    "subtitle": "sound.reverie_dreams.combat/phase"
+  },
+  "combat/precise": {
+    "sounds": [
+      "reverie_dreams:combat/precise"
+    ],
+    "subtitle": "sound.reverie_dreams.combat/precise"
+  },
   "empty": {
     "sounds": [
       "reverie_dreams:empty"

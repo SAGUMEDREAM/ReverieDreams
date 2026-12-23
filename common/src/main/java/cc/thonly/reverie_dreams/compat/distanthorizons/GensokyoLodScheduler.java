@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.compat.distanthorizons;
 
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoGenerationPriority;
+import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoLodWorker;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.*;
@@ -9,12 +10,7 @@ import java.util.function.Supplier;
 /** One in-flight LOD region, low priority, and no new dispatch during foreground loading. */
 final class GensokyoLodScheduler implements AutoCloseable {
     private final GensokyoGenerationPriority priority;
-    private final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(task -> {
-        Thread thread = new Thread(task, "reverie-gensokyo-lod");
-        thread.setDaemon(true);
-        thread.setPriority(Thread.MIN_PRIORITY);
-        return thread;
-    });
+    private final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(GensokyoLodWorker::new);
     private final Set<CompletableFuture<Void>> pending = new HashSet<>();
     private CompletableFuture<Void> tail = CompletableFuture.completedFuture(null);
     private boolean closed;

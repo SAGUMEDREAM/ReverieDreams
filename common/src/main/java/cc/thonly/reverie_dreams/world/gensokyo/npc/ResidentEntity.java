@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
+import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.data.skin.SkinType;
 import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
@@ -31,6 +32,7 @@ import java.util.UUID;
 public final class ResidentEntity extends PathfinderMob {
     private static final EntityDataAccessor<SkinType> SKIN = SynchedEntityData.defineId(ResidentEntity.class, SkinType.SERIALIZER);
     private static final EntityDataAccessor<Boolean> CHARACTER = SynchedEntityData.defineId(ResidentEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<String> YSM_MODEL = SynchedEntityData.defineId(ResidentEntity.class, EntityDataSerializers.STRING);
     private Identifier stationId;
 
     public ResidentEntity(EntityType<? extends PathfinderMob> type, Level level) {
@@ -42,7 +44,10 @@ public final class ResidentEntity extends PathfinderMob {
         super.defineSynchedData(builder);
         builder.define(SKIN, MobSkinTypes.DEFAULT);
         builder.define(CHARACTER, false);
+        builder.define(YSM_MODEL, "");
     }
+
+    public String ysmModel() { return entityData.get(YSM_MODEL); }
 
     public boolean isCharacter() { return entityData.get(CHARACTER); }
     public SkinType characterSkin() { return entityData.get(SKIN); }
@@ -56,6 +61,7 @@ public final class ResidentEntity extends PathfinderMob {
 
     private void updateCharacter(ResidentCharacter character) {
         entityData.set(CHARACTER, true);
+        entityData.set(YSM_MODEL, character.ysmModel());
         entityData.set(SKIN, character.role().getSkinType());
         Component name = Component.translatable(character.role().translateKey());
         if (!name.equals(getCustomName())) setCustomName(name);
@@ -84,6 +90,7 @@ public final class ResidentEntity extends PathfinderMob {
     }
 
     private void updateName(ResidentDefinition definition) {
+        entityData.set(YSM_MODEL, definition.ysmModel());
         if (getCustomName() == null || !getCustomName().getString().equals(definition.name())) {
             setCustomName(Component.literal(definition.name()));
             setCustomNameVisible(true);
@@ -98,8 +105,10 @@ public final class ResidentEntity extends PathfinderMob {
     @Override
     public void tick() {
         if (level() instanceof ServerLevel level) {
-            if (!ReverieDreams.config().enableGensokyoNpcs) {
-                discard();
+            if (!level.getGameRules().get(RDBuiltInGameRules.DO_GENSOKYO_NPCS.value())) {
+                // Pause without discarding the station UUID or any entity state.
+                getNavigation().stop();
+                setDeltaMovement(Vec3.ZERO);
                 return;
             }
             BlockPos home = stationId == null ? null : ResidentStation.site(level, stationId);
@@ -156,7 +165,7 @@ public final class ResidentEntity extends PathfinderMob {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (player instanceof ServerPlayer && !ReverieDreams.config().enableGensokyoNpcs) return InteractionResult.PASS;
+        if (player instanceof ServerPlayer serverPlayer && !serverPlayer.level().getGameRules().get(RDBuiltInGameRules.DO_GENSOKYO_NPCS.value())) return InteractionResult.PASS;
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (isCharacter()) return InteractionResult.SUCCESS;
         if (player instanceof ServerPlayer serverPlayer) {

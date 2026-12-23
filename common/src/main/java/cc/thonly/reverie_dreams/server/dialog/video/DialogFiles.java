@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.server.dialog.video;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
@@ -63,21 +64,44 @@ public class DialogFiles {
 
         public static List<String> getFileNames(Path dir) throws IOException {
             try (var stream = Files.list(dir)) {
-                return stream
+                List<String> files = stream
                         .filter(Files::isRegularFile)
                         .map(path -> path.getFileName().toString())
-                        .collect(Collectors.toList());
+                        .collect(Collectors.toCollection(java.util.ArrayList::new));
+                if (dir.equals(PATH) && !files.contains(BadAppleVideo.NAME)) files.add(BadAppleVideo.NAME);
+                return files;
             }
         }
     }
 
     private static final BiMap<String, Entry> FILE_ID2ENTRY = HashBiMap.create();
 
+    private static final class BuiltIn {
+        static final CompletableFuture<BadAppleVideo> VIDEO = CompletableFuture.supplyAsync(() -> {
+            try {
+                return BadAppleVideo.load();
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        });
+    }
+
+    static boolean badAppleReady() {
+        return BuiltIn.VIDEO.state() == java.util.concurrent.Future.State.SUCCESS;
+    }
+
+    public static void preloadBadApple() {
+        BuiltIn.VIDEO.whenComplete((video, error) -> {
+            if (error != null) log.error("Failed to load bundled Bad Apple video", error);
+        });
+    }
+
     public static void reload() {
         FILE_ID2ENTRY.clear();
     }
 
     public static boolean contain(String filename) {
+        if (BadAppleVideo.NAME.equals(filename)) return true;
         Path filePath = Paths.get(DialogFiles.STR_PATH, filename);
         return Files.exists(filePath);
     }
@@ -133,7 +157,11 @@ public class DialogFiles {
         }
 
         public void parse() {
-            this.bytes();
+            if (bundled() == null) this.bytes();
+        }
+
+        BadAppleVideo bundled() {
+            return BadAppleVideo.NAME.equals(filename) ? BuiltIn.VIDEO.join() : null;
         }
 
         private byte[] bytes() {
@@ -170,6 +198,16 @@ public class DialogFiles {
         }
 
         public JsonElement json() throws Exception {
+            BadAppleVideo builtin = bundled();
+            if (builtin != null) {
+                JsonArray frames = new JsonArray();
+                for (var frame : builtin) {
+                    JsonArray rows = new JsonArray();
+                    for (String row : frame) rows.add(row.replace("■■", "■"));
+                    frames.add(rows);
+                }
+                return frames;
+            }
             try (InputStream in = new ByteArrayInputStream(this.decodedBytes());
                  InputStreamReader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
                 return JsonParser.parseReader(reader);
@@ -179,6 +217,7 @@ public class DialogFiles {
         }
 
         public DialogVideoData video() {
+            if (BadAppleVideo.NAME.equals(filename)) return null;
             if (!this.videoParsed) {
                 this.videoParsed = true;
                 try (JsonReader reader = new JsonReader(

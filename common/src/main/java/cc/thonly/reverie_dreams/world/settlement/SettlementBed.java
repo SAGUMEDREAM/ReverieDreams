@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-final class SettlementBed {
+public final class SettlementBed {
     enum Status {
         AVAILABLE,
         OCCUPIED,
@@ -115,7 +115,7 @@ final class SettlementBed {
         return List.copyOf(loaded);
     }
 
-    static List<BlockPos> humanApproaches(ServerLevel level, BlockPos head) {
+    public static List<BlockPos> humanApproaches(ServerLevel level, BlockPos head) {
         List<BlockPos> standing = new ArrayList<>();
         for (BlockPos candidate : approaches(level, head)) {
             BlockPos node = HumanDoorPassage.standingNode(level, candidate);

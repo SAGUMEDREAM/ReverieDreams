@@ -22,6 +22,7 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
     implementation("net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
     implementation("dev.architectury:architectury-fabric:${architectury_api_version}")
+    implementation("eu.pb4:trinkets:${trinkets_version}") { transitive = false }
     implementation include("eu.pb4:polymer-autohost:[${polymer_version}]")
     implementation include("eu.pb4:polymer-blocks:[${polymer_version}]")
     implementation include("eu.pb4:polymer-common:[${polymer_version}]")
@@ -42,6 +43,7 @@ dependencies {
     }
     implementation ("com.geckolib:geckolib-fabric-${minecraft_version}:${geckolib_version}")
     implementation include("maven.modrinth:ti3tgKQn:${bil_fabric_version_id}")
+    implementation include("maven.modrinth:G8hlgtEk:${trinkets_polymer_version_id}")
     implementation include("eu.pb4:booklet:${booklet_version}")
     implementation include("eu.pb4:map-canvas-api:${mapcanvas_version}")
     implementation include("eu.pb4:placeholder-api:${placeholder_api_version}")

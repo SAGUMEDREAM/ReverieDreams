@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.entity.ai.goal.work;
 
+import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.data.npc.NPCWorkMode;
 import cc.thonly.reverie_dreams.entity.ai.NPCWorkController;
@@ -59,7 +60,7 @@ public final class NPCWorkLogisticsGoal extends Goal {
     public boolean canUse() {
         var work = npc.getWorkController();
         if (!(npc.level() instanceof ServerLevel level) || !work.working() || !production(npc.getWorkMode())
-                || !ReverieDreams.config().npcWorkAutoLogistics || level.getGameTime() < nextSearch)
+                || !level.getGameRules().get(RDBuiltInGameRules.NPC_AUTO_LOGISTICS.value()) || level.getGameTime() < nextSearch)
             return false;
         nextSearch = level.getGameTime() + 20;
         area = work.area();
@@ -95,7 +96,7 @@ public final class NPCWorkLogisticsGoal extends Goal {
             return false;
         var furnaces = WorkWorld.blockEntities(level, area).stream().filter(b -> b instanceof AbstractFurnaceBlockEntity).map(b -> (AbstractFurnaceBlockEntity) b).toList();
         var animals = originalMode == NPCWorkModes.BREED ? level.getEntitiesOfClass(Animal.class, area.box(), Animal::isAlive) : List.<Animal>of();
-        var settings = StorageSettings.from(ReverieDreams.config());
+        var settings = StorageSettings.from(ReverieDreams.config(), level);
         for (int slot = 0; slot < NPCWorkInventory.CARGO_SIZE; slot++) {
             var stack = npc.getInventory().getItem(slot);
             if (stack.isEmpty() || protectedObjective(stack))
@@ -177,7 +178,7 @@ public final class NPCWorkLogisticsGoal extends Goal {
         }
         var live = StorageExecution.live(planned, area, pos -> StorageWorld.resolve(level, pos));
         if (live == null || (withdrawing ? live.rule().mode() != StorageRule.Mode.INPUT
-                : !live.rule().accepts(sample, live.container(), StorageSettings.from(ReverieDreams.config())))) {
+                : !live.rule().accepts(sample, live.container(), StorageSettings.from(ReverieDreams.config(), level)))) {
             stop();
             return;
         }
@@ -204,7 +205,7 @@ public final class NPCWorkLogisticsGoal extends Goal {
             }
             var furnaces = WorkWorld.blockEntities(level, area).stream().filter(b -> b instanceof AbstractFurnaceBlockEntity).map(b -> (AbstractFurnaceBlockEntity) b).toList();
             var animals = originalMode == NPCWorkModes.BREED ? level.getEntitiesOfClass(Animal.class, area.box(), Animal::isAlive) : List.<Animal>of();
-            amount = Math.min(amount, exportable(level, sourceSlot, furnaces, animals, StorageSettings.from(ReverieDreams.config())));
+            amount = Math.min(amount, exportable(level, sourceSlot, furnaces, animals, StorageSettings.from(ReverieDreams.config(), level)));
             moved = StorageTransfer.move(npc.getInventory(), sourceSlot, sample, live.container(), live.container().getContainerSize(), amount);
         }
         if (moved > 0) {

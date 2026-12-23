@@ -202,15 +202,15 @@ class FumoHeldItemRendererTest {
                 assertEquals(animated.scale().x(), animated.scale().z());
                 if (pulse > 0) {
                     assertTrue(animated.scale().y() < base);
-                    assertTrue(animated.scale().x() > base);
+                    assertEquals(base, animated.scale().x());
                 }
                 if (pulse < 0) {
-                    assertTrue(animated.scale().x() < base);
+                    assertEquals(base, animated.scale().x());
                     assertTrue(animated.scale().y() > base);
                 }
             }
         }
-        assertEquals(1.84f, FumoHeldItemRenderer.scaleTransform(ItemTransform.NO_TRANSFORM, 2, 1).scale().y(), .00001f);
+        assertEquals(.9f, FumoHeldItemRenderer.scaleTransform(ItemTransform.NO_TRANSFORM, 2, 1).scale().y(), .00001f);
     }
 
     // Test accessors read actual vanilla fields; native clear(), newLayer(), apply() and bounds stay in use.

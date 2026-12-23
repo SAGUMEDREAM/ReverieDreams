@@ -425,7 +425,18 @@ public final class ResidentPrototype {
     }
 
     public static LiteralArgumentBuilder<CommandSourceStack> challengeCommand() {
-        return Commands.literal("challenge").then(Commands.literal("leave").executes(context -> {
+        return Commands.literal("challenge")
+                .then(Commands.literal("boss").executes(context -> {
+                    ServerPlayer player = context.getSource().getPlayerOrException();
+                    if (!cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat.armed(player)) {
+                        player.sendSystemMessage(net.minecraft.network.chat.Component.literal("请先在主手或副手拿好可发射的弹幕武器。"));
+                        return 0;
+                    }
+                    if (get(player.level().getServer()).arena.start(player, SpellChallenge.TRIAL)) return 1;
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal("暂时无法进入试炼场，请在安全地面重试。"));
+                    return 0;
+                }))
+                .then(Commands.literal("leave").executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
                     return get(player.level().getServer()).arena.leave(player) ? 1 : 0;
                 }));

@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.entity;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain;
 import cc.thonly.reverie_dreams.entity.variant.HairballAnimationState;
 import cc.thonly.reverie_dreams.util.entity.IAnimationHelper;
 import com.geckolib.animatable.GeoEntity;
@@ -137,6 +139,10 @@ public class Hairball extends PathfinderMob implements GeoEntity {
         }
         if (reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION) {
             return true;
+        }
+        if (GensokyoWorlds.isGensokyo(level.getLevel())
+                && GensokyoOldHellTerrain.excludesHairballs(pos, level.getSeaLevel())) {
+            return false;
         }
         return level.getEntitiesOfClass(
                 Hairball.class,

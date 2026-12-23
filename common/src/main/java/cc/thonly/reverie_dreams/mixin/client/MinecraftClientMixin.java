@@ -6,6 +6,8 @@ import cc.thonly.reverie_dreams.item.weapon.WeaponOfTheMoon;
 import cc.thonly.reverie_dreams.networking.payload.GungnirThrowPacket;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.BlockHitResult;
+import cc.thonly.reverie_dreams.block.kitchen.PlateBlock;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.EntityHitResult;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,6 +17,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftClientMixin {
+    @Inject(method = "pick", at = @At("TAIL"))
+    private void reverieDreams$pickLoweredPlate(float partialTick, CallbackInfo ci) {
+        Minecraft client = (Minecraft) (Object) this;
+        if (client.level != null && client.hitResult instanceof BlockHitResult hit)
+            client.hitResult = PlateBlock.resolveHit(client.level, hit);
+    }
+
     @Inject(method = "handleKeybinds", at = @At("HEAD"))
     private void reverieDreams$attackWhileUsingWeapon(CallbackInfo ci) {
         LunarScopeClient.handleAttackKey();

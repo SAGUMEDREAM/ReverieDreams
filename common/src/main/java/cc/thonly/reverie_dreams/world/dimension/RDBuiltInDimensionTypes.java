@@ -71,6 +71,13 @@ public class RDBuiltInDimensionTypes {
         context.register(GENSOKYO, gensokyo(context,
                 new BedRule(BedRule.Rule.ALWAYS, BedRule.Rule.NEVER, false, Optional.empty())));
         context.register(GENSOKYO_OVERWORLD, gensokyo(context, BedRule.CAN_SLEEP_WHEN_DARK));
+        bootstrapMoon(context);
+    }
+
+    /** Moon definitions do not require the unrelated fixed-map terrain to be loaded. */
+    public static void bootstrapMoon(BootstrapContext<DimensionType> context) {
+        var timeLines = context.lookup(Registries.TIMELINE);
+        var clocks = context.lookup(Registries.WORLD_CLOCK);
         context.register(THE_MOON, new DimensionType(
                 true,     // hasFixedTime
                 true,                 // hasSkyLight

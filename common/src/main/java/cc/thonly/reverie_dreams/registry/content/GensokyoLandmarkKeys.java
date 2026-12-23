@@ -65,6 +65,8 @@ public final class GensokyoLandmarkKeys {
     public static final ResourceKey<GensokyoLandmark> CHIREIDEN = key("chireiden");
     public static final ResourceKey<GensokyoLandmark> NUCLEAR_FUSION_FURNACE = key("nuclear_fusion_furnace");
     public static final ResourceKey<GensokyoLandmark> MYSTIA_TREEHOUSE = key("mystia_treehouse");
+    public static final ResourceKey<GensokyoLandmark> AKI_SISTERS_RESIDENCE = key("aki_sisters_residence");
+    public static final ResourceKey<GensokyoLandmark> ETERNITY_LARVA_CAVE = key("eternity_larva_cave");
 
     private static ResourceKey<GensokyoLandmark> key(String path) {
         return ResourceKey.create(BuiltInRegistryProviderKeys.GENSOKYO_LANDMARK, ReverieDreams.id(path));

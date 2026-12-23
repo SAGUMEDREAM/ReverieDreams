@@ -1,14 +1,7 @@
 {
-  "version": 1,
-  "content_version": 2,
   "actors_version": 1,
-  "content_sha256": "5db31535124325d92a5db65806097ff9a9167d1c31afebcab441743781ac4655",
-  "source_sha256": "0e69ef09c7d92f489a73a45363bf40c6e67d0743c6d92bd1a9e74bcb6905ad6f",
-  "size": [
-    46,
-    19,
-    47
-  ],
+  "content_sha256": "369c7f310d18b9ad1010bc59ad0135767d4ff75bf39bc6427e8751e0b23a3103",
+  "content_version": 3,
   "function_points": [
     {
       "id": "old_books_0",
@@ -1475,5 +1468,12 @@
       ]
     }
   ],
-  "template_sha256": "5db31535124325d92a5db65806097ff9a9167d1c31afebcab441743781ac4655"
+  "size": [
+    46,
+    19,
+    47
+  ],
+  "source_sha256": "0e69ef09c7d92f489a73a45363bf40c6e67d0743c6d92bd1a9e74bcb6905ad6f",
+  "template_sha256": "369c7f310d18b9ad1010bc59ad0135767d4ff75bf39bc6427e8751e0b23a3103",
+  "version": 1
 }

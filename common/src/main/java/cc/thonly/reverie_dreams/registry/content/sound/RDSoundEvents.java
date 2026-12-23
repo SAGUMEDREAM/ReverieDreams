@@ -24,6 +24,13 @@ public class RDSoundEvents {
     public static final SoundDelegate PHOTO = register("photo");
     public static final SoundDelegate TICK_WAVE = register("tick_wave");
     public static final SoundDelegate GRAZE = register("graze");
+    public static final SoundDelegate COMBAT_LOCK = register("combat/lock");
+    public static final SoundDelegate COMBAT_DASH = register("combat/dash");
+    public static final SoundDelegate COMBAT_PRECISE = register("combat/precise");
+    public static final SoundDelegate COMBAT_FLIGHT = register("combat/flight");
+    public static final SoundDelegate COMBAT_BOMB = register("combat/bomb");
+    public static final SoundDelegate COMBAT_PHASE = register("combat/phase");
+    public static final SoundDelegate COMBAT_CAPTURE = register("combat/capture");
     public static final SoundDelegate FUMO_0 = register("fumo/0");
     public static final SoundDelegate FUMO_1 = register("fumo/1");
     public static final SoundDelegate FUMO_2 = register("fumo/2");

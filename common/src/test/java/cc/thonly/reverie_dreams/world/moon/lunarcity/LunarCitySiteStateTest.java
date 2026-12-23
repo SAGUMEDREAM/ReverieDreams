@@ -6,6 +6,8 @@ import cc.thonly.reverie_dreams.world.moon.compat.MoonSaveUpgrade;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -40,8 +42,22 @@ class LunarCitySiteStateTest {
         Files.writeString(file, "91827 -1296 560 1 blocked-existing-chunks");
         assertNull(reserve(site));
         assertSame(alternate, reserve(site, alternate));
-        assertEquals("91827 8000 8000 0 v3 enabled", Files.readString(file));
+        assertEquals("91827 8000 8000 0 v5 enabled", Files.readString(file));
         assertSame(alternate, reserve(site, alternate));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {3, 4})
+    void existingCitiesKeepTheirOriginalLayouts(int layout) throws IOException {
+        Path file = world.resolve("data/reverie_dreams/lunar_city_v1.site");
+        Files.createDirectories(file.getParent());
+        String original = "91827 -1296 560 1 v" + layout + " enabled";
+        Files.writeString(file, original);
+        addExistingChunk(site.x(), site.z());
+        var reserved = reserve(alternate, site);
+        assertEquals(layout, reserved.layoutVersion());
+        assertEquals(site.x(), reserved.x());
+        assertEquals(original, Files.readString(file));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.client.renderer.entity;
 
+import cc.thonly.reverie_dreams.client.DanmakuCombatClient;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuInstancedRenderer;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.OrbSpriteCache;
@@ -75,6 +76,14 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
             extractPapilioTrail(entity, state);
         }
         state.scale = state.properties.scale() * 0.85f;
+        boolean hostile = false;
+        if (DanmakuCombatClient.active()) {
+            var player = net.minecraft.client.Minecraft.getInstance().player;
+            var shooter = entity.getOwner();
+            boolean friendly = shooter == player || shooter != null && player.isAlliedTo(shooter);
+            if (friendly) state.scale *= 0.55f;
+            else hostile = true;
+        }
         state.alignToFlight = isType(state, DanmakuTypes.AMULET)
                 || isType(state, DanmakuTypes.ARROWHEAD) || isType(state, DanmakuTypes.ARROW)
                 || isType(state, DanmakuTypes.BULLET) || isType(state, DanmakuTypes.KUNAI)
@@ -97,7 +106,7 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
         state.roll = entity.getRoll();
         state.rollO = entity.getRollO();
         state.partialTick = partialTick;
-        if (!LunarBulletVisuals.isBullet(state.itemStack) && this.entityRenderDispatcher.camera != null && this.entityRenderDispatcher.camera.entity().distanceToSqr(entity) < MIN_DISTANCE) {
+        if (!hostile && !LunarBulletVisuals.isBullet(state.itemStack) && this.entityRenderDispatcher.camera != null && this.entityRenderDispatcher.camera.entity().distanceToSqr(entity) < MIN_DISTANCE) {
             return;
         }
         if (!state.itemStack.isEmpty()) {

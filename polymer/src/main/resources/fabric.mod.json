@@ -33,6 +33,7 @@
     "fabric-api": "*",
     "reverie_dreams": "*",
     "polymer-core": "*",
+    "trinkets-polymer-patch": "*",
     "bil": "*"
   },
   "suggests": {

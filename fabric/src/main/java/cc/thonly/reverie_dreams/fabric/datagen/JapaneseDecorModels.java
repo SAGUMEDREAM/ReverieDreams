@@ -58,14 +58,14 @@ final class JapaneseDecorModels {
         BlockModelReferences.horizontal(blockStateModelGenerator, RDBlocks.NOREN_BROWN.asBlock());
         BlockModelReferences.horizontal(blockStateModelGenerator, RDBlocks.NOREN_GREEN.asBlock());
         BlockModelReferences.horizontal(blockStateModelGenerator, RDBlocks.ANDON.asBlock());
-        BlockModelReferences.horizontal(blockStateModelGenerator, RDBlocks.ZABUTON.asBlock());
+        ZabutonSupportModels.generate(blockStateModelGenerator, RDBlocks.ZABUTON.asBlock(), null);
         RDBlocks.ZABUTONS.forEach((color, block) -> {
             Material fabric = new Material(ReverieDreams.id("block/zabuton/" + color.getName()));
             new ModelTemplate(Optional.of(ReverieDreams.id("block/zabuton_colored")), Optional.empty(),
                     TextureSlot.TOP, TextureSlot.SIDE).create(block.asBlock(), new TextureMapping()
                     .put(TextureSlot.TOP, fabric).put(TextureSlot.SIDE, fabric),
                     blockStateModelGenerator.modelOutput);
-            BlockModelReferences.horizontal(blockStateModelGenerator, block.asBlock());
+            ZabutonSupportModels.generate(blockStateModelGenerator, block.asBlock(), color.getName());
             registerDirectBlockItem(blockStateModelGenerator, block.asBlock(), "block/" + color.getName() + "_zabuton");
         });
         BlockModelReferences.horizontal(blockStateModelGenerator, RDBlocks.BYOBU.asBlock());

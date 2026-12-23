@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -70,6 +71,30 @@ public final class GensokyoRoadNetwork {
         }
     }
 
+    /** One reserved column: paved at {@code pavement} and kept clear from {@code from} to {@code to}. */
+    public record Column(int x, int z, int pavement, int from, int to) {}
+
+    /** A copy with these columns added or replaced. Untouched chunks are shared with this network. */
+    public GensokyoRoadNetwork with(Iterable<Column> added) {
+        var chunks = new Long2ObjectOpenHashMap<>(this.chunks);
+        var own = new LongOpenHashSet();
+        int size = this.size;
+        for (var column : added) {
+            long key = chunkKey(column.x, column.z);
+            if (own.add(key)) {
+                var shared = chunks.get(key);
+                chunks.put(key, shared == null ? new Columns() : shared.copy());
+            }
+            var columns = chunks.get(key);
+            int local = (column.x & 15) | ((column.z & 15) << 4);
+            if (columns.to[local] == Short.MIN_VALUE) size++;
+            columns.pavement[local] = (short) column.pavement;
+            columns.from[local] = (short) column.from;
+            columns.to[local] = (short) column.to;
+        }
+        return new GensokyoRoadNetwork(chunks, size);
+    }
+
     private static long chunkKey(int x, int z) {
         return ((long) (x >> 4) & 0xffffffffL) | (((long) (z >> 4) & 0xffffffffL) << 32);
     }
@@ -125,6 +150,14 @@ public final class GensokyoRoadNetwork {
 
         Columns() {
             Arrays.fill(this.to, Short.MIN_VALUE);
+        }
+
+        Columns copy() {
+            var result = new Columns();
+            System.arraycopy(this.pavement, 0, result.pavement, 0, 256);
+            System.arraycopy(this.from, 0, result.from, 0, 256);
+            System.arraycopy(this.to, 0, result.to, 0, 256);
+            return result;
         }
     }
 }

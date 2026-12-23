@@ -65,7 +65,12 @@ public final class GensokyoMapLoader {
      * Called before createLevels on both integrated and dedicated servers.
      */
     public static void configureSharedCache(Path gameDirectory, Path worldDirectory) {
-        setCacheDirectory(GensokyoMapDiskCache.sharedRoot(gameDirectory));
+        Path shared = GensokyoMapDiskCache.sharedRoot(gameDirectory);
+        setCacheDirectory(shared);
+        // Registry bootstrap can load the map before the game directory is known.
+        CACHE.forEach((id, map) -> {
+            if (map.heightLayer().paged()) LOAD_EXECUTOR.execute(() -> GensokyoMapDiskCache.retireShared(shared, id));
+        });
         Path legacy = worldDirectory.resolve("gensokyo-map-cache");
         LOAD_EXECUTOR.execute(() -> GensokyoMapDiskCache.retireLegacy(legacy));
     }
@@ -132,7 +137,8 @@ public final class GensokyoMapLoader {
                 throw new IllegalStateException("Missing Gensokyo map data: " + path);
             }
 
-            JsonObject root = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+            byte[] metadata = stream.readAllBytes();
+            JsonObject root = JsonParser.parseString(new String(metadata, StandardCharsets.UTF_8)).getAsJsonObject();
             int expected = GensokyoMapValidator.validateHeader(root);
             int[] origin = intArray(root, "origin");
             if (origin.length != 2) {
@@ -148,27 +154,47 @@ public final class GensokyoMapLoader {
             int width = root.get("width").getAsInt();
             int depth = root.get("depth").getAsInt();
             JsonObject layers = root.has("layers") ? root.getAsJsonObject("layers") : null;
-            short[] heights;
-            byte[] biomes;
-            short[] surfaces;
-            if (layers != null) {
+            GensokyoMapLayer heights, biomes, surfaces;
+            GensokyoPageStore.Archive archive;
+            String pagePath = "/data/" + id.getNamespace() + "/" + id.getPath() + "/map.pages";
+            try (var input = GensokyoMapLoader.class.getResourceAsStream(pagePath)) {
+                archive = input == null ? null : GensokyoPageStore.read(input,
+                        GensokyoPageCodec.checksum(metadata), width, depth);
+            }
+            if (archive != null) {
+                heights = new GensokyoMapLayer(archive.store(), width, 0);
+                biomes = new GensokyoMapLayer(archive.store(), width, 1);
+                surfaces = new GensokyoMapLayer(archive.store(), width, 2);
+            } else if (layers != null && cacheDir == null) {
+                // Release each uncompressed input before decoding the next layer.
+                heights = GensokyoMapLayer.raw(width,
+                        readShortLayer(id, layers, "heightmap", expected, width, depth)).compact();
+                biomes = GensokyoMapLayer.raw(width, readByteLayer(id, layers, "biomes", expected)).compact();
+                surfaces = GensokyoMapLayer.raw(width, readSurfaceLayer(id, layers, "surfaces", expected)).compact();
+            } else if (layers != null) {
                 Supplier<GensokyoMapDiskCache.Layers> decode = () -> new GensokyoMapDiskCache.Layers(
                         readShortLayer(id, layers, "heightmap", expected, width, depth),
                         readByteLayer(id, layers, "biomes", expected),
                         readSurfaceLayer(id, layers, "surfaces", expected));
-                var arrays = cacheDir == null ? decode.get()
-                        : GensokyoMapDiskCache.load(cacheDir, id, sourceStamp(id, layers), expected, decode);
-                heights = arrays.heights();
-                biomes = arrays.biomes();
-                surfaces = arrays.surfaces();
+                var arrays = GensokyoMapDiskCache.load(cacheDir, id, sourceStamp(id, layers), expected, decode);
+                heights = GensokyoMapLayer.raw(width, arrays.heights());
+                biomes = GensokyoMapLayer.raw(width, arrays.biomes());
+                surfaces = GensokyoMapLayer.raw(width, arrays.surfaces());
             } else {
-                heights = shortArray(root, "heights", expected);
-                biomes = byteArray(root, "biomes", expected);
+                heights = GensokyoMapLayer.raw(width, shortArray(root, "heights", expected));
+                biomes = GensokyoMapLayer.raw(width, byteArray(root, "biomes", expected));
                 byte[] surfaceBytes = byteArray(root, "surfaces", expected);
-                surfaces = new short[expected];
+                short[] indices = new short[expected];
                 for (int i = 0; i < expected; i++) {
-                    surfaces[i] = (short) (surfaceBytes[i] & 0xFF);
+                    indices[i] = (short) (surfaceBytes[i] & 0xFF);
                 }
+                surfaces = GensokyoMapLayer.raw(width, indices);
+            }
+            if (archive == null && (layers == null || cacheDir != null)) {
+                // Replace raw layers individually so a GC can reclaim them during packing.
+                heights = heights.compact();
+                surfaces = surfaces.compact();
+                biomes = biomes.compact();
             }
 
             GensokyoMapData data = new GensokyoMapData(
@@ -195,12 +221,14 @@ public final class GensokyoMapLoader {
                     biomes,
                     surfaces,
                     anchorList(root),
-                    undergroundList(root),
+                    archive == null ? undergroundList(root)
+                            : GensokyoUnderground.read(archive.underground(), root.get("min_y").getAsInt()),
                     GensokyoRoadNetwork.decode(
                             root.has("road_network") ? root.getAsJsonObject("road_network") : null,
                             width, depth, origin[0], origin[1], root.get("min_y").getAsInt(), root.get("world_height").getAsInt())
             );
             GensokyoMapValidator.validate(data);
+            if (archive != null && cacheDir != null) GensokyoMapDiskCache.retireShared(cacheDir, id);
             return data;
         } catch (IOException e) {
             throw new IllegalStateException("Failed to read Gensokyo map data: " + path, e);

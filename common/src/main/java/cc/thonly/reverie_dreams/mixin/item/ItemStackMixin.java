@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.mixin.item;
 import cc.thonly.reverie_dreams.api.item.ItemStackExtension;
 import cc.thonly.reverie_dreams.api.item.callback.ItemEvent;
 import cc.thonly.reverie_dreams.entity.villager.TavernVillager;
+import cc.thonly.reverie_dreams.item.danmaku.BoundDanmaku;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.util.item.ItemTagMigration;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -183,6 +186,46 @@ public abstract class ItemStackMixin<T> implements ItemStackExtension,
     ) {
         ItemStack itemStack = (ItemStack) (Object) this;
         ItemEvent.ITEM_TOOLTIP.invoker().appendTooltip(itemStack, context, displayComponent, player, textConsumer, type);
+        var bound = itemStack.get(RDDataComponentTypes.BOUND_DANMAKU.value());
+        if (bound != null) {
+            ItemStack ammo = bound.create();
+            var properties = ammo.get(RDDataComponentTypes.DANMAKU_PROPERTIES.value());
+            String remaining = properties != null && properties.infinite() ? "\u221e"
+                    : (ammo.getMaxDamage() - ammo.getDamageValue()) + "/" + ammo.getMaxDamage();
+            textConsumer.accept(Component.literal("\u2726 ").append(ammo.getHoverName()).append(" (" + remaining + ")"));
+        }
+    }
+
+    @Inject(method = "use", at = @At("HEAD"), cancellable = true)
+    private void reverie_dreams$forceDanmaku(Level level, Player player, InteractionHand hand,
+                                             CallbackInfoReturnable<InteractionResult> cir) {
+        if (player.isShiftKeyDown()) {
+            InteractionResult result = BoundDanmaku.fire((ItemStack) (Object) this, player, hand, InteractionResult.PASS);
+            if (result != InteractionResult.PASS) {
+                cir.setReturnValue(result);
+            }
+        }
+    }
+
+    @Inject(method = "use", at = @At("RETURN"), cancellable = true)
+    private void reverie_dreams$fallbackDanmaku(Level level, Player player, InteractionHand hand,
+                                                CallbackInfoReturnable<InteractionResult> cir) {
+        if (!player.isShiftKeyDown() && cir.getReturnValue() == InteractionResult.PASS && !player.isUsingItem()) {
+            InteractionResult result = BoundDanmaku.fire((ItemStack) (Object) this, player, hand, cir.getReturnValue());
+            if (result != InteractionResult.PASS) {
+                cir.setReturnValue(result);
+            }
+        }
+    }
+
+    // Let the normal use packet handle the shot once, even when aimed at a block.
+    @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
+    private void reverie_dreams$skipToolAction(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
+        Player player = context.getPlayer();
+        if (player != null && player.isShiftKeyDown() && player.getItemInHand(context.getHand()) == (Object) this
+                && this.components.has(RDDataComponentTypes.BOUND_DANMAKU.value())) {
+            cir.setReturnValue(InteractionResult.PASS);
+        }
     }
 
     @Inject(method = "interactLivingEntity", at = @At("HEAD"), cancellable = true)

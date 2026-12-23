@@ -45,11 +45,69 @@ class GensokyoBorderGenerationTest {
         field.setAccessible(true); field.set(generator, map);
         return generator;
     }
+    @Test void reopeningExistingWorldBindsSavedSettingsBeforeRegeneratingColumns() throws Exception {
+        var map = GensokyoOreGenerationTest.map(1050, 0, Map.of());
+        var id = GensokyoChunkGenerator.DEFAULT_MAP;
+        var configField = cc.thonly.reverie_dreams.ReverieDreams.class.getDeclaredField("configFiles");
+        configField.setAccessible(true);
+        var oldConfig = configField.get(null);
+        var cacheField = cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader.class.getDeclaredField("CACHE");
+        cacheField.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        var cache = (Map<Identifier,GensokyoMapData>) cacheField.get(null);
+        var oldMap = cache.put(id, map);
+        Path dir = Files.createTempDirectory("farlands-reopen");
+        try {
+            var files = new cc.thonly.reverie_dreams.config.ConfigFiles(dir);
+            var active = files.deserialize();
+            files.serialize(active);
+            configField.set(null, files);
+            // The generator already exists when the player changes the UI settings.
+            var generator = new GensokyoChunkGenerator(new FixedBiomeSource(GensokyoOreGenerationTest.plains), id);
+            files.editFarLands(new cc.thonly.reverie_dreams.config.ConfigFiles.FarLands(true, 203));
+            files.serialize(active);
+            assertFalse(active.enableGensokyoFarLands);
+            generator.createState(null, randomState(), 42L);
+            var accessor = LevelHeightAccessor.create(0, 1536);
+            int changed = 0;
+            for (int z = 0; z < 128; z++) {
+                var column = generator.getBaseColumn(203, z, accessor, null);
+                int ground = generator.borderTerrain().sample(203, z).groundY();
+                if (!column.getBlock(ground + 16).isAir()) changed++;
+            }
+            assertTrue(changed > 0);
+            int top = generator.getBaseHeight(203, 32, Heightmap.Types.WORLD_SURFACE_WG, accessor, null);
+            files.editFarLands(new cc.thonly.reverie_dreams.config.ConfigFiles.FarLands(false, 203));
+            files.serialize(active);
+            assertEquals(top, generator.getBaseHeight(203, 32, Heightmap.Types.WORLD_SURFACE_WG, accessor, null));
+            // Reopening the same world picks up the saved change without restarting the game.
+            generator.createState(null, randomState(), 42L);
+            assertEquals(generator.borderTerrain().sample(203, 32).visibleY() + 1,
+                    generator.getBaseHeight(203, 32, Heightmap.Types.WORLD_SURFACE_WG, accessor, null));
+        } finally {
+            configField.set(null, oldConfig);
+            if (oldMap == null) cache.remove(id); else cache.put(id, oldMap);
+            try (var paths = Files.walk(dir)) {
+                for (var path : paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);
+            }
+        }
+    }
+
     @Test void createStateDisablesRandomStructureSetsForAuthoredMap() throws Exception {
         var map = GensokyoOreGenerationTest.map(1050, 0, Map.of());
         var generator = generator(map);
-        var state = generator.createState(null, randomState(), 42L);
-        assertTrue(state.possibleStructureSets().isEmpty());
+        // createState deliberately resolves the source map before seed-specific lot rotation.
+        var cacheField = cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader.class.getDeclaredField("CACHE");
+        cacheField.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        var cache = (Map<Identifier,GensokyoMapData>) cacheField.get(null);
+        var previous = cache.put(map.id(), map);
+        try {
+            var state = generator.createState(null, randomState(), 42L);
+            assertTrue(state.possibleStructureSets().isEmpty());
+        } finally {
+            if (previous == null) cache.remove(map.id()); else cache.put(map.id(), previous);
+        }
     }
     @Test void actualChunkFillingHeightmapsAndBaseQueriesAgreeAcrossAllSidesAndWater() throws Exception {
         var accessor = LevelHeightAccessor.create(0, 1536);
@@ -83,6 +141,47 @@ class GensokyoBorderGenerationTest {
             assertArrayEquals(before, map.heights());
         }
     }
+    @Test void farLandsStartInsideChunksAndMatchColumnQueries() throws Exception {
+        var map = GensokyoOreGenerationTest.map(1050, 0, Map.of());
+        var accessor = LevelHeightAccessor.create(0, 1536);
+        var factory = PalettedContainerFactory.create(GensokyoOreGenerationTest.registries);
+        var normal = generator(map);
+        var field = GensokyoChunkGenerator.class.getDeclaredField("mapData");
+        field.setAccessible(true);
+        for (int start : new int[]{12_550_824, 203}) {
+            var gen = new GensokyoChunkGenerator(new FixedBiomeSource(GensokyoOreGenerationTest.plains), map.id(), start);
+            field.set(gen, map);
+            int c = start >> 4;
+            for (var pos : List.of(new ChunkPos(c, 1), new ChunkPos(~c, 1), new ChunkPos(1, c),
+                    new ChunkPos(1, ~c), new ChunkPos(c, c))) {
+                var sections = new LevelChunkSection[96];
+                for (int i = 0; i < sections.length; i++) sections[i] = new LevelChunkSection(
+                        new PalettedContainer<>(Blocks.AIR.defaultBlockState(), factory.blockStatesStrategy()), factory.createForBiomes());
+                var chunk = new ProtoChunk(pos, UpgradeData.EMPTY, sections, new ProtoChunkTicks<>(),
+                        new ProtoChunkTicks<>(), accessor, factory, null);
+                gen.fillFromNoise(null, null, null, chunk).join();
+                int gaps = 0;
+                for (int i = 0; i < 16; i++) for (int j = 0; j < 16; j++) {
+                    int x = pos.getMinBlockX() + i, z = pos.getMinBlockZ() + j;
+                    var col = gen.getBaseColumn(x, z, accessor, null);
+                    var type = Heightmap.Types.WORLD_SURFACE_WG;
+                    int height = gen.getBaseHeight(x, z, type, accessor, null);
+                    assertEquals(height, chunk.getOrCreateHeightmapUnprimed(type).getFirstAvailable(i, j));
+                    int floor = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, accessor, null);
+                    assertEquals(floor, chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG).getFirstAvailable(i, j));
+                    int base = normal.getBaseHeight(x, z, type, accessor, null);
+                    if (!GensokyoFarLands.contains(start, x, z)) assertEquals(base, height);
+                    for (int y = 0; y < 1536; y++) {
+                        assertEquals(col.getBlock(y), chunk.getBlockState(new BlockPos(x, y, z)));
+                        if (GensokyoFarLands.contains(start, x, z) && y < 1024 && col.getBlock(y).is(Blocks.WATER)) gaps++;
+                    }
+                }
+                // A full-volume Far Lands column may have a solid front wall. Underground
+                // cavity coverage is asserted over multiple seeds in GensokyoFarLandsTest.
+            }
+        }
+    }
+
     @Test void authoredVoidRemainsEmptyInsteadOfBeingFilledAsIfItWereOutside() throws Exception {
         var map = GensokyoOreGenerationTest.map(1050, 0, Map.of());
         map.heights()[map.index(64, 64)] = Short.MIN_VALUE;

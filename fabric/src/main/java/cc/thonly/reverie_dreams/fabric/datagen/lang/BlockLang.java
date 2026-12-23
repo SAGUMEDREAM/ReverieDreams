@@ -354,6 +354,7 @@ public interface BlockLang {
         builder.add(RDWoodBlocks.HAUCHIWA_MAPLE_BUNDLE.fenceGate().asBlock(), "羽团扇枫栅栏门");
         builder.add(RDWoodBlocks.HAUCHIWA_MAPLE_BUNDLE.button().asBlock(), "羽团扇枫按钮");
         builder.add(RDWoodBlocks.HAUCHIWA_MAPLE_BUNDLE.pressurePlate().asBlock(), "羽团扇枫压力板");
+        builder.add(RDBlocks.DIRT_PATH_SLAB.asBlock(), "草径台阶");
         builder.add(RDBlocks.PADDY_FIELD.asBlock(), "稻田方块");
         builder.add(RDBlocks.XIANGQI_BOARD.asBlock(), "象棋盘");
         builder.add(RDBlocks.CHESS_BOARD.asBlock(), "国际象棋盘");
@@ -433,7 +434,7 @@ public interface BlockLang {
         builder.add(RDMagicForestBlocks.PUFF_YO_BUSH.asBlock(),"噗噗哟果丛");
         builder.add(FumoTypes.AYA.block(), "射命丸文Fumo");
         builder.add(FumoTypes.ALICE.block(), "爱丽丝Fumo");
-        builder.add(FumoTypes.CHEN.block(), "八云橙Fumo");
+        builder.add(FumoTypes.CHEN.block(), "橙Fumo");
         builder.add(FumoTypes.BLUE_REIMU.block(), "蓝灵梦Fumo");
         builder.add(FumoTypes.CHERRIES_SHION.block(), "依神紫苑Fumo");
         builder.add(FumoTypes.CHIMATA.block(), "天弓千亦Fumo");
@@ -454,14 +455,12 @@ public interface BlockLang {
         builder.add(FumoTypes.KOSUZU.block(), "本居小铃Fumo");
         builder.add(FumoTypes.MARISA.block(), "雾雨魔理沙Fumo");
         builder.add(FumoTypes.MARISA_HAT.block(), "雾雨魔理沙Fumo");
-        builder.add(FumoTypes.MCKY.block(), "天弓千亦Fumo");
         builder.add(FumoTypes.MEILING.block(), "红美铃Fumo");
         builder.add(FumoTypes.MELON.block(), "伊吹萃香Fumo");
         builder.add(FumoTypes.MOKOU.block(), "藤原妹红Fumo");
         builder.add(FumoTypes.MOMIJI.block(), "犬走椛Fumo");
         builder.add(FumoTypes.MYSTIA.block(), "米斯蒂娅·萝蕾拉Fumo");
         builder.add(FumoTypes.NAZRIN.block(), "娜兹玲Fumo");
-        builder.add(FumoTypes.NEW_REIMU.block(), "博丽灵梦Fumo");
         builder.add(FumoTypes.NUE.block(), "封兽鵺Fumo");
         builder.add(FumoTypes.PARSEE.block(), "水桥帕露西Fumo");
         builder.add(FumoTypes.PATCHOULI.block(), "帕秋莉·诺蕾姬Fumo");

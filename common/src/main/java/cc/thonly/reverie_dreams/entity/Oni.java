@@ -168,6 +168,10 @@ public class Oni extends BaseNPCLikeEntity implements FriendlyFaction, VariantDa
 
         this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.8));
 
+        registerOniTargets();
+    }
+
+    protected void registerOniTargets() {
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         this.targetSelector.addGoal(3, new UniversalLivingAngerGoal<>(this, false));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, Oni::canTargetWillingly));

@@ -24,6 +24,7 @@ public final class ResidentCharactersProvider extends AbstractCodecProvider<Map<
     @Override protected Map<Identifier, ResidentCharacter> createData() {
         var entries = new LinkedHashMap<Identifier, ResidentCharacter>();
         add(entries, NPCRoleTypes.REIMU, "hakurei_shrine", 16, 1, 26, 2);
+        add(entries, NPCRoleTypes.KOMANO_AUNN, "hakurei_shrine", 26, 1, 24, 1);
         add(entries, NPCRoleTypes.MARISA, "kirisame_residence", 4, 1, 39, 2);
         add(entries, NPCRoleTypes.ALICE, "margatroid_residence", 44, 9, 17, 2);
         add(entries, NPCRoleTypes.CIRNO, "cirno_house", 15, 1, 3, 1);
@@ -41,9 +42,11 @@ public final class ResidentCharactersProvider extends AbstractCodecProvider<Map<
         add(entries, NPCRoleTypes.REISEN, "house_of_eternity", 50, 2, 39, 1);
         add(entries, NPCRoleTypes.INABA_TEWI, "house_of_eternity", 40, 2, 53, 2);
         add(entries, NPCRoleTypes.HIJIRI_BYAKUREN, "myouren_temple", 165, 6, 127, 2);
+        add(entries, NPCRoleTypes.KASODANI_KYOUKO, "myouren_temple", 128, 6, 132, 1);
         add(entries, NPCRoleTypes.TORAMARU_SHOU, "myouren_temple", 142, 6, 94, 1);
         add(entries, NPCRoleTypes.ICHIRIN_UNZAN, "myouren_temple", 127, 6, 117, 1);
         add(entries, NPCRoleTypes.MIZUHASHI_MURASA, "myouren_temple", 177, 6, 120, 1);
+        // Temple errand encounter; Nazrin's hut remains associated with Muenzuka.
         add(entries, NPCRoleTypes.NAZRIN, "myouren_temple", 228, 1, 26, 3);
         add(entries, NPCRoleTypes.HOUJUU_NUE, "myouren_temple", 27, 1, 30, 3);
         add(entries, NPCRoleTypes.HUTATSUIWA_MAMIZOU, "myouren_temple", 30, 1, 219, 3);
@@ -51,15 +54,20 @@ public final class ResidentCharactersProvider extends AbstractCodecProvider<Map<
         add(entries, NPCRoleTypes.MONONOBE_NO_FUTO, "shinreibyou", 44, 9, 80, 1);
         add(entries, NPCRoleTypes.SOGA_NO_TOZIKO, "shinreibyou", 86, 9, 80, 1);
         add(entries, NPCRoleTypes.KAKU_SEIGA, "shinreibyou", 35, 8, 50, 2);
+        // Yoshika guards the mausoleum approach for Seiga; she is not temple clergy.
+        add(entries, NPCRoleTypes.MIYAKO_YOSHIKA, "dream_palace_mausoleum", 52, 13, 4, 1);
+        add(entries, NPCRoleTypes.SUKUNA_SHINMYOUMARU, "shining_needle_castle", 218, 113, 164, 1, 0, 1);
         add(entries, NPCRoleTypes.KOMEIJI_SATORI, "chireiden", 90, 1, 44, 3);
         add(entries, NPCRoleTypes.KOMEIJI_KOISHI, "chireiden", 36, 1, 23, 3);
         add(entries, NPCRoleTypes.KAENBYOU_RIN, "chireiden", 156, 1, 64, 3);
-        add(entries, NPCRoleTypes.REIUJI_UTSUH, "chireiden", 35, 1, 64, 3);
-        add(entries, NPCRoleTypes.MYSTIA_LORELEI, "mystia_treehouse", 21, 15, 25, 2, 0, 2);
-        add(entries, NPCRoleTypes.KASODANI_KYOUKO, "human_village_mystia_restaurant", 4, 1, 7, 2, 0, 2);
+        add(entries, NPCRoleTypes.REIUJI_UTSUH, "nuclear_fusion_furnace", 39, 23, 16, 1);
+        // A visitor on the public teahouse approach, not a new shop proprietor.
+        add(entries, NPCRoleTypes.HOSHIGUMA_YUGI, "old_capital_house_6", 15, 1, 1, 1, 1, 0);
+        add(entries, NPCRoleTypes.MYSTIA_LORELEI, "human_village_mystia_restaurant", 4, 1, 7, 2, 0, 2);
         add(entries, NPCRoleTypes.WRIGGLE_NIGHTBUG, "human_village_mystia_restaurant", 7, 1, 16, 2, 0, 2);
         add(entries, NPCRoleTypes.RUMIA, "human_village_mystia_restaurant", 11, 1, 16, 2, 0, 2);
         add(entries, NPCRoleTypes.CHEN, "human_village_mystia_restaurant", 17, 1, 17, 2, 0, 2);
+        // A flower-shop visit, not a claim that Yuuka owns the shop or lives here.
         add(entries, NPCRoleTypes.KAZAMI_YUKA, "human_village_yuuka_florist", 16, 2, 9, 1, 1, 1);
         add(entries, NPCRoleTypes.SEIRAN, "human_village_seiran_ringo", 12, 1, 2, 1, 1, 1);
         add(entries, NPCRoleTypes.RINGO, "human_village_seiran_ringo", 10, 1, 22, 1, 1, 1);

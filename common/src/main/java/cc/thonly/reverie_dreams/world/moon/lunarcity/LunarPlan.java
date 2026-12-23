@@ -1,0 +1,125 @@
+package cc.thonly.reverie_dreams.world.moon.lunarcity;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The hand-surveyed Lunar Capital: finished ground, loose masonry and building lots, all in the
+ * coast's local frame (u runs from the sea to the palace, v across the avenue).
+ */
+final class LunarPlan {
+    /** Ground the plan leaves to the natural terrain or to the sea. */
+    static final int OPEN = -128;
+
+    private static final String RESOURCE = "/data/reverie_dreams/lunar_capital/plan.nbt";
+
+    /** Origin is the template's zero corner after its own rotation about that corner. */
+    record Lot(Identifier template, int width, int height, int depth, int u, int y, int v, int turns) {}
+
+    private final int minU, minV, width, depth;
+    private final BlockState[] palette;
+    private final byte[] heights;
+    private final int[] surface, loose, piles;
+    private final List<Lot> lots;
+
+    private static final class Holder {
+        private static final LunarPlan INSTANCE = read();
+    }
+
+    static LunarPlan get() {
+        return Holder.INSTANCE;
+    }
+
+    private static LunarPlan read() {
+        try (var stream = LunarPlan.class.getResourceAsStream(RESOURCE)) {
+            if (stream == null) throw new IllegalStateException("Missing lunar plan " + RESOURCE);
+            return new LunarPlan(NbtIo.readCompressed(stream, NbtAccounter.unlimitedHeap()));
+        } catch (IOException failure) {
+            throw new IllegalStateException("Could not read lunar plan " + RESOURCE, failure);
+        }
+    }
+
+    private LunarPlan(CompoundTag tag) {
+        minU = tag.getIntOr("min_u", 0);
+        minV = tag.getIntOr("min_v", 0);
+        width = tag.getIntOr("width", 0);
+        depth = tag.getIntOr("depth", 0);
+        palette = tag.getListOrEmpty("palette").compoundStream().map(LunarPlan::state).toArray(BlockState[]::new);
+        heights = tag.getByteArray("heights").orElseThrow();
+        surface = tag.getIntArray("surface").orElseThrow();
+        loose = tag.getIntArray("loose").orElseThrow();
+        piles = tag.getIntArray("piles").orElseThrow();
+        if (heights.length != width * depth || surface.length != heights.length)
+            throw new IllegalStateException("Lunar plan ground does not cover " + width + "x" + depth);
+        var templates = tag.getListOrEmpty("templates").compoundStream().toList();
+        int[] placements = tag.getIntArray("placements").orElseThrow();
+        var placed = new ArrayList<Lot>(placements.length / 5);
+        for (int i = 0; i < placements.length; i += 5) {
+            var template = templates.get(placements[i]);
+            placed.add(new Lot(
+                    Identifier.parse(template.getStringOr("id", "")),
+                    template.getIntOr("width", 0),
+                    template.getIntOr("height", 0),
+                    template.getIntOr("depth", 0),
+                    placements[i + 1], placements[i + 2], placements[i + 3], placements[i + 4]));
+        }
+        lots = List.copyOf(placed);
+    }
+
+    private static BlockState state(CompoundTag tag) {
+        // The vanilla reader turns unknown blocks into air, which would silently open holes in the city.
+        var id = Identifier.parse(tag.getStringOr("Name", ""));
+        if (!BuiltInRegistries.BLOCK.containsKey(id)) throw new IllegalStateException("Unknown block in lunar plan: " + id);
+        return NbtUtils.readBlockState(BuiltInRegistries.BLOCK, tag);
+    }
+
+    /** Finished ground level, or {@link #OPEN}. */
+    int height(int u, int v) {
+        int a = u - minU, b = v - minV;
+        return a < 0 || b < 0 || a >= width || b >= depth ? OPEN : heights[a * depth + b];
+    }
+
+    /** Palette index of the finished ground at a column whose height is not {@link #OPEN}. */
+    int surface(int u, int v) {
+        return surface[(u - minU) * depth + v - minV];
+    }
+
+    BlockState[] palette() {
+        return palette;
+    }
+
+    /** Alternating packed local positions and palette indices. */
+    int[] loose() {
+        return loose;
+    }
+
+    /** Like {@link #loose()}, but each post continues down to solid ground. */
+    int[] piles() {
+        return piles;
+    }
+
+    List<Lot> lots() {
+        return lots;
+    }
+
+    int unpackU(int packed) {
+        return (packed >>> 18) + minU;
+    }
+
+    int unpackV(int packed) {
+        return (packed >> 8 & 0x3FF) + minV;
+    }
+
+    static int unpackY(int packed) {
+        return (packed & 0xFF) - 64;
+    }
+}

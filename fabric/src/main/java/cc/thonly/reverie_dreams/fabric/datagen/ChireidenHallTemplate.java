@@ -128,10 +128,24 @@ final class ChireidenHallTemplate {
         plan.blocks.keySet().removeIf(p -> p.getY() < 0);
         var palette = palace.getListOrEmpty("palette");
         var indices = paletteIndex(palette);
+        // Endcaps on the two west galleries and the aisle ends of the copper vault.
+        var stores = new java.util.HashSet<>(java.util.List.of(
+                xyz(9, 19, 14), xyz(9, 19, 74), xyz(9, 23, 25), xyz(9, 23, 67),
+                xyz(130, 20, 61), xyz(142, 20, 73), xyz(158, 22, 61), xyz(170, 22, 73)));
         for (var raw : palace.getListOrEmpty("blocks")) {
             var entry = (CompoundTag) raw;
             var pos = entry.getListOrEmpty("pos");
             int y = pos.getIntOr(1, -1);
+            if (entry.contains("nbt") && stores.remove(pos)) {
+                var container = entry.getCompoundOrEmpty("nbt");
+                String expected = pos.getIntOr(0, -1) == 9 ? "minecraft:barrel" : "minecraft:chest";
+                if (!expected.equals(container.getStringOr("id", "")) || container.contains("LootTable")
+                        || !container.getListOrEmpty("Items").isEmpty()) {
+                    throw new IllegalStateException("Occupied palace store " + pos);
+                }
+                container.remove("Items");
+                container.putString("LootTable", OldHellSupplyLoot.PALACE_STORES.identifier().toString());
+            }
             if (y < 0 || y > 7) continue;
             var target = new BlockPos(pos.getIntOr(0, -1), y, pos.getIntOr(2, -1));
             var replacement = plan.blocks.remove(target);
@@ -140,7 +154,8 @@ final class ChireidenHallTemplate {
             entry.putInt("state", index(palette, indices, replacement));
         }
         if (!plan.blocks.isEmpty()) throw new IllegalStateException("Hall changes outside authored selection");
-        palace.getCompoundOrEmpty("reverie_structure_metadata").putInt("content_version", 5);
+        if (!stores.isEmpty()) throw new IllegalStateException("Missing palace stores " + stores);
+        palace.getCompoundOrEmpty("reverie_structure_metadata").putInt("content_version", 6);
     }
 
     static CompoundTag servicePassage() throws java.io.IOException {

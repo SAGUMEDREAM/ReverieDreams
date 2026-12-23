@@ -39,7 +39,7 @@ public final class LunarCityCommand {
             var feet = Vec3.atBottomCenterOf(pos);
             if (!moon.noCollision(player.getDimensions(Pose.STANDING).makeBoundingBox(feet))) continue;
             if (!player.teleportTo(moon, feet.x, feet.y, feet.z, Set.of(),
-                    180.0F + 90.0F * site.turns(), 0.0F, true)) {
+                    site.arrivalYaw(), 0.0F, true)) {
                 source.sendFailure(Component.translatable("command.touhou.teleport.failed"));
                 return 0;
             }

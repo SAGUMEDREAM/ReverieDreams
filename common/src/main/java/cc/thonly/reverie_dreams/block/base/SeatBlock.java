@@ -26,6 +26,10 @@ public interface SeatBlock {
         return 0.0;
     }
 
+    default double seatHeight(BlockState state) {
+        return seatHeight();
+    }
+
     default SeatEntity createSeat(Level level) {
         return new SeatEntity(level);
     }
@@ -44,9 +48,10 @@ public interface SeatBlock {
         }
 
         SeatEntity seat = seatBlock.createSeat(level);
+        seat.setSeatBlockPos(pos);
         seat.setPos(
                 pos.getX() + 0.5,
-                pos.getY() + seatBlock.seatHeight(),
+                pos.getY() + seatBlock.seatHeight(state),
                 pos.getZ() + 0.5
         );
         level.addFreshEntity(seat);
@@ -65,8 +70,8 @@ public interface SeatBlock {
             return false;
         }
 
-        List<SeatEntity> entities = level.getEntitiesOfClass(SeatEntity.class, new AABB(pos).inflate(0.25D),
-                seat -> seat.blockPosition().equals(pos));
+        List<SeatEntity> entities = level.getEntitiesOfClass(SeatEntity.class, new AABB(pos).inflate(1.0D),
+                seat -> seat.seatBlockPos().equals(pos));
 
         if (entities.isEmpty()) {
             if (state.hasProperty(OCCUPIED) && state.getValue(OCCUPIED)) {
@@ -100,6 +105,6 @@ public interface SeatBlock {
 
     static boolean hasSeatEntity(Level level, BlockPos pos) {
         return !level.getEntitiesOfClass(SeatEntity.class, new AABB(pos).inflate(1),
-                seat -> seat.isAlive() && seat.blockPosition().equals(pos) && !seat.getPassengers().isEmpty()).isEmpty();
+                seat -> seat.isAlive() && seat.seatBlockPos().equals(pos) && !seat.getPassengers().isEmpty()).isEmpty();
     }
 }

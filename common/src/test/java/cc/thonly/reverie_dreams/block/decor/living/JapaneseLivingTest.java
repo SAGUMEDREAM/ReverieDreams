@@ -98,21 +98,31 @@ class JapaneseLivingTest {
         var atlas = ImageIO.read(JapaneseLivingTest.class.getResourceAsStream("/assets/reverie_dreams/textures/block/japanese_living.png"));
         assertEquals(64, atlas.getWidth()); assertEquals(64, atlas.getHeight());
         int checked = 0;
-        for (String id : MODELS) for (var element : model(id).getAsJsonArray("elements")) {
+        for (String id : MODELS) {
+            var asset = model(id);
+            String texture = asset.getAsJsonObject("textures").get("atlas").getAsString().split(":", 2)[1];
+            var faceAtlas = ImageIO.read(JapaneseLivingTest.class.getResourceAsStream("/assets/reverie_dreams/textures/" + texture + ".png"));
+            double uScale = faceAtlas.getWidth()/16.0, vScale = faceAtlas.getHeight()/16.0;
+            for (var element : asset.getAsJsonArray("elements")) {
             var e = element.getAsJsonObject(); var from = e.getAsJsonArray("from"); var to = e.getAsJsonArray("to");
             for (int i = 0; i < 3; i++) { assertEquals(Math.rint(from.get(i).getAsDouble()), from.get(i).getAsDouble()); assertTrue(to.get(i).getAsDouble() > from.get(i).getAsDouble()); }
             for (var face : e.getAsJsonObject("faces").entrySet()) {
                 var uv = face.getValue().getAsJsonObject().getAsJsonArray("uv");
                 int uAxis = face.getKey().equals("east") || face.getKey().equals("west") ? 2 : 0;
                 int vAxis = face.getKey().equals("up") || face.getKey().equals("down") ? 2 : 1;
-                assertEquals(to.get(uAxis).getAsDouble() - from.get(uAxis).getAsDouble(), (uv.get(2).getAsDouble()-uv.get(0).getAsDouble())*4, id);
-                assertEquals(to.get(vAxis).getAsDouble() - from.get(vAxis).getAsDouble(), (uv.get(3).getAsDouble()-uv.get(1).getAsDouble())*4, id);
-                for (int y=(int)(uv.get(1).getAsDouble()*4); y<uv.get(3).getAsDouble()*4; y++)
-                    for (int x=(int)(uv.get(0).getAsDouble()*4); x<uv.get(2).getAsDouble()*4; x++) assertEquals(255, atlas.getRGB(x,y)>>>24, id);
+                assertEquals(to.get(uAxis).getAsDouble() - from.get(uAxis).getAsDouble(), (uv.get(2).getAsDouble()-uv.get(0).getAsDouble())*uScale, id);
+                assertEquals(to.get(vAxis).getAsDouble() - from.get(vAxis).getAsDouble(), (uv.get(3).getAsDouble()-uv.get(1).getAsDouble())*vScale, id);
+                for (int y=(int)(uv.get(1).getAsDouble()*vScale); y<uv.get(3).getAsDouble()*vScale; y++)
+                    for (int x=(int)(uv.get(0).getAsDouble()*uScale); x<uv.get(2).getAsDouble()*uScale; x++) assertEquals(255, faceAtlas.getRGB(x,y)>>>24, id);
                 checked++;
             }
         }
-        assertTrue(checked > 1000);
+        }
+        int expectedFaces=0;
+        for(String id:MODELS) for(var element:model(id).getAsJsonArray("elements"))
+            expectedFaces+=element.getAsJsonObject().getAsJsonObject("faces").size();
+        assertEquals(expectedFaces, checked, "Every authored face was checked after cuboid consolidation");
+        assertTrue(checked > 0);
     }
     @Test void selectableShapesFollowTheExactModelInEveryDirection() throws Exception {
         Map<String,String> pairs = Map.of("bell_end","shrine_bell", "rope_end","bell_rope", "rope_middle","bell_rope_middle",

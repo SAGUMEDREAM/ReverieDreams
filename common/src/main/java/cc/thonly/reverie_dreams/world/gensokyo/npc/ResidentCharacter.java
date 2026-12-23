@@ -11,17 +11,23 @@ import net.minecraft.resources.ResourceKey;
 
 /** A character's authored station, independent of quests and companion behaviour. */
 public record ResidentCharacter(ResourceKey<NPCRoleType> character, Identifier anchor,
-                                BlockPos offset, int walkRadius, float yaw, java.util.Optional<BlockPos> walkExtents) {
+                                BlockPos offset, int walkRadius, float yaw, java.util.Optional<BlockPos> walkExtents, String ysmModel) {
     public static final Codec<ResidentCharacter> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceKey.codec(BuiltInRegistryProviderKeys.NPC_ROLE_TYPE).fieldOf("character").forGetter(ResidentCharacter::character),
             Identifier.CODEC.fieldOf("anchor").forGetter(ResidentCharacter::anchor),
             BlockPos.CODEC.fieldOf("offset").forGetter(ResidentCharacter::offset),
             Codec.intRange(0, 8).fieldOf("walk_radius").forGetter(ResidentCharacter::walkRadius),
             Codec.floatRange(-180, 180).fieldOf("yaw").forGetter(ResidentCharacter::yaw),
-            BlockPos.CODEC.optionalFieldOf("walk_extents").forGetter(ResidentCharacter::walkExtents)
+            BlockPos.CODEC.optionalFieldOf("walk_extents").forGetter(ResidentCharacter::walkExtents),
+            ResidentYsmModel.CODEC.optionalFieldOf("ysm_model", "").forGetter(ResidentCharacter::ysmModel)
     ).apply(i, ResidentCharacter::new));
 
+    public ResidentCharacter(ResourceKey<NPCRoleType> character, Identifier anchor, BlockPos offset, int walkRadius, float yaw, java.util.Optional<BlockPos> walkExtents) {
+        this(character, anchor, offset, walkRadius, yaw, walkExtents, "");
+    }
+
     public ResidentCharacter {
+        if (!ResidentYsmModel.isValid(ysmModel)) throw new IllegalArgumentException("Invalid ysm_model");
         if (!character.isFor(BuiltInRegistryProviderKeys.NPC_ROLE_TYPE))
             throw new IllegalArgumentException("Character key is not an NPC role: " + character);
         offset = offset.immutable();

@@ -1,0 +1,39 @@
+{
+  "actors_version": 1,
+  "content_sha256": "e515f18a74ad6fe588f9c7a5cc9b232bd8c886e4bbd50d24376972b40cbd742b",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "entrance",
+      "pos": [
+        8,
+        3,
+        -1
+      ]
+    },
+    {
+      "id": "body_min",
+      "pos": [
+        2,
+        7,
+        5
+      ]
+    },
+    {
+      "id": "body_max",
+      "pos": [
+        14,
+        7,
+        20
+      ]
+    }
+  ],
+  "size": [
+    17,
+    19,
+    23
+  ],
+  "source_sha256": "e515f18a74ad6fe588f9c7a5cc9b232bd8c886e4bbd50d24376972b40cbd742b",
+  "template_sha256": "066248ed7a83769ccd67cddc570c6ad7accab091fd5a99a0dfa5bc335efc145a",
+  "version": 1
+}

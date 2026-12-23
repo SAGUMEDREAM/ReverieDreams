@@ -51,6 +51,7 @@
     "java": ">=25",
     "minecraft": "26.1.2",
     "architectury": "*",
+    "trinkets_updated": ">=4.0.1",
     "fabricloader": "*",
     "fabric-api": "*"
   },

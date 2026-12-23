@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.prop;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import java.util.HashMap;
 import java.util.UUID;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
@@ -95,8 +96,9 @@ public class Knife extends SwordItem implements IDanmakuItem {
                 .getOrDefault(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), DanmakuProperties.ofDefault())
                 .withSpeed(PROJECTILE_SPEED);
 
-        float pitch = user.getXRot();
-        float yaw = user.getYRot();
+        var aim = DanmakuCombat.Aim.from(user, user.getEyePosition());
+        float pitch = aim.pitch();
+        float yaw = aim.yaw();
         List<DanmakuEntity> projectiles = new ArrayList<>(YAW_OFFSETS.length);
         var hits = new HashMap<UUID, Integer>();
         for (int i = 0; i < YAW_OFFSETS.length; i++) {

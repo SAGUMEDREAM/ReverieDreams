@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.data.danmaku.stg.runtime;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -53,8 +54,9 @@ public final class SpellCastOrigin {
         this.detached = entity == null;
         this.height = entity == null || entity.getBbHeight() <= 0 ? 1.8D : entity.getBbHeight();
         if (entity != null) {
-            this.pitch = entity.getXRot();
-            this.yaw = entity.getYRot();
+            var aim = DanmakuCombat.Aim.from(entity, initialPosition);
+            this.pitch = aim.pitch();
+            this.yaw = aim.yaw();
         }
     }
 
@@ -77,8 +79,9 @@ public final class SpellCastOrigin {
                 this.position = this.offset.lengthSqr() == 0 ? this.sourcePosition : this.sourcePosition.add(this.offset);
                 this.feet = this.entity.position();
                 this.height = this.entity.getBbHeight() <= 0 ? 1.8D : this.entity.getBbHeight();
-                float newPitch = this.entity.getXRot();
-                float newYaw = this.entity.getYRot();
+                var aim = DanmakuCombat.Aim.from(this.entity, this.position);
+                float newPitch = aim.pitch();
+                float newYaw = aim.yaw();
                 if (this.pitch != newPitch || this.yaw != newYaw) {
                     this.pitch = newPitch;
                     this.yaw = newYaw;

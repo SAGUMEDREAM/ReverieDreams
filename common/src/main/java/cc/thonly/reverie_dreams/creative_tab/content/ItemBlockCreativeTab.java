@@ -114,7 +114,7 @@ public class ItemBlockCreativeTab implements ItemGroupContentHelper {
 
         // Mod systems follow the source-related props, with travel and dream tools kept together.
         display(remaining, output::accept, RDItems.GUIDEBOOK, RDItems.GENSOKYO_COMPASS,
-                RDItems.GAP_BALL, RDItems.DREAM_STEP, RDItems.DIRECTED_DREAM_STEP,
+                RDItems.GAP_BALL, RDItems.HAKUREI_RIBBON, RDItems.TENGU_CHARM, RDItems.GRAZE_BELL, RDItems.DREAM_STEP, RDItems.DIRECTED_DREAM_STEP,
                 RDItems.DREAM_PILLOW, RDItems.DREAM_MIRROR, RDItems.DREAM_COCOON, RDItems.DREAM_SPOOL);
         display(remaining, output::accept, RDItems.ROLE_CARD, RDItems.ROLE_ARCHIVE, RDItems.SOUL_CARD, RDItems.FUMO_LICENSE,
                 RDItems.DANMAKU_SHAPE_CREATOR, RDItems.SPELL_CARD_TEMPLATE,

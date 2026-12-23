@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.prop;
 
+import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.api.entity.LivingEntityDataModifier;
 import cc.thonly.reverie_dreams.registry.content.advancement.RDCriteriaTriggers;
@@ -28,8 +29,8 @@ public class UpgradedHealthItem extends Item {
             ItemStack itemStack = user.getItemInHand(hand);
             AttributeInstance maxHealthAttributeInstance = user.getAttribute(Attributes.MAX_HEALTH);
             if (maxHealthAttributeInstance == null) return InteractionResult.FAIL;
-            if (maxHealthAttributeInstance.getBaseValue() + 2 > ReverieDreams.config().maxUpgradedHealthValue) {
-                player.sendSystemMessage(Component.translatable("item.action.click.upgraded_health.max_full", ReverieDreams.config().maxUpgradedHealthValue), true);
+            if (maxHealthAttributeInstance.getBaseValue() + 2 > serverWorld.getGameRules().get(RDBuiltInGameRules.MAX_UPGRADED_HEALTH.value())) {
+                player.sendSystemMessage(Component.translatable("item.action.click.upgraded_health.max_full", serverWorld.getGameRules().get(RDBuiltInGameRules.MAX_UPGRADED_HEALTH.value())), true);
                 return InteractionResult.SUCCESS_SERVER;
             }
 

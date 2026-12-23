@@ -101,7 +101,7 @@ public final class EntityBiomeSpawns {
         BiomeModifications.addProperties((context, mutable) -> {
             boolean dreamBiome = context.getKey().filter(RDBuiltinBiomes.DREAM.identifier()::equals).isPresent();
             SpawnProperties.Mutable spawns = mutable.getSpawnProperties();
-            add(context::hasTag, spawns, ReverieDreams.config().enableYouseiSpawn, dreamBiome);
+            add(context::hasTag, spawns, true, dreamBiome);
             if (context.getKey().filter(WAGYU_HABITAT::contains).isPresent()) {
                 // Ordinary cows have weight 8 and groups of 4 in all five taigas.
                 spawns.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(RDEntityTypes.WAGYU.value(), 2, 3), 4);

@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.world.moon;
 
 import cc.thonly.reverie_dreams.world.gen.RDBuiltinStructureSets;
 import cc.thonly.reverie_dreams.world.gen.RDBuiltinStructures;
+import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCapital;
 import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCitySiteState;
 import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCoast;
 import com.mojang.datafixers.util.Pair;
@@ -54,7 +55,9 @@ public final class MoonChunkGenerator extends ChunkGenerator {
     public void bindWorldRoot(java.nio.file.Path root) { worldRoot = root; }
 
     private volatile LunarCoast coast;
+    /** Layouts two to four, kept for the worlds that already hold them. */
     private volatile cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCity city;
+    private volatile LunarCapital capital;
     public LunarCoast lunarCoast() { return coast; }
 
     @Override
@@ -112,7 +115,9 @@ public final class MoonChunkGenerator extends ChunkGenerator {
                 coast = null;
             }
             source.bindCoast(coast);
-            if (coast != null) city = new cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCity(coast);
+            boolean planned = coast != null && coast.layoutVersion() >= 5;
+            capital = planned ? new LunarCapital(coast) : null;
+            city = coast == null || planned ? null : new cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCity(coast);
             if (coast == null) org.slf4j.LoggerFactory.getLogger(MoonChunkGenerator.class).warn("No compatible lunar coast candidate");
         }
         return super.createState(structures, random, seed);
@@ -249,6 +254,7 @@ public final class MoonChunkGenerator extends ChunkGenerator {
     public void applyBiomeDecoration(net.minecraft.world.level.WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
         super.applyBiomeDecoration(level,chunk,structures);
         if (city != null) city.place(level,chunk);
+        if (capital != null) capital.place(level,chunk);
     }
 
     @Override

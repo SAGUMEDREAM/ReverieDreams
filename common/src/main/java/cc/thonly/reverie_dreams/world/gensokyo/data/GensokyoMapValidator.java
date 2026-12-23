@@ -60,14 +60,14 @@ public final class GensokyoMapValidator {
                 map.minY(), map.worldHeight(), map.seaLevel(), map.dirtDepth(), map.biomeTransition());
         if (map.id() == null)
             throw new IllegalStateException("Gensokyo map id is missing");
-        if (map.heights().length != expected) {
-            throw new IllegalStateException("heightmap length mismatch: expected " + expected + ", got " + map.heights().length);
+        if (map.heightLayer().length() != expected) {
+            throw new IllegalStateException("heightmap length mismatch: expected " + expected + ", got " + map.heightLayer().length());
         }
-        if (map.biomes().length != expected) {
-            throw new IllegalStateException("biome layer length mismatch: expected " + expected + ", got " + map.biomes().length);
+        if (map.biomeLayer().length() != expected) {
+            throw new IllegalStateException("biome layer length mismatch: expected " + expected + ", got " + map.biomeLayer().length());
         }
-        if (map.surfaces().length != expected) {
-            throw new IllegalStateException("surface layer length mismatch: expected " + expected + ", got " + map.surfaces().length);
+        if (map.surfaceLayer().length() != expected) {
+            throw new IllegalStateException("surface layer length mismatch: expected " + expected + ", got " + map.surfaceLayer().length());
         }
 
         if (map.biomePalette().isEmpty()) {
@@ -78,22 +78,9 @@ public final class GensokyoMapValidator {
         }
 
         int maxY = map.minY() + map.worldHeight() - 1;
-        for (int i = 0; i < expected; i++) {
-            int height = map.heights()[i];
-            if (height != GensokyoMapData.NO_SURFACE && (height < map.minY() || height > maxY)) {
-                throw new IllegalStateException("heightmap[" + i + "]=" + height + " is outside [" + map.minY() + ", " + maxY + "]");
-            }
-
-            int biome = map.biomes()[i] & 0xFF;
-            if (biome >= map.biomePalette().size()) {
-                throw new IllegalStateException("biome[" + i + "]=" + biome + " is outside palette size " + map.biomePalette().size());
-            }
-
-            int surface = map.surfaces()[i] & 0xFFFF;
-            if (surface >= map.surfacePalette().size()) {
-                throw new IllegalStateException("surface[" + i + "]=" + surface + " is outside palette size " + map.surfacePalette().size());
-            }
-        }
+        // The compiler checks every cell and round-trips every page. The loader
+        // checks the metadata and frame checksums without inflating all pages.
+        if (!map.heightLayer().paged()) validateCells(map, expected, maxY);
 
         if (!map.contains(map.spawn().pos().getX(), map.spawn().pos().getZ())) {
             throw new IllegalStateException("spawn is outside map bounds: " + map.spawn().pos());
@@ -125,6 +112,26 @@ public final class GensokyoMapValidator {
                 if (block.y() < map.minY() || block.y() > maxY) {
                     throw new IllegalStateException("underground block Y is outside dimension height: " + block);
                 }
+            }
+        }
+    }
+
+    private static void validateCells(GensokyoMapData map, int expected, int maxY) {
+        for (int i = 0, x = 0, z = 0; i < expected; i++, x++) {
+            if (x == map.width()) { x = 0; z++; }
+            int height = map.heightLayer().get(x, z);
+            if (height != GensokyoMapData.NO_SURFACE && (height < map.minY() || height > maxY)) {
+                throw new IllegalStateException("heightmap[" + i + "]=" + height + " is outside [" + map.minY() + ", " + maxY + "]");
+            }
+
+            int biome = map.biomeLayer().get(x, z) & 0xFF;
+            if (biome >= map.biomePalette().size()) {
+                throw new IllegalStateException("biome[" + i + "]=" + biome + " is outside palette size " + map.biomePalette().size());
+            }
+
+            int surface = map.surfaceLayer().get(x, z) & 0xFFFF;
+            if (surface >= map.surfacePalette().size()) {
+                throw new IllegalStateException("surface[" + i + "]=" + surface + " is outside palette size " + map.surfacePalette().size());
             }
         }
     }

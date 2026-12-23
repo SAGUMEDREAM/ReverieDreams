@@ -1,7 +1,7 @@
 package cc.thonly.reverie_dreams.client.audio.fumo;
 
 /**
- * Low-frequency kick onsets drive motion; a tempo estimate only adjusts the rebound duration.
+ * Low-frequency kick onsets drive motion; a tempo estimate fits the squash/rebound cycle to one beat.
  */
 public final class FumoBeatDetector {
     private volatile long lastKick = Long.MIN_VALUE;
@@ -106,7 +106,7 @@ public final class FumoBeatDetector {
     }
 
     public static float horizontalScale(float base, float pulse) {
-        return Math.clamp(base, .5f, 2f) / (float) Math.sqrt(verticalRatio(pulse));
+        return Math.clamp(base, .5f, 2f);
     }
 
     public static float verticalScale(float base, float pulse) {
@@ -114,7 +114,7 @@ public final class FumoBeatDetector {
     }
 
     private static float verticalRatio(float pulse) {
-        return 1 - .08f * Math.clamp(pulse, -1f, 1f);
+        return 1 - .55f * Math.clamp(pulse, -1f, 1f);
     }
 
     private static final class KickBand {

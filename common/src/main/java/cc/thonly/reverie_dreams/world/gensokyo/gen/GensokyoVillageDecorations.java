@@ -48,6 +48,13 @@ final class GensokyoVillageDecorations {
     private List<Group> yards=List.of();
     private GensokyoVillageFrontages.Plan frontagePlan;
     private final Set<Long> yardColumns=new HashSet<>();
+    private List<Group> streetlights = List.of();
+    private final Map<Long, List<Group>> lightChunks = new TreeMap<>();
+    private List<GensokyoVillageCommons.Planned> commons = List.of();
+    private final Map<BlockPos, Prop> yardVisits = new LinkedHashMap<>();
+    private List<GensokyoVillageCourtyards.Planned> courtyards = List.of();
+    private List<GensokyoVillageWallMarkets.Planned> wallMarkets = List.of();
+    private GensokyoVillageLivestock livestock;
 
     record Prop(BlockPos pos, BlockState state, List<String> inscription) {
         Prop(BlockPos pos, BlockState state) { this(pos, state, List.of()); }
@@ -95,7 +102,41 @@ final class GensokyoVillageDecorations {
         yardColumns.addAll(frontagePlan.passages());
         for(var group:frontagePlan.groups()) register(group);
         yards=GensokyoVillageYards.plan(map,village,houses,bounds,frontagePlan.occupied(),frontagePlan.passages(),level.getSeed());
-        for(var yard:yards) register(yard);
+        for(var yard:yards) { register(yard); registerYardVisits(yard); }
+        streetlights = GensokyoVillageStreetlights.plan(map, village, houses, bounds,
+                frontagePlan.occupied(), frontagePlan.passages(), level.getSeed());
+        for (var light : streetlights) {
+            lightChunks.computeIfAbsent(ChunkPos.containing(light.origin()).pack(), ignored -> new ArrayList<>()).add(light);
+            for (var prop : light.props()) yardColumns.add(column(prop.pos().getX(), prop.pos().getZ()));
+        }
+        commons = GensokyoVillageCommons.plan(map, village, houses, bounds, frontagePlan.occupied(),
+                frontagePlan.passages(), streetlights, level.getSeed());
+        for (var space : commons) {
+            register(space.group());
+            for (var p : space.site().access()) yardColumns.add(column(p.getX(), p.getZ()));
+        }
+        courtyards = GensokyoVillageCourtyards.plan(level, map, houses, bounds, frontagePlan, yards, groups(), streetlights, level.getSeed());
+        var extraOccupied = new HashSet<>(frontagePlan.occupied());
+        extraOccupied.addAll(yardColumns);
+        for(var space:commons) GensokyoVillageFrontages.reserve(extraOccupied,space.group());
+        for(var light:streetlights)for(var prop:light.props())for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)
+            extraOccupied.add(column(prop.pos().getX()+dx,prop.pos().getZ()+dz));
+        for(var yard:courtyards)for(var p:yard.site().access()){extraOccupied.add(column(p.getX(),p.getZ()));yardColumns.add(column(p.getX(),p.getZ()));}
+        wallMarkets = GensokyoVillageWallMarkets.plan(level,map,village,houses,bounds,extraOccupied,frontagePlan.passages(),level.getSeed());
+        for(var market:wallMarkets){register(market.group());for(var p:market.site().access())yardColumns.add(column(p.getX(),p.getZ()));}
+        extraOccupied.addAll(yardColumns);
+        for (var market : wallMarkets) GensokyoVillageFrontages.reserve(extraOccupied, market.group());
+        for (var stand : GensokyoVillageFrontages.sideStands(frontagePlan, map, village, extraOccupied, level.getSeed()))
+            register(stand);
+        extraOccupied.addAll(grounds.columns());
+        for (var shelter : GensokyoVillageShelters.plan(map, village, houses, bounds, extraOccupied, yardColumns, level.getSeed()))
+            register(shelter);
+        livestock = new GensokyoVillageLivestock(level,yards,courtyards);
+        for(var pen:livestock.plans()) {
+            chunks.get(ChunkPos.containing(pen.original().origin()).pack()).replaceAll(g->g==pen.original()?pen.group():g);
+            yardVisits.keySet().removeIf(pen.site()::contains);
+        }
+        yards=yards.stream().map(g->livestock.plans().stream().filter(p->p.original()==g).map(GensokyoVillageLivestock.Planned::group).findFirst().orElse(g)).toList();
         chunks.replaceAll((key,value) -> List.copyOf(value));
         // Planning-only projections are discarded; runtime retains just the sparse groups.
     }
@@ -109,6 +150,81 @@ final class GensokyoVillageDecorations {
     List<Group> groups() { return chunks.values().stream().flatMap(List::stream).toList(); }
     GensokyoVillageGrounds grounds(){return grounds;}
     List<Group> yards(){return yards;}
+    List<BlockPos> streetlights(){return streetlights.stream().map(g -> g.props().getFirst().pos()).toList();}
+    List<GensokyoVillageCommons.Site> commons(){return commons.stream().map(GensokyoVillageCommons.Planned::site).toList();}
+    private void registerYardVisits(Group yard) {
+        var states = new HashMap<BlockPos, BlockState>();
+        for (var prop : yard.props()) states.put(prop.pos(), prop.state());
+        int added = 0;
+        for (var fixture : yard.props()) {
+            var state = fixture.state();
+            if (fixture.pos().getY() != yard.origin().getY()
+                    || !(state.getBlock() instanceof WorkshopBenchBlock || state.is(Blocks.BARREL)
+                    || state.is(Blocks.WATER_CAULDRON) || state.is(Blocks.COMPOSTER) || state.is(Blocks.CRAFTING_TABLE))) continue;
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                var stop = fixture.pos().relative(direction);
+                if (stop.getX() < yard.origin().getX() || stop.getX() >= yard.origin().getX() + yard.width()
+                        || stop.getZ() < yard.origin().getZ() || stop.getZ() >= yard.origin().getZ() + yard.depth()
+                        || states.containsKey(stop) || states.containsKey(stop.above()) || yardVisits.containsKey(stop)) continue;
+                yardVisits.put(stop, fixture);
+                if (++added == 2) return;
+                break;
+            }
+        }
+    }
+
+    List<GensokyoVillageCourtyards.Site> courtyards(){return courtyards.stream().map(GensokyoVillageCourtyards.Planned::site).toList();}
+    List<GensokyoVillageWallMarkets.Site> wallMarkets(){return wallMarkets.stream().map(GensokyoVillageWallMarkets.Planned::site).toList();}
+    List<GensokyoVillageLivestock.Site> livestock(){return livestock==null?List.of():livestock.sites();}
+    void tickLivestock(){if(livestock!=null)livestock.tick();}
+    boolean livestockPenAt(BlockPos p){return livestock!=null&&livestock.contains(p);}
+    void livestockDoorOpened(BlockPos p){if(livestock!=null)livestock.doorOpened(p);}
+    Map<BlockPos,BlockPos> marketPosts(){
+        var result=new LinkedHashMap<BlockPos,BlockPos>();if(frontagePlan!=null)result.putAll(frontagePlan.marketPosts());
+        for(var market:wallMarkets){var p=market.site().workstation();var chunk=level.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4);
+            var fixture=market.group().props().stream().filter(prop->prop.pos().equals(p)).findFirst().orElseThrow();
+            if(chunk!=null&&chunk.getBlockState(p).is(fixture.state().getBlock()))result.put(p,market.site().operator());
+        }return Map.copyOf(result);
+    }
+    Map<BlockPos,BlockPos> householdVisits(BlockPos bed){
+        if(bed==null)return Map.of();
+        var bedChunk=level.getChunkSource().getChunkNow(bed.getX()>>4,bed.getZ()>>4);
+        if(bedChunk==null||!(bedChunk.getBlockState(bed).getBlock() instanceof BedBlock))return Map.of();
+        var result=new LinkedHashMap<BlockPos,BlockPos>();var usable=visits();
+        for(var yard:courtyards){if(yard.homes().stream().noneMatch(box->box.isInside(bed))||!active(yard))continue;
+            var site=yard.site();for(var visit:usable.entrySet()){var p=visit.getKey();if(p.getX()>=site.origin().getX()&&p.getX()<site.origin().getX()+site.width()&&p.getZ()>=site.origin().getZ()&&p.getZ()<site.origin().getZ()+site.depth())result.put(p,visit.getValue());}
+            // The clear space inside the gate also serves yards without a bench.
+            if(result.isEmpty()){
+                var stop=site.entrance().getFirst().relative(site.gateFacing().getOpposite(),2);
+                if(cc.thonly.reverie_dreams.world.settlement.HumanDoorPassage.standable(level,stop))result.put(stop,yard.supports().getFirst().pos());
+            }
+        }return Map.copyOf(result);
+    }
+    private boolean active(GensokyoVillageCourtyards.Planned yard){
+        var o=yard.site().origin();var chunk=level.getChunkSource().getChunkNow(o.getX()>>4,o.getZ()>>4);
+        return chunk!=null&&yard.supports().stream().allMatch(p->chunk.getBlockState(p.pos()).is(p.state().getBlock()))
+                &&yard.additions().stream().allMatch(p->chunk.getBlockState(p.pos()).equals(p.state()));
+    }
+
+    Map<BlockPos,BlockPos> visits() {
+        var result = new LinkedHashMap<BlockPos,BlockPos>();
+        if (frontagePlan != null) result.putAll(frontagePlan.visits());
+        // Existing planted/work yards become usable daily destinations without changing their geometry.
+        for (var visit : yardVisits.entrySet()) {
+            var fixture = visit.getValue();
+            var chunk = level.getChunkSource().getChunkNow(fixture.pos().getX() >> 4, fixture.pos().getZ() >> 4);
+            if (chunk != null && chunk.getBlockState(fixture.pos()).is(fixture.state().getBlock())
+                    && cc.thonly.reverie_dreams.world.settlement.HumanDoorPassage.standable(level, visit.getKey()))
+                result.put(visit.getKey(), fixture.pos());
+        }
+        for (var space : commons) for (var visit : space.visits().entrySet()) {
+            var chunk = level.getChunkSource().getChunkNow(visit.getValue().getX() >> 4, visit.getValue().getZ() >> 4);
+            if (chunk == null) continue;
+            var fixture = space.group().props().stream().filter(p -> p.pos().equals(visit.getValue())).findFirst().orElseThrow();
+            if (chunk.getBlockState(fixture.pos()).is(fixture.state().getBlock())) result.put(visit.getKey(),visit.getValue());
+        }
+        return Map.copyOf(result);
+    }
     boolean reserved(BlockPos pos){return grounds.reserved(pos) || (pos.getY()>=GensokyoVillageHeight.ground(map) && pos.getY()<=GensokyoVillageHeight.ground(map)+5 && yardColumns.contains(column(pos.getX(),pos.getZ())));}
 
     static Group orient(Identifier house,String theme,BlockPos origin,List<Prop> props,
@@ -132,9 +248,11 @@ final class GensokyoVillageDecorations {
         if (quarter != null) quarter.pave(chunk,map);
         grounds.generate(chunk);
         GensokyoVillageRoads.generate(map, village, chunk);
+        generateLights(chunk);
         var groups = chunks.get(chunk.getPos().pack());
-        if (groups==null || GensokyoStructureChunkState.has(chunk,MARKER)) return;
-        for (var group : groups) {
+        if (groups==null || GensokyoStructureChunkState.has(chunk,MARKER)) { generateCourtyardGates(chunk); return; }
+        for (var planned : groups) {
+            var group = GensokyoVillageMachiya.fitCanopy(chunk, planned);
             if (!available(chunk,group)) continue;
             for (var prop : group.props) {
                 chunk.setBlockState(prop.pos,prop.state,Block.UPDATE_NONE);
@@ -154,9 +272,24 @@ final class GensokyoVillageDecorations {
                     if (entity!=null) chunk.setBlockEntity(entity);
                 }
             }
+            if(livestock!=null)livestock.placed(chunk,group);
         }
         GensokyoStructureChunkState.mark(chunk,MARKER);
         chunk.markUnsaved();
+        generateCourtyardGates(chunk);
+    }
+
+    private void generateCourtyardGates(ChunkAccess chunk){
+        String marker="human-village-household-gates-v1";
+        var local=courtyards.stream().filter(y->ChunkPos.containing(y.site().origin()).equals(chunk.getPos())).toList();
+        if(local.isEmpty()||GensokyoStructureChunkState.has(chunk,marker))return;
+        for(var yard:local){
+            if(yard.supports().stream().anyMatch(p->!chunk.getBlockState(p.pos()).is(p.state().getBlock()))
+                    ||yard.additions().stream().anyMatch(p->!chunk.getBlockState(p.pos()).isAir())
+                    ||yard.site().entrance().stream().anyMatch(p->!cc.thonly.reverie_dreams.world.settlement.HumanDoorPassage.standable(chunk,p)))continue;
+            for(var p:yard.additions())chunk.setBlockState(p.pos(),p.state(),Block.UPDATE_NONE);
+        }
+        GensokyoStructureChunkState.mark(chunk,marker);chunk.markUnsaved();
     }
 
     private void stock(Group group, Prop prop, Container container) {
@@ -172,6 +305,18 @@ final class GensokyoVillageDecorations {
                     .create(LootContextParamSets.CHEST);
             level.getServer().reloadableRegistries().getLootTable(table).fill(container, params, seed);
         }
+    }
+
+    private void generateLights(ChunkAccess chunk) {
+        String marker = "human-village-streetlights-v1";
+        var groups = lightChunks.get(chunk.getPos().pack());
+        if (groups == null || GensokyoStructureChunkState.has(chunk, marker)) return;
+        for (var group : groups) {
+            if (!available(chunk, group)) continue;
+            for (var prop : group.props()) chunk.setBlockState(prop.pos(), prop.state(), Block.UPDATE_NONE);
+        }
+        GensokyoStructureChunkState.mark(chunk, marker);
+        chunk.markUnsaved();
     }
 
     private boolean available(ChunkAccess chunk, Group group) {
@@ -191,7 +336,7 @@ final class GensokyoVillageDecorations {
             var current=chunk.getBlockState(prop.pos);
             if(prop.pos.getY()<y) {
                 if(!current.is(Blocks.GRASS_BLOCK) && !current.is(Blocks.DIRT) && !current.is(Blocks.COARSE_DIRT)
-                        && !(current.is(Blocks.GRAVEL) && grounds.columns().contains(column(prop.pos.getX(),prop.pos.getZ())))) return false;
+                        && !(current.is(Blocks.PACKED_MUD) && grounds.apronEdge(prop.pos))) return false;
             } else if(!current.isAir()) return false;
         }
         return true;

@@ -2,7 +2,7 @@ package cc.thonly.reverie_dreams.neoforge.mixin.client;
 
 import cc.thonly.reverie_dreams.entity.npc.AbstractNPCEntity;
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
-import cc.thonly.reverie_dreams.neoforge.integration.sparkle.SparkleClient;
+import cc.thonly.reverie_dreams.client.renderer.entity.NPCModelRendering;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.level.Level;
@@ -19,6 +19,6 @@ public abstract class BaseNPCLikeEntityMixin extends AbstractNPCEntity {
 
     @Inject(method = "onClientRemoval", at = @At("TAIL"))
     public void reverie_dreams$client$onRemove(CallbackInfo ci) {
-        SparkleClient.remove((BaseNPCLikeEntity) (Object) this);
+        NPCModelRendering.remove((BaseNPCLikeEntity) (Object) this);
     }
 }

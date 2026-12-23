@@ -44,6 +44,9 @@ public interface ItemTooltipLang {
         builder.add("message.reverie_dreams.resonance.order","共鸣散去了。试着从最低的晶柱到最高的晶柱。");
         builder.add("message.reverie_dreams.resonance.note","第%s音已亮起，沿着晶柱高度继续。");
         builder.add("message.reverie_dreams.resonance.hint","共鸣指向远方的黯梦岛群：约 X=%s，Z=%s。深紫岩体和苍白枝体标示危险；可以绕行。已亮晶柱不会再次产出物资。");
+        builder.add(ItemPropDescriptionConsts.TENGU_CHARM_DESCRIPTION, "披风栏。锁定后冲刺冷却缩短至1.5秒，每次腾空可冲刺两次。");
+        builder.add(ItemPropDescriptionConsts.GRAZE_BELL_DESCRIPTION, "披风栏。锁定后每次擦弹恢复4点灵力，精准冲刺返还15点灵力。");
+        builder.add(ItemPropDescriptionConsts.HAKUREI_RIBBON_DESCRIPTION, "装备在披风栏。手持弹幕武器，Alt＋左键锁定后，在空中按住跳跃上升，配合潜行缓降。每秒消耗15点灵力，累计最多3秒，落地恢复。仍需留意摔落。");
         builder.add(ItemPropDescriptionConsts.DREAM_STEP_DESCRIPTION, "腾空时右键向前上方借力一次，落到实地后恢复；梦境之外也能使用。不能叠加飞行、滑翔、骑乘、游泳或攀爬，仍需留意摔落。");
         builder.add(ItemPropDescriptionConsts.DIRECTED_DREAM_STEP_DESCRIPTION, "借力时把侧向惯性收向视线方向；与普通踏梦结共用每次腾空的一次机会，升高和耐久相同，仍需留意摔落。");
         builder.add(ItemPropDescriptionConsts.NIGHTMARE_CRYSTAL_DESCRIPTION, "锻造台：紫水晶碎片作模板、踏梦结作基底、魇晶作添加物，可得到定向踏梦结。保留原有损伤与附魔。");

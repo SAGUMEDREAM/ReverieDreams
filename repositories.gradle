@@ -139,6 +139,7 @@ repositories {
         }
         filter {
             includeModule('maven.modrinth', 'ti3tgKQn')
+            includeModule('maven.modrinth', 'G8hlgtEk')
             includeModule('maven.modrinth', 'jQtfvgHC')
         }
     }

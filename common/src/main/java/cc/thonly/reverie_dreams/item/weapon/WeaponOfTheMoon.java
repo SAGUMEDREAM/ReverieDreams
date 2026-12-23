@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.weapon;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
 import cc.thonly.reverie_dreams.networking.payload.LunarShotPosePacket;
@@ -244,13 +245,14 @@ public class WeaponOfTheMoon extends Item {
                 damage, RDDamageTypes.DANMAKU_GENERIC, 1.0f, type.speed(), 0,
                 false, false, DanmakuProperties.CURRENT_SPEED_VERSION, type.bulletHitboxScale());
         float spread = spreadOverride > 0 ? spreadOverride : type.spread(aimed);
+        var aim = DanmakuCombat.Aim.from(owner, owner.getEyePosition());
         for (int pellet = 0; pellet < type.pellets(); pellet++) {
             DanmakuEntity projectile = new DanmakuEntity(owner, owner.getX(), owner.getEyeY(), owner.getZ(), world,
                     LunarBulletVisuals.forWeapon(type));
             projectile.setDanmakuProperties(properties);
             projectile.setDuration(type.lifetime());
             // Firearm speeds are trusted weapon settings, separate from the spellcard component cap.
-            projectile.shootFromRotation(owner, owner.getXRot(), owner.getYRot(), 0, type.speed(), spread);
+            projectile.shootFromRotation(owner, aim.pitch(), aim.yaw(), 0, type.speed(), spread);
             world.addFreshEntity(projectile);
         }
         LunarWeaponSounds.play(world, owner, type);

@@ -233,6 +233,7 @@ class WeaponOfTheMoonAimingTest {
     // only unrelated player networking, world setup and effect attribute callbacks are fixtures.
     private static class FixturePlayer extends Player {
         @Override public ItemStack getItemInHand(InteractionHand hand) { return ItemStack.EMPTY; }
+        @Override public InteractionHand getUsedItemHand() { return hand == null ? InteractionHand.MAIN_HAND : hand; }
         FixtureLevel world;
         boolean sneaking, alive, using, spectator;
         InteractionHand hand;

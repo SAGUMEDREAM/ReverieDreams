@@ -248,9 +248,32 @@ public final class GensokyoMapInstaller {
         }
     }
 
+    static BlockPos lookAhead(BlockPos previous, BlockPos current, int viewDistance) {
+        if (previous == null) return null;
+        int dx = current.getX() - previous.getX(), dz = current.getZ() - previous.getZ();
+        int speed = Math.max(Math.abs(dx), Math.abs(dz));
+        if (speed == 0 || speed > 128) return null; // stationary or large discontinuity
+        int ahead = (viewDistance + 2) * 16;
+        return current.offset(dx * ahead / speed, 0, dz * ahead / speed);
+    }
+
     private static final class InstallQueue {
         private final java.lang.ref.WeakReference<MinecraftServer> server;
         private boolean finished;
+        private final Map<java.util.UUID, BlockPos> lastPositions = new HashMap<>();
+        private int sampleTick;
+
+        // Sample motion twice per second. No synchronous map reads on the tick thread.
+        private void anticipate(ServerLevel level, GensokyoMapData map, int viewDistance) {
+            map.maintainPageBudget();
+            lastPositions.keySet().removeIf(id -> level.getPlayerByUUID(id) == null);
+            for (var player : level.players()) {
+                var current = player.blockPosition();
+                var previous = lastPositions.put(player.getUUID(), current);
+                BlockPos target = lookAhead(previous, current, viewDistance);
+                if (target != null) map.prefetch(target.getX(), target.getZ());
+            }
+        }
 
         private InstallQueue(MinecraftServer server) {
             this.server = new java.lang.ref.WeakReference<>(server);
@@ -275,6 +298,8 @@ public final class GensokyoMapInstaller {
                 var ready = generator.prepareAuthoredStructures(level);
                 if (!ready.isDone()) { DelayedTask.create(actual, 1, this::tick); return; }
                 var updates = ready.join().updates();
+                if (++sampleTick % 10 == 0)
+                    anticipate(level, generator.mapData(), actual.getPlayerList().getViewDistance());
                 updates.tick();
                 if (actual.getPlayerList().getPlayers().stream().noneMatch(p -> p.level() == level)) {
                     DelayedTask.create(actual, updates.hasWork() ? 1 : 40, this::tick);
@@ -282,6 +307,7 @@ public final class GensokyoMapInstaller {
                 }
                 generator.authoredStructures(level).finishReady(System.nanoTime() + BATCH_BUDGET_NANOS);
                 generator.authoredStructures(level).tickAdventure();
+                generator.authoredStructures(level).tickLivestock();
             } catch (Exception error) {
                 LOGGER.error("Could not finalize fixed structure decoration", error);
             }

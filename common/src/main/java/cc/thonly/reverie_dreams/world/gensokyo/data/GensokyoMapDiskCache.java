@@ -185,6 +185,24 @@ final class GensokyoMapDiskCache {
         }
     }
 
+    /** Only retire our obsolete shared arrays after the new archive loaded.
+     * An older game instance can still own the lock. Never touch its files. */
+    static void retireShared(Path root, Identifier map) {
+        Path dir = mapDirectory(root, map);
+        Path lock = dir.resolve("cache.lock");
+        if (!Files.isRegularFile(lock, LinkOption.NOFOLLOW_LINKS)
+                || !Files.isRegularFile(dir.resolve("source.stamp"), LinkOption.NOFOLLOW_LINKS)) return;
+        try {
+            if (!dir.toRealPath().startsWith(root.toRealPath())) return;
+            try (var channel = FileChannel.open(lock, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
+                 var held = channel.tryLock()) {
+                if (held != null) retireLegacy(dir);
+            }
+        } catch (IOException | java.nio.channels.OverlappingFileLockException e) {
+            LOGGER.debug("Shared map cache still in use: {}", dir, e);
+        }
+    }
+
     /**
      * Never recurse into a save; only the four disposable legacy cache files.
      */

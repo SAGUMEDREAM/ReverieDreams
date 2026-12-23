@@ -1,7 +1,7 @@
 {
   "actors_version": 1,
-  "content_sha256": "ba468b12cb5c1f39c2894257ca937b6707d10aa154fd5f9e11981688a362fede",
-  "content_version": 2,
+  "content_sha256": "8f7c7dd4feb4fb466d6a3a1d30f9dd9f2cbf89c9dd2038823a684c7583e98a68",
+  "content_version": 3,
   "function_points": [
     {
       "id": "fairy_pranks_0",
@@ -594,6 +594,6 @@
     35
   ],
   "source_sha256": "eb7d556f2ffd4d904e78cd7f1a7100201a1b994b3e4df0d0ebaa64eb8f11ab73",
-  "template_sha256": "ba468b12cb5c1f39c2894257ca937b6707d10aa154fd5f9e11981688a362fede",
+  "template_sha256": "8f7c7dd4feb4fb466d6a3a1d30f9dd9f2cbf89c9dd2038823a684c7583e98a68",
   "version": 1
 }

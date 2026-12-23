@@ -25,7 +25,9 @@ public final class LunarCitySiteState {
             LunarCoast site = iterator.next();
             String identity = seed + " " + site.x() + " " + site.z() + " " + site.turns();
             if (saved != null && saved.endsWith(" enabled")) {
-                if (saved.equals(identity + " v3 enabled")) return site;
+                if (saved.equals(identity + " v" + LunarCoast.CURRENT_LAYOUT + " enabled")) return site;
+                if (saved.equals(identity + " v4 enabled")) return site.withLayoutVersion(4);
+                if (saved.equals(identity + " v3 enabled")) return site.withLayoutVersion(3);
                 if (saved.equals(identity + " enabled")) return site.withLayoutVersion(2);
                 continue;
             }
@@ -33,7 +35,7 @@ public final class LunarCitySiteState {
             Files.createDirectories(file.getParent());
             Path tmp = Files.createTempFile(file.getParent(), "lunar-city-", ".tmp");
             try {
-                Files.writeString(tmp, identity + " v3 enabled");
+                Files.writeString(tmp, identity + " v" + LunarCoast.CURRENT_LAYOUT + " enabled");
                 Files.move(tmp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             } finally {
                 Files.deleteIfExists(tmp);

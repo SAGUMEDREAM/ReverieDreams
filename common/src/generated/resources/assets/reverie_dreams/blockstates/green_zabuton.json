@@ -1,18 +1,63 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=east,support=bed": {
+      "model": "reverie_dreams:block/green_zabuton_bed",
+      "y": 90
+    },
+    "facing=east,support=below": {
+      "model": "reverie_dreams:block/green_zabuton_below",
+      "y": 90
+    },
+    "facing=east,support=floor": {
       "model": "reverie_dreams:block/green_zabuton",
       "y": 90
     },
-    "facing=north": {
+    "facing=east,support=half": {
+      "model": "reverie_dreams:block/green_zabuton_half",
+      "y": 90
+    },
+    "facing=north,support=bed": {
+      "model": "reverie_dreams:block/green_zabuton_bed"
+    },
+    "facing=north,support=below": {
+      "model": "reverie_dreams:block/green_zabuton_below"
+    },
+    "facing=north,support=floor": {
       "model": "reverie_dreams:block/green_zabuton"
     },
-    "facing=south": {
+    "facing=north,support=half": {
+      "model": "reverie_dreams:block/green_zabuton_half"
+    },
+    "facing=south,support=bed": {
+      "model": "reverie_dreams:block/green_zabuton_bed",
+      "y": 180
+    },
+    "facing=south,support=below": {
+      "model": "reverie_dreams:block/green_zabuton_below",
+      "y": 180
+    },
+    "facing=south,support=floor": {
       "model": "reverie_dreams:block/green_zabuton",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,support=half": {
+      "model": "reverie_dreams:block/green_zabuton_half",
+      "y": 180
+    },
+    "facing=west,support=bed": {
+      "model": "reverie_dreams:block/green_zabuton_bed",
+      "y": 270
+    },
+    "facing=west,support=below": {
+      "model": "reverie_dreams:block/green_zabuton_below",
+      "y": 270
+    },
+    "facing=west,support=floor": {
       "model": "reverie_dreams:block/green_zabuton",
+      "y": 270
+    },
+    "facing=west,support=half": {
+      "model": "reverie_dreams:block/green_zabuton_half",
       "y": 270
     }
   }

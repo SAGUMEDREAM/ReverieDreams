@@ -23,7 +23,7 @@ class NPCBehaviorTest {
     @Test void allBuiltinRolesHaveGroundedProfilesAndVisualVariantsKeepTheSameBehavior() throws Exception {
         try (var files = Files.list(directory())) {
             var cards = files.filter(f -> f.toString().endsWith(".json")).toList();
-            assertEquals(110, cards.size());
+            assertEquals(123, cards.size());
             for (var file : cards) {
                 var data = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
                 var behavior = NPCBehavior.fromCard(data);

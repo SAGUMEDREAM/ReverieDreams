@@ -102,6 +102,22 @@
     "walk_radius": 2,
     "yaw": 0.0
   },
+  "reverie_dreams:character/hoshiguma_yugi": {
+    "anchor": "reverie_dreams:old_capital_house_6",
+    "character": "reverie_dreams:hoshiguma_yugi",
+    "offset": [
+      15,
+      1,
+      1
+    ],
+    "walk_extents": [
+      1,
+      0,
+      0
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/houjuu_nue": {
     "anchor": "reverie_dreams:myouren_temple",
     "character": "reverie_dreams:houjuu_nue",
@@ -191,19 +207,14 @@
     "yaw": 0.0
   },
   "reverie_dreams:character/kasodani_kyouko": {
-    "anchor": "reverie_dreams:human_village_mystia_restaurant",
+    "anchor": "reverie_dreams:myouren_temple",
     "character": "reverie_dreams:kasodani_kyouko",
     "offset": [
-      4,
-      1,
-      7
+      128,
+      6,
+      132
     ],
-    "walk_extents": [
-      0,
-      0,
-      2
-    ],
-    "walk_radius": 2,
+    "walk_radius": 1,
     "yaw": 0.0
   },
   "reverie_dreams:character/kazami_yuka": {
@@ -247,6 +258,17 @@
       0
     ],
     "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/komano_aunn": {
+    "anchor": "reverie_dreams:hakurei_shrine",
+    "character": "reverie_dreams:komano_aunn",
+    "offset": [
+      26,
+      1,
+      24
+    ],
+    "walk_radius": 1,
     "yaw": 0.0
   },
   "reverie_dreams:character/komeiji_koishi": {
@@ -307,6 +329,17 @@
       98
     ],
     "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/miyako_yoshika": {
+    "anchor": "reverie_dreams:dream_palace_mausoleum",
+    "character": "reverie_dreams:miyako_yoshika",
+    "offset": [
+      52,
+      13,
+      4
+    ],
+    "walk_radius": 1,
     "yaw": 0.0
   },
   "reverie_dreams:character/mizuhashi_murasa": {
@@ -375,12 +408,12 @@
     "yaw": 0.0
   },
   "reverie_dreams:character/mystia_lorelei": {
-    "anchor": "reverie_dreams:mystia_treehouse",
+    "anchor": "reverie_dreams:human_village_mystia_restaurant",
     "character": "reverie_dreams:mystia_lorelei",
     "offset": [
-      21,
-      15,
-      25
+      4,
+      1,
+      7
     ],
     "walk_extents": [
       0,
@@ -451,14 +484,14 @@
     "yaw": 0.0
   },
   "reverie_dreams:character/reiuji_utsuh": {
-    "anchor": "reverie_dreams:chireiden",
+    "anchor": "reverie_dreams:nuclear_fusion_furnace",
     "character": "reverie_dreams:reiuji_utsuh",
     "offset": [
-      35,
-      1,
-      64
+      39,
+      23,
+      16
     ],
-    "walk_radius": 3,
+    "walk_radius": 1,
     "yaw": 0.0
   },
   "reverie_dreams:character/remilia": {
@@ -584,6 +617,22 @@
     ],
     "walk_extents": [
       1,
+      0,
+      1
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/sukuna_shinmyoumaru": {
+    "anchor": "reverie_dreams:shining_needle_castle",
+    "character": "reverie_dreams:sukuna_shinmyoumaru",
+    "offset": [
+      218,
+      113,
+      164
+    ],
+    "walk_extents": [
+      0,
       0,
       1
     ],

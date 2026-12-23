@@ -4,7 +4,6 @@ import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.data.skin.SkinType;
 import cc.thonly.reverie_dreams.registry.impl.RegistryProvider;
 
-@SuppressWarnings("SpellCheckingInspection")
 public class GensokyoSkinTypes extends SkinTypes {
 
     // 官方漫画、小说登场角色；原图来自用户提供的同一皮肤合集。

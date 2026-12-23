@@ -163,11 +163,18 @@ public class ItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
         valueLookupBuilder(RDItemTags.DREAM_TOOL_MATERIALS).add(RDItems.DREAM_CRYSTAL_FRAGMENT.asItem());
 
         // 弹幕
+        valueLookupBuilder(eu.pb4.trinkets.api.DefaultTrinketSlotTags.CHEST_CAPE)
+                .add(RDItems.HAKUREI_RIBBON.asItem(), RDItems.TENGU_CHARM.asItem(), RDItems.GRAZE_BELL.asItem());
         TagAppender<Item, Item> danmaku = valueLookupBuilder(RDItemTags.DANMAKU_ITEM);
         for (DanmakuType danmakuType : BuiltInRegistryProviders.DANMAKU_TYPE) {
             danmaku.add(danmakuType.getItemHolder().asItem());
         }
         danmaku.add(RDItems.KNIFE.asItem());
+        valueLookupBuilder(RDItemTags.DANMAKU_SHOOTERS).addTag(RDItemTags.DANMAKU_ITEM)
+                .add(RDItems.SPELLCARD.asItem(), RDItems.COMBAT_TECHNIQUE.asItem(), RDItems.TRUMPET_GUN.asItem(),
+                        RDItems.HAKUREI_CANE.asItem(), RDItems.PAPILIO_PATTERN_FAN.asItem(),
+                        RDItems.HORAI_DAMA_NO_EDA.asItem(), RDItems.VAISRAVANAS_PAGODA.asItem())
+                .addAll(RDItems.LUNAR_WEAPONS.stream().map(ItemLike::asItem).toList());
         TagAppender<Item, Item> danmakuRepairAcceptableItems = valueLookupBuilder(RDItemTags.DANMAKU_REPAIR_ACCEPTABLE_ITEM);
         danmakuRepairAcceptableItems.add(RDItems.POWER.asItem());
 

@@ -31,10 +31,21 @@ public class ReverieDreamsCompats {
                 && !tryLoad(modId, "cc.thonly.reverie_dreams.compat.ysm.ClassicYsmModelCatalog")) {
             return;
         }
-        if (PlatformContext.isClientSide() && !tryLoad(modId, clientInvoker)) {
+        if (PlatformContext.isClientSide() && !tryLoad(modId, modelClientInvoker(clientInvoker))) {
             return;
         }
         NPCModelSelection.registerMenus();
+    }
+
+    private static String modelClientInvoker(String classicInvoker) {
+        // Detect the ABI instead of guessing from version strings (including beta builds).
+        try {
+            Class.forName("com.micaftic.morpher.client.core.HostAnimatable", false,
+                    ReverieDreamsCompats.class.getClassLoader());
+            return "cc.thonly.reverie_dreams.client.compat.sparklemodern.ClientInvoker";
+        } catch (ClassNotFoundException e) {
+            return classicInvoker;
+        }
     }
 
     public static void load(String modId,

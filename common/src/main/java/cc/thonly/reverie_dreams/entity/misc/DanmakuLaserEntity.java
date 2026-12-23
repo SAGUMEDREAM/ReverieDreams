@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.entity.misc;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.api.entity.type.FriendlyFaction;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuLaser;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuMath;
@@ -190,7 +191,7 @@ public class DanmakuLaserEntity extends Entity {
             if (this.nextHitAttempt.getLong(targetId) > gameTime) {
                 continue;
             }
-            if (!beam.intersects(target.getBoundingBox())) {
+            if (!beam.intersects(DanmakuCombat.hitbox(target))) {
                 continue;
             }
             this.nextHitAttempt.put(targetId, gameTime + HIT_ATTEMPT_INTERVAL);

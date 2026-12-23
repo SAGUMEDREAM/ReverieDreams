@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>幻想乡作者工作台</title><link rel="stylesheet" href="/author.css"></head>
+<body><header><div><span class="eyebrow">REVERIE DREAMS · AUTHOR</span><h1>幻想乡作者工作台</h1><p>查询 → 候选 → 检查 → 保存作者源 → 显式同步资源</p></div><nav><a href="/">打开地图编辑器</a><button id="refresh">刷新任务</button></nav></header>
+<main><p id="notice" role="status">连接中…</p>
+<section id="login" hidden><h2>进入协作房间</h2><form id="loginForm"><label>角色<select id="role"></select></label><label>密码<input id="password" type="password" autocomplete="current-password"></label><button>登录</button></form></section>
+<section><h2>工作副本</h2><div id="sourceInfo"></div><p class="hint">保存只写作者源；资源同步不修改玩家存档，也不更新发行包。存在旧编辑器页面时，请先保存并离开该页面。</p>
+<div class="row"><button id="importPlan">预览从正式资源导入</button><label>同步后的地图版本<input id="mapVersion" type="number" min="1"></label><button id="syncPlan">预览同步到正式资源</button></div>
+<details id="transferPanel"><summary>导入 / 同步计划与恢复</summary><div class="row"><select id="transfers" aria-label="资源传输计划"></select><button data-transfer="show">查看计划</button><button data-transfer="commit">执行计划</button><button data-transfer="revert">撤销传输</button><button data-transfer="recover">恢复中断</button></div><pre id="transferInfo"></pre></details></section>
+<div class="columns"><aside><section><h2>1. 创建候选任务</h2><form id="newTask">
+<label>任务范围（含边界）<input id="bounds" placeholder="minX,minY,minZ,maxX,maxY,maxZ" required></label>
+<fieldset><legend>允许修改的图层</legend><label><input type="checkbox" name="layer" value="height" checked> 高程</label><label><input type="checkbox" name="layer" value="biome"> 群系</label><label><input type="checkbox" name="layer" value="surface"> 地表</label></fieldset>
+<label>允许移动的锚点 ID（逗号分隔）<input id="anchorIds" placeholder="可留空"></label>
+<label>保护范围（每行六个坐标，可留空）<textarea id="protected" rows="2"></textarea></label>
+<div class="row"><button>创建任务</button><button id="query" type="button">查询该范围</button></div></form><pre id="regionInfo"></pre></section>
+<section><h2>2. 操作候选</h2><label>选择任务<select id="tasks"></select></label><form id="operation">
+<label>操作<select id="opType"><option value="height.offset">地形抬升 / 降低</option><option value="height.set">设置高程</option><option value="height.smooth">平滑地形</option><option value="biome.paint">涂绘群系</option><option value="surface.paint">涂绘地表</option><option value="anchor.set">移动 / 旋转锚点</option></select></label>
+<div id="terrainFields"><label>操作区域（X,Z,X,Z）<input id="opRegion" placeholder="minX,minZ,maxX,maxZ"></label><label id="numberField">数值<input id="opValue" type="number" value="1"></label><label id="paletteField" hidden>调色板<select id="palette"></select></label><div id="smoothFields" hidden><label>平滑次数<input id="iterations" type="number" min="1" max="8" value="1"></label><label>混合比例<input id="blend" type="number" min="0" max="1" step="0.05" value="0.5"></label></div></div>
+<div id="anchorFields" hidden><label>锚点 ID<input id="anchorId"></label><label>新位置 X,Y,Z<input id="anchorPos"></label><label>旋转<select id="rotation"><option>NONE</option><option>CLOCKWISE_90</option><option>CLOCKWISE_180</option><option>COUNTERCLOCKWISE_90</option></select></label></div>
+<button>应用到候选</button></form><p class="hint">操作自动保存到任务文件。正式源在点击“保存作者源”前保持不变。</p></section></aside>
+<article><section><div class="row"><h2>3. 检查与保存</h2><span id="taskState" class="badge">未选择</span></div><div class="row actions"><button id="preview">刷新预览</button><button data-action="validate">静态检查</button><button data-action="commit">保存作者源</button><button data-action="revert">撤销本次保存</button><button data-action="recover">恢复中断</button></div><div id="metrics" class="metrics"></div><img id="plan" alt="带坐标和方向的候选变化范围"><canvas id="profile" width="880" height="180" aria-label="候选高程前后采样对比"></canvas><p class="hint">平面图显示变化热区与锚点占地；高程图按变化列顺序采样，蓝线为原高程，橙线为候选。它们不代表游戏碰撞或最终视觉验收。</p><pre id="validation"></pre><details><summary>候选明细</summary><pre id="details"></pre></details></section></article></div>
+</main><script type="module" src="/author.js"></script></body></html>

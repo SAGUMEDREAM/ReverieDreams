@@ -52,7 +52,7 @@ public class NPCWorkGui extends SimpleGui implements GuiCommon {
         Iterator<NPCWorkMode> iterator = BuiltInRegistryProviders.NPC_WORK_MODE.iterator();
         for (int i = 0; i < this.size && iterator.hasNext();) {
             NPCWorkMode next = iterator.next();
-            if (!NPCWorkModes.canAssign(next)) continue;
+            if (!NPCWorkModes.canAssign(next, this.npc.level())) continue;
             ItemStack icon = next.getItemDisplay().value().getDefaultInstance();
             GuiElementBuilder builder = new GuiElementBuilder(icon);
             builder.setName(next.translationKey());
@@ -67,7 +67,7 @@ public class NPCWorkGui extends SimpleGui implements GuiCommon {
                 builder.glow();
             }
             builder.setCallback((index, clickType, input, slotGuiInterface) -> {
-                if (!this.allowed() || !NPCWorkModes.canAssign(next)) return;
+                if (!this.allowed() || !NPCWorkModes.canAssign(next, this.npc.level())) return;
                 this.npc.cancelChatRequests();
                 var previousState = this.npc.getNPCState();
                 boolean taskActive = this.npc.getSkillTask().active();

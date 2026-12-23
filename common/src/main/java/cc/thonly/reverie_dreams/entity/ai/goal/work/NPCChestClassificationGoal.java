@@ -46,7 +46,7 @@ public class NPCChestClassificationGoal extends Goal {
     }
 
     private StorageSettings settings() {
-        return StorageSettings.from(ReverieDreams.config());
+        return StorageSettings.from(ReverieDreams.config(), (ServerLevel) npc.level());
     }
 
     private boolean working() {

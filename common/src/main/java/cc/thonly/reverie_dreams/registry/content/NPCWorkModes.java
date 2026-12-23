@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.registry.content;
 
+import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.data.npc.NPCWorkMode;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
@@ -66,8 +67,9 @@ public class NPCWorkModes {
         return BuiltInRegistryProviders.NPC_WORK_MODE.getValue(id);
     }
 
-    public static boolean canAssign(NPCWorkMode mode) {
-        return mode != CUSTOMER || ReverieDreams.config().enableManualCustomerMode;
+    public static boolean canAssign(NPCWorkMode mode, net.minecraft.world.level.Level level) {
+        return mode != CUSTOMER || level instanceof net.minecraft.server.level.ServerLevel serverLevel
+                && serverLevel.getGameRules().get(RDBuiltInGameRules.ALLOW_MANUAL_CUSTOMER_MODE.value());
     }
 
     public static void bootstrap(RegistryProvider<NPCWorkMode> registry) {

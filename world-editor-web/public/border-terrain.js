@@ -66,6 +66,157 @@ export function createBorderTerrain(map, heights, surfaces, biomes, settings) {
   function distance(x, z) {
     return Math.hypot(Math.max(0, ox - x, x - (ox + map.width - 1)), Math.max(0, oz - z, z - (oz + map.depth - 1)));
   }
+  // Fixed map profiles mirror GensokyoBorderTerrain. A short break at a
+  // mouth remains a sandbar at the seam, then the channels join.
+  function mouths(x, z, dx, dz, size) {
+    const spans = new Array(size);
+    for (let first = 0; first < size;) {
+      if (surface(x + dx * first, z + dz * first) !== 'minecraft:water') { first++; continue; }
+      let last = first, count = 0, sum = 0;
+      for (let i = first; i < size && i <= last + 9; i++) {
+        if (surface(x + dx * i, z + dz * i) === 'minecraft:water') {
+          last = i;
+          sum += height(x + dx * i, z + dz * i);
+          count++;
+        }
+      }
+      spans.fill({ first, last, level: sum / count }, first, last + 1);
+      first = last + 1;
+    }
+    // Record the closest bank for columns just outside a channel.
+    for (let gap = 1; gap <= 18; gap++) {
+      for (let i = 0; i < size; i++) {
+        if (spans[i]) continue;
+        const left = spans[i - gap], right = spans[i + gap];
+        if (left && left.last === i - gap) spans[i] = left;
+        else if (right && right.first === i + gap) spans[i] = right;
+      }
+    }
+    return spans;
+  }
+  const rivers = map.width === 12800 && map.depth === 10240 ? [
+    mouths(ox, oz, 1, 0, map.width), mouths(ox, oz + map.depth - 1, 1, 0, map.width),
+    mouths(ox, oz, 0, 1, map.depth), mouths(ox + map.width - 1, oz, 0, 1, map.depth)
+  ] : null;
+
+  function channel(x, z, d, edge, wet, spans, k) {
+    if (d >= 212) return null;
+    const u = k + noise(x / 54 + 49, z / 54) * Math.min(16, d * .24);
+    const mouth = spans[Math.round(u)];
+    if (!mouth) return null;
+    const size = mouth.last - mouth.first + 1;
+    const reach = Math.min(192, 2 + size * 2.25);
+    const radial = Math.hypot((2 * u - mouth.first - mouth.last) / size, d / reach);
+    const shore = (1 - radial) * Math.min(size * .5, reach);
+    if (shore <= -16 || d > reach + 18) return null;
+    const level = Math.round(lerp(edge, mouth.level, smooth(d / 16)));
+    if (shore <= 0 || (!wet && (d < 1 || size === 1))) {
+      const gap = Math.max(0, -shore, (d - reach) * 1.5);
+      return { level: level + .8, blend: smooth(1 - gap / 16) };
+    }
+    const depth = 1 + (riverDepth(x, z) - 1) * smooth(shore / 8) * smooth((reach - d) / 12);
+    return { level, bed: level - Math.round(lerp(3, depth, smooth(d / 12))) };
+  }
+  const band = (k, start, end, fade) => smooth(1 + Math.min(k - start, end - k) / fade);
+  function landscape(x, z, edgeX, edgeZ, d, edge, edgeSurface, edgeBiome, terrain, broad) {
+    const u = edgeX - ox, v = edgeZ - oz;
+    const north = v === 0, south = v === map.depth - 1, west = u === 0, east = u === map.width - 1;
+    const wet = edgeSurface === 'minecraft:water';
+    const span = rivers[north ? 0 : south ? 1 : west ? 2 : 3];
+    const stream = channel(x, z, d, edge, wet, span, north || south ? u : v);
+    if (stream?.bed !== undefined) return { groundY: stream.bed, waterY: stream.level, surface: riverMaterial(x, z),
+      biome: coldBiome(edgeBiome) ? 'minecraft:frozen_river' : 'minecraft:river', visibleY: stream.level, water: true };
+    const meadow = smooth((u - 8820) / 660) * smooth((v - 8630) / 610);
+    const gravel = north ? band(u, 3263, 4503, 440) : 0;
+    const magic = east ? band(v, 2112, 4200, 520) : 0;
+    const valley = north ? band(u, 2388, 3262, 420) : west ? band(v, 6326, 7284, 420)
+      : south ? Math.max(band(u, 3654, 3760, 440), band(u, 7504, 7740, 440)) : magic;
+    const ax = north || south ? 1 : 0, az = 1 - ax;
+    let mean = 0, snow = 0, stone = 0;
+    const drift = Math.round(noise(x / 46 - 11, z / 46 + 7) * Math.min(32, d * .52));
+    for (let i = -6; i <= 6; i++) {
+      const sx = ex(edgeX + ax * i), sz = ez(edgeZ + az * i);
+      mean += height(sx, sz);
+      const cover = surface(sx + ax * drift, sz + az * drift);
+      if (cover === 'minecraft:snow_block') snow++;
+      if (cover === 'minecraft:stone') stone++;
+    }
+    mean /= 13;
+    mean = lerp(edge, mean, smooth(Math.max(Math.min(u, map.width - 1 - u), Math.min(v, map.depth - 1 - v)) / 8));
+    const ripple = fbm(x / 82, z / 82);
+    const low = sea + 25 + broad * 5 + ripple * 3;
+    const plain = lerp(sea + 23.5 + ripple * 1.8, low, smooth((d - 160) / 190));
+    const hinterland = lerp(mean + ripple * 9, terrain, smooth((d - 55) / 430));
+    let relief = lerp(hinterland, low, Math.max(meadow, gravel));
+    relief = lerp(relief, plain, valley * (1 - smooth((d - 215) / 490)));
+    const bank = lerp(edge, mean, smooth(d / 12));
+    terrain = lerp(bank, relief, smooth(d / 48));
+
+    const margin = Math.min(2473 - u, 6326 - v);
+    const higan = smooth(1 + margin / 540);
+    if (higan > 0) {
+      const red = edgeSurface === 'minecraft:poppy' || edgeSurface === 'minecraft:red_tulip';
+      const field = sea + 26 + broad * 5 + fbm(x / 68, z / 68) * 2;
+      const shore = smooth((160 - margin) / 160);
+      const lip = lerp(sea + 26.12 + noise(x / 9, z / 9) * .65, sea + 22, shore);
+      const soil = lerp(red ? edge - 1 : edge, lip, smooth(d / (3 + 15 * shore)));
+      terrain = lerp(terrain, lerp(soil, field, smooth(d / (38 + 100 * shore))), higan);
+      if (stream && d > 0 && higan >= .5) terrain = lerp(terrain, stream.level, stream.blend);
+      if (higan >= .5) {
+        if (d === 0 && red && stream && stream.blend > .96)
+          return { groundY: edge, waterY: -2147483648, surface: "minecraft:grass_block", biome: "minecraft:plains", visibleY: edge, water: false };
+        const patches = fbm(x / 36 + 43, z / 36 - 17);
+        const density = lerp(.78, clamp(.48 + patches * .85, .06, .92), smooth(d / 26));
+        const coverage = smooth((margin + 12 + patches * 34) / 64);
+        let flower = null;
+        if (d === 0 && red) flower = edgeSurface;
+        else if (d > 0 && (hash(x, z) + 1) * .5 < density * coverage)
+          flower = hash(z + 71, x - 37) < -.76 ? 'minecraft:red_tulip' : 'minecraft:poppy';
+        const dirt = noise(x / 6 + 17, z / 6) * 6 + hash(z, x) * 3;
+        const top = flower && d < 9 + dirt ? 'minecraft:dirt' : 'minecraft:grass_block';
+        const groundY = Math.round(terrain);
+        return { groundY, waterY: -2147483648, surface: top, biome: 'minecraft:plains',
+          flower, visibleY: groundY + (flower ? 1 : 0), water: false };
+      }
+    }
+
+    if (stream && d > 0) terrain = lerp(terrain, stream.level, stream.blend);
+    const groundY = clamp(Math.round(terrain), minY + 1, minY + map.world_height - 13);
+    const patch = fbm(x / 28 + 12, z / 28 - 8);
+    const blend = smooth(d / 5);
+    let frost = lerp(edgeSurface === 'minecraft:snow_block' ? 1 : 0, snow / 13, blend);
+    const inner = biome(edgeX + (west ? 12 : east ? -12 : 0), edgeZ + (north ? 12 : south ? -12 : 0));
+    const taiga = inner === 'reverie_dreams:gensokyo_taiga';
+    if (taiga) frost *= smooth((d + 42 * patch) / 105);
+    let rock = lerp(edgeSurface === 'minecraft:stone' ? 1 : 0, stone / 13, blend);
+    rock *= 1 - smooth(d / (18 + 12 * patch)) * (1 - smooth((groundY - sea - 35) / 55));
+    const snowy = (frost > 0 && frost + patch * .68 > .5) || groundY > sea + 300 + broad * 25;
+    const shoal = north && u >= 3263 && u <= 4503;
+    const beach = lerp(shoal ? 1 : 0, band(u, 3320, 4440, 135), smooth(d / 34));
+    let top;
+    if (d === 0 && !wet && !taiga) top = substrate(edgeSurface);
+    else if (north && beach + patch * .55 > .53) top = 'minecraft:gravel';
+    else if (snowy) top = 'minecraft:snow_block';
+    else if (rock + patch * .57 > .58 || groundY > sea + 115 + broad * 45) top = 'minecraft:stone';
+    else top = 'minecraft:grass_block';
+
+    let selected = taiga && !snowy ? inner : edgeBiome;
+    if (d > 0) {
+      if (meadow > .5) selected = edgeBiome.endsWith(':gensokyo_phantom_meadow') ? edgeBiome : 'reverie_dreams:gensokyo_plains';
+      else if (gravel > .6) selected = 'minecraft:plains';
+      else if (magic > .65 && d < 285) selected = 'reverie_dreams:gensokyo_magic_forest';
+      else if (d > 240 + patch * 65 || !terrestrial(edgeBiome)) {
+        const progress = d / width + noise(x / 50 + 143, z / 50 - 71) * .07;
+        if (groundY > sea + 300) selected = 'minecraft:frozen_peaks';
+        else if (groundY > sea + 285 || progress > .76) selected = snowy ? 'minecraft:frozen_peaks' : 'minecraft:stony_peaks';
+        else if (groundY > sea + 150 || progress > .45) selected = snowy ? 'minecraft:snowy_slopes' : 'minecraft:meadow';
+        else selected = snowy ? 'minecraft:grove' : 'minecraft:windswept_forest';
+      } else if (snowy && !coldBiome(edgeBiome)) selected = 'minecraft:snowy_plains';
+      else if (!snowy && coldBiome(edgeBiome)) selected = 'reverie_dreams:gensokyo_taiga';
+    }
+    return { groundY, waterY: -2147483648, surface: top, biome: selected, visibleY: groundY, water: false };
+  }
+
   function sample(x, z) {
     const edgeX = ex(x), edgeZ = ez(z), dist = distance(x, z), d = Math.max(0, dist - 1);
     const edge = height(edgeX, edgeZ), edgeSurface = surface(edgeX, edgeZ), edgeBiome = biome(edgeX, edgeZ);
@@ -94,6 +245,7 @@ export function createBorderTerrain(map, heights, surfaces, biomes, settings) {
     const target = clamp(sea + settings.mountain_offset + broad * settings.broad_relief + ridge * settings.ridge_relief, minY + 8, minY + map.world_height - 13);
     const foothills = fbm(warpX / 65, warpZ / 65) * 20 * smooth(d / 100) * (1 - progress * .5);
     let terrain = lerp(base, target, progress) + foothills, waterY = -2147483648;
+    if (rivers && dist > 0) return landscape(x, z, edgeX, edgeZ, d, edge, edgeSurface, edgeBiome, terrain, broad);
     if (edgeWater) {
       let shore = 32;
       for (let step = 1; step <= 32; step++) {

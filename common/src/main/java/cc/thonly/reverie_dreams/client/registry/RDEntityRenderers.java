@@ -92,6 +92,7 @@ public class RDEntityRenderers {
         EntityRendererRegistry.register(RDEntityTypes.FIRE_ELEMENTAL, wideNPCLikeRendererProvider);
         EntityRendererRegistry.register(RDEntityTypes.ICE_ELEMENTAL, wideNPCLikeRendererProvider);
         EntityRendererRegistry.register(RDEntityTypes.ONI, OniRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.OLD_CAPITAL_RESIDENT, OldCapitalResidentRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.WHITE_WOLF_TENGU, TenguRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.CROW_TENGU, TenguRenderer::new);
     }

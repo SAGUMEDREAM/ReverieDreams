@@ -79,7 +79,10 @@ class LunarArsenalResourcesTest {
         for (var type : LunarWeaponType.values()) for (boolean magazine : new boolean[]{false, true}) {
             String item = magazine ? type.magazinePath() : type.itemPath();
             String recipe = magazine && type == LunarWeaponType.RIFLE ? "magazine" : item;
-            var data = json(DATA + "recipe/" + recipe + ".json");
+            // Preserve the shipped non-rifle empty-magazine recipe IDs in minecraft.
+            String recipeNamespace = magazine && type != LunarWeaponType.RIFLE ? "minecraft" : "reverie_dreams";
+            String recipeData = "data/" + recipeNamespace + "/";
+            var data = json(recipeData + "recipe/" + recipe + ".json");
             assertEquals("reverie_dreams:" + item, data.getAsJsonObject("result").get("id").getAsString());
             var key = data.getAsJsonObject("key");
             StringBuilder normal = new StringBuilder(), mirrored = new StringBuilder();
@@ -94,8 +97,8 @@ class LunarArsenalResourcesTest {
             }
             assertTrue(patterns.add(normal.toString()), item);
             if (!normal.toString().equals(mirrored.toString())) assertTrue(patterns.add(mirrored.toString()), item);
-            var advancement = json(DATA + "advancement/recipes/combat/" + recipe + ".json");
-            assertEquals("reverie_dreams:" + recipe, advancement.getAsJsonObject("rewards").getAsJsonArray("recipes").get(0).getAsString());
+            var advancement = json(recipeData + "advancement/recipes/combat/" + recipe + ".json");
+            assertEquals(recipeNamespace + ":" + recipe, advancement.getAsJsonObject("rewards").getAsJsonArray("recipes").get(0).getAsString());
         }
     }
 

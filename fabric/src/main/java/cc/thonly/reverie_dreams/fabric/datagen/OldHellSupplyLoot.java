@@ -12,7 +12,12 @@ import java.util.function.BiConsumer;
 import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.*;
 
 final class OldHellSupplyLoot {
+    static final ResourceKey<LootTable> PALACE_STORES = getKey("gensokyo/chireiden/palace_stores");
+
     static void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output, HolderLookup.Provider registries) {
+        output.accept(PALACE_STORES, GensokyoWonderLoot.cache(registries, GensokyoWonderLoot.Tier.CACHE, Items.MAGMA_CREAM)
+                .withPool(supplies(Items.GLOWSTONE_DUST, 2, 4))
+                .withPool(supplies(RDCuisineItems.WARM_RICE_BALL, 1, 2)));
         output.accept(getKey("gensokyo/old_hell_supplies"), LootTable.lootTable()
                 .withPool(supplies(Items.BREAD, 2, 4))
                 .withPool(supplies(Items.TORCH, 4, 8))

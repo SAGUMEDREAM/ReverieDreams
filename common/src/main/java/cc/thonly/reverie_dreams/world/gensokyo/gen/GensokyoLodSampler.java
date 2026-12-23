@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
+import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLayer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.biome.Biome;
@@ -57,6 +58,10 @@ public final class GensokyoLodSampler {
 
     public void forEachSpan(int x, int z, SpanConsumer consumer) {
         this.generator.emitColumn(x, z, consumer::accept);
+    }
+
+    public void forEachSpan(int x, int z, GensokyoMapLayer.Columns columns, SpanConsumer consumer) {
+        this.generator.emitColumn(x, z, consumer::accept, columns);
     }
 
     public Holder<Biome> biomeAt(int x, int z) {

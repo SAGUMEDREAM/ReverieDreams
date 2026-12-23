@@ -139,6 +139,28 @@ final class GensokyoVillageFrontages {
         return new Plan(List.copyOf(result),List.copyOf(entrances),Set.copyOf(passages),Map.copyOf(uses),occupied,Map.copyOf(marketPosts),Map.copyOf(visits));
     }
 
+    // Fill only leftover strips after yards, lights and market approaches have been reserved.
+    static List<GensokyoVillageDecorations.Group> sideStands(Plan plan, GensokyoMapData map,
+            Polygon2D village, Set<Long> occupied, long seed) {
+        var served = new HashSet<Identifier>();
+        for (var group : plan.groups()) served.add(group.house());
+        var candidates = new ArrayList<>(plan.entrances());
+        candidates.sort(Comparator.comparingLong(e -> net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(
+                seed ^ GensokyoVillageHeight.seedPosition(map,e.door).asLong())));
+        var result = new ArrayList<GensokyoVillageDecorations.Group>();
+        for (var e : candidates) {
+            if (served.contains(e.house) || result.stream().anyMatch(g -> g.origin().distSqr(e.door) < 48 * 48)) continue;
+            for (int side : new int[]{1,-1}) {
+                if (place(e,side,true,seed,map,village,occupied,result,plan.groups())) {
+                    served.add(e.house);
+                    break;
+                }
+            }
+            if (result.size() == 10) break;
+        }
+        return result;
+    }
+
     private static boolean furnish(Entrance e,long seed,GensokyoMapData map,Polygon2D village,
                                    Set<Long> occupied,List<GensokyoVillageDecorations.Group> result) {
         // Neighbours retain related uses without requiring every doorway to repeat the same scene.
@@ -152,12 +174,13 @@ final class GensokyoVillageFrontages {
         };
         int side=RandomSource.create(seed^GensokyoVillageHeight.seedPosition(map,e.door).asLong()).nextBoolean()?1:-1;
         for(String use:uses)for(boolean compact:new boolean[]{false,true})for(int s:new int[]{side,-side})
-            if(place(new Entrance(e.house,e.door,e.outward,use),s,compact,seed,map,village,occupied,result))return true;
+            if(place(new Entrance(e.house,e.door,e.outward,use),s,compact,seed,map,village,occupied,result,List.of()))return true;
         return false;
     }
 
     private static boolean place(Entrance e,int side,boolean compact,long seed,GensokyoMapData map,Polygon2D village,
-                                 Set<Long> occupied,List<GensokyoVillageDecorations.Group> result) {
+                                 Set<Long> occupied,List<GensokyoVillageDecorations.Group> result,
+                                 List<GensokyoVillageDecorations.Group> existing) {
         for(int forward=1;forward<=4;forward++)for(int lateral=2;lateral<=6;lateral++) {
             var center=e.door.relative(e.outward,forward);
             boolean pastRoad=false;
@@ -171,6 +194,8 @@ final class GensokyoVillageFrontages {
             if(result.stream().anyMatch(g->g.theme().startsWith("front_")
                     && family(g.theme()).equals(family(group.theme())) && distance(g,group)<24))continue;
             if(!clear(map,village,occupied,group))continue;
+            if(existing.stream().anyMatch(g -> g.theme().startsWith("front_")
+                    && family(g.theme()).equals(family(group.theme())) && distance(g,group)<16))continue;
             result.add(group);reserve(occupied,group);return true;
         }
         return false;

@@ -30,6 +30,8 @@ public class DialogPlayer {
     private final ServerPlayer player;
     private final String uuid;
     private LinkedList<LinkedList<String>> source = new LinkedList<>();
+    @Getter(lombok.AccessLevel.NONE)
+    private BadAppleVideo bundled;
     private ListIterator<LinkedList<String>> iterator = null;
     @Nullable
     private DialogVideoData videoData;
@@ -56,11 +58,16 @@ public class DialogPlayer {
         this.soundEvent = soundEvent;
     }
 
+    boolean isPlayingBadApple() {
+        // Includes the initial delay before the first frame and user pauses.
+        return this.bundled != null;
+    }
+
     public synchronized void start() {
         if (this.videoData != null) {
             this.frameIterator = this.videoData.frames().listIterator();
         } else {
-            this.iterator = this.source.listIterator();
+            this.iterator = this.bundled != null ? this.bundled.listIterator() : this.source.listIterator();
         }
         if (this.soundEvent != null) {
             this.player.level().playSound(null, this.player.getOnPos(), this.soundEvent, SoundSource.PLAYERS, 1.0f, 1.0f);
@@ -77,6 +84,9 @@ public class DialogPlayer {
             return;
         }
         try {
+            this.bundled = file.bundled();
+            this.videoData = null;
+            if (this.bundled != null) return;
             DialogVideoData video = file.video();
             if (video != null) {
                 this.videoData = video;

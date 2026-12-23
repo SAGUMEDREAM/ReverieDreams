@@ -18838,7 +18838,8 @@
     "reverie_dreams:black_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -18850,6 +18851,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -18960,7 +18967,8 @@
     "reverie_dreams:blue_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -18972,6 +18980,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -19086,7 +19100,8 @@
     "reverie_dreams:brown_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -19098,6 +19113,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -20083,7 +20104,8 @@
     "reverie_dreams:cyan_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -20095,6 +20117,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -20119,6 +20147,23 @@
     "reverie_dreams:deepslate_silver_ore": {
       "defaults": {},
       "properties": {}
+    },
+    "reverie_dreams:dirt_path_slab": {
+      "defaults": {
+        "type": "bottom",
+        "waterlogged": "false"
+      },
+      "properties": {
+        "type": [
+          "bottom",
+          "double",
+          "top"
+        ],
+        "waterlogged": [
+          "false",
+          "true"
+        ]
+      }
     },
     "reverie_dreams:dream_crystal_ore": {
       "defaults": {},
@@ -21145,31 +21190,6 @@
         ]
       }
     },
-    "reverie_dreams:fumo/mcky": {
-      "defaults": {
-        "facing_16": "north"
-      },
-      "properties": {
-        "facing_16": [
-          "east",
-          "east_northeast",
-          "east_southeast",
-          "north",
-          "north_northeast",
-          "north_northwest",
-          "northeast",
-          "northwest",
-          "south",
-          "south_southeast",
-          "south_southwest",
-          "southeast",
-          "southwest",
-          "west",
-          "west_northwest",
-          "west_southwest"
-        ]
-      }
-    },
     "reverie_dreams:fumo/meiling": {
       "defaults": {
         "facing_16": "north"
@@ -21296,31 +21316,6 @@
       }
     },
     "reverie_dreams:fumo/nazrin": {
-      "defaults": {
-        "facing_16": "north"
-      },
-      "properties": {
-        "facing_16": [
-          "east",
-          "east_northeast",
-          "east_southeast",
-          "north",
-          "north_northeast",
-          "north_northwest",
-          "northeast",
-          "northwest",
-          "south",
-          "south_southeast",
-          "south_southwest",
-          "southeast",
-          "southwest",
-          "west",
-          "west_northwest",
-          "west_southwest"
-        ]
-      }
-    },
-    "reverie_dreams:fumo/new_reimu": {
       "defaults": {
         "facing_16": "north"
       },
@@ -22609,7 +22604,8 @@
     "reverie_dreams:gray_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -22621,6 +22617,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -22679,7 +22681,8 @@
     "reverie_dreams:green_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -22691,6 +22694,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -24363,7 +24372,8 @@
     "reverie_dreams:light_blue_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -24375,6 +24385,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -24429,7 +24445,8 @@
     "reverie_dreams:light_gray_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -24441,6 +24458,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -24495,7 +24518,8 @@
     "reverie_dreams:lime_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -24507,6 +24531,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -24561,7 +24591,8 @@
     "reverie_dreams:magenta_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -24573,6 +24604,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -25339,7 +25376,8 @@
     "reverie_dreams:orange_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -25351,6 +25389,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -25804,7 +25848,8 @@
     "reverie_dreams:pink_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -25816,12 +25861,38 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
     "reverie_dreams:plate": {
-      "defaults": {},
-      "properties": {}
+      "defaults": {
+        "facing": "south",
+        "has_drink": "false",
+        "support": "floor"
+      },
+      "properties": {
+        "facing": [
+          "east",
+          "north",
+          "south",
+          "west"
+        ],
+        "has_drink": [
+          "false",
+          "true"
+        ],
+        "support": [
+          "floor",
+          "path",
+          "slab"
+        ]
+      }
     },
     "reverie_dreams:plum_fruit_leaves": {
       "defaults": {
@@ -26054,7 +26125,8 @@
     "reverie_dreams:purple_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -26066,6 +26138,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -26287,7 +26365,8 @@
     "reverie_dreams:red_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -26299,6 +26378,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -27988,7 +28073,8 @@
     "reverie_dreams:white_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -28000,6 +28086,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -28120,7 +28212,8 @@
     "reverie_dreams:yellow_zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -28132,6 +28225,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     },
@@ -28182,7 +28281,8 @@
     "reverie_dreams:zabuton": {
       "defaults": {
         "facing": "north",
-        "occupied": "false"
+        "occupied": "false",
+        "support": "floor"
       },
       "properties": {
         "facing": [
@@ -28194,6 +28294,12 @@
         "occupied": [
           "false",
           "true"
+        ],
+        "support": [
+          "bed",
+          "below",
+          "floor",
+          "half"
         ]
       }
     }

@@ -22,6 +22,13 @@ public interface SoundLang {
         addSubtitle(builder, RDSoundEvents.PHOTO.value(), "拍照");
         addSubtitle(builder, RDSoundEvents.TICK_WAVE.value(), "波");
         addSubtitle(builder, RDSoundEvents.GRAZE.value(), "擦弹");
+        addSubtitle(builder, RDSoundEvents.COMBAT_LOCK.value(), "灵印锁定");
+        addSubtitle(builder, RDSoundEvents.COMBAT_DASH.value(), "灵风疾行");
+        addSubtitle(builder, RDSoundEvents.COMBAT_PRECISE.value(), "灵风擦弹");
+        addSubtitle(builder, RDSoundEvents.COMBAT_FLIGHT.value(), "缎带振翅");
+        addSubtitle(builder, RDSoundEvents.COMBAT_BOMB.value(), "灵阵展开");
+        addSubtitle(builder, RDSoundEvents.COMBAT_PHASE.value(), "符卡宣言");
+        addSubtitle(builder, RDSoundEvents.COMBAT_CAPTURE.value(), "符卡收取");
         addDisc(builder, RDJukeboxSongs.HR01_01.getJukeboxSongKey(), "蓬莱人形　～ Dolls in Pseudo Paradise. - 蓬莱伝説");
         addDisc(builder, RDJukeboxSongs.HR02_08.getJukeboxSongKey(), "莲台野夜行 - 过去的花 ～ Fairy of Flower");
         addDisc(builder, RDJukeboxSongs.HR03_01.getJukeboxSongKey(), "ZUN - 童祭　～ Innocent Treasures");

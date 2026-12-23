@@ -10,6 +10,7 @@ import lombok.Setter;
 import lombok.ToString;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -53,7 +54,10 @@ public abstract class AbstractDanmakuItem extends Item implements IDanmakuItem {
 
     @Override
     public InteractionResult use(Level world, Player user, InteractionHand hand) {
-        ItemStack itemStack = user.getItemInHand(hand);
+        return useDanmaku(world, user, hand, user.getItemInHand(hand));
+    }
+
+    final InteractionResult useDanmaku(Level world, Player user, InteractionHand hand, ItemStack itemStack) {
         if (!world.isClientSide() && world instanceof ServerLevel serverWorld) {
             var cooldownManager = user.getCooldowns();
             if (cooldownManager.isOnCooldown(itemStack)) {
@@ -70,7 +74,10 @@ public abstract class AbstractDanmakuItem extends Item implements IDanmakuItem {
             } finally {
                 DanmakuVolleyBudget.end();
             }
-            if (!properties.infinite()) {
+            if (!properties.infinite() && itemStack != user.getItemInHand(hand)) {
+                // Breaking the embedded ammo must never send a break event for the held tool.
+                itemStack.hurtAndBreak(1, serverWorld, user instanceof ServerPlayer player ? player : null, ignored -> {});
+            } else if (!properties.infinite()) {
                 Integer cur = itemStack.get(DataComponents.DAMAGE);
                 Integer max = itemStack.get(DataComponents.MAX_DAMAGE);
                 if (cur != null && max != null && cur >= max) {

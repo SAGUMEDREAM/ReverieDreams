@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.prop;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
@@ -59,8 +60,9 @@ public class MusicalInstrumentItem extends Item {
                 itemCooldownManager.addCooldown(itemByMainSlot, 20 * 7);
             }
 
-            float pitch = user.getXRot();
-            float yaw = user.getYRot();
+            var aim = DanmakuCombat.Aim.from(user, user.getEyePosition());
+            float pitch = aim.pitch();
+            float yaw = aim.yaw();
 
             final int count = 12;
             final float spread = 20f;

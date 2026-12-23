@@ -120,7 +120,7 @@ public final class HumanStreetGameTest {
                     var restoredLeisure = RDEntityTypes.HUMAN.get().create(level, EntitySpawnReason.LOAD);
                     restoredLeisure.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
                     helper.assertTrue(pausePoint[0].equals(restoredLeisure.residenceLeisure()) && restoredLeisure.residenceLeisureUntil() == activityEnd[0], "resident save retains its chosen activity and remaining duration");
-                    level.getServer().clockManager().setTotalTicks(clock, 14000);
+                    level.getServer().clockManager().setTotalTicks(clock, 16000);
                 })
                 .thenWaitUntil(() -> {
                     for (var human : residents) helper.assertTrue(human.isSleeping() && human.getSleepingPos().filter(human.residenceBed()::equals).isPresent(), "every resident actually returns to its own bed: " + human.getUUID() + " " + human.residenceActivity());
@@ -228,7 +228,7 @@ public final class HumanStreetGameTest {
         helper.assertFalse(routines.getFirst().isWorking(999), "shop has not opened early");
         helper.assertTrue(routines.getFirst().isWorking(1000) && routines.getFirst().isWorking(11999), "shop hours are predictable");
         helper.assertFalse(routines.getFirst().isWorking(12000), "closing time remains fixed");
-        helper.assertTrue(routines.stream().anyMatch(r -> r.isWorking(2000)) && routines.stream().anyMatch(r -> !r.isWorking(2000)), "some are out while others are still home");
+        helper.assertTrue(routines.stream().anyMatch(r -> r.isWorking(800)) && routines.stream().anyMatch(r -> !r.isWorking(800)), "some are out while others are still home");
         helper.succeed();
     }
 

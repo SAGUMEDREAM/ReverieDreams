@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.event.CommonEventHandlers;
 import cc.thonly.reverie_dreams.event.block.RecordPlayerEventHandlers;
 
@@ -86,7 +87,8 @@ import dev.architectury.networking.NetworkManager;
 import lombok.Getter;
 import lombok.Setter;
 import me.shedaniel.autoconfig.AutoConfig;
-import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
+import cc.thonly.reverie_dreams.config.ConfigFiles;
+import dev.architectury.platform.Platform;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -118,13 +120,20 @@ public class ReverieDreams {
     public static final List<Block> SERVER_SIDE_BLOCKS = List.of(Blocks.NOTE_BLOCK, Blocks.TRIPWIRE);
     private static MinecraftServer server;
 
+    private static ConfigFiles configFiles;
+
+    public static ConfigFiles configFiles() {
+        return configFiles;
+    }
+
     public static ReverieDreamsConfiguration config() {
         return AutoConfig.getConfigHolder(ReverieDreamsConfiguration.class)
                 .getConfig();
     }
 
     public static void initialize(Runnable platformInitAct) {
-        AutoConfig.register(ReverieDreamsConfiguration.class, GsonConfigSerializer::new);
+        configFiles = new ConfigFiles(Platform.getConfigFolder());
+        AutoConfig.register(ReverieDreamsConfiguration.class, (definition, type) -> configFiles);
         cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateTickets.initialize();
         CardboardWarning.checkAndAnnounce();
         if (PlatformContext.isDevMode()) {
@@ -252,6 +261,12 @@ public class ReverieDreams {
     }
 
     public static void registerClientboundPackets() {
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, DanmakuCombatPacket.Cue.TYPE, DanmakuCombatPacket.Cue.CODEC,
+                (packet, context) -> ClientNetworkingHandlers.safeHandleClient(
+                        () -> cc.thonly.reverie_dreams.client.DanmakuCombatClient.receive(packet)));
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, DanmakuCombatPacket.SYNC, DanmakuCombatPacket.Status.CODEC,
+                (packet, context) -> ClientNetworkingHandlers.safeHandleClient(
+                        () -> cc.thonly.reverie_dreams.client.DanmakuCombatClient.receive(packet)));
         NetworkManager.registerReceiver(NetworkManager.Side.S2C, TimeFieldPacket.TYPE, TimeFieldPacket.CODEC,
                 (packet, context) -> ClientNetworkingHandlers.safeHandleClient(() -> ClientNetworkingHandlers.onTimeField(packet)));
         NetworkManager.registerReceiver(
@@ -319,6 +334,8 @@ public class ReverieDreams {
     }
 
     public static void registerServerboundPackets() {
+        NetworkManager.registerReceiver(NetworkManager.Side.C2S, DanmakuCombatPacket.INPUT, DanmakuCombatPacket.CODEC,
+                (packet, context) -> context.queue(() -> DanmakuCombat.handle((ServerPlayer) context.getPlayer(), packet)));
         NetworkManager.registerReceiver(
                 NetworkManager.Side.C2S,
                 GungnirThrowPacket.PACKET_ID,
@@ -369,6 +386,7 @@ public class ReverieDreams {
         PlayerEvent.PLAYER_QUIT.register(ResidentPrototype::disconnect);
         PlayerEvent.PLAYER_QUIT.register(ServerEventHandlers::onPlayerDisconnectionByRemoveModClient);
         LifecycleEvent.SERVER_STARTED.register(ServerEventHandlers::onServerStarted);
+        LifecycleEvent.SERVER_STARTED.register(server -> DialogFiles.preloadBadApple());
         LifecycleEvent.SERVER_STOPPING.register(ServerEventHandlers::onServerStopping);
         LifecycleEvent.SERVER_STOPPING.register(YoumuSwordCombat::clear);
         LifecycleEvent.SERVER_STOPPING.register(BoardGames::clear);
@@ -396,6 +414,7 @@ public class ReverieDreams {
         TickEvent.SERVER_POST.register(ResidentPrototype::tick);
         TickEvent.SERVER_POST.register(cc.thonly.reverie_dreams.world.settlement.HumanStreetArrivals::tick);
         TickEvent.SERVER_POST.register(LegacySpellcardRuntime::tick);
+        TickEvent.SERVER_POST.register(DanmakuCombat::tick);
         TickEvent.SERVER_POST.register(DanmakuDirector::tick);
     }
 
@@ -429,17 +448,6 @@ public class ReverieDreams {
             boolean reachable = NetUtil.isUrlAccessible(testUrl);
             if (!reachable) {
                 LOGGER.error("Unable to connect to the Minecraft network, unexpected behavior may occur");
-            }
-        });
-
-        CompletableFuture.runAsync(() -> {
-            boolean contain = DialogFiles.contain("badapple.json");
-            if (!contain) {
-                try {
-                    NetUtil.downloadFile("https://www.otomads.top/reverie_dreams/badapple.json", DialogFiles.PATH.resolve("badapple.json").toFile());
-                } catch (Exception err) {
-                    LOGGER.error("Can't download badapple.json", err);
-                }
             }
         });
     }

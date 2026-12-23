@@ -46,6 +46,7 @@ dependencies {
     // Pure Java MPEG decoder; output uses Minecraft/OpenAL, never JavaSound devices.
     jarJar(implementation('javazoom:jlayer:1.0.1'))
     implementation("dev.architectury:architectury-neoforge:${architectury_api_version}")
+    implementation("eu.pb4:trinkets:${trinkets_version}") { transitive = false }
     jarJar(implementation("com.github.luben:zstd-jni:${zstd_jni_version}"))
 //    compileOnly("cc.thonly:keine-common:${keine_version}")
     compileOnly("com.geckolib:geckolib-common-${minecraft_version}:${geckolib_version}")
@@ -107,3 +108,5 @@ if (neoForgeSnapshotUrl != null && !neoForgeSnapshotUrl.isBlank()) {
         }
     }
 }
+
+apply from: rootProject.file('pak/core/gradle/npc-model-providers.gradle')

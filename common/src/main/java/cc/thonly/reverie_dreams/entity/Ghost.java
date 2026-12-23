@@ -51,7 +51,6 @@ public class Ghost extends BaseNPCLikeEntity {
     public static boolean canStartHaunt(ServerLevel level) {
         return level == level.getServer().overworld()
                 && level.getDifficulty() != Difficulty.PEACEFUL
-                && ReverieDreams.config().enableGhostSpawn
                 && level.getGameRules().get(RDBuiltInGameRules.DO_GHOST.value());
     }
 

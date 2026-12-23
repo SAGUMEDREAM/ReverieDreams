@@ -332,12 +332,21 @@ public final class LunarCity {
         street(10, 65, 14, 124);
         street(12, 122, 79, 124);
         street(77, 96, 79, 123);
-        court(INK_PRINTER, 26, 83, 0, 12, 26, 96);
-        court(TEA_BALCONY, 46, 83, 0, 12, 46, 96);
-        court(SILK_DYER, 65, 84, 0, 12, 65, 96);
-        court(HERB_ARCADE, 24, 110, 2, 13, 24, 97);
-        court(GRINDING_ROOM, 46, 110, 2, 13, 46, 97);
-        court(MEDICINE_STORE, 66, 110, 2, 13, 66, 97);
+        boolean throughShops = coast.layoutVersion() >= 4;
+        if (throughShops) {
+            // Reserve the rear walks and the narrow passage between the tea house
+            // and the dye works before assigning shop fronts and street furniture.
+            street(12, 72, 81, 74);
+            street(12, 119, 79, 121);
+            street(55, 66, 56, 123);
+            street(64, 75, 66, 75);
+        }
+        court(throughShops ? WOODBLOCK_PRESS : INK_PRINTER, 26, 83, 0, 12, 26, 96);
+        court(throughShops ? MOON_TEA_HOUSE : TEA_BALCONY, 46, 83, 0, 12, 46, 96);
+        court(throughShops ? INDIGO_WORKS : SILK_DYER, 65, 84, 0, 12, 65, 96);
+        court(throughShops ? HERB_NURSERY : HERB_ARCADE, 24, 110, 2, 13, 24, 97);
+        court(throughShops ? PESTLE_MILL : GRINDING_ROOM, 46, 110, 2, 13, 46, 97);
+        court(throughShops ? DISPENSARY : MEDICINE_STORE, 66, 110, 2, 13, 66, 97);
         // Light the recesses between the frontages without taking up the street.
         street(35,66,37,94);
         street(33,100,35,124);
@@ -346,9 +355,11 @@ public final class LunarCity {
         street(24,124,25,129);
         add(STREET_LANTERN,15,95,0);
         add(STREET_LANTERN,15,103,0);
-        add(STREET_LANTERN,56,91,0);
-        add(AZALEA_SEAT,25,71,0);
-        add(AZALEA_SEAT,57,71,0);
+        if (!throughShops) {
+            add(STREET_LANTERN,56,91,0);
+            add(AZALEA_SEAT,25,71,0);
+            add(AZALEA_SEAT,57,71,0);
+        }
         add(PAPER_DRYING_RACK,29,126,0);
         add(AZALEA_SEAT,49,127,2);
         add(STREET_LANTERN,38,126,0);
@@ -603,7 +614,8 @@ public final class LunarCity {
                 } else {
                     Block paving;
                     if (road) {
-                        paving = RDBlocks.MOON_STONE_BRICK.block().asBlock();
+                        paving = coast.layoutVersion() >= 4 ? LunarUrbanGround.artisanPaving(u, v) : null;
+                        if (paving == null) paving = RDBlocks.MOON_STONE_BRICK.block().asBlock();
                     } else if (urban) {
                         paving = LunarUrbanGround.foundation(foundation, u, v, coast.seed());
                     } else {

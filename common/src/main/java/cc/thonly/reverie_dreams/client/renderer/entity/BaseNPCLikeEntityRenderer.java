@@ -219,6 +219,20 @@ public class BaseNPCLikeEntityRenderer<NPCEntity extends BaseNPCLikeEntity> exte
         ClientAsset.Texture texture = new ClientAsset.ResourceTexture(skinTypeTexture);
         state.leftArmPose = getArmPose(entity, HumanoidArm.LEFT);
         state.rightArmPose = getArmPose(entity, HumanoidArm.RIGHT);
+        // A stable visual prop, never a stack in the resident's inventory or loot.
+        if (entity instanceof HumanEntity human && !human.workTool().isEmpty()) {
+            var stack = human.workTool();
+            boolean right = entity.getMainArm() == HumanoidArm.RIGHT;
+            if (right) {
+                state.rightArmPose = HumanoidModel.ArmPose.ITEM;
+                state.rightHandItemStack = stack;
+            } else {
+                state.leftArmPose = HumanoidModel.ArmPose.ITEM;
+                state.leftHandItemStack = stack;
+            }
+            this.itemModelResolver.updateForLiving(right ? state.rightHandItemState : state.leftHandItemState, stack,
+                    right ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.THIRD_PERSON_LEFT_HAND, entity);
+        }
         state.skin = new PlayerSkin(texture, null, null, skinType.isSlim() ? PlayerModelType.SLIM : PlayerModelType.WIDE, false);
         state.arrowCount = entity.getArrowCount();
         state.stingerCount = entity.getStingerCount();

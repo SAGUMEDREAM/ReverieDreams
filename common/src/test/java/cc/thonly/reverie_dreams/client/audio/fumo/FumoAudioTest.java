@@ -35,10 +35,13 @@ class FumoAudioTest {
         FumoBeatDetector detector = new FumoBeatDetector(); PcmFormat format = new PcmFormat(48000, 2, 32, 8, true);
         long time = 1_000_000_000L; int peaks = 0;
         for (int beat = 0; beat < 6; beat++) {
+            long previousKick = detector.lastKickTime();
+            float peak = 0;
             for (int i = 0; i < 30; i++) {
                 time += 10_000_000; detector.accept(window(i < 6 ? .45 : 0, true, (beat * 30L + i) * 480, 80), 480, format, time);
-                if (i == 3 && detector.pulse(time) > .05) peaks++;
+                peak = Math.max(peak, Math.abs(detector.pulse(time)));
             }
+            if (detector.lastKickTime() != previousKick && peak > .05) peaks++;
         }
         assertTrue(peaks >= 5, "Detect repeated low-frequency attacks even with opposite-phase stereo");
         assertEquals(0, detector.pulse(time + 2_000_000_000L));
@@ -56,9 +59,10 @@ class FumoAudioTest {
             float pulse = i / 100f, x = FumoBeatDetector.horizontalScale(base, pulse), y = FumoBeatDetector.verticalScale(base, pulse);
             assertEquals(x / base, FumoBeatDetector.horizontalScale(1, pulse), .000001f);
             assertEquals(y / base, FumoBeatDetector.verticalScale(1, pulse), .000001f);
-            assertEquals(base * base * base, x * x * y, .000003f);
+            assertEquals(base, x, .000001f);
+            assertTrue(y >= base * .45f && y <= base * 1.55f);
         }
-        assertTrue(FumoBeatDetector.horizontalScale(2, 1) > 2);
+        assertEquals(2, FumoBeatDetector.horizontalScale(2, 1));
         assertTrue(FumoBeatDetector.verticalScale(2, 1) < 2);
     }
     @Test void deviceSwitchAndDisableCloseSessionsWithoutOverlap() throws Exception {

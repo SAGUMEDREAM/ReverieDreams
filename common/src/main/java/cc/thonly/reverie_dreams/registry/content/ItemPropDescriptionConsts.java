@@ -59,6 +59,9 @@ public class ItemPropDescriptionConsts {
     public static final String DREAM_MIRROR_DESCRIPTION = "item.reverie_dreams.dream_mirror.description";
     public static final String DREAM_COCOON_DESCRIPTION = "item.reverie_dreams.dream_cocoon.description";
     public static final String DREAM_SPOOL_DESCRIPTION = "item.reverie_dreams.dream_spool.description";
+    public static final String TENGU_CHARM_DESCRIPTION = "item.reverie_dreams.tengu_charm.description";
+    public static final String GRAZE_BELL_DESCRIPTION = "item.reverie_dreams.graze_bell.description";
+    public static final String HAKUREI_RIBBON_DESCRIPTION = "item.reverie_dreams.hakurei_ribbon.description";
     public static final String DREAM_STEP_DESCRIPTION = "item.reverie_dreams.dream_step.description";
     public static final String DIRECTED_DREAM_STEP_DESCRIPTION = "item.reverie_dreams.directed_dream_step.description";
     public static final String NIGHTMARE_CRYSTAL_DESCRIPTION = "item.reverie_dreams.nightmare_crystal.description";
@@ -323,6 +326,9 @@ public class ItemPropDescriptionConsts {
         addItemForDetail(RDItems.DREAM_MIRROR.asItem(), DREAM_MIRROR_DESCRIPTION);
         addItemForDetail(RDItems.DREAM_COCOON.asItem(), DREAM_COCOON_DESCRIPTION);
         addItemForDetail(RDItems.DREAM_SPOOL.asItem(), DREAM_SPOOL_DESCRIPTION);
+        addItemForDetail(RDItems.TENGU_CHARM.asItem(), TENGU_CHARM_DESCRIPTION);
+        addItemForDetail(RDItems.GRAZE_BELL.asItem(), GRAZE_BELL_DESCRIPTION);
+        addItemForDetail(RDItems.HAKUREI_RIBBON.asItem(), HAKUREI_RIBBON_DESCRIPTION);
         addItemForDetail(RDItems.DREAM_STEP.asItem(), DREAM_STEP_DESCRIPTION);
         addItemForDetail(RDItems.DIRECTED_DREAM_STEP.asItem(), DIRECTED_DREAM_STEP_DESCRIPTION);
         addItemForDetail(RDItems.NIGHTMARE_CRYSTAL.asItem(), NIGHTMARE_CRYSTAL_DESCRIPTION);

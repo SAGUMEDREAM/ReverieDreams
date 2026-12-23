@@ -29,31 +29,52 @@ public class BombItem extends Item {
         return owner != null && (owner == user || user.isAlliedTo(owner));
     }
 
-    static boolean hostile(Player user, BaseDanmakuEntity bullet) {
+    public static boolean hostile(Player user, BaseDanmakuEntity bullet) {
         Entity owner = bullet.getOwner();
         return owner != null && !friendly(user, owner);
     }
 
     @Override
     public InteractionResult use(Level world, Player user, InteractionHand hand) {
-        if (!world.isClientSide() && world instanceof ServerLevel serverWorld) {
-            ItemStack itemStack = user.getItemInHand(hand);
-            world.playSound(null, user.getX(), user.getEyeY(), user.getZ(), RDSoundEvents.SPELL_CARD, user.getSoundSource(), 1.0f, 1.0f);
-            var bullets = serverWorld.getEntitiesOfClass(BaseDanmakuEntity.class, user.getBoundingBox().inflate(20),
-                    bullet -> hostile(user, bullet));
-            for (var bullet : bullets) {
-                bullet.cancelParticle(serverWorld);
-                bullet.discard();
-            }
-            if (!bullets.isEmpty()) {
-                serverWorld.addFreshEntity(new ItemEntity(serverWorld, user.getX(), user.getY(), user.getZ(),
-                        new ItemStack(RDItems.POINT.asItem(), Math.min(24, bullets.size()))));
-            }
-            user.awardStat(Stats.ITEM_USED.get(this));
-            RDCriteriaTriggers.USE_ITEM.value().trigger((ServerPlayer) user, itemStack);
-            itemStack.consume(1, user);
+        if (user instanceof ServerPlayer player) {
+            release(player, user.getItemInHand(hand));
             return InteractionResult.SUCCESS_SERVER;
         }
         return InteractionResult.SUCCESS;
+    }
+
+    public static boolean quickRelease(ServerPlayer player) {
+        if (tryRelease(player, player.getOffhandItem())) return true;
+        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
+            if (tryRelease(player, stack)) return true;
+        }
+        return false;
+    }
+
+    private static boolean tryRelease(ServerPlayer player, ItemStack stack) {
+        if (!stack.is(RDItems.BOMB.asItem()) || player.getCooldowns().isOnCooldown(stack)) return false;
+        var cooldown = stack.get(net.minecraft.core.component.DataComponents.USE_COOLDOWN);
+        if (cooldown != null) cooldown.apply(stack, player);
+        ((BombItem) stack.getItem()).release(player, stack);
+        return true;
+    }
+
+    private void release(ServerPlayer user, ItemStack itemStack) {
+        cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat.usedBomb(user);
+        ServerLevel serverWorld = user.level();
+        serverWorld.playSound(null, user.getX(), user.getEyeY(), user.getZ(), RDSoundEvents.SPELL_CARD, user.getSoundSource(), 1.0f, 1.0f);
+        var bullets = serverWorld.getEntitiesOfClass(BaseDanmakuEntity.class, user.getBoundingBox().inflate(20),
+                bullet -> hostile(user, bullet));
+        for (var bullet : bullets) {
+            bullet.cancelParticle(serverWorld);
+            bullet.discard();
+        }
+        if (!bullets.isEmpty()) {
+            serverWorld.addFreshEntity(new ItemEntity(serverWorld, user.getX(), user.getY(), user.getZ(),
+                    new ItemStack(RDItems.POINT.asItem(), Math.min(24, bullets.size()))));
+        }
+        user.awardStat(Stats.ITEM_USED.get(this));
+        RDCriteriaTriggers.USE_ITEM.value().trigger(user, itemStack);
+        itemStack.consume(1, user);
     }
 }

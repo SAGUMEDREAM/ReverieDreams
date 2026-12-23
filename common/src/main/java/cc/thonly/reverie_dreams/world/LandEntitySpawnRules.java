@@ -116,8 +116,7 @@ public final class LandEntitySpawnRules {
         if (!isNatural(reason)) {
             return Mob.checkMobSpawnRules(type, level, reason, pos, random);
         }
-        return ReverieDreams.config().enableGhostSpawn
-                && level.getLevel().getGameRules().get(RDBuiltInGameRules.DO_GHOST.value())
+        return level.getLevel().getGameRules().get(RDBuiltInGameRules.DO_GHOST.value())
                 && allows(type, level, pos)
                 && SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, type)
                 && Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
@@ -125,7 +124,7 @@ public final class LandEntitySpawnRules {
 
     public static boolean allows(EntityType<?> type, ServerLevelAccessor level, BlockPos pos) {
         return EntityBiomeSpawns.RULES.stream().filter(rule -> rule.entity().get() == type)
-                .anyMatch(rule -> rule.allows(level.getBiome(pos)::is, ReverieDreams.config().enableYouseiSpawn));
+                .anyMatch(rule -> rule.allows(level.getBiome(pos)::is, level.getLevel().getGameRules().get(RDBuiltInGameRules.DO_FAIRY_SPAWNING.value())));
     }
 
     public static boolean naturalSurface(ServerLevelAccessor level, BlockPos pos) {

@@ -69,7 +69,13 @@ public enum LunarTemplate {
     CEREMONIAL_V3("gate/ceremonial_v3", 27, 23, 15),
     RECORDS_V3("administration/records_v3", 29, 23, 19),
     MOONSTONE_SPAN_V3("bridge/moonstone_span_v3", 11, 3, 7),
-    PAPER_DRYING_RACK("decoration/paper_drying_rack", 7, 5, 3);
+    PAPER_DRYING_RACK("decoration/paper_drying_rack", 7, 5, 3),
+    WOODBLOCK_PRESS("artisans/woodblock_press", 17, 11, 17),
+    MOON_TEA_HOUSE("artisans/moon_tea_house", 17, 16, 17),
+    INDIGO_WORKS("artisans/indigo_works", 17, 10, 17),
+    HERB_NURSERY("artisans/herb_nursery", 17, 10, 17),
+    PESTLE_MILL("artisans/pestle_mill", 17, 12, 17),
+    DISPENSARY("artisans/dispensary", 17, 11, 17);
 
     public LunarTemplate assetForVersion(int layoutVersion) {
         if (layoutVersion < 3) return this;

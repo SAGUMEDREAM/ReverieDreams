@@ -8,14 +8,14 @@ class FumoBounceTest {
     private static final long START = 1_000_000_000L;
 
     @Test
-    void compressesQuicklyThenReboundsGentlyAndSettles() {
+    void matchesReferenceSquashReboundAndSettlingAtDifferentTempos() {
         for (float bpm : new float[]{0, 60, 120, 180, 240}) {
             FumoBounce bounce = new FumoBounce();
             assertEquals(0, bounce.pulse(START));
             bounce.kick(START, 1, bpm);
             int peakMillis = 0;
             float peak = 0, rebound = 0;
-            for (int millis = 0; millis <= 1000; millis++) {
+            for (int millis = 0; millis <= 1600; millis++) {
                 float pulse = bounce.pulse(START + millis * 1_000_000L);
                 if (pulse > peak) {
                     peak = pulse;
@@ -23,11 +23,11 @@ class FumoBounceTest {
                 }
                 rebound = Math.min(rebound, pulse);
             }
-            assertTrue(peakMillis >= 25 && peakMillis <= 39, "BPM=" + bpm + " peak=" + peakMillis);
+            assertTrue(peakMillis >= 60 && peakMillis <= 450, "BPM=" + bpm + " peak=" + peakMillis);
             assertEquals(1, peak, .001);
-            assertTrue(rebound >= -.30 && rebound <= -.27, "rebound=" + rebound);
-            assertTrue(Math.abs(bounce.pulse(START + 400_000_000L)) < .01);
-            assertEquals(0, bounce.pulse(START + 1_100_000_000L));
+            assertTrue(rebound >= -.451 && rebound <= -.449, "rebound=" + rebound);
+            assertTrue(Math.abs(bounce.pulse(START + 1_400_000_000L)) < .01);
+            assertEquals(0, bounce.pulse(START + 1_500_000_000L));
         }
     }
 

@@ -50,6 +50,7 @@ public final class SettlementDutyGoal extends Goal {
 
     @Override
     public boolean canUse() {
+        if (this.mob instanceof HumanEntity human && human.isChild()) return false;
         if (!(this.mob.level() instanceof ServerLevel level)
                 || !(this.mob.getNavigation() instanceof SettlementGroundNavigation navigation)
                 || isInterrupted(this.mob)) {

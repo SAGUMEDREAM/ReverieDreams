@@ -17,7 +17,7 @@ public final class GensokyoLandmarkProvider extends AbstractGensokyoLandmarkProv
         this.add(GensokyoLandmarkKeys.SANZU_RIVER, LandmarkKind.WATER_REGION, 1408, 2256);
         this.add(GensokyoLandmarkKeys.SAI_NO_KAWARA, LandmarkKind.REGION, 2496, 2736);
         this.add(GensokyoLandmarkKeys.YOUKAI_MOUNTAIN_PEAK, LandmarkKind.TERRAIN, 4192, 5616);
-        this.add(GensokyoLandmarkKeys.TENGU_SETTLEMENT, LandmarkKind.SITE, 4880, 4880);
+        this.add(GensokyoLandmarkKeys.TENGU_SETTLEMENT, LandmarkKind.SITE, 4720, 5510);
         this.add(GensokyoLandmarkKeys.LAKE_SUWAKO, LandmarkKind.WATER_REGION, 5319, 4780);
         this.add(GensokyoLandmarkKeys.MORIYA_SHRINE, LandmarkKind.SITE, 5576, 4808);
         this.add(GensokyoLandmarkKeys.NINE_HEAVEN_WATERFALL, LandmarkKind.WATERFALL, 5382, 4978);
@@ -69,6 +69,10 @@ public final class GensokyoLandmarkProvider extends AbstractGensokyoLandmarkProv
         this.add(GensokyoLandmarkKeys.CHIREIDEN, LandmarkKind.SUBTERRANEAN, 3910, 7676, Optional.of(-399));
         this.add(GensokyoLandmarkKeys.NUCLEAR_FUSION_FURNACE, LandmarkKind.SUBTERRANEAN, 3899, 7718, Optional.of(-569));
         this.add(GensokyoLandmarkKeys.MYSTIA_TREEHOUSE, LandmarkKind.SITE, 9970, 5402);
+        // Canon establishes the surroundings, not these exact authored-map coordinates.
+        this.add(GensokyoLandmarkKeys.AKI_SISTERS_RESIDENCE, LandmarkKind.SITE, 5900, 5692);
+        // Larva's winter villa is underground in the Forest of Magic (Visionary Fairies in Shrine).
+        this.add(GensokyoLandmarkKeys.ETERNITY_LARVA_CAVE, LandmarkKind.SITE, 12251, 3697);
     }
 }
 

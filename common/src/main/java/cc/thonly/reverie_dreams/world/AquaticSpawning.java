@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world;
 
+import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.entity.aquatic.AquaticSpecies;
 import cc.thonly.reverie_dreams.entity.aquatic.CuisineAquaticEntity;
@@ -72,8 +73,6 @@ public final class AquaticSpawning {
                     (type, world, reason, pos, random) -> canSpawn(species, world, reason, pos, random));
         }
         BiomeModifications.addProperties((context, mutable) -> {
-            if (!ReverieDreams.config().enableAquaticSpawn)
-                return;
             for (AquaticSpecies species : AquaticSpecies.values()) {
                 if (context.hasTag(biomeTag(species))) {
                     var type = RDAquaticEntities.type(species).value();
@@ -104,7 +103,7 @@ public final class AquaticSpawning {
         if (!isNatural(reason))
             return true;
         var config = ReverieDreams.config();
-        if (!config.enableAquaticSpawn || config.aquaticLocalPopulationLimit <= 0
+        if (!world.getLevel().getGameRules().get(RDBuiltInGameRules.DO_AQUATIC_SPAWNING.value()) || config.aquaticLocalPopulationLimit <= 0
                 || !allowsDimension(world.getLevel().dimension()) || !world.getBiome(pos).is(biomeTag(species)))
             return false;
         if (random.nextInt(chanceDenominator(species)) != 0 || !hasHabitat(species, world, pos))

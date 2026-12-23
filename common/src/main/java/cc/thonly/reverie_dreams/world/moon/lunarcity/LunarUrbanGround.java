@@ -8,6 +8,30 @@ import net.minecraft.world.level.block.Blocks;
 final class LunarUrbanGround {
     private LunarUrbanGround() {}
 
+    /** A brass-edged moon in the central crossing, with flush kerbs at each shop. */
+    static Block artisanPaving(int u, int v) {
+        if (u < 15 || u > 76 || v < 72 || v > 121) return null;
+        if (v >= 94 && v <= 100) {
+            int x = Math.abs(u - 46), z = Math.abs(v - 97);
+            int radius = x * x + z * z;
+            if (radius <= 5) return Blocks.SMOOTH_QUARTZ;
+            if (radius <= 10) return Blocks.WAXED_EXPOSED_CUT_COPPER;
+            if (z == 3) {
+                int offset = v == 94 ? Math.min(Math.abs(u - 26), Math.abs(u - 65))
+                                     : Math.min(Math.abs(u - 24), Math.abs(u - 66));
+                if (offset < 2) return Blocks.POLISHED_DIORITE;
+                if (offset == 2) return Blocks.SEA_LANTERN;
+                return Blocks.POLISHED_TUFF;
+            }
+            if (z == 2) return Blocks.STONE_BRICKS;
+        } else if (v == 72 || v == 74 || v == 119 || v == 121) {
+            return Blocks.POLISHED_TUFF;
+        } else if (u == 55 || u == 56) {
+            return Blocks.STONE_BRICKS;
+        }
+        return null;
+    }
+
     static Block surface(int u, int v, long seed) {
         if (sampleGarden(u, v)) {
             if (sampleBeds(u, v)) return Blocks.ROOTED_DIRT;

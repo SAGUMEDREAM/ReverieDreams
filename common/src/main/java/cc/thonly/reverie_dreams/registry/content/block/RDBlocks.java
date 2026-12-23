@@ -11,6 +11,7 @@ import cc.thonly.reverie_dreams.block.base.PaneBlock;
 import cc.thonly.reverie_dreams.block.bundle.ChestBlockBundle;
 import cc.thonly.reverie_dreams.block.decor.ChabudaiBlock;
 import cc.thonly.reverie_dreams.block.decor.ChochinBlock;
+import cc.thonly.reverie_dreams.block.decor.DirtPathSlabBlock;
 import cc.thonly.reverie_dreams.block.decor.KawaraBlock;
 import cc.thonly.reverie_dreams.block.decor.KawaraSlabBlock;
 import cc.thonly.reverie_dreams.block.decor.ShojiPaneBlock;
@@ -450,6 +451,11 @@ public class RDBlocks {
             "black_salt_block",
             Block::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.SAND)
+    );
+
+    public static final BlockDelegate DIRT_PATH_SLAB = registerBlock("dirt_path_slab",
+            DirtPathSlabBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT_PATH)
     );
 
     public static final BlockDelegate PADDY_FIELD = registerSimpleBlock(

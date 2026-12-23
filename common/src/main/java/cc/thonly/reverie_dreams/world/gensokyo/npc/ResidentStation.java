@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
+import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import com.mojang.serialization.Codec;
@@ -115,12 +116,7 @@ public final class ResidentStation extends SavedData {
         return true;
     }
     public static void ensureResident(ServerLevel level) {
-        if (!ReverieDreams.config().enableGensokyoNpcs) {
-            for (var id : sites(level).keySet()) {
-                if (level.getEntity(instanceId(level, id)) instanceof ResidentEntity entity) entity.discard();
-            }
-            return;
-        }
+        if (!level.getGameRules().get(RDBuiltInGameRules.DO_GENSOKYO_NPCS.value())) return;
         ResidentCharacters.install(level);
         for (var entry : sites(level).entrySet()) ensureResident(level, entry.getKey(), entry.getValue());
     }

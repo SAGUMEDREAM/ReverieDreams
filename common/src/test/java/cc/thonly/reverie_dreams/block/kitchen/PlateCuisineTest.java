@@ -31,6 +31,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -66,6 +68,8 @@ class PlateCuisineTest {
                     DataComponentMap.builder().set(DataComponents.MAX_STACK_SIZE,64).build());
         }
         food.builtInRegistryHolder().bindKey(ResourceKey.create(Registries.ITEM,Identifier.fromNamespaceAndPath("test","food")));
+        // This synthetic holder never participates in the game's tag reload.
+        food.builtInRegistryHolder().tags = java.util.Set.of();
         food.builtInRegistryHolder().bindComponents(DataComponentMap.builder()
                 .set(DataComponents.MAX_STACK_SIZE,64)
                 .set(DataComponents.FOOD,new FoodProperties.Builder().nutrition(4).build())
@@ -80,10 +84,114 @@ class PlateCuisineTest {
         finally {holders.set(registry,old);frozen.setBoolean(registry,freeze);}
     }
 
+    @Test void lowerPlateTracksSupportAndMerging() throws Exception {
+        var world = fixture().world;
+        var slab = Blocks.OAK_SLAB.defaultBlockState();
+        var normal = plate.defaultBlockState();
+        var low = plate.updateShape(normal, world, null, BlockPos.ZERO, Direction.DOWN,
+                BlockPos.ZERO.below(), slab, null);
+        assertEquals(PlateBlock.Support.SLAB, low.getValue(PlateBlock.SUPPORT));
+        assertEquals(-0.5, low.getShape(world, BlockPos.ZERO).min(Direction.Axis.Y));
+        assertEquals(-0.375, low.getShape(world, BlockPos.ZERO).max(Direction.Axis.Y));
+        for (var type : List.of(SlabType.TOP, SlabType.DOUBLE))
+            assertEquals(normal, plate.updateShape(low, world, null, BlockPos.ZERO, Direction.DOWN,
+                    BlockPos.ZERO.below(), slab.setValue(SlabBlock.TYPE, type), null));
+        assertTrue(plate.updateShape(low, world, null, BlockPos.ZERO, Direction.DOWN,
+                BlockPos.ZERO.below(), Blocks.AIR.defaultBlockState(), null).isAir());
+        assertEquals(low, plate.updateShape(low, world, null, BlockPos.ZERO, Direction.EAST,
+                BlockPos.ZERO.east(), Blocks.AIR.defaultBlockState(), null));
+    }
+
+    @Test void loweredPlateHitDoesNotStealTheSlabEdge() throws Exception {
+        var world = fixture().world;
+        world.state = plate.defaultBlockState().setValue(PlateBlock.SUPPORT, PlateBlock.Support.SLAB);
+        world.support = Blocks.OAK_SLAB.defaultBlockState();
+        BlockPos pos = BlockPos.ZERO.below();
+        var top = new BlockHitResult(new Vec3(0.5, -0.375, 0.5), Direction.UP, pos, false);
+        var edge = new BlockHitResult(new Vec3(0.02, -0.5, 0.5), Direction.UP, pos, false);
+        var side = new BlockHitResult(new Vec3(0.0625, -0.4, 0.5), Direction.WEST, pos, false);
+        assertEquals(BlockPos.ZERO, PlateBlock.resolveHit(world, top).getBlockPos());
+        assertEquals(BlockPos.ZERO, PlateBlock.resolveHit(world, side).getBlockPos());
+        assertSame(edge, PlateBlock.resolveHit(world, edge));
+        world.state = plate.defaultBlockState();
+        assertSame(top, PlateBlock.resolveHit(world, top));
+    }
+
+    @Test void tableSettingRotatesAroundThePlateAndKeepsSlotsSeparate() throws Exception {
+        for (var face : Direction.Plane.HORIZONTAL) {
+            var f = fixture();
+            var state = plate.defaultBlockState().setValue(PlateBlock.FACING, face)
+                    .setValue(PlateBlock.HAS_DRINK, true);
+            f.world.state = state;
+            var right = face.getCounterClockWise();
+            var point = Vec3.atCenterOf(BlockPos.ZERO).relative(right, (PlateBlock.CUP_X - 8) / 16);
+            var cup = new BlockHitResult(point, Direction.UP, BlockPos.ZERO, false);
+            var dish = new BlockHitResult(Vec3.atCenterOf(BlockPos.ZERO), Direction.UP, BlockPos.ZERO, false);
+            assertTrue(PlateBlock.hitsDrink(state, BlockPos.ZERO, cup));
+            assertFalse(PlateBlock.hitsDrink(state, BlockPos.ZERO, dish));
+            assertEquals(face.getClockWise(), plate.rotate(state, net.minecraft.world.level.block.Rotation.CLOCKWISE_90)
+                    .getValue(PlateBlock.FACING));
+            f.contents.setDrink(IngredientStack.of(Items.APPLE));
+            f.contents.setItem(IngredientStack.of(Items.STICK));
+            assertTrue(plate.useWithoutItem(state,f.world,BlockPos.ZERO,f.player,cup).consumesAction());
+            assertTrue(f.contents.getDrink().isEmpty());
+            assertTrue(f.world.dropped.getItem().is(Items.APPLE));
+            assertTrue(f.contents.getItem().build().is(Items.STICK));
+            f.contents.setDrink(IngredientStack.of(Items.APPLE));
+            assertTrue(plate.useWithoutItem(state,f.world,BlockPos.ZERO,f.player,dish).consumesAction());
+            assertTrue(f.contents.getItem().isEmpty());
+            assertTrue(f.world.dropped.getItem().is(Items.STICK));
+            assertTrue(f.contents.getDrink().build().is(Items.APPLE));
+        }
+    }
+
+    @Test void taggedBeverageUsesCupEvenWhenItsAnimationIsEating() throws Exception {
+        var f = fixture();
+        var holder = food.builtInRegistryHolder();
+        var previous = holder.tags;
+        try {
+            holder.tags = java.util.Set.of(cc.thonly.reverie_dreams.registry.tag.RDItemTags.BEVERAGE);
+            var held = new ItemStack(food, 2);
+            assertTrue(place(f, held, InteractionHand.MAIN_HAND).consumesAction());
+            assertTrue(f.contents.getItem().isEmpty());
+            assertTrue(f.contents.getDrink().build().is(food));
+            assertEquals(1, held.getCount());
+        } finally {
+            holder.tags = previous;
+        }
+    }
+
+    @Test void drinkingDoesNotEatOrRemoveTheDish() throws Exception {
+        var f = fixture();
+        f.world.state = plate.defaultBlockState().setValue(PlateBlock.HAS_DRINK, true);
+        f.player.sneak = true;
+        f.contents.setDrink(IngredientStack.of(food));
+        f.contents.setItem(IngredientStack.of(Items.APPLE));
+        food.remainder = new ItemStack(Items.BOWL);
+        var cup = new BlockHitResult(new Vec3(0.85,0.3,0.5),Direction.UP,BlockPos.ZERO,false);
+        assertTrue(plate.useWithoutItem(f.world.state,f.world,BlockPos.ZERO,f.player,cup).consumesAction());
+        assertEquals(1,food.calls);
+        assertTrue(f.contents.getDrink().build().is(Items.BOWL));
+        assertTrue(f.contents.getItem().build().is(Items.APPLE));
+    }
+
+    @Test void failedCupRemovalKeepsBothServings() throws Exception {
+        var f = fixture();
+        f.world.state = plate.defaultBlockState().setValue(PlateBlock.HAS_DRINK, true);
+        f.world.acceptsSpawns = false;
+        f.contents.setDrink(IngredientStack.of(Items.APPLE));
+        f.contents.setItem(IngredientStack.of(Items.STICK));
+        var cup = new BlockHitResult(new Vec3(0.85,0.3,0.5),Direction.UP,BlockPos.ZERO,false);
+        assertEquals(InteractionResult.FAIL,plate.useWithoutItem(f.world.state,f.world,BlockPos.ZERO,f.player,cup));
+        assertTrue(f.contents.getDrink().build().is(Items.APPLE));
+        assertTrue(f.contents.getItem().build().is(Items.STICK));
+    }
+
     record Fixture(World world, TestPlate contents, TestPlayer player) { }
     Fixture fixture() throws Exception {
         var world=(World)unsafe.allocateInstance(World.class);
         var contents=(TestPlate)unsafe.allocateInstance(TestPlate.class);contents.stack=IngredientStack.empty();world.plate=contents;
+        contents.setDrink(IngredientStack.empty());
         world.acceptsSpawns=true;
         var player=(TestPlayer)unsafe.allocateInstance(TestPlayer.class);player.hungry=true;
         player.fixtureLevel=world;player.main=ItemStack.EMPTY;player.off=ItemStack.EMPTY;
@@ -258,10 +366,10 @@ class PlateCuisineTest {
 
     static class World extends ServerLevel {
         TestPlate plate;ItemEntity dropped;int drops;boolean client,acceptsSpawns;
-        BlockState state;
+        BlockState state, support;
         World(){super(null,null,null,null,null,null,false,0,List.of(),false);}
         @Override public BlockEntity getBlockEntity(BlockPos pos){return plate;}
-        @Override public BlockState getBlockState(BlockPos pos){return state;}
+        @Override public BlockState getBlockState(BlockPos pos){return support != null && pos.getY() < 0 ? support : state;}
         @Override public boolean isClientSide(){return client;}
         @Override public boolean addFreshEntity(Entity entity){if(!acceptsSpawns)return false;dropped=(ItemEntity)entity;drops++;return true;}
     }

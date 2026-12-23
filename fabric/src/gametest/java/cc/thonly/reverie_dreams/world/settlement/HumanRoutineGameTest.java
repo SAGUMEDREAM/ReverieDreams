@@ -94,7 +94,7 @@ public final class HumanRoutineGameTest {
                         "original house_a resident discovers a ground-floor post and walks downstairs: " + realHuman.position() + " " + realHuman.residenceActivity()))
                 .thenExecute(() -> {
                     helper.assertFalse(level.getBlockState(helper.absolutePos(new BlockPos(12, 23, 7))).getValue(DoorBlock.OPEN), "decorative window stays closed");
-                    level.getServer().clockManager().setTotalTicks(clock, 13000);
+                    level.getServer().clockManager().setTotalTicks(clock, 16000);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(human.isSleeping() && human.getSleepingPos().filter(head::equals).isPresent(), "walked upstairs and slept in its own bed: " + human.position() + " " + human.residenceActivity()))
                 .thenWaitUntil(() -> helper.assertTrue(realHuman.isSleeping() && realHuman.getSleepingPos().filter(realHead::equals).isPresent(),

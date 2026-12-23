@@ -3,23 +3,30 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.region.Polygon2D;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
-/** World-coordinate patches keep the authored village roads coherent across chunk borders. */
+/** Read the authored footprint so street edges agree across chunk borders. */
 final class GensokyoVillageRoads {
     private static final String MARKER = "human-village-road-patches-v1";
-    private static final SimplexNoise NOISE = new SimplexNoise(RandomSource.create(0x68756d616e726f61L));
 
-    static BlockState materialAt(int x, int z) {
-        double patch = .75 * NOISE.getValue(x / 11.0, z / 11.0)
-                + .25 * NOISE.getValue(x / 4.0, z / 4.0);
-        return (patch > .32 ? Blocks.COBBLESTONE : patch < -.12 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH)
-                .defaultBlockState();
+    // Leave alleys and junctions continuous. Only wide streets get a one-block earthen verge.
+    static BlockState materialAt(GensokyoMapData map, Polygon2D village, int x, int z) {
+        boolean verge = edge(map, village, x, z, 1, 0) || edge(map, village, x, z, 0, 1);
+        return (verge ? Blocks.PACKED_MUD : Blocks.DIRT_PATH).defaultBlockState();
+    }
+
+    private static boolean edge(GensokyoMapData map, Polygon2D village, int x, int z, int dx, int dz) {
+        boolean forward = ordinaryRoad(map, village, x + dx, z + dz);
+        boolean backward = ordinaryRoad(map, village, x - dx, z - dz);
+        if (forward == backward) return false;
+        int direction = forward ? 1 : -1;
+        for (int step = 2; step <= 4; step++) {
+            if (!ordinaryRoad(map, village, x + direction * step * dx, z + direction * step * dz)) return false;
+        }
+        return true;
     }
 
     static boolean ordinaryRoad(GensokyoMapData map, Polygon2D village, int x, int z) {
@@ -40,7 +47,7 @@ final class GensokyoVillageRoads {
                 if (!chunk.getBlockState(pos).equals(map.surfaceStateAt(x, z))
                         || !chunk.getBlockState(pos.above()).isAir() || !chunk.getBlockState(pos.above(2)).isAir())
                     continue;
-                chunk.setBlockState(pos, materialAt(x, z), Block.UPDATE_NONE);
+                chunk.setBlockState(pos, materialAt(map, village, x, z), Block.UPDATE_NONE);
             }
         GensokyoStructureChunkState.mark(chunk, MARKER);
         chunk.markUnsaved();

@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.client.renderer.entity;
 
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.npc.VillagerModel;
 import net.minecraft.client.model.player.PlayerModel;
@@ -34,12 +35,22 @@ public final class ResidentRenderer extends EntityRenderer<ResidentEntity, Resid
         private AvatarRenderState character;
         private VillagerRenderState prototype;
         private boolean slim;
+        private cc.thonly.reverie_dreams.client.renderer.entity.state.NPCAvatarRenderState ysm;
     }
 
     @Override public State createRenderState() { return new State(); }
 
     @Override public void extractRenderState(ResidentEntity entity, State state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
+        state.ysm = null;
+        if (!entity.ysmModel().isEmpty()) {
+            var model = (cc.thonly.reverie_dreams.client.renderer.entity.state.NPCAvatarRenderState) slim.createRenderState(entity, partialTick);
+            model.dimension = entity.level().dimension();
+            model.partialTick = partialTick;
+            model.modelId = cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentYsmModel.runtimeId(entity.ysmModel());
+            model.modelTexture = null;
+            state.ysm = model;
+        }
         if (entity.isCharacter()) {
             state.slim = entity.characterSkin().isSlim();
             state.character = (state.slim ? slim : wide).createRenderState(entity, partialTick);
@@ -51,6 +62,11 @@ public final class ResidentRenderer extends EntityRenderer<ResidentEntity, Resid
     }
 
     @Override public void submit(State state, PoseStack poses, SubmitNodeCollector nodes, CameraRenderState camera) {
+        if (state.ysm != null && NPCModelRendering.render(state.ysm, state.ysm.bodyRot, state.ysm.partialTick, poses, nodes)) {
+            ResidentNameTag.submit(state.ysm, state.ysm.nameTag == null ? 0 : getFont().width(state.ysm.nameTag),
+                    Minecraft.getInstance().options.getBackgroundOpacity(0.25F), poses, nodes, camera);
+            return;
+        }
         if (state.character != null) (state.slim ? slim : wide).submit(state.character, poses, nodes, camera);
         else if (state.prototype != null) prototype.submit(state.prototype, poses, nodes, camera);
     }
@@ -60,6 +76,10 @@ public final class ResidentRenderer extends EntityRenderer<ResidentEntity, Resid
             super(context, new VillagerModel(context.bakeLayer(ModelLayers.VILLAGER)), .5F);
         }
         @Override public VillagerRenderState createRenderState() { return new VillagerRenderState(); }
+        @Override protected void submitNameDisplay(VillagerRenderState state, PoseStack poses, SubmitNodeCollector nodes, CameraRenderState camera) {
+            ResidentNameTag.submit(state, state.nameTag == null ? 0 : getFont().width(state.nameTag),
+                    Minecraft.getInstance().options.getBackgroundOpacity(0.25F), poses, nodes, camera);
+        }
         @Override public Identifier getTextureLocation(VillagerRenderState state) {
             return Identifier.withDefaultNamespace("textures/entity/villager/villager.png");
         }
@@ -69,7 +89,7 @@ public final class ResidentRenderer extends EntityRenderer<ResidentEntity, Resid
         private CharacterRenderer(EntityRendererProvider.Context context, boolean slim) {
             super(context, new PlayerModel(context.bakeLayer(slim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slim), .5F);
         }
-        @Override public AvatarRenderState createRenderState() { return new AvatarRenderState(); }
+        @Override public AvatarRenderState createRenderState() { return new cc.thonly.reverie_dreams.client.renderer.entity.state.NPCAvatarRenderState(); }
         @Override public void extractRenderState(ResidentEntity entity, AvatarRenderState state, float partialTick) {
             super.extractRenderState(entity, state, partialTick);
             HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTick, itemModelResolver);
@@ -78,6 +98,14 @@ public final class ResidentRenderer extends EntityRenderer<ResidentEntity, Resid
                     skin.isSlim() ? PlayerModelType.SLIM : PlayerModelType.WIDE, false);
             state.showHat = state.showJacket = state.showLeftSleeve = state.showRightSleeve = true;
             state.showLeftPants = state.showRightPants = true;
+        }
+        @Override protected void scale(AvatarRenderState state, PoseStack poses) {
+            // Match vanilla players and HumanEntityRenderer, including clothing layers.
+            poses.scale(0.9375F, 0.9375F, 0.9375F);
+        }
+        @Override protected void submitNameDisplay(AvatarRenderState state, PoseStack poses, SubmitNodeCollector nodes, CameraRenderState camera) {
+            ResidentNameTag.submit(state, state.nameTag == null ? 0 : getFont().width(state.nameTag),
+                    Minecraft.getInstance().options.getBackgroundOpacity(0.25F), poses, nodes, camera);
         }
         @Override public Identifier getTextureLocation(AvatarRenderState state) { return state.skin.body().texturePath(); }
     }

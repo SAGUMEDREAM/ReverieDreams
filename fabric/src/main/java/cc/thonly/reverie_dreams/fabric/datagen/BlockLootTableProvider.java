@@ -228,6 +228,7 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
         dropSelf(RDBlocks.BAMBOO_FENCE.asBlock());
         dropSelf(RDBlocks.MUSHIKO_MADO.asBlock());
         dropSelf(RDBlocks.SHIKKUI_BLOCK.asBlock());
+        add(RDBlocks.DIRT_PATH_SLAB.asBlock(), createSlabItemTable(RDBlocks.DIRT_PATH_SLAB.asBlock()));
         dropSelf(RDBlocks.SHIKKUI_SLAB.asBlock());
         dropSelf(RDBlocks.SHIKKUI_STAIRS.asBlock());
         dropSelf(RDBlocks.SHIKKUI_WALL.asBlock());

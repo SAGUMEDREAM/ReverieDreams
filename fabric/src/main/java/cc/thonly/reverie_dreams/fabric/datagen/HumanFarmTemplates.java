@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseLivingBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +18,7 @@ import java.util.*;
 /** Native block versions of the four Japanese farmhouses and two static timber windmills. */
 final class HumanFarmTemplates {
     private final int width,depth;
+    private boolean farmhouse;
     private final Map<BlockPos,BlockState> blocks=new LinkedHashMap<>();
     private final List<Roof> roofs=new ArrayList<>();
     private record Roof(int x,int z,int width,int depth,int y,boolean warm,boolean hip) {}
@@ -28,6 +30,7 @@ final class HumanFarmTemplates {
         for(String id:List.of("F1","F2","F3","F4","W1","W2")) {
             int[] size=switch(id){case "F1"->new int[]{25,23};case "F2"->new int[]{29,22};case "F3"->new int[]{29,29};case "F4"->new int[]{31,27};case "W1"->new int[]{37,33};default->new int[]{31,29};};
             var b=new HumanFarmTemplates(size[0],size[1]);
+            b.farmhouse=id.startsWith("F");
             switch(id) {
                 case "F1"->{b.house(4,6,15,11,11,true,true,1);b.shed(19,12,4,6);b.dryingRack(7,19);}
                 case "F2"->{b.house(3,6,21,9,13,false,false,1);b.shed(3,15,7,4);b.store(21,16);}
@@ -58,8 +61,14 @@ final class HumanFarmTemplates {
         set(x+w-3,floor+2,z+d-3,Blocks.STONE_BRICKS);
         set(x+w-3,floor+3,z+d-3,Blocks.STONE_BRICKS);
         set(x+2,floor+1,z+2,RDBlocks.ANDON.asBlock());
-        // Sleeping mats stay below the clear walking space; the entrance has an unfurnished genkan.
-        for(int a=x+2;a<Math.min(x+5,x+w-2);a++)set(a,floor+1,z+3,Blocks.WHITE_CARPET);
+        // Turn the authored sleeping-mat corner into real two-part futons, preserving the genkan.
+        for(int a=x+2;a<Math.min(x+5,x+w-2);a++) {
+            if (farmhouse && w >= 9) {
+                var futon=RDJapaneseLivingBlocks.FUTON.asBlock().defaultBlockState().setValue(BedBlock.FACING,Direction.SOUTH);
+                set(a,floor+1,z+3,futon.setValue(BedBlock.PART,BedPart.FOOT));
+                set(a,floor+1,z+4,futon.setValue(BedBlock.PART,BedPart.HEAD));
+            } else set(a,floor+1,z+3,Blocks.WHITE_CARPET);
+        }
     }
 
     private void roof(int x,int z,int w,int d,int y,boolean warm,boolean hip) {
@@ -174,7 +183,7 @@ final class HumanFarmTemplates {
         });
         int h=blocks.keySet().stream().mapToInt(BlockPos::getY).max().orElseThrow()+1;
         result.putInt("DataVersion",source.getIntOr("DataVersion",0));result.put("size",pos(width,h,depth));result.put("palette",palette);result.put("blocks",entries);result.put("entities",new ListTag());
-        var metadata=source.getCompoundOrEmpty("reverie_structure_metadata").copy();metadata.put("size",pos(width,h,depth));metadata.putInt("content_version",2);
+        var metadata=source.getCompoundOrEmpty("reverie_structure_metadata").copy();metadata.put("size",pos(width,h,depth));metadata.putInt("content_version",farmhouse?3:2);
         metadata.remove("content_sha256");metadata.remove("template_sha256");metadata.remove("function_points");metadata.remove("exterior_ground_columns");metadata.remove("cherry_roots");
         result.put("reverie_structure_metadata",metadata);return result;
     }

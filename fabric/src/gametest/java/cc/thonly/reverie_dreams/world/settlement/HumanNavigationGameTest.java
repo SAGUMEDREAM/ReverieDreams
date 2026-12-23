@@ -25,6 +25,43 @@ import java.util.List;
 
 /** Reproductions for upstairs starts and wall-mounted shelf shortcuts reported by the player. */
 public final class HumanNavigationGameTest {
+    @GameTest(setupTicks = 10, maxTicks = 400)
+    public void residentOpensBothVillageDoorsInEachDirection(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var origin = helper.absolutePos(new BlockPos(0, 60, 0));
+        loadArea(helper, origin);
+        var template = level.getStructureManager().get(Identifier.parse("reverie_dreams:gensokyo/human_village_gate")).orElseThrow();
+        var blocks = ((StructureTemplateAccessor) template).reverie$getPalettes().getFirst().blocks();
+        for (var block : blocks) level.setBlock(origin.offset(block.pos()), block.state(),
+                Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        var inside = origin.offset(0, 1, 13);
+        var outside = origin.offset(10, 1, 13);
+        var human = helper.spawn(RDEntityTypes.HUMAN.get(), new Vec3(.5, 61, 13.5));
+        human.removeAllGoals(goal -> true);
+        var nav = (SettlementGroundNavigation) human.getNavigation();
+        nav.beginPilotControl();
+        var sequence = helper.startSequence();
+        for (var target : List.of(outside, inside)) {
+            sequence.thenWaitUntil(() -> {
+                var search = nav.findResidencePath(level, List.of(target), null);
+                helper.assertTrue(search.result() == SettlementGroundNavigation.StartResult.STARTED, "route through gate");
+                nav.followResidencePath(search.path());
+            });
+            for (int x : target.equals(outside) ? List.of(3, 7) : List.of(7, 3)) {
+                sequence.thenWaitUntil(() -> helper.assertTrue(java.util.stream.IntStream.rangeClosed(12, 14)
+                        .anyMatch(z -> level.getBlockState(origin.offset(x, 1, z)).getValue(net.minecraft.world.level.block.DoorBlock.OPEN)),
+                        "resident opens gate at " + x));
+            }
+            sequence.thenWaitUntil(() -> helper.assertTrue(human.blockPosition().equals(target), "walked through both doors"));
+            sequence.thenWaitUntil(() -> {
+                for (int x : List.of(3, 7)) for (int z = 12; z <= 14; z++)
+                    helper.assertTrue(!level.getBlockState(origin.offset(x, 1, z)).getValue(net.minecraft.world.level.block.DoorBlock.OPEN),
+                            "closed door after crossing");
+            });
+        }
+        sequence.thenExecute(human::discard).thenSucceed();
+    }
+
     @GameTest(setupTicks = 10, maxTicks = 180)
     public void thinFloorNodeUsesTheSameHeightForWalkingAndArrival(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -43,6 +80,15 @@ public final class HumanNavigationGameTest {
             var search = nav.findResidencePath(level, List.of(target), null);
             helper.assertTrue(search.result() != SettlementGroundNavigation.StartResult.BUDGET_EXHAUSTED, "wait for search slot");
             helper.assertTrue(search.result() == SettlementGroundNavigation.StartResult.STARTED, "thin floor path exists");
+            // A cancelled previous route may already have spent its waypoint timeout.
+            // The replacement route must still physically reach its destination.
+            try {
+                var timer = net.minecraft.world.entity.ai.navigation.PathNavigation.class.getDeclaredField("timeoutTimer");
+                timer.setAccessible(true);
+                timer.setLong(nav, 100_000L);
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException("Previous-route timeout fixture", error);
+            }
             nav.followResidencePath(search.path());
         }).thenWaitUntil(() -> helper.assertTrue(human.position().distanceToSqr(new Vec3(target.getX() + .5, target.getY() - .5, target.getZ() + .5)) < .5,
                 "resident crosses thin-floor nodes without false height stalls: " + human.position()))
@@ -92,7 +138,7 @@ public final class HumanNavigationGameTest {
             residents.add(human);
         }
         helper.onEachTick(() -> {
-            if (helper.getTick() % 50 != 0) return;
+            if (helper.getTick() % (Boolean.getBoolean("reverie.navigation.trace") ? 10 : 50) != 0) return;
             for (int i = 0; i < residents.size(); i++) {
                 HumanEntity human = residents.get(i);
                 var path = human.getNavigation().getPath();
@@ -101,7 +147,10 @@ public final class HumanNavigationGameTest {
                         + " state=" + human.residenceActivity() + " post=" + (human.residencePost() == null ? "none" : human.residencePost().subtract(origins.get(i)))
                         + " bed=" + human.residenceBed().subtract(origins.get(i))
                         + " next=" + (path == null || path.isDone() ? "none" : path.getNextNodePos().subtract(origins.get(i)))
-                        + " collision=" + human.horizontalCollision + " ground=" + human.onGround());
+                        + " collision=" + human.horizontalCollision + " ground=" + human.onGround()
+                        + " wanted=" + human.getMoveControl().getWantedX() + "," + human.getMoveControl().getWantedY() + "," + human.getMoveControl().getWantedZ()
+                        + " nodeFloor=" + (path == null || path.isDone() ? "none" : HumanDoorPassage.floorLevel(level,path.getNextNodePos()))
+                        + " pathIndex=" + (path == null ? "none" : path.getNextNodeIndex()+"/"+path.getNodeCount()));
             }
         });
         helper.startSequence().thenWaitUntil(() -> {

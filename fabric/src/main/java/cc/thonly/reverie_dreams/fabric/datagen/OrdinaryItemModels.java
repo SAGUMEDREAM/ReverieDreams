@@ -95,6 +95,9 @@ final class OrdinaryItemModels {
         itemModelGenerator.generateFlatItem(RDItems.DREAM_MIRROR.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.DREAM_COCOON.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.DREAM_SPOOL.asItem(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(RDItems.TENGU_CHARM.asItem(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(RDItems.GRAZE_BELL.asItem(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(RDItems.HAKUREI_RIBBON.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.DREAM_STEP.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.NIGHTMARE_CRYSTAL.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.itemModelOutput.accept(RDItems.DIRECTED_DREAM_STEP.asItem(),

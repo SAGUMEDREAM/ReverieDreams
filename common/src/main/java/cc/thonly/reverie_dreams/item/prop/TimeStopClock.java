@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.prop;
 
+import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.world.time.TimeFields;
 import net.minecraft.network.chat.Component;
@@ -33,7 +34,7 @@ public class TimeStopClock extends Item {
         boolean hasPermission = singleplayerHost
                 || (user instanceof ServerPlayer serverPlayer
                 && serverPlayer.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
-        if (!hasPermission && !ReverieDreams.config().enableTimeStoppingMultiplayer) {
+        if (!hasPermission && !server.getGameRules().get(RDBuiltInGameRules.ALLOW_MULTIPLAYER_TIME_STOP.value())) {
             user.sendSystemMessage(Component.translatable("message.reverie_dreams.time_stop.no_permission"));
             return InteractionResult.FAIL;
         }

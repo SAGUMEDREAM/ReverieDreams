@@ -99,6 +99,12 @@ final class GensokyoVillageGrounds {
     Set<Long> columns(){return Collections.unmodifiableSet(columns);}
     boolean reserved(BlockPos pos){return pos.getY()>=Y && pos.getY()<=Y+3 && columns.contains(column(pos.getX(),pos.getZ()));}
 
+    // Furniture may still use the apron edges, never the central strip outside a door.
+    boolean apronEdge(BlockPos p) {
+        long key = column(p.getX(), p.getZ());
+        return columns.contains(key) && !tracks.contains(key);
+    }
+
     void generate(ChunkAccess chunk) {
         var positions=chunks.get(chunk.getPos().pack());
         if(positions==null || GensokyoStructureChunkState.has(chunk,MARKER)) return;
@@ -106,8 +112,7 @@ final class GensokyoVillageGrounds {
             // Authored steps, floor tiles, plants and player blocks take precedence over a ground apron.
             if(!chunk.getBlockState(p).is(Blocks.GRASS_BLOCK) || !chunk.getBlockState(p.above()).isAir()
                     || !chunk.getBlockState(p.above(2)).isAir()) continue;
-            var surface = tracks.contains(column(p.getX(),p.getZ())) ? Blocks.PACKED_MUD : Blocks.GRAVEL;
-            chunk.setBlockState(p,surface.defaultBlockState(),Block.UPDATE_NONE);
+            chunk.setBlockState(p, Blocks.PACKED_MUD.defaultBlockState(), Block.UPDATE_NONE);
         }
         GensokyoStructureChunkState.mark(chunk,MARKER);chunk.markUnsaved();
     }

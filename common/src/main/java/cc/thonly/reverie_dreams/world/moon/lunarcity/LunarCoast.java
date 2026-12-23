@@ -12,12 +12,15 @@ import java.util.stream.Stream;
 public record LunarCoast(long seed, int x, int z, int turns, int[] ruinX, int[] ruinZ, int layoutVersion) {
     private static final long SALT = 0x4C554E4152563101L;
     public static final int TERRACE = 20;
+    static final int CURRENT_LAYOUT = 5;
     static final int NORTH_QUAY = -151, SOUTH_QUAY = 147;
     static final int LANDING_OFFSET = 33;
     static final int LANDING_EDGE = -255, LANDING_SLOPE = -224;
+    /** Promenade level of the planned capital, six blocks above the tide, and its seaward face. */
+    static final int PROMENADE = -10, SEAWALL = -200;
 
     public LunarCoast(long seed, int x, int z, int turns, int[] ruinX, int[] ruinZ) {
-        this(seed, x, z, turns, ruinX, ruinZ, 3);
+        this(seed, x, z, turns, ruinX, ruinZ, CURRENT_LAYOUT);
     }
 
     public LunarCoast withLayoutVersion(int version) {
@@ -27,6 +30,7 @@ public record LunarCoast(long seed, int x, int z, int turns, int[] ruinX, int[] 
     /** Elevation of the finished street surface in the plan's local frame. */
     public int grade(int u, int v) {
         if (layoutVersion < 3) return TERRACE;
+        if (layoutVersion >= 5) return capitalGrade(u, v);
         if (u <= LANDING_SLOPE && landingDistance(v) <= 7) {
             return -4 - Math.clamp((LANDING_SLOPE - u) / 2, 0, 10);
         }
@@ -46,6 +50,17 @@ public record LunarCoast(long seed, int x, int z, int turns, int[] ruinX, int[] 
         return -4 + riseFromPier + fromQuay + fromCanal + palaceRise + ridgeWalk;
     }
 
+    // Terraces of the planned capital. Beyond its side walls each step widens into a slope.
+    private static int capitalGrade(int u, int v) {
+        double spread = 0.6 * Math.max(0, Math.max(-196 - v, v - 250));
+        return PROMENADE + (int) Math.round(7 * step(-178, u, spread) + 7 * step(-168, u, spread)
+                + 6 * step(-88, u, spread) + 6 * step(6, u, spread));
+    }
+
+    private static double step(int edge, int u, double spread) {
+        return spread == 0 ? (u >= edge ? 1 : 0) : MoonTerrain.smooth(edge - spread, edge + spread, u);
+    }
+
     static int quayDistance(int v) {
         return Math.min(Math.abs(v - NORTH_QUAY), Math.abs(v - SOUTH_QUAY));
     }
@@ -54,9 +69,15 @@ public record LunarCoast(long seed, int x, int z, int turns, int[] ruinX, int[] 
         return quayDistance(v - LANDING_OFFSET);
     }
 
-    /** Public avenue in front of the palace gate, in all four city rotations. */
+    /** Where visitors arrive: the head of the sea road, or the older avenue before the palace gate. */
     public BlockPos arrival() {
+        if (layoutVersion >= 5) return new BlockPos(worldX(-325, 0), PROMENADE + 1, worldZ(-325, 0));
         return new BlockPos(worldX(0, 64), grade(0, 64) + 1, worldZ(0, 64));
+    }
+
+    /** Facing the palace from {@link #arrival()}. */
+    public float arrivalYaw() {
+        return (layoutVersion >= 5 ? 270.0F : 180.0F) + 90.0F * turns;
     }
 
     public static LunarCoast select(long seed, RandomSpreadStructurePlacement ruins) {
@@ -171,7 +192,7 @@ public record LunarCoast(long seed, int x, int z, int turns, int[] ruinX, int[] 
                             * (1 - MoonTerrain.smooth(294, 352, v));
             terrace = Math.max(terrace, garden);
         }
-        if (layoutVersion >= 3 && v > 250 && v < 384 && u > -64 && u < 96) {
+        if (layoutVersion >= 3 && layoutVersion < 5 && v > 250 && v < 384 && u > -64 && u < 96) {
             double ridge = (1 - MoonTerrain.smooth(42,80,Math.abs(u-16)))
                     * (1 - MoonTerrain.smooth(350,384,v));
             terrace = Math.max(terrace,ridge);
@@ -185,7 +206,7 @@ public record LunarCoast(long seed, int x, int z, int turns, int[] ruinX, int[] 
         double headland = -190 + 5 * Math.sin(v / 37.0) + 3 * Math.sin(v / 16.0);
         double quay = MoonTerrain.smooth(headland - 42, Math.min(-185, headland + 6), u)
                 * (1 - MoonTerrain.smooth(252, 330, Math.abs(v)));
-        if (layoutVersion >= 3) {
+        if (layoutVersion >= 3 && layoutVersion < 5) {
             int pierEnd = quayDistance(v);
             double apron = MoonTerrain.smooth(-235,-220,u)
                     * (1 - MoonTerrain.smooth(35,65,pierEnd));
@@ -200,6 +221,11 @@ public record LunarCoast(long seed, int x, int z, int turns, int[] ruinX, int[] 
         }
         blend *= 1 - quay;
         double adjusted = land + (bed - land) * blend;
+        if (layoutVersion >= 5 && u < SEAWALL) {
+            // The sea reaches the foot of the promenade; the beach resumes past both ends of it.
+            double dredged = MoonTerrain.SEA_LEVEL - 2 - 0.35 * (SEAWALL - 1 - u);
+            adjusted += Math.min(0, dredged - adjusted) * (1 - MoonTerrain.smooth(186, 226, Math.abs(v)));
+        }
         double protection = 1;
         if (edge > 320) {
             for (int i = 0; i < ruinX.length; i++) {
@@ -214,7 +240,9 @@ public record LunarCoast(long seed, int x, int z, int turns, int[] ruinX, int[] 
 
     public boolean ocean(int wx, int wz, MoonTerrain.Sample sample) {
         if (!near(wx, wz) || sample.seaWeight() > 0 || sample.iceWeight() > 0) return false;
-        return shore(localX(wx, wz), localZ(wx, wz)) < -3
+        int u = localX(wx, wz), v = localZ(wx, wz);
+        boolean harbour = layoutVersion >= 5 && u < SEAWALL && Math.abs(v) < 226;
+        return (harbour || shore(u, v) < (layoutVersion >= 5 ? 0 : -3))
                 && floor(wx, wz, TERRACE, sample, 1) < MoonTerrain.SEA_LEVEL;
     }
 }

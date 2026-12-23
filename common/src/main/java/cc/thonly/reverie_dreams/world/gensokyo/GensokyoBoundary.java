@@ -1,6 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo;
 
-import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
+import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
@@ -25,11 +25,10 @@ import net.minecraft.world.phys.Vec3;
  * the map is scenery only (it exists for the Distant Horizons LOD skip and is not
  * walkable). Mobs stay inside the map rectangle too, and spectators are unrestricted.
  * Collision walls alone cannot stop teleports or mounts, so the server also clamps
- * players and mobs once per tick and refuses mob spawns outside the map.</p>
+ * players and mobs once per tick and refuses mob spawns outside the map.
+ * Player return and teleport clamping can be disabled independently of the collision wall.</p>
  *
- * <p>Survival proximity feedback is rendered client-side by
- * {@code GensokyoBoundaryGizmos}, using the same red barrier-box style as
- * vanilla's block entity bounding box renderer.</p>
+ * <p>Client-side veil effects follow these bounds and do not alter collision.</p>
  *
  * @see cc.thonly.reverie_dreams.mixin.world.LevelBoundaryWriteMixin
  * @see cc.thonly.reverie_dreams.mixin.world.ServerExplosionBoundaryMixin
@@ -68,6 +67,10 @@ public final class GensokyoBoundary {
         return applies(level) && !GensokyoBoundaryCollision.bounds(level).contains(x, z);
     }
 
+    private static boolean shouldReturnPlayer(Level level, ServerPlayer player) {
+        return applies(level) && !player.isSpectator() && ReverieDreams.config().forceGensokyoBoundaryReturn;
+    }
+
     public static boolean isOutsidePlayerArea(Level level, double x, double z) {
         return applies(level) && !playerBounds(level).contains(x, z);
     }
@@ -77,7 +80,7 @@ public final class GensokyoBoundary {
      */
     public static void confinePlayer(ServerPlayer player) {
         Level level = player.level();
-        if (!applies(level) || player.isSpectator()) {
+        if (!shouldReturnPlayer(level, player)) {
             return;
         }
         GensokyoBoundaryCollision.Bounds bounds = playerBounds(level);
@@ -121,8 +124,7 @@ public final class GensokyoBoundary {
      * offsets instead of absolute coordinates, so those are left to the per-tick clamp.
      */
     public static TeleportTransition clampTeleport(ServerPlayer player, TeleportTransition transition) {
-        if (!applies(transition.newLevel())
-                || player.isSpectator()
+        if (!shouldReturnPlayer(transition.newLevel(), player)
                 || transition.asPassenger()
                 || transition.relatives().contains(Relative.X)
                 || transition.relatives().contains(Relative.Z)) {

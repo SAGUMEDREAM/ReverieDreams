@@ -286,7 +286,9 @@ class LevatinTest {
                     ItemPropDescriptionConsts.LEVATIN_TOGGLE_HINT));
             var lines = new ArrayList<Component>();
             InitTooltips.appendItemDescriptionForDetail(stack, null, TooltipDisplay.DEFAULT, null, lines::add, TooltipFlag.NORMAL);
-            assertTrue(lines.isEmpty());
+            assertEquals(1, lines.size());
+            assertEquals(Component.translatable(InitTooltips.DETAIL_HINT).getString(), lines.getFirst().getString());
+            lines.clear();
             shift[0] = true;
             InitTooltips.appendItemDescriptionForDetail(stack, null, TooltipDisplay.DEFAULT, null, lines::add, TooltipFlag.NORMAL);
             assertEquals(2, lines.size());
@@ -322,6 +324,8 @@ class LevatinTest {
         player.sneaking = true;
         player.main = new ItemStack(Items.IRON_SWORD);
         player.off = new ItemStack(Items.IRON_SWORD);
+        player.main.set(DataComponents.ITEM_MODEL, Levatin.STAFF_MODEL);
+        player.off.set(DataComponents.ITEM_MODEL, Levatin.STAFF_MODEL);
         player.cooldowns = new ItemCooldowns();
         player.inventory = new Inventory(player, new EntityEquipment());
         player.inventory.setItem(0, new ItemStack(powerBlock, 2));

@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.entity.npc;
 
+import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.api.entity.type.ChatAIEntity;
 import cc.thonly.reverie_dreams.api.item.ItemStackExtension;
@@ -139,7 +140,7 @@ public class NPCLikeInteractionEvents {
         }
 
         double currentMaxHealth = maxHealthAttr.getBaseValue();
-        double maxHealthLimit = ReverieDreams.config().maxNpcUpgradedHealthValue;
+        double maxHealthLimit = world.getGameRules().get(RDBuiltInGameRules.MAX_NPC_UPGRADED_HEALTH.value());
 
         if (currentMaxHealth >= maxHealthLimit) {
             return NPCInteractResult.FAIL;
@@ -352,7 +353,7 @@ public class NPCLikeInteractionEvents {
         if (disableChatAi instanceof Boolean bool && bool) {
             return NPCInteractResult.PASS;
         }
-        if (ReverieDreams.config().apiKey.isEmpty() || ReverieDreams.config().apiUrl.isEmpty()) {
+        if (ReverieDreams.config().effectiveApiKey().isEmpty() || ReverieDreams.config().apiUrl.isEmpty()) {
             return handleGenericChat(world, player, stack, hand, entity);
         }
         if (ProviderRegistry.get(ReverieDreams.config().chatType) == null) {

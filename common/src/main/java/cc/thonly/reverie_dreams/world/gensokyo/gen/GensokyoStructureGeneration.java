@@ -193,12 +193,28 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
 
     public Map<BlockPos, BlockPos> marketPosts() {
         if (villageDecorations == null || villageDecorations.frontages() == null) return Map.of();
-        return villageDecorations.frontages().marketPosts();
+        return villageDecorations.marketPosts();
     }
 
     public Map<BlockPos, BlockPos> villageVisits() {
-        if (villageDecorations == null || villageDecorations.frontages() == null) return Map.of();
-        return villageDecorations.frontages().visits();
+        return villageDecorations == null ? Map.of() : villageDecorations.visits();
+    }
+
+    public List<GensokyoVillageCourtyards.Site> villageCourtyards(){return villageDecorations==null?List.of():villageDecorations.courtyards();}
+    public List<GensokyoVillageLivestock.Site> villageLivestock(){return villageDecorations==null?List.of():villageDecorations.livestock();}
+    public void tickLivestock(){if(villageDecorations!=null)villageDecorations.tickLivestock();}
+    public boolean livestockPenAt(BlockPos p){return villageDecorations!=null&&villageDecorations.livestockPenAt(p);}
+    public void livestockDoorOpened(BlockPos p){if(villageDecorations!=null)villageDecorations.livestockDoorOpened(p);}
+    public List<GensokyoVillageWallMarkets.Site> villageWallMarkets(){return villageDecorations==null?List.of():villageDecorations.wallMarkets();}
+    public Map<BlockPos,BlockPos> householdVisits(BlockPos bed){return villageDecorations==null?Map.of():villageDecorations.householdVisits(bed);}
+
+    public List<GensokyoVillageCommons.Site> villageCommons() {
+        return villageDecorations == null ? List.of() : villageDecorations.commons();
+    }
+
+    /** Read-only planned pole positions; generation still verifies each entire fixture before writing. */
+    public List<BlockPos> villageStreetlights() {
+        return villageDecorations == null ? List.of() : villageDecorations.streetlights();
     }
 
     public List<GensokyoFarmField> humanFarmFields() {
@@ -280,10 +296,10 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
                             decorationsDone = piece == null || piece.spawnEntities(level, plan);
                             if (decorationsDone) GensokyoStructureChunkState.mark(chunk, plan.entitiesKey());
                         }
-                        if (!residentsDone && decorationsDone) {
+                        if (!residentsDone && decorationsDone && plan.residenceRevisionReady()) {
                             residentsDone = true;
                             if (piece != null) for (var bed : piece.beds) {
-                                if (GensokyoStructureChunkState.has(chunk, bed.marker())) continue;
+                                if (HumanResidenceSpawns.done(chunk, bed)) continue;
                                 if (level.getGameTime() < plan.residentRetryAt.getOrDefault(bed.head(), 0L)) { residentsDone = false; continue; }
                                 if (residentAttempts >= 4 || System.nanoTime() >= deadline) { residentsDone = false; break; }
                                 residentAttempts++;
@@ -440,7 +456,18 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
 
         final Map<BlockPos, Long> residentRetryAt = new HashMap<>();
 
-        String residentsKey() { return key + ":human_residents_v1"; }
+        String residentsKey() {
+            // Revisit new blueprint beds, retaining the independent per-bed death/move markers.
+            return key + (HumanResidenceSpawns.isFarmhouse(anchor)
+                    ? ":farm_household_residents_v1:" + revision.hash() + ":children_v1" : ":human_residents_v1:children_v1");
+        }
+
+        /** Do not consume the new beds' permanent population markers in legacy carpet-only rooms. */
+        boolean residenceRevisionReady() {
+            // Uses actual blueprint slices, including both sides of a cross-chunk bed.
+            return !HumanResidenceSpawns.isFarmhouse(anchor)
+                    || GensokyoStructureGeneration.this.freshRevision(anchor.id());
+        }
 
         boolean supportsReady(Entity entity) {
             AABB box = entity.getBoundingBox().inflate(1);

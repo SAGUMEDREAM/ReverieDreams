@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.weapon;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
 import cc.thonly.reverie_dreams.item.base.SwordItem;
@@ -40,15 +41,16 @@ public class HakureiCane extends SwordItem {
         ItemStack stack = user.getItemInHand(hand);
         if (!world.isClientSide() && user instanceof ServerPlayer player) {
             boolean focused = player.isShiftKeyDown();
-            int lanes = consumePower(player.getInventory(), RDItems.POWER.asItem(), player.hasInfiniteMaterials(), focused ? 1 : 3);
+            int lanes = consumePower(player.getInventory(), RDItems.POWER.asItem(), player.hasInfiniteMaterials(), focused ? 3 : 1);
             if (lanes == 0) {
                 return InteractionResult.FAIL;
             }
             ServerLevel serverWorld = (ServerLevel) world;
-            float pitch = user.getXRot();
-            float yaw = user.getYRot();
+            var aim = DanmakuCombat.Aim.from(user, user.getEyePosition());
+            float pitch = aim.pitch();
+            float yaw = aim.yaw();
 
-            Vec3 look = user.getLookAngle();
+            Vec3 look = Vec3.directionFromRotation(pitch, yaw);
             Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
 
             Runnable factory = () -> {

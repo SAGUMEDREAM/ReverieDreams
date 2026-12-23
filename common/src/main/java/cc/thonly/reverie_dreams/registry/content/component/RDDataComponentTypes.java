@@ -28,6 +28,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 
 import java.util.ArrayList;
@@ -39,6 +40,15 @@ import java.util.List;
 public class RDDataComponentTypes {
     @SuppressWarnings("rawtypes")
     public static final List<Holder<DataComponentType>> COMPONENTS = new ArrayList<>();
+    public static final RegistrySupplier<DataComponentType<ItemStackTemplate>> BOUND_DANMAKU =
+            MCBuiltInRegistries.DATA_COMPONENT_TYPE.register("bound_danmaku",
+                    () -> DataComponentType.<ItemStackTemplate>builder()
+                            .persistent(ItemStackTemplate.CODEC)
+                            .networkSynchronized(ItemStackTemplate.STREAM_CODEC).build());
+    static {
+        COMPONENTS.add((Holder) BOUND_DANMAKU);
+    }
+
     public static final RegistrySupplier<DataComponentType<DanmakuProperties>> DANMAKU_PROPERTIES =
             registerDataComponentType("danmaku_properties", DanmakuProperties.CODEC);
 

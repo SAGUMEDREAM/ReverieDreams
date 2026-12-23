@@ -90,9 +90,27 @@ public final class SettlementGroundNavigation extends GroundPathNavigation {
     }
 
     void followResidencePath(Path path) {
+        this.followResidencePath(path, .8);
+    }
+
+    void followFarmPath(Path path) {
+        // Mob.setSpeed sets both acceleration and forward input. Match the walking player's
+        // 0.1 ground acceleration with the resident's default 0.25 movement attribute.
+        this.followResidencePath(path, Math.sqrt(.1) / .25);
+    }
+
+    private void followResidencePath(Path path, double speed) {
         this.stop();
         this.hasDelayedRecomputation = false;
-        if (this.moveTo(path, .8)) this.pilotPath = path;
+        if (this.moveTo(path, speed)) {
+            // Residence searches bypass createPath(), which normally resets these
+            // trackers. Time spent on an abandoned route must not expire this one.
+            this.timeoutCachedNode = BlockPos.ZERO;
+            this.timeoutTimer = 0L;
+            this.timeoutLimit = 0.0;
+            this.lastTimeoutCheck = this.level.getGameTime();
+            this.pilotPath = path;
+        }
     }
 
     @Override
@@ -105,6 +123,19 @@ public final class SettlementGroundNavigation extends GroundPathNavigation {
         if (!(this.mob instanceof HumanEntity) || !this.pilotControl) { super.followThePath(); return; }
         this.maxDistanceToWaypoint = .2F;
         BlockPos node = this.path.getNextNodePos();
+        // A replacement path starts in the cell the resident already occupies. In a crowd,
+        // pushing can keep them just off its exact centre and repeatedly restart node zero.
+        // Skip only that initial cell, only for a clear, flat, cardinal move from the actual body.
+        if(this.path.getNextNodeIndex()==0&&this.path.getNodeCount()>1
+                &&node.getX()==this.mob.getBlockX()&&node.getZ()==this.mob.getBlockZ()){
+            var next=this.path.getNodePos(1);double nextFloor=HumanDoorPassage.floorLevel(this.level,next);
+            if(Math.abs(next.getX()-node.getX())+Math.abs(next.getZ()-node.getZ())==1
+                    &&Math.abs(nextFloor-this.mob.getY())<.1){
+                var sweep=this.mob.getBoundingBox().expandTowards(next.getX()+.5-this.mob.getX(),
+                        nextFloor-this.mob.getY(),next.getZ()+.5-this.mob.getZ()).deflate(.001);
+                if(this.level.noCollision(this.mob,sweep)){this.path.advance();node=this.path.getNextNodePos();}
+            }
+        }
         double floor = HumanDoorPassage.floorLevel(this.level, node);
         if (Math.abs(this.mob.getX() - node.getX() - .5) < .2
                 && Math.abs(this.mob.getZ() - node.getZ() - .5) < .2

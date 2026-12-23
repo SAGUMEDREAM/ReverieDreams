@@ -9,7 +9,12 @@ public class PlateBlockEntityRenderState extends BlockEntityRenderState {
     public IngredientStack ingredientStack = IngredientStack.empty();
     public ItemStackRenderState itemRenderState = new ItemStackRenderState();
     public final BlockModelRenderState cuisineRenderState = new BlockModelRenderState();
+    public final ItemStackRenderState drinkRenderState = new ItemStackRenderState();
+    public boolean paired;
+    public boolean modeledDrink;
     public boolean hasCuisineModel;
     public float yaw;
-    public double bobOffset;
+    public boolean standalone;
+    public boolean laidFlat;
+    public double offsetY;
 }

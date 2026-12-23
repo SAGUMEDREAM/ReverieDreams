@@ -37,7 +37,8 @@ public final class PlayerTrajectoryCast {
         this.level = level;
         this.owner = owner;
         this.hand = hand;
-        this.held = held;
+        // A bound volley uses a separate projectile stack, but switching the weapon still cancels it.
+        this.held = hand == null ? held : owner.getItemInHand(hand);
         this.ammunition = held.copy();
         this.directions = directions;
         this.speed = speed;

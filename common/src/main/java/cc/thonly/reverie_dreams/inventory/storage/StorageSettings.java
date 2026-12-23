@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.inventory.storage;
 
+import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import cc.thonly.reverie_dreams.ReverieDreamsConfiguration;
 import java.util.List;
 
@@ -10,8 +11,8 @@ public record StorageSettings(boolean claimEmpty, int reserveFood, int reserveTo
         categoryTags = categoryTags == null ? List.of() : List.copyOf(categoryTags);
     }
 
-    public static StorageSettings from(ReverieDreamsConfiguration config) {
-        return new StorageSettings(config.chestSortClaimEmptyChests, config.chestSortReserveFood,
+    public static StorageSettings from(ReverieDreamsConfiguration config, net.minecraft.server.level.ServerLevel level) {
+        return new StorageSettings(level.getGameRules().get(RDBuiltInGameRules.NPC_CLAIM_EMPTY_CHESTS.value()), config.chestSortReserveFood,
                 config.chestSortReserveTools, config.chestSortCategoryTags);
     }
 }

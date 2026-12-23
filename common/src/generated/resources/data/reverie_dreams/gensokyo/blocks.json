@@ -5525,6 +5525,10 @@
       "id": "reverie_dreams:deepslate_silver_ore"
     },
     {
+      "color": "#825e42",
+      "id": "reverie_dreams:dirt_path_slab"
+    },
+    {
       "color": "#606060",
       "id": "reverie_dreams:dream_crystal_ore"
     },
@@ -5718,10 +5722,6 @@
     },
     {
       "color": "#dcdcdc",
-      "id": "reverie_dreams:fumo/mcky"
-    },
-    {
-      "color": "#dcdcdc",
       "id": "reverie_dreams:fumo/meiling"
     },
     {
@@ -5743,10 +5743,6 @@
     {
       "color": "#dcdcdc",
       "id": "reverie_dreams:fumo/nazrin"
-    },
-    {
-      "color": "#dcdcdc",
-      "id": "reverie_dreams:fumo/new_reimu"
     },
     {
       "color": "#dcdcdc",

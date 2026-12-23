@@ -60,6 +60,7 @@ public final class CommandTouhou {
         commands.then(new AboutCommandService().build());
         commands.then(new RecipeCommandService().build());
         commands.then(new SettingsCommandService().build());
+        commands.then(new ReloadConfigCommandService().build());
         commands.then(new LoadRootGuidePageCommandService().playerCommand());
         commands.then(Commands.literal("media")
                 .then(Commands.literal("music").then(new SetMusicCommandService().build())));
@@ -85,7 +86,7 @@ public final class CommandTouhou {
         }
 
         var admin = Commands.literal("admin").requires(PermissionPredicates.isGameMasters())
-                .then(Commands.literal("config").then(new ReloadConfigCommandService().build()))
+                .then(new ReloadConfigCommandService().build())
                 .then(Commands.literal("media")
                         .then(Commands.literal("music").then(new ParseMidiCommandService().build()))
                         .then(new VideoCommandService().build()))

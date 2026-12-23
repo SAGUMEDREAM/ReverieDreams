@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoFeature;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
+import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLayer;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.MapCodec;
@@ -93,9 +94,35 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
     ).apply(instance, GensokyoChunkGenerator::new));
 
     private final Identifier mapId;
+    private volatile int farLandsStart;
+    private volatile GensokyoFarLands farLands;
+
+    private boolean isFarLands(int x, int z) {
+        return GensokyoFarLands.contains(farLandsStart, x, z) && farLands().affects(x, z);
+    }
+
+    private GensokyoFarLands farLands() {
+        var result = farLands;
+        if (result == null) synchronized (this) {
+            if (farLands == null) {
+                var data = this.map();
+                farLands = new GensokyoFarLands(0, farLandsStart,
+                        data.minY(), data.worldHeight(), data.seaLevel());
+            }
+            result = farLands;
+        }
+        return result;
+    }
+
+    private static int farLandsStart(Identifier id) {
+        if (!DEFAULT_MAP.equals(id) || ReverieDreams.configFiles() == null) return 0;
+        var config = ReverieDreams.configFiles().configuredFarLands();
+        return config.enabled() ? config.start() : 0;
+    }
     private final GensokyoVerticalLayout expectedLayout;
     private final ConcurrentHashMap<String, BlockState> borderSurfaceStates = new ConcurrentHashMap<>();
     private volatile GensokyoMapData mapData;
+    private volatile TenguSettlement tenguSettlement;
     private volatile GensokyoBorderTerrain borderTerrain;
     private volatile GensokyoNaturalCaves naturalCaves;
     private volatile CompletableFuture<GensokyoStructureGeneration> authoredFuture;
@@ -118,14 +145,20 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
     }
 
     public GensokyoChunkGenerator(BiomeSource biomeSource, Identifier mapId) {
+        this(biomeSource, mapId, farLandsStart(mapId));
+    }
+
+    GensokyoChunkGenerator(BiomeSource biomeSource, Identifier mapId, int farLandsStart) {
         super(biomeSource);
         this.mapId = mapId;
+        this.farLandsStart = farLandsStart;
         this.expectedLayout = null; // New programmatic definition; the codec writes its actual resource layout.
     }
 
     GensokyoChunkGenerator(BiomeSource biomeSource, Identifier mapId, Optional<GensokyoVerticalLayout> layout) {
         super(biomeSource);
         this.mapId = mapId;
+        this.farLandsStart = farLandsStart(mapId);
         this.expectedLayout = layout.orElse(mapId.equals(DEFAULT_MAP)?GensokyoVerticalLayout.LEGACY:null);
     }
 
@@ -176,9 +209,15 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
     public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> structureSetLookup, RandomState randomState, long seed) {
         // Use a private view of the map for the lifetime of this level. Caves, terrain,
         // structure installation and /locate must all see the same rotated lots.
+        // A generator may have been decoded before the local settings screen was saved.
+        // Bind the saved settings when this level opens, then keep them stable until it closes.
+        this.farLandsStart = farLandsStart(this.mapId);
         var source = GensokyoMapLoader.get(this.mapId);
         if (expectedLayout != null) expectedLayout.requireCompatible(source);
-        this.mapData = OldCapitalSettlement.resolve(source, seed);
+        this.tenguSettlement = TenguSettlement.resolve(OldCapitalSettlement.resolve(source, seed), seed);
+        this.mapData = tenguSettlement.map();
+        this.farLands = new GensokyoFarLands(seed, farLandsStart,
+                mapData.minY(), mapData.worldHeight(), mapData.seaLevel());
         return ChunkGeneratorStructureState.createForFlat(randomState, seed, this.biomeSource, Stream.empty());
     }
 
@@ -240,20 +279,22 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         Heightmap worldSurface = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int firstFullStoneY = SectionPos.sectionToBlockCoord(SectionPos.blockToSectionCoord(bottom) + 1);
-        int filledStoneEnd = initializeStoneSections(chunk, map, firstFullStoneY, maxY, states.stone());
+        var columns = map.columns();
+        int filledStoneEnd = initializeStoneSections(chunk, map, columns, firstFullStoneY, maxY, states.stone());
 
         for (int localX = 0; localX < 16; localX++) {
             for (int localZ = 0; localZ < 16; localZ++) {
                 int worldX = chunkPos.getMinBlockX() + localX;
                 int worldZ = chunkPos.getMinBlockZ() + localZ;
-                int surfaceY = map.heightAt(worldX, worldZ);
+                var cell = columns.at(worldX, worldZ);
+                int surfaceY = cell.height();
                 if (surfaceY == GensokyoMapData.NO_SURFACE) {
                     if (!map.contains(worldX, worldZ))
                         fillBorderTerrain(chunk, pos, localX, localZ, worldX, worldZ, map, maxY, oceanFloor, worldSurface, states);
                     continue;
                 }
 
-                BlockState surfaceState = map.surfaceStateAt(worldX, worldZ);
+                BlockState surfaceState = map.surfaceState(cell.surface());
                 if (surfaceState.isAir()) {
                     continue;
                 }
@@ -317,7 +358,8 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
     /**
      * Installs the uninterrupted stone interval as single-value vanilla palettes.
      */
-    private static int initializeStoneSections(ChunkAccess chunk, GensokyoMapData map, int firstY, int maxY, BlockState stone) {
+    private static int initializeStoneSections(ChunkAccess chunk, GensokyoMapData map,
+                                               GensokyoMapLayer.Columns columns, int firstY, int maxY, BlockState stone) {
         if (!(chunk instanceof ProtoChunk proto) || proto.getPersistedStatus().isOrAfter(ChunkStatus.NOISE)
                 || proto.getBelowZeroRetrogen() != null) {
             return firstY;
@@ -331,8 +373,9 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         int end = maxY + 1;
         for (int z = pos.getMinBlockZ(); z <= pos.getMaxBlockZ(); z++) {
             for (int x = pos.getMinBlockX(); x <= pos.getMaxBlockX(); x++) {
-                int top = Math.min(map.heightAt(x, z), maxY);
-                BlockState surface = map.surfaceStateAt(x, z);
+                var cell = columns.at(x, z);
+                int top = Math.min(cell.height(), maxY);
+                BlockState surface = map.surfaceState(cell.surface());
                 if (top == GensokyoMapData.NO_SURFACE || surface.isAir())
                     return firstY;
                 // The shallowest possible mixed block bounds the stone interval, even on a deep bank.
@@ -445,8 +488,17 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
                                    GensokyoMapData map, int maxY,
                                    Heightmap oceanFloor, Heightmap worldSurface, FillStates states) {
         var column = borderTerrain().sample(worldX, worldZ);
-        var surface = borderSurface(column.surface());
         int bottom = Math.max(chunk.getMinY(), map.minY());
+        if (isFarLands(worldX, worldZ)) {
+            var tops = farLands().emit(worldX, worldZ, (from, end, state) -> {
+                if (!state.isAir()) for (int y = Math.max(from, bottom); y < Math.min(end, maxY + 1); y++)
+                    setBlock(chunk, localX, y, localZ, state);
+            });
+            updateColumnHeightmaps(chunk, pos, localX, localZ,
+                    Math.min(maxY, tops.surface()), Math.min(maxY, tops.oceanFloor()), oceanFloor, worldSurface);
+            return;
+        }
+        var surface = borderSurface(column.surface());
         int top = Math.min(maxY, column.visibleY());
         for (int y = bottom; y <= top; y++) {
             setBlock(chunk, localX, y, localZ, borderState(column, surface, y, bottom, states));
@@ -460,21 +512,23 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
                     ? column.groundY() : Math.max(bottom, column.groundY() - 2);
         } else {
             oceanTop = Heightmap.Types.OCEAN_FLOOR_WG.isOpaque().test(surface)
-                    ? top : Math.max(bottom, top - 1);
+                    ? column.groundY() : Math.max(bottom, top - 1);
         }
         oceanTop = Math.max(bottom, Math.min(oceanTop, top));
         updateColumnHeightmaps(chunk, pos, localX, localZ, top, oceanTop, oceanFloor, worldSurface);
     }
 
-    private static BlockState borderState(GensokyoBorderTerrain.Column column, BlockState surface, int y, int bottom,
+    private BlockState borderState(GensokyoBorderTerrain.Column column, BlockState surface, int y, int bottom,
                                           FillStates states) {
         if (y == bottom)
             return states.bedrock();
         if (column.water() && y > column.groundY())
             return states.water();
+        if (y > column.groundY() && column.flower() != null)
+            return borderSurface(column.flower());
         if (y == column.groundY() || (column.water() && y >= column.groundY() - 1))
             return surface;
-        boolean soil = surface.is(Blocks.GRASS_BLOCK) || surface.is(Blocks.PODZOL) || surface.is(Blocks.MYCELIUM)
+        boolean soil = surface.is(Blocks.GRASS_BLOCK) || surface.is(Blocks.DIRT) || surface.is(Blocks.PODZOL) || surface.is(Blocks.MYCELIUM)
                 || surface.is(Blocks.COARSE_DIRT) || surface.is(Blocks.ROOTED_DIRT) || surface.is(Blocks.MOSS_BLOCK);
         if (soil && y >= column.groundY() - 3)
             return states.dirt();
@@ -494,7 +548,9 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
 
     @Override
     public void spawnOriginalMobs(WorldGenRegion level) {
-        // P0 不生成初始生物。
+        if (GensokyoFeature.isEnabled() && GensokyoOldHellTerrain.enabled(this.map())) {
+            OldCapitalPopulation.populate(level, this.map().seaLevel());
+        }
     }
 
     @Override
@@ -507,10 +563,14 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         var authored = this.authoredStructures(level.getLevel());
         // 原版按群系放置树木、花草、矿石等 feature；随后重新应用地下覆盖，保证编辑器数据优先。
         super.applyBiomeDecoration(level, chunk, structureManager);
+        cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoWaterfallTrees.place(level, chunk.getPos(), this.map());
         GensokyoOreGeneration.place(level, this, chunk.getPos(), this.map());
         this.map().roads().clearHeadroom(chunk);
         GensokyoOldHellTerrain.apply(this.map(), chunk);
         this.applyUndergroundOverrides(chunk);
+        // The plunge pool has a hand-deepened bed. Its water must be restored before rooting rocks.
+        cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoWaterfallTrees.placeRocks(level, chunk.getPos(), this.map());
+        if (tenguSettlement != null) tenguSettlement.generate(chunk);
         authored.generate(chunk);
         } finally { if (nearby) generationPriority.end(); }
     }
@@ -531,7 +591,14 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         int maxY = map.minY() + map.worldHeight() - 1;
         if (!map.contains(x, z)) {
             var column = borderTerrain().sample(x, z);
+            if (isFarLands(x, z)) {
+                var tops = farLands().emit(x, z, null);
+                boolean floor = type == Heightmap.Types.OCEAN_FLOOR || type == Heightmap.Types.OCEAN_FLOOR_WG;
+                return (floor ? tops.oceanFloor() : tops.surface()) + 1;
+            }
             boolean floor = type == Heightmap.Types.OCEAN_FLOOR || type == Heightmap.Types.OCEAN_FLOOR_WG;
+            if (column.flower() != null && !type.isOpaque().test(borderSurface(column.flower())))
+                return column.groundY() + 1;
             return (floor ? column.groundY() : column.visibleY()) + 1;
         }
         int surfaceY = map.heightAt(x, z);
@@ -570,6 +637,10 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
      * 共用同一套整列规则：getBaseColumn 填数组，LOD 采样直接拿连续段，避免逐格全高扫描。
      */
     void emitColumn(int x, int z, ColumnSpanSink sink) {
+        emitColumn(x, z, sink, this.map().columns());
+    }
+
+    void emitColumn(int x, int z, ColumnSpanSink sink, GensokyoMapLayer.Columns columns) {
         GensokyoMapData map = this.map();
         sink = GensokyoOldHellTerrain.overlay(map,x,z,sink);
         sink = this.naturalCaves().overlay(x,z,sink);
@@ -581,6 +652,10 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
 
         if (!map.contains(x, z)) {
             var column = borderTerrain().sample(x, z);
+            if (isFarLands(x, z)) {
+                farLands().emit(x, z, sink);
+                return;
+            }
             var surface = borderSurface(column.surface());
             int top = Math.min(maxY, column.visibleY());
             if (top < minY) {
@@ -606,8 +681,9 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
             return;
         }
 
-        int surfaceY = map.heightAt(x, z);
-        BlockState surfaceState = map.surfaceStateAt(x, z);
+        var cell = columns.at(x, z);
+        int surfaceY = cell.height();
+        BlockState surfaceState = map.surfaceState(cell.surface());
         if (surfaceY == GensokyoMapData.NO_SURFACE || surfaceState.isAir()) {
             sink.span(minY, maxY + 1, air);
             return;

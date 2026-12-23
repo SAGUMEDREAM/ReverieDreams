@@ -108,10 +108,11 @@ final class GensokyoNaturalCaves {
         int bottom = map.minY() + BOTTOM_COVER;
         if (y <= bottom || y >= ceiling) return false;
         double fade = Math.min(1, Math.min(y - bottom, ceiling - y) / 16.0);
-        double a = TUNNEL_A.noise(x / 48.0, (y - map.minY()) / 32.0, z / 48.0);
-        double b = TUNNEL_B.noise(x / 48.0, (y - map.minY()) / 32.0, z / 48.0);
-        if (Math.abs(a) < .075 * fade && Math.abs(b) < .075 * fade) return true;
-        return Math.abs(a) < .24 * fade
+        double nx = x / 48.0, ny = (y - map.minY()) / 32.0, nz = z / 48.0;
+        double distance = Math.abs(TUNNEL_A.noise(nx, ny, nz));
+        // The second tunnel field can only affect cells inside the narrower band.
+        if (distance < .075 * fade && Math.abs(TUNNEL_B.noise(nx, ny, nz)) < .075 * fade) return true;
+        return distance < .24 * fade
                 && ROOMS.noise(x / 80.0, (y - map.minY()) / 48.0, z / 80.0) > .58 + (1 - fade) * .3;
     }
 
@@ -119,8 +120,10 @@ final class GensokyoNaturalCaves {
         var pos = new BlockPos.MutableBlockPos();
         var cp = chunk.getPos(); int roof = ceiling(cp.getMinBlockX(), cp.getMinBlockZ());
         int bottom = Math.max(chunk.getMinY() + 1, map.minY() + BOTTOM_COVER + 1);
+        int end = Math.min(roof, chunk.getMaxY() + 1);
+        if (bottom >= end) return;
         for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++)
-            for (int y = bottom; y < Math.min(roof, chunk.getMaxY() + 1); y++) {
+            for (int y = bottom; y < end; y++) {
                 pos.set(cp.getMinBlockX() + x, y, cp.getMinBlockZ() + z);
                 if (cave(pos.getX(), y, pos.getZ(), roof) && chunk.getBlockState(pos).is(Blocks.STONE))
                     chunk.getSection(chunk.getSectionIndex(y)).setBlockState(x, y & 15, z, Blocks.AIR.defaultBlockState());
@@ -132,7 +135,10 @@ final class GensokyoNaturalCaves {
         int roof = ceiling(x, z);
         if (roof <= map.minY() + BOTTOM_COVER + 1) return sink;
         return (bottom, top, state) -> {
-            if (!state.is(Blocks.STONE)) { sink.span(bottom, top, state); return; }
+            if (bottom >= roof || top <= map.minY() + BOTTOM_COVER + 1 || !state.is(Blocks.STONE)) {
+                sink.span(bottom, top, state);
+                return;
+            }
             int start = bottom; boolean prior = cave(x, bottom, z, roof);
             for (int y = bottom + 1; y < top; y++) {
                 boolean next = cave(x, y, z, roof);

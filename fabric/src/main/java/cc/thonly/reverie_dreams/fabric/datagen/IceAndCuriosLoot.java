@@ -23,6 +23,13 @@ import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.*;
 /** Stock and discoveries are exploration rewards, not a replacement for a future shop system. */
 final class IceAndCuriosLoot {
     static void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output, HolderLookup.Provider registries) {
+        output.accept(key("aki_sisters_residence", "harvest"), cache(registries, SUPPLY, Items.PUMPKIN_SEEDS)
+                .withPool(supplies(Items.BAKED_POTATO, 2, 4)).withPool(supplies(Items.WHEAT, 2, 5)));
+        output.accept(key("eternity_larva_cave", "nectar"), cache(registries, SUPPLY, RDItems.FAIRY_DUST)
+                .withPool(supplies(Items.HONEY_BOTTLE, 1, 2)).withPool(supplies(Items.HONEYCOMB, 1, 3)));
+        output.accept(key("mystia_treehouse", "supper"), cache(registries, SUPPLY, RDCuisineItems.WARM_RICE_BALL)
+                .withPool(supplies(Items.COOKED_SALMON, 2, 3)).withPool(bonus(RDBeverageItems.GREEN_TEA, .5F)));
+
         output.accept(key("cirno_house", "frozen_larder"), cache(registries, SUPPLY, RDCuisineItems.MAOYU_TRICOLOR_ICE_CREAM)
                 .withPool(supplies(RDBeverageItems.BIG_POPSICLE, 1, 2)));
         output.accept(key("cirno_house", "lake_supplies"), cache(registries, SUPPLY, RDItems.FAIRY_DUST)
@@ -66,7 +73,7 @@ final class IceAndCuriosLoot {
                 .withPool(bonus(RDItems.GAP_BALL, 0.03F)).withPool(bonus(RDItems.TIME_STOP_CLOCK, 0.02F)));
         output.accept(key("kourindou", "keeper_treasury"), cache(registries, TREASURY, RDItems.DREAM_MIRROR)
                 .withPool(book(registries, 22, 30)).withPool(supplies(RDItems.SILVER_COIN, 1, 3))
-                .withPool(bonus(Items.ELYTRA, 0.0375F)).withPool(bonus(RDItems.TIME_STOP_CLOCK, 0.0625F)));
+                .withPool(bonus(RDItems.TIME_STOP_CLOCK, 0.025F)));
     }
 
     private static ResourceKey<LootTable> key(String landmark, String theme) {

@@ -110,7 +110,7 @@ public class NPCCustomerContainer {
     }
 
     private void tryStartVisit(ServerLevel level) {
-        if (npc.isPassenger() || !freeToVisit() || (isManualCustomer() && !NPCWorkModes.canAssign(NPCWorkModes.CUSTOMER))
+        if (npc.isPassenger() || !freeToVisit() || (isManualCustomer() && !NPCWorkModes.canAssign(NPCWorkModes.CUSTOMER, npc.level()))
                 || !meals.ready(level, npc.getUUID()))
             return;
         BlockPos anchor = isManualCustomer() ? npc.getWorkingPos() : npc.blockPosition();
@@ -347,7 +347,7 @@ public class NPCCustomerContainer {
         if (!(npc.level() instanceof ServerLevel level))
             return;
         if (!hasOpenOrder() && !isEatingCooldown() && npc.getWorkMode() == NPCWorkModes.CUSTOMER
-                && !NPCWorkModes.canAssign(NPCWorkModes.CUSTOMER)) {
+                && !NPCWorkModes.canAssign(NPCWorkModes.CUSTOMER, npc.level())) {
             if (hasVisit() || !isSubmitEmpty())
                 endVisit(level, false);
             if (isManualCustomer())
@@ -440,7 +440,7 @@ public class NPCCustomerContainer {
     }
 
     public boolean isCustomerMode() {
-        return freeToVisit() && (hasVisit() || isManualCustomer() && NPCWorkModes.canAssign(NPCWorkModes.CUSTOMER));
+        return freeToVisit() && (hasVisit() || isManualCustomer() && NPCWorkModes.canAssign(NPCWorkModes.CUSTOMER, npc.level()));
     }
 
     public void insertStackToHand(

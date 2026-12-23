@@ -42,12 +42,12 @@ public class ChatAIManager {
         return player != null && player.isAlive() && !player.hasDisconnected()
                 && AIChatPolicy.enabled(config.enableAIReplacesGeneralChat,
                 Boolean.TRUE.equals(PlayerSettings.get(player).get(PlayerSettings.DISABLE_CHAT_AI)),
-                config.apiUrl, config.apiKey, ProviderRegistry.get(config.chatType) != null);
+                config.apiUrl, config.effectiveApiKey(), ProviderRegistry.get(config.chatType) != null);
     }
 
     public static AIRequestContext.Settings requestSettings() {
         var config = ReverieDreams.config();
-        return new AIRequestContext.Settings(config.apiUrl, config.apiKey, config.model,
+        return new AIRequestContext.Settings(config.apiUrl, config.effectiveApiKey(), config.model,
                 config.aiProxyUrl, Double.isFinite(config.temperature) ? Math.clamp(config.temperature, 0, 2) : 0.7,
                 config.maxTokens <= 0 ? 512 : Math.clamp(config.maxTokens, 1, 8192));
     }
@@ -233,7 +233,7 @@ public class ChatAIManager {
     }
 
     public static String apiKey() {
-        return ReverieDreams.config().apiKey;
+        return ReverieDreams.config().effectiveApiKey();
     }
 
     public static String chatType() {

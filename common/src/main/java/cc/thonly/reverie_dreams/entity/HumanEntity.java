@@ -1,13 +1,21 @@
 package cc.thonly.reverie_dreams.entity;
 
+import cc.thonly.reverie_dreams.world.settlement.FarmHousehold;
+import cc.thonly.reverie_dreams.world.settlement.HumanFamily;
+import cc.thonly.reverie_dreams.world.settlement.HumanChildGoal;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
 import cc.thonly.reverie_dreams.world.settlement.SettlementDutyGoal;
 import cc.thonly.reverie_dreams.world.settlement.HumanResidenceGoal;
+import cc.thonly.reverie_dreams.world.settlement.HumanStreetRestGoal;
 import cc.thonly.reverie_dreams.world.settlement.HumanVillageShop;
 import cc.thonly.reverie_dreams.world.settlement.HumanEconomy;
 import cc.thonly.reverie_dreams.world.settlement.HumanEconomyGoal;
 import cc.thonly.reverie_dreams.world.settlement.HumanFarmGoal;
+import cc.thonly.reverie_dreams.world.settlement.HumanWorkSounds;
 import cc.thonly.reverie_dreams.world.settlement.HumanVillageStreet;
 import cc.thonly.reverie_dreams.world.settlement.SettlementGroundNavigation;
 import cc.thonly.reverie_dreams.world.settlement.SettlementPilotData;
@@ -37,15 +45,85 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import cc.thonly.reverie_dreams.world.settlement.HumanEconomyData;
 import org.jetbrains.annotations.Nullable;
 
 public final class HumanEntity extends BaseNPCLikeEntity {
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(HumanEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<ItemStack> WORK_TOOL = SynchedEntityData.defineId(HumanEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<Boolean> CHILD = SynchedEntityData.defineId(HumanEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final Identifier CHILD_SCALE = Identifier.parse("reverie_dreams:human_child_scale");
+    public static final double CHILD_SCALE_FACTOR = .65;
+    private @Nullable HumanFamily family;
+
+    public boolean isChild() { return this.entityData.get(CHILD); }
+    public @Nullable HumanFamily family() { return this.family; }
+    public void setFamily(HumanFamily family) { this.family = java.util.Objects.requireNonNull(family); this.setPersistenceRequired(); }
+
+    /** Independent of vanilla baby age: uniform body/eye/collision scale, permanently a child. */
+    public void setChild(boolean child) {
+        this.entityData.set(CHILD, child);
+        if (!this.level().isClientSide()) {
+            var scale = this.getAttribute(Attributes.SCALE);
+            if (scale != null) {
+                scale.removeModifier(CHILD_SCALE);
+                if (child) scale.addTransientModifier(new AttributeModifier(CHILD_SCALE, CHILD_SCALE_FACTOR - 1,
+                        AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            }
+            if (child) {
+                this.setAge(0);
+                this.setTarget(null);
+                this.setWorkTool(Items.AIR);
+                this.settlementTradeSession.close();
+                this.economy.cancelVisit();
+            }
+        }
+        this.refreshDimensions();
+    }
+
+    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (CHILD.equals(key)) this.refreshDimensions();
+    }
+
+    @Override public void setTarget(@Nullable LivingEntity target) {
+        super.setTarget(this.isChild() ? null : target);
+    }
+
+    private boolean farming;
     private boolean variantInitialized;
+
+    public void showFarmTool(boolean visible) {
+        this.farming = visible;
+        this.setWorkTool(visible ? HumanEconomy.toolFor(HumanEconomyData.Profession.FARMER, this.getUUID()) : Items.AIR);
+    }
+
+    public boolean showsFarmTool() {
+        return this.workTool().is(net.minecraft.tags.ItemTags.HOES);
+    }
+
+    private void setWorkTool(Item item) {
+        if (this.entityData.get(WORK_TOOL).getItem() != item)
+            this.entityData.set(WORK_TOOL, item == Items.AIR ? ItemStack.EMPTY : item.getDefaultInstance());
+    }
+
+    public ItemStack workTool() {
+        return this.isSleeping() || !this.getMainHandItem().isEmpty() ? ItemStack.EMPTY : this.entityData.get(WORK_TOOL);
+    }
     private @Nullable BlockPos residenceBed;
     private @Nullable BlockPos residencePost;
     private boolean residencePostWorkstation;
     private int farmParcel = -1;
+    private @Nullable FarmHousehold farmHousehold;
+    public @Nullable FarmHousehold farmHousehold() { return this.farmHousehold; }
+    public void setFarmHousehold(FarmHousehold household) {
+        this.farmHousehold = household;
+        this.setFarmParcel(household.parcel());
+        this.setPersistenceRequired();
+    }
     private String residenceActivity = "at_home";
     private @Nullable BlockPos residenceLeisure;
     private long residenceLeisureUntil;
@@ -53,6 +131,8 @@ public final class HumanEntity extends BaseNPCLikeEntity {
     private final SettlementTradeSession settlementTradeSession = new SettlementTradeSession();
     private final HumanVillageShop shop = new HumanVillageShop(this);
     private final HumanEconomy economy = new HumanEconomy(this);
+    private final HumanWorkSounds workSounds = new HumanWorkSounds(this);
+    public HumanWorkSounds workSounds(){return this.workSounds;}
 
     public HumanEconomy economy() { return this.economy; }
 
@@ -108,12 +188,15 @@ public final class HumanEntity extends BaseNPCLikeEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(VARIANT, 0);
+        builder.define(WORK_TOOL, ItemStack.EMPTY);
+        builder.define(CHILD, false);
     }
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
                                        EntitySpawnReason reason, @Nullable SpawnGroupData group) {
         var result = super.finalizeSpawn(level, difficulty, reason, group);
+        if (this.isChild()) this.setAge(0);
         if (!this.variantInitialized) this.setVariant(this.random.nextInt(MobSkinTypes.HUMAN_VARIANTS.size()));
         return result;
     }
@@ -140,10 +223,13 @@ public final class HumanEntity extends BaseNPCLikeEntity {
                 this.variantInitialized = true;
             }
         }
+        this.family = input.read("HumanFamily", HumanFamily.CODEC).orElse(null);
+        this.setChild(input.getBooleanOr("HumanChild", false));
         this.residenceBed = input.read("ResidenceBed", BlockPos.CODEC).orElse(null);
         this.residencePost = input.read("ResidencePost", BlockPos.CODEC).orElse(null);
         this.residencePostWorkstation = input.getBooleanOr("ResidencePostWorkstation", false);
         this.farmParcel = input.getIntOr("FarmParcel", -1);
+        this.farmHousehold = input.read("FarmHousehold", FarmHousehold.CODEC).orElse(null);
         this.residenceActivity = input.getStringOr("ResidenceActivity", "at_home");
         this.residenceLeisure = input.read("ResidenceLeisure", BlockPos.CODEC).orElse(null);
         this.residenceLeisureUntil = input.getLongOr("ResidenceLeisureUntil", 0);
@@ -155,10 +241,13 @@ public final class HumanEntity extends BaseNPCLikeEntity {
     public void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("HumanVariant", this.variant());
+        output.putBoolean("HumanChild", this.isChild());
+        if (this.family != null) output.store("HumanFamily", HumanFamily.CODEC, this.family);
         if (this.residenceBed != null) output.store("ResidenceBed", BlockPos.CODEC, this.residenceBed);
         if (this.residencePost != null) output.store("ResidencePost", BlockPos.CODEC, this.residencePost);
         output.putBoolean("ResidencePostWorkstation", this.residencePostWorkstation);
         if (this.farmParcel >= 0) output.putInt("FarmParcel", this.farmParcel);
+        if (this.farmHousehold != null) output.store("FarmHousehold", FarmHousehold.CODEC, this.farmHousehold);
         output.putString("ResidenceActivity", this.residenceActivity);
         if (this.residenceLeisure != null) output.store("ResidenceLeisure", BlockPos.CODEC, this.residenceLeisure);
         output.putLong("ResidenceLeisureUntil", this.residenceLeisureUntil);
@@ -190,6 +279,8 @@ public final class HumanEntity extends BaseNPCLikeEntity {
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(2, new HumanChildGoal(this));
+        this.goalSelector.addGoal(4, new HumanStreetRestGoal(this));
         this.goalSelector.addGoal(5, new HumanFarmGoal(this));
         this.goalSelector.addGoal(6, new HumanEconomyGoal(this));
         this.goalSelector.addGoal(SettlementDutyGoal.PRIORITY, new SettlementDutyGoal(this));
@@ -201,12 +292,16 @@ public final class HumanEntity extends BaseNPCLikeEntity {
     public void tick() {
         if (!this.level().isClientSide()) this.economy.tick();
         if (!this.level().isClientSide()) this.shop.tick();
-        if (!this.level().isClientSide()) HumanVillageStreet.tick(this);
+        if (!this.level().isClientSide() && !this.isChild()) HumanVillageStreet.tick(this);
         if (!this.level().isClientSide()) this.settlementTradeSession.tick(this);
         SettlementDutyGoal.tickSleepingResident(this);
         HumanResidenceGoal.tickSleepingResident(this);
         if (this.getNavigation() instanceof SettlementGroundNavigation navigation) navigation.tickResidenceDoors();
         super.tick();
+        if (!this.level().isClientSide()) {
+            if (!this.farming) this.setWorkTool(this.economy.workTool());
+            this.workSounds.tick();
+        }
     }
 
     @Override
@@ -241,6 +336,11 @@ public final class HumanEntity extends BaseNPCLikeEntity {
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (this.isChild()) {
+            if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+            this.getLookControl().setLookAt(player, 30, 30);
+            return InteractionResult.SUCCESS;
+        }
         if (hand == InteractionHand.MAIN_HAND && !ItemUtils.shouldPass(player, hand)
                 && player instanceof ServerPlayer customer && this.settlementTradeSession.interact(this, customer)) {
             return InteractionResult.SUCCESS_SERVER;

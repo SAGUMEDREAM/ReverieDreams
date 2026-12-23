@@ -54,13 +54,17 @@ public final class GensokyoBorderTerrain {
         }
     }
 
-    public record Column(int groundY, int waterY, String surface, String biome) {
+    public record Column(int groundY, int waterY, String surface, String biome, String flower) {
+        public Column(int groundY, int waterY, String surface, String biome) {
+            this(groundY, waterY, surface, biome, null);
+        }
+
         public boolean water() {
             return waterY > groundY;
         }
 
         public int visibleY() {
-            return water() ? waterY : groundY;
+            return water() ? waterY : groundY + (flower == null ? 0 : 1);
         }
     }
 
@@ -72,6 +76,7 @@ public final class GensokyoBorderTerrain {
     private final MapView map;
     private final Settings settings;
     private final int width;
+    private final Mouth[][] rivers;
     private final AtomicReferenceArray<CachedColumn> columnCache = new AtomicReferenceArray<>(1 << CACHE_BITS);
 
     public GensokyoBorderTerrain(MapView map) {
@@ -82,6 +87,11 @@ public final class GensokyoBorderTerrain {
         this.map = map;
         this.settings = settings;
         this.width = (int) clamp(Math.min(map.width(), map.depth()) / settings.widthDivisor, settings.minWidth, settings.maxWidth);
+        int x = map.originX(), z = map.originZ();
+        rivers = map.width() == 12800 && map.depth() == 10240 ? new Mouth[][]{
+                mouths(x, z, 1, 0, map.width()), mouths(x, z + map.depth() - 1, 1, 0, map.width()),
+                mouths(x, z, 0, 1, map.depth()), mouths(x + map.width() - 1, z, 0, 1, map.depth())
+        } : null;
     }
 
     public int width() {
@@ -155,6 +165,8 @@ public final class GensokyoBorderTerrain {
                 map.minY() + 8, map.minY() + map.worldHeight() - 13);
         double foothills = fbm(warpX / 65, warpZ / 65) * 20 * smooth(d / 100) * (1 - progress * .5);
         double terrain = lerp(base, target, progress) + foothills;
+        if (rivers != null && distance > 0)
+            return landscape(x, z, ex, ez, d, edge, edgeSurface, edgeBiome, terrain, broad);
         int waterY = Integer.MIN_VALUE;
         if (edgeWater) {
             int shore = 32;
@@ -177,12 +189,7 @@ public final class GensokyoBorderTerrain {
         int ground = (int) clamp(Math.round(terrain), map.minY() + 1, map.minY() + map.worldHeight() - 13);
         String surface;
         if (waterY > ground) {
-            surface = switch (GensokyoRiverbed.materialAt(x, z)) {
-                case 1 -> "minecraft:sand";
-                case 2 -> "minecraft:clay";
-                case 3 -> "minecraft:stone";
-                default -> "minecraft:gravel";
-            };
+            surface = riverMaterial(x, z);
         } else {
             double carry = 1 - smooth(d / clamp(width * settings.surfaceBlendFraction, 48, 192));
             double patch = (noise(x / 13.0, z / 13.0) + 1) * .5;
@@ -199,6 +206,220 @@ public final class GensokyoBorderTerrain {
         }
         String biome = biome(edgeBiome, edgeWater, cold, waterY > ground, ground, d, x, z);
         return new Column(ground, waterY, surface, biome);
+    }
+
+    private static String riverMaterial(int x, int z) {
+        return switch (GensokyoRiverbed.materialAt(x, z)) {
+            case 1 -> "minecraft:sand";
+            case 2 -> "minecraft:clay";
+            case 3 -> "minecraft:stone";
+            default -> "minecraft:gravel";
+        };
+    }
+
+    // Only the authored map has these landmark locations. Other maps keep the
+    // generic edge rules. Cache the water spans once per immutable map view.
+    private record Mouth(int first, int last, double level) {}
+
+    private Mouth[] mouths(int x, int z, int dx, int dz, int size) {
+        Mouth[] spans = new Mouth[size];
+        for (int start = 0; start < size;) {
+            if (!map.surfaceAt(x + dx * start, z + dz * start).equals("minecraft:water")) {
+                start++;
+                continue;
+            }
+            // Short breaks are sandbars. Keep them at the seam, then join the channel.
+            int end = start, count = 0;
+            double sum = 0;
+            for (int i = start; i < size && i <= end + 9; i++) {
+                if (map.surfaceAt(x + dx * i, z + dz * i).equals("minecraft:water")) {
+                    end = i;
+                    sum += validHeight(x + dx * i, z + dz * i);
+                    count++;
+                }
+            }
+            java.util.Arrays.fill(spans, start, end + 1, new Mouth(start, end, sum / count));
+            start = end + 1;
+        }
+        // Keep the nearest span for adjacent dry columns too, so the bank
+        // follows the channel instead of rising with the distant mountains.
+        for (int gap = 1; gap <= 18; gap++) {
+            for (int i = 0; i < size; i++) {
+                if (spans[i] != null)
+                    continue;
+                Mouth left = i >= gap ? spans[i - gap] : null;
+                Mouth right = i + gap < size ? spans[i + gap] : null;
+                if (left != null && left.last == i - gap)
+                    spans[i] = left;
+                else if (right != null && right.first == i + gap)
+                    spans[i] = right;
+            }
+        }
+        return spans;
+    }
+
+    private record Channel(double level, int bed, double blend) {
+        boolean water() {
+            return bed != Integer.MIN_VALUE;
+        }
+    }
+
+    private static Channel channel(int x, int z, double d, int edge, boolean wet, Mouth[] spans, int k) {
+        if (d >= 212)
+            return null;
+        double u = k + noise(x / 54.0 + 49, z / 54.0) * Math.min(16, d * .24);
+        int i = (int) Math.round(u);
+        Mouth mouth = i >= 0 && i < spans.length ? spans[i] : null;
+        if (mouth == null)
+            return null;
+        int size = mouth.last - mouth.first + 1;
+        double reach = Math.min(192, 2 + size * 2.25);
+        double radial = Math.hypot((2 * u - mouth.first - mouth.last) / size, d / reach);
+        double shore = (1 - radial) * Math.min(size * .5, reach);
+        if (shore <= -16 || d > reach + 18)
+            return null;
+        int level = (int) Math.round(lerp(edge, mouth.level, smooth(d / 16)));
+        if (shore <= 0 || (!wet && (d < 1 || size == 1))) {
+            double gap = Math.max(0, Math.max(-shore, (d - reach) * 1.5));
+            return new Channel(level + .8, Integer.MIN_VALUE, smooth(1 - gap / 16));
+        }
+        double depth = 1 + (GensokyoRiverbed.depthAt(x, z) - 1) * smooth(shore / 8) * smooth((reach - d) / 12);
+        return new Channel(level, level - (int) Math.round(lerp(3, depth, smooth(d / 12))), 0);
+    }
+
+    private static double band(int k, int start, int end, int fade) {
+        return smooth(1 + Math.min(k - start, end - k) / (double) fade);
+    }
+
+    private Column landscape(int x, int z, int ex, int ez, double d, int edge, String edgeSurface,
+                             String edgeBiome, double terrain, double broad) {
+        int u = ex - map.originX(), v = ez - map.originZ();
+        boolean north = v == 0, south = v == map.depth() - 1, west = u == 0, east = u == map.width() - 1;
+        boolean wet = edgeSurface.equals("minecraft:water");
+        Mouth[] spans = north ? rivers[0] : south ? rivers[1] : west ? rivers[2] : rivers[3];
+        Channel stream = channel(x, z, d, edge, wet, spans, north || south ? u : v);
+        if (stream != null && stream.water())
+            return new Column(stream.bed, (int) stream.level, riverMaterial(x, z),
+                    cold(edgeBiome) ? "minecraft:frozen_river" : "minecraft:river");
+
+        // Use the two-dimensional fields across corners, not the dominant axis.
+        double meadow = smooth((u - 8820) / 660.0) * smooth((v - 8630) / 610.0);
+        double gravel = north ? band(u, 3263, 4503, 440) : 0;
+        double magic = east ? band(v, 2112, 4200, 520) : 0;
+        double valley = north ? band(u, 2388, 3262, 420)
+                : west ? band(v, 6326, 7284, 420)
+                : south ? Math.max(band(u, 3654, 3760, 440), band(u, 7504, 7740, 440)) : magic;
+
+        // Smooth the supporting height rather than extruding every one-block
+        // step. In a corner the clamped anchor is shared by both adjoining sides.
+        int ax = north || south ? 1 : 0, az = 1 - ax;
+        double mean = 0;
+        int snow = 0, stone = 0;
+        // Bend the material boundary independently from the height profile.
+        int drift = (int) Math.round(noise(x / 46.0 - 11, z / 46.0 + 7) * Math.min(32, d * .52));
+        for (int i = -6; i <= 6; i++) {
+            int sx = edgeX(ex + ax * i), sz = edgeZ(ez + az * i);
+            mean += validHeight(sx, sz);
+            String cover = map.surfaceAt(edgeX(sx + ax * drift), edgeZ(sz + az * drift));
+            if (cover.equals("minecraft:snow_block")) snow++;
+            if (cover.equals("minecraft:stone")) stone++;
+        }
+        mean /= 13;
+        int cornerDistance = Math.max(Math.min(u, map.width() - 1 - u), Math.min(v, map.depth() - 1 - v));
+        mean = lerp(edge, mean, smooth(cornerDistance / 8.0));
+        double ripple = fbm(x / 82.0, z / 82.0);
+        double low = map.seaLevel() + 25 + broad * 5 + ripple * 3;
+        double plain = lerp(map.seaLevel() + 23.5 + ripple * 1.8, low, smooth((d - 160) / 190));
+        double hinterland = lerp(mean + ripple * 9, terrain, smooth((d - 55) / 430));
+        double relief = lerp(hinterland, low, Math.max(meadow, gravel));
+        relief = lerp(relief, plain, valley * (1 - smooth((d - 215) / 490)));
+        double bank = lerp(edge, mean, smooth(d / 12));
+        terrain = lerp(bank, relief, smooth(d / 48));
+
+        // Higan uses the authored flower height rather than the soil height.
+        int margin = Math.min(2473 - u, 6326 - v);
+        double higan = smooth(1 + margin / 540.0);
+        if (higan > 0) {
+            boolean red = edgeSurface.equals("minecraft:poppy") || edgeSurface.equals("minecraft:red_tulip");
+            double field = map.seaLevel() + 26 + broad * 5 + fbm(x / 68.0, z / 68.0) * 2;
+            double shore = smooth((160 - margin) / 160.0);
+            double lip = lerp(map.seaLevel() + 26.12 + noise(x / 9.0, z / 9.0) * .65, map.seaLevel() + 22, shore);
+            double soil = lerp(red ? edge - 1 : edge, lip, smooth(d / (3 + 15 * shore)));
+            double fieldY = lerp(soil, field, smooth(d / (38 + 100 * shore)));
+            terrain = lerp(terrain, fieldY, higan);
+            if (higan >= .5) {
+                // A flower is not a retaining block next to a water source.
+                if (d == 0 && red && stream != null && stream.blend > .96)
+                    return new Column(edge, Integer.MIN_VALUE, "minecraft:grass_block", "minecraft:plains");
+                if (stream != null && d > 0)
+                    terrain = lerp(terrain, stream.level, stream.blend);
+                return flowerField(x, z, d, margin, (int) Math.round(terrain), edgeSurface, red);
+            }
+        }
+
+        if (stream != null && d > 0)
+            terrain = lerp(terrain, stream.level, stream.blend);
+        int ground = (int) clamp(Math.round(terrain), map.minY() + 1, map.minY() + map.worldHeight() - 13);
+        double patch = fbm(x / 28.0 + 12, z / 28.0 - 8);
+        double blend = smooth(d / 5);
+        double frost = lerp(edgeSurface.equals("minecraft:snow_block") ? 1 : 0, snow / 13.0, blend);
+        // The authored outermost ring often carries snow or stone even
+        // where the next twelve blocks are continuous woodland.
+        String inner = map.biomeAt(edgeX(ex + (west ? 12 : east ? -12 : 0)),
+                edgeZ(ez + (north ? 12 : south ? -12 : 0)));
+        boolean taiga = inner.equals("reverie_dreams:gensokyo_taiga");
+        if (taiga)
+            frost *= smooth((d + 42 * patch) / 105);
+        double rock = lerp(edgeSurface.equals("minecraft:stone") ? 1 : 0, stone / 13.0, blend);
+        // Lowland outcrops give way to vegetation. Noise alone must never seed snow.
+        rock *= 1 - smooth(d / (18 + 12 * patch)) * (1 - smooth((ground - map.seaLevel() - 35) / 55.0));
+        boolean snowy = (frost > 0 && frost + patch * .68 > .5) || ground > map.seaLevel() + 300 + broad * 25;
+        boolean shoal = north && u >= 3263 && u <= 4503;
+        double beach = lerp(shoal ? 1 : 0, band(u, 3320, 4440, 135), smooth(d / 34));
+        String surface;
+        if (d == 0 && !wet && !taiga)
+            surface = substrate(edgeSurface);
+        else if (north && beach + patch * .55 > .53)
+            surface = "minecraft:gravel";
+        else if (snowy)
+            surface = "minecraft:snow_block";
+        else if (rock + patch * .57 > .58 || ground > map.seaLevel() + 115 + broad * 45)
+            surface = "minecraft:stone";
+        else
+            surface = "minecraft:grass_block";
+
+        String biome = taiga && !snowy ? inner : edgeBiome;
+        if (d > 0) {
+            if (meadow > .5)
+                biome = edgeBiome.endsWith(":gensokyo_phantom_meadow") ? edgeBiome : "reverie_dreams:gensokyo_plains";
+            else if (gravel > .6)
+                biome = "minecraft:plains";
+            else if (magic > .65 && d < 285)
+                biome = "reverie_dreams:gensokyo_magic_forest";
+            else if (d > 240 + patch * 65 || !terrestrial(edgeBiome))
+                biome = biome(edgeBiome, wet, snowy, false, ground, d, x, z);
+            else if (snowy && !cold(edgeBiome))
+                biome = "minecraft:snowy_plains";
+            else if (!snowy && cold(edgeBiome))
+                biome = "reverie_dreams:gensokyo_taiga";
+        }
+        return new Column(ground, Integer.MIN_VALUE, surface, biome);
+    }
+
+    private static Column flowerField(int x, int z, double d, int margin, int ground, String edgeSurface, boolean red) {
+        double patches = fbm(x / 36.0 + 43, z / 36.0 - 17);
+        double density = lerp(.78, clamp(.48 + patches * .85, .06, .92), smooth(d / 26));
+        double bank = smooth((margin + 12 + patches * 34) / 64);
+        String flower = null;
+        if (d == 0 && red)
+            flower = edgeSurface;
+        else if (d > 0 && (hash(x, z) + 1) * .5 < density * bank)
+            flower = hash(z + 71, x - 37) < -.76 ? "minecraft:red_tulip" : "minecraft:poppy";
+        // The authored poppies grow on dirt. Break up the change to grass in patches.
+        double soil = noise(x / 6.0 + 17, z / 6.0) * 6 + hash(z, x) * 3;
+        boolean dirt = flower != null && d < 9 + soil;
+        String surface = dirt ? "minecraft:dirt" : "minecraft:grass_block";
+        return new Column(ground, Integer.MIN_VALUE, surface, "minecraft:plains", flower);
     }
 
     private String biome(String edge, boolean edgeWater, boolean cold, boolean water, int height, double d, int x, int z) {

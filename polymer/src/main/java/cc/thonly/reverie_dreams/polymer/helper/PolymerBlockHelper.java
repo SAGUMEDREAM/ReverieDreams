@@ -161,9 +161,7 @@ public class PolymerBlockHelper {
             case FlowerPotBlock ignored -> new PottedPlantPolymerBlock(id);
             case IronBarsBlock ignored -> StateCopyFactoryBlock.PANE;
             case LanternBlock ignored -> StateCopyFactoryBlock.LANTERN;
-            case ZabutonBlock cushion -> new StateCopyFactoryBlock(
-                    BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(cushion.color().getName() + "_carpet")),
-                    ShiftyBlockStateModel::longRange);
+            case ZabutonBlock cushion -> new ZabutonImpl(cushion);
             case HorizontalDirectionalBlock ignored -> BaseFactoryBlock.BARRIER;
             case CarpetBlock ignored -> StateCopyFactoryBlock.CARPET;
             case ChainBlock ignored -> StateCopyFactoryBlock.CHAIN;

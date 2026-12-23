@@ -2,9 +2,11 @@ package cc.thonly.reverie_dreams.registry.content;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.data.FumoType;
+import cc.thonly.reverie_dreams.api.registry.AliasManager;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.impl.RegistryProvider;
 import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
 
 import java.util.Collection;
 
@@ -33,20 +35,24 @@ public class FumoTypes {
     public static final FumoType KOSUZU = register(new FumoType(ReverieDreams.id("kosuzu")));
     public static final FumoType MARISA = register(new FumoType(ReverieDreams.id("marisa")));
     public static final FumoType MARISA_HAT = register(new FumoType(ReverieDreams.id("marisa_hat")));
-    public static final FumoType MCKY = register(new FumoType(ReverieDreams.id("mcky")));
+    /** @deprecated Use {@link #CHIMATA}; retained for addon source compatibility. */
+    @Deprecated
+    public static final FumoType MCKY = alias("mcky", CHIMATA);
     public static final FumoType MEILING = register(new FumoType(ReverieDreams.id("meiling")));
     public static final FumoType MELON = register(new FumoType(ReverieDreams.id("melon")));
     public static final FumoType MOKOU = register(new FumoType(ReverieDreams.id("mokou")));
     public static final FumoType MOMIJI = register(new FumoType(ReverieDreams.id("momiji")));
     public static final FumoType MYSTIA = register(new FumoType(ReverieDreams.id("mystia")));
     public static final FumoType NAZRIN = register(new FumoType(ReverieDreams.id("nazrin")));
-    public static final FumoType NEW_REIMU = register(new FumoType(ReverieDreams.id("new_reimu")));
     public static final FumoType NUE = register(new FumoType(ReverieDreams.id("nue")));
     public static final FumoType PARSEE = register(new FumoType(ReverieDreams.id("parsee")));
     public static final FumoType PATCHOULI = register(new FumoType(ReverieDreams.id("patchouli")));
     public static final FumoType PC98_MARISA = register(new FumoType(ReverieDreams.id("pc98_marisa")));
     public static final FumoType RAN = register(new FumoType(ReverieDreams.id("ran")));
     public static final FumoType REIMU = register(new FumoType(ReverieDreams.id("reimu")));
+    /** @deprecated Use {@link #REIMU}; retained for addon source compatibility. */
+    @Deprecated
+    public static final FumoType NEW_REIMU = alias("new_reimu", REIMU);
     public static final FumoType REISEN = register(new FumoType(ReverieDreams.id("reisen")));
     public static final FumoType REMILIA = register(new FumoType(ReverieDreams.id("remilia")));
     public static final FumoType RENKO = register(new FumoType(ReverieDreams.id("renko")));
@@ -69,6 +75,15 @@ public class FumoTypes {
     public static final FumoType YUKARI = register(new FumoType(ReverieDreams.id("yukari")));
     public static final FumoType YUUKA = register(new FumoType(ReverieDreams.id("yuuka")));
     public static final FumoType YUYUKO = register(new FumoType(ReverieDreams.id("yuyuko")));
+
+    private static FumoType alias(String oldPath, FumoType target) {
+        Identifier oldId = ReverieDreams.id(oldPath);
+        REGISTRY_KEY.addAliaName(oldId, target.getId());
+        Identifier oldBlockId = ReverieDreams.id("fumo/" + oldPath);
+        AliasManager.register(Registries.BLOCK, oldBlockId, target.getRegistryKey());
+        AliasManager.register(Registries.ITEM, oldBlockId, target.getRegistryKey());
+        return target;
+    }
 
     public static FumoType register(FumoType fumo) {
         return register(fumo.getId(), fumo);

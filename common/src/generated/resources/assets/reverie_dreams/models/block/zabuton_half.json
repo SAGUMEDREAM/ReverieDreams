@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#top",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            13.0,
+            16.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            13.0,
+            16.0,
+            14.0
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            13.0,
+            16.0,
+            14.0
+          ]
+        },
+        "up": {
+          "texture": "#top",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            13.0,
+            16.0,
+            14.0
+          ]
+        }
+      },
+      "from": [
+        0.0,
+        -8.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        -7.0,
+        16.0
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "reverie_dreams:block/zabuton_top",
+    "side": "reverie_dreams:block/zabuton_side",
+    "top": "reverie_dreams:block/zabuton_top"
+  }
+}

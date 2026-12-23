@@ -1,27 +1,39 @@
 package cc.thonly.reverie_dreams.client.camera;
 
-import lombok.Getter;
-import lombok.Setter;
+import cc.thonly.reverie_dreams.client.DanmakuCombatClient;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
 
-@Setter
-@Getter
 public final class STGCameraController {
+    private CameraType previous;
 
-    private boolean enabled = false;
-    /**
-     * Camera 高度。
-     */
-    private double height = 8.0D;
-    /**
-     * Camera 与玩家的水平距离。
-     */
-    private double distance = -3.0D;
+    private STGCameraController() {}
 
-    private STGCameraController() {
+    public boolean isEnabled() {
+        return previous != null;
     }
 
-    public void toggle() {
-        this.enabled = !this.enabled;
+    public void toggle(Minecraft mc) {
+        if (isEnabled()) {
+            restore(mc);
+        } else {
+            previous = mc.options.getCameraType();
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }
+    }
+
+    public void check(Minecraft mc) {
+        if (!isEnabled()) return;
+        if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
+            previous = null; // Respect an explicit vanilla perspective change.
+        } else if (!DanmakuCombatClient.active() || mc.getCameraEntity() != mc.player) {
+            restore(mc);
+        }
+    }
+
+    private void restore(Minecraft mc) {
+        mc.options.setCameraType(previous);
+        previous = null;
     }
 
     public enum Instance {

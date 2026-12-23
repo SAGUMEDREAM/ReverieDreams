@@ -28,9 +28,11 @@ public final class HumanResidenceGoal extends Goal {
     private final HumanEntity human;
     private List<Site> candidates = List.of();
     private int candidateIndex;
+    private List<BlockPos> outdoorStops = List.of();
     private Site validating;
     private boolean postVerified;
     private boolean returning;
+    private boolean gathering;
     private long nextAttempt;
     private long nextSurvey;
     private long nextLeisureCheck;
@@ -45,21 +47,28 @@ public final class HumanResidenceGoal extends Goal {
         this.setFlags(EnumSet.of(Flag.MOVE));
     }
 
-    /** Stable stagger: departure and return are spread across an in-game hour. */
+    /** Stagger departure before 07:00, so setting the clock to day starts every shift. */
     public static SettlementPilotData.Routine routine(HumanEntity human) {
         var resident = HumanVillageStreet.resident(human);
         if (resident != null) return HumanVillageStreet.routine(resident);
-        int offset = Math.floorMod(human.getUUID().hashCode(), 1000);
-        return new SettlementPilotData.Routine(1000 + offset, 11000 + offset, null);
+        var family = human.farmHousehold();
+        int offset = Math.floorMod((family == null ? human.getUUID() : family.id()).hashCode(), 1000);
+        return new SettlementPilotData.Routine(600 + offset * 400 / 1000, 11000 + offset, null);
     }
 
     static boolean isSleepTime(long clock) {
-        return Math.floorMod(clock, SettlementPilotData.Routine.DAY) >= 12000;
+        return Math.floorMod(clock, SettlementPilotData.Routine.DAY) >= 16000;
+    }
+
+    static boolean isGatheringTime(SettlementPilotData.Routine routine, long clock) {
+        int time = Math.floorMod(clock, SettlementPilotData.Routine.DAY);
+        return time >= routine.workEnd() && !isSleepTime(clock);
     }
 
     @Override
     public boolean canUse() {
-        return this.human.residenceBed() != null && this.human.level() instanceof ServerLevel level
+        return !this.human.isChild() && this.human.residenceBed() != null && this.human.level() instanceof ServerLevel level
+                && !HumanStreetRestGoal.hasNoHome(this.human, level)
                 && level.isPositionEntityTicking(this.human.blockPosition())
                 && !SettlementPilotData.hasAssignment(this.human) && !SettlementDutyGoal.isInterrupted(this.human);
     }
@@ -90,14 +99,27 @@ public final class HumanResidenceGoal extends Goal {
         if (!(this.human.level() instanceof ServerLevel level)) return;
         var navigation = (SettlementGroundNavigation) this.human.getNavigation();
         long now = level.getGameTime();
-        boolean goHome = !routine(this.human).isWorking(level.getOverworldClockTime());
-        if (goHome != this.returning) {
+        var schedule = routine(this.human);
+        long clock = level.getOverworldClockTime();
+        boolean gather = isGatheringTime(schedule, clock);
+        boolean goHome = !gather && !schedule.isWorking(clock);
+        if (goHome != this.returning || gather != this.gathering) {
             this.returning = goHome;
+            this.gathering = gather;
+            this.human.setResidenceActivity(gather ? "going_to_gathering" : goHome ? "returning_home" : "going_to_post");
+            this.validating = null;
+            this.candidates = List.of();
+            this.candidateIndex = 0;
+            this.nextSurvey = now;
+            this.nextLeisureCheck = now;
+            SettlementPilotData.getOrCreate(level).withdrawPathRequest(this.human.getUUID());
             navigation.stopPilotPath();
             this.activeTarget = null;
             this.human.planResidenceLeisure(null, 0, now + 400);
             this.nextAttempt = now;
             this.failures = 0;
+            if(!goHome&&!gather&&this.human.residencePost()!=null&&!this.human.residencePostIsWorkstation()
+                    &&!level.canSeeSky(this.human.residencePost()))this.postVerified=false;
         }
         if (this.human.settlementTradeSession().isActive()) {
             navigation.stopPilotPath();
@@ -114,10 +136,81 @@ public final class HumanResidenceGoal extends Goal {
         if (now < this.nextAttempt) return;
         if (goHome) {
             this.rest(level, navigation, now);
+        } else if (gather) {
+            this.gather(level, navigation, now);
         } else if (!this.postVerified) {
             this.preparePost(level, navigation, now);
         } else {
             this.daytime(level, navigation, now);
+        }
+    }
+
+    private void gather(ServerLevel level, SettlementGroundNavigation navigation, long now) {
+        BlockPos stop = this.human.residenceLeisure();
+        if (stop != null && now >= this.nextLeisureCheck) {
+            this.nextLeisureCheck = now + 40;
+            if (!loadedStand(level, stop) || this.human.residenceLeisureUntil() > 0
+                    && now >= this.human.residenceLeisureUntil()) {
+                navigation.stopPilotPath();
+                this.activeTarget = null;
+                this.human.planResidenceLeisure(null, 0, now);
+                stop = null;
+            }
+        }
+        if (stop == null) {
+            var bed = this.human.residenceBed();
+            // Share public destinations, spreading neighbours around the same meeting point.
+            if (level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator) {
+                var ready = generator.prepareAuthoredStructures(level);
+                if (ready.isDone() && !ready.isCompletedExceptionally()) {
+                    var places = ready.join().villageVisits().entrySet().stream()
+                            .filter(e -> bed.distSqr(e.getKey()) <= 30 * 30 && loadedStand(level, e.getKey())
+                                    && !level.getBlockState(e.getValue()).isAir())
+                            .sorted(Comparator.comparingDouble(e -> bed.distSqr(e.getKey()))).limit(4).toList();
+                    for (var place : places) {
+                        var centre = place.getKey();
+                        for (int i = 0; i < 12; i++) {
+                            var p = centre.offset(this.human.getRandom().nextInt(7) - 3, 0,
+                                    this.human.getRandom().nextInt(7) - 3);
+                            if (loadedStand(level, p) && !this.isUnavailable(p, now) && !this.claimed(level, p)) {
+                                stop = p;
+                                break;
+                            }
+                        }
+                        if (stop != null) break;
+                    }
+                }
+            }
+            if (stop == null) {
+                if (this.outdoorStops.isEmpty() && now >= this.nextSurvey) {
+                    if (!SettlementPilotData.getOrCreate(level).takeResidenceSurveyBudget(now)) return;
+                    this.nextSurvey = now + 400;
+                    this.outdoorStops = survey(level, bed, this.human.getUUID().hashCode()).stream()
+                            .filter(site -> !site.workstation()).map(Site::position).filter(level::canSeeSky).toList();
+                }
+                int choices = 0;
+                for (var p : this.outdoorStops) {
+                    if (!loadedStand(level, p) || this.isUnavailable(p, now) || this.claimed(level, p)) continue;
+                    if (this.human.getRandom().nextInt(++choices) == 0) stop = p;
+                }
+            }
+            if (stop == null) {
+                this.human.setResidenceActivity("off_duty");
+                this.nextAttempt = now + 100;
+                return;
+            }
+            this.human.planResidenceLeisure(stop, 0, now);
+        }
+        if (this.at(stop)) {
+            navigation.stopPilotPath();
+            this.activeTarget = null;
+            this.failures = 0;
+            if (this.human.residenceLeisureUntil() == 0)
+                this.human.planResidenceLeisure(stop, now + 240 + this.human.getRandom().nextInt(360), now);
+            this.human.setResidenceActivity("gathering");
+        } else {
+            this.human.setResidenceActivity("going_to_gathering");
+            this.move(level, navigation, List.of(stop), now);
         }
     }
 
@@ -184,13 +277,30 @@ public final class HumanResidenceGoal extends Goal {
                     || !this.human.residencePostIsWorkstation()
                     || matchingWorkstationNearby(level, saved, account.profession()));
             if (savedIsValid && !this.isUnavailable(saved, now)
-                    && saved.getY() <= this.human.residenceBed().getY() - 3) {
+                    && saved.getY() <= this.human.residenceBed().getY() - 3
+                    && (this.human.residencePostIsWorkstation()||level.canSeeSky(saved))) {
                 this.candidates = List.of(new Site(saved, this.human.residencePostIsWorkstation()));
             } else {
                 if (now < this.nextSurvey) return;
                 if (!SettlementPilotData.getOrCreate(level).takeResidenceSurveyBudget(now)) { this.nextAttempt = now + 1; return; }
                 this.candidates = survey(level, this.human.residenceBed(), this.human.getUUID().hashCode())
                         .stream().filter(site -> !this.isUnavailable(site.position(), now)).toList();
+                this.outdoorStops = this.candidates.stream().filter(site -> !site.workstation())
+                        .map(Site::position).filter(level::canSeeSky).distinct().toList();
+                // An indoor floor tile is a fallback, not a lifelong daytime occupation.
+                // Keep real counters and profession-specific tools ahead of outdoor free time.
+                Set<BlockPos> counters=Set.of();
+                if(level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator){
+                    var ready=generator.prepareAuthoredStructures(level);
+                    if(ready.isDone()&&!ready.isCompletedExceptionally())counters=Set.copyOf(ready.join().marketPosts().values());
+                }
+                var counterPositions=counters;
+                this.candidates=this.candidates.stream().sorted(Comparator.comparingInt(site->
+                        counterPositions.contains(site.position())?0
+                                :account!=null&&matchingWorkstationNearby(level,site.position(),account.profession())?1
+                                :level.canSeeSky(site.position()) ? 2
+                                :site.position().getY() <= this.human.residenceBed().getY() - 3
+                                        ? (site.workstation() ? 3 : 4) : (site.workstation() ? 5 : 6))).toList();
                 if (account != null && !HumanFarmGoal.agricultural(account.profession())) {
                     var preferred = this.candidates.stream()
                             .filter(site -> matchingWorkstationNearby(level, site.position(), account.profession())).toList();
@@ -252,7 +362,7 @@ public final class HumanResidenceGoal extends Goal {
             this.nextLeisureCheck = now + 40;
             if (!loadedStand(level, leisure) || this.claimed(level, leisure)
                     || this.human.residenceLeisureUntil() > 0 && now >= this.human.residenceLeisureUntil()) {
-                this.human.planResidenceLeisure(null, 0, now + 400 + profile * 100);
+                this.human.planResidenceLeisure(null, 0, now + 160 + profile * 40);
                 leisure = null;
             }
         }
@@ -260,25 +370,38 @@ public final class HumanResidenceGoal extends Goal {
             if (level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator) {
                 var structures = generator.prepareAuthoredStructures(level);
                 if (structures.isDone()) {
-                    double nearest = 16*16;
-                    for (var visit : structures.join().villageVisits().entrySet()) {
-                        var stop = visit.getKey();
-                        double distance = stop.distSqr(post);
-                        if (distance < 4 || distance >= nearest || !loadedStand(level, stop)
-                                || level.getBlockState(visit.getValue()).isAir() || this.claimed(level, stop)) continue;
-                        leisure = stop;
-                        nearest = distance;
+                    // Prefer a usable household court before considering other nearby visits.
+                    for (var destinations : List.of(structures.join().householdVisits(this.human.residenceBed()), structures.join().villageVisits())) {
+                        int choices = 0;
+                        for (var visit : destinations.entrySet()) {
+                            var stop = visit.getKey();
+                            double distance = stop.distSqr(post);
+                            if (distance < 4 || distance >= 32*32 || this.isUnavailable(stop, now) || !loadedStand(level, stop)
+                                    || level.getBlockState(visit.getValue()).isAir() || this.claimed(level, stop)) continue;
+                            // Include nearby side/rear yards, while retaining the bounded residence path budget.
+                            if (this.human.getRandom().nextInt(++choices) == 0) leisure = stop;
+                        }
+                        if (leisure != null) break;
                     }
+                }
+            }
+            if (leisure == null) {
+                int choices = 0;
+                for (var stop : this.outdoorStops) {
+                    if (stop.distSqr(post) < 16 || this.isUnavailable(stop, now)
+                            || !loadedStand(level, stop) || !level.canSeeSky(stop) || this.claimed(level, stop)) continue;
+                    if (this.human.getRandom().nextInt(++choices) == 0) leisure = stop;
                 }
             }
             for (int attempt = 0; leisure == null && attempt < 12; attempt++) {
                 BlockPos nearby = post.offset(this.human.getRandom().nextInt(9) - 4, 0, this.human.getRandom().nextInt(9) - 4);
-                if (nearby.distSqr(post) >= 4 && loadedStand(level, nearby) && !this.claimed(level, nearby)) {
+                if (nearby.distSqr(post) >= 4 && !this.isUnavailable(nearby, now)
+                        && loadedStand(level, nearby) && level.canSeeSky(nearby) && !this.claimed(level, nearby)) {
                     leisure = nearby;
                     break;
                 }
             }
-            this.human.planResidenceLeisure(leisure, 0, now + 800 + profile * 100);
+            this.human.planResidenceLeisure(leisure, 0, now + 200 + profile * 40);
         }
         BlockPos target = leisure == null ? post : leisure;
         if (this.at(target)) {
@@ -286,14 +409,15 @@ public final class HumanResidenceGoal extends Goal {
             this.activeTarget = null;
             this.failures = 0;
             if (leisure != null && this.human.residenceLeisureUntil() == 0)
-                this.human.planResidenceLeisure(leisure, now + (profile == 4 ? 900 : 300 + profile * 60), this.human.residenceNextLeisure());
-            this.human.setResidenceActivity(leisure != null ? "resting_outside"
+                this.human.planResidenceLeisure(leisure, now + 120 + profile * 30, this.human.residenceNextLeisure());
+            this.human.setResidenceActivity(leisure != null && level.canSeeSky(leisure) ? "resting_outside"
+                    : leisure != null ? "daytime_activity"
                     : this.human.residencePostIsWorkstation() ? "at_workstation" : "daytime_activity");
             return;
         }
         this.human.setResidenceActivity(leisure == null ? "going_to_post" : "walking");
         if (!this.move(level, navigation, List.of(target), now) && leisure != null)
-            this.human.planResidenceLeisure(null, 0, now + 600);
+            this.human.planResidenceLeisure(null, 0, now + 100);
     }
 
     private boolean move(ServerLevel level, SettlementGroundNavigation navigation, List<BlockPos> targets, long now) {
@@ -357,6 +481,10 @@ public final class HumanResidenceGoal extends Goal {
 
     private void defer(long now, String state) {
         this.human.setResidenceActivity(state);
+        if (this.human.residencePost() != null && this.postVerified && !this.returning) {
+            this.nextAttempt = now + 20;
+            return;
+        }
         this.nextAttempt = now + (++this.failures >= 3 ? 600 : 100) + Math.floorMod(this.human.getUUID().hashCode(), 40);
     }
 
@@ -377,7 +505,7 @@ public final class HumanResidenceGoal extends Goal {
     static boolean allowedActivitySite(ServerLevel level, BlockPos pos) {
         if (!(level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator)) return true;
         var structures = generator.prepareAuthoredStructures(level);
-        return structures.isDone() && !structures.join().fixedHumanBuildingAt(pos);
+        return structures.isDone() && !structures.join().fixedHumanBuildingAt(pos) && !structures.join().livestockPenAt(pos);
     }
 
     private static boolean validPost(ServerLevel level, BlockPos pos, boolean workstation) {
@@ -479,7 +607,8 @@ public final class HumanResidenceGoal extends Goal {
         // bounded fallback posts instead of relying on a route over wall-mounted decorations.
         landings.stream().filter(pos -> result.stream().noneMatch(site -> site.position().equals(pos)))
                 .sorted(order).limit(8).forEach(pos -> result.add(new Site(pos, false)));
-        outside.stream().sorted(order).limit(12).forEach(pos -> result.add(new Site(pos, false)));
+        outside.stream().sorted(order)
+                .filter(pos -> allowedActivitySite(level, pos)).limit(20).forEach(pos -> result.add(new Site(pos, false)));
         work.stream().filter(pos -> pos.getY() > bed.getY() - 3).sorted(order).limit(12).forEach(pos -> result.add(new Site(pos, true)));
         return result.stream().filter(site -> allowedActivitySite(level, site.position())).toList();
     }

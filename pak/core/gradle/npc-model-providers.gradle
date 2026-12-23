@@ -1,0 +1,47 @@
+// Classic GeckoLib and modern Host ABI must never share a compiler classpath.
+configurations { sparkleModernProvider }
+dependencies {
+    sparkleModernProvider('maven.modrinth:jQtfvgHC:' + (project.name == 'fabric' ? 'wkmXqiVQ' : 'LgYtvTJ1')) { transitive = false }
+}
+def modernDependencies = layout.buildDirectory.dir('sparkle-modern/dependencies')
+def unpackModernDependencies = tasks.register('unpackSparkleModernDependencies', Sync) {
+    inputs.files(configurations.sparkleModernProvider)
+    from({ configurations.sparkleModernProvider.collect { zipTree(it) } }) {
+        include 'META-INF/jars/*.jar', 'META-INF/jarjar/*.jar'
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    into(modernDependencies)
+}
+sourceSets {
+    sparkleModern {
+        java.setSrcDirs([rootProject.file('common/src/sparkle-modern/java')])
+        compileClasspath = files(tasks.named('compileJava').flatMap { it.destinationDirectory }) +
+                sourceSets.main.compileClasspath.filter {
+                    !it.name.contains('8wyElIa7') && !it.name.contains('73nPBTVT') &&
+                    !it.name.contains('sparkle-morpher')
+                } + configurations.sparkleModernProvider +
+                fileTree(modernDependencies) { include '*.jar' }
+    }
+}
+tasks.named('compileSparkleModernJava', JavaCompile) {
+    dependsOn tasks.named('compileJava'), unpackModernDependencies
+    options.release = 25
+    options.encoding = 'UTF-8'
+    options.annotationProcessorPath = configurations.annotationProcessor
+}
+tasks.named('classes') { dependsOn tasks.named('sparkleModernClasses') }
+tasks.named('jar') { from(sourceSets.sparkleModern.output) }
+sourceSets.main.runtimeClasspath += sourceSets.sparkleModern.output
+if (project.name == 'fabric') {
+    loom.mods {
+        reverie_dreams {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.sparkleModern
+        }
+    }
+} else {
+    neoForge.mods.named('reverie_dreams') {
+        sourceSet sourceSets.sparkleModern
+    }
+}

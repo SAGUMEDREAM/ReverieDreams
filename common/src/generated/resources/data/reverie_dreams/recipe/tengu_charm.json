@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "reverie_dreams:dream_crystal_fragment",
+    "F": "minecraft:feather",
+    "R": "minecraft:red_wool"
+  },
+  "pattern": [
+    "F F",
+    " C ",
+    " R "
+  ],
+  "result": {
+    "id": "reverie_dreams:tengu_charm"
+  }
+}

@@ -1,7 +1,94 @@
 {
   "variants": {
-    "": {
+    "facing=east,has_drink=false,support=floor": {
+      "model": "reverie_dreams:block/plate",
+      "y": 270
+    },
+    "facing=east,has_drink=false,support=path": {
+      "model": "reverie_dreams:block/plate_path",
+      "y": 270
+    },
+    "facing=east,has_drink=false,support=slab": {
+      "model": "reverie_dreams:block/plate_slab",
+      "y": 270
+    },
+    "facing=east,has_drink=true,support=floor": {
+      "model": "reverie_dreams:block/plate_side",
+      "y": 270
+    },
+    "facing=east,has_drink=true,support=path": {
+      "model": "reverie_dreams:block/plate_side_path",
+      "y": 270
+    },
+    "facing=east,has_drink=true,support=slab": {
+      "model": "reverie_dreams:block/plate_side_slab",
+      "y": 270
+    },
+    "facing=north,has_drink=false,support=floor": {
+      "model": "reverie_dreams:block/plate",
+      "y": 180
+    },
+    "facing=north,has_drink=false,support=path": {
+      "model": "reverie_dreams:block/plate_path",
+      "y": 180
+    },
+    "facing=north,has_drink=false,support=slab": {
+      "model": "reverie_dreams:block/plate_slab",
+      "y": 180
+    },
+    "facing=north,has_drink=true,support=floor": {
+      "model": "reverie_dreams:block/plate_side",
+      "y": 180
+    },
+    "facing=north,has_drink=true,support=path": {
+      "model": "reverie_dreams:block/plate_side_path",
+      "y": 180
+    },
+    "facing=north,has_drink=true,support=slab": {
+      "model": "reverie_dreams:block/plate_side_slab",
+      "y": 180
+    },
+    "facing=south,has_drink=false,support=floor": {
       "model": "reverie_dreams:block/plate"
+    },
+    "facing=south,has_drink=false,support=path": {
+      "model": "reverie_dreams:block/plate_path"
+    },
+    "facing=south,has_drink=false,support=slab": {
+      "model": "reverie_dreams:block/plate_slab"
+    },
+    "facing=south,has_drink=true,support=floor": {
+      "model": "reverie_dreams:block/plate_side"
+    },
+    "facing=south,has_drink=true,support=path": {
+      "model": "reverie_dreams:block/plate_side_path"
+    },
+    "facing=south,has_drink=true,support=slab": {
+      "model": "reverie_dreams:block/plate_side_slab"
+    },
+    "facing=west,has_drink=false,support=floor": {
+      "model": "reverie_dreams:block/plate",
+      "y": 90
+    },
+    "facing=west,has_drink=false,support=path": {
+      "model": "reverie_dreams:block/plate_path",
+      "y": 90
+    },
+    "facing=west,has_drink=false,support=slab": {
+      "model": "reverie_dreams:block/plate_slab",
+      "y": 90
+    },
+    "facing=west,has_drink=true,support=floor": {
+      "model": "reverie_dreams:block/plate_side",
+      "y": 90
+    },
+    "facing=west,has_drink=true,support=path": {
+      "model": "reverie_dreams:block/plate_side_path",
+      "y": 90
+    },
+    "facing=west,has_drink=true,support=slab": {
+      "model": "reverie_dreams:block/plate_side_slab",
+      "y": 90
     }
   }
 }

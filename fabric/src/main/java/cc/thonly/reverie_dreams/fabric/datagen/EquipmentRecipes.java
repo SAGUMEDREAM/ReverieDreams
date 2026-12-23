@@ -248,6 +248,29 @@ public final class EquipmentRecipes extends AbstractRecipeDefinitions {
     }
 
     public void buildDream() {
+        shaped(RecipeCategory.TOOLS, RDItems.TENGU_CHARM)
+                .pattern("F F").pattern(" C ").pattern(" R ")
+                .define('F', Items.FEATHER).define('R', Items.RED_WOOL)
+                .define('C', RDItems.DREAM_CRYSTAL_FRAGMENT.asItem())
+                .unlockedBy("has_dream_crystal_fragment", has(RDItems.DREAM_CRYSTAL_FRAGMENT.asItem()))
+                .save(output, getSimpleRecipeName(RDItems.TENGU_CHARM));
+        shaped(RecipeCategory.TOOLS, RDItems.GRAZE_BELL)
+                .pattern(" S ").pattern("GCG").pattern(" P ")
+                .define('S', Items.STRING).define('G', Items.GOLD_INGOT).define('P', RDItems.POINT.asItem())
+                .define('C', RDItems.DREAM_CRYSTAL_FRAGMENT.asItem())
+                .unlockedBy("has_dream_crystal_fragment", has(RDItems.DREAM_CRYSTAL_FRAGMENT.asItem()))
+                .save(output, getSimpleRecipeName(RDItems.GRAZE_BELL));
+        shaped(RecipeCategory.TOOLS, RDItems.HAKUREI_RIBBON)
+                .pattern("W W")
+                .pattern("RCR")
+                .pattern("F F")
+                .define('W', Items.WHITE_WOOL)
+                .define('R', Items.RED_WOOL)
+                .define('C', RDItems.DREAM_CRYSTAL_FRAGMENT.asItem())
+                .define('F', Items.FEATHER)
+                .unlockedBy("has_dream_crystal_fragment", has(RDItems.DREAM_CRYSTAL_FRAGMENT.asItem()))
+                .save(output, getSimpleRecipeName(RDItems.HAKUREI_RIBBON));
+
         // 梦境水晶武器/工具
         offerSwordRecipe(output, RDItems.DREAM_SWORD.asItem(), RDItems.DREAM_CRYSTAL_FRAGMENT.asItem());
         shaped(RecipeCategory.TOOLS, RDItems.DREAM_PICKAXE)

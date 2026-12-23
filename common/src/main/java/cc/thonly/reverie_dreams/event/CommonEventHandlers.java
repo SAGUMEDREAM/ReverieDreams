@@ -1,5 +1,7 @@
 package cc.thonly.reverie_dreams.event;
 
+import cc.thonly.reverie_dreams.effect.NightClarityEffect;
+
 import cc.thonly.reverie_dreams.data.BeverageProperty;
 import cc.thonly.reverie_dreams.data.FoodProperty;
 import cc.thonly.reverie_dreams.entity.misc.BaseDanmakuEntity;
@@ -360,6 +362,9 @@ public class CommonEventHandlers {
     }
 
     public static void onFinishFoodItem(ItemStack itemStack, Level level, LivingEntity livingEntity, CallbackInfoReturnable<ItemStack> cir) {
+        if (level instanceof ServerLevel && itemStack.has(DataComponents.FOOD)) {
+            NightClarityEffect.onEat(livingEntity, itemStack);
+        }
         if (itemStack.is(RDItemTags.INGREDIENT)) {
             return;
         }

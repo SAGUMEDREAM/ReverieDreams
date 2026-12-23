@@ -123,7 +123,7 @@ public final class HumanFutonCommuteGameTest {
                         "resident " + i + " must physically leave its futon room: "
                                 + human.residenceActivity() + " " + human.position());
             }
-        }).thenExecute(() -> level.getServer().clockManager().setTotalTicks(clock, 13000))
+        }).thenExecute(() -> level.getServer().clockManager().setTotalTicks(clock, 16000))
                 .thenWaitUntil(() -> {
                     for (int i = 0; i < residents.size(); i++) {
                         var human = residents.get(i);

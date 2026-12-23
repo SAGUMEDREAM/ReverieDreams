@@ -21,6 +21,7 @@ public final class SettlementTradeSession {
 
     /** A registered merchant always handles the interaction, including refusal feedback. */
     public boolean interact(HumanEntity resident, ServerPlayer player) {
+        if (resident.isChild()) return false;
         var current = SettlementPilotData.existingFor(resident);
         if ((current == null || current.trade(resident.getUUID()) == null) && !marketResident(resident)) return false;
         if (!this.open(resident, player)) this.feedback(resident, player);
@@ -28,6 +29,7 @@ public final class SettlementTradeSession {
     }
 
     public Status status(HumanEntity resident, ServerPlayer player) {
+        if (resident.isChild()) return Status.CLOSED;
         var current = SettlementPilotData.existingFor(resident);
         var offer = current == null ? null : current.trade(resident.getUUID());
         if (!(resident.level() instanceof ServerLevel level)) return Status.AWAY;
@@ -60,6 +62,7 @@ public final class SettlementTradeSession {
     }
 
     public boolean open(HumanEntity resident, ServerPlayer player) {
+        if (resident.isChild()) return false;
         if (this.gui != null || !(resident.level() instanceof ServerLevel level))
             return false;
         HumanVillageShop.migrateDefaultPrice(resident);
@@ -111,6 +114,7 @@ public final class SettlementTradeSession {
     }
 
     static boolean valid(HumanEntity resident, ServerPlayer player, SettlementTradeGui gui) {
+        if (resident.isChild()) return false;
         var session = resident.settlementTradeSession();
         var data = session.data;
         var expected = session.expected;

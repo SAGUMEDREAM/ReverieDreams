@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.danmaku;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectoryConfig;
@@ -36,13 +37,19 @@ public class DanmakuItem extends AbstractDanmakuItem {
         if (BuiltInRegistryProviders.DANMAKU_TRAJECTORY.getValue(properties.templateId()) instanceof PlayerTrajectory trajectory) {
             trajectory.fire(level, owner, hand, stack);
         } else {
-            super.shootVolley(level, owner, hand, stack, properties);
+            for (int i = 0; i < properties.count(); i++) {
+                shoot(level, owner, hand, stack);
+            }
         }
     }
 
     @Override
     public void shoot(ServerLevel serverWorld, LivingEntity user, InteractionHand hand) {
-        ItemStack stack = user.getItemInHand(hand).copy();
+        shoot(serverWorld, user, hand, user.getItemInHand(hand));
+    }
+
+    private void shoot(ServerLevel serverWorld, LivingEntity user, InteractionHand hand, ItemStack ammunition) {
+        ItemStack stack = ammunition.copy();
         DanmakuProperties properties = stack.get(RDDataComponentTypes.DANMAKU_PROPERTIES.value());
         if (properties == null) {
             return;
@@ -54,17 +61,18 @@ public class DanmakuItem extends AbstractDanmakuItem {
 
         if (danmakuTrajectory != null) {
             if (danmakuTrajectory instanceof PlayerTrajectory trajectory) {
-                trajectory.fire(serverWorld, user, hand, user.getItemInHand(hand));
+                trajectory.fire(serverWorld, user, hand, ammunition);
                 return;
             }
+            var aim = DanmakuCombat.Aim.from(user, user.getEyePosition());
             danmakuTrajectory.run(serverWorld,
                     user,
                     stack,
                     user.getX(),
                     user.getEyeY(),
                     user.getZ(),
-                    user.getXRot(),
-                    user.getYRot(),
+                    aim.pitch(),
+                    aim.yaw(),
                     0.05f,
                     0.25f,
                     this,

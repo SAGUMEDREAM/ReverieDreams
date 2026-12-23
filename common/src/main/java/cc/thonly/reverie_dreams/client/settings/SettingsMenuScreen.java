@@ -2,6 +2,8 @@ package cc.thonly.reverie_dreams.client.settings;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ScrollableLayout;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
@@ -15,6 +17,7 @@ abstract class SettingsMenuScreen extends Screen {
     private final Screen parent;
     private HeaderAndFooterLayout layout;
     private LinearLayout options;
+    private ScrollableLayout scroll;
 
     SettingsMenuScreen(Screen parent, String titleKey) {
         super(Component.translatable(titleKey));
@@ -27,8 +30,9 @@ abstract class SettingsMenuScreen extends Screen {
         layout.addTitleHeader(title, font);
         options = LinearLayout.vertical().spacing(8);
         options.defaultCellSetting().alignHorizontallyCenter();
-        layout.addToContents(options);
         addOptions();
+        // ScrollableLayout collects its child widgets only during construction.
+        scroll = layout.addToContents(new ScrollableLayout(minecraft, options, layout.getContentHeight()));
         layout.addToFooter(Button.builder(Component.translatable("gui.back"), button -> onClose())
                 .width(Math.min(200, contentWidth())).build());
         layout.visitWidgets(this::addRenderableWidget);
@@ -37,9 +41,13 @@ abstract class SettingsMenuScreen extends Screen {
 
     protected abstract void addOptions();
 
-    protected final void addAction(Component label, Runnable openScreen) {
-        options.addChild(Button.builder(label, button -> openScreen.run())
+    protected final Button addAction(Component label, Runnable openScreen) {
+        return options.addChild(Button.builder(label, button -> openScreen.run())
                 .width(Math.min(240, contentWidth())).build());
+    }
+
+    protected final void addAction(Component label, String hint, Runnable openScreen) {
+        addAction(label, openScreen).setTooltip(Tooltip.create(Component.translatable(hint)));
     }
 
     protected final void addToggle(Component label, boolean value, Consumer<Boolean> changed) {
@@ -55,7 +63,7 @@ abstract class SettingsMenuScreen extends Screen {
         addText(Component.translatable(key).withStyle(ChatFormatting.GRAY));
     }
 
-    private void addText(Component text) {
+    protected final void addText(Component text) {
         options.addChild(new MultiLineTextWidget(text, font).setMaxWidth(contentWidth()).setCentered(true));
     }
 
@@ -65,6 +73,9 @@ abstract class SettingsMenuScreen extends Screen {
 
     @Override
     protected void repositionElements() {
+        // setMaxHeight reads the measured content height, which starts at zero.
+        options.arrangeElements();
+        scroll.setMaxHeight(layout.getContentHeight());
         layout.arrangeElements();
     }
 

@@ -1,5 +1,9 @@
 # Gensokyo Map Editor
 
+作者 / AI 工作台（网页、持久化候选、地形与锚点操作、受保护保存/撤销、资源同步、CLI / MCP）：见 [WORKBENCH.md](WORKBENCH.md)。
+
+推荐启动：`.\world-editor-web\start-author.ps1`，进入 `/author.html`。旧编辑器同步/导入按钮也进入工作台，先预览传输计划再显式执行。
+
 P4 开发用地图编辑器。零依赖，只用 Node.js 内置模块。
 
 ## 启动
@@ -59,9 +63,9 @@ node world-editor-web/server.mjs
 ## 数据流
 
 ```text
-map_source/gensokyo/{map.json, heightmap.bin, biomes.bin, surfaces.bin, underground.json}
+.agent/workspaces/gensokyo-author/source/{map.json, heightmap.bin, biomes.bin, surfaces.bin, underground.json}
         ↓ 编辑器「保存」
-map_source/gensokyo/{map.json, *.bin, underground.json}
+.agent/workspaces/gensokyo-author/source/{map.json, *.bin, underground.json}
         ↓ 编辑器「同步到 resources」（编码压缩）
 common/src/main/resources/data/reverie_dreams/gensokyo/{map.json, heightmap.delta.gz, biomes.pal4.gz, surfaces.pal4.gz, underground.json}
         ↓ 重启/重新构建客户端
@@ -137,12 +141,12 @@ GensokyoChunkGenerator
 - 懒解压/缓存：游戏目录 `cache/reverie_dreams/gensokyo-map/<namespace>/<map>` 共用解压后的 raw 数组，默认地图为 `reverie_dreams/gensokyo`，约625 MiB，同一游戏实例的多个存档复用。地图元数据/压缩图层按内容SHA256识别，raw数组也校验SHA256；跨进程锁和最后提交的`source.stamp`避免并发与中断导致混读。缓存无效时后台重建，无法写缓存则直接使用解码数组。`createLevels`后后台预热，进入时若仍在加载则等待；下次打开旧存档时只清理其`gensokyo-map-cache`中的四个已知缓存文件，未知文件不动。共用缓存可手动删除，存档地形不受影响；内存数组占用不因共用磁盘缓存而减少。
 - 地图项目：新建空白地图（单边 1–32768，总格数 ≤134,217,728，12800×10240 可用）、调整地图尺寸（裁剪/扩展，自动备份）、重新载入、60 秒自动保存开关。大地图会占用大量浏览器/Java 内存，建议先用小图验证。
 - 大地图渐进加载：先读取 1/16 概览并立即显示（12800×10240 实测约 8 秒），随后后台顺序加载完整 heightmap/biomes/surfaces，完成后解锁编辑/保存（同图实测约 2 分 18 秒）。完整加载期间显示“加载细节”，禁止编辑，避免把概览数据写回地图。服务端提供 `/api/layers/:name/overview` 与 `/api/layers/:name/tile`；当前完整细节使用整层后台加载，因为测试环境逐瓦片请求反而更慢。
-- 地图备份：保存/新建/恢复前自动备份到 `map_source/gensokyo/backups/`，保留最近 20 份；可手动创建和恢复
+- 地图备份：保存/新建/恢复前自动备份到 `.agent/workspaces/gensokyo-author/source/backups/`，保留最近 20 份；可手动创建和恢复
 - 安全重新生成幻想乡维度：编辑器地图页的“安全重新生成维度”按钮或 `/touhou world gensokyo regenerate confirm` 只写入待处理标记；下次启动时在创建维度之前把旧 `world/dimensions/reverie_dreams/gensokyo` 整体移动到 `world/backups/gensokyo-regenerate-*`，再由当前 map.json 重新生成。启动前会检查 `playerdata`，如果有玩家的存档位置仍在幻想乡，会暂停并保留标记，避免把玩家生成到新地形里。使用 `/touhou world gensokyo regenerate status` 查看状态，使用 `/touhou world gensokyo regenerate cancel` 取消计划。该功能由 `GensokyoFeature.ENABLED` 控制（当前 true，所有环境注册），需要 gamemaster 权限。
 - 多人协作（MVP）：SSE 在线列表、2D/3D 远程光标、地形和地下覆盖同步、结构/出生点/调色板/地形全局参数同步、事件回放、保存/重置通知。
 - 地形协作锁：笔刷等待申请成功再绘制，拖动沿途申请，5 秒续租、20 秒过期；服务端整笔校验持锁状态，拒绝无锁、过期锁、越界提交。确认提交后才释放锁；失败会回滚本地预览。矩形、地形粘贴、地形撤销/重做也走此流程。
 - 保存版本协议：保存前 `POST /api/save/begin` 携带 `baseRevision`；服务端校验当前 live revision，并用 60 秒保存会话把 `map.json`、三个 `.bin` 图层和 `underground.json` 先写入 `.save-staging/<token>`，`POST /api/save/commit` 时统一替换。提交期间拒绝新的地形/元数据操作；并发保存、过期 revision、保存期间被他人修改都会返回 409 并丢弃 staging。保存成功后 revision +1，并广播统一 checkpoint。
-- 版本号：`map.json` 不写入编辑器 revision；已提交 revision 持久化在 `map_source/gensokyo/.editor-revision.json`。`GET /api/map` 同时返回 `revision`（磁盘检查点）和 `liveRevision`（含尚未保存的协作操作）。地形/地下/元数据操作都会推进 live revision；元数据使用增量 + 基线值合并，并发同项冲突时保留服务器版本。
+- 版本号：`map.json` 不写入编辑器 revision；已提交 revision 持久化在 `.agent/workspaces/gensokyo-author/source/.editor-revision.json`。`GET /api/map` 同时返回 `revision`（磁盘检查点）和 `liveRevision`（含尚未保存的协作操作）。地形/地下/元数据操作都会推进 live revision；元数据使用增量 + 基线值合并，并发同项冲突时保留服务器版本。
 - 旧版直接 `PUT /api/map` 仅保留给单机/脚本；只要有协作连接就会被拒绝。编辑器本身始终走保存会话。
 - 协作连接丢失时暂停协作绘制；全局元数据撤销/重做在协作期间暂时禁用。结构/元数据现在按锚点/字段增量合并，同项并发冲突保留服务器版本并记录；保存仍纳入版本协议，但不能视为生产级多人系统。
 - 自动测试：`node --test world-editor-web/collaboration-locks.test.mjs world-editor-web/save-protocol.test.mjs world-editor-web/regeneration.test.mjs`（锁、保存协议和重生成 API 测试都使用独立端口；保存/重生成测试使用临时地图目录和临时世界目录，不写仓库地图或世界）。

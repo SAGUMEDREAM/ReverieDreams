@@ -3,6 +3,8 @@ package cc.thonly.reverie_dreams.fabric.datagen;
 import cc.thonly.reverie_dreams.block.nature.OrbOreBlock;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.board.BoardKind;
+import cc.thonly.reverie_dreams.block.kitchen.PlatedFoods;
+import cc.thonly.reverie_dreams.block.kitchen.PlatedDrinks;
 import cc.thonly.reverie_dreams.block.decor.RecordPlayerBlock;
 import cc.thonly.reverie_dreams.board.BoardPosition;
 import cc.thonly.reverie_dreams.advancement.AdvancementIcons;
@@ -66,6 +68,10 @@ public class ModelProvider extends AbstractModelProvider {
 
     @Override
     protected void standaloneModels(Map<Identifier, ClientItem> standaloneModels) {
+        PlatedDrinks.MODELS.values().forEach(id -> addStandaloneModel(standaloneModels, id,
+                new ClientItem(ItemModelUtils.plainModel(id.withPrefix("block/")), ClientItem.Properties.DEFAULT)));
+        PlatedFoods.MODELS.values().forEach(id -> addStandaloneModel(standaloneModels, id,
+                new ClientItem(ItemModelUtils.plainModel(id.withPrefix("block/")), ClientItem.Properties.DEFAULT)));
         addStandaloneModels(standaloneModels, boardDisplayModels());
         addStandaloneModels(standaloneModels, SpellcardItemModels.standaloneModels());
         var defaults = ClientItem.Properties.DEFAULT;
@@ -188,6 +194,7 @@ public class ModelProvider extends AbstractModelProvider {
         RedstoneBlockStates.createSignalCS(blockStateModelGenerator, RDBlocks.REMOTE_CLIENT.asBlock());
         RedstoneBlockStates.createSignalCS(blockStateModelGenerator, RDBlocks.REMOTE_SERVER.asBlock());
         RedstoneBlockStates.createSignalCS(blockStateModelGenerator, RDBlocks.SPEAKER.asBlock());
+        DirtPathSlabModels.generate(blockStateModelGenerator);
         Identifier moistFarmland = Identifier.withDefaultNamespace("block/farmland_moist");
         blockStateModelGenerator.blockStateOutput.accept(MultiVariantGenerator.dispatch(
                 RDBlocks.PADDY_FIELD.asBlock(), plainVariant(moistFarmland)));

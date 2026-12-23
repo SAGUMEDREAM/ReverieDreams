@@ -500,7 +500,7 @@ public abstract class BaseNPCLikeEntity extends AbstractNPCEntity implements Ran
     }
 
     public void setWorkMode(NPCWorkMode workMode) {
-        if (!NPCWorkModes.canAssign(workMode) || Objects.equals(this.workMode, workMode)) {
+        if (!NPCWorkModes.canAssign(workMode, level()) || Objects.equals(this.workMode, workMode)) {
             return;
         }
 

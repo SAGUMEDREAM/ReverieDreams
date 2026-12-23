@@ -40,6 +40,15 @@ class GensokyoLodSamplerTest {
         field.set(target, map);
     }
 
+    @Test void lookAheadSkipsStationaryAndDiscontinuousMotion() {
+        var current = new BlockPos(10, 100, -10);
+        assertNull(GensokyoMapInstaller.lookAhead(null, current, 12));
+        assertNull(GensokyoMapInstaller.lookAhead(current.above(), current, 12));
+        assertNull(GensokyoMapInstaller.lookAhead(current.offset(129, 0, 0), current, 12));
+        assertEquals(new BlockPos(234, 100, -122),
+                GensokyoMapInstaller.lookAhead(new BlockPos(6, 95, -8), current, 12));
+    }
+
     @Test void spansCoverFullHeightAndMatchGeneratedChunks() throws Exception {
         var map = GensokyoOreGenerationTest.map(1050, 0, Map.of());
         map.surfaces()[map.index(50, 50)] = 1;
@@ -52,6 +61,7 @@ class GensokyoLodSamplerTest {
         assertEquals(accessor.getMinY(), sampler.minY());
         assertEquals(accessor.getHeight(), sampler.height());
         var factory = PalettedContainerFactory.create(GensokyoOreGenerationTest.registries);
+        var cursor = map.columns();
         for (var position : List.of(new ChunkPos(3, 3), new ChunkPos(5, 5), new ChunkPos(-1, 4))) {
             var chunk = chunk(position, accessor, factory);
             generator.fillFromNoise(null, null, null, chunk).join();
@@ -60,6 +70,10 @@ class GensokyoLodSamplerTest {
                     int x = position.getMinBlockX() + localX;
                     int z = position.getMinBlockZ() + localZ;
                     var column = sampler.sample(x, z);
+                    var batch = new java.util.ArrayList<GensokyoLodSampler.Span>();
+                    sampler.forEachSpan(x, z, cursor, (bottom, top, state) ->
+                            batch.add(new GensokyoLodSampler.Span(bottom, top, state)));
+                    assertEquals(column.spans(), batch);
                     int expectedBottom = accessor.getMinY();
                     for (var span : column.spans()) {
                         assertEquals(expectedBottom, span.bottomY(), "contiguous spans at " + x + "," + z);

@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuType;
 import cc.thonly.reverie_dreams.item.IngredientStack;
+import cc.thonly.reverie_dreams.item.danmaku.BoundDanmaku;
 import cc.thonly.reverie_dreams.item.danmaku.DanmakuItem;
 import cc.thonly.reverie_dreams.item.template.SpellCardTemplateItem;
 import cc.thonly.reverie_dreams.recipe.BaseRecipeType;
@@ -155,6 +156,10 @@ public class StrengthTableRecipeType extends BaseRecipeType<StrengthTableRecipe>
         if (offStack.isEmpty()) return new Upgrade(null, UpgradeStatus.MISSING_MATERIAL);
         Item mainItem = mainStack.getItem();
         Item offItem = offStack.getItem();
+        if (offItem instanceof DanmakuItem && BoundDanmaku.canBind(mainStack, offStack)) {
+            mainStack.set(RDDataComponentTypes.BOUND_DANMAKU.value(), ItemStackTemplate.fromNonEmptyStack(offStack));
+            return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY, Fee.BIND);
+        }
         boolean isDanmakuItem = mainItem instanceof DanmakuItem;
         boolean isSpellCardTemplate = offItem instanceof SpellCardTemplateItem;
         boolean isSpeedItem = RDItems.SPEED_FEATHER.value() == offItem;
@@ -171,7 +176,7 @@ public class StrengthTableRecipeType extends BaseRecipeType<StrengthTableRecipe>
                 } else {
                     mainStack.remove(RDDataComponentTypes.DANMAKU_TRAJECTORY_CONFIG.value());
                 }
-                return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY);
+                return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY, Fee.TEMPLATE);
             }
         }
         if (isDanmakuItem && isSpeedItem) {
@@ -183,7 +188,7 @@ public class StrengthTableRecipeType extends BaseRecipeType<StrengthTableRecipe>
                 mainStack.set(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), component
                         .withSpeed(sum)
                         .withSpeedVersion(DanmakuProperties.CURRENT_SPEED_VERSION));
-                return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY);
+                return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY, Fee.SPEED);
             }
             return new Upgrade(null, UpgradeStatus.LIMIT);
         }
@@ -193,7 +198,7 @@ public class StrengthTableRecipeType extends BaseRecipeType<StrengthTableRecipe>
             int sum = count + 1;
             if (sum < MAX_COUNT) {
                 mainStack.set(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), component.withCount(sum));
-                return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY);
+                return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY, Fee.COUNT);
             }
             return new Upgrade(null, UpgradeStatus.LIMIT);
         }
@@ -202,7 +207,7 @@ public class StrengthTableRecipeType extends BaseRecipeType<StrengthTableRecipe>
             float sum = component.damage() + 0.25f;
             if (sum < MAX_DAMAGE) {
                 mainStack.set(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), component.withDamage(sum));
-                return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY);
+                return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY, Fee.DAMAGE);
             }
             return new Upgrade(null, UpgradeStatus.LIMIT);
         }
@@ -211,7 +216,42 @@ public class StrengthTableRecipeType extends BaseRecipeType<StrengthTableRecipe>
 
     public enum UpgradeStatus { READY, MISSING_SUBJECT, MISSING_MATERIAL, INVALID, LIMIT }
 
-    public record Upgrade(IngredientStack output, UpgradeStatus status) { }
+    public record Upgrade(IngredientStack output, UpgradeStatus status, Fee fee) {
+        private Upgrade(IngredientStack output, UpgradeStatus status) {
+            this(output, status, Fee.NONE);
+        }
+    }
+
+    public enum Fee {
+        NONE(0), SPEED(1), DAMAGE(1), TEMPLATE(1), COUNT(2), BIND(2);
+
+        private final int levels;
+
+        Fee(int levels) {
+            this.levels = levels;
+        }
+
+        public int cost(boolean creative) {
+            return creative ? 0 : levels;
+        }
+
+        public boolean canAfford(int available, boolean creative) {
+            return this != NONE && available >= cost(creative);
+        }
+
+        public boolean consume(ItemStack subject, ItemStack material, int available, boolean creative,
+                               java.util.function.IntConsumer changeLevels) {
+            if (subject.isEmpty() || material.isEmpty() || !canAfford(available, creative)) {
+                return false;
+            }
+            subject.shrink(1);
+            material.shrink(1);
+            if (!creative) {
+                changeLevels.accept(-levels);
+            }
+            return true;
+        }
+    }
 
     @Override
     public Boolean isMatch(IngredientStack input, IngredientStack recipe) {

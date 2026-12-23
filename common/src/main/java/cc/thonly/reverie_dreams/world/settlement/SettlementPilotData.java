@@ -278,6 +278,7 @@ public final class SettlementPilotData extends SavedData {
     }
 
     public static boolean assign(Mob mob, Identifier settlement, Identifier role, @Nullable BlockPos bedHead) {
+        if (mob instanceof HumanEntity human && human.isChild()) return false;
         if (!(mob.level() instanceof ServerLevel level)
                 || !(mob.getNavigation() instanceof SettlementGroundNavigation)
                 || !mob.isAlive() || (mob instanceof TamableAnimal animal && animal.isTame())) {

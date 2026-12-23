@@ -94,6 +94,66 @@ class NaturalSpawnRegionsTest {
         assertEquals(50, override.getAsJsonArray("regions").get(0).getAsJsonObject().get("buffer").getAsInt());
     }
 
+    @Test void revisionOneRetainsOverridesAndRemovalsAndTranslatesNewBuildingHeight() {
+        var config = JsonParser.parseString("""
+                {"default_revision":1,"regions":[{"id":"aki_sisters_residence","dimension":"test:one",
+                  "vertices":[[0,0],[1,0],[1,1]],"buffer":8}]}
+                """).getAsJsonObject();
+        var original = config.deepCopy();
+        var defaults = JsonParser.parseString("""
+                {"default_revision":2,"gensokyo_sea_level":640,"regions":[
+                  {"id":"human_village","dimension":"test:one","vertices":[[0,0],[1,0],[1,1]]},
+                  {"id":"three_fairies_new_house","dimension":"test:one","vertices":[[0,0],[1,0],[1,1]]},
+                  {"id":"aki_sisters_residence","dimension":"test:one","vertices":[[0,0],[1,0],[1,1]]},
+                  {"id":"myouren_temple","dimension":"reverie_dreams:gensokyo",
+                   "vertices":[[0,0],[1,0],[1,1]],"min_y":663,"max_y":736}]}
+                """).getAsJsonObject();
+        assertTrue(NaturalSpawnRegions.upgradeDefaults(config, defaults));
+        assertFalse(NaturalSpawnRegions.upgradeDefaults(config, defaults));
+        var regions = config.getAsJsonArray("regions");
+        assertEquals(2, regions.size());
+        assertEquals(original.getAsJsonArray("regions").get(0), regions.get(0));
+        assertEquals(1047, regions.get(1).getAsJsonObject().get("min_y").getAsInt());
+        var temple = NaturalSpawnRegions.parse(NaturalSpawnRegions.heightsIn(config, 640)).getLast();
+        assertEquals(663, temple.minY());
+        assertEquals(736, temple.maxY());
+    }
+
+    @Test void interiorMaskSurvivesCodecAndHeightTranslationWithoutProtectingAdjacentCells() {
+        var bits = new java.util.BitSet();
+        bits.set(2 * 12 + 4 + 3);
+        var volume = new SpawnVolume(-5, 10, 4, 3, bits);
+        bits.clear();
+        var encoded = SpawnVolume.CODEC.encodeStart(JsonOps.INSTANCE, volume).getOrThrow();
+        var decoded = SpawnVolume.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
+        assertTrue(decoded.contains(new BlockPos(-2, 102, 11), 100));
+        assertTrue(decoded.contains(new BlockPos(-2, 62, 11), 60));
+        assertFalse(decoded.contains(new BlockPos(-2, 61, 11), 60));
+        assertFalse(decoded.contains(new BlockPos(-3, 62, 11), 60));
+        assertFalse(decoded.contains(new BlockPos(-6, 62, 12), 60));
+        encoded.getAsJsonObject().addProperty("gzip_bits", "malformed");
+        assertTrue(SpawnVolume.CODEC.parse(JsonOps.INSTANCE, encoded).error().isPresent());
+    }
+
+    @Test void generatedHomesIncludeAtticButDoNotChangeTheMansion() throws java.io.IOException {
+        try (var input = getClass().getResourceAsStream("/data/reverie_dreams/regions.json")) {
+            assertNotNull(input);
+            var defaults = JsonParser.parseString(new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+            var regions = NaturalSpawnRegions.parse(defaults.getAsJsonObject());
+            var home = regions.stream().filter(r -> r.id().equals("aki_sisters_residence")).findFirst().orElseThrow();
+            var level = Identifier.parse("reverie_dreams:gensokyo");
+            var zombie = Identifier.parse("minecraft:zombie");
+            int x = 5879, z = 5630; // Covered air above a solid floor in the upper roof.
+            assertTrue(home.matches(level, new BlockPos(x, 735, z), zombie, MobCategory.MONSTER));
+            assertTrue(home.matches(level, new BlockPos(x, 742, z), Identifier.parse("test:hostile"), MobCategory.MONSTER));
+            assertFalse(home.matches(level, new BlockPos(x, 743, z), zombie, MobCategory.MONSTER));
+            assertFalse(home.matches(level, new BlockPos(x, 711, z), zombie, MobCategory.MONSTER));
+            assertFalse(home.matches(level, new BlockPos(5863, 735, z), zombie, MobCategory.MONSTER));
+            assertFalse(regions.stream().anyMatch(r -> r.id().equals("scarlet_devil_mansion")));
+            assertFalse(NaturalSpawnRegions.contains(regions, level, 4540, 7398));
+        }
+    }
+
     @Test void jsonRegionsOverlapAndMatchTheirDimension() {
         var regions=NaturalSpawnRegions.parse(JsonParser.parseString("""
             {"regions":[

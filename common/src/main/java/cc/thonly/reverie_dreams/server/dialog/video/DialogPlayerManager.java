@@ -53,17 +53,22 @@ public class DialogPlayerManager {
         }
     }
 
+    public static boolean canStartBadApple(ServerPlayer player) {
+        if (!DialogFiles.badAppleReady()) return false;
+        DialogPlayer current = getPlayerInstance(player.getUUID().toString());
+        return current == null || current.getPlayer() != player || !current.isPlayingBadApple();
+    }
+
     public static synchronized DialogPlayer play(ServerPlayer player, String filename, @Nullable SoundEvent soundEvent) {
+        if (BadAppleVideo.NAME.equals(filename) && !canStartBadApple(player)) return null;
         if (DialogFiles.contain(filename)) {
             DialogFiles.Entry entry = DialogFiles.getEntry(filename);
-            if (!LOADED.getOrDefault(filename, false)) {
-                LOADED.put(filename, true);
-                String uid = UUID.randomUUID().toString();
-                FILENAME2UID.put(filename, uid);
-                entry = DialogFiles.add(new DialogFiles.Entry(filename, uid));
-            }
             if (entry == null) {
-                return null;
+                String uid = UUID.randomUUID().toString();
+                entry = DialogFiles.add(new DialogFiles.Entry(filename, uid));
+                if (entry == null) return null;
+                LOADED.put(filename, true);
+                FILENAME2UID.put(filename, uid);
             }
             DialogPlayer dialogPlayer = new DialogPlayer(player, entry, soundEvent);
             dialogPlayer.start();

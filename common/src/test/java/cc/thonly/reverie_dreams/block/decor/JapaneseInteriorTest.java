@@ -283,6 +283,7 @@ class JapaneseInteriorTest {
     }
     private static class FixtureWorld extends ServerLevel {
         Map<BlockPos, BlockState> states; List<SeatEntity> entities;
+        @Override public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) { return null; }
         private FixtureWorld() { super(null, null, null, null, null, null, false, 0, List.of(), false); }
         @Override public BlockState getBlockState(BlockPos pos) { return states.getOrDefault(pos, Blocks.AIR.defaultBlockState()); }
         @Override public boolean setBlock(BlockPos pos, BlockState state, int flags) { states.put(pos.immutable(), state); return true; }

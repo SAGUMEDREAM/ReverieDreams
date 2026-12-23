@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.weapon;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
 import cc.thonly.reverie_dreams.item.base.SwordItem;
@@ -32,8 +33,9 @@ public class HoraiDamaNoEdaItem extends SwordItem {
         if (!world.isClientSide() && user instanceof ServerPlayer player) {
             ServerLevel serverWorld = (ServerLevel) world;
 
-            float pitch = user.getXRot();
-            float yaw = user.getYRot();
+            var aim = DanmakuCombat.Aim.from(user, user.getEyePosition());
+            float pitch = aim.pitch();
+            float yaw = aim.yaw();
             DelayedTask.repeat(world.getServer(), 3, 5, () -> {
                 DanmakuEntity center = spawnFireball(serverWorld, player, pitch, yaw);
                 spawnFireball(serverWorld, player, pitch, yaw - 10);

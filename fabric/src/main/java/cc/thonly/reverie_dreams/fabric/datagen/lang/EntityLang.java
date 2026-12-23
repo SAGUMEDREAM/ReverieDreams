@@ -24,6 +24,7 @@ public interface EntityLang {
         builder.add(RDEntityTypes.NIGHTMARE_GUARDIAN.value(), "黯梦守卫");
         builder.add(RDEntityTypes.NPC_SIMPLE_ENTITY.value(), "幻想乡角色");
         builder.add(RDEntityTypes.GENSOKYO_NPC.value(), "幻想乡居民");
+        builder.add(RDEntityTypes.OLD_CAPITAL_RESIDENT.value(), "旧都鬼族居民");
         builder.add(RDEntityTypes.NPC_PROTOTYPE_TARGET.value(), "训练靶");
         builder.add(RDEntityTypes.DANMAKU.value(), "弹幕");
         builder.add(RDEntityTypes.KNIFE.value(), "飞刀");
@@ -92,7 +93,7 @@ public interface EntityLang {
         addRole(builder, NPCRoleTypes.REMILIA, "蕾米莉亚·斯卡蕾特", "刷怪蛋");
         addRole(builder, NPCRoleTypes.FLANDRE, "芙兰朵露·斯卡蕾特", "刷怪蛋");
         addRole(builder, NPCRoleTypes.LETTY_WHITEROCK, "蕾蒂·霍瓦特洛克", "刷怪蛋");
-        addRole(builder, NPCRoleTypes.CHEN, "八云橙", "刷怪蛋");
+        addRole(builder, NPCRoleTypes.CHEN, "橙", "刷怪蛋");
         addRole(builder, NPCRoleTypes.ALICE, "爱丽丝·玛格特罗依德", "刷怪蛋");
         addRole(builder, NPCRoleTypes.LILY_WHITE, "莉莉白", "刷怪蛋");
         addRole(builder, NPCRoleTypes.LUNASA_PRISMRIVER, "露娜萨·普莉兹姆利巴", "刷怪蛋");

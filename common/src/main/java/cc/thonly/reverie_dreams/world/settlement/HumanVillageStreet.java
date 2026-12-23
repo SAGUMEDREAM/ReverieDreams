@@ -95,10 +95,10 @@ public final class HumanVillageStreet {
         return switch (resident.slot) {
             case 0 -> new SettlementPilotData.Routine(1000, 12000, null);
             case 1 -> new SettlementPilotData.Routine(600, 12500, null);
-            case 2 -> new SettlementPilotData.Routine(1600, 10800, null);
-            case 3 -> new SettlementPilotData.Routine(2300, 11600, null);
-            case 4 -> new SettlementPilotData.Routine(3100, 12800, null);
-            case 5 -> new SettlementPilotData.Routine(3900, 13600, null);
+            case 2 -> new SettlementPilotData.Routine(700, 10800, null);
+            case 3 -> new SettlementPilotData.Routine(800, 11600, null);
+            case 4 -> new SettlementPilotData.Routine(850, 12800, null);
+            case 5 -> new SettlementPilotData.Routine(950, 13600, null);
             default -> throw new IllegalArgumentException("Street slot outside [0,5]");
         };
     }

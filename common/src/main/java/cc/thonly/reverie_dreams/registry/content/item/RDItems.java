@@ -140,6 +140,12 @@ public class RDItems {
             new Item.Properties().stacksTo(16));
     public static final ItemDelegate DREAM_SPOOL = registerItem("dream_spool", DreamSpoolItem::new,
             new Item.Properties().stacksTo(1));
+    public static final ItemDelegate TENGU_CHARM = registerItem("tengu_charm", Item::new,
+            new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final ItemDelegate GRAZE_BELL = registerItem("graze_bell", Item::new,
+            new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final ItemDelegate HAKUREI_RIBBON = registerItem("hakurei_ribbon", Item::new,
+            new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
     public static final ItemDelegate DREAM_STEP = registerItem("dream_step", DreamStepItem::new,
             dreamStepProperties(Rarity.UNCOMMON));
     public static final ItemDelegate NIGHTMARE_CRYSTAL = registerItem("nightmare_crystal", Item::new,

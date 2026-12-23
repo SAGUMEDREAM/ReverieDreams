@@ -85,7 +85,14 @@ class RadioTest {
         try{await(()->attempts.size()>=7,6000);assertTrue(attempts.get(6)-attempts.get(5)>=TimeUnit.MILLISECONDS.toNanos(500),"Six consecutive failures must reach the final backoff tier");assertEquals(0,radio.framesDecoded());assertEquals(8820,radio.read(8820).remaining());}
         finally{radio.close();server.stop(0);}await(()->!radio.workerAlive(),2000);
     }
-    static byte[] fixture() throws IOException {return Files.readAllBytes(Path.of(System.getProperty("reverie.radio.fixture")));}
+    static byte[] fixture() throws IOException {
+        String override=System.getProperty("reverie.radio.fixture");
+        if(override!=null)return Files.readAllBytes(Path.of(override));
+        try(var input=RadioTest.class.getResourceAsStream("/audio/radio-tone.mp3")){
+            assertNotNull(input,"Bundled generated MP3 fixture");
+            return input.readAllBytes();
+        }
+    }
     static void await(BooleanSupplier condition,long millis) throws Exception {long end=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(millis);while(!condition.getAsBoolean()&&System.nanoTime()<end)Thread.sleep(10);assertTrue(condition.getAsBoolean(),"Timed out");}
     @Test void failedHttpResponseReconnectsAndRealMp3DecodesToMonoPcm() throws Exception {
         byte[] mp3=fixture();var requests=new AtomicInteger();var server=HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(),0),0);

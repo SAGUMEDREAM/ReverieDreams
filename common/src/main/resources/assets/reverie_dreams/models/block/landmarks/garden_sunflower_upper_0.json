@@ -2,139 +2,430 @@
   "ambientocclusion": false,
   "textures": {
     "particle": "minecraft:block/sunflower_front",
-    "cross": "minecraft:block/sunflower_top",
-    "back": "minecraft:block/sunflower_back",
-    "front": "minecraft:block/sunflower_front"
+    "plant": "reverie_dreams:block/landmarks/field_sunflowers"
   },
   "elements": [
     {
-      "from": [
-        0.8,
-        0,
-        8
-      ],
-      "to": [
-        15.2,
-        8,
-        8
-      ],
-      "rotation": {
-        "origin": [
-          8,
-          8,
-          8
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": true
+      "name": "Stalk",
+      "from": [7, 0, 7],
+      "to": [9, 8, 9],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [0, 9, 0.5, 11],
+          "texture": "#plant"
+        },
+        "north": {
+          "uv": [0.25, 9, 0.75, 11],
+          "texture": "#plant"
+        },
+        "south": {
+          "uv": [0, 9, 0.5, 11],
+          "texture": "#plant"
+        },
+        "west": {
+          "uv": [1.5, 9, 2, 11],
+          "texture": "#plant"
+        },
+        "up": {
+          "uv": [0.25, 12.75, 0.75, 13.25],
+          "texture": "#plant"
+        },
+        "down": {
+          "uv": [0.25, 12.75, 0.75, 13.25],
+          "texture": "#plant"
+        }
+      }
+    },
+    {
+      "name": "Upright leaf sprout",
+      "from": [8, -1, 8],
+      "to": [8, 5, 15],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [14.25, 11.5, 12.5, 13],
+          "texture": "#plant"
+        },
+        "west": {
+          "uv": [14, 13.75, 15.75, 15.25],
+          "texture": "#plant"
+        }
       },
+      "rotation": {
+        "axis": "z",
+        "origin": [8, 0.5, 8],
+        "angle": 45
+      }
+    },
+    {
+      "name": "Wide leaf shoot",
+      "from": [1, 0.5, 8],
+      "to": [8, 6.5, 8],
+      "shade": false,
+      "faces": {
+        "south": {
+          "uv": [11.75, 14, 10, 15.5],
+          "texture": "#plant"
+        },
+        "north": {
+          "uv": [12.25, 14, 14, 15.5],
+          "texture": "#plant"
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "origin": [8, 2, 8],
+        "angle": -45
+      }
+    },
+    {
+      "name": "Receptacle",
+      "from": [7.625, 6, 6],
+      "to": [9.625, 10, 10],
+      "shade": false,
+      "faces": {
+        "west": {
+          "uv": [0, 12.5, 1, 13.5],
+          "texture": "#plant"
+        },
+        "north": {
+          "uv": [0, 12.5, 0.5, 13.5],
+          "texture": "#plant"
+        },
+        "south": {
+          "uv": [0, 12.5, 0.5, 13.5],
+          "texture": "#plant"
+        },
+        "up": {
+          "uv": [0, 12.5, 0.5, 13.5],
+          "texture": "#plant"
+        },
+        "down": {
+          "uv": [0, 12.5, 0.5, 13.5],
+          "texture": "#plant"
+        }
+      },
+      "rotation": {
+        "origin": [9, 8, 8],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "bract",
+      "from": [8.625, 3, 3],
+      "to": [8.625, 13, 13],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [10.5, 4, 13, 6.5],
+          "texture": "#plant"
+        },
+        "west": {
+          "uv": [13, 4, 10.5, 6.5],
+          "texture": "#plant"
+        }
+      },
+      "rotation": {
+        "origin": [9, 8, 8],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "halo",
+      "from": [9.375, 1, 1],
+      "to": [9.375, 15, 15],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [8, 0, 11.5, 3.5],
+          "texture": "#plant"
+        },
+        "west": {
+          "uv": [14.5, 7, 11, 10.5],
+          "texture": "#plant"
+        }
+      },
+      "rotation": {
+        "origin": [9, 8, 8],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "ray",
+      "from": [10.0625, 1, 1],
+      "to": [10.0625, 15, 15],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [0, 0, 3.5, 3.5],
+          "texture": "#plant"
+        },
+        "west": {
+          "uv": [3.5, 0, 0, 3.5],
+          "texture": "#plant"
+        }
+      },
+      "rotation": {
+        "origin": [9, 8, 8],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "Folded side petals",
+      "from": [9.55, 5.875, 0.5],
+      "to": [9.55, 10.875, 6.5],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [2.5, 7, 4, 8.25],
+          "texture": "#plant"
+        },
+        "west": {
+          "uv": [4, 7, 2.5, 8.25],
+          "texture": "#plant"
+        }
+      },
+      "rotation": {
+        "origin": [9.55, 8.375, 6.5],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "Folded tips",
+      "from": [10.31969458423695, 1.3818509943964798, 6],
+      "to": [10.31969458423695, 6.38185099439648, 10],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [5.25, 8.25, 4.25, 7],
+          "texture": "#plant"
+        },
+        "west": {
+          "uv": [4.25, 8.25, 5.25, 7],
+          "texture": "#plant"
+        }
+      },
+      "rotation": {
+        "origin": [10.31969458423695, 6.38185099439648, 8],
+        "axis": "z",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Folded side petals",
+      "from": [9.55, 5.875, 9.5],
+      "to": [9.55, 10.875, 15.5],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [4, 7, 2.5, 8.25],
+          "texture": "#plant"
+        },
+        "west": {
+          "uv": [2.5, 7, 4, 8.25],
+          "texture": "#plant"
+        }
+      },
+      "rotation": {
+        "origin": [9.55, 8.375, 9.5],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "Folded tips",
+      "from": [8.788960854776592, 10.077369124441628, 6],
+      "to": [8.788960854776592, 15.077369124441628, 10],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [4.25, 7, 5.25, 8.25],
+          "texture": "#plant"
+        },
+        "west": {
+          "uv": [5.25, 7, 4.25, 8.25],
+          "texture": "#plant"
+        }
+      }
+    },
+    {
+      "name": "Petal bases",
+      "from": [8.875, 5, 5],
+      "to": [9.875, 11, 11],
       "shade": false,
       "faces": {
         "north": {
-          "uv": [
-            0,
-            8,
-            16,
-            16
-          ],
-          "texture": "#cross"
+          "uv": [3.75, 11, 5.25, 11.25],
+          "texture": "#plant",
+          "rotation": 90
         },
         "south": {
-          "uv": [
-            0,
-            8,
-            16,
-            16
-          ],
-          "texture": "#cross"
-        }
-      }
-    },
-    {
-      "from": [
-        8,
-        0,
-        0.8
-      ],
-      "to": [
-        8,
-        8,
-        15.2
-      ],
-      "rotation": {
-        "origin": [
-          8,
-          8,
-          8
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": true
-      },
-      "shade": false,
-      "faces": {
-        "west": {
-          "uv": [
-            0,
-            8,
-            16,
-            16
-          ],
-          "texture": "#cross"
+          "uv": [3.75, 11, 5.25, 11.25],
+          "texture": "#plant",
+          "rotation": 90
         },
-        "east": {
-          "uv": [
-            0,
-            8,
-            16,
-            16
-          ],
-          "texture": "#cross"
+        "up": {
+          "uv": [3.75, 11.25, 5.25, 11.5],
+          "texture": "#plant",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [3.75, 11.25, 5.25, 11.5],
+          "texture": "#plant",
+          "rotation": 90
         }
-      }
-    },
-    {
-      "from": [
-        9.6,
-        -1,
-        1
-      ],
-      "to": [
-        9.6,
-        15,
-        15
-      ],
+      },
       "rotation": {
-        "origin": [
-          8,
-          8,
-          8
-        ],
+        "origin": [9, 8, 8],
         "axis": "z",
-        "angle": 22.5,
-        "rescale": true
-      },
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "Seed head",
+      "from": [9.875, 6, 5],
+      "to": [10.875, 10, 11],
       "shade": false,
       "faces": {
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#back"
+        "north": {
+          "uv": [0, 11.75, 1, 12],
+          "texture": "#plant",
+          "rotation": 90
         },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#front"
+        "south": {
+          "uv": [0, 11.75, 1, 12],
+          "texture": "#plant",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [0, 11.5, 1.5, 11.75],
+          "texture": "#plant",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [0, 11.5, 1.5, 11.75],
+          "texture": "#plant",
+          "rotation": 90
         }
+      },
+      "rotation": {
+        "origin": [9, 8, 8],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "Disk bevel",
+      "from": [9.875, 5, 6],
+      "to": [10.875, 6, 10],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [0, 11.75, 0.25, 12],
+          "texture": "#plant"
+        },
+        "south": {
+          "uv": [0, 11.75, 0.25, 12],
+          "texture": "#plant"
+        },
+        "down": {
+          "uv": [0, 11.5, 1, 11.75],
+          "texture": "#plant",
+          "rotation": 90
+        }
+      },
+      "rotation": {
+        "origin": [9, 8, 8],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "Disk bevel",
+      "from": [9.875, 10, 6],
+      "to": [10.875, 11, 10],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [0, 11.75, 0.25, 12],
+          "texture": "#plant"
+        },
+        "south": {
+          "uv": [0, 11.75, 0.25, 12],
+          "texture": "#plant"
+        },
+        "up": {
+          "uv": [0, 11.5, 1, 11.75],
+          "texture": "#plant",
+          "rotation": 90
+        }
+      },
+      "rotation": {
+        "origin": [9, 8, 8],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "Florets",
+      "from": [10.875, 4, 4],
+      "to": [10.875, 12, 12],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [6, 4, 8, 6],
+          "texture": "#plant"
+        }
+      },
+      "rotation": {
+        "origin": [9, 8, 8],
+        "axis": "z",
+        "angle": 22.5
       }
     }
-  ]
+  ],
+  "gui_light": "front",
+  "display": {
+    "gui": {
+      "rotation": [12, -65, 0],
+      "translation": [-0.5, 0, 0],
+      "scale": [0.96, 0.96, 0.96]
+    },
+    "ground": {
+      "rotation": [0, -90, 0],
+      "translation": [0, 2, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "fixed": {
+      "rotation": [0, 90, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.9, 0.9, 0.9]
+    },
+    "thirdperson_righthand": {
+      "rotation": [0, -65, 0],
+      "translation": [0, 3, 1],
+      "scale": [0.55, 0.55, 0.55]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [0, -115, 0],
+      "translation": [0, 3, 1],
+      "scale": [0.55, 0.55, 0.55]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, -118, 0],
+      "translation": [-1.6, 3.6, -1.6],
+      "scale": [0.42, 0.42, 0.42]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 62, 0],
+      "translation": [-1.6, 3.6, -1.6],
+      "scale": [0.42, 0.42, 0.42]
+    }
+  }
 }

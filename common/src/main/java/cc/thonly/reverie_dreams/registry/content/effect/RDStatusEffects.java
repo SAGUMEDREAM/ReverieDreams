@@ -23,9 +23,11 @@ public class RDStatusEffects {
     public static final MobEffectDelegate SEALED = register("sealed", () -> new OfudaSealEffect(true));
     public static final MobEffectDelegate SEAL_RESISTANCE = register("seal_resistance", () -> new OfudaSealEffect(false));
 
+    public static final MobEffectDelegate NIGHT_CLARITY = register("night_clarity", NightClarityEffect::new);
+
     public static void initialize() {
         RDMedicineEffects.initialize();
-        EFFECTS.addAll(List.of(EMPTY, ELIXIR_OF_LIFE, MENTAL_DISORDER, BACK_OF_LIFE, KANJU_KUSURI, ANTI_ALCOHOL, TIPSY, SEALED, SEAL_RESISTANCE));
+        EFFECTS.addAll(List.of(EMPTY, ELIXIR_OF_LIFE, MENTAL_DISORDER, BACK_OF_LIFE, KANJU_KUSURI, ANTI_ALCOHOL, TIPSY, SEALED, SEAL_RESISTANCE, NIGHT_CLARITY));
     }
 
     public static MobEffectDelegate register(String name, Supplier<MobEffect> supplier) {

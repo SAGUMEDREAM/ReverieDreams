@@ -107,6 +107,41 @@ class MagicMushroomTest {
         }
     }
 
+    @Test void groundFungiStayInSmallPatchesAcrossSpeciesAndSeeds() {
+        var registry = GensokyoForestPreviewExporter.registries();
+        for (String name : List.of("red_mushroom", "brown_mushroom", "blue_mushroom", "purple_mushroom")) {
+            var configured = registry.lookupOrThrow(Registries.CONFIGURED_FEATURE)
+                    .getOrThrow(GensokyoForestBootstrap.configured("gensokyo/fungi/" + name)).value();
+            for (int seed = 0; seed < 32; seed++) {
+                var world = new GensokyoTreeFeatureTest.MemoryWorld();
+                world.brightness = 0;
+                assertTrue(placeGroundFungi(world, configured, seed), name + " seed=" + seed);
+                assertTrue(world.states.size() >= 1 && world.states.size() <= 4,
+                        name + " must remain a small patch, got " + world.states.size());
+                assertTrue(world.states.keySet().stream().allMatch(p -> p.getY() == 64
+                        && Math.abs(p.getX()) <= 5 && Math.abs(p.getZ()) <= 5));
+            }
+            for (var soil : List.of(Blocks.DIRT_PATH, Blocks.FARMLAND, Blocks.WATER)) {
+                var world = new GensokyoTreeFeatureTest.MemoryWorld();
+                world.soil = soil.defaultBlockState();
+                assertFalse(placeGroundFungi(world, configured, 0), name + " on " + soil);
+                assertEquals(0, world.writes);
+            }
+            var boundary = new GensokyoTreeFeatureTest.MemoryWorld();
+            boundary.writable = p -> false;
+            assertFalse(placeGroundFungi(boundary, configured, 0));
+            assertEquals(0, boundary.writes);
+        }
+    }
+
+    private static boolean placeGroundFungi(GensokyoTreeFeatureTest.MemoryWorld world,
+            net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?> configured, int seed) {
+        return ((MagicForestFungiFeature) configured.feature()).place(new FeaturePlaceContext<>(Optional.empty(),
+                world.level, null, RandomSource.create(seed), ORIGIN,
+                (net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration) configured.config()));
+    }
+
+
     private static boolean place(GensokyoTreeFeatureTest.MemoryWorld world, boolean blue, int seed) {
         var configured = GensokyoForestPreviewExporter.registries().lookupOrThrow(Registries.CONFIGURED_FEATURE)
                 .getOrThrow(blue ? MagicMushroomBootstrap.HUGE_BLUE : MagicMushroomBootstrap.HUGE_PURPLE).value();

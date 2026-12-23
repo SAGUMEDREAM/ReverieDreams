@@ -28,7 +28,12 @@ public final class DanmakuRenderOptions implements ConfigData {
     }
 
     public static boolean spriteRendering() {
-        return batchOrbs() && AutoConfig.getConfigHolder(DanmakuRenderOptions.class).getConfig().spriteRendering;
+        return batchOrbs() && spriteRenderingPreference();
+    }
+
+    /** Stored preference, even when high performance rendering temporarily disables it. */
+    public static boolean spriteRenderingPreference() {
+        return options != null && AutoConfig.getConfigHolder(DanmakuRenderOptions.class).getConfig().spriteRendering;
     }
 
     public static void setSpriteRendering(boolean enabled) {

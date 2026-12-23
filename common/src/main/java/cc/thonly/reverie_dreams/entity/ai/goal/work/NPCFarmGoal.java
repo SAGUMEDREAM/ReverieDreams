@@ -97,9 +97,7 @@ public class NPCFarmGoal extends ScheduledWorkGoal {
                         && level.setBlockAndUpdate(pos, next),
                 stack -> {
                     NPCProduction.item(npc, "farm", stack);
-                    NPCWorkInventory.insert(npc.getInventory(), stack);
-                    if (!stack.isEmpty())
-                        Block.popResource(level, pos, stack);
+                    Block.popResource(level, pos, stack);
                 });
         if (result == FarmTransaction.Result.SUCCESS) {
             level.levelEvent(2001, pos, Block.getId(mature));

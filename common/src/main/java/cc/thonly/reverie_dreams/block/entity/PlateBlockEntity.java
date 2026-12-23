@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.block.entity;
 
 import cc.thonly.reverie_dreams.item.IngredientStack;
+import cc.thonly.reverie_dreams.block.kitchen.PlateBlock;
 import cc.thonly.reverie_dreams.proxy.ByModsPlatformProxy;
 import cc.thonly.reverie_dreams.registry.content.block.entity.RDBlockEntityTypes;
 import com.mojang.logging.LogUtils;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.block.Block;
 @Getter
 public class PlateBlockEntity extends BlockEntity {
     private IngredientStack item = IngredientStack.empty();
+    private IngredientStack drink = IngredientStack.empty();
     @Setter(lombok.AccessLevel.NONE)
     private @Nullable UUID restaurantBell;
     @Setter(lombok.AccessLevel.NONE)
@@ -46,6 +48,17 @@ public class PlateBlockEntity extends BlockEntity {
      */
     public void setItem(IngredientStack item) {
         setRestaurantDish(item, null, null);
+    }
+
+    /** The side serving never changes ownership of the restaurant dish. */
+    public void setDrink(IngredientStack drink) {
+        this.drink = normalizeContents(drink);
+        if (this.level instanceof ServerLevel server) {
+            BlockState state = getBlockState();
+            if (state.getValue(PlateBlock.HAS_DRINK) == this.drink.isEmpty())
+                server.setBlock(worldPosition, state.setValue(PlateBlock.HAS_DRINK, !this.drink.isEmpty()), Block.UPDATE_ALL);
+        }
+        publishChanges();
     }
 
     public void setRestaurantDish(IngredientStack item, @Nullable UUID bell, @Nullable UUID customer) {
@@ -101,6 +114,11 @@ public class PlateBlockEntity extends BlockEntity {
             this.item = IngredientStack.empty();
             Block.popResource(this.level, pos, stack);
         }
+        if (this.level instanceof ServerLevel && !this.drink.isEmpty()) {
+            var stack = this.drink.build();
+            this.drink = IngredientStack.empty();
+            Block.popResource(this.level, pos, stack);
+        }
         super.preRemoveSideEffects(pos, state);
     }
 
@@ -121,6 +139,7 @@ public class PlateBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput view) {
         super.loadAdditional(view);
+        this.drink = normalizeContents(view.read("Drink", IngredientStack.CODEC).orElseGet(IngredientStack::empty));
         Optional<IngredientStack> itemOptional = view.read("Item", IngredientStack.CODEC);
         this.item = normalizeContents(itemOptional.orElseGet(IngredientStack::empty));
         this.restaurantBell = this.item.isEmpty() ? null
@@ -144,6 +163,7 @@ public class PlateBlockEntity extends BlockEntity {
 
     private void writeContents(ValueOutput view) {
         view.store("Item", IngredientStack.CODEC, this.item);
+        if (!this.drink.isEmpty()) view.store("Drink", IngredientStack.CODEC, this.drink);
         view.putFloat("Yaw", this.yaw);
     }
 

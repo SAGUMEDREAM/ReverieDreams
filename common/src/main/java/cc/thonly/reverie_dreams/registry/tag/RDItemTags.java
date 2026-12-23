@@ -36,6 +36,7 @@ public class RDItemTags {
     public static final TagKey<Item> FOOD = of("food");
     public static final TagKey<Item> BEVERAGE = of("beverage");
     public static final TagKey<Item> ROLE_TAME_FOOD = of("role_tame_food");
+    public static final TagKey<Item> DANMAKU_SHOOTERS = of("danmaku_shooters");
     public static final TagKey<Item> DANMAKU_ITEM = of("danmaku_item");
     public static final TagKey<Item> DANMAKU_REPAIR_ACCEPTABLE_ITEM = of("danmaku_repair_acceptable");
     public static final TagKey<Item> REPLACEABLE_BLANK_PHOTOS = of("replaceable_blank_photos");

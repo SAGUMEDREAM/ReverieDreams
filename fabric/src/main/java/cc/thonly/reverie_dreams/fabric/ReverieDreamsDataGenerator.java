@@ -41,6 +41,7 @@ public class ReverieDreamsDataGenerator implements DataGeneratorEntrypoint {
         for (String locale : java.util.List.of("en_us", "zh_tw", "ja_jp")) {
             outputs.add(pack, (output, lookup) -> new cc.thonly.reverie_dreams.fabric.datagen.LocalizedLangProvider(output, lookup, locale));
         }
+        outputs.add(pack, RibbonSlotProvider::new);
         outputs.add(pack, ItemTagProvider::new);
         outputs.add(pack, BlockTagProvider::new);
         outputs.add(pack, BiomeTagProvider::new);

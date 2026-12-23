@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.entity.npc.work;
 
+import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import cc.thonly.reverie_dreams.entity.ai.work.WorkArea;
 import cc.thonly.reverie_dreams.entity.ai.work.WorkWorld;
 import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCFarmGoal;
@@ -171,9 +172,9 @@ public final class NPCWorkFeedback {
         if (current && demand != null && code.equals(demand.reason()))
             return supplyReport(npc, area, demand.accepts(), code);
         // Allow ordinary logistics to clear a full inventory rather than stopping the worker that unloads it.
-        if (code.equals("inventory_full") && config.npcWorkAutoLogistics) {
+        if (code.equals("inventory_full") && level.getGameRules().get(RDBuiltInGameRules.NPC_AUTO_LOGISTICS.value())) {
             var stores = StorageWorld.scan(level, area);
-            var settings = StorageSettings.from(config);
+            var settings = StorageSettings.from(config, level);
             for (int slot = 0; slot < Math.min(18, npc.getInventory().getContainerSize()); slot++) {
                 var stack = npc.getInventory().getItem(slot);
                 if (!npc.getSkillTask().protectsCargo(stack) && StoragePlanner.exportable(npc.getInventory(), slot, settings) > 0
@@ -185,7 +186,7 @@ public final class NPCWorkFeedback {
     }
 
     private static Report supplyReport(NPCSimpleEntity npc, WorkArea area, Predicate<ItemStack> wanted, String missing) {
-        boolean supply = ReverieDreams.config().npcWorkAutoLogistics && StorageWorld.scan((ServerLevel) npc.level(), area).stream()
+        boolean supply = ((ServerLevel) npc.level()).getGameRules().get(RDBuiltInGameRules.NPC_AUTO_LOGISTICS.value()) && StorageWorld.scan((ServerLevel) npc.level(), area).stream()
                 .filter(s -> s.rule().mode() == StorageRule.Mode.INPUT).anyMatch(s -> {
                     for (int i = 0; i < s.container().getContainerSize(); i++)
                         if (wanted.test(s.container().getItem(i)))

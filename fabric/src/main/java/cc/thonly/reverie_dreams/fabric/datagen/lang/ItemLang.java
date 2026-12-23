@@ -168,6 +168,9 @@ public interface ItemLang {
         builder.add(RDItems.DREAM_MIRROR.asItem(), "回景镜");
         builder.add(RDItems.DREAM_COCOON.asItem(), "梦茧");
         builder.add(RDItems.DREAM_SPOOL.asItem(), "缝梦梭");
+        builder.add(RDItems.TENGU_CHARM.asItem(), "天狗羽结");
+        builder.add(RDItems.GRAZE_BELL.asItem(), "擦弹铃");
+        builder.add(RDItems.HAKUREI_RIBBON.asItem(), "博丽飘带");
         builder.add(RDItems.DREAM_STEP.asItem(), "踏梦结");
         builder.add(RDItems.NIGHTMARE_CRYSTAL.asItem(), "魇晶");
         builder.add(RDItems.DIRECTED_DREAM_STEP.asItem(), "定向踏梦结");

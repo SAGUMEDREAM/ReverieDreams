@@ -1,101 +1,146 @@
 # 🌙 Gensokyo: Reverie of Lost Dreams - Changelog
 
-# 0.6.9+26.1.2
+# 1.0.0+26.1.2
 
-## World & Blocks
+## Gensokyo
 
-* Fixed premature decay at the edge of Itaya maple crowns by keeping foliage within natural log-support distance; all three maple species now use vanilla distance calculation and still decay after their supporting logs are removed.
-* Added default-on Zstd compression for complete Gensokyo terrain chunks while retaining Anvil `.mca` storage. Existing vanilla chunks remain readable and convert on save; disabling the setting restores vanilla writes while retaining Zstd reads. Other dimensions, entities and POI are unchanged. Zstd chunks require the mod's decoder.
-* Fixed Gensokyo Zstd chunk writes failing with C2ME by providing a functional per-region compression version for direct asynchronous compression calls.
-* Added Iroha Maple and Itaya Maple trees with complete wood sets: logs, wood, stripped variants, leaves, saplings, planks, stairs, slabs, doors, trapdoors, fences, fence gates, buttons, and pressure plates.
-* Added four-language names, recipes, loot tables, models, tags, sapling growth, and natural overworld forest generation for both maple species.
-* Filled the missing pressure plate variant in WoodBundle, giving all six wood types matching pressure plates, recipes, models, loot tables, tags, fuel values, and translations.
-* Refreshed the lemon wood palette: brighter golden log sides/tops, higher-contrast stripped logs, matching five-colour planks, doors, trapdoor, and door icon, collapsed rare stray shades from the wood textures, and a cleaned 9-colour lemon fruit leaf texture with binary alpha.
-* Added dream_crystal_ore to the shared c:ores tag.
+* Added a 12,800 脳 10,240 Gensokyo map with its own terrain, biomes, roads, rivers, caves, and landmarks.
+* Added the Gensokyo world preset.
+* Added and expanded locations across the Human Village, Old Hell, the Lunar Capital, and other parts of Gensokyo.
+* Added residences for the Aki sisters and Eternity Larva.
+* Adjusted landmark placement, foundations, entrances, and connecting paths.
+* Added streetlights, resting spots, shared spaces, residential courtyards, and small stalls to the Human Village.
+* Added stables, livestock pens, a chicken coop, and hay storage.
+* Added fixed Touhou NPCs at landmarks, with dialogue, activity boundaries, and a configuration option to disable them.
+* Added independent NPC portraits and expanded the character roster.
+* Fixed NPC station recovery after unloading or removal.
+* Reduced small mushroom density in the Magic Forest.
+* Adjusted wild boar, mushroom, bee, UFO, ice elemental, and aquatic mob spawning.
+* Added Zstd chunk compression for Gensokyo. Existing vanilla chunks remain readable; compressed chunks require the mod to load.
+* Fixed Zstd chunk saving with C2ME.
 
-## NPC & AI
-* Added AI world interaction tools: observe, follow, stay, move_to, and work.
-* Added owner, dimension, distance, alive-state, path, world-border, and chunk-loaded validation for AI orders.
-* Added a bounded tool-call loop for OpenAI-compatible providers, with world actions executed on the server thread.
-* Added persistent NPC skill tasks with list_skills, task_status, start_skill, and cancel_task.
-* Added go_to, follow_owner, wait_here, farm, fish, shear_sheep, breed_animals, smelt, sort_chests, and harvest_honey skills.
-* Skill tasks now pause when the owner is offline, in another dimension, or more than 32 blocks away, and resume when the owner returns.
-* Added skill selection, progress, pause, cancellation, and save/load persistence.
-* Added AI world interaction documentation.
+## Dream World & Moon
 
-## Weapons & Items
-* Added independent ThrownTouhouTrident entity types for NueTrident and Gungnir; vanilla trident rendering is no longer overridden.
-* Preserved trident loyalty, enchantment, pickup, water inertia, and foil behavior for the custom thrown entities.
-* Fixed Gungnir's thrown model direction and adjusted its scale, pitch, and forward offset.
-* Buffed the Throwing Knife: five-knife fan, all projectiles share the enhanced damage and speed, tighter spread, silver-weapon affinity including bonus damage against undead, proper held-item durability consumption, and volley-budget enforcement.
-* Reworked the Flower Parasol: right-click now starts a 2-second flower guard with Speed II and Resistance I, a 5-second cooldown, and front-facing projectile reflection/danmaku removal; its recipe now uses point instead of flint.
-* Added a mid-game Power of Nature altar recipe using a golden hoe core, sunflowers, roses, peonies, 16 fairy dust, bone meal, honeycomb, point, and power.
-* Fixed Power of Nature's right-click path not respecting its cooldown or consuming held-item durability.
-* Extended the Priest profession to levels 3-5 and increased Exorcism Paper rewards: level 2 offers 16 paper, level 3 offers 16 paper for 16 fairy dust and 8 copper, level 4 offers a Smite V / Unbreaking III silver sword, and level 5 offers 32 paper for 32 fairy dust and 1 gold coin.
-* Reworked Vaisravana's Pagoda into a two-mode relic: right-click fires an auto-aimed fan of golden lasers that ignite enemies and can shake loose coins, while sneak-right-click opens a 12-second pagoda domain that bombards nearby enemies and grants allied players Luck II, Strength I, and Fire Resistance.
-* Buffed the Jeweled Branch of Hourai: fireballs now deal 3 damage, travel faster, are larger, ignite for 3 seconds, and the cooldown is 5 seconds.
-* Magic Broom now deals bonus melee damage during a falling jump attack: 2 base plus 0.5 per block fallen, capped at 6 blocks; it does not trigger while grounded, in water, climbing, or elytra flying.
-* Added distinct magic attack effects to Magic Broom: a purple/cyan rune ring and spiral on normal hits, and a gold/magenta descending slash with an impact ring on jump attacks.
-* Wind-Blessing Gohei now has a 66% wind-charge chance in rain and a 10-second sneak-use Wind's Blessing ritual that costs 25% hunger, grants nearby non-hostile creatures Luck II for 3 minutes and Regeneration for 1.5 minutes, with a 360-second cooldown and alternating blue/green pentagram particles.
-* Enabled true three-dimensional flight for wild fairies, sunflower fairies, maid fairies, and ice fairies: they use FlyingPathNavigation and FlyingMoveControl, hover when idle, and return to the ground when sitting or leashed. Rabbit units remain ground-based. Fairy flight ignores fall damage.
-* Improved MaidYousei's danmaku accuracy: each shot now re-aims at the target's center with velocity lead, kunai and knife projectiles travel faster with tighter spread, and knife-display projectiles now actually fire.
-* Rebalanced the Crown of the Underworld altar recipe to require 16 Ghost Veil, 22 cherry leaves, 60 power, 1 netherite ingot, and 3 wither skeleton skulls around a golden helmet core.
-* Star danmaku now uses the synced ROLL angle for a smooth screen-plane 2D spin, billboarded to the camera like Touhou projectile stars.
-* Rewrote the Gensokyo Altar guide page with block-based directions (9×9 area, 4-block cardinal and 3-block diagonal pillars) and more natural wording across all four languages.
-* Removed the Vaisravanas Pagoda tooltip.
-* Added graze detection with RDSoundEvents.GRAZE: enemy projectiles check only the nearest player every other tick, each projectile can graze once, and a short per-player sound cooldown prevents audio spam. No entity-list scan is performed.
-* Added a 30% water-sprint speed bonus for NueTrident when held in the main or off hand.
-* Buffed Power of Nature: three volleys of five enlarged bubbles, increased damage, speed, and size, shorter cooldown, tighter aimed spread, and target-center aiming.
-* Added target validation and null safety for several danmaku weapons.
-* Reworked the Treasure Hunting Rod into a full ore-detection tool: ore ESP outlines are now actually visible through walls and colored per ore type (explicit colors for modded ores, tag-based fallback, neutral default), with a fallback chain from the outline color to the marker color.
-* Added full ore-vein scanning to the Treasure Hunting Rod: six-neighbour BFS vein grouping marks up to 12 blocks of the nearest vein plus one block per other vein (20 markers max), markers renew in place instead of stacking, expire after 100 ticks, vanish once the ore is mined, and are never saved to disk.
-* Added chat aggregation to the Treasure Hunting Rod: a find line with distance, offset, and ore name, a distribution line sorted by ore type counts, and an action-bar summary; hit sounds are pitched by distance and a low bass tone plays when a scan comes up empty.
-* Optimized Treasure Hunting Rod scanning to an 8 horizontal / 8 down / 4 up range in a single sweep with world-bounds checks, air skipping, and tag pre-filtering.
-* Reworked the deployed Bagua Furnace turret into a charge-burst magic cannon: a rest/charge/burst state machine (2-second tracking rest, 0.7-second charge that locks a predicted aim on the first frame and never re-corrects, 0.3-second burst firing two fan volleys of three big lasers each, tight ±2.5° then wide ±6°).
-* Buffed Bagua Furnace turret lasers from 3 to 4 damage; the ~3-second cycle yields about five bursts over the 15-second lifetime.
-* Added Bagua Furnace charge-up presentation: converging end-rod particles, a rising two-step charge sound, a BLAZE_SHOOT burst with a 12-segment end-rod beam and muzzle flame recoil, and a synced charge-progress value that scales the furnace by up to +15% while charging.
-* Bagua Furnace turret phase state is now persisted and loads back into the resting phase; the old constant-rate auto-fire loop and its 5-second loop sound were removed, while handheld usage stays unchanged.
-* Added the Oni Iron Bar (oni_iron_bar), an upgraded Iron Bar: 10 attack damage, 800 durability, and 1.4 knockback strength, repairable with oni horns via the iron_bar_materials tag, with its own altar recipe using an iron bar core.
-* Added the Oni Mask (oni_mask), a helmet that radiates an oni's intimidation: hostile monsters within 8 blocks gain Weakness I for 4 seconds every 2 seconds, and oni now regard the wearer as one of their own instead of attacking on sight; grown at the altar and repairable with oni horns through the oni_mask_materials tag.
-* Oni horns are now a repair material for the Iron Bar and Oni Iron Bar (iron_bar_materials) and the Oni Mask (oni_mask_materials).
-* Extended the Priest's level-4 trades: the priest now buys 2 oni horns for 8 silver coins.
+* Expanded the Dream World with new terrain, islands, ruins, crystal reefs, and exploration rewards.
+* Added dream travel items for reaching distant areas and returning to visited locations.
+* Added nightmare areas, sealed grounds, guardians, and nightmare crystal progression.
+* Updated dream materials, crystals, plants, and item textures.
+* Adjusted fairy spawning in the Dream World.
+* Reworked the Moon sky with a separate Sun and Earth, regional star brightness, and lunar-ocean sky effects.
 
-## Danmaku
-* Added explicit per-type hitbox scaling; large bubbles now have a larger collision box and sweep range.
-* Added per-type durability, cooldown, and hitbox attributes.
-* Rebalanced danmaku roles: bubble is a slower area option, bullet is high damage, note/rice/glowing fireball are faster low-damage options, and normal types remain sidegrades.
-* Fixed item-trajectory vertical coordinates, ring outward yaw, round yaw, and pattern pitch/plane orientation.
-* Added a separate 64-bullet per-use budget for item trajectories; NPC danmaku attacks now share the same limit.
-* Loot-generated trajectory templates now carry their serialized trajectory config.
-* Parameterized fan, bullet, round, ring, and pattern trajectories.
-* Added fan, ring_view, and ring_horizontal trajectory templates.
-* Added serialized danmaku_trajectory_config data with count, spread, radius, layers, spacing, forward, and face_outward; templates copy it through the Strengthening Table.
-* Added four-language names for the new trajectory templates and regenerated the Simplified Chinese language data.
+## Residents & NPCs
 
-## Fixes & Balance
-* Fixed ItemStackTemplateHelper returning a different data component from a template, which caused a ClassCastException between DanmakuProperties and DanmakuTrajectoryConfig during loot table loading.
-* Fixed Note danmaku reflection by respawning the reflected projectile with a fresh STG motion state instead of relying on delta movement that the motion engine overwrites.
-* Removed the Exorcism Paper tooltip.
-* Rebalanced Oni combat: tuned melee attack reach to 2.2–2.5 blocks based on ENTITY_INTERACTION_RANGE (down from the ~4.35 block inflated box), added a 10-tick attack windup and 35-tick recovery cooldown to allow dodging and counter-attacks.
-* Rebalanced the Iron Bar (IronBarItem): reduced knockback strength from 1.8 to 0.8 and removed forced vertical impulse to prevent infinite airborne juggle locks.
-* Fixed altar recipes consuming incorrect quantities of materials.
-* Rebalanced the enchanting table pool: reduced mod enchantment weights, raised early-level costs for Extermination, Moon Damage, and Danmaku Protection, and removed the peach-only Powerful enchantment from the table pool.
-* Hardened NPC partner archives, owner validation, and persisted work origins.
-* Fixed silver chest double-charging.
-* Fixed dialog cleanup, missing loot tables, and default role selection rules.
-* Added customer preference read-only dialog with server-side owner and distance validation.
-* Added fairy_dust, ghost_veil, and oni_horn, including 11 monster drop sources, models, textures, and translations.
-* Reworked the Exorcism Paper into a consumable attach/throw item with a 10-tick cooldown, undead/youkai/fairy targeting, 5 magic damage, weakness II, slowness II, glowing, boss control immunity, and player/pet protection.
-* Added the thrown Exorcism Paper entity with a 2.5-block purification radius, 100-tick lifetime, rendering, translations, and recipe output increased from 4 to 16; the item now stacks to 64.
-* Added the goblin to the youkai tag.
-* Rebalanced equipment tiers, altar weapons, special equipment, customer budgets, tavern prices, early enemies, silver weapons, danmaku, spell-card durability, and companion follow behavior.
-* Fixed the sprawling_earth music disc not playing: its OGG carried a theora video stream alongside the vorbis audio, which Minecraft's decoder rejects; re-muxed to a pure vorbis stream with a lossless audio copy.
-* Added a vine-grape drop: breaking a vanilla vine (minecraft:vine) with any hoe has a 10% chance to drop a grape, giving an early grape source before finding grape seeds.
-* Added crop reverse-decomposition recipes: every mod crop product (chili, cucumber, grape, onion, red beans, tomato, toon, white radish, sweet potato, broccoli) crafts back into 2 of its seeds; self-seeding soy beans are excluded.
-* Fixed the Danmaku Crafting Table rejecting every material: in 26.1.2 `ItemStack.is(Holder)` compares holders by identity (`TypedInstance.is(Holder)` simply does `typeHolder() == type`), so the custom `ItemDelegate`/`BlockDelegate` holders never equal the registry's `Holder.Reference`. The core, power, point, and recipe-creator slots therefore rejected everything and only dye could be inserted, so no recipe ever matched. Slot predicates now compare the real `Item` (`asItem()`), which fixes the reported "Danmaku crafting table just doesn't work".
-* Fixed the same holder-identity regression at other call sites: the Owner Stick now assigns an NPC owner again, milk grants Anti-Alcohol again, the Rokanken's attack behavior works again, and shears/paper now strip and bless the Blessed Spiritual Log.
-* Fixed PredicateSlot judging its predicate against `ItemStack.EMPTY`, which made anything placed into a predicate slot impossible to take back out; the predicate is now judged against the slot's current contents.
-* Fixed boats sinking when climbing a water slope: a boat drifting from lower water into higher water now steps up to the new surface instead of being pushed under.
+* Added residents tied to generated homes, with beds, daily routines, daytime outings, and nighttime rest.
+* Added professions, hunger, food purchases, household supplies, and trade between residents.
+* Resident wallets and supplies are separate from player coins and inventories.
+* Added player trading with residents, daily stock, purchase limits, and occasional rare goods.
+* Added shopkeepers and bookshops with real stock and coin storage.
+* Added hauling between assigned supply chests and shops, including recovery for interrupted deliveries.
+* Added street resident replacement and recovery.
+* Added farming routines, crop harvesting and replanting, and work sounds.
+* Added nighttime wandering and outdoor rest for residents without a home.
+* Improved navigation through doors, gates, and stairs, including leaving upstairs bedrooms and returning home.
+* Added a data-driven NPC quest system with dialogue conditions, stages, rewards, shared objectives, teams, and rotating activities. Story content is still being added.
+* Added AI world actions for observing, following, waiting, moving, and working.
+* Added persistent AI skill tasks for farming, fishing, shearing, breeding, smelting, sorting chests, and harvesting honey.
+* Skill tasks pause when their owner is offline, too far away, or in another dimension, and resume when the owner returns.
+* Improved NPC ownership checks, saved tasks, companion following, and customer preference menus.
+* Fairies can now fly freely, hover while idle, and land when sitting or leashed.
+* Improved maid fairy aiming and fixed knife projectiles not firing.
+
+## Blocks & Decoration
+
+* Added Iroha Maple and Itaya Maple trees, including saplings and complete wood sets.
+* Added natural forest generation for both maple species.
+* Fixed maple leaves decaying while still attached to a tree.
+* Added missing pressure plates for the existing wood sets.
+* Reworked lemon wood and fruit leaf textures.
+* Added Japanese building and decoration blocks, including tatami, shoji, fusuma, roof tiles, lanterns, low tables, kotatsu, tea sets, and storage furniture.
+* Updated furniture models, textures, collision shapes, and placement.
+* Added support for placing zabuton on slabs and bed surfaces while keeping the correct seat height.
+* Fixed zabuton interaction, removal, and piston movement on Polymer.
+* Added dream crystal ore to the shared ore tag.
+
+## Weapons & Equipment
+
+* Added separate thrown entities for Nue's Trident and Gungnir, preserving their enchantments and return behavior.
+* Fixed Gungnir's thrown model position and direction.
+* Nue's Trident now increases sprinting speed in water.
+* Throwing Knives now fire a tighter five-knife spread, with increased damage and speed and bonus damage against undead.
+* Reworked the Flower Parasol: right-click briefly grants Speed and Resistance, reflects frontal projectiles, and clears danmaku.
+* Added an altar recipe for Power of Nature and strengthened its bubble volleys.
+* Fixed Power of Nature ignoring cooldown and durability costs.
+* Reworked Vaisravana's Pagoda with aimed golden lasers and a sneak-use area attack that also buffs nearby allies.
+* Strengthened the Jeweled Branch of Hourai's fireballs.
+* Added a falling melee attack and new hit effects to the Magic Broom.
+* Wind-Blessing Gohei now has a higher wind-charge chance in rain and a sneak-use ritual that buffs nearby friendly creatures.
+* Reworked the Treasure Hunting Rod with visible ore outlines, vein detection, distance feedback, and markers that disappear when ore is mined.
+* Reworked the deployed Bagua Furnace into a charging laser turret with alternating fan volleys.
+* Added the Oni Iron Bar and Oni Mask. The mask weakens nearby hostile mobs and prevents oni from attacking the wearer on sight.
+* Oni horns can now repair iron bars and oni masks.
+* Reworked Exorcism Paper into a stackable thrown purification item, with increased recipe output.
+* Adjusted equipment tiers, altar recipes, special weapons, and enchantment availability.
+* Shortened oni melee reach and added attack windup and recovery.
+* Reduced Iron Bar knockback to prevent repeated airborne hits.
+* Added five Lunar weapon types: rifle, pistol, shotgun, submachine gun, and sniper rifle, each with matching magazines.
+* Added aiming, recoil, reload behavior, distinct gun sounds, and experience-based damage bonuses to Lunar weapons.
+* Reworked Rokanken and Hakuroken with charged dashes, sword waves, parries, purification, and dual-wield counters.
+* Fixed sword charging being interrupted by client state and gave the two swords independent cooldowns.
+* Added six ofuda types for home protection, sealing, warning, cleansing, guidance, and revealing youkai.
+* Updated Lunar Type 4 and Type 5 weapon models and UV mapping.
+* Updated dream item textures.
+
+## Danmaku & Combat
+
+* Added graze detection and sound feedback.
+* Added target locking with Alt + left-click while holding a supported danmaku weapon.
+* Added directional dashing with R and focused movement while sneaking. Dashing does not grant invulnerability.
+* Added per-type danmaku hitboxes, durability, and cooldowns, and adjusted projectile damage and speed.
+* Added configurable trajectory templates, including fan, view-aligned ring, and horizontal ring patterns.
+* Trajectory settings now carry over through loot templates and the Strengthening Table.
+* Fixed trajectory height, rotation, spread, and firing direction.
+* Added a 64-projectile limit per item use, also applied to NPC danmaku attacks.
+* Fixed Note danmaku reflection.
+* Updated projectile facing and star danmaku rotation.
+* Added client settings for danmaku display.
+* Fixed invalid targets and several projectile null errors.
+
+## Recipes, Trading & Drops
+
+* Extended priest trades through level 5, increased Exorcism Paper rewards, and added oni horn purchases.
+* Rebalanced monster coin drops, extra materials, and selected exploration chests.
+* Adjusted resident prices, buyback limits, and rare goods.
+* Added a chance to obtain grapes by breaking vines with a hoe.
+* Added recipes for turning crop products back into seeds.
+* Fixed altar recipes consuming the wrong material counts.
+* Fixed the Danmaku Crafting Table rejecting valid ingredients.
+* Fixed items becoming stuck in filtered inventory slots.
+* Fixed the Owner Stick, milk effects, Rokanken, and Blessed Spiritual Log interactions.
+* Fixed Silver Chests charging twice.
+* Fixed missing loot tables and several default role selection errors.
+
+## Compatibility & Other Fixes
+
+* Added Trinkets Updated support for Fabric and NeoForge, with the Polymer compatibility patch included in the Polymer module.
+* Fixed a client crash when rendering NPC held items with Bendable Cuboids and Player Animation Library.
+* Merged duplicate Reimu and Chimata Fumo entries while keeping aliases for old items and placed blocks.
+* Reorganized creative tabs, kitchenware, and decoration items.
+* Added Shift-to-expand item descriptions.
+* Updated translations and rewrote the Gensokyo Altar guide.
+* Fixed the Sprawling Earth music disc not playing.
+* Fixed boats sinking when entering higher water.
+
+## Map Tools
+
+* Added a browser-based Gensokyo map editor for terrain, biomes, surfaces, landmarks, and protected areas.
+* Added change previews, validation, save, undo, import, and synchronization tools.
+* Added CLI and MCP access for map authoring.
+
+## Notes
+
+* New buildings, streetlights, and village decorations appear in newly generated chunks; existing areas are not automatically rebuilt.
+* Resident routines, farming commutes, and the new combat controls are still being refined.
+* Quest tools are available, but this update does not include a complete story campaign.
 
 # 0.6.8+26.1.2
 * Removed the dependency on KeineAPI

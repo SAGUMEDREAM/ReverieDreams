@@ -170,10 +170,15 @@ public final class HumanEconomyData extends SavedData {
 
     /** A finite treasury funds each stable UUID once, even after death or unloaded reload. */
     public Account enroll(UUID id, BlockPos home, long now) {
+        return this.enroll(id, home, now, Profession.values()[Math.floorMod(id.hashCode(), Profession.values().length)]);
+    }
+
+    /** Authored farm families choose a crop job once; re-enrolment never changes an existing estate. */
+    public Account enroll(UUID id, BlockPos home, long now, Profession job) {
+        java.util.Objects.requireNonNull(job);
         var existing = this.accounts.get(id);
         if (existing != null) return existing;
         int grant = (int) Math.min(24, this.treasury);
-        var job = Profession.values()[Math.floorMod(id.hashCode(), Profession.values().length)];
         var a = new Account(home, job, grant, Map.of(HumanCommodity.BREAD, 2), List.of(), now, now - 24000, now, 0, false, Map.of());
         this.treasury -= grant; this.accounts.put(id, a); this.setDirty(); return a;
     }

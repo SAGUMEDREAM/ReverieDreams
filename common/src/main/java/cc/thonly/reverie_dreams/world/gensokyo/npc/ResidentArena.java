@@ -84,7 +84,11 @@ final class ResidentArena {
     }
 
     private record Round(DanmakuPatternRuntime pattern, ArmorStand opponent, long end, boolean lost,
-                         UUID session, ResidentDefinition.Trial trial) {
+                         UUID session, ResidentDefinition.Trial trial, SpellChallenge boss) {
+        void close() {
+            if (boss != null) boss.close();
+            else pattern.stopAndClear();
+        }
     }
 
     void load() {
@@ -127,7 +131,8 @@ final class ResidentArena {
             if (opponent == null) return false;
             opponent.setInvulnerable(!trial.defeatTarget());
             opponent.setNoGravity(true);
-            opponent.setCustomName(Component.literal("练习标靶"));
+            boolean boss = trial == SpellChallenge.TRIAL;
+            opponent.setCustomName(Component.literal(boss ? "符卡幻影" : "练习标靶"));
             opponent.setCustomNameVisible(true);
             opponent.setPos(Vec3.atBottomCenterOf(center.offset(0, 0, -3)));
             opponent.setYRot(0);
@@ -135,10 +140,15 @@ final class ResidentArena {
                 return false;
             }
 
-            var pattern = DanmakuPatternRuntime.castPhase(arena, opponent, opponent.getEyePosition(), player, trial.pattern());
-            if (pattern == null) return false;
-            active.put(id, new Round(pattern, opponent, (long) server.getTickCount() + trial.ticks(), false, session.id(), trial));
-            player.sendSystemMessage(Component.literal("试炼开始。坚持到计时结束。")
+            var pattern = boss ? null : DanmakuPatternRuntime.castPhase(arena, opponent, opponent.getEyePosition(), player, trial.pattern());
+            if (!boss && pattern == null) return false;
+            int now = server.getTickCount();
+            if (boss) player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, opponent.getEyePosition());
+            active.put(id, new Round(pattern, opponent, (long) now + trial.ticks(), false, session.id(), trial,
+                    boss ? new SpellChallenge(now) : null));
+            player.sendSystemMessage(Component.literal(boss
+                    ? "10 秒内手持弹幕武器，Alt + 左键锁定符卡幻影。保持锁定坚持三轮。无伤且不用 Bomb 可获奖励。"
+                    : "试炼开始。坚持到计时结束。")
                     .append(Component.literal(" [退出试炼]").withStyle(style ->
                             style.withClickEvent(new ClickEvent.RunCommand("/touhou challenge leave")))));
             return true;
@@ -182,7 +192,7 @@ final class ResidentArena {
         if (attacker != null && attacker.getType() == RDEntityTypes.NPC_PROTOTYPE_TARGET.get()
                 && attacker != round.opponent()) return true;
         if (!round.lost() && amount < player.getHealth() + player.getAbsorptionAmount()) return false;
-        active.put(id, new Round(round.pattern(), round.opponent(), round.end(), true, round.session(), round.trial()));
+        active.put(id, new Round(round.pattern(), round.opponent(), round.end(), true, round.session(), round.trial(), round.boss()));
         return true;
     }
 
@@ -220,7 +230,11 @@ final class ResidentArena {
             if (round == null && server.getTickCount() % 20 != 0) continue;
             if (round != null && !round.lost() && player.isAlive() && player.level() == arena
                     && inArena(player, center(recovery.slot()))) {
-                if (round.trial().defeatTarget() && !round.opponent().isAlive()) {
+                if (round.boss() != null) {
+                    var result = round.boss().tick(player, round.opponent(), server.getTickCount());
+                    if (result == null) continue;
+                    finishRound(recovery.player(), player, result);
+                } else if (round.trial().defeatTarget() && !round.opponent().isAlive()) {
                     finishRound(recovery.player(), player, ResidentChallengeResult.Outcome.WIN);
                     prototype.completeTrial(player);
                 } else {
@@ -231,7 +245,7 @@ final class ResidentArena {
                 }
             } else if (round != null && round.lost()) {
                 finishRound(recovery.player(), player, ResidentChallengeResult.Outcome.LOSS);
-                player.sendSystemMessage(Component.literal("试炼失败，可返回接待员处重试。"));
+                if (round.boss() == null) player.sendSystemMessage(Component.literal("试炼失败，可返回接待员处重试。"));
             } else if (round != null) {
                 finishRound(recovery.player(), player, ResidentChallengeResult.Outcome.EXIT);
             }
@@ -243,23 +257,28 @@ final class ResidentArena {
     private boolean stopRound(UUID id) {
         Round round = active.remove(id);
         if (round == null) return false;
-        round.pattern().stopAndClear();
+        round.close();
         return true;
     }
 
     private boolean finishRound(UUID id, ServerPlayer player, ResidentChallengeResult.Outcome outcome) {
         var round = active.remove(id);
         if (round == null) return false;
-        round.pattern().stopAndClear();
+        round.close();
         var recovery = recoveries.get(id);
         if (recovery != null) {
             var session = recovery.session().orElseThrow();
-            var result = new ResidentChallengeResult(session.id(), session.trial().challenge(), session.trial().difficulty(), outcome,
-                    Map.of(Identifier.parse("reverie_dreams:duration"), (double) Math.max(0, server.overworld().getGameTime() - session.started()),
-                            Identifier.parse("reverie_dreams:health"), player == null ? 0.0 : (double) player.getHealth()));
+            Map<Identifier, Double> metrics = new HashMap<>();
+            metrics.put(Identifier.parse("reverie_dreams:duration"), (double) Math.max(0, server.overworld().getGameTime() - session.started()));
+            metrics.put(Identifier.parse("reverie_dreams:health"), player == null ? 0.0 : (double) player.getHealth());
+            if (round.boss() != null) round.boss().metrics(metrics, outcome);
+            var result = new ResidentChallengeResult(session.id(), session.trial().challenge(), session.trial().difficulty(), outcome, metrics);
             var completed = new Recovery(id, recovery.slot(), recovery.origin(), recovery.session(), Optional.of(result));
             recoveries.put(id, completed);
-            if (save()) dispatchResult(completed);
+            if (save()) {
+                if (round.boss() != null && player != null && !player.hasDisconnected()) round.boss().settle(player, outcome);
+                dispatchResult(completed);
+            }
         }
         return true;
     }

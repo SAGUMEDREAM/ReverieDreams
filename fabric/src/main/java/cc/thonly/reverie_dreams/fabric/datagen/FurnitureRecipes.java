@@ -98,6 +98,10 @@ public final class FurnitureRecipes extends AbstractRecipeDefinitions {
                 .unlockedBy("has_iron", has(Items.IRON_INGOT))
                 .save(output, getSimpleRecipeName(RDBlocks.ICE_MAKING_MACHINE));
 
+        slabBuilder(RecipeCategory.BUILDING_BLOCKS, RDBlocks.DIRT_PATH_SLAB.asItem(), Ingredient.of(Items.DIRT))
+                .unlockedBy("has_dirt", has(Items.DIRT))
+                .save(output);
+
         for (RDWoolBlocks.Family wool : RDWoolBlocks.FAMILIES) {
             Ingredient material = Ingredient.of(wool.wool());
             slabBuilder(RecipeCategory.BUILDING_BLOCKS, wool.slab(), material)

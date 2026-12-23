@@ -6,7 +6,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -83,7 +85,54 @@ public final class HumanEconomy {
 
     public HumanEconomy(HumanEntity human) { this.human = human; }
     public String activity() { return this.activity; }
+    /** Only show props on the way to a job or at the post, including outdoor jobs. */
+    public Item workTool() {
+        if (this.human.isChild()) return Items.AIR;
+        if (!(this.human.level() instanceof ServerLevel level) || this.visit != null
+                || this.human.residenceBed() == null || this.human.residenceLeisure() != null
+                || this.human.isTame() || !this.human.isAlive()) return Items.AIR;
+        var post = post(this.human);
+        if (post == null) return Items.AIR;
+        boolean onDuty = switch (this.human.residenceActivity()) {
+            case "going_to_post" -> true;
+            case "at_workstation", "daytime_activity" ->
+                    this.human.position().distanceToSqr(Vec3.atBottomCenterOf(post)) <= 2.25;
+            default -> false;
+        };
+        if (!onDuty || !ready(this.human) || !working(this.human)) return Items.AIR;
+        var data = existing(level);
+        var account = data == null ? null : data.account(this.human.getUUID());
+        if (account == null || account.retired() || HumanFarmGoal.agricultural(account.profession())) return Items.AIR;
+        return toolFor(account.profession(), this.human.getUUID());
+    }
+
+    /** Stable across reloads. Pick variants independently of the profession assignment. */
+    public static Item toolFor(HumanEconomyData.Profession profession, UUID id) {
+        int variant = Integer.rotateRight(id.hashCode(), 8);
+        boolean alternate = (variant & 1) != 0;
+        return switch (profession) {
+            case GROWER, FARMER, RICE_GROWER, BEAN_GROWER -> switch (Math.floorMod(id.hashCode(), 3)) {
+                case 0 -> Items.WOODEN_HOE;
+                case 1 -> Items.STONE_HOE;
+                default -> Items.IRON_HOE;
+            };
+            case FORESTER -> alternate ? Items.IRON_AXE : Items.STONE_AXE;
+            case BAMBOO_CUTTER -> alternate ? Items.STONE_AXE : Items.WOODEN_AXE;
+            case FISHER -> Items.FISHING_ROD;
+            case HUNTER -> alternate ? Items.BOW : Items.CROSSBOW;
+            case SHEPHERD -> Items.SHEARS;
+            case SPINNER -> alternate ? Items.STRING : Items.SHEARS;
+            case TANNER -> alternate ? Items.BRUSH : Items.SHEARS;
+            case SCRIBE -> alternate ? Items.FEATHER : Items.WRITABLE_BOOK;
+            case PAPERMAKER -> alternate ? Items.BRUSH : Items.PAPER;
+            case BAKER -> alternate ? Items.WHEAT : Items.BOWL;
+            case TOFU_MAKER -> alternate ? Items.WATER_BUCKET : Items.BOWL;
+            case CHARCOAL_BURNER -> alternate ? Items.IRON_SHOVEL : Items.FLINT_AND_STEEL;
+        };
+    }
+
     public boolean enrolled() {
+        if (this.human.isChild()) return false;
         if (!(this.human.level() instanceof ServerLevel level)) return false;
         var data = existing(level);
         var account = data == null ? null : data.account(this.human.getUUID());
@@ -94,6 +143,7 @@ public final class HumanEconomy {
     private static long sector(int x, int z) { return ((long) x << 32) ^ (z & 0xffffffffL); }
 
     public void tick() {
+        if (this.human.isChild()) { this.cancelVisit(); this.unload(); return; }
         if (!(this.human.level() instanceof ServerLevel level) || this.human.residenceBed() == null
                 || !this.human.isAlive() || this.human.isTame()) return;
         long now = level.getGameTime();
@@ -282,6 +332,7 @@ public final class HumanEconomy {
         }
     }
     static boolean ready(HumanEntity human) {
+        if (human.isChild()) return false;
         var pilot = SettlementPilotData.existingFor(human);
         if (pilot != null && pilot.haul(human.getUUID()) != null) return false;
         var damage = human.getLastDamageSource();
@@ -301,6 +352,7 @@ public final class HumanEconomy {
         return (routine == null ? HumanResidenceGoal.routine(human) : routine).isWorking(((ServerLevel) human.level()).getOverworldClockTime());
     }
     static BlockPos post(HumanEntity human) {
+        if(human.residenceActivity().equals("farm_working"))return human.blockPosition();
         var data = SettlementPilotData.existingFor(human);
         var trade = data == null ? null : data.trade(human.getUUID());
         return trade == null ? human.residencePost() : trade.position();

@@ -28,7 +28,8 @@ public final class MagicForestFungiFeature extends Feature<SimpleBlockConfigurat
         BlockState state = context.config().toPlace().getState(level, random, context.origin());
         boolean giant = state.is(Blocks.RED_MUSHROOM_BLOCK) || state.is(Blocks.BROWN_MUSHROOM_BLOCK);
         int placed = 0;
-        for (int attempt = 0; attempt < (giant ? 1 : 24); attempt++) {
+        // Four species each run twice per chunk; keep each ground patch small.
+        for (int attempt = 0; attempt < (giant ? 1 : 4); attempt++) {
             int x = context.origin().getX() + (giant ? 0 : random.nextInt(6) - random.nextInt(6));
             int z = context.origin().getZ() + (giant ? 0 : random.nextInt(6) - random.nextInt(6));
             BlockPos root = soilSurface(level, x, z);
