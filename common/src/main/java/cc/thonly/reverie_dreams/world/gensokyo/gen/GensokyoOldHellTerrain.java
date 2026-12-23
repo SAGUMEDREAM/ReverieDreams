@@ -215,7 +215,7 @@ public final class GensokyoOldHellTerrain {
         return (a+(b-a)*tx)*(1-tz)+(c+(d-c)*tx)*tz;
     }
 
-    private static double rockHash(int x,int z,long salt) {
+    static double rockHash(int x,int z,long salt) {
         long h=x*341873128712L^z*132897987541L^salt;
         h=(h^(h>>>30))*0xbf58476d1ce4e5b9L;h=(h^(h>>>27))*0x94d049bb133111ebL;h^=h>>>31;
         return (h>>>11)*0x1.0p-53*2-1;
@@ -291,6 +291,8 @@ public final class GensokyoOldHellTerrain {
         GensokyoOldHellDetails.navigation(spans,map,x,z);
         upperTurn(spans,map,x,z);
         furnaceLanding(spans,map,x,z);
+        if (x>=4100 && x<=4150 && z>=7770 && z<=7805)
+            FormerHellGrounds.walks(spans,x,z,map.seaLevel(),y->foundation(map,x,z,y));
         structureFoundations(spans,map,x,z);
         GensokyoPalaceGardens.column(spans,map,x,z);
         suspendPalaceFlight(spans,map,x,z);
@@ -386,6 +388,24 @@ public final class GensokyoOldHellTerrain {
             spans.add(new Span(floor+1,floor+2,Blocks.MOSSY_COBBLESTONE.defaultBlockState()));
             spans.add(new Span(floor+2,floor+3,Blocks.LANTERN.defaultBlockState()));
         }
+        // Kisume's well bucket hangs beside the path, out of the walking lane.
+        if(x==3420&&z==8568) {
+            spans.add(new Span(floor+3,floor+4,Blocks.BARREL.defaultBlockState()
+                    .setValue(BlockStateProperties.FACING,Direction.UP).setValue(BlockStateProperties.OPEN,true)));
+            spans.add(new Span(floor+4,roof,Blocks.IRON_CHAIN.defaultBlockState()));
+        }
+    }
+
+    /** Yamame's web closes one side of the shaft beside the bridge. Its spokes run on to the rock. */
+    private static boolean spiderWeb(int x,int y,int z) {
+        if(z!=8333)return false;
+        int across=x-3377,up=y+120,a=Math.abs(across),b=Math.abs(up);
+        if(a==b||up==0||across==0&&b<=13)return true;
+        // Threads between the spokes sag towards the hub, which gives an orb web its scalloped rings.
+        double angle=Math.atan2(up,across)/(Math.PI/4),bow=Math.abs(angle-Math.round(angle))*2;
+        double radius=Math.hypot(across,up);
+        for(int ring:new int[]{4,8,12})if(Math.abs(radius-ring*(.86+.14*(1-bow)*(1-bow)))<.62)return true;
+        return false;
     }
 
     /** TH11's vertical passage; the plain bridge/rails use WaHH 28 as a later official reference.
@@ -399,27 +419,41 @@ public final class GensokyoOldHellTerrain {
             int roof=Math.min(sea-56,sea-64+(int)(-24*q*q+8*rockNoise(x,z,11,307)+4*rockNoise(x,z,5,331)));
             spans.add(new Span(bottom-3,bottom+1,STONE));
             spans.add(new Span(bottom+1,roof,AIR));
+            BridgeShrine.eyes(spans,x,z,bottom);
+            for(int y=-150;z==8333&&y<=-90;y++)if(spiderWeb(x,y,z)&&sea+y>bottom&&sea+y<roof)
+                spans.add(new Span(sea+y,sea+y+1,Blocks.COBWEB.defaultBlockState()));
+            // The bridge lanterns only reach the lowest threads. A faint glow behind the web shows its whole shape.
+            int hub=Math.abs(x-3377);
+            if(z==8334&&(hub==0||hub==7||hub==14))for(int up:hub==0?new int[]{-9,0,9}:new int[]{-hub,0,hub})
+                if(sea-120+up>bottom&&sea-120+up<roof)spans.add(new Span(sea-120+up,sea-119+up,
+                        Blocks.LIGHT.defaultBlockState().setValue(BlockStateProperties.LEVEL,9)));
             // Subdued green-grey rock echoes the game's wavy ceiling without adding new lore.
             int vein=Math.floorMod(x/3+z/5,7);
             var ceiling=(vein==0?Blocks.MOSSY_COBBLESTONE:vein<3?Blocks.TUFF:Blocks.STONE).defaultBlockState();
             spans.add(new Span(roof,roof+3,ceiling));
         }
+        BridgeShrine.column(spans,deck,x,z,q<1,!map.anchors().isEmpty());
+        // Copper lanterns burn green, the colour of the bridge princess's eyes.
+        var lantern=Blocks.COPPER_LANTERN.waxedOxidized().defaultBlockState();
         if(x==3340&&z==8332||x==3412&&z==8308) {
             spans.add(new Span(deck,deck+1,Blocks.STONE_BRICKS.defaultBlockState()));
             spans.add(new Span(deck+1,deck+3,Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState()));
-            spans.add(new Span(deck+3,deck+4,Blocks.LANTERN.defaultBlockState()));
+            spans.add(new Span(deck+3,deck+4,lantern));
         }
         // Leave the two right-angle landings outside the rails, so either direction can turn.
         if(x<3348||x>3404||Math.abs(z-8320)>3)return;
         boolean post=(x-3348)%8==0,edge=Math.abs(z-8320)==3;
         if(post||edge)spans.add(new Span(deck-1,deck,Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState()
                 .setValue(RotatedPillarBlock.AXIS,edge?Direction.Axis.X:Direction.Axis.Z)));
-        spans.add(new Span(deck,deck+1,Blocks.SPRUCE_PLANKS.defaultBlockState()));
+        // Few people cross any more, so replacement boards of another wood were never matched.
+        spans.add(new Span(deck,deck+1,(rockHash(x,z,971)>.5?Blocks.DARK_OAK_PLANKS:Blocks.SPRUCE_PLANKS).defaultBlockState()));
         spans.add(new Span(deck+1,deck+5,AIR));
-        if(edge) {
+        var gate=z==8317?BridgeShrine.gate(x):null;
+        if(gate!=null)spans.add(new Span(deck+1,deck+2,gate));
+        else if(edge) {
             var rail=Blocks.SPRUCE_FENCE.defaultBlockState().setValue(FenceBlock.EAST,true).setValue(FenceBlock.WEST,true);
             spans.add(new Span(deck+1,deck+(post?3:2),post?Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState():rail));
-            if(post)spans.add(new Span(deck+3,deck+4,Blocks.LANTERN.defaultBlockState()));
+            if(post)spans.add(new Span(deck+3,deck+4,lantern));
         }
     }
 

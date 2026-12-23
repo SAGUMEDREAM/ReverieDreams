@@ -55,7 +55,7 @@ final class HouseOfEternityLoot {
         return ChestLootTableProvider.getKey("gensokyo/" + structure + "/" + theme);
     }
 
-    private static LootPool.Builder medicine() {
+    static LootPool.Builder medicine() {
         return LootPool.lootPool().setRolls(ConstantValue.exactly(1))
                 .add(LootItem.lootTableItem(Items.POTION)
                         .apply(SetPotionFunction.setPotion(Potions.STRONG_HEALING)))

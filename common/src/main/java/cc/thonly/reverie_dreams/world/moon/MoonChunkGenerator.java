@@ -260,6 +260,7 @@ public final class MoonChunkGenerator extends ChunkGenerator {
     @Override
     public void spawnOriginalMobs(WorldGenRegion level) {
         baseline.spawnOriginalMobs(level);
+        if (capital != null) capital.populate(level);
     }
 
     @Override

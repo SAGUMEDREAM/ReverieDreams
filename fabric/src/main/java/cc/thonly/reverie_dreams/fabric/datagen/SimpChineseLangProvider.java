@@ -32,6 +32,7 @@ public final class SimpChineseLangProvider extends FabricLanguageProvider {
         DanmakuLang.add(builder);
         WorldLang.add(builder);
         LandmarkLang.add(builder);
+        LunarCapitalLang.add(builder);
         NPCLang.add(builder);
         BlockLang.add(builder);
         CuisineLang.add(builder);

@@ -572,6 +572,10 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoWaterfallTrees.placeRocks(level, chunk.getPos(), this.map());
         if (tenguSettlement != null) tenguSettlement.generate(chunk);
         authored.generate(chunk);
+        if (GensokyoOldHellTerrain.enabled(this.map())) {
+            OldCapitalSnow.settle(level, chunk, this.map().seaLevel());
+            PalaceWindows.light(level, chunk, OldCapitalSnow.street(this.map().seaLevel()));
+        }
         } finally { if (nearby) generationPriority.end(); }
     }
 

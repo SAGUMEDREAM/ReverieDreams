@@ -264,17 +264,26 @@ public class RDEntityTypes {
     );
     public static final RegistrySupplier<EntityType<RabbitUnit>> RABBIT_UNIT = registerEntityWithSpawnEgg("rabbit_unit", 0x8892B1,
             () -> HumanoidModelDimensions.LUNAR_SOLDIER.applyTo(EntityType.Builder.of(RabbitUnit::new, MobCategory.MONSTER)),
-            () -> LivingEntity.createLivingAttributes()
-                    .add(Attributes.MAX_HEALTH, 30.0)
-                    .add(Attributes.FLYING_SPEED, 0.8f)
-                    .add(Attributes.MOVEMENT_SPEED, 0.2f)
-                    .add(Attributes.ATTACK_DAMAGE, 0.5)
-                    .add(Attributes.SCALE, 1.85f)
-                    .add(Attributes.KNOCKBACK_RESISTANCE, 0.1)
-                    .add(Attributes.FOLLOW_RANGE, 16.0)
-                    .add(Attributes.TEMPT_RANGE, 10.0)
-                    .add(Attributes.ENTITY_INTERACTION_RANGE, 2.5)
+            RDEntityTypes::rabbitUnitAttributes
     );
+    public static final RegistrySupplier<EntityType<LunarRabbit>> LUNAR_RABBIT = registerEntity("lunar_rabbit",
+            () -> HumanoidModelDimensions.LUNAR_SOLDIER.applyTo(EntityType.Builder.of(LunarRabbit::new, MobCategory.MISC)).noLootTable(),
+            RDEntityTypes::rabbitUnitAttributes
+    );
+
+    private static AttributeSupplier.Builder rabbitUnitAttributes() {
+        return LivingEntity.createLivingAttributes()
+                .add(Attributes.MAX_HEALTH, 30.0)
+                .add(Attributes.FLYING_SPEED, 0.8f)
+                .add(Attributes.MOVEMENT_SPEED, 0.2f)
+                .add(Attributes.ATTACK_DAMAGE, 0.5)
+                .add(Attributes.SCALE, 1.85f)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.1)
+                .add(Attributes.FOLLOW_RANGE, 16.0)
+                .add(Attributes.TEMPT_RANGE, 10.0)
+                .add(Attributes.ENTITY_INTERACTION_RANGE, 2.5);
+    }
+
     public static final RegistrySupplier<EntityType<WaterElementalEntity>> WATER_ELEMENTAL = registerEntityWithSpawnEgg("water_elemental", 0x2595C9,
             () -> EntityType.Builder.of(WaterElementalEntity::new, MobCategory.MONSTER),
             WaterElementalEntity::createLivingAttributes

@@ -320,6 +320,33 @@ class GensokyoOldHellTerrainTest {
         assertTrue(GensokyoOldHellTerrain.inDeepChamber(3920.5,586.62,7768.5,1024),"connecting tunnel also hides the sky");
         assertFalse(GensokyoOldHellTerrain.inDeepChamber(3424.5,1080,8700.5,1024),"surface approach keeps its sky");
     }
+    @Test void formerHellPondAndLavaStayInTheirBedsAndTheStairReachesTheShore() {
+        var map=map(640);
+        var leaks=new ArrayList<String>();
+        boolean blood=false,lava=false;
+        for(int x=4064;x<=4222;x++)for(int z=7669;z<=7831;z++) {
+            var spans=GensokyoOldHellTerrain.column(map,x,z);
+            for(int y=125;y<=140;y++) {
+                var fluid=at(spans,y).getFluidState();
+                if(fluid.isEmpty())continue;
+                blood|=at(spans,y).is(Blocks.WATER);
+                lava|=at(spans,y).is(Blocks.LAVA);
+                for(var side:List.of(new BlockPos(1,0,0),new BlockPos(-1,0,0),new BlockPos(0,0,1),new BlockPos(0,0,-1),new BlockPos(0,-1,0))) {
+                    var next=at(GensokyoOldHellTerrain.column(map,x+side.getX(),z+side.getZ()),y+side.getY());
+                    if(next.isAir()||!next.getFluidState().isEmpty()&&next.getFluidState().getType()!=fluid.getType())leaks.add(x+","+y+","+z);
+                }
+            }
+        }
+        assertTrue(blood&&lava,"both liquids are present");
+        assertTrue(leaks.isEmpty(),leaks.size()+" open sides, first "+leaks.stream().findFirst());
+        for(int x=4113;x<=4138;x++)for(int z=7778;z<=7782;z++) {
+            var spans=GensokyoOldHellTerrain.column(map,x,z);
+            int y=160-(x-4113);
+            assertTrue(at(spans,y).is(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS)&&at(spans,y+1).isAir()&&at(spans,y+2).isAir(),"stair at "+x+","+z);
+        }
+        assertFalse(at(GensokyoOldHellTerrain.column(map,4139,7780),134).isAir(),"the last step meets the shore");
+    }
+
     @Test void heatGlowFollowsTheFormerPrisonWithoutLightingOtherScenes() {
         for(int sea:new int[]{1024,640}) {
             assertEquals(1,GensokyoOldHellTerrain.prisonWarmth(4140.5,sea-478,7750.5,sea));

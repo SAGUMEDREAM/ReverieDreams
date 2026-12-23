@@ -15,6 +15,7 @@ public final class OldCapitalAtmosphere {
         var client=Minecraft.getInstance();
         if(client.level==null||!GensokyoWorlds.isGensokyo(client.level))return false;
         var camera=client.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+        if(BloodPond.submerged(client,camera))return true;
         if(camera.fogType!=FogType.NONE||camera.entityRenderState.doesMobEffectBlockSky)return false;
         var pos=camera.pos;
         return GensokyoOldHellTerrain.inDeepChamber(pos.x,pos.y,pos.z,client.level.getSeaLevel());
@@ -28,7 +29,8 @@ public final class OldCapitalAtmosphere {
             var fog=camera.fogData;
             fog.color.set(.015f,.012f,.025f,1f);
             var pos=camera.pos;
-            if (GensokyoOldHellTerrain.inCapitalSpace(pos.x,pos.y,pos.z,client.level.getSeaLevel())) {
+            if (BloodPond.submerged(client,camera)) BloodPond.extractFog(camera);
+            else if (GensokyoOldHellTerrain.inCapitalSpace(pos.x,pos.y,pos.z,client.level.getSeaLevel())) {
                 // The clear pass and distance fog share this colour. At the cavern scale
                 // a near-black clear behind a night-lit wall makes unloaded space look cut out.
                 float vision=client.getCameraEntity() instanceof net.minecraft.world.entity.LivingEntity living

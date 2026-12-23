@@ -48,6 +48,7 @@ public interface EntityLang {
         addEntity(builder, RDEntityTypes.ICE_FAIRY, "冰精", "冰精刷怪蛋");
         addEntity(builder, RDEntityTypes.GOBLIN, "哥布林", "哥布林刷怪蛋");
         addEntity(builder, RDEntityTypes.RABBIT_UNIT, "月兔战士", "月兔战士刷怪蛋");
+        builder.add(RDEntityTypes.LUNAR_RABBIT.value(), "月兔");
         addEntity(builder, RDEntityTypes.WATER_ELEMENTAL, "水元素", "水元素刷怪蛋");
         addEntity(builder, RDEntityTypes.FIRE_ELEMENTAL, "火元素", "火元素刷怪蛋");
         addEntity(builder, RDEntityTypes.ICE_ELEMENTAL, "冰元素", "冰元素刷怪蛋");

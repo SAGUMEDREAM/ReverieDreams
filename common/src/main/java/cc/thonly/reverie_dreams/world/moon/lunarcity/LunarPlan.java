@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.moon.lunarcity;
 
+import cc.thonly.reverie_dreams.entity.LunarRabbit;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -25,11 +26,15 @@ final class LunarPlan {
     /** Origin is the template's zero corner after its own rotation about that corner. */
     record Lot(Identifier template, int width, int height, int depth, int u, int y, int v, int turns) {}
 
+    /** A rabbit's post: her feet stand in this cell, and she faces the way a building of these turns would. */
+    record Resident(LunarRabbit.Duty duty, int u, int y, int v, int turns) {}
+
     private final int minU, minV, width, depth;
     private final BlockState[] palette;
     private final byte[] heights;
     private final int[] surface, loose, piles;
     private final List<Lot> lots;
+    private final List<Resident> residents;
 
     private static final class Holder {
         private static final LunarPlan INSTANCE = read();
@@ -73,6 +78,9 @@ final class LunarPlan {
                     placements[i + 1], placements[i + 2], placements[i + 3], placements[i + 4]));
         }
         lots = List.copyOf(placed);
+        residents = tag.getListOrEmpty("residents").compoundStream().map(post -> new Resident(
+                LunarRabbit.Duty.of(post.getStringOr("duty", "")),
+                post.getIntOr("u", 0), post.getIntOr("y", 0), post.getIntOr("v", 0), post.getIntOr("turns", 0))).toList();
     }
 
     private static BlockState state(CompoundTag tag) {
@@ -109,6 +117,10 @@ final class LunarPlan {
 
     List<Lot> lots() {
         return lots;
+    }
+
+    List<Resident> residents() {
+        return residents;
     }
 
     int unpackU(int packed) {

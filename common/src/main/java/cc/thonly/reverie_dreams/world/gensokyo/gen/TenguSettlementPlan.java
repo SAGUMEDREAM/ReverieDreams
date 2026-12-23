@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.SplittableRandom;
 
 /**
@@ -93,6 +94,7 @@ final class TenguSettlementPlan {
         lanes();
         buildings();
         prune();
+        closes();
         furniture();
         grade();
     }
@@ -465,7 +467,8 @@ final class TenguSettlementPlan {
         return u == FREE || u == KERB;
     }
 
-    private record Fit(Slot slot, Template template, int setback, double earthwork, double cut) {}
+    /** {@code wall}: how high the stone base shows over the lowest ground under the building. */
+    private record Fit(Slot slot, Template template, int setback, double earthwork, double cut, int wall) {}
 
     private static int rx(int x, int z, int turns) { return turns == 0 ? x : turns == 1 ? -z : turns == 2 ? -x : z; }
     private static int rz(int x, int z, int turns) { return turns == 0 ? z : turns == 1 ? x : turns == 2 ? -z : -x; }
@@ -487,7 +490,7 @@ final class TenguSettlementPlan {
             }
         if (!apart(ox, oz, t, s.turns, floor)) return null;
         double cut = 0, fill = 0;
-        int cells = 0, back = 0, backCells = 0;
+        int cells = 0, back = 0, backCells = 0, wall = 0;
         for (int lz = Math.min(0, t.doorZ); lz < t.depth; lz++)
             for (int lx = 0; lx < t.width; lx++) {
                 int x = ox + rx(lx, lz, s.turns), z = oz + rz(lx, lz, s.turns);
@@ -498,6 +501,7 @@ final class TenguSettlementPlan {
                 if (!body) continue;
                 if (use[k] == KERB || ground.water(x, z)) return null;
                 int h = raw[k];
+                wall = Math.max(wall, floor - 1 - h);
                 if (h > floor - 1) { cut += h - floor + 1; if (h > floor + 8) return null; }
                 if (h < bottom) { fill += bottom - h; if (h < bottom - 5) return null; }
                 cells++;
@@ -506,7 +510,7 @@ final class TenguSettlementPlan {
         double drop = s.y - back / (double) backCells;
         if (t.role == Role.CLIFF && drop < 5 || t.role == Role.LANDING && !t.name.endsWith("_b") && drop < 3) return null;
         double earthwork = (cut + 1.4 * fill) / cells;
-        return earthwork > limit ? null : new Fit(s, t, setback, earthwork, cut / cells);
+        return earthwork > limit ? null : new Fit(s, t, setback, earthwork, cut / cells, wall);
     }
 
     private static final int GAP = 2;
@@ -572,6 +576,8 @@ final class TenguSettlementPlan {
             }
     }
 
+    private static final Set<String> RARE = Set.of("tengu_papermill", "tengu_teahouse", "tengu_kura");
+
     private void buildings() {
         var main = new ArrayList<Slot>();
         var all = slots(false);
@@ -582,12 +588,24 @@ final class TenguSettlementPlan {
         one("tengu_tavern", main, s -> -Math.abs(s.x - 4770) * .008);
         one("tengu_watchtower", all, s -> raw[at(s.x, s.z)] * .06);
         one("tengu_sutra", all, s -> toMain(new int[]{s.x, s.z}) * .03);
+        // The patrol drills and has its blades forged by the gate; the drum, sake, dancing and pictures belong to the middle of town.
+        one("tengu_dojo", all, s -> -Math.abs(Math.hypot(s.x - GATE_X, s.z - GATE_Z) - 75) * .03);
+        one("tengu_smithy", all, s -> -Math.abs(Math.hypot(s.x - GATE_X, s.z - GATE_Z) - 60) * .03);
+        one("tengu_stage", main, s -> -Math.abs(s.x - 4760) * .012);
+        one("tengu_drum", main, s -> -Math.abs(s.x - 4710) * .012);
+        one("tengu_brewery", main, s -> -Math.abs(s.x - 4840) * .012);
+        one("tengu_studio", main, s -> -Math.abs(s.x - 4800) * .012);
+        // Stars are read from high ground; the bath, the fox shrine and the old cedar keep away from the street.
+        one("tengu_observatory", all, s -> raw[at(s.x, s.z)] * .06 - repeats(templates.get("tengu_watchtower"), s) * 2);
+        one("tengu_cedar", all, s -> Math.min(toMain(new int[]{s.x, s.z}), 90) * .03);
+        one("tengu_iizuna", all, s -> Math.min(toMain(new int[]{s.x, s.z}), 90) * .03);
+        one("tengu_bath", all, s -> Math.min(toMain(new int[]{s.x, s.z}), 60) * .03);
 
         var homes = new ArrayList<Template>();
         for (var t : templates.values()) if (t.role == Role.HOME || t.role == Role.SHOP || t.role == Role.CLIFF) homes.add(t);
         homes.sort((a, b) -> a.name.compareTo(b.name));
         var random = new java.util.Random(this.random.nextLong());
-        int target = 54 + random.nextInt(9), built = 0;
+        int target = 50 + random.nextInt(7), built = 0;
         // Fill the street fronts first, then the lanes; each pass accepts more earthwork than the last.
         for (double limit : new double[]{1.2, 2.2, 3.2, 4.2}) {
             var slots = new ArrayList<>(slots(false));
@@ -600,7 +618,7 @@ final class TenguSettlementPlan {
                 choices.sort((a, b) -> Integer.compare(repeats(a, slot), repeats(b, slot)));
                 for (var t : choices) {
                     if (repeats(t, slot) > 1) break;
-                    if (t.role == Role.SHOP && counters.getOrDefault(t.name, 0) >= 4) continue;
+                    if (counters.getOrDefault(t.name, 0) >= (RARE.contains(t.name) ? 2 : t.role == Role.SHOP ? 4 : Integer.MAX_VALUE)) continue;
                     var f = fit(slot, t, random.nextInt(3), limit);
                     if (f == null) continue;
                     take(f);
@@ -617,13 +635,17 @@ final class TenguSettlementPlan {
 
     /** The best scoring lot, with enough seeded noise that several good lots can win. */
     private void one(String name, List<Slot> slots, Score score) {
+        one(name, slots, score, Integer.MAX_VALUE);
+    }
+
+    private void one(String name, List<Slot> slots, Score score, int wall) {
         var t = templates.get(name);
         Fit best = null;
         double value = Double.NEGATIVE_INFINITY;
         for (var s : slots) {
             double noise = random.nextDouble() * 1.6;
             var f = fit(s, t, 0, 5.5);
-            if (f == null) continue;
+            if (f == null || f.wall > wall) continue;
             double v = score.of(s) + noise - f.earthwork * .8;
             if (v > value) {
                 value = v;
@@ -660,7 +682,7 @@ final class TenguSettlementPlan {
                 if (last >= 0) {
                     // End on a level stretch.
                     int end = Math.min(road.size() - 1, last + 1);
-                    while (end < road.size() - 1 && !road.flat(end, 2)) end++;
+                    while (end < road.size() - 1 && !road.flat(end, 1)) end++;
                     size = end + 1;
                 }
                 if (size < kept[r]) {
@@ -714,6 +736,43 @@ final class TenguSettlementPlan {
         return false;
     }
 
+    /** A lane that still ends in the open leads up to a small shrine, a well or a wood store. */
+    private void closes() {
+        int[] sizes = roads.stream().mapToInt(Road::size).toArray();
+        for (int r = 0; r < sizes.length; r++) {
+            var road = roads.get(r);
+            int last = road.size() - 1;
+            if (road.kind() != Kind.LANE || last < 8 || joined(sizes, r, last)) continue;
+            boolean open = true;
+            for (int i = last - 2; i <= last && open; i++) open = !doorstep(road, i) && use[at(road.x()[i], road.z()[i])] != DECK;
+            if (!open) continue;
+            int ahead = road.x()[last] - road.x()[last - 2], across = road.z()[last] - road.z()[last - 2];
+            Fit best = null;
+            double value = Double.NEGATIVE_INFINITY;
+            for (int turns = 0; turns < 4; turns++) {
+                int dx = turns == 1 ? -1 : turns == 3 ? 1 : 0, dz = turns == 0 ? 1 : turns == 2 ? -1 : 0, off = 1;
+                // Straight on, or to either side of the last landing, but never back the way the lane came.
+                int facing = dx * ahead + dz * across;
+                if (facing < 0) continue;
+                while (off < 5 && !clearOf(road.x()[last] + dx * off, road.z()[last] + dz * off)) off++;
+                var slot = new Slot(r, last, turns, road.x()[last] + dx * off, road.y()[last], road.z()[last] + dz * off);
+                for (var name : new String[]{"tengu_hokora", "tengu_well", "tengu_woodpile"})
+                    for (int setback = 0; setback < 3; setback++) {
+                        var t = templates.get(name);
+                        double noise = random.nextDouble() * 1.6;
+                        var f = fit(slot, t, setback, 5.5);
+                        if (f == null) continue;
+                        double v = noise + (facing > 0 ? 3 : 0) + (name.equals("tengu_hokora") ? 1.5 : 0) - repeats(t, slot) * 3 - f.earthwork * .8;
+                        if (v > value) {
+                            value = v;
+                            best = f;
+                        }
+                    }
+            }
+            if (best != null) take(best);
+        }
+    }
+
     /** Whether another lane, or a road this lane runs into, meets it at cell {@code i}. */
     private boolean joined(int[] kept, int own, int i) {
         int x = roads.get(own).x()[i], z = roads.get(own).z()[i];
@@ -732,12 +791,20 @@ final class TenguSettlementPlan {
     // ---------------------------------------------------------------- small things
 
     private void furniture() {
+        // Gardens take what is left of the larger gaps where they need no high wall, a small market stands on the middle of the main street.
+        for (var name : new String[]{"tengu_pond", "tengu_garden", "tengu_maple", "tengu_maple", "tengu_maple"})
+            one(name, slots(false), s -> repeats(templates.get(name), s) * -4, 2);
+        for (var name : new String[]{"tengu_stall_a", "tengu_stall_b", "tengu_stall_a"})
+            one(name, slots(false), s -> (roads.get(s.road).kind() == Kind.MAIN ? 4 : 0) - Math.abs(s.x - 4790) * .02);
+        for (var name : new String[]{"tengu_shogi", "tengu_roost", "tengu_roost"})
+            one(name, slots(false), s -> repeats(templates.get(name), s) * -4);
         for (var name : new String[]{"tengu_board", "tengu_board", "tengu_well", "tengu_well", "tengu_well", "tengu_hokora", "tengu_hokora", "tengu_newsrack",
                 "tengu_newsrack", "tengu_woodpile", "tengu_woodpile", "tengu_woodpile", "tengu_woodpile", "tengu_woodpile"}) {
             var t = templates.get(name);
             boolean street = name.equals("tengu_board");
             one(name, slots(false), s -> repeats(t, s) * -4 + (street == (roads.get(s.road).kind() == Kind.MAIN) ? 2 : 0));
         }
+        var lights = new ArrayList<int[]>();
         for (var road : roads) {
             int spacing = road.kind() == Kind.MAIN ? 13 : road.kind() == Kind.LANE ? 21 : 38, since = spacing / 2, side = 1;
             for (int i = 4; i < road.size() - 3; i++) {
@@ -747,7 +814,8 @@ final class TenguSettlementPlan {
                 for (int tries = 0; tries < 2 && since >= spacing; tries++, side = -side) {
                     int off = road.half() + 2, x = road.x()[i] + (alongX ? 0 : side * off), z = road.z()[i] + (alongX ? side * off : 0);
                     if (use[at(x, z)] != FREE || ground.water(x, z) || Math.abs(raw[at(x, z)] - road.y()[i]) > 4) continue;
-                    if (road.kind() == Kind.LANE && crowded(x, z)) continue;
+                    // Roads that run close together share their lights.
+                    if (near(lights, x, z, 7) || road.kind() == Kind.LANE && crowded(x, z)) continue;
                     int k = at(x, z);
                     use[k] = KERB;
                     surface[k] = RUBBLE;
@@ -757,6 +825,7 @@ final class TenguSettlementPlan {
                     if (road.kind() == Kind.LANE) put("tengu_lantern_" + next("tengu_lantern"), templates.get("tengu_lantern"),
                             x - (alongX ? 0 : 2 * side), road.y()[i], z - (alongX ? 2 * side : 0), turns);
                     else lamps.add(new Lamp(x, road.y()[i] + 1, z, turns));
+                    lights.add(new int[]{x, z});
                     since = 0;
                 }
             }
@@ -841,6 +910,41 @@ final class TenguSettlementPlan {
                 height[k] = (short) y;
             }
         }
+        for (int depth = 0; depth < 3; depth++) hollows(near);
+    }
+
+    private static final int HOLLOW = 70;
+
+    /** Fills by one block every small patch of ground beside roads and houses that is lower than everything round it. */
+    private void hollows(boolean[] near) {
+        int[] seen = new int[WIDTH * DEPTH];
+        int[] patch = new int[HOLLOW + 1];
+        for (int start = 0; start < near.length; start++) {
+            if (!near[start] || seen[start] != 0 || !turf(start)) continue;
+            int y = height[start], size = 1, mark = start + 1;
+            boolean closed = true;
+            patch[0] = start;
+            seen[start] = mark;
+            for (int i = 0; i < size && closed; i++) {
+                closed = high[patch[i]] > y;
+                for (int step : new int[]{1, -1, WIDTH, -WIDTH}) {
+                    int k = patch[i] + step, other = use[k] == BODY || use[k] == DECK ? level[k] : height[k];
+                    // Level ground that is already part of a larger patch leads out of this one.
+                    if (other < y || other == y && (!turf(k) || seen[k] != 0 && seen[k] != mark)) closed = false;
+                    if (other != y || !turf(k) || seen[k] != 0) continue;
+                    seen[k] = mark;
+                    if (size < HOLLOW) patch[size++] = k;
+                    else closed = false;
+                }
+            }
+            if (closed) for (int i = 0; i < size; i++) height[patch[i]]++;
+        }
+    }
+
+    /** Ground that still shows the map's own surface and may be levelled. */
+    private boolean turf(int k) {
+        int x = k % WIDTH, z = k / WIDTH;
+        return x > 0 && z > 0 && x < WIDTH - 1 && z < DEPTH - 1 && surface[k] == KEEP && use[k] != BODY && use[k] != DECK && low[k] != high[k] && !ground.water(x + MIN_X, z + MIN_Z);
     }
 
     /** The highest ({@code sign} 1) or lowest (-1) value among each column and its eight neighbours. */

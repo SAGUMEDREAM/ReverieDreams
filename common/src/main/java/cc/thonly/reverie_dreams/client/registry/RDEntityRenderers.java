@@ -88,6 +88,7 @@ public class RDEntityRenderers {
         EntityRendererRegistry.register(RDEntityTypes.ICE_FAIRY, IceFairyLikeEntityRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.GOBLIN, wideNPCLikeRendererProvider);
         EntityRendererRegistry.register(RDEntityTypes.RABBIT_UNIT, RabbitUnitRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.LUNAR_RABBIT, RabbitUnitRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.WATER_ELEMENTAL, wideNPCLikeRendererProvider);
         EntityRendererRegistry.register(RDEntityTypes.FIRE_ELEMENTAL, wideNPCLikeRendererProvider);
         EntityRendererRegistry.register(RDEntityTypes.ICE_ELEMENTAL, wideNPCLikeRendererProvider);

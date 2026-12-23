@@ -134,7 +134,7 @@ class OldCapitalSettlementTest {
         var materials=new OldCapitalFestival.Materials(Blocks.LANTERN,Blocks.OCHRE_FROGLIGHT,Blocks.FLOWER_POT,
                 Blocks.RED_CARPET,Blocks.DEEPSLATE_TILES,Blocks.DEEPSLATE_TILE_SLAB,
                 Blocks.OAK_LOG,Blocks.OAK_LEAVES,Blocks.BIRCH_LOG,Blocks.BIRCH_LEAVES,
-                Blocks.CARVED_PUMPKIN,Blocks.CARVED_PUMPKIN);
+                Blocks.CARVED_PUMPKIN,Blocks.CARVED_PUMPKIN,Blocks.CAMPFIRE,Blocks.SEA_LANTERN);
         var scene=OldCapitalFestival.plan(boxes,approaches,exits,lanes,Set.of(),yards,materials);
         assertTrue(Collections.disjoint(scene.keySet(),lanes));
         for (var b:boxes) for (int x=b.minX();x<=b.maxX();x++) for (int z=b.minZ();z<=b.maxZ();z++)

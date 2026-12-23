@@ -1,11 +1,15 @@
 package cc.thonly.reverie_dreams.world.moon.lunarcity;
 
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
+import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.world.moon.MoonTerrain;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -31,6 +35,7 @@ public final class LunarCapital {
     private final BlockState masonry = RDBlocks.MOON_STONE_BRICK.block().asBlock().defaultBlockState();
     private final Long2ObjectOpenHashMap<IntArrayList> loose, piles;
     private final Long2ObjectOpenHashMap<List<Site>> sites = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectOpenHashMap<List<LunarPlan.Resident>> residents = new Long2ObjectOpenHashMap<>();
 
     public LunarCapital(LunarCoast coast) {
         this.coast = coast;
@@ -54,6 +59,10 @@ public final class LunarCapital {
             for (int cx = Math.min(x, site.origin.getX()) >> 4; cx <= Math.max(x, site.origin.getX()) >> 4; cx++)
                 for (int cz = Math.min(z, site.origin.getZ()) >> 4; cz <= Math.max(z, site.origin.getZ()) >> 4; cz++)
                     sites.computeIfAbsent(ChunkPos.pack(cx, cz), key -> new ArrayList<>()).add(site);
+        }
+        for (var resident : plan.residents()) {
+            int x = coast.worldX(resident.u(), resident.v()), z = coast.worldZ(resident.u(), resident.v());
+            residents.computeIfAbsent(ChunkPos.pack(x >> 4, z >> 4), key -> new ArrayList<>()).add(resident);
         }
     }
 
@@ -106,6 +115,20 @@ public final class LunarCapital {
                     .setIgnoreEntities(true);
             template.placeInWorld(level, site.origin, site.origin, settings,
                     RandomSource.create(coast.seed() ^ site.origin.asLong()), Block.UPDATE_KNOWN_SHAPE);
+        }
+    }
+
+    /** The rabbits move in once, when their chunk is generated, and are never replaced. */
+    public void populate(WorldGenRegion region) {
+        var posts = residents.get(region.getCenter().pack());
+        if (posts == null) return;
+        for (var post : posts) {
+            var rabbit = RDEntityTypes.LUNAR_RABBIT.value().create(region.getLevel(), EntitySpawnReason.CHUNK_GENERATION);
+            if (rabbit == null) continue;
+            var facing = Rotation.values()[coast.turns() + post.turns() & 3].rotate(Direction.SOUTH);
+            rabbit.station(post.duty(),
+                    new BlockPos(coast.worldX(post.u(), post.v()), post.y(), coast.worldZ(post.u(), post.v())), facing.toYRot());
+            region.addFreshEntity(rabbit);
         }
     }
 

@@ -196,6 +196,7 @@
     "client.MoonSkyEnvironmentMixin",
     "client.MoonSkyFogMixin",
     "client.NightClarityFogMixin",
+    "client.BloodPondColorMixin",
     "client.DanmakuCollisionLevelAccessor",
     "client.DanmakuCollisionGetterAccessor",
     "client.DanmakuCollisionSectionMixin",

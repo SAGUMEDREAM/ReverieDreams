@@ -1,12 +1,17 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseHomeBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseShrineBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
 import cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoTreeProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.util.*;
@@ -16,14 +21,16 @@ import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain
 /** The drum square, riverside fair and neighbourhood courts share one street-relative plan. */
 final class OldCapitalFestival {
     record Materials(Block lantern, Block andon, Block tea, Block cushion, Block tile, Block tileSlab,
-                     Block redLog, Block redLeaves, Block goldLog, Block goldLeaves, Block indigo, Block red) {
+                     Block redLog, Block redLeaves, Block goldLog, Block goldLeaves, Block indigo, Block red,
+                     Block hibachi, Block snowLantern) {
         static Materials registered() {
             var red=RDWoodBlocks.IROHA_MAPLE_BUNDLE;
             var gold=RDWoodBlocks.ITAYA_MAPLE_BUNDLE;
             return new Materials(RDBlocks.CHOCHIN.asBlock(),RDBlocks.ANDON.asBlock(),RDBlocks.TEA_SET.asBlock(),
                     RDBlocks.ZABUTON.asBlock(),RDBlocks.KAWARA_TILES.asBlock(),RDBlocks.KAWARA_TILES_SLAB.asBlock(),
                     red.log().asBlock(),red.leaves().asBlock(),gold.log().asBlock(),gold.leaves().asBlock(),
-                    RDBlocks.NOREN_INDIGO.asBlock(),RDBlocks.NOREN_RED.asBlock());
+                    RDBlocks.NOREN_INDIGO.asBlock(),RDBlocks.NOREN_RED.asBlock(),
+                    RDJapaneseHomeBlocks.HIBACHI.asBlock(),RDJapaneseShrineBlocks.YUKIMI_LANTERN.asBlock());
         }
     }
 
@@ -60,10 +67,13 @@ final class OldCapitalFestival {
         fair.fairgrounds();
         fair.sumoCourt(3609,7959);
         fair.southGate();
+        fair.snowParty();
+        fair.terraceBed();
         fair.lanternStreets();
         fair.avenueLamps();
         fair.easternAlley();
         fair.laneLamps();
+        fair.leanTos(lots);
         fair.gardens(lots);
         fair.sideStreets();
         fair.columns.replaceAll((cell,spans)->List.copyOf(spans));
@@ -238,6 +248,60 @@ final class OldCapitalFestival {
         }
     }
 
+    /**
+     * The oni drink to the snow in the field beside the south gate, as their city does in TH11 stage 3.
+     * Casks stand behind the great cup, and two red felt mats face it from under their parasols.
+     */
+    private void snowParty() {
+        int cx=3893,cz=8051;
+        for (int u=-9;u<=9;u++) for (int v=-6;v<=6;v++) {
+            int a=Math.abs(u),b=Math.abs(v);
+            if (a+b>13) continue;
+            boolean aisle=v==-2 || v==-3 && a<=4 || a<=1 && v>=-2 && v<=4;
+            boolean mat=a>=3 && a<=7 && v>=0 && v<=5;
+            paving(cx+u,cz+v,aisle ? Blocks.POLISHED_TUFF : mat ? Blocks.SPRUCE_PLANKS : Blocks.SNOW_BLOCK);
+            if (mat) put(cx+u,1,cz+v,Blocks.RED_CARPET);
+        }
+        for (int x=cx+9;x<=3908;x++) for (int z=cz-3;z<=cz-1;z++) paving(x,z,z==cz-2 ? Blocks.POLISHED_TUFF : Blocks.TUFF_BRICKS);
+        // Casks lie in a pyramid with their heads towards the guests.
+        for (int row=0;row<3;row++) for (int u=row-3;u<=3-row;u++)
+            span(cx+u,cz-5,row+1,row+2,Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING,Direction.SOUTH));
+        for (int side:new int[]{-1,1}) {
+            tea(cx+side*5,cz+3,Blocks.RED_WOOL,Blocks.RED_WOOL);
+            span(cx+side*2,cz+3,1,2,materials.hibachi.defaultBlockState().trySetValue(BlockStateProperties.LIT,true));
+            put(cx+side*5,1,cz-5,materials.snowLantern);
+            put(cx+side*8,1,cz+5,materials.snowLantern);
+        }
+        greatCup(cx,cz+1);
+        plant(3902,8053,true);
+    }
+
+    /** Yuugi's cup, at the size an oni would call moderate. */
+    private void greatCup(int cx,int cz) {
+        put(cx,1,cz,Blocks.POLISHED_BLACKSTONE);
+        put(cx,2,cz,Blocks.WATER);
+        for (int u=-1;u<=1;u++) for (int v=-1;v<=1;v++) {
+            if (u==0 && v==0) continue;
+            if (u!=0 && v!=0) span(cx+u,cz+v,2,3,Blocks.MANGROVE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP));
+            else span(cx+u,cz+v,2,3,Blocks.MANGROVE_STAIRS.defaultBlockState().setValue(StairBlock.HALF,Half.TOP)
+                    .setValue(StairBlock.FACING,Direction.getApproximateNearest(-u,0,-v)));
+        }
+    }
+
+    /** A raised bed fills the strip between the terrace wall and the court beside it. */
+    private void terraceBed() {
+        for (int z=7903;z<=7917;z++) for (int x=3761;x<=3764;x++) {
+            if (reserved.contains(key(x,z)) || columns.containsKey(key(x,z)) || GensokyoOldCapitalDistrict.walkway(x,z)) continue;
+            boolean curb=x==3764 || z==7903 || z==7917;
+            paving(x,z,Blocks.TUFF_BRICKS);
+            put(x,1,z,curb ? z%7==0 ? Blocks.CHISELED_TUFF_BRICKS : Blocks.TUFF_BRICKS : Blocks.MOSS_BLOCK);
+            if (curb) continue;
+            int plant=Math.floorMod(x*5+z*3,7);
+            if (x==3762 && (z==7906 || z==7914)) put(x,2,z,materials.snowLantern);
+            else if (plant<2) put(x,2,z,plant==0 ? Blocks.FLOWERING_AZALEA : Blocks.AZALEA);
+        }
+    }
+
     private void lanternStreets() {
         int axis=GensokyoPalaceGardens.PALACE_AXIS_X;
         for (int street:new int[]{7860,7924,8000}) {
@@ -285,6 +349,37 @@ final class OldCapitalFestival {
     private void laneLamps() {
         for (int z=7836;z<=8040;z+=12) for (int x:new int[]{3890,3949,4013}) laneLamp(x,z);
         for (int z:new int[]{7892,7950,7971}) for (int x=3963;x<4000;x+=12) laneLamp(x,z);
+        // The south end of the cross lane passes between two back gardens, with no shop front to light it.
+        for (int z:new int[]{8014,8020,8026}) for (int x:new int[]{3856,3848,3857,3847})
+            if (free(x,z,x,z)) {
+                laneLamp(x,z);
+                break;
+            }
+    }
+
+    /** Firewood and casks are kept under a lean-to where the last house of a row shows its side wall to open ground. */
+    private void leanTos(List<BoundingBox> lots) {
+        for (var b:lots) {
+            if (b.getZSpan()!=OldCapitalRows.DEPTH || b.getXSpan()>=OldCapitalRows.CORNER) continue;
+            for (int side:new int[]{-1,1}) {
+                int x=side<0 ? b.minX()-1 : b.maxX()+1, z=b.minZ()+5;
+                if (free(Math.min(x,x+side),z,Math.max(x,x+side),z+6)) leanTo(x,z,side);
+            }
+        }
+    }
+
+    private void leanTo(int wall,int start,int side) {
+        for (int i=0;i<=6;i++) for (int j=0;j<=1;j++) {
+            int x=wall+j*side,z=start+i;
+            paving(x,z,i%3==0 ? Blocks.POLISHED_TUFF : Blocks.TUFF_BRICKS);
+            span(x,z,4,5,materials.tileSlab.defaultBlockState()
+                    .trySetValue(HorizontalDirectionalBlock.FACING,side<0 ? Direction.EAST : Direction.WEST));
+            if (j==1 && i%6==0) post(x,z,1,3,TIMBER);
+        }
+        for (int i=1;i<=3;i++) for (int y=1;y<=(i==3 ? 1 : 2);y++) beam(wall,y,start+i,Blocks.SPRUCE_LOG,Direction.Axis.X);
+        put(wall,1,start+4,Blocks.BARREL);
+        put(wall,2,start+4,materials.andon);
+        put(wall,1,start+5,Blocks.BARREL);
     }
 
     // The two-block alley through the eastern rows stays open from the first street to the last.
@@ -585,13 +680,15 @@ final class OldCapitalFestival {
         }
     }
 
-    private void tea(int cx,int cz,Block cloth) {
+    private void tea(int cx,int cz,Block cloth) { tea(cx,cz,cloth,Blocks.WHITE_WOOL); }
+
+    private void tea(int cx,int cz,Block cloth,Block rib) {
         table(cx,cz+1);
         post(cx,cz-1,1,5,TIMBER);
         for (int u=-3;u<=3;u++) for (int v=-3;v<=3;v++) {
             int d=Math.max(Math.abs(u),Math.abs(v));
             if (Math.abs(u)+Math.abs(v)>4) continue;
-            Block stripe=(u==0 || v==0) ? Blocks.WHITE_WOOL : cloth;
+            Block stripe=(u==0 || v==0) ? rib : cloth;
             put(cx+u,d<=1?6:5,cz-1+v,stripe);
             if (d==1) put(cx+u,5,cz-1+v,cloth);
             if (d==3 && u!=0) pendant(cx+u,5,cz-1+v,1);

@@ -68,6 +68,7 @@ public class ChestLootTableProvider extends SimpleFabricLootTableSubProvider {
         ShrineSupplyLoot.generate(output, registries);
         ExplorationChestLoot.generate(output, registries);
         MoonSettlementLoot.generate(output, registries);
+        LunarCapitalLoot.generate(output, registries);
         MoonInstituteLoot.generate(output, registries);
         VillageDailyLoot.generate(output);
     }

@@ -36,12 +36,12 @@ import java.util.Map;
 final class TenguSettlement {
     static final Map<Role, List<String>> TEMPLATES = Map.of(
             Role.FIXED, List.of("tengu_gate", "tengu_hall"),
-            Role.PUBLIC, List.of("tengu_office", "tengu_press", "tengu_guardhouse", "tengu_watchtower", "tengu_tavern", "tengu_sutra"),
-            Role.HOME, List.of("tengu_house_a", "tengu_house_b", "tengu_house_c", "tengu_house_d", "tengu_house_e", "tengu_row_a", "tengu_row_b"),
-            Role.CLIFF, List.of("tengu_cliff_a", "tengu_cliff_b", "tengu_cliff_c"),
-            Role.SHOP, List.of("tengu_paper_a", "tengu_paper_b", "tengu_store_a", "tengu_store_b"),
+            Role.PUBLIC, List.of("tengu_office", "tengu_press", "tengu_guardhouse", "tengu_watchtower", "tengu_tavern", "tengu_sutra", "tengu_dojo", "tengu_smithy", "tengu_stage", "tengu_brewery", "tengu_studio", "tengu_observatory", "tengu_cedar", "tengu_iizuna", "tengu_bath", "tengu_drum"),
+            Role.HOME, List.of("tengu_house_a", "tengu_house_b", "tengu_house_c", "tengu_house_d", "tengu_house_e", "tengu_row_a", "tengu_row_b", "tengu_house_f", "tengu_house_g"),
+            Role.CLIFF, List.of("tengu_cliff_a", "tengu_cliff_b", "tengu_cliff_c", "tengu_teahouse"),
+            Role.SHOP, List.of("tengu_paper_a", "tengu_paper_b", "tengu_store_a", "tengu_store_b", "tengu_papermill", "tengu_kura"),
             Role.LANDING, List.of("tengu_landing_a", "tengu_landing_b", "tengu_terrace"),
-            Role.YARD, List.of("tengu_board", "tengu_well", "tengu_hokora", "tengu_woodpile", "tengu_newsrack"),
+            Role.YARD, List.of("tengu_board", "tengu_well", "tengu_hokora", "tengu_woodpile", "tengu_newsrack", "tengu_shogi", "tengu_roost", "tengu_stall_a", "tengu_stall_b", "tengu_maple", "tengu_pond", "tengu_garden"),
             Role.PART, List.of("tengu_lantern", "tengu_walkway", "tengu_bridge", "tengu_stockade"));
     private static final String[] ROTATIONS = {"NONE", "CLOCKWISE_90", "CLOCKWISE_180", "COUNTERCLOCKWISE_90"};
 

@@ -33,12 +33,8 @@ final class GensokyoOldHellDetails {
         double q=prisonRadius(x,z);
         if(q<1) {
             int floor=prisonFloor(x,z,sea,q);
-            var rock=Math.sin(x*.11)+Math.cos(z*.09)>.4?Blocks.BASALT:Blocks.TUFF;
-            spans.add(new Span(floor-3,floor+1,rock.defaultBlockState()));
             spans.add(new Span(floor+1,sea-478,Blocks.AIR.defaultBlockState()));
-            if(Math.sin(x*.08)*Math.cos(z*.09)>.78)spans.add(new Span(floor,floor+1,Blocks.MAGMA_BLOCK.defaultBlockState()));
-            if(q<.78&&Math.abs(z-7758-6*Math.sin((x-4100)*.07))<2.2)
-                spans.add(new Span(floor,floor+1,Blocks.LAVA.defaultBlockState()));
+            FormerHellGrounds.ground(spans,x,z,sea,floor);
         }
         // A lower, continuous lava basin distinguishes stage 6 from stage 5's broken rock.
         q=square((x-3920)/55.0)+square((z-7660)/29.0);
@@ -78,7 +74,8 @@ final class GensokyoOldHellDetails {
     }
 
     private static int prisonFloor(double x,double z,int sea,double q) {
-        return Math.min(sea-481,sea-508+(int)Math.round(18*q+12*rockNoise(x,z,24,191)+5*rockNoise(x,z,9,211)));
+        double natural=-508+Math.round(18*q+12*rockNoise(x,z,24,191)+5*rockNoise(x,z,9,211));
+        return sea+Math.min(-481,FormerHellGrounds.floor(x,z,natural));
     }
 
     static int foundation(int x,int z,int sea,int base) {

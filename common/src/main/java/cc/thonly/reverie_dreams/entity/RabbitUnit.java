@@ -250,12 +250,15 @@ public class RabbitUnit extends BaseNPCLikeEntity implements Leashable, Friendly
 
         this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 1.0));
 
+        this.registerUnitTargets();
+    }
+
+    protected void registerUnitTargets() {
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Zombie.class, true));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Skeleton.class, true));
         EntityHelper.registerHostilityAllYousei(this, this.targetSelector);
-
     }
 
     @Override
