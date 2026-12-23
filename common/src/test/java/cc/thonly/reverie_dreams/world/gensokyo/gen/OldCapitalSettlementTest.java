@@ -73,16 +73,35 @@ class OldCapitalSettlementTest {
                     a.get("rotation").getAsString(),a.get("mirror").getAsString(),1,1));
         }
         assertEquals(74,lots.size());
+        try (var files=Files.list(data.resolve("gensokyo/former_capital"))) {
+            for (var file:files.toList()) {
+                String name=file.getFileName().toString().replace(".json","");
+                var metadata=JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                sizes.put(Identifier.fromNamespaceAndPath("reverie_dreams","gensokyo/former_capital/"+name),pos(metadata.getAsJsonArray("size")));
+            }
+        }
+        // The resident of this lot is placed relative to its anchor.
+        var yugi=lots.stream().filter(a->a.id().getPath().equals("old_capital_house_6")).findFirst().orElseThrow();
         var topologies=new HashSet<Set<Long>>();
         for (long seed=0;seed<128;seed++) {
             var plan=OldCapitalSettlement.layout(lots,seed,sizes::get);
             assertEquals(plan,OldCapitalSettlement.layout(lots,seed,sizes::get));
+            assertTrue(plan.stream().anyMatch(a->a.id().equals(yugi.id()) && a.pos().equals(yugi.pos())));
+            assertEquals(plan.size(),plan.stream().map(Anchor::id).distinct().count());
             var boxes=new ArrayList<BoundingBox>();
             for (var a:plan) {
                 var box=GensokyoNaturalCaves.templateBounds(a,sizes.get(a.template()));
                 for (var other:boxes) assertFalse(box.intersects(other),()->a.id()+" "+box+" / "+other);
                 assertEquals(240,box.minY());
                 assertFalse(box.intersects(3917,7784,3923,7856));
+                assertFalse(box.intersects(3914,7834,3926,8043),"palace avenue "+a.id());
+                if (OldCapitalRows.terraced(a)) {
+                    // One lot stands behind the brewery stalls; every other front is on the street line.
+                    int middle=sizes.get(a.template()).getX()/2;
+                    assertTrue(java.util.stream.IntStream.rangeClosed(1,12)
+                            .mapToObj(d->new BlockPos(middle,0,-d).rotate(Rotation.valueOf(a.rotation())).offset(a.pos()))
+                            .anyMatch(p->GensokyoOldCapitalDistrict.walkway(p.getX(),p.getZ())),"street door "+a.id());
+                }
                 if (!a.template().getPath().contains("/former_capital/")) for (var b:plan) {
                     if (a!=b && a.pos().getZ()==b.pos().getZ() && Math.abs(a.pos().getX()-b.pos().getX())<=42)
                         assertNotEquals(a.template(),b.template(),a.id()+" and "+b.id()+" seed "+seed);
@@ -105,7 +124,8 @@ class OldCapitalSettlementTest {
             var size=sizes.get(lot.template());
             var rotation=Rotation.valueOf(lot.rotation());
             OldCapitalFrontage.planSouthernYards(yards,lot,size);
-            for (int u=-2;u<=2;u++) for (int v=-20;v<=size.getZ()+7;v++) {
+            int doorway=size.getX()<=9 ? 1 : 2;
+            for (int u=-doorway;u<=doorway;u++) for (int v=-20;v<size.getZ()+OldCapitalRows.rearPath(size);v++) {
                 var p=new BlockPos(size.getX()/2+u,0,v).rotate(rotation).offset(lot.pos());
                 if (v<=4) approaches.add(BlockPos.asLong(p.getX(),0,p.getZ()));
                 if (size.getX()<=15 && Math.abs(u)<=1 && v>=size.getZ()) exits.add(BlockPos.asLong(p.getX(),0,p.getZ()));

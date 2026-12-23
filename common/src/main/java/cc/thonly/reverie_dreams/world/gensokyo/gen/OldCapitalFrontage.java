@@ -83,12 +83,17 @@ final class OldCapitalFrontage {
         boolean goods=kind.endsWith("warehouse")||kind.endsWith("brewery")||kind.endsWith("storehouse")||kind.endsWith("workshop");
         boolean bath=kind.endsWith("bathhouse");
         boolean lodging=kind.contains("residence") || kind.endsWith("house") && !bath && !goods;
-        int courtyard=lodging ? Math.floorMod(anchor.id().getPath().hashCode(),4)
+        int courtyard=lodging || OldCapitalRows.terraced(anchor) ? Math.floorMod(anchor.id().getPath().hashCode(),4)
                 : bath || kind.endsWith("spring_pavilion") ? 1 : kind.endsWith("market") ? 2 : 3;
         int middle=size.getX()/2;
-        for(int localZ=-8;localZ<=size.getZ()+8;localZ++) {
+        boolean terraced=OldCapitalRows.terraced(anchor);
+        if (terraced) alleys(yards,anchor,size,rotation,mirror);
+        // A lane directly behind the house takes the place of its rear garden.
+        var threshold=StructureTemplate.transform(new BlockPos(middle,0,size.getZ()),mirror,rotation,BlockPos.ZERO).offset(anchor.pos());
+        boolean rearLane=GensokyoOldCapitalDistrict.walkway(threshold.getX(),threshold.getZ());
+        for(int localZ=-8;localZ<=size.getZ()+(terraced?9:8);localZ++) {
             boolean rear=localZ>=size.getZ();
-            if(localZ>=0 && !rear) continue;
+            if(localZ>=0 && !rear || rear && rearLane) continue;
             if (!rear && z<gate.z()+78) continue;
             int row=rear?localZ-size.getZ()+1:-localZ;
             for(int u=-3;u<=size.getX()+2;u++) {
@@ -96,8 +101,10 @@ final class OldCapitalFrontage {
                 int x=pos.getX(), worldZ=pos.getZ();
                 int nearestStreet=Math.min(Math.abs(worldZ-gate.z()),Math.min(Math.abs(worldZ-(gate.z()+64)),Math.abs(worldZ-(gate.z()+140))));
                 boolean junction=Math.abs(x-(gate.x()-224))<=4 || Math.abs(x-(gate.x()-128))<=4
-                        || Math.abs(x-(gate.x()-20))<=4 || Math.abs(x-(gate.x()+92))<=5
-                        || Math.abs(x-(gate.x()+134))<=4;
+                        || Math.abs(x-(gate.x()-20))<=4 || Math.abs(x-(gate.x()+92))<=(worldZ>gate.z()+145 ? 3 : 5)
+                        || Math.abs(x-(gate.x()+134))<=4 && worldZ>gate.z()+3 && worldZ<gate.z()+141
+                        || Math.abs(x-GensokyoPalaceGardens.PALACE_AXIS_X)<=GensokyoOldCapitalDistrict.AVENUE_RADIUS+1
+                        || Math.abs(x-GensokyoOldCapitalDistrict.EAST_STREET)<=3;
                 if(nearestStreet<=3 || junction || GensokyoOldCapitalDistrict.terrace(x,worldZ)
                         || GensokyoOldCapitalDistrict.walkway(x,worldZ) && nearestStreet>5) continue;
                 if(GensokyoOldHellTerrain.routeSample(GensokyoOldHellTerrain.ARRIVAL,x,worldZ).distanceSquared()<=100) continue;
@@ -105,25 +112,40 @@ final class OldCapitalFrontage {
                         goods ? Blocks.COBBLESTONE : bath ? Blocks.SMOOTH_STONE : Blocks.MUD_BRICKS;
                 if (rear && row>=3) {
                     if (u<0 || u>=size.getX()) continue;
-                    int threshold=size.getX()-7;
-                    boolean passage=Math.abs(u-threshold)<=1;
-                    if (!passage && row==8 && u>1 && u<size.getX()-2) {
+                    int door=terraced ? middle : size.getX()-7;
+                    boolean passage=Math.abs(u-door)<=1;
+                    if (!passage && row==8 && (terraced || u>1 && u<size.getX()-2)) {
                         yards.put(BlockPos.asLong(x,0,worldZ),new Yard(Blocks.TUFF_BRICKS,
-                                goods? Blocks.SPRUCE_FENCE : Blocks.TUFF_BRICK_WALL));
+                                goods || terraced ? Blocks.SPRUCE_FENCE : Blocks.TUFF_BRICK_WALL));
                         continue;
                     }
-                    if(!passage && !goods && row>=4 && row<=6 && u>=2 && u<=middle-2)
+                    if(!passage && !goods && row>=4 && row<=6 && (terraced || u>=2 && u<=middle-2))
                         paving=Blocks.MOSS_BLOCK;
                     else paving=passage ? Blocks.COBBLESTONE : goods ? Blocks.PACKED_MUD : Blocks.GRAVEL;
                 }
                 Yard tile=new Yard(paving);
                 int side=u-middle;
+                if (rear && row==4 && OldCapitalRows.yardLantern(anchor) && u==(rotation==Rotation.NONE ? 1 : size.getX()-2))
+                    tile=new Yard(Blocks.TUFF_BRICKS,Blocks.CHISELED_TUFF,Blocks.LANTERN);
+                if (terraced && rear && row==1 && side==(courtyard<2 ? 2 : -2))
+                    tile=new Yard(paving,courtyard%2==0 ? Blocks.WATER_CAULDRON : Blocks.BARREL);
                 if(Math.abs(side)>=4 && row<=3 && u>=1 && u<size.getX()-1)
                     tile=yardFurniture(paving,side,row,rear,goods,bath,courtyard);
                 long key=BlockPos.asLong(x,0,worldZ);
                 if(tile.stack.isEmpty()) yards.putIfAbsent(key,tile);
                 else yards.put(key,tile);
             }
+        }
+    }
+
+    /** Party walls touch, so the ground between two houses is either a gutter or a paved alley. */
+    private static void alleys(Map<Long,Yard> yards,GensokyoMapData.Anchor anchor,BlockPos size,Rotation rotation,Mirror mirror) {
+        for (int u:new int[]{-2,-1,size.getX(),size.getX()+1}) for (int z=0;z<size.getZ()+8;z++) {
+            var pos=StructureTemplate.transform(new BlockPos(u,0,z),mirror,rotation,BlockPos.ZERO).offset(anchor.pos());
+            // The alley ends at the lane behind the house.
+            if (GensokyoOldCapitalDistrict.walkway(pos.getX(),pos.getZ())) {
+                if (z>=size.getZ()) break;
+            } else yards.putIfAbsent(BlockPos.asLong(pos.getX(),0,pos.getZ()),new Yard(z%4==0 ? Blocks.POLISHED_TUFF : Blocks.TUFF_BRICKS));
         }
     }
 

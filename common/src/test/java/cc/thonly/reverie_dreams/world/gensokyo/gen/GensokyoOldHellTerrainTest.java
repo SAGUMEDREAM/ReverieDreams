@@ -33,7 +33,7 @@ class GensokyoOldHellTerrainTest {
         var map=map(640);
         var footprints=List.of(
                 new int[]{3824,4016,7680,7768,216,239},
-                new int[]{3532,3904,7824,8048,216,239},
+                new int[]{3532,GensokyoOldHellTerrain.CITY_EAST,7824,8048,216,239},
                 new int[]{3881,3960,7685,7763,1,47});
         var failures=new ArrayList<String>();
         for(int[] area:footprints) {
@@ -210,12 +210,12 @@ class GensokyoOldHellTerrainTest {
 
     @Test void expandedCityStreetsStayClearAcrossTheIncomingBridge() {
         var map=map(640);
-        for(int street:new int[]{7860,7924,8000})for(int x=3532;x<=3896;x++)for(int lane=-2;lane<=2;lane++) {
+        for(int street:new int[]{7860,7924,8000})for(int x=3532;x<=GensokyoOldCapitalDistrict.EAST_STREET;x++)for(int lane=-2;lane<=2;lane++) {
             var spans=GensokyoOldHellTerrain.column(map,x,street+lane);
             assertFalse(at(spans,240).isAir(),"street support "+x+","+street);
             for(int y=241;y<=242;y++)assertTrue(at(spans,y).getCollisionShape(null,BlockPos.ZERO).isEmpty(),"bridge/street clearance "+x+","+y+","+(street+lane));
         }
-        for(int street:new int[]{3536,3632,3740,3852,3894})for(int z=7856;z<=8005;z++)for(int lane=-1;lane<=1;lane++) {
+        for(int street:new int[]{3536,3632,3740,3852,3894,3920,GensokyoOldCapitalDistrict.EAST_STREET})for(int z=7856;z<=8005;z++)for(int lane=-1;lane<=1;lane++) {
             var spans=GensokyoOldHellTerrain.column(map,street+lane,z);
             for(int y=241;y<=242;y++)assertTrue(at(spans,y).getCollisionShape(null,BlockPos.ZERO).isEmpty(),"north/south street clearance "+(street+lane)+","+y+","+z);
         }

@@ -34,8 +34,8 @@ final class OldCapitalSettlement {
         if (anchors==map.anchors()) return map;
         return new GensokyoMapData(map.formatVersion(),map.mapVersion(),map.id(),map.width(),map.depth(),
                 map.originX(),map.originZ(),map.minY(),map.worldHeight(),map.seaLevel(),map.dirtDepth(),
-                map.biomeTransition(),map.spawn(),map.biomePalette(),map.surfacePalette(),map.heights(),
-                map.biomes(),map.surfaces(),anchors,map.underground(),map.roads());
+                map.biomeTransition(),map.spawn(),map.biomePalette(),map.surfacePalette(),map.heightLayer(),
+                map.biomeLayer(),map.surfaceLayer(),anchors,map.underground(),map.roads());
     }
 
     static List<Anchor> layout(List<Anchor> source,long seed,Function<Identifier,BlockPos> size) {
@@ -48,7 +48,8 @@ final class OldCapitalSettlement {
             lots.add(i);
             var s=size.apply(a.template());
             // Keep the spring courts and the two specialist bath-lane counters in their own districts.
-            if (!a.template().getPath().contains("/former_capital/"))
+            // Lots handed to the terraced rows leave the exchange, so no shop type is lost with them.
+            if (!a.template().getPath().contains("/former_capital/") && !OldCapitalRows.replaces(a))
                 groups.computeIfAbsent(s.getX()+"x"+s.getZ(),ignored->new ArrayList<>()).add(i);
         }
         if (lots.isEmpty()) return source;
@@ -93,19 +94,7 @@ final class OldCapitalSettlement {
             }
         }
         for (var group:groups.values()) separateShopfronts(result,group);
-        // The east eave of the south-facing corner shop needs a three-block
-        // shoulder beside the seven-block palace avenue.
-        for (int i:lots) {
-            var a=result.get(i);
-            if (!a.id().getPath().equals("old_capital_house_46") || a.pos().getZ()!=7854
-                    || !a.rotation().equals("CLOCKWISE_180")) continue;
-            int eave=GensokyoPalaceGardens.PALACE_AXIS_X-7;
-            if (a.pos().getX()>eave) {
-                var pos=new BlockPos(eave,a.pos().getY(),a.pos().getZ());
-                result.set(i,new Anchor(a.id(),a.type(),a.template(),a.structure(),pos,a.rotation(),a.mirror(),a.integrity(),a.scale()));
-            }
-        }
-        return List.copyOf(result);
+        return List.copyOf(OldCapitalRows.build(result,random,a->size.apply(a.template()).getX()));
     }
 
     // Only exchange equally sized footprints. Each swap removes a repeated frontage

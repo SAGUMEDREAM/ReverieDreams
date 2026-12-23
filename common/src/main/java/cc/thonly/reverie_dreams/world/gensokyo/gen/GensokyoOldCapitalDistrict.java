@@ -12,6 +12,20 @@ import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain
 final class GensokyoOldCapitalDistrict {
     private GensokyoOldCapitalDistrict() {}
     private static boolean between(int value,int low,int high){return value>=low&&value<=high;}
+    static final List<Integer> STREETS=List.of(7860,7924,8000);
+    static final int EAST_STREET=4010;
+    static final int AVENUE_RADIUS=5;
+    static int halfWidth(int street) { return street==8000 ? 5 : 4; }
+
+    /** The palace approach continues south through the city, between the two rows of town houses. */
+    static boolean avenue(int x,int z) {
+        return Math.abs(x-GensokyoPalaceGardens.PALACE_AXIS_X)<=AVENUE_RADIUS && between(z,7834,8043);
+    }
+
+    private static boolean easternStreet(int x,int z) {
+        return between(x,3896,EAST_STREET+2) && (Math.abs(z-7860)<=4 || Math.abs(z-7924)<=4 || Math.abs(z-8000)<=5)
+                || Math.abs(x-EAST_STREET)<=2 && between(z,7856,8005);
+    }
 
     // The stepped terrace links the arrival street to the parallel brewery street.
     // Distances are measured from the existing city gate on the palace route.
@@ -49,12 +63,11 @@ final class GensokyoOldCapitalDistrict {
     }
 
     static boolean walkway(int x,int z) {
-        return terrace(x,z)||expandedStreet(x,z)||between(x,3760,3896)&&between(z,7856,7864)
+        return terrace(x,z)||expandedStreet(x,z)||avenue(x,z)||easternStreet(x,z)||between(x,3760,3896)&&between(z,7856,7864)
                 ||between(x,3768,3896)&&between(z,7920,7928)
                 ||between(x,3848,3856)&&between(z,7864,7936)
                 ||between(x,3892,3896)&&between(z,7864,7920)
-                ||quayLane(x,z) || between(x,3896,3924)&&(Math.abs(z-7860)<=3||Math.abs(z-7924)<=3||Math.abs(z-8000)<=3)
-                ;
+                ||quayLane(x,z);
     }
 
 
@@ -90,6 +103,13 @@ final class GensokyoOldCapitalDistrict {
         boolean edge=offset==4;
         Block streetPaving=edge ? Blocks.POLISHED_BASALT : offset==3 ? Blocks.TUFF_BRICKS :
                 offset==0 ? Blocks.POLISHED_TUFF : Blocks.STONE_BRICKS;
+        if (avenue(x,z)) {
+            // The white axis and its dark borders repeat the palace approach in plainer stone.
+            int side=Math.abs(x-GensokyoPalaceGardens.PALACE_AXIS_X);
+            streetPaving=side<=1 ? (side==0 && z%8==0 ? Blocks.CHISELED_STONE_BRICKS : Blocks.POLISHED_DIORITE)
+                    : side==2 ? Blocks.POLISHED_ANDESITE : side==3 ? Blocks.POLISHED_BASALT
+                    : side==4 ? Blocks.STONE_BRICKS : z%12==0 ? Blocks.OCHRE_FROGLIGHT : Blocks.TUFF_BRICKS;
+        }
         spans.add(new Span(y,y+1,streetPaving.defaultBlockState()));
         var approach=GensokyoOldHellTerrain.routeSample(GensokyoOldHellTerrain.MAIN,x,z);
         int bridge=y+8;
@@ -97,8 +117,8 @@ final class GensokyoOldCapitalDistrict {
         if(bridge>y+1)spans.add(new Span(y+1,bridge,Blocks.AIR.defaultBlockState()));
         // Crossing lights are flush with the pavement, leaving the shoulders for doorways.
         boolean intersection= Math.abs(x-3632)==3 || Math.abs(x-3740)==3 || Math.abs(x-3852)==4;
-        boolean streetLamp=edge && (intersection || x==GensokyoOldHellTerrain.CITY_GATE.x()+4
-                || x<3760 && Math.floorMod(x-3536,10)==0);
+        boolean streetLamp=edge && !avenue(x,z) && (intersection || x==GensokyoOldHellTerrain.CITY_GATE.x()+4
+                || (x<3760 || x>3947) && Math.floorMod(x-3536,10)==0);
         boolean quayLamp=(x==3756 || x==3763) && between(z,7930,8040) && z%10==0;
         if (streetLamp || quayLamp) spans.add(new Span(y,y+1,Blocks.OCHRE_FROGLIGHT.defaultBlockState()));
         if((x==3848 || x==3856 || x==3892 || x==3896) && (z==7866 || z==7918))

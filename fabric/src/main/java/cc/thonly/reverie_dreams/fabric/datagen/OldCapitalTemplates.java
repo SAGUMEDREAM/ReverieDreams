@@ -78,6 +78,8 @@ final class OldCapitalTemplates {
             OldCapitalRoofs.cover(shop,kitchen ? "grill" : "dyers");
             result.put(kitchen ? "former_capital/old_capital_grill" : "former_capital/old_capital_dyers",shop.export());
         }
+        for (String kind : OldCapitalTownHouses.KINDS)
+            result.put("former_capital/town_house_"+kind,OldCapitalTownHouses.build(kind).export());
         return result;
     }
 

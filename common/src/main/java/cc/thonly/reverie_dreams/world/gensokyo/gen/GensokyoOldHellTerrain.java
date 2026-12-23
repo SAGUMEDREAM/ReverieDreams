@@ -48,6 +48,8 @@ public final class GensokyoOldHellTerrain {
     private static final Chamber PRISON = Objects.requireNonNull(LAYOUT.chambers.get("prison"));
     private static final Chamber PALACE = LAYOUT.chambers.get("palace");
     private static final Chamber FURNACE = LAYOUT.chambers.get("furnace");
+    // Level ground shared by the city streets. The rock beneath it stays continuous.
+    static final int CITY_EAST = 4016;
     private static final List<Chamber> CHAMBERS = List.of(CAPITAL, PALACE, PRISON, FURNACE);
     static final Node CITY_GATE = LAYOUT.palaceRoad.getFirst();
     static final List<Node> ARRIVAL = List.copyOf(LAYOUT.arrival);
@@ -64,6 +66,21 @@ public final class GensokyoOldHellTerrain {
     public static boolean inCapitalSpace(double x,double y,double z,int seaLevel) {
         return inside(CAPITAL,x,y,z,seaLevel)
                 || GensokyoOldCapitalLandscape.containsLowCavity(x,y,z,seaLevel);
+    }
+
+    /** Include the excavated shoulders beyond the narrower atmospheric route. */
+    public static boolean excludesHairballs(BlockPos pos, int seaLevel) {
+        int x = pos.getX(), z = pos.getZ(), y = pos.getY();
+        if (!containsColumn(x, z) || y >= seaLevel + 20) return false;
+        return inDeepChamber(x, y, z, seaLevel)
+                || z < 8620 && inTunnel(MAIN, x, y, z, seaLevel, 8, 14)
+                || inTunnel(DESCENT, x, y, z, seaLevel, 5, 9);
+    }
+
+    private static boolean inTunnel(List<Node> route, int x, int y, int z, int sea, int radius, int clearance) {
+        var row = routeSample(route, x, z);
+        int floor = sea + row.floor();
+        return y > floor && y < tunnelRoof(x, z, floor, row.distanceSquared(), radius, clearance, false);
     }
 
     public static boolean inDeepChamber(double x,double y,double z,int seaLevel) {
@@ -114,7 +131,13 @@ public final class GensokyoOldHellTerrain {
     }
 
     private static int chamberRoof(Chamber c,double x,double z,int sea,double q) {
-        double ribs=23*rockNoise(x,z,47,53)+11*rockNoise(x,z,19,71)+4*rockNoise(x,z,7,97);
+        // Retain the high central vault, but soften the short waves where the
+        // ceiling already drops steeply towards the chamber rim.
+        double rim = Math.clamp((q - .52) / .45, 0, 1);
+        rim *= rim * (3 - 2 * rim);
+        double ribs = 23 * rockNoise(x,z,47,53)
+                + (11 - 5 * rim) * rockNoise(x,z,19,71)
+                + (4 - 3 * rim) * rockNoise(x,z,7,97);
         int roof=sea+c.y+8+(int)((c.height-8)*Math.sqrt(1-q)+ribs);
         if(c.y < -400)return lowerCaveCeiling(x,z,sea,roof);
         // The palace needs clearance, but a clipped rectangular minimum left a flat roof
@@ -138,21 +161,17 @@ public final class GensokyoOldHellTerrain {
             double rim=Math.clamp((chamberRadius(c,x,z)-.50)/.53,0,1);
             relief+=shore*rim*rim*(20+6*rockNoise(x,z,61,457));
         }
-        return sea+c.y+(int)Math.round(relief*(1-upperGroundWeight(x,z))*avenueRelief(x,z));
+        return sea+c.y+(int)Math.round(relief*(1-upperGroundWeight(x,z)));
     }
 
-    // Blend the shop shoulder and both sides of the avenue into the cave slope.
-    private static double avenueRelief(double x,double z) {
-        if (x<=3904 || x>=3940 || z<=7824 || z>=7876) return 1;
-        double distance=Math.max(x-3927,Math.max(7832-z,z-7863));
-        double t=Math.clamp(distance/13,0,1);
-        return t*t*(3-2*t);
+    /** Distance outside the level city ground, or zero within it. */
+    private static double cityDistance(double x,double z) {
+        return Math.hypot(Math.max(3528-x,Math.max(0,x-CITY_EAST)),Math.max(7824-z,Math.max(0,z-8048)));
     }
 
     private static double upperGroundWeight(double x,double z) {
         double palace=Math.hypot(Math.max(3808-x,Math.max(0,x-4016)),Math.max(7616-z,Math.max(0,z-7824)));
-        double capital=Math.hypot(Math.max(3528-x,Math.max(0,x-3904)),Math.max(7824-z,Math.max(0,z-8048)));
-        double weight=Math.clamp(1-Math.min(palace,capital)/48,0,1);
+        double weight=Math.clamp(1-Math.min(palace,cityDistance(x,z))/48,0,1);
         return weight*weight*(3-2*weight);
     }
 
@@ -216,13 +235,17 @@ public final class GensokyoOldHellTerrain {
             if(q>=1)continue;
             int floor=chamberFloor(c,x,z,map.seaLevel());
             int roof=chamberRoof(c,x,z,map.seaLevel(),q);
-            spans.add(new Span(floor-3,floor+1,STONE));
+            int base = floor - 3;
+            if (c == PALACE && chamberRadius(CAPITAL,x,z) < 1) {
+                base = Math.min(base, chamberFloor(CAPITAL,x,z,map.seaLevel()));
+            }
+            spans.add(new Span(base,floor+1,STONE));
             spans.add(new Span(floor+1,roof,AIR));
             // The palace-side roof trim can fall inside the taller capital cavity.
-            // Keep that cavity open beyond the protected palace and gardens.
+            // Keep the higher of the two vaults open across the entire overlap.
             int rockBottom = floor + 1;
             int trimBottom = roof;
-            if (c == PALACE && z > GensokyoPalaceGardens.SOUTH_LIMIT) {
+            if (c == PALACE) {
                 double capitalRadius = chamberRadius(CAPITAL, x, z);
                 if (capitalRadius < 1 && roof >= chamberFloor(CAPITAL, x, z, map.seaLevel())) {
                     int openTo = chamberRoof(CAPITAL, x, z, map.seaLevel(), capitalRadius);
@@ -233,13 +256,12 @@ public final class GensokyoOldHellTerrain {
             if (trimBottom < roof + 3 && Math.sin(x*.025)+Math.cos(z*.031) > .6) {
                 spans.add(new Span(trimBottom, roof + 3, Blocks.TUFF.defaultBlockState()));
             }
-            boolean protectedSpace=x>=3528&&x<=3904&&z>=7824&&z<=8048
+            boolean protectedSpace=cityDistance(x,z)==0
                     ||x>=3824&&x<=4016&&z>=7616&&z<=7824;
             if(c==CAPITAL) {
-                double outside=Math.hypot(Math.max(3528-x,Math.max(0,x-3904)),Math.max(7824-z,Math.max(0,z-8048)));
-                double taper=Math.clamp(outside/36,0,1);
+                double taper=Math.clamp(cityDistance(x,z)/36,0,1);
                 double band=Math.clamp((q-.32)/.5,0,1)*taper*taper*(3-2*taper);
-                int shelf=(int)Math.round(band*avenueRelief(x,z)*(8+7*rockNoise(x,z,49,557)+4*rockNoise(x,z,19,563)));
+                int shelf=(int)Math.round(band*(8+7*rockNoise(x,z,49,557)+4*rockNoise(x,z,19,563)));
                 if(shelf>0) {
                     int cap=Math.min(floor+shelf,roof-1);
                     spans.add(new Span(floor,cap-2,Blocks.ANDESITE.defaultBlockState()));
@@ -265,6 +287,7 @@ public final class GensokyoOldHellTerrain {
         deepRoadBridge(spans,map,x,z);
         GensokyoOldCapitalDistrict.column(spans,map,x,z);
         GensokyoOldCapitalLandscape.southernYard(spans,map,x,z);
+        OldCapitalQuayside.column(spans, x, z, map.seaLevel() - 400);
         GensokyoOldHellDetails.navigation(spans,map,x,z);
         upperTurn(spans,map,x,z);
         furnaceLanding(spans,map,x,z);
@@ -341,7 +364,7 @@ public final class GensokyoOldHellTerrain {
         int side=Math.abs(x-3424);
         if(z<8536||z>=8620||side>8)return;
         int floor=map.seaLevel()+routeSample(MAIN,3424,z).floor();
-        int roof=floor+4+(int)(14*Math.sqrt(Math.max(0,1-side*side/64.0)));
+        int roof = tunnelRoof(x, z, floor, side * side, 8, 14, false);
         // Patch the actual arched ceiling; each hanging tip has a solid support.
         boolean cluster=side>=4&&side<=6&&Math.floorMod(z+side*3,17)<=2;
         if(cluster) {
@@ -400,6 +423,15 @@ public final class GensokyoOldHellTerrain {
         }
     }
 
+    private static int tunnelRoof(int x, int z, int floor, double distanceSquared,
+                                  int radius, int clearance, boolean mouth) {
+        double width = mouth ? radius : radius + 2 + 1.5 * (rockNoise(x,z,17,157) + 1);
+        if (distanceSquared > width * width) return floor;
+        double crown = Math.sqrt(Math.max(0, 1 - distanceSquared / (width * width)));
+        double relief = mouth ? 0 : 4 * rockNoise(x,z,9,173);
+        return floor + 5 + Math.max(0, (int) (clearance * crown + relief));
+    }
+
     private static void path(List<Span> spans,GensokyoMapData map,int x,int z,List<Node> path,int radius,int clearance) {
         var sample=routeSample(path,x,z);
         double best=sample.distanceSquared();
@@ -420,11 +452,8 @@ public final class GensokyoOldHellTerrain {
             }
             return;
         }
-        double caveRadius=mouth?radius:radius+2+3*(rockNoise(x,z,17,157)+1)/2;
-        if(best>caveRadius*caveRadius)return;
-        double crown=Math.sqrt(Math.max(0,1-best/(caveRadius*caveRadius)));
-        int roof=floor+5+(int)(clearance*crown+(mouth?0:4*rockNoise(x,z,9,173)));
-        roof=Math.max(roof,floor+5);
+        int roof = tunnelRoof(x, z, floor, best, radius, clearance, mouth);
+        if (roof <= floor) return;
         if(best>radius*radius) {
             // Excavated rock shoulders remain rock, rather than widening the paved stair deck.
             spans.add(new Span(floor+1,roof,AIR));
@@ -564,6 +593,7 @@ public final class GensokyoOldHellTerrain {
                 floor.update(x,y,z,span.state);surface.update(x,y,z,span.state);
             }
         }
+        OldCapitalQuayside.initializeFixtures(chunk, map.seaLevel() - 400);
         var cache=new BlockPos(3430,map.seaLevel()+13,8580);
         if(chunk.getPos().equals(net.minecraft.world.level.ChunkPos.containing(cache))
                 &&chunk.getBlockState(cache).is(Blocks.BARREL)&&chunk.getBlockEntity(cache)==null) {

@@ -48,7 +48,8 @@ final class GensokyoOldCapitalLandscape {
             new Point(3656,8050), new Point(3704,8056), new Point(3745,8052), new Point(3745,8000));
     private static final List<Green> COMMONS = List.of(
             new Green(3748,7839,49,21), new Green(3753,7902,27,19), new Green(3595,7969,50,25),
-            new Green(3818,7978,59,21), new Green(3657,8042,101,16), new Green(3800,8047,54,16));
+            new Green(3818,7978,59,21), new Green(3657,8042,101,16), new Green(3800,8047,54,16),
+            new Green(3888,8042,24,14), new Green(3976,8038,40,14), new Green(4019,7930,8,100));
     private static final GensokyoChunkIndex<BoundingBox> NO_LOTS = new GensokyoChunkIndex<>(List.of(),box->box);
     private static final Map<Long,List<Span>> PREVIEW_TREES = cityTrees(NO_LOTS,java.util.Set.of());
     private static volatile HouseLots houseLots;
@@ -172,7 +173,7 @@ final class GensokyoOldCapitalLandscape {
     }
 
     private static boolean outside(int x, int z) {
-        return x<3498 || x>3928 || z<7775 || z>8090;
+        return x<3498 || x>GensokyoOldHellTerrain.CITY_EAST+8 || z<7775 || z>8090;
     }
 
     private static boolean onDeck(int x, int z) {
@@ -212,7 +213,8 @@ final class GensokyoOldCapitalLandscape {
             bounds.add(GensokyoNaturalCaves.templateBounds(anchor,size));
             var rotation=net.minecraft.world.level.block.Rotation.valueOf(anchor.rotation());
             var mirror=net.minecraft.world.level.block.Mirror.valueOf(anchor.mirror());
-            for (int offset=-2; offset<=2; offset++) for (int depth=-20; depth<=4; depth++) {
+            int doorway=size.getX()<=9 ? 1 : 2;
+            for (int offset=-doorway; offset<=doorway; offset++) for (int depth=-20; depth<=4; depth++) {
                 var local=new BlockPos(size.getX()/2+offset,0,depth);
                 var door=net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.transform(local,mirror,rotation,BlockPos.ZERO).offset(anchor.pos());
                 doors.add(BlockPos.asLong(door.getX(),0,door.getZ()));
@@ -220,7 +222,7 @@ final class GensokyoOldCapitalLandscape {
             // The short counters open through their rear wall. A perpendicular lot's
             // garden fence must stop clear of these exits, regardless of anchor order.
             if (size.getX()<=15) {
-                for (int dx=-1;dx<=1;dx++) for (int dz=0;dz<8;dz++) {
+                for (int dx=-1;dx<=1;dx++) for (int dz=0;dz<OldCapitalRows.rearPath(size);dz++) {
                     var local=new BlockPos(size.getX()/2+dx,0,size.getZ()+dz);
                     var exit=net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate
                             .transform(local,mirror,rotation,BlockPos.ZERO).offset(anchor.pos());

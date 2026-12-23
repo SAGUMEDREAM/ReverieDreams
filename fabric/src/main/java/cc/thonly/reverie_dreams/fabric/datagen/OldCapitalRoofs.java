@@ -115,7 +115,7 @@ final class OldCapitalRoofs {
         }
     }
 
-    private static BlockState uphill(BlockState state, Direction facing) {
+    static BlockState uphill(BlockState state, Direction facing) {
         return state.trySetValue(BlockStateProperties.HORIZONTAL_FACING, facing);
     }
 }

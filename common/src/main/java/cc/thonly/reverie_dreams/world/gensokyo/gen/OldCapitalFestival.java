@@ -29,6 +29,7 @@ final class OldCapitalFestival {
 
     private final Materials materials;
     private final Set<Long> reserved=new HashSet<>();
+    private final Set<Long> gardenPaths=new HashSet<>();
     private final Map<Long,List<Span>> columns=new HashMap<>();
     private final Map<Long,OldCapitalFrontage.Yard> yards;
     private static final Block TIMBER=Blocks.STRIPPED_DARK_OAK_LOG;
@@ -48,12 +49,21 @@ final class OldCapitalFestival {
         fair.reserved.addAll(trees);
         for (var box:lots) for (int x=box.minX();x<=box.maxX();x++)
             for (int z=box.minZ();z<=box.maxZ();z++) fair.reserved.add(key(x,z));
+        fair.gardenPaths.addAll(exits);
+        fair.gardenPaths.removeAll(doors);
+        fair.gardenPaths.removeAll(lanes);
+        for (var box:lots) for (int x=box.minX();x<=box.maxX();x++)
+            for (int z=box.minZ();z<=box.maxZ();z++) fair.gardenPaths.remove(key(x,z));
         fair.drumSquare(3836,7906);
         fair.bridge();
         fair.bathCourt();
         fair.fairgrounds();
         fair.sumoCourt(3609,7959);
+        fair.southGate();
         fair.lanternStreets();
+        fair.avenueLamps();
+        fair.easternAlley();
+        fair.laneLamps();
         fair.gardens(lots);
         fair.sideStreets();
         fair.columns.replaceAll((cell,spans)->List.copyOf(spans));
@@ -137,32 +147,7 @@ final class OldCapitalFestival {
     }
 
     private void bridge() {
-        for (int z:new int[]{7871,7915}) {
-            for (int u=-6;u<=6;u++) {
-                int x=3756+u;
-                if (Math.abs(u)==5) {
-                    paving(x,z,Blocks.CHISELED_TUFF_BRICKS);
-                    post(x,z,1,14,LACQUER);
-                    post(x,z,1,2,Blocks.POLISHED_BLACKSTONE_BRICKS);
-                    put(x,12,z,TIMBER);
-                }
-                beam(x,14,z,TIMBER,Direction.Axis.X);
-                put(x,15,z,Math.abs(u)==6 ? materials.tile : materials.tileSlab);
-                if (Math.abs(u)==3) pendant(x,14,z,3);
-            }
-            // A ribbed paper lantern, suspended above the end of each stair flight.
-            put(3756,13,z,Blocks.IRON_CHAIN);
-            for (int dx=-1;dx<=1;dx++) for (int dz=-1;dz<=1;dz++) {
-                int x=3756+dx;
-                if (dx==0 || dz==0) {
-                    put(x,8,z+dz,Blocks.POLISHED_BLACKSTONE);
-                    put(x,12,z+dz,Blocks.POLISHED_BLACKSTONE);
-                }
-                for (int h=9;h<=11;h++) put(x,h,z+dz,
-                        (dx==0 || dz==0) && h==10 ? Blocks.OCHRE_FROGLIGHT :
-                                dx*dz==0 ? Blocks.RED_CONCRETE : Blocks.RED_TERRACOTTA);
-            }
-        }
+        for (int z:new int[]{7871,7915}) gateway(3756,z,5);
         // Side galleries sit on the level part of the stepped terrace, above the original seats.
         for (int side:new int[]{-1,1}) {
             int x=3756+side*6;
@@ -187,11 +172,81 @@ final class OldCapitalFestival {
         }
     }
 
+    // A roofed gate over a walk, with a ribbed paper lantern hung from the middle of its beam.
+    private void gateway(int cx,int cz,int half) {
+        for (int u=-half-1;u<=half+1;u++) {
+            int x=cx+u;
+            if (Math.abs(u)==half) {
+                paving(x,cz,Blocks.CHISELED_TUFF_BRICKS);
+                post(x,cz,1,14,LACQUER);
+                post(x,cz,1,2,Blocks.POLISHED_BLACKSTONE_BRICKS);
+                put(x,12,cz,TIMBER);
+            }
+            beam(x,14,cz,TIMBER,Direction.Axis.X);
+            put(x,15,cz,Math.abs(u)>half ? materials.tile : materials.tileSlab);
+            if (Math.abs(u)==3) pendant(x,14,cz,3);
+        }
+        put(cx,13,cz,Blocks.IRON_CHAIN);
+        for (int dx=-1;dx<=1;dx++) for (int dz=-1;dz<=1;dz++) {
+            int x=cx+dx,z=cz+dz;
+            if (dx==0 || dz==0) {
+                put(x,8,z,Blocks.POLISHED_BLACKSTONE);
+                put(x,12,z,Blocks.POLISHED_BLACKSTONE);
+            }
+            for (int h=9;h<=11;h++) put(x,h,z,
+                    (dx==0 || dz==0) && h==10 ? Blocks.OCHRE_FROGLIGHT :
+                            dx*dz==0 ? Blocks.RED_CONCRETE : Blocks.RED_TERRACOTTA);
+        }
+    }
+
+    // The avenue ends at a gate and a forecourt. A tall stone lantern closes the view away from the palace.
+    private void southGate() {
+        int axis=GensokyoPalaceGardens.PALACE_AXIS_X, cz=8050;
+        gateway(axis,8043,GensokyoOldCapitalDistrict.AVENUE_RADIUS+1);
+        for (int u=-11;u<=11;u++) for (int v=-6;v<=6;v++) {
+            int a=Math.abs(u),b=Math.abs(v),r=Math.max(a,b);
+            if (a+b>14) continue;
+            paving(axis+u,cz+v,a==11 || v==6 || a+b==14 ? Blocks.POLISHED_TUFF : r==3 ? Blocks.POLISHED_BASALT
+                    : r<3 ? Blocks.TUFF_BRICKS : v<0 && a<=1 ? Blocks.POLISHED_DIORITE : Blocks.STONE_BRICKS);
+        }
+        for (int u=-2;u<=2;u++) for (int v=-2;v<=2;v++) {
+            int x=axis+u,z=cz+v,r=Math.max(Math.abs(u),Math.abs(v));
+            put(x,1,z,r==2 ? Blocks.POLISHED_TUFF_SLAB : Blocks.TUFF_BRICKS);
+            if (r==2) continue;
+            put(x,2,z,r==1 ? Blocks.TUFF_BRICK_SLAB : Blocks.CHISELED_TUFF_BRICKS);
+            put(x,6,z,r==1 ? Blocks.POLISHED_TUFF_SLAB : Blocks.POLISHED_TUFF);
+            put(x,9,z,r==1 ? materials.tileSlab : materials.tile);
+        }
+        post(axis,cz,3,5,Blocks.POLISHED_TUFF);
+        post(axis,cz,7,8,Blocks.OCHRE_FROGLIGHT);
+        put(axis,10,cz,Blocks.POLISHED_BLACKSTONE_BRICK_WALL);
+        for (int side:new int[]{-1,1}) {
+            for (int u=6;u<=8;u++) put(axis+side*u,1,8047,Blocks.DARK_OAK_SLAB);
+            put(axis+side*9,1,8047,Blocks.CHISELED_TUFF);
+            put(axis+side*9,2,8047,Blocks.LANTERN);
+            plant(axis+side*8,8053,true);
+            // A tiled wall runs from the gate past the last house, so the city closes at the same line on both sides.
+            for (int u=7;u<=23;u++) {
+                int x=axis+side*u;
+                paving(x,8042,Blocks.TUFF_BRICKS);
+                paving(x,8043,Blocks.POLISHED_TUFF);
+                put(x,1,8043,Blocks.TUFF_BRICKS);
+                post(x,8043,2,3,u%4==3 ? TIMBER : Blocks.SPRUCE_PLANKS);
+                put(x,4,8043,materials.tileSlab);
+            }
+            laneLamp(axis+side*17,8045);
+        }
+    }
+
     private void lanternStreets() {
+        int axis=GensokyoPalaceGardens.PALACE_AXIS_X;
         for (int street:new int[]{7860,7924,8000}) {
             int radius=street==8000?6:5;
-            for (int start=3547;start<3890;start+=22) {
+            // One frame on each side of the avenue, clear of the crossing and between the posts of the corner houses.
+            for (int x:new int[]{axis-12,axis+12}) if (free(x,street-radius,x,street+radius)) garland(x,street,radius,false);
+            for (int start=3547;start<GensokyoOldCapitalDistrict.EAST_STREET-14;start+=22) {
                 for (int x=start;x<start+12;x++) {
+                    if (Math.abs(x-axis)<=27) continue;
                     if (street==7924 && x>=3640 && x<=3700) continue;
                     if (street!=8000 && (Math.abs(x-3767)<=1 || Math.abs(x-3758)<=1)) continue;
                     if (street==7924 && Math.abs(x-3836)<=5) continue;
@@ -204,6 +259,49 @@ final class OldCapitalFestival {
         for (int z:new int[]{7934,7949,7965,7980,7994,8010,8023}) {
             if (free(3755,z,3764,z)) garland(3759,z,4,true);
         }
+    }
+
+    // Paired lamps stand on the verges. Nothing spans the avenue, so the palace stays in view from its far end.
+    private void avenueLamps() {
+        int verge=GensokyoOldCapitalDistrict.AVENUE_RADIUS+1, axis=GensokyoPalaceGardens.PALACE_AXIS_X;
+        for (int z=7836;z<=8036;z++) {
+            if (!free(axis-verge,z,axis-verge,z) || !free(axis+verge,z,axis+verge,z)) continue;
+            for (int side:new int[]{-1,1}) {
+                int x=axis+side*verge;
+                paving(x,z,Blocks.CHISELED_TUFF_BRICKS);
+                post(x,z,1,6,LACQUER);
+                put(x,1,z,Blocks.POLISHED_BLACKSTONE_BRICKS);
+                put(x,7,z,materials.tile);
+                put(x,8,z,Blocks.POLISHED_BLACKSTONE_SLAB);
+                beam(x-side,6,z,TIMBER,Direction.Axis.X);
+                put(x-side,7,z,materials.tileSlab);
+                pendant(x-side,6,z,1);
+            }
+            z+=13;
+        }
+    }
+
+    // Stone lanterns light the lanes behind the avenue rows and the quarter's outer street.
+    private void laneLamps() {
+        for (int z=7836;z<=8040;z+=12) for (int x:new int[]{3890,3949,4013}) laneLamp(x,z);
+        for (int z:new int[]{7892,7950,7971}) for (int x=3963;x<4000;x+=12) laneLamp(x,z);
+    }
+
+    // The two-block alley through the eastern rows stays open from the first street to the last.
+    private void easternAlley() {
+        for (int z=7838;z<=8023;z++) for (int x=3973;x<=3974;x++) {
+            if (GensokyoOldCapitalDistrict.walkway(x,z)) continue;
+            reserved.add(key(x,z));
+            gardenPaths.add(key(x,z));
+            if (!columns.containsKey(key(x,z))) paving(x,z,z%4==0 ? Blocks.POLISHED_TUFF : Blocks.TUFF_BRICKS);
+        }
+    }
+
+    private void laneLamp(int x,int z) {
+        if (!free(x,z,x,z)) return;
+        paving(x,z,Blocks.TUFF_BRICKS);
+        put(x,1,z,Blocks.CHISELED_TUFF);
+        put(x,2,z,Blocks.LANTERN);
     }
 
     private boolean free(int x0,int z0,int x1,int z1) {
@@ -326,6 +424,8 @@ final class OldCapitalFestival {
             paving(x,z,Math.abs(x-3758)==2 ? Blocks.TUFF_BRICKS : Blocks.POLISHED_ANDESITE);
         court(3765,7866,3774,7918,3767);
         court(3641,7940,3675,7969,3658);
+        // The alley through the eastern rows opens onto a shared yard between their back gardens.
+        court(3950,7955,4007,7968,3973);
         stall(3750,7835,1,Blocks.RED_WOOL);
         stall(3766,7835,1,Blocks.CYAN_WOOL);
         tea(3751,7847,Blocks.BLUE_WOOL);
@@ -337,6 +437,29 @@ final class OldCapitalFestival {
         stall(3648,7963,-1,Blocks.RED_WOOL);
         stall(3668,7963,-1,Blocks.GREEN_WOOL);
         for (int x:new int[]{3648,3668}) table(x,7955);
+        tea(3964,7961,Blocks.BLUE_WOOL);
+        table(3982,7959);
+        well(3981,7965);
+        stall(3996,7964,-1,Blocks.ORANGE_WOOL);
+    }
+
+    private void well(int cx,int cz) {
+        for (int u=-2;u<=2;u++) for (int v=-2;v<=2;v++) {
+            int x=cx+u,z=cz+v,r=Math.max(Math.abs(u),Math.abs(v));
+            if (r==2) {
+                if (Math.abs(u)==2 && Math.abs(v)==2) continue;
+                put(x,0,z,Blocks.POLISHED_TUFF);
+                continue;
+            }
+            if (r==0) {
+                post(x,z,-2,0,Blocks.WATER);
+                put(x,4,z,Blocks.IRON_CHAIN);
+            } else {
+                post(x,z,-2,1,Blocks.TUFF_BRICKS);
+                if (Math.abs(u)==1 && v==0) post(x,z,2,4,TIMBER);
+            }
+            put(x,5,z,v==0 ? materials.tile : materials.tileSlab);
+        }
     }
 
     private void court(int x0,int z0,int x1,int z1,int axis) {
@@ -359,27 +482,35 @@ final class OldCapitalFestival {
         for (int z:new int[]{7870,7901,7940,7969,8014}) gardenSeat(3628,z,-1);
 
         // Flush pairs on the curb illuminate the spaces between successive lantern frames.
-        for (int z:new int[]{7860,7924,8000}) for (int x=3558;x<3889;x+=22) {
-            int side=z==8000 ? 5 : 4;
-            for (int edge:new int[]{z-side,z+side}) {
-                if (!columns.containsKey(key(x,edge)) && GensokyoOldCapitalDistrict.walkway(x,edge))
-                    put(x,0,edge,Blocks.OCHRE_FROGLIGHT);
-            }
+        int axis=GensokyoPalaceGardens.PALACE_AXIS_X;
+        for (int z:GensokyoOldCapitalDistrict.STREETS) {
+            for (int x=3558;x<GensokyoOldCapitalDistrict.EAST_STREET-4;x+=22) if (Math.abs(x-axis)>27) curbLights(x,z);
+            // Both sides of the avenue mirror each other.
+            for (int offset:new int[]{-22,-10,10,22}) curbLights(axis+offset,z);
         }
     }
 
-    private boolean shoulder(int start,int cz,int side,int depth) {
+    private void curbLights(int x,int street) {
+        int side=GensokyoOldCapitalDistrict.halfWidth(street);
+        for (int edge:new int[]{street-side,street+side}) {
+            if (!columns.containsKey(key(x,edge)) && GensokyoOldCapitalDistrict.walkway(x,edge))
+                put(x,0,edge,Blocks.OCHRE_FROGLIGHT);
+        }
+    }
+
+    // Only blocks below the given height are in the way. Tree crowns may reach over a low seat.
+    private boolean shoulder(int start,int cz,int side,int depth,int height) {
         for (int i=0;i<depth;i++) for (int dz=-3;dz<=3;dz++) {
             int x=start+i*side,z=cz+dz;
             long cell=key(x,z);
-            if (reserved.contains(cell) || columns.containsKey(cell) || GensokyoOldCapitalDistrict.walkway(x,z))
-                return false;
+            if (reserved.contains(cell) || GensokyoOldCapitalDistrict.walkway(x,z)
+                    || columns.getOrDefault(cell,List.of()).stream().anyMatch(s->s.bottom()<height)) return false;
         }
         return true;
     }
 
     private void counter(int start,int cz,int side,boolean sweets) {
-        if (!shoulder(start,cz,side,4)) return;
+        if (!shoulder(start,cz,side,4,8)) return;
         for (int i=0;i<4;i++) for (int dz=-3;dz<=3;dz++) {
             int x=start+i*side,z=cz+dz;
             paving(x,z,i==0 ? Blocks.POLISHED_TUFF : Blocks.SPRUCE_PLANKS);
@@ -410,7 +541,7 @@ final class OldCapitalFestival {
     }
 
     private void gardenSeat(int start,int cz,int side) {
-        if (!shoulder(start,cz,side,3)) return;
+        if (!shoulder(start,cz,side,3,4)) return;
         for (int dz=-3;dz<=3;dz++) {
             int z=cz+dz,x=start+side;
             paving(start,z,Blocks.POLISHED_TUFF);
@@ -473,10 +604,16 @@ final class OldCapitalFestival {
                 {3644,7953},{3673,7957},{3808,7953},{3824,7969},{3831,7953},{3845,7970}}) {
             plant(p[0],p[1],true);
         }
+        for (int[] p:new int[][]{{3953,7964},{3969,7959},{3988,7958}}) plantNear(p[0],p[1]);
         // Choose the rear of each actual rotated lot. Only the full-size shop rows face north/south.
         for (var b:lots) {
-            if (b.getXSpan()<19) continue;
             boolean north=b.minZ()==7866 || b.minZ()==7930 || b.minZ()==7940 || b.minZ()==8007;
+            if (b.getZSpan()==OldCapitalRows.DEPTH && b.getXSpan()<OldCapitalRows.DEPTH) {
+                // Between two rear doors there is room for one crown on the shared boundary.
+                if (Math.floorMod(b.minX()*7+b.minZ(),3)!=0) plant(b.maxX()+1,north ? b.maxZ()+5 : b.minZ()-5,false);
+                continue;
+            }
+            if (b.getXSpan()<19) continue;
             int z=north ? b.maxZ()+5 : b.minZ()-5;
             for (int offset:new int[]{4,7,10,14}) {
                 int x=north ? b.minX()+offset : b.maxX()-offset;
@@ -487,13 +624,19 @@ final class OldCapitalFestival {
                 {3729,7975},{3727,7990},{3730,8014},{3733,8032},{3844,7873},{3842,7889},
                 {3826,7899},{3825,7915},{3845,7916},{3783,7959},{3796,7956},{3707,7965},
                 {3545,7955},{3564,7964},{3584,7956},{3607,7965},{3622,7955},{3863,7957},
-                {3881,7962},{3622,8037},{3599,8036},{3577,8037},{3709,8036}}) {
+                {3881,7962},
+                {3950,8035},{3966,8037},{3985,8034},{4001,8036},{3890,8033},{3622,8037},{3599,8036},{3577,8037},{3709,8036}}) {
             plant(p[0],p[1],false);
         }
     }
 
+    // Each spot grows its own branches. Where they do not fit, the tree moves a step or two along the court.
+    private void plantNear(int x,int z) {
+        for (int step:new int[]{0,1,-1,2,-2}) if (plant(x,z+step,true)) return;
+    }
+
     private boolean plant(int x,int z,boolean inCourt) {
-        if (z<7829 || z>8039 || x>3888 || GensokyoOldCapitalLandscape.riverMargin(x,z)<14) return false;
+        if (z<7829 || z>(x>3896 ? 8053 : 8039) || x>GensokyoOldCapitalDistrict.EAST_STREET-5 || GensokyoOldCapitalLandscape.riverMargin(x,z)<14) return false;
         for (int dx=-1;dx<=1;dx++) for (int dz=-1;dz<=1;dz++) {
             long cell=key(x+dx,z+dz);
             if (reserved.contains(cell) || GensokyoOldCapitalDistrict.walkway(x+dx,z+dz)) return false;
@@ -508,7 +651,9 @@ final class OldCapitalFestival {
                 kind==0 ? materials.goldLeaves : kind==1 ? Blocks.AZALEA_LEAVES : materials.redLeaves);
         var crown=GensokyoOldCapitalLandscape.trees(List.of(tree),(root,p)->{
             long cell=key(root.x()+p.x(),root.z()+p.z());
-            if (reserved.contains(cell) || GensokyoOldCapitalDistrict.walkway(root.x()+p.x(),root.z()+p.z())) return false;
+            // Branches may arch over the path to a back door, above head height.
+            boolean arch=p.y()>=3 && gardenPaths.contains(cell);
+            if (reserved.contains(cell) && !arch || GensokyoOldCapitalDistrict.walkway(root.x()+p.x(),root.z()+p.z())) return false;
             var existing=columns.get(cell);
             return existing==null || existing.stream().noneMatch(s->!s.state().isAir() && s.top()>1);
         });
