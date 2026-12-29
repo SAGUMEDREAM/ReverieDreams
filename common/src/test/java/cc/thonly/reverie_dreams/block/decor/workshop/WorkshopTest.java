@@ -95,23 +95,90 @@ class WorkshopTest {
             assertNotNull(in,path);return JsonParser.parseString(new String(in.readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject();
         }
     }
-    @Test void everyVisibleFaceUsesOneOpaqueTexelPerUnitAndShapesMatch() throws Exception {
-        var atlas=ImageIO.read(WorkshopTest.class.getResourceAsStream("/assets/reverie_dreams/textures/block/japanese_set2.png"));
-        assertEquals(128,atlas.getWidth());assertEquals(128,atlas.getHeight());
-        var manifest=json("data/reverie_dreams/japanese_set2_shapes.json");int faces=0;
+    @Test void selectionShapesMatchWorkshopModels() throws Exception {
+        var manifest=json("data/reverie_dreams/japanese_set2_shapes.json");
+        assertEquals(117,manifest.size());
         for(var entry:manifest.entrySet()) {
             String id=entry.getKey();var model=json("assets/reverie_dreams/models/block/set2/"+id+".json");var shape=Shapes.empty();
             for(var value:model.getAsJsonArray("elements")) {
                 var e=value.getAsJsonObject();var a=e.getAsJsonArray("from");var b=e.getAsJsonArray("to");
                 shape=Shapes.or(shape,Block.box(a.get(0).getAsDouble(),a.get(1).getAsDouble(),a.get(2).getAsDouble(),b.get(0).getAsDouble(),b.get(1).getAsDouble(),b.get(2).getAsDouble()));
                 for(int axis=0;axis<3;axis++) {assertEquals(Math.rint(a.get(axis).getAsDouble()),a.get(axis).getAsDouble(),id);assertTrue(b.get(axis).getAsDouble()>a.get(axis).getAsDouble(),id);}
+            }
+            var rotated=Shapes.rotateHorizontal(shape);
+            for(var direction:Direction.Plane.HORIZONTAL)assertFalse(Shapes.joinIsNotEmpty(rotated.get(direction),WorkshopShapes.shape(id,direction),BooleanOp.NOT_SAME),id+direction);
+        }
+    }
+
+    @Test void connectedCounterHandlesOnlyProjectFromExposedFronts() {
+        var block = (WorkshopCounterBlock) BLOCKS.get(WorkshopKind.CONNECTED_COUNTER);
+        int handles = 0;
+        for (var state : block.getStateDefinition().getPossibleStates()) {
+            var facing = state.getValue(HorizontalDirectionalBlock.FACING);
+            var front = WorkshopConnections.PROPERTIES[Arrays.asList(WorkshopConnections.DIRECTIONS).indexOf(facing)];
+            boolean visible = !state.getValue(front);
+            var outline = block.getShape(state, null, BlockPos.ZERO, CollisionContext.empty());
+            double depth = facing.getAxisDirection() == Direction.AxisDirection.POSITIVE
+                    ? outline.max(facing.getAxis()) - 1 : -outline.min(facing.getAxis());
+            if (visible) {
+                assertEquals(1.0 / 16, depth, 1e-8, state.toString());
+                handles++;
+            } else assertTrue(depth <= 0, state.toString());
+            assertFalse(Shapes.joinIsNotEmpty(outline, block.getCollisionShape(state, null, BlockPos.ZERO,
+                    CollisionContext.empty()), BooleanOp.NOT_SAME), state.toString());
+        }
+        assertEquals(16 * 4, handles);
+    }
+
+    @Test void medicineCabinetSelectionFollowsOpenAndClosedDrawers() throws Exception {
+        var block = (WorkshopStorageBlock) BLOCKS.get(WorkshopKind.MEDICINE_CABINET);
+        for (var state : block.getStateDefinition().getPossibleStates()) {
+            String id = block.model(state);
+            var expected = Shapes.empty();
+            int pulls = 0;
+            for (var part : json("assets/reverie_dreams/models/block/set2/" + id + ".json").getAsJsonArray("elements")) {
+                var from = part.getAsJsonObject().getAsJsonArray("from");
+                var to = part.getAsJsonObject().getAsJsonArray("to");
+                if (to.get(2).getAsDouble() <= 0) {
+                    assertEquals(1, to.get(2).getAsDouble() - from.get(2).getAsDouble());
+                    pulls++;
+                }
+                expected = Shapes.or(expected, Block.box(from.get(0).getAsDouble(), from.get(1).getAsDouble(),
+                        from.get(2).getAsDouble(), to.get(0).getAsDouble(), to.get(1).getAsDouble(), to.get(2).getAsDouble()));
+            }
+            assertEquals(16, pulls, id);
+            var facing = state.getValue(WorkshopStorageBlock.FACING);
+            var outline = block.getShape(state, null, BlockPos.ZERO, CollisionContext.empty());
+            assertFalse(Shapes.joinIsNotEmpty(Shapes.rotateHorizontal(expected).get(facing), outline, BooleanOp.NOT_SAME), state.toString());
+            assertFalse(Shapes.joinIsNotEmpty(outline, block.getCollisionShape(state, null, BlockPos.ZERO,
+                    CollisionContext.empty()), BooleanOp.NOT_SAME));
+        }
+    }
+
+    @Test void everyVisibleFaceUsesOneOpaqueTexelPerUnit() throws Exception {
+        var manifest = json("data/reverie_dreams/japanese_set2_shapes.json");
+        var textures = new java.util.HashMap<String, java.awt.image.BufferedImage>();
+        int faces = 0;
+        for (String id : manifest.keySet()) {
+            var model = json("assets/reverie_dreams/models/block/set2/" + id + ".json");
+            for (var value : model.getAsJsonArray("elements")) {
+                var e = value.getAsJsonObject();
+                var a = e.getAsJsonArray("from");
+                var b = e.getAsJsonArray("to");
                 for(var face:e.getAsJsonObject("faces").entrySet()) {
                     int u=face.getKey().matches("east|west")?2:0,v=face.getKey().matches("up|down")?2:1;
                     var faceData=face.getValue().getAsJsonObject();
                     String texture=faceData.get("texture").getAsString();
                     while(texture.startsWith("#")) texture=model.getAsJsonObject("textures").get(texture.substring(1)).getAsString();
-                    String[] textureId=texture.split(":",2);
-                    var faceAtlas=ImageIO.read(WorkshopTest.class.getResourceAsStream("/assets/"+textureId[0]+"/textures/"+textureId[1]+".png"));
+                    var faceAtlas = textures.get(texture);
+                    if (faceAtlas == null) {
+                        String[] textureId = texture.split(":", 2);
+                        try (var input = WorkshopTest.class.getResourceAsStream("/assets/" + textureId[0] + "/textures/" + textureId[1] + ".png")) {
+                            assertNotNull(input, texture);
+                            faceAtlas = ImageIO.read(input);
+                            textures.put(texture, faceAtlas);
+                        }
+                    }
                     double uDensity=faceAtlas.getWidth()/16.0,vDensity=faceAtlas.getHeight()/16.0;
                     var uv=faceData.getAsJsonArray("uv");
                     assertEquals(b.get(u).getAsDouble()-a.get(u).getAsDouble(),(uv.get(2).getAsDouble()-uv.get(0).getAsDouble())*uDensity,id);
@@ -120,10 +187,8 @@ class WorkshopTest {
                     faces++;
                 }
             }
-            var rotated=Shapes.rotateHorizontal(shape);
-            for(var direction:Direction.Plane.HORIZONTAL)assertFalse(Shapes.joinIsNotEmpty(rotated.get(direction),WorkshopShapes.shape(id,direction),BooleanOp.NOT_SAME),id+direction);
         }
-        assertEquals(108,manifest.size());assertTrue(faces>4000);
+        assertTrue(faces>4000);
     }
     @Test void allStatesHaveValidSelectionAndDeliberateCollision() {
         for(var kind:WorkshopKind.values())for(var state:BLOCKS.get(kind).getStateDefinition().getPossibleStates()) {
@@ -156,6 +221,69 @@ class WorkshopTest {
         assertEquals(8,WorkshopConnections.localMask(joined));assertEquals(.5,block.seatHeight());
         assertFalse(joined.getValue(WorkshopBenchBlock.OCCUPIED));
     }
+    @Test void bridgeSidesFollowMatchingNeighborsAndTransformWithTheStructure() {
+        for (var kind : WorkshopKind.values()) {
+            if (!(BLOCKS.get(kind) instanceof WorkshopBridgeBlock block)) continue;
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                var single = block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing);
+                var left = facing.getCounterClockWise();
+                var right = facing.getClockWise();
+                var joined = neighbor(block, single, left, single.setValue(BlockStateProperties.WATERLOGGED, true));
+                assertTrue(joined.getValue(WorkshopBridgeBlock.LEFT_JOINED));
+                assertFalse(joined.getValue(WorkshopBridgeBlock.RIGHT_JOINED));
+                var middle = neighbor(block, joined, right, single);
+                assertTrue(middle.getValue(WorkshopBridgeBlock.RIGHT_JOINED));
+                assertEquals(joined, neighbor(block, middle, right, Blocks.AIR.defaultBlockState()));
+                assertEquals(single, neighbor(block, joined, left, Blocks.AIR.defaultBlockState()));
+                assertEquals(single, neighbor(block, single, facing, single));
+                assertEquals(single, neighbor(block, single, Direction.UP, single));
+                assertEquals(single, neighbor(block, single, left, single.setValue(HorizontalDirectionalBlock.FACING, right)));
+                var reverse = single.setValue(HorizontalDirectionalBlock.FACING, facing.getOpposite());
+                assertEquals(kind == WorkshopKind.TAIKO_BRIDGE_CROWN ? joined : single, neighbor(block, single, left, reverse));
+                for (var other : BLOCKS.values()) {
+                    if (other instanceof WorkshopBridgeBlock && other != block)
+                        assertEquals(single, neighbor(block, single, left, other.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing)));
+                }
+                for (var rotation : Rotation.values())
+                    assertEquals(joined.setValue(HorizontalDirectionalBlock.FACING, rotation.rotate(facing)), block.rotate(joined, rotation));
+                for (var mirror : Mirror.values()) {
+                    var mirrored = block.mirror(joined, mirror);
+                    assertEquals(mirror.mirror(facing), mirrored.getValue(HorizontalDirectionalBlock.FACING));
+                    assertEquals(mirror != Mirror.NONE, mirrored.getValue(WorkshopBridgeBlock.RIGHT_JOINED));
+                    assertEquals(joined, block.mirror(mirrored, mirror));
+                }
+            }
+        }
+    }
+
+    private static BlockState neighbor(WorkshopBridgeBlock block, BlockState state, Direction side, BlockState other) {
+        var pos = BlockPos.ZERO.relative(side);
+        return block.updateShape(state, level(Map.of(pos, other)), null, BlockPos.ZERO, side, pos, other, RandomSource.create());
+    }
+
+    @Test void bridgeOutlineAndCollisionLeaveEveryJoinedEdgeClear() {
+        var context = CollisionContext.empty();
+        var left = Shapes.rotateHorizontal(Block.box(0, 16, 0, 3, 32, 16));
+        var right = Shapes.rotateHorizontal(Block.box(13, 16, 0, 16, 32, 16));
+        for (var kind : WorkshopKind.values()) {
+            if (!(BLOCKS.get(kind) instanceof WorkshopBridgeBlock block)) continue;
+            for (var state : block.getStateDefinition().getPossibleStates()) {
+                var facing = state.getValue(HorizontalDirectionalBlock.FACING);
+                boolean l = state.getValue(WorkshopBridgeBlock.LEFT_JOINED);
+                boolean r = state.getValue(WorkshopBridgeBlock.RIGHT_JOINED);
+                var shape = block.getShape(state, null, BlockPos.ZERO, context);
+                assertSame(shape, block.getCollisionShape(state, null, BlockPos.ZERO, context));
+                assertSame(shape, block.getVisualShape(state, null, BlockPos.ZERO, context));
+                assertEquals(!l, Shapes.joinIsNotEmpty(shape, left.get(facing), BooleanOp.AND));
+                assertEquals(!r, Shapes.joinIsNotEmpty(shape, right.get(facing), BooleanOp.AND));
+                if (l == r) {
+                    var expected = WorkshopShapes.shape(kind.id() + (l ? "_deck" : ""), facing);
+                    assertFalse(Shapes.joinIsNotEmpty(shape, expected, BooleanOp.NOT_SAME));
+                }
+            }
+        }
+    }
+
     @Test void bridgesHaveTwoPixelStepsAndOpenCentralHeadroom() {
         for(var kind:new WorkshopKind[]{WorkshopKind.TAIKO_BRIDGE_APPROACH,WorkshopKind.TAIKO_BRIDGE_RISE,WorkshopKind.TAIKO_BRIDGE_CROWN}){
             var block=(WorkshopBridgeBlock)BLOCKS.get(kind);var state=block.defaultBlockState();

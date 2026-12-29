@@ -1,5 +1,4 @@
-# CE26.8.2:11 source ordinary item identities +176 colour-component adapters,187 CE definitions.
-# This combat batch does not implement DanmakuCraftingTable survival acquisition.
+# Base item per ordinary type. Keep the existing 176 coloured IDs for saved stacks.
 items:
   reverie_dreams:danmaku/amulet:
     material: paper
@@ -7,7 +6,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 14606046
         minecraft:tooltip_display:
@@ -42,7 +41,7 @@ items:
       item_name: <!i><#ffffff><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16777215
         minecraft:tooltip_display:
@@ -77,7 +76,7 @@ items:
       item_name: <!i><#ffb92e><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16749605
         minecraft:tooltip_display:
@@ -112,7 +111,7 @@ items:
       item_name: <!i><#ff2dd9><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 15082670
         minecraft:tooltip_display:
@@ -147,7 +146,7 @@ items:
       item_name: <!i><#26b0ff><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 2067967
         minecraft:tooltip_display:
@@ -182,7 +181,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16776998
         minecraft:tooltip_display:
@@ -217,7 +216,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 14352166
         minecraft:tooltip_display:
@@ -252,7 +251,7 @@ items:
       item_name: <!i><#ff3db0><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16724365
         minecraft:tooltip_display:
@@ -287,7 +286,7 @@ items:
       item_name: <!i><#c1c1c1><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 10197915
         minecraft:tooltip_display:
@@ -322,7 +321,7 @@ items:
       item_name: <!i><#8d8d8d><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 7434609
         minecraft:tooltip_display:
@@ -357,7 +356,7 @@ items:
       item_name: <!i><#14f7ff><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 1099519
         minecraft:tooltip_display:
@@ -392,7 +391,7 @@ items:
       item_name: <!i><#ff2fff><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16721620
         minecraft:tooltip_display:
@@ -427,7 +426,7 @@ items:
       item_name: <!i><#0a0aff><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 526591
         minecraft:tooltip_display:
@@ -462,7 +461,7 @@ items:
       item_name: <!i><#c83000><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 10495744
         minecraft:tooltip_display:
@@ -497,7 +496,7 @@ items:
       item_name: <!i><#41ff41><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 3473204
         minecraft:tooltip_display:
@@ -532,7 +531,7 @@ items:
       item_name: <!i><#ff3d3d><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16724273
         minecraft:tooltip_display:
@@ -567,7 +566,7 @@ items:
       item_name: <!i><#2f2f2f><lang:item.reverie_dreams.danmaku.amulet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 2500134
         minecraft:tooltip_display:
@@ -602,7 +601,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 14606046
         minecraft:tooltip_display:
@@ -637,7 +636,7 @@ items:
       item_name: <!i><#ffffff><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 16777215
         minecraft:tooltip_display:
@@ -672,7 +671,7 @@ items:
       item_name: <!i><#ffb92e><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 16749605
         minecraft:tooltip_display:
@@ -707,7 +706,7 @@ items:
       item_name: <!i><#ff2dd9><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 15082670
         minecraft:tooltip_display:
@@ -742,7 +741,7 @@ items:
       item_name: <!i><#26b0ff><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 2067967
         minecraft:tooltip_display:
@@ -777,7 +776,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 16776998
         minecraft:tooltip_display:
@@ -812,7 +811,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 14352166
         minecraft:tooltip_display:
@@ -847,7 +846,7 @@ items:
       item_name: <!i><#ff3db0><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 16724365
         minecraft:tooltip_display:
@@ -882,7 +881,7 @@ items:
       item_name: <!i><#c1c1c1><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 10197915
         minecraft:tooltip_display:
@@ -917,7 +916,7 @@ items:
       item_name: <!i><#8d8d8d><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 7434609
         minecraft:tooltip_display:
@@ -952,7 +951,7 @@ items:
       item_name: <!i><#14f7ff><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 1099519
         minecraft:tooltip_display:
@@ -987,7 +986,7 @@ items:
       item_name: <!i><#ff2fff><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 16721620
         minecraft:tooltip_display:
@@ -1022,7 +1021,7 @@ items:
       item_name: <!i><#0a0aff><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 526591
         minecraft:tooltip_display:
@@ -1057,7 +1056,7 @@ items:
       item_name: <!i><#c83000><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 10495744
         minecraft:tooltip_display:
@@ -1092,7 +1091,7 @@ items:
       item_name: <!i><#41ff41><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 3473204
         minecraft:tooltip_display:
@@ -1127,7 +1126,7 @@ items:
       item_name: <!i><#ff3d3d><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 16724273
         minecraft:tooltip_display:
@@ -1162,7 +1161,7 @@ items:
       item_name: <!i><#2f2f2f><lang:item.reverie_dreams.danmaku.arrowhead>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 2500134
         minecraft:tooltip_display:
@@ -1197,7 +1196,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 14606046
         minecraft:tooltip_display:
@@ -1232,7 +1231,7 @@ items:
       item_name: <!i><#ffffff><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16777215
         minecraft:tooltip_display:
@@ -1267,7 +1266,7 @@ items:
       item_name: <!i><#ffb92e><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16749605
         minecraft:tooltip_display:
@@ -1302,7 +1301,7 @@ items:
       item_name: <!i><#ff2dd9><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 15082670
         minecraft:tooltip_display:
@@ -1337,7 +1336,7 @@ items:
       item_name: <!i><#26b0ff><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 2067967
         minecraft:tooltip_display:
@@ -1372,7 +1371,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16776998
         minecraft:tooltip_display:
@@ -1407,7 +1406,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 14352166
         minecraft:tooltip_display:
@@ -1442,7 +1441,7 @@ items:
       item_name: <!i><#ff3db0><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16724365
         minecraft:tooltip_display:
@@ -1477,7 +1476,7 @@ items:
       item_name: <!i><#c1c1c1><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 10197915
         minecraft:tooltip_display:
@@ -1512,7 +1511,7 @@ items:
       item_name: <!i><#8d8d8d><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 7434609
         minecraft:tooltip_display:
@@ -1547,7 +1546,7 @@ items:
       item_name: <!i><#14f7ff><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 1099519
         minecraft:tooltip_display:
@@ -1582,7 +1581,7 @@ items:
       item_name: <!i><#ff2fff><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16721620
         minecraft:tooltip_display:
@@ -1617,7 +1616,7 @@ items:
       item_name: <!i><#0a0aff><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 526591
         minecraft:tooltip_display:
@@ -1652,7 +1651,7 @@ items:
       item_name: <!i><#c83000><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 10495744
         minecraft:tooltip_display:
@@ -1687,7 +1686,7 @@ items:
       item_name: <!i><#41ff41><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 3473204
         minecraft:tooltip_display:
@@ -1722,7 +1721,7 @@ items:
       item_name: <!i><#ff3d3d><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16724273
         minecraft:tooltip_display:
@@ -1757,7 +1756,7 @@ items:
       item_name: <!i><#2f2f2f><lang:item.reverie_dreams.danmaku.ball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 2500134
         minecraft:tooltip_display:
@@ -1792,7 +1791,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 14606046
         minecraft:tooltip_display:
@@ -1827,7 +1826,7 @@ items:
       item_name: <!i><#ffffff><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 16777215
         minecraft:tooltip_display:
@@ -1862,7 +1861,7 @@ items:
       item_name: <!i><#ffb92e><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 16749605
         minecraft:tooltip_display:
@@ -1897,7 +1896,7 @@ items:
       item_name: <!i><#ff2dd9><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 15082670
         minecraft:tooltip_display:
@@ -1932,7 +1931,7 @@ items:
       item_name: <!i><#26b0ff><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 2067967
         minecraft:tooltip_display:
@@ -1967,7 +1966,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 16776998
         minecraft:tooltip_display:
@@ -2002,7 +2001,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 14352166
         minecraft:tooltip_display:
@@ -2037,7 +2036,7 @@ items:
       item_name: <!i><#ff3db0><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 16724365
         minecraft:tooltip_display:
@@ -2072,7 +2071,7 @@ items:
       item_name: <!i><#c1c1c1><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 10197915
         minecraft:tooltip_display:
@@ -2107,7 +2106,7 @@ items:
       item_name: <!i><#8d8d8d><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 7434609
         minecraft:tooltip_display:
@@ -2142,7 +2141,7 @@ items:
       item_name: <!i><#14f7ff><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 1099519
         minecraft:tooltip_display:
@@ -2177,7 +2176,7 @@ items:
       item_name: <!i><#ff2fff><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 16721620
         minecraft:tooltip_display:
@@ -2212,7 +2211,7 @@ items:
       item_name: <!i><#0a0aff><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 526591
         minecraft:tooltip_display:
@@ -2247,7 +2246,7 @@ items:
       item_name: <!i><#c83000><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 10495744
         minecraft:tooltip_display:
@@ -2282,7 +2281,7 @@ items:
       item_name: <!i><#41ff41><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 3473204
         minecraft:tooltip_display:
@@ -2317,7 +2316,7 @@ items:
       item_name: <!i><#ff3d3d><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 16724273
         minecraft:tooltip_display:
@@ -2352,7 +2351,7 @@ items:
       item_name: <!i><#2f2f2f><lang:item.reverie_dreams.danmaku.bubble>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 80
+        minecraft:max_damage: 320
         minecraft:damage: 0
         minecraft:dyed_color: 2500134
         minecraft:tooltip_display:
@@ -2387,7 +2386,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 14606046
         minecraft:tooltip_display:
@@ -2422,7 +2421,7 @@ items:
       item_name: <!i><#ffffff><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 16777215
         minecraft:tooltip_display:
@@ -2457,7 +2456,7 @@ items:
       item_name: <!i><#ffb92e><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 16749605
         minecraft:tooltip_display:
@@ -2492,7 +2491,7 @@ items:
       item_name: <!i><#ff2dd9><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 15082670
         minecraft:tooltip_display:
@@ -2527,7 +2526,7 @@ items:
       item_name: <!i><#26b0ff><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 2067967
         minecraft:tooltip_display:
@@ -2562,7 +2561,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 16776998
         minecraft:tooltip_display:
@@ -2597,7 +2596,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 14352166
         minecraft:tooltip_display:
@@ -2632,7 +2631,7 @@ items:
       item_name: <!i><#ff3db0><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 16724365
         minecraft:tooltip_display:
@@ -2667,7 +2666,7 @@ items:
       item_name: <!i><#c1c1c1><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 10197915
         minecraft:tooltip_display:
@@ -2702,7 +2701,7 @@ items:
       item_name: <!i><#8d8d8d><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 7434609
         minecraft:tooltip_display:
@@ -2737,7 +2736,7 @@ items:
       item_name: <!i><#14f7ff><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 1099519
         minecraft:tooltip_display:
@@ -2772,7 +2771,7 @@ items:
       item_name: <!i><#ff2fff><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 16721620
         minecraft:tooltip_display:
@@ -2807,7 +2806,7 @@ items:
       item_name: <!i><#0a0aff><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 526591
         minecraft:tooltip_display:
@@ -2842,7 +2841,7 @@ items:
       item_name: <!i><#c83000><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 10495744
         minecraft:tooltip_display:
@@ -2877,7 +2876,7 @@ items:
       item_name: <!i><#41ff41><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 3473204
         minecraft:tooltip_display:
@@ -2912,7 +2911,7 @@ items:
       item_name: <!i><#ff3d3d><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 16724273
         minecraft:tooltip_display:
@@ -2947,7 +2946,7 @@ items:
       item_name: <!i><#2f2f2f><lang:item.reverie_dreams.danmaku.bullet>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 2500134
         minecraft:tooltip_display:
@@ -2982,7 +2981,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 14606046
         minecraft:tooltip_display:
@@ -3017,7 +3016,7 @@ items:
       item_name: <!i><#ffffff><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 16777215
         minecraft:tooltip_display:
@@ -3052,7 +3051,7 @@ items:
       item_name: <!i><#ffb92e><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 16749605
         minecraft:tooltip_display:
@@ -3087,7 +3086,7 @@ items:
       item_name: <!i><#ff2dd9><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 15082670
         minecraft:tooltip_display:
@@ -3122,7 +3121,7 @@ items:
       item_name: <!i><#26b0ff><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 2067967
         minecraft:tooltip_display:
@@ -3157,7 +3156,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 16776998
         minecraft:tooltip_display:
@@ -3192,7 +3191,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 14352166
         minecraft:tooltip_display:
@@ -3227,7 +3226,7 @@ items:
       item_name: <!i><#ff3db0><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 16724365
         minecraft:tooltip_display:
@@ -3262,7 +3261,7 @@ items:
       item_name: <!i><#c1c1c1><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 10197915
         minecraft:tooltip_display:
@@ -3297,7 +3296,7 @@ items:
       item_name: <!i><#8d8d8d><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 7434609
         minecraft:tooltip_display:
@@ -3332,7 +3331,7 @@ items:
       item_name: <!i><#14f7ff><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 1099519
         minecraft:tooltip_display:
@@ -3367,7 +3366,7 @@ items:
       item_name: <!i><#ff2fff><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 16721620
         minecraft:tooltip_display:
@@ -3402,7 +3401,7 @@ items:
       item_name: <!i><#0a0aff><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 526591
         minecraft:tooltip_display:
@@ -3437,7 +3436,7 @@ items:
       item_name: <!i><#c83000><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 10495744
         minecraft:tooltip_display:
@@ -3472,7 +3471,7 @@ items:
       item_name: <!i><#41ff41><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 3473204
         minecraft:tooltip_display:
@@ -3507,7 +3506,7 @@ items:
       item_name: <!i><#ff3d3d><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 16724273
         minecraft:tooltip_display:
@@ -3542,7 +3541,7 @@ items:
       item_name: <!i><#2f2f2f><lang:item.reverie_dreams.danmaku.fireball>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 110
+        minecraft:max_damage: 440
         minecraft:damage: 0
         minecraft:dyed_color: 2500134
         minecraft:tooltip_display:
@@ -3577,7 +3576,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 14606046
         minecraft:tooltip_display:
@@ -3612,7 +3611,7 @@ items:
       item_name: <!i><#ffffff><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16777215
         minecraft:tooltip_display:
@@ -3647,7 +3646,7 @@ items:
       item_name: <!i><#ffb92e><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16749605
         minecraft:tooltip_display:
@@ -3682,7 +3681,7 @@ items:
       item_name: <!i><#ff2dd9><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 15082670
         minecraft:tooltip_display:
@@ -3717,7 +3716,7 @@ items:
       item_name: <!i><#26b0ff><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 2067967
         minecraft:tooltip_display:
@@ -3752,7 +3751,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16776998
         minecraft:tooltip_display:
@@ -3787,7 +3786,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 14352166
         minecraft:tooltip_display:
@@ -3822,7 +3821,7 @@ items:
       item_name: <!i><#ff3db0><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16724365
         minecraft:tooltip_display:
@@ -3857,7 +3856,7 @@ items:
       item_name: <!i><#c1c1c1><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 10197915
         minecraft:tooltip_display:
@@ -3892,7 +3891,7 @@ items:
       item_name: <!i><#8d8d8d><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 7434609
         minecraft:tooltip_display:
@@ -3927,7 +3926,7 @@ items:
       item_name: <!i><#14f7ff><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 1099519
         minecraft:tooltip_display:
@@ -3962,7 +3961,7 @@ items:
       item_name: <!i><#ff2fff><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16721620
         minecraft:tooltip_display:
@@ -3997,7 +3996,7 @@ items:
       item_name: <!i><#0a0aff><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 526591
         minecraft:tooltip_display:
@@ -4032,7 +4031,7 @@ items:
       item_name: <!i><#c83000><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 10495744
         minecraft:tooltip_display:
@@ -4067,7 +4066,7 @@ items:
       item_name: <!i><#41ff41><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 3473204
         minecraft:tooltip_display:
@@ -4102,7 +4101,7 @@ items:
       item_name: <!i><#ff3d3d><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16724273
         minecraft:tooltip_display:
@@ -4137,7 +4136,7 @@ items:
       item_name: <!i><#2f2f2f><lang:item.reverie_dreams.danmaku.fireball_glowy>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 2500134
         minecraft:tooltip_display:
@@ -4172,7 +4171,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 14606046
         minecraft:tooltip_display:
@@ -4207,7 +4206,7 @@ items:
       item_name: <!i><#ffffff><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 16777215
         minecraft:tooltip_display:
@@ -4242,7 +4241,7 @@ items:
       item_name: <!i><#ffb92e><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 16749605
         minecraft:tooltip_display:
@@ -4277,7 +4276,7 @@ items:
       item_name: <!i><#ff2dd9><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 15082670
         minecraft:tooltip_display:
@@ -4312,7 +4311,7 @@ items:
       item_name: <!i><#26b0ff><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 2067967
         minecraft:tooltip_display:
@@ -4347,7 +4346,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 16776998
         minecraft:tooltip_display:
@@ -4382,7 +4381,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 14352166
         minecraft:tooltip_display:
@@ -4417,7 +4416,7 @@ items:
       item_name: <!i><#ff3db0><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 16724365
         minecraft:tooltip_display:
@@ -4452,7 +4451,7 @@ items:
       item_name: <!i><#c1c1c1><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 10197915
         minecraft:tooltip_display:
@@ -4487,7 +4486,7 @@ items:
       item_name: <!i><#8d8d8d><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 7434609
         minecraft:tooltip_display:
@@ -4522,7 +4521,7 @@ items:
       item_name: <!i><#14f7ff><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 1099519
         minecraft:tooltip_display:
@@ -4557,7 +4556,7 @@ items:
       item_name: <!i><#ff2fff><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 16721620
         minecraft:tooltip_display:
@@ -4592,7 +4591,7 @@ items:
       item_name: <!i><#0a0aff><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 526591
         minecraft:tooltip_display:
@@ -4627,7 +4626,7 @@ items:
       item_name: <!i><#c83000><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 10495744
         minecraft:tooltip_display:
@@ -4662,7 +4661,7 @@ items:
       item_name: <!i><#41ff41><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 3473204
         minecraft:tooltip_display:
@@ -4697,7 +4696,7 @@ items:
       item_name: <!i><#ff3d3d><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 16724273
         minecraft:tooltip_display:
@@ -4732,7 +4731,7 @@ items:
       item_name: <!i><#2f2f2f><lang:item.reverie_dreams.danmaku.kunai>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 100
+        minecraft:max_damage: 400
         minecraft:damage: 0
         minecraft:dyed_color: 2500134
         minecraft:tooltip_display:
@@ -4767,7 +4766,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 14606046
         minecraft:tooltip_display:
@@ -4802,7 +4801,7 @@ items:
       item_name: <!i><#ffffff><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16777215
         minecraft:tooltip_display:
@@ -4837,7 +4836,7 @@ items:
       item_name: <!i><#ffb92e><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16749605
         minecraft:tooltip_display:
@@ -4872,7 +4871,7 @@ items:
       item_name: <!i><#ff2dd9><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 15082670
         minecraft:tooltip_display:
@@ -4907,7 +4906,7 @@ items:
       item_name: <!i><#26b0ff><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 2067967
         minecraft:tooltip_display:
@@ -4942,7 +4941,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16776998
         minecraft:tooltip_display:
@@ -4977,7 +4976,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 14352166
         minecraft:tooltip_display:
@@ -5012,7 +5011,7 @@ items:
       item_name: <!i><#ff3db0><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16724365
         minecraft:tooltip_display:
@@ -5047,7 +5046,7 @@ items:
       item_name: <!i><#c1c1c1><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 10197915
         minecraft:tooltip_display:
@@ -5082,7 +5081,7 @@ items:
       item_name: <!i><#8d8d8d><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 7434609
         minecraft:tooltip_display:
@@ -5117,7 +5116,7 @@ items:
       item_name: <!i><#14f7ff><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 1099519
         minecraft:tooltip_display:
@@ -5152,7 +5151,7 @@ items:
       item_name: <!i><#ff2fff><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16721620
         minecraft:tooltip_display:
@@ -5187,7 +5186,7 @@ items:
       item_name: <!i><#0a0aff><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 526591
         minecraft:tooltip_display:
@@ -5222,7 +5221,7 @@ items:
       item_name: <!i><#c83000><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 10495744
         minecraft:tooltip_display:
@@ -5257,7 +5256,7 @@ items:
       item_name: <!i><#41ff41><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 3473204
         minecraft:tooltip_display:
@@ -5292,7 +5291,7 @@ items:
       item_name: <!i><#ff3d3d><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16724273
         minecraft:tooltip_display:
@@ -5327,7 +5326,7 @@ items:
       item_name: <!i><#2f2f2f><lang:item.reverie_dreams.danmaku.rice>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 2500134
         minecraft:tooltip_display:
@@ -5362,7 +5361,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 14606046
         minecraft:tooltip_display:
@@ -5397,7 +5396,7 @@ items:
       item_name: <!i><#ffffff><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16777215
         minecraft:tooltip_display:
@@ -5432,7 +5431,7 @@ items:
       item_name: <!i><#ffb92e><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16749605
         minecraft:tooltip_display:
@@ -5467,7 +5466,7 @@ items:
       item_name: <!i><#ff2dd9><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 15082670
         minecraft:tooltip_display:
@@ -5502,7 +5501,7 @@ items:
       item_name: <!i><#26b0ff><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 2067967
         minecraft:tooltip_display:
@@ -5537,7 +5536,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16776998
         minecraft:tooltip_display:
@@ -5572,7 +5571,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 14352166
         minecraft:tooltip_display:
@@ -5607,7 +5606,7 @@ items:
       item_name: <!i><#ff3db0><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16724365
         minecraft:tooltip_display:
@@ -5642,7 +5641,7 @@ items:
       item_name: <!i><#c1c1c1><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 10197915
         minecraft:tooltip_display:
@@ -5677,7 +5676,7 @@ items:
       item_name: <!i><#8d8d8d><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 7434609
         minecraft:tooltip_display:
@@ -5712,7 +5711,7 @@ items:
       item_name: <!i><#14f7ff><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 1099519
         minecraft:tooltip_display:
@@ -5747,7 +5746,7 @@ items:
       item_name: <!i><#ff2fff><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16721620
         minecraft:tooltip_display:
@@ -5782,7 +5781,7 @@ items:
       item_name: <!i><#0a0aff><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 526591
         minecraft:tooltip_display:
@@ -5817,7 +5816,7 @@ items:
       item_name: <!i><#c83000><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 10495744
         minecraft:tooltip_display:
@@ -5852,7 +5851,7 @@ items:
       item_name: <!i><#41ff41><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 3473204
         minecraft:tooltip_display:
@@ -5887,7 +5886,7 @@ items:
       item_name: <!i><#ff3d3d><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 16724273
         minecraft:tooltip_display:
@@ -5922,7 +5921,7 @@ items:
       item_name: <!i><#2f2f2f><lang:item.reverie_dreams.danmaku.star>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 120
+        minecraft:max_damage: 480
         minecraft:damage: 0
         minecraft:dyed_color: 2500134
         minecraft:tooltip_display:
@@ -5957,7 +5956,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 14606046
         minecraft:tooltip_display:
@@ -5992,7 +5991,7 @@ items:
       item_name: <!i><#ffffff><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16777215
         minecraft:tooltip_display:
@@ -6027,7 +6026,7 @@ items:
       item_name: <!i><#ffb92e><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16749605
         minecraft:tooltip_display:
@@ -6062,7 +6061,7 @@ items:
       item_name: <!i><#ff2dd9><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 15082670
         minecraft:tooltip_display:
@@ -6097,7 +6096,7 @@ items:
       item_name: <!i><#26b0ff><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 2067967
         minecraft:tooltip_display:
@@ -6132,7 +6131,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16776998
         minecraft:tooltip_display:
@@ -6167,7 +6166,7 @@ items:
       item_name: <!i><#ffff2f><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 14352166
         minecraft:tooltip_display:
@@ -6202,7 +6201,7 @@ items:
       item_name: <!i><#ff3db0><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16724365
         minecraft:tooltip_display:
@@ -6237,7 +6236,7 @@ items:
       item_name: <!i><#c1c1c1><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 10197915
         minecraft:tooltip_display:
@@ -6272,7 +6271,7 @@ items:
       item_name: <!i><#8d8d8d><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 7434609
         minecraft:tooltip_display:
@@ -6307,7 +6306,7 @@ items:
       item_name: <!i><#14f7ff><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 1099519
         minecraft:tooltip_display:
@@ -6342,7 +6341,7 @@ items:
       item_name: <!i><#ff2fff><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16721620
         minecraft:tooltip_display:
@@ -6377,7 +6376,7 @@ items:
       item_name: <!i><#0a0aff><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 526591
         minecraft:tooltip_display:
@@ -6412,7 +6411,7 @@ items:
       item_name: <!i><#c83000><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 10495744
         minecraft:tooltip_display:
@@ -6447,7 +6446,7 @@ items:
       item_name: <!i><#41ff41><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 3473204
         minecraft:tooltip_display:
@@ -6482,7 +6481,7 @@ items:
       item_name: <!i><#ff3d3d><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 16724273
         minecraft:tooltip_display:
@@ -6517,7 +6516,7 @@ items:
       item_name: <!i><#2f2f2f><lang:item.reverie_dreams.danmaku.note>
       components:
         minecraft:max_stack_size: 1
-        minecraft:max_damage: 140
+        minecraft:max_damage: 560
         minecraft:damage: 0
         minecraft:dyed_color: 2500134
         minecraft:tooltip_display:
@@ -6535,6 +6534,566 @@ items:
       on_true:
         type: minecraft:model
         model: reverie_dreams:item/danmaku/note_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/leaf:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.leaf>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 560
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.4
+          cooldown_group: reverie_dreams:danmaku/leaf/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/leaf
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/leaf_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/butterfly:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.butterfly>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 440
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.5
+          cooldown_group: reverie_dreams:danmaku/butterfly/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/butterfly
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/butterfly_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/icicle:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.icicle>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 400
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.55
+          cooldown_group: reverie_dreams:danmaku/icicle/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/icicle
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/icicle_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/sakura_petal:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.sakura_petal>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 600
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.4
+          cooldown_group: reverie_dreams:danmaku/sakura_petal/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/sakura_petal
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/sakura_petal_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/throwing_knife:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.throwing_knife>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 340
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.65
+          cooldown_group: reverie_dreams:danmaku/throwing_knife/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/throwing_knife
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/throwing_knife_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/pellet:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.pellet>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 560
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.4
+          cooldown_group: reverie_dreams:danmaku/pellet/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/pellet
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/pellet_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/needle:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.needle>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 480
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.45
+          cooldown_group: reverie_dreams:danmaku/needle/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/needle
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/needle_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/water_drop:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.water_drop>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 520
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.45
+          cooldown_group: reverie_dreams:danmaku/water_drop/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/water_drop
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/water_drop_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/yin_yang:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.yin_yang>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 400
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.6
+          cooldown_group: reverie_dreams:danmaku/yin_yang/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/yin_yang
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/yin_yang_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/bacillus:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.bacillus>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 520
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.45
+          cooldown_group: reverie_dreams:danmaku/bacillus/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/bacillus
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/bacillus_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/heart:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.heart>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 480
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.5
+          cooldown_group: reverie_dreams:danmaku/heart/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/heart
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/heart_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/arrow:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.arrow>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 440
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.45
+          cooldown_group: reverie_dreams:danmaku/arrow/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/arrow
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/arrow_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/oval:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.oval>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 520
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.45
+          cooldown_group: reverie_dreams:danmaku/oval/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/oval
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/oval_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/medium_orb:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.medium_orb>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 480
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.5
+          cooldown_group: reverie_dreams:danmaku/medium_orb/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/medium_orb
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/medium_orb_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/highlight_orb:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.highlight_orb>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 480
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.5
+          cooldown_group: reverie_dreams:danmaku/highlight_orb/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/highlight_orb
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/highlight_orb_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+    settings:
+      tags:
+      - reverie_dreams:danmaku_item
+    behavior:
+      type: reverie_dreams:ordinary_danmaku
+  reverie_dreams:danmaku/light_orb:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku.light_orb>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 560
+        minecraft:damage: 0
+        minecraft:dyed_color: 14606046
+        minecraft:tooltip_display:
+          hidden_components:
+          - minecraft:dyed_color
+        minecraft:use_cooldown:
+          seconds: 0.4
+          cooldown_group: reverie_dreams:danmaku/light_orb/default
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/light_orb
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/light_orb_dyed
         tints:
         - type: minecraft:constant
           value: -1

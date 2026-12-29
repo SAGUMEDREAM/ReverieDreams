@@ -274,26 +274,66 @@ public final class Midi2Nbs {
 
         final int timeSign = 4;
         double tempo = -1;
+        // STMF allows tempo changes; NBS carries one global rate. Remember every
+        // (tick, µs-per-quarter) change so a duration-weighted mean can stand in
+        // for the sections instead of pinning the whole song to the first mark,
+        // which distorts pieces that open on a slow pickup bar.
+        final List<long[]> tempoSegments = new ArrayList<>(); // {startTick, mpqnMicros}
+        long firstNoteTick = -1, lastNoteTick = -1;
         int detectedTimeSign = 4;
 
         List<MidiMessageWithTick> merged = mergeTracks(sequence);
+        var authors = new LinkedHashSet<String>();
+        var composers = new LinkedHashSet<String>();
+        var notices = new LinkedHashSet<String>();
         for (MidiMessageWithTick e : merged) {
             MidiMessage msg = e.message;
             if (!(msg instanceof MetaMessage))
                 continue;
             MetaMessage meta = (MetaMessage) msg;
-            if (meta.getType() == 0x58 && meta.getData().length >= 1) {
+            if (meta.getType() == 0x01 || meta.getType() == 0x02) {
+                String text = decodeText(meta.getData()).strip();
+                // A copyright notice alone does not identify the arranger or composer.
+                if (meta.getType() == 0x02 && !text.isEmpty()) notices.add(text);
+                for (String line : text.split("\\R")) {
+                    String[] field = line.split("[:：]", 2);
+                    if (field.length != 2 || field[1].isBlank()) continue;
+                    String name = field[1].strip();
+                    switch (field[0].strip().toLowerCase(Locale.ROOT)) {
+                        case "author", "arranger", "arranged by", "sequenced by", "transcribed by",
+                             "编曲", "編曲", "制谱", "製譜", "打ち込み" -> authors.add(name);
+                        case "original author", "composer", "composed by", "作曲", "原作者" -> composers.add(name);
+                    }
+                }
+            } else if (meta.getType() == 0x58 && meta.getData().length >= 1) {
                 detectedTimeSign = meta.getData()[0] & 0xFF;
-            } else if (meta.getType() == 0x51 && tempo < 0 && meta.getData().length >= 3) {
+            } else if (meta.getType() == 0x51 && meta.getData().length >= 3) {
                 int mpqn = ((meta.getData()[0] & 0xFF) << 16)
                         | ((meta.getData()[1] & 0xFF) << 8)
                         | (meta.getData()[2] & 0xFF);
-                tempo = 60_000_000.0 / mpqn;
+                long[] last = tempoSegments.isEmpty() ? null : tempoSegments.getLast();
+                if (last != null && last[0] == e.tick && e.tick == 0) {
+                    // Several sequencers restamp the very first tick; keep the latest.
+                    last[1] = mpqn;
+                } else {
+                    tempoSegments.add(new long[]{e.tick, mpqn});
+                }
+                if (tempo < 0) tempo = 60_000_000.0 / mpqn;
             }
         }
+        // Note bounds live outside the meta guard above: a separate scan keeps
+        // this pre-pass cheap and free of instanceof tangles.
+        for (MidiMessageWithTick e : merged) {
+            if (e.message instanceof ShortMessage probe
+                    && probe.getCommand() == ShortMessage.NOTE_ON && probe.getData2() > 0) {
+                if (firstNoteTick < 0) firstNoteTick = e.tick;
+                lastNoteTick = Math.max(lastNoteTick, e.tick);
+            }
+        }
+        double weightedBpm = weightedTempo(tempoSegments, firstNoteTick, lastNoteTick);
+        if (weightedBpm > 0) tempo = weightedBpm;
         if (tempo < 0)
             tempo = 120.0;
-
         boolean autoExpand = options.expandMultiplier == 0;
         double expandMultiplier = autoExpand ? 1.0 : options.expandMultiplier;
         if (autoExpand) {
@@ -316,6 +356,9 @@ public final class Midi2Nbs {
         }
 
         NbsSong nbs = new NbsSong();
+        nbs.header.author = String.join(" / ", authors);
+        nbs.header.origAuthor = String.join(" / ", composers);
+        nbs.header.description = String.join("\n", notices);
         nbs.header.importName = midiFile.getFileName().toString();
         nbs.header.timeSign = (int) Math.round(detectedTimeSign * expandMultiplier);
         nbs.header.tempo = tempo * timeSign / 60.0 * expandMultiplier;
@@ -372,8 +415,8 @@ public final class Midi2Nbs {
                 if (msg instanceof MetaMessage) {
                     MetaMessage meta = (MetaMessage) msg;
                     if (meta.getType() == 0x03 && trackName.isEmpty()) {
-                        trackName = decodeAscii(meta.getData());
-                        nbs.layers.add(new Layer(trackName, false, trackVel));
+                        trackName = decodeText(meta.getData());
+                        if (!trackName.isEmpty()) nbs.layers.add(new Layer(trackName, false, trackVel));
                     }
                     continue;
                 }
@@ -393,6 +436,11 @@ public final class Midi2Nbs {
                         continue;
                     int velocity = options.importVelocities ? (int) (data2 * 100L / 127L) : 100;
                     if (data2 > 0 && velocity > 0) {
+                        // Valid MIDI tracks can start without a track name or a program change.
+                        if (trackName.isEmpty()) {
+                            trackName = MIDI_INSTRUMENTS[0].name;
+                            nbs.layers.add(new Layer(trackName, false, trackVel));
+                        }
                         boolean enoughSpace;
                         if (options.importDurations && !PERC_INSTS.contains(ki.inst)) {
                             enoughSpace = playingNotes.isEmpty();
@@ -582,6 +630,42 @@ public final class Midi2Nbs {
         }
     }
 
+    /**
+     * Duration-weighted mean BPM across tempo segments, integrated over the
+     * sounding span of the song. A one-bar slow pickup no longer drags a fast
+     * battle theme down to the NBS floor; conversely ritardandos no longer
+     * overstate the pace of the body. Returns -1 when nothing sensible can be
+     * computed (single or missing segment, degenerate span) so callers keep
+     * their previous behaviour.
+     */
+    static double weightedTempo(List<long[]> segmentsInTickOrder, long firstNoteTick, long lastNoteTick) {
+        if (segmentsInTickOrder == null || segmentsInTickOrder.isEmpty()
+                || firstNoteTick < 0 || lastNoteTick < firstNoteTick)
+            return -1;
+        double quarters = 0;          // total quarter-note beats sounded
+        double micros = 0;            // total microseconds those beats lasted
+        long cursor = firstNoteTick;
+        for (int i = 0; i < segmentsInTickOrder.size(); i++) {
+            long[] seg = segmentsInTickOrder.get(i);
+            if (seg[0] <= cursor && i + 1 < segmentsInTickOrder.size()
+                    && segmentsInTickOrder.get(i + 1)[0] <= cursor)
+                continue;             // segment already over before our window opens
+            if (seg[0] > lastNoteTick) break;
+            long start = Math.max(seg[0], cursor);
+            long end = i + 1 < segmentsInTickOrder.size()
+                    ? Math.min(segmentsInTickOrder.get(i + 1)[0] - 1, lastNoteTick)
+                    : lastNoteTick;
+            if (end < start) continue;
+            int mpqn = (int) Math.max(1, seg[1]);
+            quarters += (end - start + 1);
+            micros += (end - start + 1) * (double) mpqn;
+            cursor = end + 1;
+        }
+        if (quarters <= 0 || micros <= 0) return -1;
+        return 60_000_000.0 / (micros / quarters);
+    }
+
+
     private static List<MidiMessageWithTick> mergeTracks(Sequence sequence) {
         List<MidiMessageWithTick> out = new ArrayList<>();
         for (Track track : sequence.getTracks()) {
@@ -631,11 +715,12 @@ public final class Midi2Nbs {
         return c + (x - a) * (d - c) / (b - a);
     }
 
-    private static String decodeAscii(byte[] data) {
+    private static String decodeText(byte[] data) {
         int len = 0;
         while (len < data.length && data[len] != 0)
             len++;
-        return new String(data, 0, len, StandardCharsets.ISO_8859_1);
+        String text = new String(data, 0, len, StandardCharsets.UTF_8);
+        return text.indexOf('\uFFFD') < 0 ? text : new String(data, 0, len, StandardCharsets.ISO_8859_1);
     }
 
     private static int safeInt(long v) {
@@ -676,7 +761,7 @@ public final class Midi2Nbs {
         static void writeString(OutputStream out, String s) throws IOException {
             if (s == null)
                 s = "";
-            byte[] bytes = s.replaceAll("[^\\x00-\\x7F]", "?").getBytes(StandardCharsets.US_ASCII);
+            byte[] bytes = s.getBytes(StandardCharsets.UTF_8);
             writeU32(out, bytes.length);
             out.write(bytes);
         }

@@ -32,11 +32,16 @@ public class DreamCocoonEntity extends Entity {
     }
 
     public static boolean wrap(ServerLevel level, Mob target) {
+        return wrap(level, target, false);
+    }
+
+    public static boolean wrap(ServerLevel level, Mob target, boolean reinforced) {
         DreamCocoonEntity shell = new DreamCocoonEntity(RDEntityTypes.DREAM_COCOON.value(), level);
         shell.entityData.set(WIDTH, target.getBbWidth() + 0.26F);
         shell.entityData.set(HEIGHT, target.getBbHeight() + 0.24F);
         shell.setPos(target.position());
-        shell.expiresAt = level.getGameTime() + DURATION;
+        shell.expiresAt = level.getGameTime() + (reinforced ? DURATION + 30 * 20 : DURATION);
+        if (reinforced) shell.shellHealth = SHELL_HEALTH * 2;
         if (!level.noBlockCollision(shell, shell.getBoundingBox()) || !level.addFreshEntity(shell)) return false;
         if (!target.startRiding(shell, true, false)) {
             shell.discard();

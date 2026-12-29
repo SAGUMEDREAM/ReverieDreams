@@ -82,8 +82,12 @@ final class GensokyoVillageStreetPacking {
             if (recessed && !clearApproach(f, blocked, village, map)) continue;
             if(blocked.contains(column(f.x,f.z)))continue;
             var choices=options.get(f.outward);int start=Math.floorMod(f.order,choices.size());
-            for(int i=0;i<choices.size();i++) {
-                var h=choices.get((start+i)%choices.size());int dx=f.x-h.entry.getX(),dz=f.z-h.entry.getZ();
+            var ranked = new ArrayList<>(choices);
+            Collections.rotate(ranked, -start);
+            ranked.sort(Comparator.comparingInt(h -> -GensokyoVillageRenewal.preference(h.anchor.template(),
+                    new BlockPos(f.x, GensokyoVillageHeight.ground(map) + 1, f.z), result)));
+            for(var h:ranked) {
+                int dx=f.x-h.entry.getX(),dz=f.z-h.entry.getZ();
                 var b=h.box.moved(dx,0,dz);boolean fits=true;
                 for(int x=b.minX();x<=b.maxX()&&fits;x++) for(int z=b.minZ();z<=b.maxZ();z++)
                     if(blocked.contains(column(x,z))||!land(map,x,z)||!village.contains(x,z)){fits=false;break;}

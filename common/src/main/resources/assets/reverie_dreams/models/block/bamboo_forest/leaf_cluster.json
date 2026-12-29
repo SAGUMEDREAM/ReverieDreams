@@ -2,9 +2,9 @@
   "credit": "Made with Blockbench",
   "textures": {
     "0": "reverie_dreams:block/large_bamboo/culm",
-    "1": "reverie_dreams:block/large_bamboo/pith",
-    "2": "reverie_dreams:block/bamboo_forest/leaves",
-    "particle": "reverie_dreams:block/bamboo_forest/leaves"
+    "1": "reverie_dreams:block/bamboo_forest/bamboo_leaf_cluster",
+    "2": "reverie_dreams:block/bamboo_forest/bamboo_leaf_cluster",
+    "particle": "reverie_dreams:block/bamboo_forest/bamboo_leaf_cluster"
   },
   "elements": [
     {
@@ -22,10 +22,10 @@
       "faces": {
         "north": {
           "uv": [
-            15.5,
-            0,
-            16,
-            0.5
+            3.5,
+            12,
+            4,
+            12.5
           ],
           "texture": "#1"
         },
@@ -41,10 +41,10 @@
         },
         "south": {
           "uv": [
-            15.5,
-            0,
-            16,
-            0.5
+            3.5,
+            12,
+            4,
+            12.5
           ],
           "texture": "#1"
         },

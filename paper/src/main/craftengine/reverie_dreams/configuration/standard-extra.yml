@@ -47,6 +47,24 @@ recipes:
     result:
       id: reverie_dreams:chill_seeds
       count: 2
+  reverie_dreams:cooked_porkchop_from_smelting_ingredient/black_pork:
+    type: smelting
+    ingredient: reverie_dreams:ingredient/black_pork
+    time: 160
+    experience: 0.7
+    group: food
+    result:
+      id: minecraft:cooked_porkchop
+      count: 1
+  reverie_dreams:cooked_porkchop_from_smelting_ingredient/wild_boar_meat:
+    type: smelting
+    ingredient: reverie_dreams:ingredient/wild_boar_meat
+    time: 160
+    experience: 0.7
+    group: food
+    result:
+      id: minecraft:cooked_porkchop
+      count: 1
   reverie_dreams:cucumber_seeds:
     type: shapeless
     ingredients:
@@ -124,10 +142,11 @@ recipes:
     type: shaped
     pattern:
     - XXX
-    - ' # '
+    - ' C '
     - ' # '
     ingredients:
       '#': minecraft:stick
+      C: reverie_dreams:nightmare_crystal
       X: reverie_dreams:dream_crystal_fragment
     result:
       id: reverie_dreams:dream_pickaxe
@@ -205,6 +224,162 @@ recipes:
     group: silver_ingot
     result:
       id: reverie_dreams:ice_scales
+      count: 1
+  reverie_dreams:ingredient/black_salt:
+    type: shaped
+    pattern:
+    - X
+    ingredients:
+      X: reverie_dreams:black_salt_block
+    result:
+      id: reverie_dreams:ingredient/black_salt
+      count: 9
+  reverie_dreams:ingredient/butter:
+    type: shaped
+    pattern:
+    - '#'
+    - '#'
+    - X
+    ingredients:
+      '#': minecraft:milk_bucket
+      X: minecraft:bowl
+    result:
+      id: reverie_dreams:ingredient/butter
+      count: 1
+  reverie_dreams:ingredient/capsaicin:
+    type: shaped
+    pattern:
+    - '#'
+    - X
+    ingredients:
+      '#': reverie_dreams:ingredient/chili
+      X: minecraft:glass_bottle
+    result:
+      id: reverie_dreams:ingredient/capsaicin
+      count: 1
+  reverie_dreams:ingredient/cheese:
+    type: shaped
+    pattern:
+    - '##'
+    - '##'
+    ingredients:
+      '#': minecraft:milk_bucket
+    result:
+      id: reverie_dreams:ingredient/cheese
+      count: 2
+  reverie_dreams:ingredient/cream:
+    type: shaped
+    pattern:
+    - '#'
+    - '#'
+    - X
+    ingredients:
+      '#': minecraft:milk_bucket
+      X: minecraft:glass_bottle
+    result:
+      id: reverie_dreams:ingredient/cream
+      count: 1
+  reverie_dreams:ingredient/flour:
+    type: shaped
+    pattern:
+    - '##'
+    - '##'
+    ingredients:
+      '#': minecraft:wheat
+    result:
+      id: reverie_dreams:ingredient/flour
+      count: 1
+  reverie_dreams:ingredient/flowers:
+    type: shaped
+    pattern:
+    - XXX
+    - X X
+    - XXX
+    ingredients:
+      X: '#minecraft:flowers'
+    result:
+      id: reverie_dreams:ingredient/flowers
+      count: 4
+  reverie_dreams:ingredient/tremella:
+    type: shaped
+    pattern:
+    - '#'
+    ingredients:
+      '#': reverie_dreams:tremella
+    result:
+      id: reverie_dreams:ingredient/tremella
+      count: 1
+  reverie_dreams:ingredient/udumbara:
+    type: shaped
+    pattern:
+    - '#'
+    ingredients:
+      '#': reverie_dreams:udumbara_flower
+    result:
+      id: reverie_dreams:ingredient/udumbara
+      count: 1
+  reverie_dreams:lunar_type_1_magazine_fill:
+    type: shapeless
+    ingredients:
+    - reverie_dreams:lunar_type_1_magazine
+    - reverie_dreams:power_block
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    result:
+      id: reverie_dreams:lunar_type_1_magazine
+      count: 1
+  reverie_dreams:lunar_type_2_magazine_fill:
+    type: shapeless
+    ingredients:
+    - reverie_dreams:lunar_type_2_magazine
+    - reverie_dreams:power_block
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    result:
+      id: reverie_dreams:lunar_type_2_magazine
+      count: 1
+  reverie_dreams:lunar_type_3_magazine_fill:
+    type: shapeless
+    ingredients:
+    - reverie_dreams:lunar_type_3_magazine
+    - reverie_dreams:power_block
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    result:
+      id: reverie_dreams:lunar_type_3_magazine
+      count: 1
+  reverie_dreams:lunar_type_4_magazine_fill:
+    type: shapeless
+    ingredients:
+    - reverie_dreams:lunar_type_4_magazine
+    - reverie_dreams:power_block
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    result:
+      id: reverie_dreams:lunar_type_4_magazine
+      count: 1
+  reverie_dreams:lunar_type_5_magazine_fill:
+    type: shapeless
+    ingredients:
+    - reverie_dreams:lunar_type_5_magazine
+    - reverie_dreams:power_block
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    - minecraft:gunpowder
+    result:
+      id: reverie_dreams:lunar_type_5_magazine
       count: 1
   reverie_dreams:magic_ice_axe:
     type: shaped
@@ -375,6 +550,15 @@ recipes:
     result:
       id: reverie_dreams:onion_seeds
       count: 2
+  reverie_dreams:paddy_field:
+    type: shapeless
+    ingredients:
+    - minecraft:dirt
+    - minecraft:dirt
+    - minecraft:clay
+    result:
+      id: reverie_dreams:paddy_field
+      count: 1
   reverie_dreams:point_block:
     type: shaped
     pattern:

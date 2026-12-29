@@ -86,15 +86,18 @@ public final class ResidentRenderer extends EntityRenderer<ResidentEntity, Resid
     }
 
     private static final class CharacterRenderer extends MobRenderer<ResidentEntity, AvatarRenderState, PlayerModel> {
+        private final NpcSkinTextures textures;
+
         private CharacterRenderer(EntityRendererProvider.Context context, boolean slim) {
             super(context, new PlayerModel(context.bakeLayer(slim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slim), .5F);
+            textures = new NpcSkinTextures(context.getResourceManager());
         }
         @Override public AvatarRenderState createRenderState() { return new cc.thonly.reverie_dreams.client.renderer.entity.state.NPCAvatarRenderState(); }
         @Override public void extractRenderState(ResidentEntity entity, AvatarRenderState state, float partialTick) {
             super.extractRenderState(entity, state, partialTick);
             HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTick, itemModelResolver);
             var skin = entity.characterSkin();
-            state.skin = new PlayerSkin(new ClientAsset.ResourceTexture(skin.getTexture()), null, null,
+            state.skin = new PlayerSkin(new ClientAsset.ResourceTexture(textures.resolve(skin.getTexture())), null, null,
                     skin.isSlim() ? PlayerModelType.SLIM : PlayerModelType.WIDE, false);
             state.showHat = state.showJacket = state.showLeftSleeve = state.showRightSleeve = true;
             state.showLeftPants = state.showRightPants = true;

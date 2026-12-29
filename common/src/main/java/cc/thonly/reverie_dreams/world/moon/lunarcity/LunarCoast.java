@@ -185,7 +185,16 @@ public record LunarCoast(long seed, int x, int z, int turns, int[] ruinX, int[] 
         double distance = shore(u, v);
         int edge = Math.max(Math.abs(u), Math.abs(v));
         if (distance > 100 && edge >= (layoutVersion >= 3 ? 384 : 352)) return natural;
-        double terrace = 1 - MoonTerrain.smooth(258, 352, edge);
+        double slope = edge;
+        if (layoutVersion >= 5 && edge > 258 && edge < 352 && u > -180) {
+            // Break up long parallel contours beyond the walls. Both ends of the
+            // transition stay fixed, as do the harbour, building lots and older plans.
+            double t = (edge - 258) / 94.0;
+            double bend = 13 * MoonTerrain.noise(seed + 821, u, v, 54)
+                    + 4 * MoonTerrain.noise(seed + 823, u, v, 23);
+            slope += bend * 4 * t * (1 - t) * MoonTerrain.smooth(-180, -100, u);
+        }
+        double terrace = 1 - MoonTerrain.smooth(258, 352, slope);
         if (v > 240 && v < 352) {
             double garden =
                     (1 - MoonTerrain.smooth(14, 48, Math.abs(u)))

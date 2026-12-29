@@ -2,7 +2,7 @@
   "credit": "Made with Blockbench",
   "textures": {
     "0": "reverie_dreams:block/large_bamboo/culm",
-    "1": "reverie_dreams:block/large_bamboo/pith",
+    "1": "reverie_dreams:block/bamboo_forest/bamboo_debris",
     "particle": "reverie_dreams:block/large_bamboo/culm"
   },
   "elements": [
@@ -57,19 +57,19 @@
         },
         "up": {
           "uv": [
-            11.5,
+            7,
             0,
-            12.5,
-            3
+            9,
+            6
           ],
           "texture": "#1"
         },
         "down": {
           "uv": [
-            11.5,
+            7,
             0,
-            12.5,
-            3
+            9,
+            6
           ],
           "texture": "#1"
         }
@@ -126,19 +126,19 @@
         },
         "up": {
           "uv": [
-            13,
+            10,
             0,
-            15,
-            3
+            14,
+            6
           ],
           "texture": "#1"
         },
         "down": {
           "uv": [
-            13,
+            10,
             0,
-            15,
-            3
+            14,
+            6
           ],
           "texture": "#1"
         }
@@ -195,19 +195,19 @@
         },
         "up": {
           "uv": [
-            15.5,
+            15,
             0,
             16,
-            0.5
+            1
           ],
           "texture": "#1"
         },
         "down": {
           "uv": [
-            15.5,
+            15,
             0,
             16,
-            0.5
+            1
           ],
           "texture": "#1"
         }

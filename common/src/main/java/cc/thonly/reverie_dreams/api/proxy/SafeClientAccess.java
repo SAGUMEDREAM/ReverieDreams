@@ -16,6 +16,10 @@ public interface SafeClientAccess {
 
     boolean isShiftDown();
 
+    default boolean usesChinese() {
+        return false;
+    }
+
     ClientInstanceAccess getClientInstance();
 
     static SafeClientAccess safeClientAccess() {

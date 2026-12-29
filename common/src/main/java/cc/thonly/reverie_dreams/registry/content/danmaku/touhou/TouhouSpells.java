@@ -42,7 +42,9 @@ public final class TouhouSpells {
                             Th09Spells.spells(), Th10Spells.spells(), Th11Spells.spells(), Th12Spells.spells(),
                             Th13Spells.spells(), Th14Spells.spells(), Th15Spells.spells(), Th16Spells.spells(),
                             Th17Spells.spells(), Th18Spells.spells())
-                    .flatMap(List::stream).toList();
+                    .flatMap(List::stream)
+                    .map(Catalog::resolveOwner)
+                    .toList();
             Set<Identifier> ids = new HashSet<>();
             for (TouhouSpell spell : spells) {
                 if (!ids.add(spell.id())) {
@@ -50,6 +52,16 @@ public final class TouhouSpells {
                 }
             }
             return spells;
+        }
+
+        private static TouhouSpell resolveOwner(TouhouSpell spell) {
+            if (spell.characterKey() != null) return spell;
+            String owner = TouhouSpellCharacters.encounterOwner(spell.id());
+            if (owner != null) return spell.withCharacter(owner);
+            if (spell.patternFactory() != null) {
+                throw new IllegalStateException("Missing owner for playable spell " + spell.id());
+            }
+            return spell;
         }
 
         private static Map<Identifier, String> buildCharacters() {
@@ -67,14 +79,14 @@ public final class TouhouSpells {
         Patterns.ORDERED.forEach(registrar);
     }
 
+    /** A data pack can replace a catalog ID. Only the actual built-in instance uses the combat adaptation. */
+    public static boolean isBuiltin(Identifier id, DanmakuPattern pattern) {
+        return id.getPath().startsWith("touhou/") && Patterns.ORDERED.get(id) == pattern;
+    }
+
     /** 全部已声明的符卡（含 catalog-only 条目），按作品与关卡顺序。 */
     public static List<TouhouSpell> catalog() {
         return Catalog.ORDERED;
-    }
-
-    @Nullable
-    static String characterKey(Identifier id) {
-        return Catalog.CHARACTERS.get(id);
     }
 
     /** 符卡归属角色的注册键（如 entity.reverie_dreams.yuyuko）；无归属时为空。 */

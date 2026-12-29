@@ -1,0 +1,23 @@
+{
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "objectives": {
+    "type": "count",
+    "amount": 1,
+    "event": "protect",
+    "id": "reverie_dreams:human_village/defence",
+    "target": "reverie_dreams:human_village/defence"
+  },
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 12,
+      "item": "reverie_dreams:copper_coin"
+    }
+  ],
+  "title": "妖怪来袭"
+}

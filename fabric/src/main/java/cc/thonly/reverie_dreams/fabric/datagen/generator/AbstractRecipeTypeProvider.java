@@ -112,7 +112,8 @@ public abstract class AbstractRecipeTypeProvider implements DataProvider {
         return wrappers;
     }
 
-    public List<IngredientStack> ofList(Holder<Item>... items) {
+    @SafeVarargs
+    public final List<IngredientStack> ofList(Holder<Item>... items) {
         LinkedList<IngredientStack> wrappers = new LinkedList<>();
         for (Holder<Item> item : items) {
             wrappers.add(this.ofItem(item.value()));

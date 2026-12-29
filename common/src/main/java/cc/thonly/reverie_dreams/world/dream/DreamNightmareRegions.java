@@ -25,7 +25,11 @@ public final class DreamNightmareRegions {
             if(d<distance){best=pos;distance=d;}
         }
         if(best==null)throw new IllegalStateException("No nightmare sector in bounded hint search");
-        return best;
+        // Rank regions without building their scenes. Only resolve the winning region,
+        // whose entrance is displaced from the cell centre and rotated with the court.
+        return DreamArchipelagoLayout.modules(seed, DreamLandmarks.cell(best.getX()), DreamLandmarks.cell(best.getZ()))
+                .stream().filter(m -> m.scene().id().equals("nightmare_sealed_court"))
+                .findFirst().orElseThrow().landing();
     }
     private static long mix(long value){value=(value^value>>>30)*0xBF58476D1CE4E5B9L;value=(value^value>>>27)*0x94D049BB133111EBL;return value^value>>>31;}
 }

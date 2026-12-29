@@ -20,7 +20,7 @@ import java.util.SplittableRandom;
  * lots, building types and their facing follow the world seed. The class only knows heights and template
  * sizes, so a layout can be computed and inspected without a running level.</p>
  */
-final class TenguSettlementPlan {
+public final class TenguSettlementPlan {
     interface Ground {
         int height(int x, int z);
         boolean water(int x, int z);
@@ -48,6 +48,12 @@ final class TenguSettlementPlan {
     private static final int WEST = 4500, EAST = 4936, NORTH = 5292, SOUTH = 5652;
     private static final int AXIS_Z = 5470, HALL_X = 4545, HALL_FLOOR = 812, HALL_FOOT_X = 4565, HALL_FOOT_Y = 799;
     static final int GATE_X = 4946, GATE_Z = 5590;
+
+    /** The inhabited basin through the gate, excluding the mountain approach in the larger plan. */
+    public static boolean inBasin(int x, int z) {
+        return x >= WEST && x <= GATE_X && z >= NORTH && z <= SOUTH;
+    }
+
     // In line with the outer wall of the guard rooms.
     private static final int FENCE_X = 4944;
     // The lake is crossed at its narrowest level shores on a plank bridge; its far end meets the Moriya road.

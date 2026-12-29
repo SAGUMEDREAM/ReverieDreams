@@ -10,7 +10,8 @@ import java.util.Map;
 
 final class TouhouCreativeOrder {
     private static final Map<String, Integer> ROLE_CARDS = ranks(List.of(
-            "protagonist_group koumakyou youyoumu hifuu eiyashou tasogare_furontia sangetsusei kaeizuka fuujinroku",
+            "protagonist_group reiiden fuumaroku yumejikuu gensoukyou kaikidan koumakyou youyoumu hifuu",
+            "eiyashou tasogare_furontia sangetsusei publications kaeizuka bunkachou illustrations fuujinroku",
             "chireiden seirensen shinreibyou kishinjou kanjuden tenkuushou kikeijuu kouryuudou juuouen kinjoukyou"
     ));
 

@@ -2,11 +2,13 @@ package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.data.skin.SkinConfig;
 import cc.thonly.reverie_dreams.fabric.datagen.generator.AbstractSkinConfigProvider;
+import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.content.skin.GensokyoSkinTypes;
 import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.core.HolderLookup;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
@@ -23,6 +25,7 @@ public class SkinConfigProvider extends AbstractSkinConfigProvider {
 
     @Override
     public void configured(HolderLookup.Provider provider) {
+        this.addConfig(GensokyoSkinTypes.WATATSUKI_YORIHIME, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.MOTOORI_KOSUZU, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.HIEDA_NO_AKYUU, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.OKUNODA_MIYOI, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
@@ -46,6 +49,7 @@ public class SkinConfigProvider extends AbstractSkinConfigProvider {
         this.addConfig(GensokyoSkinTypes.LYRICA_PRISMRIVER, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.RAN, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.YOUMU, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
+        this.addConfig(GensokyoSkinTypes.YOUKI, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.YUYUKO, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.YAKUMO_YUKAI, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.USAMI_RENKO, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
@@ -59,6 +63,8 @@ public class SkinConfigProvider extends AbstractSkinConfigProvider {
         this.addConfig(GensokyoSkinTypes.HUZIWARA_NO_MOKOU, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.SHIKIEIKI_YAMAXANADU, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.KAZAMI_YUKA, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
+        this.addConfig(GensokyoSkinTypes.AKI_SHIZUHA, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
+        this.addConfig(GensokyoSkinTypes.AKI_MINORIKO, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.KAGIYAMA_HINA, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.INUBASHIRI_MOMIZI, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.KAWASIRO_NITORI, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
@@ -84,6 +90,7 @@ public class SkinConfigProvider extends AbstractSkinConfigProvider {
         this.addConfig(GensokyoSkinTypes.MONONOBE_NO_FUTO, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.TOYOSATOMIMI_NO_MIKO, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.HOUJUU_NUE, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
+        this.addConfig(GensokyoSkinTypes.HIMEKAIDOU_HATATE, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.HUTATSUIWA_MAMIZOU, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.WAKASAGIHIME, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
         this.addConfig(GensokyoSkinTypes.SEKIBANKI, new SkinConfig(SkinConfig.ModelType.SLIM, Optional.empty(), Optional.empty()));
@@ -141,6 +148,56 @@ public class SkinConfigProvider extends AbstractSkinConfigProvider {
 
         this.addConfig(MobSkinTypes.UNDEFINED, new SkinConfig(SkinConfig.ModelType.WIDE, Optional.empty(), Optional.empty()));
         this.addConfig(MobSkinTypes.DEFAULT, new SkinConfig(SkinConfig.ModelType.WIDE, Optional.empty(), Optional.empty()));
+        for (var skin : List.of(
+                GensokyoSkinTypes.INABA_TEWI, GensokyoSkinTypes.MEDICINE_MELANCHOLY,
+                GensokyoSkinTypes.ONOZUKA_KOMACHI, GensokyoSkinTypes.HIJIRI_BYAKUREN,
+                GensokyoSkinTypes.ICHIRIN_UNZAN, GensokyoSkinTypes.MIZUHASHI_MURASA,
+                GensokyoSkinTypes.TORAMARU_SHOU, GensokyoSkinTypes.TSUKUMO_BENBEN,
+                GensokyoSkinTypes.TSUKUMO_YATSUHASHI, GensokyoSkinTypes.PC98_REIMU,
+                GensokyoSkinTypes.SINGYOKU, GensokyoSkinTypes.MIMA,
+                GensokyoSkinTypes.KIKURI, GensokyoSkinTypes.KONNGARA,
+                GensokyoSkinTypes.ELIS, GensokyoSkinTypes.SARIEL,
+                GensokyoSkinTypes.PC98_MARISA, GensokyoSkinTypes.RIKA,
+                GensokyoSkinTypes.NOROIKO, GensokyoSkinTypes.MEIRA,
+                GensokyoSkinTypes.MATENSHI, GensokyoSkinTypes.ELLEN,
+                GensokyoSkinTypes.KOTOHIME, GensokyoSkinTypes.KANA_ANABERAL,
+                GensokyoSkinTypes.ASAKURA_RIKAKO, GensokyoSkinTypes.KITASHIRAKAWA_CHIYURI,
+                GensokyoSkinTypes.OKAZAKI_YUMEMI, GensokyoSkinTypes.RUUKOTO,
+                GensokyoSkinTypes.ORANGE, GensokyoSkinTypes.KURUMI,
+                GensokyoSkinTypes.ELLY, GensokyoSkinTypes.PC98_YUUKA,
+                GensokyoSkinTypes.MUGETSU, GensokyoSkinTypes.GENGETSU,
+                GensokyoSkinTypes.SARA, GensokyoSkinTypes.LOUISE,
+                GensokyoSkinTypes.PC98_ALICE, GensokyoSkinTypes.YUKI,
+                GensokyoSkinTypes.MAI, GensokyoSkinTypes.YUMEKO,
+                GensokyoSkinTypes.SHINKI, GensokyoSkinTypes.WA_DEMON,
+                GensokyoSkinTypes.HIKARIKO, GensokyoSkinTypes.LUCIA,
+                GensokyoSkinTypes.AYANA, GensokyoSkinTypes.DAIYOUSEI,
+                GensokyoSkinTypes.KOAKUMA, GensokyoSkinTypes.SATSUKI_RIN,
+                GensokyoSkinTypes.LAYLA_PRISMRIVER, GensokyoSkinTypes.NAGAE_IKU,
+                GensokyoSkinTypes.UNZAN, GensokyoSkinTypes.HIJIRI_MYOUREN,
+                GensokyoSkinTypes.HATA_NO_KOKORO, GensokyoSkinTypes.HATA_NO_KAWAKATSU,
+                GensokyoSkinTypes.USAMI_SUMIREKO, GensokyoSkinTypes.IBARAKI_KASEN,
+                GensokyoSkinTypes.YORIGAMI_JOON, GensokyoSkinTypes.YORIGAMI_SHION,
+                GensokyoSkinTypes.TOUTETSU_YUUMA, GensokyoSkinTypes.MIYADEGUCHI_MIZUCHI,
+                GensokyoSkinTypes.REISEN_II, GensokyoSkinTypes.TOKIKO,
+                GensokyoSkinTypes.BAIRIN_FAIRY, GensokyoSkinTypes.FORTUNE_TELLER,
+                GensokyoSkinTypes.ANXIOUS_VILLAGER, GensokyoSkinTypes.JACKET_GIRL,
+                GensokyoSkinTypes.LABEL_GIRL, GensokyoSkinTypes.GO_GIRL,
+                GensokyoSkinTypes.HERMIT_GIRL, GensokyoSkinTypes.BEERKO,
+                GensokyoSkinTypes.FUTURE_MIKO, GensokyoSkinTypes.SWEEPING_MAID,
+                GensokyoSkinTypes.MOONLIGHT_REVIVAL, GensokyoSkinTypes.SHINTO_FANTASY,
+                GensokyoSkinTypes.HAKUSAN_ASCETIC, GensokyoSkinTypes.FOURTH_FAIRY)) {
+            this.addConfig(skin, new SkinConfig(skin.isSlim() ? SkinConfig.ModelType.SLIM : SkinConfig.ModelType.WIDE,
+                    Optional.empty(), Optional.empty()));
+        }
+        for (var set : BuiltInRegistryProviders.NPC_SKIN_SET) {
+            for (var choice : set.choices()) {
+                var skin = choice.skin();
+                if (skin == set.role().getSkinType()) continue;
+                this.addConfig(skin, new SkinConfig(skin.isSlim() ? SkinConfig.ModelType.SLIM : SkinConfig.ModelType.WIDE,
+                        Optional.empty(), Optional.empty()));
+            }
+        }
         for (var skin : MobSkinTypes.HUMAN_VARIANTS) {
             this.addConfig(skin, new SkinConfig(skin.isSlim() ? SkinConfig.ModelType.SLIM : SkinConfig.ModelType.WIDE,
                     Optional.empty(), Optional.empty()));

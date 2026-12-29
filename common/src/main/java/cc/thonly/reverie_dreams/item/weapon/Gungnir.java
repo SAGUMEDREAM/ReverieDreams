@@ -68,7 +68,7 @@ public class Gungnir extends SpearItem implements ProjectileItem {
         }
         InteractionHand hand = player.getUsedItemHand();
         ItemStack stack = player.getUseItem();
-        if (stack.nextDamageWillBreak() || player.cannotAttackWithItem(stack, 5)) {
+        if (stack.isBroken() || player.cannotAttackWithItem(stack, 5)) {
             return;
         }
         float f = EnchantmentHelper.getTridentSpinAttackStrength(stack, player);
@@ -79,7 +79,7 @@ public class Gungnir extends SpearItem implements ProjectileItem {
         Holder<SoundEvent> registryEntry = EnchantmentHelper.pickHighestLevel(stack, EnchantmentEffectComponents.TRIDENT_SOUND).orElse(SoundEvents.TRIDENT_THROW);
         player.stopUsingItem();
         player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
-        stack.hurtWithoutBreaking(1, player);
+        stack.hurtAndBreak(1, player, hand);
         if (f == 0.0f) {
             ItemStack itemStack = stack.consumeAndReturn(1, player);
             ThrownTouhouTrident tridentEntity = Projectile.spawnProjectileFromRotation(ThrownTouhouTrident::new, world, itemStack, player, 0.0f, 2.5f, 1.0f);
@@ -108,7 +108,7 @@ public class Gungnir extends SpearItem implements ProjectileItem {
     @Override
     public InteractionResult use(Level world, Player user, InteractionHand hand) {
         ItemStack itemStack = user.getItemInHand(hand);
-        if (itemStack.nextDamageWillBreak()) {
+        if (itemStack.isBroken()) {
             return InteractionResult.FAIL;
         }
         if (EnchantmentHelper.getTridentSpinAttackStrength(itemStack, user) > 0.0f && !user.isInWaterOrRain()) {

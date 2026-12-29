@@ -1,11 +1,45 @@
 package cc.thonly.reverie_dreams.entity;
 
+import cc.thonly.reverie_dreams.entity.variant.TenguAppearance;
+import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 
 import static cc.thonly.reverie_dreams.entity.TenguLocomotion.Flight.Phase.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TenguLocomotionTest {
+    @Test
+    void forearmsNeverBendBackwardsRelativeToTheUpperArm() throws IOException {
+        var ids = Arrays.stream(TenguAppearance.values()).map(TenguAppearance::animationId).distinct().toList();
+        for (var id : ids) {
+            String path = "/assets/" + id.getNamespace() + "/geckolib/animations/" + id.getPath() + ".animation.json";
+            try (var stream = getClass().getResourceAsStream(path)) {
+                assertNotNull(stream, path);
+                var json = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+                var clips = json.getAsJsonObject().getAsJsonObject("animations");
+                for (var clip : clips.entrySet()) {
+                    var bones = clip.getValue().getAsJsonObject().getAsJsonObject("bones");
+                    for (String arm : List.of("right_forearm", "left_forearm")) {
+                        if (!bones.has(arm)) continue;
+                        // On both Tengu rigs, local X is zero at extension and negative in flexion.
+                        var rotations = bones.getAsJsonObject(arm).getAsJsonObject("rotation");
+                        for (var key : rotations.entrySet()) {
+                            double x = key.getValue().getAsJsonObject().getAsJsonArray("vector").get(0).getAsDouble();
+                            assertTrue(x <= 0, () -> id + " " + clip.getKey() + " " + arm
+                                    + " at " + key.getKey() + "s bends backwards by " + x + " degrees");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @Test
     void missedPositionSampleHoldsTheStepAndStationaryNoiseDoesNotRestartIt() {
         var gait = new TenguLocomotion.Gait();

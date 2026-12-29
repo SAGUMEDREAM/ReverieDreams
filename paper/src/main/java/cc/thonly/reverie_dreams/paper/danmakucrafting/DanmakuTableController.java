@@ -6,8 +6,10 @@ import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.block.entity.BlockEntityController;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
@@ -18,7 +20,7 @@ import org.slf4j.LoggerFactory;
 /** Source five-slot crafting table or two-slot strength table, with independent CE chunk persistence. */
 public final class DanmakuTableController extends BlockEntityController {
     public enum Kind { CRAFTING, STRENGTH }
-    public enum Status { SUCCESS, UNAVAILABLE, NO_RECIPE, UNSUPPORTED_OUTPUT, INVENTORY_FULL }
+    public enum Status { SUCCESS, UNAVAILABLE, NO_RECIPE, UNSUPPORTED_OUTPUT, INVENTORY_FULL, INSUFFICIENT_LEVELS }
     public record Result(Status status,String recipeId,ItemStack output) {}
     public record Snapshot(Kind kind,List<ItemStack> items,boolean quarantined) {}
     private static final String DATA=Ids.MOD_ID + ":danmaku_table";
@@ -40,20 +42,32 @@ public final class DanmakuTableController extends BlockEntityController {
     }
     public boolean accepts(int slot,ItemStack item){
         slot(slot);if(kind==Kind.STRENGTH||empty(item))return true;String id=DanmakuCraftingRules.id(item);
-        return switch(slot){case 0->id.startsWith("minecraft:")&&id.endsWith("_dye");case 1->id.equals(Ids.MOD_ID + ":danmaku_core");case 2->id.equals(Ids.MOD_ID + ":power");case 3->id.equals(Ids.MOD_ID + ":point");case 4->id.equals(Ids.MOD_ID + ":danmaku_recipe_creator");default->false;};
+        return switch(slot){case 0->id.startsWith("minecraft:")&&id.endsWith("_dye");case 1->id.equals(Ids.MOD_ID + ":danmaku_core");case 2->id.equals(Ids.MOD_ID + ":power");case 3->id.equals(Ids.MOD_ID + ":point");case 4->id.equals(DanmakuCraftingRules.BLUEPRINT);default->false;};
     }
     public ItemStack take(int slot,int amount){thread();slot(slot);if(!available()||amount<=0||empty(items[slot]))return null;ItemStack result=items[slot].clone();result.setAmount(Math.min(amount,result.getAmount()));items[slot].subtract(result.getAmount());if(items[slot].isEmpty())items[slot]=null;changed();return result;}
     public DanmakuCraftingRules.Plan preview(){thread();if(!available())return null;try{return kind==Kind.CRAFTING?DanmakuCraftingModule.rules().table(copies(items)):DanmakuCraftingModule.rules().strengthen(copies(items));}catch(RuntimeException invalid){return null;}}
-    /** The returned output transfers ownership to the caller exactly once; it is not a preview or another stored slot. */
+    /** Server-only transfer without a player. Player interactions must use craftTo(player.getInventory()). */
     public Result craft(){return craftTo(null);}
     public Result craftTo(Inventory destination){
         thread();if(!available())return new Result(Status.UNAVAILABLE,"",null);var plan=preview();
         if(plan==null)return new Result(Status.NO_RECIPE,"",null);if(empty(plan.output()))return new Result(Status.UNSUPPORTED_OUTPUT,plan.recipeId(),null);
+        Player player = destination != null && destination.getHolder() instanceof Player owner ? owner : null;
+        boolean creative = player != null && player.getGameMode() == GameMode.CREATIVE;
+        if (player != null && !plan.canAfford(player.getLevel(), creative))
+            return new Result(Status.INSUFFICIENT_LEVELS, plan.recipeId(), null);
         if(destination!=null&&!fits(destination,plan.output()))return new Result(Status.INVENTORY_FULL,plan.recipeId(),null);
         ItemStack[] next=copies(items);for(int i=0;i<next.length;i++){next[i].subtract(plan.costs()[i]);if(next[i].isEmpty())next[i]=null;}
-        items=next;changed();ItemStack output=plan.output().clone();
-        if(destination!=null){var leftovers=destination.addItem(output);if(!leftovers.isEmpty())throw new IllegalStateException("Inventory changed during synchronous danmaku craft");return new Result(Status.SUCCESS,plan.recipeId(),null);}
-        return new Result(Status.SUCCESS,plan.recipeId(),output);
+        if (plan.remainder() != null) {
+            if (next[1] != null) return new Result(Status.INVENTORY_FULL, plan.recipeId(), null);
+            next[1] = plan.remainder().clone();
+        }
+        ItemStack output = plan.output().clone();
+        if (destination != null && !destination.addItem(output).isEmpty())
+            return new Result(Status.INVENTORY_FULL, plan.recipeId(), null);
+        items = next;
+        changed();
+        if (player != null && !creative && plan.levels() > 0) player.giveExpLevels(-plan.levels());
+        return new Result(Status.SUCCESS, plan.recipeId(), destination == null ? output : null);
     }
     private static boolean fits(Inventory inventory,ItemStack output){int remaining=output.getAmount();for(ItemStack stored:inventory.getStorageContents()){remaining-=empty(stored)?Math.min(output.getMaxStackSize(),inventory.getMaxStackSize()):stored.isSimilar(output)?Math.max(0,Math.min(stored.getMaxStackSize(),inventory.getMaxStackSize())-stored.getAmount()):0;if(remaining<=0)return true;}return false;}
     @Override public void onLoad(){loaded=true;removed=false;DanmakuCraftingModule.loaded(this);}

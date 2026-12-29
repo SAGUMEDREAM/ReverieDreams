@@ -93,6 +93,23 @@ class TouhouCatalogTest {
     }
 
     @Test
+    void playableSpellsExposeTheSameOwnerToCatalogAndTags() {
+        for (var spell : TouhouSpells.catalog()) {
+            if (spell.patternFactory() == null) continue;
+            assertNotNull(spell.characterKey(), spell.id().toString());
+            assertEquals(spell.characterKey(), TouhouSpells.characterKeyOf(spell.id()));
+            assertEquals(spell.characterKey(), TouhouSpellCharacters.translationKey(spell.id()));
+        }
+        var normal = Identifier.parse("reverie_dreams:touhou/th15/s06_094_normal");
+        var hard = Identifier.parse("reverie_dreams:touhou/th15/s06_094_hard");
+        assertEquals("entity.reverie_dreams.junko", TouhouSpells.characterKeyOf(normal));
+        assertEquals(TouhouSpells.characterKeyOf(normal), TouhouSpells.characterKeyOf(hard));
+        assertEquals("entity.reverie_dreams.rumia",
+                TouhouSpells.characterKeyOf(Identifier.parse("reverie_dreams:touhou/th06/s01_001_normal")));
+        assertNull(TouhouSpells.characterKeyOf(Identifier.parse("addon:touhou/th06/s01_001_normal")));
+    }
+
+    @Test
     void characterTooltipsFollowEncounterOwners() {
         assertEquals("entity.reverie_dreams.letty_whiterock", character("th07/s01_001_normal"));
         assertEquals("entity.reverie_dreams.cirno", character("th07/s01_001_hard"));

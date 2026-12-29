@@ -1,0 +1,186 @@
+{
+  "parent": "reverie_dreams:first_wings",
+  "criteria": {
+    "cirno_wings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "reverie_dreams:cirno_wings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "clownpiece_wings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "reverie_dreams:clownpiece_wings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "crow_tengu_wings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "reverie_dreams:crow_tengu_wings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "daiyousei_wings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "reverie_dreams:daiyousei_wings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "flandre_wings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "reverie_dreams:flandre_wings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "hatate_wings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "reverie_dreams:hatate_wings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "larva_wings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "reverie_dreams:larva_wings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "lily_white_wings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "reverie_dreams:lily_white_wings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "mystia_wings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "reverie_dreams:mystia_wings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "nue_wings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "reverie_dreams:nue_wings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "remilia_wings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "reverie_dreams:remilia_wings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "utsuho_wings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "reverie_dreams:utsuho_wings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.gensokyo_sky"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "reverie_dreams:flandre_wings"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.gensokyo_sky"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "flandre_wings"
+    ],
+    [
+      "remilia_wings"
+    ],
+    [
+      "nue_wings"
+    ],
+    [
+      "crow_tengu_wings"
+    ],
+    [
+      "cirno_wings"
+    ],
+    [
+      "daiyousei_wings"
+    ],
+    [
+      "lily_white_wings"
+    ],
+    [
+      "mystia_wings"
+    ],
+    [
+      "utsuho_wings"
+    ],
+    [
+      "clownpiece_wings"
+    ],
+    [
+      "hatate_wings"
+    ],
+    [
+      "larva_wings"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

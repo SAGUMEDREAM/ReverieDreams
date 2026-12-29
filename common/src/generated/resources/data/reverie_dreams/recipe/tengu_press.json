@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:piston",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "WWW",
+    " B ",
+    "WWW"
+  ],
+  "result": {
+    "id": "reverie_dreams:tengu_press"
+  }
+}

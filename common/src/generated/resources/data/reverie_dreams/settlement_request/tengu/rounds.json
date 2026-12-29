@@ -1,0 +1,35 @@
+{
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "objectives": {
+    "type": "all",
+    "children": [
+      {
+        "type": "count",
+        "amount": 1,
+        "event": "dialogue",
+        "id": "reverie_dreams:tengu/talk_reporter",
+        "target": "reverie_dreams:tengu/talk_reporter"
+      },
+      {
+        "type": "count",
+        "amount": 1,
+        "event": "dialogue",
+        "id": "reverie_dreams:tengu/talk_shopkeeper",
+        "target": "reverie_dreams:tengu/talk_shopkeeper"
+      }
+    ]
+  },
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 8,
+      "item": "reverie_dreams:copper_coin"
+    }
+  ],
+  "title": "山口的两份口信"
+}

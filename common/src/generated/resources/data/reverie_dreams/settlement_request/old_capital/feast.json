@@ -1,0 +1,26 @@
+{
+  "costs": [
+    {
+      "amount": 6,
+      "item": "minecraft:cod"
+    }
+  ],
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 12,
+      "item": "reverie_dreams:copper_coin"
+    },
+    {
+      "amount": 2,
+      "item": "minecraft:cooked_cod"
+    }
+  ],
+  "title": "河畔的烤鱼宴"
+}

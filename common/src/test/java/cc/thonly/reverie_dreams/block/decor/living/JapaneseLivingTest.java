@@ -24,6 +24,8 @@ import org.junit.jupiter.api.Test;
 import javax.imageio.ImageIO;
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.IdentityHashMap;
 import net.minecraft.core.MappedRegistry;
@@ -85,22 +87,35 @@ class JapaneseLivingTest {
         }
     }
     private static JsonObject model(String id) throws Exception { return json("assets/reverie_dreams/models/block/" + id + ".json"); }
-    private static VoxelShape modelShape(String id) throws Exception {
-        VoxelShape shape = Shapes.empty();
+    private static List<VoxelShape> modelParts(String id) throws Exception {
+        var parts = new ArrayList<VoxelShape>();
         for (var element : model(id).getAsJsonArray("elements")) {
             var e = element.getAsJsonObject(); var a = e.getAsJsonArray("from"); var b = e.getAsJsonArray("to");
-            shape = Shapes.or(shape, Block.box(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble(),
+            parts.add(Block.box(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble(),
                     b.get(0).getAsDouble(), b.get(1).getAsDouble(), b.get(2).getAsDouble()));
         }
-        return shape;
+        return parts;
+    }
+    @Test void windChimePartsMeetWithoutOverlapping() throws Exception {
+        // A merged outline hides intersections such as the cord embedded in the clapper.
+        var parts = modelParts("wind_chime");
+        for (int i = 0; i < parts.size(); i++) {
+            for (int j = 0; j < i; j++) {
+                assertFalse(Shapes.joinIsNotEmpty(parts.get(i), parts.get(j), BooleanOp.AND),
+                        "Overlapping wind chime elements " + i + " and " + j);
+            }
+        }
     }
     @Test void allModelFacesUseOneOpaqueTexelPerModelUnit() throws Exception {
-        var atlas = ImageIO.read(JapaneseLivingTest.class.getResourceAsStream("/assets/reverie_dreams/textures/block/japanese_living.png"));
-        assertEquals(64, atlas.getWidth()); assertEquals(64, atlas.getHeight());
         int checked = 0;
         for (String id : MODELS) {
             var asset = model(id);
             String texture = asset.getAsJsonObject("textures").get("atlas").getAsString().split(":", 2)[1];
+            String owner = switch (id) {
+                case "futon_head", "futon_foot", "futon_item" -> "futon";
+                default -> id.replaceFirst("_(open|middle|lit)$", "");
+            };
+            assertEquals("block/" + owner, texture, id);
             var faceAtlas = ImageIO.read(JapaneseLivingTest.class.getResourceAsStream("/assets/reverie_dreams/textures/" + texture + ".png"));
             double uScale = faceAtlas.getWidth()/16.0, vScale = faceAtlas.getHeight()/16.0;
             for (var element : asset.getAsJsonArray("elements")) {
@@ -126,10 +141,10 @@ class JapaneseLivingTest {
     }
     @Test void selectableShapesFollowTheExactModelInEveryDirection() throws Exception {
         Map<String,String> pairs = Map.of("bell_end","shrine_bell", "rope_end","bell_rope", "rope_middle","bell_rope_middle",
-                "chime_end","wind_chime", "hook_end","jizaikagi", "hook_middle","jizaikagi_middle",
+                "chime_end","wind_chime", "chime_middle","wind_chime", "hook_end","jizaikagi", "hook_middle","jizaikagi_middle",
                 "futon_head","futon_head", "futon_foot","futon_foot", "folded_futon","folded_futon");
         for (var pair : pairs.entrySet()) {
-            var expected = Shapes.rotateHorizontal(modelShape(pair.getValue()));
+            var expected = Shapes.rotateHorizontal(modelParts(pair.getValue()).stream().reduce(Shapes.empty(), Shapes::or));
             for (var facing : Direction.Plane.HORIZONTAL)
                 assertFalse(Shapes.joinIsNotEmpty(expected.get(facing), JapaneseLivingShapes.shape(pair.getKey(), facing), BooleanOp.NOT_SAME), pair.toString());
         }
@@ -148,6 +163,35 @@ class JapaneseLivingTest {
             throw new UnsupportedOperationException(method.getName());
         });
     }
+    @Test void futonHasOneSeamCapAndNoExposedSheetAtTheJoin() throws Exception {
+        var head = model("futon_head").getAsJsonArray("elements");
+        var foot = model("futon_foot").getAsJsonArray("elements");
+        // The blue panel borders cream at V=8 and wraps at V=0. Sample the
+        // matching blue row inside that panel on both sides of the seam.
+        for (var half : java.util.List.of(head, foot)) for (var part : half) {
+            var e = part.getAsJsonObject();
+            if (e.getAsJsonArray("from").get(1).getAsInt() < 2 || !e.getAsJsonObject("faces").has("up")) continue;
+            var uv = e.getAsJsonObject("faces").getAsJsonObject("up").getAsJsonArray("uv");
+            if (uv.get(0).getAsDouble() >= 8) {
+                assertTrue(uv.get(1).getAsDouble() > 0 && uv.get(3).getAsDouble() < 8, uv.toString());
+            }
+        }
+        int endCaps = 0;
+        for (var part : head) {
+            var e = part.getAsJsonObject();
+            var to = e.getAsJsonArray("to");
+            if (to.get(2).getAsInt() != 16) continue;
+            var faces = e.getAsJsonObject("faces");
+            assertFalse(faces.has("south"), "No opposing face on the head half");
+            if (to.get(1).getAsInt() == 2) assertFalse(faces.has("up"), "Sheet must end under the duvet");
+        }
+        for (var part : foot) {
+            var e = part.getAsJsonObject();
+            if (e.getAsJsonArray("from").get(2).getAsInt() == 0 && e.getAsJsonObject("faces").has("north")) endCaps++;
+        }
+        assertEquals(4, endCaps, "Exactly one cap per layer");
+    }
+
     @Test void futonRemainsATwoPartBedAndUsesBakedModels() {
         assertEquals(BedPart.FOOT, futon.defaultBlockState().getValue(FutonBlock.PART));
         assertNull(futon.newBlockEntity(BlockPos.ZERO, futon.defaultBlockState()));

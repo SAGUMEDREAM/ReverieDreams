@@ -16,7 +16,6 @@ import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
@@ -68,9 +67,9 @@ public final class SettlementStockTradeGameTest implements CustomTestMethodInvok
                         && stockroom.till().equals(fixture.tillChestPos()),
                 "the physical offer stores both separate stockroom chests");
 
-        helper.assertTrue(fixture.resident().mobInteract(firstPlayer, InteractionHand.MAIN_HAND).consumesAction(),
+        helper.assertTrue(fixture.resident().settlementTradeSession().interact(fixture.resident(), firstPlayer),
                 "the first player opens the physical merchant menu");
-        helper.assertTrue(fixture.resident().mobInteract(secondPlayer, InteractionHand.MAIN_HAND).consumesAction(),
+        helper.assertTrue(fixture.resident().settlementTradeSession().interact(fixture.resident(), secondPlayer),
                 "a second player receives handled busy feedback");
         helper.assertTrue(secondPlayer.containerMenu == secondPlayer.inventoryMenu,
                 "the second player does not receive the first player's menu");
@@ -122,7 +121,7 @@ public final class SettlementStockTradeGameTest implements CustomTestMethodInvok
         helper.assertTrue(firstPlayer.containerMenu == firstPlayer.inventoryMenu,
                 "closing the session removes the first player's menu");
 
-        helper.assertTrue(fixture.resident().mobInteract(secondPlayer, InteractionHand.MAIN_HAND).consumesAction(),
+        helper.assertTrue(fixture.resident().settlementTradeSession().interact(fixture.resident(), secondPlayer),
                 "the second player receives handled sold-out feedback after the last goods were taken");
         helper.assertTrue(secondPlayer.containerMenu == secondPlayer.inventoryMenu,
                 "the second player still has no merchant menu");
@@ -140,7 +139,7 @@ public final class SettlementStockTradeGameTest implements CustomTestMethodInvok
         ServerPlayer player = mockPlayerAt(helper, new BlockPos(5, 1, 4));
         helper.assertTrue(SettlementPilotData.registerStockTrade(fixture.resident(), POST, payment(), result(),
                 fixture.goodsChestPos(), fixture.tillChestPos()), "register an empty shop");
-        helper.assertTrue(fixture.resident().mobInteract(player, InteractionHand.MAIN_HAND).consumesAction(),
+        helper.assertTrue(fixture.resident().settlementTradeSession().interact(fixture.resident(), player),
                 "an empty shop handles the interaction with sold-out feedback");
         helper.assertTrue(player.containerMenu == player.inventoryMenu, "sold-out feedback opens no merchant menu");
 
@@ -172,7 +171,7 @@ public final class SettlementStockTradeGameTest implements CustomTestMethodInvok
                 .thenExecute(() -> {
                     helper.assertTrue(source.isEmpty() && ItemStack.matches(fixture.goodsChest().getItem(0), result()),
                             "goods arrive in the actual shop inventory");
-                    helper.assertTrue(fixture.resident().mobInteract(player, InteractionHand.MAIN_HAND).consumesAction(),
+                    helper.assertTrue(fixture.resident().settlementTradeSession().interact(fixture.resident(), player),
                             "delivery makes the offer available again");
                     var menu = merchantMenu(player);
                     menu.getSlot(0).setByPlayer(payment());

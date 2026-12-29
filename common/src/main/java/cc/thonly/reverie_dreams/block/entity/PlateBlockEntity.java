@@ -33,6 +33,9 @@ import net.minecraft.world.level.block.Block;
 public class PlateBlockEntity extends BlockEntity {
     private IngredientStack item = IngredientStack.empty();
     private IngredientStack drink = IngredientStack.empty();
+    @Getter(lombok.AccessLevel.NONE)
+    @Setter(lombok.AccessLevel.NONE)
+    private boolean drinkStateNeedsSync;
     @Setter(lombok.AccessLevel.NONE)
     private @Nullable UUID restaurantBell;
     @Setter(lombok.AccessLevel.NONE)
@@ -53,12 +56,31 @@ public class PlateBlockEntity extends BlockEntity {
     /** The side serving never changes ownership of the restaurant dish. */
     public void setDrink(IngredientStack drink) {
         this.drink = normalizeContents(drink);
-        if (this.level instanceof ServerLevel server) {
-            BlockState state = getBlockState();
-            if (state.getValue(PlateBlock.HAS_DRINK) == this.drink.isEmpty())
-                server.setBlock(worldPosition, state.setValue(PlateBlock.HAS_DRINK, !this.drink.isEmpty()), Block.UPDATE_ALL);
-        }
+        syncDrinkState();
         publishChanges();
+    }
+
+    /**
+     * Keeps the block state used by collision, hit testing and the block model aligned
+     * with the persisted drink slot. This also repairs plates saved with the old
+     * has_drink=true state after their drink was removed.
+     */
+    private void syncDrinkState() {
+        if (!(this.level instanceof ServerLevel server)
+                || !(getBlockState().getBlock() instanceof PlateBlock)) return;
+        BlockState state = getBlockState();
+        boolean hasDrink = !this.drink.isEmpty();
+        if (state.getValue(PlateBlock.HAS_DRINK) != hasDrink)
+            server.setBlock(worldPosition, state.setValue(PlateBlock.HAS_DRINK, hasDrink), Block.UPDATE_ALL);
+        this.drinkStateNeedsSync = false;
+    }
+
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        // The owning chunk is still inside post-load here. A level write would
+        // synchronously request that same chunk before its load can finish.
+        this.drinkStateNeedsSync = true;
     }
 
     public void setRestaurantDish(IngredientStack item, @Nullable UUID bell, @Nullable UUID customer) {
@@ -130,6 +152,8 @@ public class PlateBlockEntity extends BlockEntity {
     }
 
     public static void tick(Level world, BlockPos pos, BlockState state, PlateBlockEntity blockEntity) {
+        if (world instanceof ServerLevel && blockEntity.drinkStateNeedsSync)
+            blockEntity.syncDrinkState();
         ByModsPlatformProxy.PLATE_BLOCK_ENTITY_TICKER.map(method -> {
             method.handle(world, pos, state, blockEntity);
             return null;
@@ -149,6 +173,7 @@ public class PlateBlockEntity extends BlockEntity {
         this.yaw = view.getFloatOr("Yaw", 0);
         if (!Float.isFinite(this.yaw))
             this.yaw = 0;
+        this.drinkStateNeedsSync = true;
     }
 
     @Override

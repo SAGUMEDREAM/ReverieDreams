@@ -54,6 +54,13 @@ class DanmakuSpriteQuadTest {
         assertEquals(2, data.getInt(76));
     }
 
+    @Test void feedbackPreservesOpacityAndExistingNormalFlags() {
+        var data = ByteBuffer.allocate(80).order(ByteOrder.nativeOrder());
+        DanmakuSpriteQuad.capture(face(false, -1), true).write(data, new Matrix4f(), 0x99ffffff, 0, 12);
+        assertEquals(0x99ffffff, data.getInt(68));
+        assertEquals(15, data.getInt(76));
+    }
+
     @Test void extrusionAndNonAffineFacesStayOnTheExistingRenderer() {
         assertNull(DanmakuSpriteQuad.capture(face(false, 1), false));
         var warped = face(false, -1);

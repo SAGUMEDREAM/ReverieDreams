@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "atlas": "reverie_dreams:block/shrine_racks",
-    "particle": "reverie_dreams:block/shrine_racks"
+    "atlas": "reverie_dreams:block/set2/ema_rack",
+    "particle": "reverie_dreams:block/set2/ema_rack"
   },
   "elements": [
     {
@@ -155,54 +155,54 @@
       "faces": {
         "north": {
           "uv": [
-            9.5,
-            13,
-            10,
-            14
+            5.5,
+            9,
+            6,
+            10
           ],
           "texture": "#atlas"
         },
         "south": {
           "uv": [
-            9.5,
-            13,
-            10,
-            14
+            5.5,
+            9,
+            6,
+            10
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            11,
-            13,
-            11.5,
-            14
+            7,
+            9,
+            7.5,
+            10
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            11,
-            13,
-            11.5,
-            14
+            7,
+            9,
+            7.5,
+            10
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            9.5,
+            1.5,
             11,
-            10,
+            2,
             11.5
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            9.5,
+            1.5,
             11,
-            10,
+            2,
             11.5
           ],
           "texture": "#atlas"
@@ -223,54 +223,54 @@
       "faces": {
         "north": {
           "uv": [
-            11.5,
-            13,
-            12,
-            14
+            7.5,
+            9,
+            8,
+            10
           ],
           "texture": "#atlas"
         },
         "south": {
           "uv": [
-            11.5,
-            13,
-            12,
-            14
+            7.5,
+            9,
+            8,
+            10
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            11,
-            13,
-            11.5,
-            14
+            7,
+            9,
+            7.5,
+            10
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            11,
-            13,
-            11.5,
-            14
+            7,
+            9,
+            7.5,
+            10
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            11.5,
+            3.5,
             11,
-            12,
+            4,
             11.5
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            11.5,
+            3.5,
             11,
-            12,
+            4,
             11.5
           ],
           "texture": "#atlas"
@@ -291,55 +291,55 @@
       "faces": {
         "north": {
           "uv": [
-            13.5,
+            5.5,
             13,
-            14,
+            6,
             14
           ],
           "texture": "#atlas"
         },
         "south": {
           "uv": [
-            13.5,
+            5.5,
             13,
-            14,
+            6,
             14
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            11,
-            13,
-            11.5,
-            14
+            7,
+            9,
+            7.5,
+            10
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            11,
-            13,
-            11.5,
-            14
+            7,
+            9,
+            7.5,
+            10
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            13.5,
-            11,
-            14,
-            11.5
+            1.5,
+            15,
+            2,
+            15.5
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            13.5,
-            11,
-            14,
-            11.5
+            1.5,
+            15,
+            2,
+            15.5
           ],
           "texture": "#atlas"
         }

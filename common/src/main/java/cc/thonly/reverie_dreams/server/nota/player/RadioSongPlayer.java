@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.server.nota.player;
 
 import cc.thonly.reverie_dreams.api.nota.NotaAPI;
+import cc.thonly.reverie_dreams.server.nota.model.playmode.MonoMode;
 import cc.thonly.reverie_dreams.server.nota.model.Layer;
 import cc.thonly.reverie_dreams.server.nota.model.Note;
 import cc.thonly.reverie_dreams.server.nota.model.Playlist;
@@ -15,10 +16,12 @@ public class RadioSongPlayer extends SongPlayer {
 
 	public RadioSongPlayer(Song song) {
 		super(song);
+		this.channelMode = MonoMode.LISTENER;
 	}
 
 	public RadioSongPlayer(Playlist playlist) {
 		super(playlist);
+		this.channelMode = MonoMode.LISTENER;
 	}
 
 	@Override
@@ -32,8 +35,7 @@ public class RadioSongPlayer extends SongPlayer {
 			}
 
 			float volume = (layer.getVolume() * (int) this.volume * (int) playerVolume * note.getVelocity()) / 100_00_00_00F;
-			var eyePos = player.getEyePosition();
-			channelMode.play(player, new BlockPos((int) eyePos.x(), (int) eyePos.y(), (int) eyePos.z()), song, layer, note, volume, !enable10Octave);
+			channelMode.play(player, BlockPos.containing(player.getEyePosition()), song, layer, note, volume, !enable10Octave);
 		}
 	}
 }

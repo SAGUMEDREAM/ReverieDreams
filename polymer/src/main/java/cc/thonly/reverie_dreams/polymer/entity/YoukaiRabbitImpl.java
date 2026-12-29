@@ -24,7 +24,6 @@ public final class YoukaiRabbitImpl implements AnimatedEntity, PolymerHolderEnti
     private int variant;
     private String animation;
     private int revision = -1;
-    private double frame;
     private boolean walkingLegs;
     public YoukaiRabbitImpl(YoukaiRabbit entity) {
         this.entity = entity;
@@ -36,7 +35,7 @@ public final class YoukaiRabbitImpl implements AnimatedEntity, PolymerHolderEnti
         var model = PolymerEntityHelper.getYoukaiRabbitModel(YoukaiRabbitAppearance.byId(this.variant));
         this.holder = new YoukaiRabbitHolder(this.entity, this, model);
         TickHolderEntity.addElementBind(this.entity, this.holder); EntityAttachment.ofTicking(this.holder, this.entity);
-        this.animation = null; this.revision = -1; this.frame = 0;
+        this.animation = null; this.revision = -1;
         this.walkingLegs = false;
     }
     @Override public void onCreated() {
@@ -51,20 +50,18 @@ public final class YoukaiRabbitImpl implements AnimatedEntity, PolymerHolderEnti
         if (!Objects.equals(this.animation, next) || restart) {
             if (this.animation != null) this.holder.getAnimator().stopAnimation(this.animation);
             if (next != null) this.holder.getAnimator().playAnimation(next);
-            this.animation = next; this.frame = 0;
+            this.animation = next;
         }
         this.revision = this.entity.animationRevision();
-        if ("walk".equals(this.animation)) {
-            this.holder.getAnimator().setAnimationFrame(this.animation, (int)this.frame);
-            this.frame = (this.frame + this.entity.walkAnimationSpeed()) % 20;
-        }
+        int walkFrame = (int)(this.entity.walkingLegPhase(1) * 20);
+        if ("walk".equals(this.animation)) this.holder.getAnimator().setAnimationFrame(this.animation, walkFrame);
         boolean legs = this.entity.hasWalkingLegAnimation();
         if (legs != this.walkingLegs) {
             if (legs) this.holder.getAnimator().playAnimation(WalkingLegs.ANIMATION, 10);
             else this.holder.getAnimator().stopAnimation(WalkingLegs.ANIMATION);
             this.walkingLegs = legs;
         }
-        if (legs) this.holder.getAnimator().setAnimationFrame(WalkingLegs.ANIMATION, (int)(this.entity.walkingLegPhase(1) * 20));
+        if (legs) this.holder.getAnimator().setAnimationFrame(WalkingLegs.ANIMATION, walkFrame);
         AnimationHelper.updateHurtVariant(this.entity, this.holder);
     }
     @Override public YoukaiRabbit getSource() { return this.entity; }

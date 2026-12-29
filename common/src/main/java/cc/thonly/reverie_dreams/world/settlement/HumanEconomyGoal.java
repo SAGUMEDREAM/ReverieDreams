@@ -25,7 +25,9 @@ public final class HumanEconomyGoal extends Goal {
                 && this.human.level() instanceof ServerLevel level && level.getGameTime() <= visit.quote().expires()
                 && HumanEconomy.working(this.human);
     }
-    @Override public boolean canContinueToUse() { return this.canUse(); }
+    @Override public boolean canContinueToUse() {
+        return this.active == this.human.economy().visit() && this.canUse();
+    }
     @Override public boolean requiresUpdateEveryTick() { return true; }
     @Override public void start() {
         this.active = this.human.economy().visit(); this.nextPath = 0;
@@ -40,10 +42,13 @@ public final class HumanEconomyGoal extends Goal {
         this.active = null;
     }
     @Override public void tick() {
-        if (!(this.human.level() instanceof ServerLevel level) || this.active == null) return;
+        if (!(this.human.level() instanceof ServerLevel level) || this.active == null
+                || this.active != this.human.economy().visit()) return;
         long now = level.getGameTime();
         var other = this.human.getUUID().equals(this.active.walker()) ? this.active.partner() : this.active.walker();
-        if (!(level.getEntity(other) instanceof HumanEntity partner) || !HumanEconomy.ready(partner)
+        if (!(level.getEntity(other) instanceof HumanEntity partner)
+                || !this.active.current(this.human.economy().visit(), partner.economy().visit(), now)
+                || !HumanEconomy.ready(partner)
                 || !HumanEconomy.working(partner)) { this.human.economy().cancelVisit(); return; }
         if (!this.human.getUUID().equals(this.active.walker())) {
             ((SettlementGroundNavigation) this.human.getNavigation()).stopPilotPath(); return;

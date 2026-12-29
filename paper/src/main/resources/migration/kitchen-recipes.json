@@ -144,7 +144,7 @@
       "recipe_type": "reverie_dreams:frying_pan",
       "ingredients": [
         {
-          "id": "reverie_dreams:ingredient/bamboo_shoots",
+          "id": "reverie_dreams:large_bamboo_shoot",
           "count": 1
         },
         {
@@ -167,7 +167,7 @@
           "count": 1
         },
         {
-          "id": "reverie_dreams:ingredient/bamboo_shoots",
+          "id": "reverie_dreams:large_bamboo_shoot",
           "count": 1
         },
         {
@@ -235,7 +235,7 @@
       "recipe_type": "reverie_dreams:steamer",
       "ingredients": [
         {
-          "id": "reverie_dreams:ingredient/bamboo_shoots",
+          "id": "reverie_dreams:large_bamboo_shoot",
           "count": 1
         },
         {
@@ -262,7 +262,7 @@
           "count": 1
         },
         {
-          "id": "reverie_dreams:ingredient/bamboo_shoots",
+          "id": "reverie_dreams:large_bamboo_shoot",
           "count": 1
         },
         {
@@ -896,7 +896,7 @@
           "count": 1
         },
         {
-          "id": "reverie_dreams:ingredient/bamboo_shoots",
+          "id": "reverie_dreams:large_bamboo_shoot",
           "count": 1
         },
         {
@@ -1756,7 +1756,7 @@
           "count": 1
         },
         {
-          "id": "reverie_dreams:ingredient/bamboo_shoots",
+          "id": "reverie_dreams:large_bamboo_shoot",
           "count": 1
         },
         {
@@ -2263,7 +2263,7 @@
           "count": 1
         },
         {
-          "id": "reverie_dreams:ingredient/bamboo_shoots",
+          "id": "reverie_dreams:large_bamboo_shoot",
           "count": 1
         }
       ],
@@ -2735,7 +2735,7 @@
           "count": 1
         },
         {
-          "id": "reverie_dreams:ingredient/bamboo_shoots",
+          "id": "reverie_dreams:large_bamboo_shoot",
           "count": 1
         },
         {
@@ -3223,7 +3223,7 @@
           "count": 1
         },
         {
-          "id": "reverie_dreams:ingredient/bamboo_shoots",
+          "id": "reverie_dreams:large_bamboo_shoot",
           "count": 1
         },
         {

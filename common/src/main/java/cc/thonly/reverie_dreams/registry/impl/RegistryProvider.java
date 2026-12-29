@@ -12,6 +12,8 @@ import com.google.common.collect.HashBiMap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ReferenceLinkedOpenHashSet;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.core.*;
@@ -40,6 +42,7 @@ public abstract class RegistryProvider<T> implements WritableRegistry<T>, Regist
     private final Map<ResourceKey<T>, Holder.Reference<T>> keyToEntry;
     private final HashBiMap<Integer, Holder.Reference<T>> rawIdToEntry;
     private final Map<T, Holder.Reference<T>> valueToEntry;
+    private final boolean identityValues;
     private final Map<ResourceKey<T>, RegistrationInfo> keyToEntryInfo;
     private final List<RegistryBootstrap<T>> bootstraps = new LinkedList<>();
     private final List<RegistryReloadStep<T>> reloadableSteps = new LinkedList<>();
@@ -71,7 +74,9 @@ public abstract class RegistryProvider<T> implements WritableRegistry<T>, Regist
         this.idToEntry = new Object2ObjectLinkedOpenHashMap<>();
         this.keyToEntry = new Object2ObjectLinkedOpenHashMap<>();
         this.rawIdToEntry = HashBiMap.create();
-        this.valueToEntry = new Object2ObjectLinkedOpenHashMap<>();
+        // Equal attack timelines may be registered under different difficulty IDs.
+        this.identityValues = key.equals(BuiltInRegistryProviderKeys.DANMAKU_PATTERN);
+        this.valueToEntry = identityValues ? new Reference2ObjectLinkedOpenHashMap<>() : new Object2ObjectLinkedOpenHashMap<>();
         this.keyToEntryInfo = new Object2ObjectLinkedOpenHashMap<>();
     }
 
@@ -217,6 +222,7 @@ public abstract class RegistryProvider<T> implements WritableRegistry<T>, Regist
     }
 
     public Set<T> values() {
+        if (identityValues) return new ReferenceLinkedOpenHashSet<>(this.valueToEntry.keySet());
         return new LinkedHashSet<>(this.valueToEntry.keySet());
     }
 
@@ -241,6 +247,7 @@ public abstract class RegistryProvider<T> implements WritableRegistry<T>, Regist
     @SuppressWarnings("unchecked")
     @Override
     public Holder.Reference<T> register(ResourceKey<T> key, T value, RegistrationInfo info) {
+        if (identityValues && this.keyToEntry.containsKey(key)) return set(key, value, info);
         Identifier id = key.identifier();
         Holder.Reference<T> entry = createIntrusiveHolder(value);
         entry.bindKey(key);
@@ -275,6 +282,7 @@ public abstract class RegistryProvider<T> implements WritableRegistry<T>, Regist
         this.explicitBuiltinIds.remove(id);
         int oldRawId = this.rawIdToEntry.inverse().get(oldEntry.get());
         this.rawIdToEntry.remove(oldRawId);
+        if (identityValues) this.valueToEntry.remove(oldEntry.get().value());
 
         Holder.Reference<T> entry = createIntrusiveHolder(value);
         entry.bindKey(key);
@@ -398,6 +406,7 @@ public abstract class RegistryProvider<T> implements WritableRegistry<T>, Regist
 
     @Override
     public @Nullable Identifier getKey(T value) {
+        if (identityValues) return getResourceKey(value).map(ResourceKey::identifier).orElse(null);
         for (Map.Entry<Identifier, Holder.Reference<T>> mapEntry : this.idToEntry.entrySet()) {
             if (mapEntry.getValue().value().equals(value)) {
                 return mapEntry.getKey();
@@ -415,6 +424,10 @@ public abstract class RegistryProvider<T> implements WritableRegistry<T>, Regist
     @SuppressWarnings("DataFlowIssue")
     @Override
     public int getId(@Nullable T value) {
+        if (identityValues) {
+            var ref = this.valueToEntry.get(value);
+            return ref == null ? -1 : this.rawIdToEntry.inverse().getOrDefault(ref, -1);
+        }
         Optional<Holder.Reference<T>> entry = this.get(this.getKey(value));
         if (entry.isEmpty()) {
             return -1;

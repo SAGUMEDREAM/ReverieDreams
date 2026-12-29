@@ -84,15 +84,8 @@ public class RRVPlugin implements ReliableRecipeViewerClientPlugin {
                 RecipeManager.GENSOKYO_ALTAR.getRegistryView().forEach((id, recipe) -> {
                     recipeList.add(new GensokyoAltarRecipe(id, recipe));
                 });
-                StrengthTableRecipe.createRecipeList().forEach(recipe -> {
-                    String idPath = "%s_by_%s_%s_u%s".formatted(
-                            recipe.getMainItem().asItem().builtInRegistryHolder().key().identifier().getPath(),
-                            recipe.getMainItem().asItem().builtInRegistryHolder().key().identifier().getPath(),
-                            recipe.getMainItem().asItem().builtInRegistryHolder().key().identifier().getPath(),
-                            UUID.randomUUID().toString().charAt(2)
-                    ).replaceAll("/", "_");
-                    recipeList.add(new cc.thonly.reverie_dreams.compat.rrv.strength_table.StrengthTableRecipe(ReverieDreams.id(idPath), recipe));
-                });
+                StrengthTableRecipe.createRecipeList().forEach(recipe ->
+                        recipeList.add(new cc.thonly.reverie_dreams.compat.rrv.strength_table.StrengthTableRecipe(recipe.getId(), recipe)));
                 RecipeManager.BREWING_BARREL.getRegistryView().forEach((id, recipe) -> {
                     recipeList.add(new BrewingBarrelRecipe(id, recipe));
                 });

@@ -31,6 +31,19 @@ public final class DreamStationAccess {
             }
             if (isUsableLanding(level, landing))
                 return Optional.of(landing);
+            // Search only the new station forecourt. Never manufacture a landing on a roof,
+            // a player-built platform or the barrier floor, or overwrite the player's edits.
+            if (cell[0] == 0 && cell[1] == 0) {
+                for (int radius = 1; radius <= 2; radius++) {
+                    for (int dx = -radius; dx <= radius; dx++) {
+                        for (int dz = -radius; dz <= radius; dz++) {
+                            if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                            BlockPos nearby = landing.offset(dx, 0, dz);
+                            if (isUsableLanding(level, nearby)) return Optional.of(nearby);
+                        }
+                    }
+                }
+            }
         }
         return Optional.empty();
     }
@@ -39,14 +52,16 @@ public final class DreamStationAccess {
         BlockPos expectedLanding = DreamArchipelagoLayout.stationLanding(0, 0);
         int shiftX = landing.getX() - expectedLanding.getX();
         int shiftZ = landing.getZ() - expectedLanding.getZ();
-        if (landing.getY() != expectedLanding.getY()
-                || Math.floorMod(shiftX, DreamArchipelagoLayout.CLUSTER_SPACING) != 0
-                || Math.floorMod(shiftZ, DreamArchipelagoLayout.CLUSTER_SPACING) != 0)
-            return false;
+        if (landing.getY() != expectedLanding.getY()) return false;
+        if (Math.abs(shiftX) <= 2 && Math.abs(shiftZ) <= 2) {
+            shiftX = shiftZ = 0;
+        } else if (Math.floorMod(shiftX, DreamArchipelagoLayout.CLUSTER_SPACING) != 0
+                || Math.floorMod(shiftZ, DreamArchipelagoLayout.CLUSTER_SPACING) != 0) return false;
         var plan = DreamArchipelagoLayout.clusterBlocks();
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
                 BlockPos floor = landing.offset(x, -1, z);
+                if (!level.getWorldBorder().isWithinBounds(floor)) return false;
                 var expected = plan.get(floor.offset(-shiftX, 0, -shiftZ));
                 var actual = level.getBlockState(floor);
                 if (expected == null || !actual.equals(expected) || !actual.isFaceSturdy(level, floor, Direction.UP))
@@ -54,7 +69,7 @@ public final class DreamStationAccess {
                 for (int y = 1; y <= 2; y++) {
                     BlockPos headroom = floor.above(y);
                     var state = level.getBlockState(headroom);
-                    if (!state.getCollisionShape(level, headroom).isEmpty() || !state.getFluidState().isEmpty())
+                    if (!state.isAir())
                         return false;
                 }
             }

@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.weapon;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuAim;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.item.base.SwordItem;
 import cc.thonly.reverie_dreams.registry.tag.RDBlockTags;
@@ -22,10 +23,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import net.minecraft.world.entity.player.Player;
@@ -36,7 +35,6 @@ import net.minecraft.world.level.Level;
 public class PapilioPatternFan extends SwordItem {
     private static final double RANGE = 32;
     private static final String TRAIL_MARKER = "reverie_dreams:papilio_trail";
-    private static final double ASSIST_SLOPE = Math.tan(Math.toRadians(5));
     private static final ItemColor[] COLORS = {ItemColor.LIGHT_BLUE, ItemColor.PURPLE, ItemColor.PINK,
             ItemColor.WHITE, ItemColor.MAGENTA, ItemColor.ORANGE, ItemColor.YELLOW};
     public static final ToolMaterial PAPILIO_PATTERN_FAN = new ToolMaterial(RDBlockTags.EMPTY, 370, 8.0f, 5f, 10, ItemTags.WOOL);
@@ -100,7 +98,8 @@ public class PapilioPatternFan extends SwordItem {
 
     static Vec3 aim(ServerLevel level, ServerPlayer caster, Vec3 start) {
         var locked = DanmakuCombat.target(caster);
-        if (locked != null && start.distanceToSqr(locked.getBoundingBox().getCenter()) <= RANGE * RANGE) {
+        if (locked != null && start.distanceToSqr(locked.getBoundingBox().getCenter()) <= RANGE * RANGE
+                && DanmakuAim.clear(caster, start, locked.getBoundingBox().getCenter())) {
             return locked.getBoundingBox().getCenter();
         }
         Vec3 look = caster.getLookAngle();
@@ -108,10 +107,8 @@ public class PapilioPatternFan extends SwordItem {
                 ClipContext.Fluid.NONE, caster)).getLocation();
         double range = start.distanceTo(end);
         double directDistance = Double.POSITIVE_INFINITY;
-        double bestSlope = ASSIST_SLOPE * ASSIST_SLOPE;
         Vec3 direct = null;
-        Vec3 assisted = end;
-        AABB search = new AABB(start, end).inflate(range * ASSIST_SLOPE);
+        AABB search = new AABB(start, end).inflate(.1);
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, search, e -> canStrike(caster, e))) {
             var box = entity.getBoundingBox();
             Vec3 hit = box.contains(start) ? start : box.clip(start, end).orElse(null);
@@ -119,18 +116,13 @@ public class PapilioPatternFan extends SwordItem {
                 directDistance = start.distanceToSqr(hit);
                 direct = start.add(look.scale(Math.min(range, Math.sqrt(directDistance) + 0.18)));
             }
-            if (direct != null || !(entity instanceof Enemy)) continue;
-            Vec3 center = box.getCenter();
-            Vec3 offset = center.subtract(start);
-            double depth = offset.dot(look);
-            if (depth <= 0 || offset.lengthSqr() > range * range) continue;
-            double slope = offset.subtract(look.scale(depth)).lengthSqr() / (depth * depth);
-            if (slope >= bestSlope || level.clip(new ClipContext(start, center, ClipContext.Block.COLLIDER,
-                    ClipContext.Fluid.NONE, caster)).getType() != HitResult.Type.MISS) continue;
-            bestSlope = slope;
-            assisted = center;
         }
-        return direct != null ? direct : assisted;
+        if (direct != null) return direct;
+        if (DanmakuCombat.hasSelection(caster)) return end;
+        var assisted = DanmakuAim.preview(caster);
+        if (assisted == null) return end;
+        Vec3 center = assisted.getBoundingBox().getCenter();
+        return start.distanceToSqr(center) <= range * range && DanmakuAim.clear(caster, start, center) ? center : end;
     }
 
     private static boolean canStrike(ServerPlayer caster, Entity target) {

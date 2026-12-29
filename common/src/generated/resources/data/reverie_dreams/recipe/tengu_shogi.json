@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bamboo_button",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "BBB",
+    "WWW",
+    "W W"
+  ],
+  "result": {
+    "id": "reverie_dreams:tengu_shogi"
+  }
+}

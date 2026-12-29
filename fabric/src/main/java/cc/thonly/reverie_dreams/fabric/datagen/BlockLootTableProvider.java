@@ -1,5 +1,7 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
+import cc.thonly.reverie_dreams.api.registry.block.CuisineBlockBindings;
+import cc.thonly.reverie_dreams.block.kitchen.CuisineBlock;
 import cc.thonly.reverie_dreams.block.nature.OrbOreBlock;
 import cc.thonly.reverie_dreams.block.base.AbstractCropBlock;
 import cc.thonly.reverie_dreams.block.bundle.CropBlockBundle;
@@ -107,6 +109,14 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
 
     @Override
     public void generate() {
+        for (var binding : CuisineBlockBindings.bindings()) {
+            var block = binding.block().value();
+            if (!(block instanceof CuisineBlock) || block.getLootTable().isEmpty()) continue;
+            if (block.asItem() != binding.item().value()) {
+                throw new IllegalStateException("Missing cuisine BlockItem for " + binding.block().unwrapKey().orElseThrow());
+            }
+            dropSelf(block);
+        }
         // Placed consumable papers burn when detached; breaking one cannot refresh its lifetime.
         cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.PLACED.forEach(block -> add(block.asBlock(), LootTable.lootTable()));
         cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks.ALL.forEach(block -> dropSelf(block.asBlock()));
@@ -138,6 +148,7 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
             } else dropSelf(block);
         }
 
+        for (var entry : cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.ALL) dropSelf(entry.asBlock());
         for (var entry : RDJapaneseLivingBlocks.ALL) {
             Block block = entry.asBlock();
             if (block instanceof FutonBlock)

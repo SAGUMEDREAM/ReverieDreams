@@ -57,7 +57,8 @@ final class GensokyoVillageQuarter {
                 var b=box(level,a); return b.getXSpan()*b.getZSpan();
             }).sum();
             int capacity = selected.stream().mapToInt(a -> beds(level,a)).sum();
-            int score = Math.min(capacity,Math.max(10,originalBeds))*10000+roofArea;
+            int variety = (int) selected.stream().map(GensokyoMapData.Anchor::template).distinct().count();
+            int score = Math.min(capacity,Math.max(10,originalBeds))*10000+roofArea+variety*120;
             if(score>bestScore){best=List.copyOf(selected);bestScore=score;}
             if(selected.size()>=8 && roofArea>=1000 && capacity>=Math.max(10,originalBeds)){best=List.copyOf(selected);break;}
         }
@@ -87,6 +88,7 @@ final class GensokyoVillageQuarter {
             var socket=new GensokyoMapData.Anchor(id,"jigsaw",null,POOL,
                     new BlockPos(x,GensokyoVillageHeight.ground(map)+1,z),Rotation.NONE.name(),"NONE",1,1);
             GensokyoMapData.Anchor chosen=null;
+            int bestScore=Integer.MIN_VALUE, valid=0;
             for(int attempt=0;attempt<128;attempt++) {
                 var candidate=GensokyoVillageJigsaw.choose(level,socket,random.nextLong());
                 var b=box(level,candidate);
@@ -101,9 +103,14 @@ final class GensokyoVillageQuarter {
                         if(fixed.contains(BlockPos.asLong(xx,0,zz)) || map.heightAt(xx,zz)!=GensokyoVillageHeight.ground(map)
                                 || !map.surfaceStateAt(xx,zz).getFluidState().isEmpty()
                                 || map.roads().pavementY(xx,zz)!=GensokyoMapData.NO_SURFACE){clear=false;break;}
-                    if(clear){chosen=moved;break;}
+                    if(clear){
+                        int score=GensokyoVillageRenewal.preference(moved.template(),moved.pos(),selected);
+                        if(score>bestScore){chosen=moved;bestScore=score;}
+                        valid++;
+                        break;
+                    }
                 }
-                if(chosen!=null) break;
+                if(valid>=4) break;
             }
             if(chosen==null) throw new IllegalStateException("No native quarter house fits "+id);
             selected.add(chosen);

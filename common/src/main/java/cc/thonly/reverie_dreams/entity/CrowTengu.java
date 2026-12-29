@@ -1,6 +1,13 @@
 package cc.thonly.reverie_dreams.entity;
 
 import cc.thonly.reverie_dreams.api.entity.type.DanmakuShooter;
+import cc.thonly.reverie_dreams.world.settlement.tengu.TenguPost;
+import cc.thonly.reverie_dreams.world.settlement.tengu.ReporterCamera;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import cc.thonly.reverie_dreams.entity.ai.goal.SmartFlyGoal;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
@@ -19,14 +26,37 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.DyedItemColor;
 
 public final class CrowTengu extends Tengu {
+    private final TenguPost postFlight = new TenguPost(this);
+    private final ReporterCamera reporterCamera = new ReporterCamera();
+    public ReporterCamera reporterCamera() { return reporterCamera; }
+
+    @Override public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        reporterCamera.save(output);
+    }
+
+    @Override public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        reporterCamera.load(input);
+    }
+
+    @Override public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer viewer
+                && reporterCamera.interact(this, viewer)) return InteractionResult.SUCCESS_SERVER;
+        return super.mobInteract(player, hand);
+    }
+    public TenguPost postFlight() { return postFlight; }
     private final Goal windCombat;
     private final TenguLocomotion.Flight flight = new TenguLocomotion.Flight();
     public CrowTengu(EntityType<? extends TamableAnimal> type, Level level) {
         super(type, level);
-        this.getInventory().setMainHand(RDItems.TENGU_CAMERA.createStack());
+        // Equipment comes from server packets. A client-side default survives an
+        // empty initial equipment packet and makes empty-handed residents hold a ghost camera.
+        if (!level.isClientSide()) this.getInventory().setMainHand(RDItems.TENGU_CAMERA.createStack());
         this.windCombat = new WindCombat();
         this.updateAttackType();
         this.goalSelector.addGoal(3, this.windCombat);
+        this.goalSelector.addGoal(4, this.postFlight);
         this.enableFairyFlight();
     }
     @Override public boolean isCrow(){return true;}
@@ -58,7 +88,9 @@ public final class CrowTengu extends Tengu {
     }
     @Override public void tick(){
         super.tick();
-        if(!this.level().isClientSide()&&!this.isDeadOrDying()&&this.getTarget()==null&&this.tickCount%180==0&&this.action()==0&&this.level().getNearestPlayer(this,6)!=null)this.beginAction(4);
+        if(!this.level().isClientSide()&&!this.isDeadOrDying()&&this.getTarget()==null
+                &&this.getMainHandItem().is(RDItems.TENGU_CAMERA.asItem())
+                &&this.tickCount%180==0&&this.action()==0&&this.level().getNearestPlayer(this,6)!=null)this.beginAction(4);
     }
     private final class WindCombat extends Goal {
         private static final int WINDUP_TICKS = 7;

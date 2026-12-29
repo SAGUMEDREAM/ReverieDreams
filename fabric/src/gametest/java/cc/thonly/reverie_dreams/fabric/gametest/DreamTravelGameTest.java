@@ -1,9 +1,11 @@
 package cc.thonly.reverie_dreams.fabric.gametest;
 
 import cc.thonly.reverie_dreams.api.entity.BedBlockEntityDreamPillow;
+import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.dream.DreamArchipelagoLayout;
 import cc.thonly.reverie_dreams.world.dream.DreamSleepAnchor;
+import cc.thonly.reverie_dreams.world.dream.DreamStationAccess;
 import cc.thonly.reverie_dreams.world.dream.DreamTravel;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -13,7 +15,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Relative;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -21,9 +26,12 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
+import java.util.HashMap;
+import net.minecraft.world.level.block.state.BlockState;
 
 public final class DreamTravelGameTest {
     @GameTest(maxTicks = 400)
@@ -40,12 +48,15 @@ public final class DreamTravelGameTest {
             BlockPos first = h.absolutePos(new BlockPos(1, 3, 1));
             BlockPos second = first.offset(20, 0, 0);
             BlockPos dreamBed = new BlockPos(48, 140, 48);
-            bed(overworld, first, true);
+            bed(overworld, first, false);
             bed(overworld, second, true);
             bed(dream, dreamBed, false);
+            a.setGameMode(GameType.SURVIVAL);
+            fitPillow(h, a, overworld, first, true);
             sleepAndWake(a, overworld, first);
             sleepAndWake(b, overworld, second);
             h.assertTrue(a.level() == dream && b.level() == dream, "pillow beds enter the actual dream dimension");
+            fitPillow(h, a, dream, dreamBed, false);
             var aa = (DreamSleepAnchor) a;
             var ba = (DreamSleepAnchor) b;
             h.assertTrue(aa.reverie_dreams$getDreamEntryBed().equals(GlobalPos.of(Level.OVERWORLD, first)), "first entry bed recorded");
@@ -115,21 +126,52 @@ public final class DreamTravelGameTest {
             h.assertTrue(DreamTravel.findSafeLanding(a, overworld, dry, 0).isEmpty(), "water column is not a dry return landing");
 
             BlockPos arrival = DreamArchipelagoLayout.stationLanding(0, 0);
-            var original = dream.getBlockState(arrival);
+            var originals = new HashMap<BlockPos, BlockState>();
+            for (var pos : BlockPos.betweenClosed(arrival.offset(-2, -1, -2), arrival.offset(2, 0, 2))) {
+                originals.put(pos.immutable(), dream.getBlockState(pos));
+            }
             try {
+                dream.setBlock(arrival.below(), Blocks.AIR.defaultBlockState(), 3);
+                var nearby = DreamStationAccess.findArrival(dream).orElseThrow();
+                h.assertTrue(!nearby.equals(arrival) && nearby.distSqr(arrival) <= 8
+                                && DreamStationAccess.isUsableLanding(dream, nearby),
+                        "a missing lodestone allows a nearby checked landing without replacing it");
+                h.assertTrue(dream.getBlockState(arrival.below()).isAir(), "player edits remain intact");
+                dream.setBlock(arrival.below(), originals.get(arrival.below()), 3);
                 dream.setBlock(arrival, Blocks.STONE.defaultBlockState(), 3);
                 travelTo(b, overworld, second.above());
+                sleepAndWake(b, overworld, second);
+                h.assertTrue(b.level() == dream && !b.blockPosition().equals(arrival)
+                                && DreamStationAccess.isUsableLanding(dream, b.blockPosition()),
+                        "a single obstruction permits a safe detour");
+                travelTo(b, overworld, second.above());
+                solid(dream, arrival.offset(-2, 0, -2), arrival.offset(2, 0, 2));
                 var previous = ba.reverie_dreams$getDreamEntryBed();
                 sleepAndWake(b, overworld, second);
                 h.assertTrue(b.level() == overworld && ba.reverie_dreams$getDreamEntryBed().equals(previous),
                         "blocked station refuses entry without heightmap fallback or overwriting the entry record");
             } finally {
-                dream.setBlock(arrival, original, 3);
+                originals.forEach((pos, state) -> dream.setBlock(pos, state, 3));
             }
             h.succeed();
         } finally {
             overworld.setRespawnData(oldSpawn);
             for (var player : new ServerPlayer[]{a, b, restored}) overworld.getServer().getPlayerList().remove(player);
+        }
+    }
+
+    private static void fitPillow(GameTestHelper h, ServerPlayer player, ServerLevel level, BlockPos head, boolean allowed) {
+        travelTo(player, level, head.above());
+        var pillow = RDItems.DREAM_PILLOW.toStack();
+        player.setItemInHand(InteractionHand.MAIN_HAND, pillow);
+        player.setShiftKeyDown(true);
+        try {
+            var hit = new BlockHitResult(Vec3.atCenterOf(head.south()), Direction.UP, head.south(), false);
+            pillow.getItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+            h.assertTrue(pillow.isEmpty() == allowed && ((BedBlockEntityDreamPillow) level.getBlockEntity(head))
+                    .reverie_dreams$hasDreamPillow() == allowed, "pillow installation and consumption agree in " + level.dimension());
+        } finally {
+            player.setShiftKeyDown(false);
         }
     }
 

@@ -8,6 +8,7 @@ import net.minecraft.client.data.models.blockstates.ConditionBuilder;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -26,6 +27,7 @@ final class WorkshopBlockStates {
                 case FUMIZUKUE -> desk(generator, block, model);
                 case CONNECTED_COUNTER, SHOP_BENCH -> connected(generator, block, model, kind == WorkshopKind.CONNECTED_COUNTER);
                 case VERMILION_RAILING -> railing(generator, block, model);
+                case TAIKO_BRIDGE_APPROACH, TAIKO_BRIDGE_RISE, TAIKO_BRIDGE_CROWN -> bridge(generator, block, model);
                 default -> {
                     if (block.getStateDefinition().getProperties().contains(OPEN)) {
                         generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
@@ -74,6 +76,19 @@ final class WorkshopBlockStates {
                     variant -> open ? variant.withModel(variant.modelLocation().withSuffix("_open")) : variant));
         }
         generator.blockStateOutput.accept(variants);
+    }
+
+    private static void bridge(BlockModelGenerators generator, Block block, Identifier model) {
+        MultiPartGenerator parts = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            parts.with(new ConditionBuilder().term(HORIZONTAL_FACING, facing),
+                    BlockModelReferences.horizontal(plainVariant(model.withSuffix("_deck")), facing));
+            parts.with(new ConditionBuilder().term(HORIZONTAL_FACING, facing).term(WorkshopBridgeBlock.LEFT_JOINED, false),
+                    BlockModelReferences.horizontal(plainVariant(model.withSuffix("_left")), facing));
+            parts.with(new ConditionBuilder().term(HORIZONTAL_FACING, facing).term(WorkshopBridgeBlock.RIGHT_JOINED, false),
+                    BlockModelReferences.horizontal(plainVariant(model.withSuffix("_right")), facing));
+        }
+        generator.blockStateOutput.accept(parts);
     }
 
     private static void railing(BlockModelGenerators generator, Block block, Identifier model) {

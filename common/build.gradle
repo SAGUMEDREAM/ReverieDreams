@@ -104,6 +104,11 @@ dependencies {
 // Cross-format assertions need BIL source models only on the test classpath.
 // Keep these resources out of common/main and the native loader JARs.
 tasks.named('processTestResources') {
+    // WaterfallTerrainFixture decodes the two authored layers excluded from the paged runtime pack.
+    from('src/main/resources/data/reverie_dreams/gensokyo') {
+        include 'heightmap.delta.gz', 'surfaces.bin.gz'
+        into 'data/reverie_dreams/gensokyo'
+    }
     from(project(':polymer').file('src/main/resources/model')) {
         into 'model'
     }
@@ -111,6 +116,7 @@ tasks.named('processTestResources') {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    testLogging { events 'failed', 'skipped' }
     // Authored map decoding exceeds the default 512 MiB test heap.
     maxHeapSize = '4G'
     jvmArgs('--enable-native-access=ALL-UNNAMED')

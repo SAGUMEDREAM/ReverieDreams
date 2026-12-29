@@ -1,0 +1,63 @@
+{
+  "actors_version": 1,
+  "content_sha256": "9709252db98ada7ca66de7251fa79fd789f28564b6d37992c6a473b5070e41d8",
+  "content_version": 5,
+  "function_points": [
+    {
+      "id": "entrance",
+      "pos": [
+        8,
+        9,
+        12
+      ]
+    },
+    {
+      "id": "mess",
+      "pos": [
+        8,
+        9,
+        8
+      ]
+    },
+    {
+      "id": "post/stew",
+      "pos": [
+        5,
+        9,
+        6
+      ]
+    },
+    {
+      "id": "post/pantry",
+      "pos": [
+        11,
+        9,
+        6
+      ]
+    },
+    {
+      "id": "post/purser",
+      "pos": [
+        8,
+        9,
+        7
+      ]
+    },
+    {
+      "id": "post/night_watch",
+      "pos": [
+        8,
+        9,
+        13
+      ]
+    }
+  ],
+  "size": [
+    17,
+    29,
+    15
+  ],
+  "source_sha256": "536a1bf22d67c46c701792cc154b35bd321569fc642801ebb150aa973900840e",
+  "template_sha256": "d803bedfe98aea4b4518f2e53bcdc44ef50e485a962c9189554a312991950dda",
+  "version": 1
+}

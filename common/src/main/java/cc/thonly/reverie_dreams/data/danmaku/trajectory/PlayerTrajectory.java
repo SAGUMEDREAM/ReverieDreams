@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.data.danmaku.trajectory;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuAim;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectoryConfig;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.DanmakuMotion;
@@ -31,8 +32,15 @@ public final class PlayerTrajectory extends DanmakuTrajectory {
     }
 
     public void fire(ServerLevel world, LivingEntity owner, InteractionHand hand, ItemStack stack) {
-        SpellCastOrigin origin = SpellCastOrigin.fromBody(world, owner);
-        this.fire(world, owner, hand, stack, origin.position(), new Frame(origin.pitch(), origin.yaw()));
+        var properties = stack.get(RDDataComponentTypes.DANMAKU_PROPERTIES.value());
+        if (properties == null) return;
+        float speed = switch (type) {
+            case SHORT_GUIDANCE, PROXIMITY_SEED, INTERCEPT_SHOT, LOB_SHOT, PLUNGE_SHOT, GROUND_SKIMMER -> 0;
+            default -> properties.actualSpeed();
+        };
+        Vec3 source = SpellCastOrigin.bodyMuzzle(owner);
+        var aim = DanmakuAim.projectile(owner, source, speed);
+        this.fire(world, owner, hand, stack, source, new Frame(aim.pitch(), aim.yaw()));
     }
 
     @Override

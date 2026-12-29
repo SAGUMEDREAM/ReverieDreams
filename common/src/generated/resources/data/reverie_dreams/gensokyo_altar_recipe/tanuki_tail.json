@@ -1,0 +1,44 @@
+{
+  "core": {
+    "count": 1,
+    "id": "reverie_dreams:omamori"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:tanuki_tail"
+  },
+  "slots": [
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 1,
+      "id": "reverie_dreams:cuisine/rice_ball"
+    },
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:brown_wool"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:black_wool"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:string"
+    },
+    {
+      "count": 4,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:string"
+    }
+  ]
+}

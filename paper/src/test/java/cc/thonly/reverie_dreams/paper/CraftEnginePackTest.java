@@ -25,6 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CraftEnginePackTest {
     private final Path pack = Path.of(System.getProperty("craftengine.packDirectory"));
+    private final Path mod = Path.of(System.getProperty("mod.sourceDirectory"));
+    private final Set<String> atlasSprites = new HashSet<>();
 
     @Test
     void contentUsesVanillaMaterialsAndResolvableCustomItemReferences() throws Exception {
@@ -73,25 +75,39 @@ class CraftEnginePackTest {
 
     @Test
     void migratedRecipesPreserveSourceInputsOutputsAndCookingSettings() throws Exception {
-        Path originals = Path.of(System.getProperty("mod.recipeDirectory"));
+        Set<String> covered = new HashSet<>();
         for (var entry : recipes().entrySet()) {
             String id = entry.getKey();
             ConfigurationSection migrated = entry.getValue();
             // These deliberate adapters have no original JSON. Reference closure
             // and actual server crafting cover them separately from source parity.
             if (id.startsWith("reverie_dreams:compat/") || "dye".equals(migrated.getString("type"))) continue;
-            Path original = originals.resolve(id.substring(id.indexOf(':') + 1) + ".json");
-            JsonObject source = JsonParser.parseString(Files.readString(original, StandardCharsets.UTF_8)).getAsJsonObject();
+            // LunarArsenalRecipes uses the historical Minecraft namespace for these unlocks.
+            String sourceId = id.matches("reverie_dreams:lunar_type_[2-5]_magazine")
+                    ? id.replace("reverie_dreams:", "minecraft:") : id;
+            assertTrue(covered.add(sourceId), "Duplicate source recipe: " + sourceId);
+            JsonObject source = original("recipe", sourceId);
             String type = source.get("type").getAsString().substring("minecraft:".length()).replace("crafting_", "");
             assertEquals(type, migrated.getString("type"), id);
             JsonObject result = source.getAsJsonObject("result");
             assertEquals(result.get("id").getAsString(), migrated.getString("result.id"), id);
             assertEquals(result.has("count") ? result.get("count").getAsInt() : 1, migrated.getInt("result.count"), id);
+            assertEquals(source.has("group") ? source.get("group").getAsString() : null, migrated.getString("group"), id);
+            if (result.has("components")) {
+                var components = result.getAsJsonObject("components");
+                assertEquals(Set.of("reverie_dreams:magazine_rounds"), components.keySet(), id);
+                var processors = migrated.getMapList("result.post_processors");
+                assertEquals(1, processors.size(), id);
+                assertEquals("apply_data", processors.getFirst().get("type"), id);
+                var data = (Map<?, ?>) processors.getFirst().get("data");
+                assertEquals(Map.of("reverie_dreams:magazine_rounds", components.get("reverie_dreams:magazine_rounds").getAsInt()), data.get("pdc"), id);
+            } else {
+                assertTrue(!migrated.contains("result.post_processors"), id);
+            }
             if (source.has("cookingtime")) {
                 assertEquals(source.get("cookingtime").getAsInt(), migrated.getInt("time"), id);
                 assertEquals(source.get("experience").getAsDouble(), migrated.getDouble("experience"), 0.00001, id);
                 assertEquals(source.get("ingredient").getAsString(), migrated.getString("ingredient"), id);
-                assertEquals(source.get("group").getAsString(), migrated.getString("group"), id);
             } else if (type.equals("stonecutting")) {
                 assertEquals(source.get("ingredient").getAsString(), migrated.getString("ingredients"), id);
             } else if (type.equals("shaped")) {
@@ -108,6 +124,85 @@ class CraftEnginePackTest {
                 var ingredients = new ArrayList<String>();
                 source.getAsJsonArray("ingredients").forEach(value -> ingredients.add(value.getAsString()));
                 assertEquals(ingredients, migrated.getStringList("ingredients"), id);
+            }
+        }
+        assertTrue(covered.containsAll(Set.of("reverie_dreams:ingredient/black_salt", "reverie_dreams:dream_pickaxe",
+                "reverie_dreams:danmaku_recipe_creator", "reverie_dreams:paddy_field")));
+        for (int i = 1; i <= 5; i++) {
+            assertTrue(covered.contains(i == 1 ? "reverie_dreams:magazine" : "minecraft:lunar_type_" + i + "_magazine"));
+            assertTrue(covered.contains("reverie_dreams:lunar_type_" + i + "_magazine_fill"));
+        }
+    }
+
+    private JsonObject original(String folder, String id) throws IOException {
+        var parts = id.split(":", 2);
+        String path = "resources/data/" + parts[0] + "/" + folder + "/" + parts[1] + ".json";
+        var sources = List.of(mod.resolve("generated").resolve(path), mod.resolve("main").resolve(path))
+                .stream().filter(Files::isRegularFile).toList();
+        assertEquals(1, sources.size(), "Expected one source for " + path);
+        return JsonParser.parseString(Files.readString(sources.getFirst())).getAsJsonObject();
+    }
+
+    @Test
+    void supportedStationRecipesMatchTheSource() throws IOException {
+        verifyRows("danmakucrafting-domain", "tableRecipeIds", "danmaku_recipe", 432);
+        verifyRows("danmakucrafting-domain", "shapeRecipeIds", "danmaku_shape_draw_recipe", 27);
+        verifyRows("production-recipes", "barrel_recipes", "barrel_recipe", 46);
+        verifyRows("kitchen-recipes", "recipes", "kitchen_recipe", 163);
+        verifyRows("altar-recipes", "recipes", "gensokyo_altar_recipe", 57);
+    }
+
+    private void verifyRows(String file, String group, String folder, int expected) throws IOException {
+        try (var stream = getClass().getResourceAsStream("/migration/" + file + ".json")) {
+            assertNotNull(stream);
+            var domain = JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+            Set<String> ids = new HashSet<>();
+            for (var row : domain.getAsJsonArray(group)) {
+                boolean linked = group.endsWith("RecipeIds");
+                String id = linked ? row.getAsString() : row.getAsJsonObject().get("id").getAsString();
+                assertTrue(ids.add(id), id);
+                var source = original(folder, id);
+                if (linked) {
+                    var parts = id.split(":", 2);
+                    String path = "/migration/data/" + parts[0] + "/" + folder + "/" + parts[1] + ".json";
+                    try (var packed = getClass().getResourceAsStream(path)) {
+                        assertNotNull(packed, path);
+                        assertEquals(source, JsonParser.parseString(new String(packed.readAllBytes(), StandardCharsets.UTF_8)), id);
+                    }
+                } else {
+                    source.addProperty("id", id);
+                    assertEquals(source, row, id);
+                }
+            }
+            assertEquals(expected, ids.size(), folder);
+        }
+    }
+
+    @Test
+    void ordinaryDanmakuMatchCombatRulesAndHaveDyeRecipes() throws Exception {
+        var config = readYaml(pack.resolve("configuration/danmaku.yml")).getConfigurationSection("items");
+        assertNotNull(config);
+        var registered = recipes();
+        try (var stream = getClass().getResourceAsStream("/migration/danmaku-domain.json")) {
+            assertNotNull(stream);
+            var domain = JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+            var types = new LinkedHashMap<String, JsonObject>();
+            for (var row : domain.getAsJsonArray("types")) {
+                var type = row.getAsJsonObject();
+                assertTrue(types.putIfAbsent(type.get("id").getAsString(), type) == null);
+            }
+            assertEquals(27, types.size());
+            assertEquals(domain.getAsJsonObject("items").keySet(), config.getKeys(false));
+            for (var entry : domain.getAsJsonObject("items").entrySet()) {
+                String id = entry.getKey();
+                var item = entry.getValue().getAsJsonObject();
+                var type = types.get(item.get("type").getAsString());
+                assertNotNull(type, id);
+                var components = config.getConfigurationSection(id + ".data.components");
+                assertNotNull(components, id);
+                assertEquals(type.get("durability").getAsInt(), components.getInt("minecraft:max_damage"), id);
+                assertEquals(item.get("rgb").getAsInt(), components.getInt("minecraft:dyed_color"), id);
+                assertEquals(id, registered.get(id.replace(":danmaku/", ":danmaku_dye/")).getString("target"), id);
             }
         }
     }
@@ -130,6 +225,20 @@ class CraftEnginePackTest {
 
     @Test
     void customModelParentsAndTexturesAreBundled() throws IOException {
+        // The ore variants are stitched by the vanilla blocks atlas, not separate block PNGs.
+        var atlas = pack.resolve("resourcepack/assets/minecraft/atlases/blocks.json");
+        for (var entry : JsonParser.parseString(Files.readString(atlas)).getAsJsonObject().getAsJsonArray("sources")) {
+            var source = entry.getAsJsonObject();
+            if (!source.get("type").getAsString().equals("minecraft:paletted_permutations")) continue;
+            assertResourceExists("textures", source.get("palette_key").getAsString(), ".png");
+            for (var texture : source.getAsJsonArray("textures")) {
+                assertResourceExists("textures", texture.getAsString(), ".png");
+                for (var palette : source.getAsJsonObject("permutations").entrySet()) {
+                    assertResourceExists("textures", palette.getValue().getAsString(), ".png");
+                    assertTrue(atlasSprites.add(texture.getAsString() + "_" + palette.getKey()));
+                }
+            }
+        }
         try (var files = Files.walk(pack.resolve("resourcepack/assets/reverie_dreams/models"))) {
             for (Path file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
                 JsonObject model = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -138,7 +247,7 @@ class CraftEnginePackTest {
                 if (textures != null) {
                     for (JsonElement texture : textures.asMap().values()) {
                         String reference = texture.getAsString();
-                        if (!reference.startsWith("#")) assertResourceExists("textures", reference, ".png");
+                        if (!reference.startsWith("#") && !atlasSprites.contains(reference)) assertResourceExists("textures", reference, ".png");
                     }
                 }
             }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "D": "minecraft:dispenser",
+    "F": "minecraft:feather"
+  },
+  "pattern": [
+    "CFC",
+    "FDF",
+    "CFC"
+  ],
+  "result": {
+    "id": "reverie_dreams:tengu_vent"
+  }
+}

@@ -1,14 +1,18 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.block.nature.DirectionalFlowerBlock;
+import cc.thonly.reverie_dreams.registry.content.block.RDLandmarkBlocks;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoFeature;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLayer;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoRiverbed.BankCover;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
@@ -19,6 +23,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -125,23 +130,26 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
     private volatile TenguSettlement tenguSettlement;
     private volatile GensokyoBorderTerrain borderTerrain;
     private volatile GensokyoNaturalCaves naturalCaves;
-    private volatile CompletableFuture<GensokyoStructureGeneration> authoredFuture;
+    private volatile GensokyoPreparation<GensokyoStructureGeneration> authoredPreparation;
     private final GensokyoGenerationPriority generationPriority = new GensokyoGenerationPriority();
     public GensokyoGenerationPriority generationPriority() { return generationPriority; }
 
-    public CompletableFuture<GensokyoStructureGeneration> prepareAuthoredStructures(ServerLevel level) {
-        var future = authoredFuture;
-        if (future == null) synchronized (this) {
-            if (authoredFuture == null)
-                authoredFuture = CompletableFuture.supplyAsync(() -> new GensokyoStructureGeneration(level, this.map()),
-                        Util.backgroundExecutor().forName("gensokyo_catalogue"));
-            future = authoredFuture;
+    private GensokyoPreparation<GensokyoStructureGeneration> authoredPreparation(ServerLevel level) {
+        var preparation = authoredPreparation;
+        if (preparation == null) synchronized (this) {
+            if (authoredPreparation == null)
+                authoredPreparation = new GensokyoPreparation<>(() -> new GensokyoStructureGeneration(level, this.map()));
+            preparation = authoredPreparation;
         }
-        return future;
+        return preparation;
+    }
+
+    public CompletableFuture<GensokyoStructureGeneration> prepareAuthoredStructures(ServerLevel level) {
+        return authoredPreparation(level).start(Util.backgroundExecutor().forName("gensokyo_catalogue"));
     }
 
     public GensokyoStructureGeneration authoredStructures(ServerLevel level) {
-        return prepareAuthoredStructures(level).join();
+        return authoredPreparation(level).join();
     }
 
     public GensokyoChunkGenerator(BiomeSource biomeSource, Identifier mapId) {
@@ -215,7 +223,8 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         var source = GensokyoMapLoader.get(this.mapId);
         if (expectedLayout != null) expectedLayout.requireCompatible(source);
         this.tenguSettlement = TenguSettlement.resolve(OldCapitalSettlement.resolve(source, seed), seed);
-        this.mapData = tenguSettlement.map();
+        this.mapData = DEFAULT_MAP.equals(mapId)
+                ? GenbuWorkplaces.resolve(GensokyoRiverBends.apply(tenguSettlement.map())) : tenguSettlement.map();
         this.farLands = new GensokyoFarLands(seed, farLandsStart,
                 mapData.minY(), mapData.worldHeight(), mapData.seaLevel());
         return ChunkGeneratorStructureState.createForFlat(randomState, seed, this.biomeSource, Stream.empty());
@@ -294,7 +303,9 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
                     continue;
                 }
 
-                BlockState surfaceState = map.surfaceState(cell.surface());
+                BlockState surfaceState = bankSurface(map, worldX, worldZ, cell);
+                boolean meadow = higanField(map, worldX, worldZ, surfaceState);
+                if (meadow) surfaceState = higanPlant(map, worldX, surfaceY, worldZ, surfaceState);
                 if (surfaceState.isAir()) {
                     continue;
                 }
@@ -328,7 +339,7 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
                     } else if (waterColumn && y >= top - fluidDepth - 1) {
                         state = riverbed;
                     } else if (y >= top - map.dirtDepth() && !surfaceState.is(Blocks.STONE)) {
-                        state = states.dirt();
+                        state = meadow && y == top - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : states.dirt();
                     } else {
                         state = states.stone();
                     }
@@ -461,6 +472,58 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         };
     }
 
+    static BlockState bankSurface(GensokyoMapData map, int x, int z, GensokyoMapLayer.Cell cell) {
+        BlockState original = map.surfaceState(cell.surface());
+        int y = cell.height();
+        if (!original.is(Blocks.GRAVEL) || y < map.seaLevel() || !DEFAULT_MAP.equals(map.id()))
+            return original;
+        BankCover strip = stripAt(map, x, z, y);
+        if (strip == BankCover.OTHER) return original;
+
+        // Round off single-cell tips at bends. Use the unsmoothed neighbours,
+        // never the output of another column or an already generated chunk.
+        int grass = 0, gravel = 0;
+        for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                if (dx == 0 && dz == 0) continue;
+                int u = x + dx, v = z + dz;
+                BankCover cover = bankCover(map, u, v, y);
+                if (cover == BankCover.GRAVEL) {
+                    if (stripAt(map, u, v, map.heightAt(u, v)) == BankCover.SOIL) grass++;
+                    else gravel++;
+                } else if (cover == BankCover.SOIL) grass++;
+            }
+        }
+        return grass >= 3 && (strip == BankCover.SOIL || gravel <= 1)
+                ? Blocks.GRASS_BLOCK.defaultBlockState() : original;
+    }
+
+    private static BankCover stripAt(GensokyoMapData map, int x, int z, int y) {
+        BankCover strip = GensokyoRiverbed.stripCover(x, z, (u, v) -> bankCover(map, u, v, y));
+        if (strip == BankCover.OTHER || y < map.seaLevel()) return BankCover.OTHER;
+
+        // Keep the shoulders of paths, bridge approaches and constructed banks intact.
+        for (int dz = -2; dz <= 2; dz++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                if (map.roads().pavementY(x + dx, z + dz) != Short.MIN_VALUE
+                        || bankCover(map, x + dx, z + dz, y) == BankCover.OTHER)
+                    return BankCover.OTHER;
+            }
+        }
+        return strip;
+    }
+
+    private static BankCover bankCover(GensokyoMapData map, int x, int z, int y) {
+        BlockState state = map.surfaceStateAt(x, z);
+        int rise = map.heightAt(x, z) - y;
+        if (state.is(Blocks.WATER) && (rise == 0 || rise == -1)) return BankCover.WATER;
+        if (Math.abs(rise) <= 2) {
+            if (state.is(Blocks.GRAVEL)) return BankCover.GRAVEL;
+            if (state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT)) return BankCover.SOIL;
+        }
+        return BankCover.OTHER;
+    }
+
     static int waterDepthAt(GensokyoMapData map, int x, int z) {
         return GensokyoRiverbed.depthAt(x, z,
                 (sampleX, sampleZ) -> map.surfaceStateAt(sampleX, sampleZ).is(Blocks.WATER),
@@ -476,6 +539,25 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         if (terrain == null)
             this.borderTerrain = terrain = new GensokyoBorderTerrain(GensokyoBorderMapView.of(this.map()));
         return terrain;
+    }
+
+    private static boolean higanField(GensokyoMapData map, int x, int z, BlockState original) {
+        return (original.is(Blocks.POPPY) || original.is(Blocks.RED_TULIP)) && DEFAULT_MAP.equals(map.id())
+                && x - map.originX() < GensokyoBorderTerrain.HIGAN_EAST
+                && z - map.originZ() < GensokyoBorderTerrain.HIGAN_SOUTH;
+    }
+
+    private static BlockState higanPlant(GensokyoMapData map, int x, int y, int z, BlockState original) {
+        return switch (GensokyoBorderTerrain.higanPlantAt(x, z, y - map.seaLevel(), 0)) {
+            case ORIGINAL -> original;
+            case GRASS -> Blocks.SHORT_GRASS.defaultBlockState();
+            case LILY -> spiderLily(x, z);
+        };
+    }
+
+    private static BlockState spiderLily(int x, int z) {
+        Direction facing = Direction.from2DDataValue((int) Mth.getSeed(x, 0, z) & 3);
+        return RDLandmarkBlocks.RED_SPIDER_LILY.defaultBlockState().setValue(DirectionalFlowerBlock.FACING, facing);
     }
 
     private BlockState borderSurface(String id) {
@@ -501,7 +583,7 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         var surface = borderSurface(column.surface());
         int top = Math.min(maxY, column.visibleY());
         for (int y = bottom; y <= top; y++) {
-            setBlock(chunk, localX, y, localZ, borderState(column, surface, y, bottom, states));
+            setBlock(chunk, localX, y, localZ, borderState(column, surface, worldX, y, worldZ, bottom, states));
         }
         if (top < bottom) {
             return;
@@ -518,14 +600,14 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         updateColumnHeightmaps(chunk, pos, localX, localZ, top, oceanTop, oceanFloor, worldSurface);
     }
 
-    private BlockState borderState(GensokyoBorderTerrain.Column column, BlockState surface, int y, int bottom,
-                                          FillStates states) {
+    private BlockState borderState(GensokyoBorderTerrain.Column column, BlockState surface, int x, int y, int z,
+                                   int bottom, FillStates states) {
         if (y == bottom)
             return states.bedrock();
         if (column.water() && y > column.groundY())
             return states.water();
         if (y > column.groundY() && column.flower() != null)
-            return borderSurface(column.flower());
+            return GensokyoBorderTerrain.SPIDER_LILY.equals(column.flower()) ? spiderLily(x, z) : borderSurface(column.flower());
         if (y == column.groundY() || (column.water() && y >= column.groundY() - 1))
             return surface;
         boolean soil = surface.is(Blocks.GRASS_BLOCK) || surface.is(Blocks.DIRT) || surface.is(Blocks.PODZOL) || surface.is(Blocks.MYCELIUM)
@@ -676,7 +758,7 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
                 int end = Math.min(stop, top + 1);
                 if (end <= start)
                     continue;
-                run.push(start, borderState(column, surface, start, minY, fill));
+                run.push(start, borderState(column, surface, x, start, z, minY, fill));
                 start = end;
             }
             run.end(top + 1);
@@ -687,7 +769,9 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
 
         var cell = columns.at(x, z);
         int surfaceY = cell.height();
-        BlockState surfaceState = map.surfaceState(cell.surface());
+        BlockState surfaceState = bankSurface(map, x, z, cell);
+        boolean meadow = higanField(map, x, z, surfaceState);
+        if (meadow) surfaceState = higanPlant(map, x, surfaceY, z, surfaceState);
         if (surfaceY == GensokyoMapData.NO_SURFACE || surfaceState.isAir()) {
             sink.span(minY, maxY + 1, air);
             return;
@@ -701,6 +785,7 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         int surfaceTop = Math.min(surfaceY, maxY);
         int dirtDepth = map.dirtDepth();
         boolean dirtLayer = !surfaceState.is(Blocks.STONE);
+        // With no fluid the third stop isolates the grass block just below the flowers.
         int[] stops = {minY + 1, surfaceY - dirtDepth, surfaceY - fluidDepth - 1,
                 surfaceY - fluidDepth + 1, surfaceY, surfaceTop + 1};
         Arrays.sort(stops);
@@ -711,8 +796,9 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
             int end = Math.min(stop, surfaceTop + 1);
             if (end <= start)
                 continue;
-            run.push(start, columnState(start, minY, surfaceY, surfaceState, waterColumn, riverbed, fluidState,
-                    fluidDepth, dirtDepth, dirtLayer, fill));
+            BlockState state = columnState(start, minY, surfaceY, surfaceState, waterColumn, riverbed, fluidState,
+                    fluidDepth, dirtDepth, dirtLayer, fill);
+            run.push(start, meadow && start == surfaceY - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : state);
             start = end;
         }
         run.end(surfaceTop + 1);

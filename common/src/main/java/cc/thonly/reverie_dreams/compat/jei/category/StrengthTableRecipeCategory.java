@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.compat.jei.category;
 
+import cc.thonly.reverie_dreams.recipe.view.StrengthTablePreview;
 import cc.thonly.reverie_dreams.compat.jei.JeiRecipeTypes;
 import cc.thonly.reverie_dreams.recipe.entry.StrengthTableRecipe;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
@@ -45,7 +46,7 @@ public class StrengthTableRecipeCategory implements IRecipeCategory<StrengthTabl
 
     @Override
     public int getWidth() {
-        return 116;
+        return 136;
     }
 
     @Override
@@ -66,6 +67,13 @@ public class StrengthTableRecipeCategory implements IRecipeCategory<StrengthTabl
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, StrengthTableRecipe recipe, IFocusGroup focuses) {
         IDrawable slot = this.helper.getSlotDrawable();
+        var preview = StrengthTablePreview.of(recipe);
+        if (!preview.costIcon().isEmpty()) {
+            builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 118, 9).add(preview.costIcon());
+        }
+        if (!preview.returned().isEmpty()) {
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 96, 9).setBackground(slot, -1, -1).add(preview.returned());
+        }
 
         builder.addSlot(RecipeIngredientRole.INPUT, 0, 9)
                 .setBackground(slot, -1, -1)

@@ -41,10 +41,12 @@ import net.minecraft.world.phys.Vec3;
 public class BaseNPCLikeEntityRenderer<NPCEntity extends BaseNPCLikeEntity> extends LivingEntityRenderer<NPCEntity, AvatarRenderState, PlayerModel> {
 
     private final EntityRenderDispatcher entityRenderDispatcher;
+    private final NpcSkinTextures textures;
 
     public BaseNPCLikeEntityRenderer(EntityRendererProvider.Context context, boolean slim) {
         super(context, new PlayerModel(context.bakeLayer(slim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slim), 0.5F);
         this.entityRenderDispatcher = context.getEntityRenderDispatcher();
+        this.textures = new NpcSkinTextures(context.getResourceManager());
         this.addLayer(
                 new HumanoidArmorLayer<>(
                         this,
@@ -212,7 +214,7 @@ public class BaseNPCLikeEntityRenderer<NPCEntity extends BaseNPCLikeEntity> exte
         }
         Identifier skinTypeTexture = entity instanceof HumanEntity && skinType == MobSkinTypes.DEFAULT
                 ? Identifier.withDefaultNamespace("entity/player/wide/steve")
-                : skinType.getTexture();
+                : textures.resolve(skinType.getTexture());
         if (skinTypeTexture == null) {
             skinTypeTexture = ReverieDreams.id("entity/player/skin/default.png");
         }

@@ -377,6 +377,16 @@ public interface BlockLang {
         builder.add(RDJapaneseShrineBlocks.OMIKUJI_RACK.asBlock(), "御神签架");
         builder.add(RDJapaneseShrineBlocks.INCENSE_BURNER.asBlock(), "香炉");
         builder.add(RDJapaneseShrineBlocks.JIZO_STATUE.asBlock(), "地藏像");
+        builder.add(RDJapaneseShrineBlocks.BOUNDARY_STATUE.asBlock(), "境界石像");
+        builder.add("gate.reverie_dreams.offering", "首次开启需要手持一枚铜币或一块铜锭，右键境界石像。");
+        builder.add("gate.reverie_dreams.frame", "请将石像放在废弃鸟居的柱脚旁，并清空门洞。");
+        builder.add("gate.reverie_dreams.open", "结界已开启，请在 30 秒内穿过鸟居。");
+        builder.add("gate.reverie_dreams.unavailable", "这里无法往返外界与幻想乡。");
+        builder.add("gate.reverie_dreams.shrine", "请使用博丽神社鸟居旁的境界石像。");
+        builder.add("gate.reverie_dreams.blocked", "对面的鸟居或落脚处不可用，传送已取消。");
+        builder.add("gate.reverie_dreams.fallback", "找不到可用的来路，已返回外界重生点附近。");
+        builder.add("gate.reverie_dreams.cross_first", "请先供奉境界石像，亲自穿过鸟居进入幻想乡。");
+        builder.add("gate.reverie_dreams.arrival", "返程时右键鸟居旁的石像，无需供奉。石像丢失时可空手右键门柱。");
         builder.add(RDJapaneseShrineBlocks.YUKIMI_LANTERN.asBlock(), "雪见灯笼");
         builder.add(RDJapaneseShrineBlocks.HOKORA.asBlock(), "神祠");
         builder.add(RDJapaneseHomeBlocks.KOTATSU.asBlock(), "炬燵");

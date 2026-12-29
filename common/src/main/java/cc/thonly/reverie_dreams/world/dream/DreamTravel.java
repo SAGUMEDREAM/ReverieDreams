@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.world.dream;
 
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,17 +25,22 @@ import java.util.Optional;
 public final class DreamTravel {
     private static final int[] HEIGHT_OFFSETS = {0, 1, -1, 2, -2};
 
+    public static boolean canDream(Level level) {
+        return level.dimension().equals(Level.OVERWORLD) || GensokyoWorlds.isGensokyo(level);
+    }
+
     public static boolean enter(ServerPlayer player, BlockPos entryBed) {
-        if (!player.level().dimension().equals(Level.OVERWORLD)) return false;
+        if (!canDream(player.level())) return false;
         ServerLevel dream = player.level().getServer().getLevel(RDBuiltinLevels.DREAM_WORLD);
-        if (dream == null) return blocked(player);
+        if (dream == null) return stationBlocked(player);
         Optional<BlockPos> arrival = DreamStationAccess.findArrival(dream);
-        if (arrival.isEmpty()) return blocked(player);
+        if (arrival.isEmpty()) return stationBlocked(player);
         Vec3 destination = Vec3.atBottomCenterOf(arrival.get());
-        if (!isSafe(player, dream, destination)) return blocked(player);
+        if (!isSafe(player, dream, destination)) return stationBlocked(player);
         GlobalPos entry = GlobalPos.of(player.level().dimension(), entryBed.immutable());
         if (!teleport(player, dream, destination)) return false;
         ((DreamSleepAnchor) player).reverie_dreams$setDreamEntryBed(entry);
+        player.sendOverlayMessage(Component.translatable("message.reverie_dreams.dream.station"));
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 5));
         cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestEvents.report(player,
                 cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuest.Event.DREAM_ENTER, RDBuiltinLevels.DREAM_WORLD.identifier(), 1);
@@ -46,8 +52,13 @@ public final class DreamTravel {
         ServerLevel overworld = player.level().getServer().overworld();
         GlobalPos entry = ((DreamSleepAnchor) player).reverie_dreams$getDreamEntryBed();
         Optional<Vec3> destination = Optional.empty();
-        if (entry != null && entry.dimension().equals(Level.OVERWORLD)) {
-            destination = findBedExit(player, overworld, entry.pos());
+        ServerLevel target = overworld;
+        if (entry != null) {
+            var origin = player.level().getServer().getLevel(entry.dimension());
+            if (origin != null && canDream(origin)) {
+                destination = findBedExit(player, origin, entry.pos());
+                if (destination.isPresent()) target = origin;
+            }
         }
         var respawn = player.getRespawnConfig();
         if (destination.isEmpty() && respawn != null && respawn.respawnData().dimension().equals(Level.OVERWORLD)) {
@@ -59,13 +70,30 @@ public final class DreamTravel {
             destination = findSafeLanding(player, overworld, overworld.getRespawnData().pos(), 8);
         }
         if (destination.isEmpty()) return blocked(player);
-        if (!teleport(player, overworld, destination.get())) return false;
+        if (!teleport(player, target, destination.get())) return false;
+
         cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestEvents.report(player,
                 cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuest.Event.DREAM_EXIT, RDBuiltinLevels.DREAM_WORLD.identifier(), 1);
         return true;
     }
 
-    private static Optional<Vec3> findBedExit(ServerPlayer player, ServerLevel level, BlockPos head) {
+    /** Only called after a lethal hit has exhausted medicine and vanilla death protection. */
+    public static boolean awakenOnDeath(ServerPlayer player) {
+        if (!player.level().dimension().equals(RDBuiltinLevels.DREAM_WORLD)) return false;
+        player.setHealth(Math.min(6, player.getMaxHealth()));
+        player.clearFire();
+        player.setAirSupply(player.getMaxAirSupply());
+        player.removeAllEffects();
+        if (!wake(player)) {
+            // A sealed home must not turn a nightmare into an inventory loss or a void loop.
+            var dream = (ServerLevel) player.level();
+            DreamStationAccess.findArrival(dream).ifPresent(pos -> teleport(player, dream, Vec3.atBottomCenterOf(pos)));
+        }
+        player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 80, 4));
+        return true;
+    }
+
+    public static Optional<Vec3> findBedExit(ServerPlayer player, ServerLevel level, BlockPos head) {
         if (!level.getWorldBorder().isWithinBounds(head) || level.isOutsideBuildHeight(head)) return Optional.empty();
         loadArea(level, head, 4);
         var state = level.getBlockState(head);
@@ -125,6 +153,11 @@ public final class DreamTravel {
 
     private static boolean blocked(ServerPlayer player) {
         player.sendSystemMessage(Component.translatable("block.minecraft.bed.obstructed"), true);
+        return false;
+    }
+
+    private static boolean stationBlocked(ServerPlayer player) {
+        player.sendSystemMessage(Component.translatable("message.reverie_dreams.dream.station_blocked"));
         return false;
     }
 

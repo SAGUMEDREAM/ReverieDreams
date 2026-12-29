@@ -88,6 +88,30 @@ class YoukaiRabbitResourcesTest {
         }
     }
 
+    @Test void reachAndStrikeInFrontOfTheBody() throws Exception {
+        var clips = json("assets/reverie_dreams/geckolib/animations/entity/youkai_rabbit.animation.json")
+                .getAsJsonObject("animations");
+        for (String action : List.of("accept", "gather", "melee")) {
+            var bones = clips.getAsJsonObject(action).getAsJsonObject("bones");
+            if (!action.equals("melee")) {
+                // The head extends upward from its pivot, so looking down needs the opposite sign.
+                assertTrue(bones.getAsJsonObject("head").getAsJsonObject("rotation").entrySet().stream()
+                        .anyMatch(key -> key.getValue().getAsJsonObject().getAsJsonArray("vector").get(0).getAsDouble() > 0),
+                        action + " should look down at the hands");
+            }
+            for (String arm : action.equals("accept") ? List.of("right_arm", "left_arm") : List.of("right_arm")) {
+                var rotations = bones.getAsJsonObject(arm).getAsJsonObject("rotation");
+                // Negative local pitch reaches forward. Allow a short backswing before the hit.
+                boolean reachesForward = rotations.entrySet().stream().anyMatch(key -> {
+                    double time = Double.parseDouble(key.getKey());
+                    if (action.equals("melee") && Math.abs(time - 5 / 20.0) > .05) return false;
+                    return key.getValue().getAsJsonObject().getAsJsonArray("vector").get(0).getAsDouble() < 0;
+                });
+                assertTrue(reachesForward, action + " " + arm);
+            }
+        }
+    }
+
     @Test void nativeTexturesAndPolymerModelsContainTheCurrentMouthAndActions() throws Exception {
         var loader = new GeckoLibGsonLoader();
         for (var appearance : YoukaiRabbitAppearance.values()) {

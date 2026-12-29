@@ -170,12 +170,14 @@ public final class MoonChunkGenerator extends ChunkGenerator {
             if (floor > 9 + seam * 4 && seam > -.32) return Blocks.MOSS_BLOCK.defaultBlockState();
             return (seam < -.36 ? Blocks.TUFF : Blocks.ANDESITE).defaultBlockState();
         }
-        if (strength > 0 && y >= floor - 3) {
+        if (strength > 0 && y > floor - MoonTerrain.SURFACE_DEPTH) {
             return switch (sample.region()) {
                 case BASALT_MARE -> (y == floor ? Blocks.SMOOTH_BASALT : Blocks.BASALT).defaultBlockState();
                 case SHADOW_ICE_CRATER ->
                         (sample.iceWeight() > 0.30 ? (y == floor ? Blocks.PACKED_ICE : Blocks.BLUE_ICE) : Blocks.SMOOTH_BASALT).defaultBlockState();
-                case SEA_BOUNDARY -> (y == floor ? Blocks.CALCITE : Blocks.SMOOTH_BASALT).defaultBlockState();
+                case SEA_BOUNDARY -> (y >= floor - 1 && floor >= MoonTerrain.SEA_LEVEL - 2
+                        && floor <= MoonTerrain.SEA_LEVEL + 1 && MoonTerrain.gentleShore(seed, x, z)
+                        ? Blocks.CALCITE : Blocks.SMOOTH_BASALT).defaultBlockState();
                 default -> settings.value().defaultBlock();
             };
         }

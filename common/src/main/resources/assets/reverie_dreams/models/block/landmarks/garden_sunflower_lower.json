@@ -2,7 +2,7 @@
   "ambientocclusion": false,
   "textures": {
     "particle": "minecraft:block/sunflower_bottom",
-    "plant": "reverie_dreams:block/landmarks/field_sunflowers"
+    "plant": "reverie_dreams:block/landmarks/garden_sunflower"
   },
   "elements": [
     {
@@ -12,23 +12,23 @@
       "shade": false,
       "faces": {
         "east": {
-          "uv": [0, 7, 0.5, 11],
+          "uv": [6, 1, 6.5, 5],
           "texture": "#plant"
         },
         "north": {
-          "uv": [0.25, 7, 0.75, 11],
+          "uv": [6.25, 1, 6.75, 5],
           "texture": "#plant"
         },
         "south": {
-          "uv": [0, 7, 0.5, 11],
+          "uv": [6, 1, 6.5, 5],
           "texture": "#plant"
         },
         "west": {
-          "uv": [1.5, 7, 2, 11],
+          "uv": [7.5, 1, 8, 5],
           "texture": "#plant"
         },
         "down": {
-          "uv": [0.25, 12.75, 0.75, 13.25],
+          "uv": [12.25, 0.75, 12.75, 1.25],
           "texture": "#plant"
         }
       }
@@ -40,11 +40,11 @@
       "shade": false,
       "faces": {
         "east": {
-          "uv": [10, 11.5, 12.25, 13.5],
+          "uv": [0, 7.5, 2.25, 9.5],
           "texture": "#plant"
         },
         "west": {
-          "uv": [2.5, 13.75, 0.25, 15.75],
+          "uv": [14.5, 1.75, 12.25, 3.75],
           "texture": "#plant"
         }
       },
@@ -61,11 +61,11 @@
       "shade": false,
       "faces": {
         "south": {
-          "uv": [12.5, 11.5, 14.25, 13],
+          "uv": [2.5, 7.5, 4.25, 9],
           "texture": "#plant"
         },
         "north": {
-          "uv": [15.75, 13.75, 14, 15.25],
+          "uv": [5.75, 9.75, 4, 11.25],
           "texture": "#plant"
         }
       },
@@ -82,11 +82,11 @@
       "shade": false,
       "faces": {
         "east": {
-          "uv": [12.25, 11.5, 10, 13.5],
+          "uv": [2.25, 7.5, 0, 9.5],
           "texture": "#plant"
         },
         "west": {
-          "uv": [0.25, 13.75, 2.5, 15.75],
+          "uv": [12.25, 1.75, 14.5, 3.75],
           "texture": "#plant"
         }
       },
@@ -103,11 +103,11 @@
       "shade": false,
       "faces": {
         "south": {
-          "uv": [12.25, 11.5, 10, 13.5],
+          "uv": [2.25, 7.5, 0, 9.5],
           "texture": "#plant"
         },
         "north": {
-          "uv": [0.25, 13.75, 2.5, 15.75],
+          "uv": [12.25, 1.75, 14.5, 3.75],
           "texture": "#plant"
         }
       },
@@ -124,11 +124,11 @@
       "shade": false,
       "faces": {
         "east": {
-          "uv": [10, 14, 11.75, 15.5],
+          "uv": [0, 10, 1.75, 11.5],
           "texture": "#plant"
         },
         "west": {
-          "uv": [14, 14, 12.25, 15.5],
+          "uv": [4, 10, 2.25, 11.5],
           "texture": "#plant"
         }
       },

@@ -22766,6 +22766,7 @@ recipes:
       count: 1
   reverie_dreams:ginkgo_button:
     type: shapeless
+    group: wooden_button
     ingredients:
     - reverie_dreams:ginkgo_planks
     result:
@@ -22806,6 +22807,7 @@ recipes:
       count: 1
   reverie_dreams:ginkgo_planks_from_ginkgo_log:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:ginkgo_log
     result:
@@ -22813,6 +22815,7 @@ recipes:
       count: 4
   reverie_dreams:ginkgo_planks_from_ginkgo_wood:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:ginkgo_wood
     result:
@@ -22820,6 +22823,7 @@ recipes:
       count: 4
   reverie_dreams:ginkgo_planks_from_stripped_ginkgo_log:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:stripped_ginkgo_log
     result:
@@ -22827,6 +22831,7 @@ recipes:
       count: 4
   reverie_dreams:ginkgo_planks_from_stripped_ginkgo_wood:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:stripped_ginkgo_wood
     result:
@@ -22873,6 +22878,7 @@ recipes:
       count: 2
   reverie_dreams:hauchiwa_maple_button:
     type: shapeless
+    group: wooden_button
     ingredients:
     - reverie_dreams:hauchiwa_maple_planks
     result:
@@ -22913,6 +22919,7 @@ recipes:
       count: 1
   reverie_dreams:hauchiwa_maple_planks_from_hauchiwa_maple_log:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:hauchiwa_maple_log
     result:
@@ -22920,6 +22927,7 @@ recipes:
       count: 4
   reverie_dreams:hauchiwa_maple_planks_from_hauchiwa_maple_wood:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:hauchiwa_maple_wood
     result:
@@ -22927,6 +22935,7 @@ recipes:
       count: 4
   reverie_dreams:hauchiwa_maple_planks_from_stripped_hauchiwa_maple_log:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:stripped_hauchiwa_maple_log
     result:
@@ -22934,6 +22943,7 @@ recipes:
       count: 4
   reverie_dreams:hauchiwa_maple_planks_from_stripped_hauchiwa_maple_wood:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:stripped_hauchiwa_maple_wood
     result:
@@ -22987,7 +22997,7 @@ recipes:
       X: reverie_dreams:ice_scales
     result:
       id: reverie_dreams:ice_scales_block
-      count: 2
+      count: 3
   reverie_dreams:ice_scales_block_slab:
     type: shaped
     pattern:
@@ -22996,7 +23006,7 @@ recipes:
       '#': reverie_dreams:ice_scales
     result:
       id: reverie_dreams:ice_scales_block_slab
-      count: 6
+      count: 9
   reverie_dreams:ice_scales_block_slab_from_ice_scales_block_stonecutting:
     type: stonecutting
     ingredients: reverie_dreams:ice_scales_block
@@ -23013,7 +23023,7 @@ recipes:
       '#': reverie_dreams:ice_scales
     result:
       id: reverie_dreams:ice_scales_block_stairs
-      count: 4
+      count: 6
   reverie_dreams:ice_scales_block_stairs_from_ice_scales_block_stonecutting:
     type: stonecutting
     ingredients: reverie_dreams:ice_scales_block
@@ -23022,6 +23032,7 @@ recipes:
       count: 1
   reverie_dreams:iroha_maple_button:
     type: shapeless
+    group: wooden_button
     ingredients:
     - reverie_dreams:iroha_maple_planks
     result:
@@ -23062,6 +23073,7 @@ recipes:
       count: 1
   reverie_dreams:iroha_maple_planks_from_iroha_maple_log:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:iroha_maple_log
     result:
@@ -23069,6 +23081,7 @@ recipes:
       count: 4
   reverie_dreams:iroha_maple_planks_from_iroha_maple_wood:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:iroha_maple_wood
     result:
@@ -23076,6 +23089,7 @@ recipes:
       count: 4
   reverie_dreams:iroha_maple_planks_from_stripped_iroha_maple_log:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:stripped_iroha_maple_log
     result:
@@ -23083,6 +23097,7 @@ recipes:
       count: 4
   reverie_dreams:iroha_maple_planks_from_stripped_iroha_maple_wood:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:stripped_iroha_maple_wood
     result:
@@ -23129,6 +23144,7 @@ recipes:
       count: 2
   reverie_dreams:itaya_maple_button:
     type: shapeless
+    group: wooden_button
     ingredients:
     - reverie_dreams:itaya_maple_planks
     result:
@@ -23169,6 +23185,7 @@ recipes:
       count: 1
   reverie_dreams:itaya_maple_planks_from_itaya_maple_log:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:itaya_maple_log
     result:
@@ -23176,6 +23193,7 @@ recipes:
       count: 4
   reverie_dreams:itaya_maple_planks_from_itaya_maple_wood:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:itaya_maple_wood
     result:
@@ -23183,6 +23201,7 @@ recipes:
       count: 4
   reverie_dreams:itaya_maple_planks_from_stripped_itaya_maple_log:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:stripped_itaya_maple_log
     result:
@@ -23190,6 +23209,7 @@ recipes:
       count: 4
   reverie_dreams:itaya_maple_planks_from_stripped_itaya_maple_wood:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:stripped_itaya_maple_wood
     result:
@@ -23266,6 +23286,7 @@ recipes:
       count: 4
   reverie_dreams:lemon_button:
     type: shapeless
+    group: wooden_button
     ingredients:
     - reverie_dreams:lemon_planks
     result:
@@ -23306,6 +23327,7 @@ recipes:
       count: 1
   reverie_dreams:lemon_planks_from_lemon_log:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:lemon_log
     result:
@@ -23313,6 +23335,7 @@ recipes:
       count: 4
   reverie_dreams:lemon_planks_from_lemon_wood:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:lemon_wood
     result:
@@ -23320,6 +23343,7 @@ recipes:
       count: 4
   reverie_dreams:lemon_planks_from_stripped_lemon_log:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:stripped_lemon_log
     result:
@@ -23327,6 +23351,7 @@ recipes:
       count: 4
   reverie_dreams:lemon_planks_from_stripped_lemon_wood:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:stripped_lemon_wood
     result:
@@ -23447,6 +23472,7 @@ recipes:
       count: 1
   reverie_dreams:peach_button:
     type: shapeless
+    group: wooden_button
     ingredients:
     - reverie_dreams:peach_planks
     result:
@@ -23487,6 +23513,7 @@ recipes:
       count: 1
   reverie_dreams:peach_planks_from_peach_log:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:peach_log
     result:
@@ -23494,6 +23521,7 @@ recipes:
       count: 4
   reverie_dreams:peach_planks_from_peach_wood:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:peach_wood
     result:
@@ -23501,6 +23529,7 @@ recipes:
       count: 4
   reverie_dreams:peach_planks_from_stripped_peach_log:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:stripped_peach_log
     result:
@@ -23508,6 +23537,7 @@ recipes:
       count: 4
   reverie_dreams:peach_planks_from_stripped_peach_wood:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:stripped_peach_wood
     result:
@@ -23585,6 +23615,7 @@ recipes:
       count: 4
   reverie_dreams:spiritual_button:
     type: shapeless
+    group: wooden_button
     ingredients:
     - reverie_dreams:spiritual_planks
     result:
@@ -23625,6 +23656,7 @@ recipes:
       count: 1
   reverie_dreams:spiritual_planks_from_spiritual_log:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:spiritual_log
     result:
@@ -23632,6 +23664,7 @@ recipes:
       count: 4
   reverie_dreams:spiritual_planks_from_spiritual_wood:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:spiritual_wood
     result:
@@ -23639,6 +23672,7 @@ recipes:
       count: 4
   reverie_dreams:spiritual_planks_from_stripped_spiritual_log:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:stripped_spiritual_log
     result:
@@ -23646,6 +23680,7 @@ recipes:
       count: 4
   reverie_dreams:spiritual_planks_from_stripped_spiritual_wood:
     type: shapeless
+    group: planks
     ingredients:
     - reverie_dreams:stripped_spiritual_wood
     result:

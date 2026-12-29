@@ -15,7 +15,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ServerLevelSpawnBoundaryMixin {
     @Inject(method = "addFreshEntity", at = @At("HEAD"), cancellable = true)
     private void reverie_dreams$refuseMobOutsideMap(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-        if (GensokyoBoundary.refuseMobSpawn((ServerLevel) (Object) this, entity)) {
+        ServerLevel level = (ServerLevel) (Object) this;
+        if (GensokyoBoundary.refuseMobSpawn(level, entity)
+                || cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaProtection.isField(level)
+                && (entity instanceof net.minecraft.world.Container || entity instanceof net.minecraft.world.entity.Mob)) {
             cir.setReturnValue(false);
         }
     }

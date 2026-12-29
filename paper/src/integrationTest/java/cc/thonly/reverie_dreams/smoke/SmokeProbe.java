@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.smoke;
 
 import cc.thonly.reverie_dreams.paper.ReverieDreamsPlugin;
+import cc.thonly.reverie_dreams.paper.specialweapons.LunarWeaponType;
+import cc.thonly.reverie_dreams.paper.specialweapons.SpecialWeaponsModule;
 import cc.thonly.reverie_dreams.paper.production.ProductionController;
 import cc.thonly.reverie_dreams.paper.production.ProductionModule;
 import cc.thonly.reverie_dreams.paper.kitchen.KitchenModule;
@@ -75,6 +77,8 @@ public final class SmokeProbe extends JavaPlugin {
     private ProductionController ice;
     private ProductionController shortBarrel;
     private ProductionController longBarrel;
+    private ProductionController fairyBarrel;
+    private ProductionController qiBarrel;
     private KitchenController shortKitchen;
     private KitchenController longKitchen;
     private KitchenController automatedKitchen;
@@ -181,12 +185,18 @@ public final class SmokeProbe extends JavaPlugin {
 
     private void verifyRecipesInBatches() {
         var pending = recipes.entrySet().iterator();
+        var failures = new ArrayList<String>();
         new BukkitRunnable() {
             @Override public void run() {
                 try {
                     // Keep actual crafting on the main thread, but bound each test heartbeat.
-                    for (int i = 0; i < 12 && pending.hasNext(); i++) verifyRecipe(pending.next());
+                    for (int i = 0; i < 12 && pending.hasNext(); i++) {
+                        var entry = pending.next();
+                        try { verifyRecipe(entry); }
+                        catch (AssertionError mismatch) { failures.add(entry.getKey() + " / " + mismatch.getMessage()); }
+                    }
                     if (pending.hasNext()) return;
+                    if (!failures.isEmpty()) throw new AssertionError(String.join("\n", failures));
                     cancel();
                     // Restored projectiles must not age out while unrelated source-map or recipe tests run.
                     world.setChunkForceLoaded(32, 0, true);
@@ -240,7 +250,31 @@ public final class SmokeProbe extends JavaPlugin {
                     }
                 }
                 ItemStack output = Bukkit.craftItem(matrix, world);
-                if (id.equals("reverie_dreams:kawara_tiles") && matches(output, "minecraft:bricks", 1)) {
+                if (id.equals("reverie_dreams:magazine") || id.matches("reverie_dreams:lunar_type_[2-5]_magazine")) {
+                    var weapon = LunarWeaponType.magazine(recipe.getString("result.id"));
+                    var magazines = SpecialWeaponsModule.service().magazines();
+                    require(weapon != null && LunarWeaponType.magazine(output) == weapon && magazines.rounds(output) == 0,
+                            "crafted magazine starts empty: " + id);
+                    ItemStack[] refill = new ItemStack[9];
+                    refill[0] = ItemStack.deserializeBytes(output.serializeAsBytes());
+                    require(magazines.rounds(refill[0]) == 0, "empty state survives serialization: " + id);
+                    refill[1] = item("reverie_dreams:power_block");
+                    int powder = weapon == LunarWeaponType.PISTOL ? 3 : 5;
+                    for (int i = 0; i < powder - 1; i++) refill[2 + i] = new ItemStack(Material.GUNPOWDER);
+                    require(Bukkit.craftItem(refill, world).isEmpty(), "short refill rejected: " + id);
+                    refill[1 + powder] = new ItemStack(Material.GUNPOWDER);
+                    var full = Bukkit.craftItem(refill, world);
+                    require(matches(full, recipe.getString("result.id"), 1) && magazines.rounds(full) == weapon.capacity(),
+                            "refill restores correct magazine capacity: " + id);
+                }
+                if (id.equals("reverie_dreams:tatami_corner") || id.equals("reverie_dreams:ingredient/flour")) {
+                    require(matches(output, "reverie_dreams:tatami_corner", 1) || matches(output, "reverie_dreams:ingredient/flour", 1),
+                            "the shared wheat square produces one of the two original results");
+                    require(matches(registered.getResult(), recipe.getString("result.id"), 1), "preserved wheat square output: " + id);
+                    // The normal loop also crafts both alternatives and verifies their exact outputs.
+                    require(recipes.containsKey("reverie_dreams:compat/flour_from_wheat")
+                            && recipes.containsKey("reverie_dreams:compat/tatami_corner_from_wheat"), "both four-wheat alternatives exist");
+                } else if (id.equals("reverie_dreams:kawara_tiles") && matches(output, "minecraft:bricks", 1)) {
                     require(matches(registered.getResult(), recipe.getString("result.id"), recipe.getInt("result.count")),
                             "original kawara recipe retains output despite vanilla bricks collision");
                     require(recipes.containsKey("reverie_dreams:compat/kawara_tiles_from_bricks"),
@@ -259,7 +293,7 @@ public final class SmokeProbe extends JavaPlugin {
                     String collision = cushionCollision(id, output);
                     if (collision == null) {
                         require(matches(output, recipe.getString("result.id"), recipe.getInt("result.count")),
-                                "actual crafting output: " + id);
+                                "actual crafting output: " + id + " -> " + SpecialWeaponsModule.id(output) + " x" + output.getAmount());
                     } else {
                         require(matches(registered.getResult(), recipe.getString("result.id"), recipe.getInt("result.count")),
                                 "source cushion or curtain recipe retains output despite identical-pattern collision: " + id);
@@ -539,6 +573,14 @@ public final class SmokeProbe extends JavaPlugin {
             saved.set("food_subject", subject.getUniqueId().toString());
             ice = placeMachine(10, "ice_making_machine");
             shortBarrel = placeMachine(11, "brewing_barrel");
+            fairyBarrel = placeMachine(12, "brewing_barrel");
+            qiBarrel = placeMachine(13, "brewing_barrel");
+            fairyBarrel.offerInput(0, item("reverie_dreams:ingredient/flowers"));
+            fairyBarrel.offerInput(1, item("reverie_dreams:ingredient/dew"));
+            qiBarrel.offerInput(0, new ItemStack(Material.SUGAR));
+            qiBarrel.offerInput(1, new ItemStack(Material.BIRCH_LEAVES));
+            qiBarrel.offerInput(2, new ItemStack(Material.BIRCH_LEAVES));
+            require(fairyBarrel.startBrewing() && qiBarrel.startBrewing(), "limited-serving barrel batches accepted");
             longBarrel = placeMachine(512, "brewing_barrel");
             require(ice.startIce() && ice.snapshot().ticksRemaining() == 160 && ice.snapshot().iceOutputs() == 8,
                     "ice maker reserves eight outputs with original 160 tick duration");
@@ -553,7 +595,7 @@ public final class SmokeProbe extends JavaPlugin {
             shortBarrel.offerInput(1, new ItemStack(Material.SNOWBALL));
             require(shortBarrel.startBrewing() && shortBarrel.snapshot().totalTicks() == 60, "ordered affgado recipe starts with original 60 ticks");
             for (int slot = 0; slot < 3; slot++) {
-                ItemStack remainder = longBarrel.offerInput(slot, new ItemStack(Material.WHEAT_SEEDS, 3));
+                ItemStack remainder = longBarrel.offerInput(slot, new ItemStack(slot == 2 ? Material.WHEAT_SEEDS : Material.WHEAT, 3));
                 require(remainder != null && remainder.getAmount() == 2, "barrel accepts one per slot without losing remainder: " + slot);
             }
             require(longBarrel.startBrewing() && longBarrel.snapshot().totalTicks() == 840, "beer uses original 840 tick timer");
@@ -570,10 +612,21 @@ public final class SmokeProbe extends JavaPlugin {
             require(ice != null && ice.snapshot().iceOutputs() == 1 && ice.comparatorSignal() == 2,
                     "ice remaining reserved output and comparator survive real CE chunk save/load");
             require(shortBarrel != null && shortBarrel.snapshot().servings() == 0, "drained barrel remains empty after restart");
+            verifyRemainingServings(12, "fairy_rain", 2);
+            verifyRemainingServings(13, "qi_health", 3);
             require(longBarrel != null && longBarrel.snapshot().ticksRemaining() > 0 && longBarrel.snapshot().ticksRemaining() < saved.getInt("beer_remaining"),
                     "in-progress barrel retains recipe and remaining ticks through real controller persistence");
             require(longBarrel.snapshot().recipeId().equals("reverie_dreams:beverage-beer"), "barrel recipe ID survived restart");
         }
+    }
+
+    private void verifyRemainingServings(int x, String drink, int expected) {
+        var barrel = ProductionModule.controllerAt(world.getBlockAt(x, 80, 12));
+        require(barrel != null && barrel.snapshot().servings() == expected, "partial servings persisted: " + drink);
+        for (int i = 0; i < expected; i++) {
+            require(matches(barrel.extractOutput(), "reverie_dreams:beverage/" + drink, 1), "remaining serving " + i + ": " + drink);
+        }
+        require(barrel.extractOutput() == null && barrel.canEditInputs(), "no excess serving after restart: " + drink);
     }
 
     private ProductionController placeMachine(int x, String id) {
@@ -592,7 +645,7 @@ public final class SmokeProbe extends JavaPlugin {
         require(service.roles().size() == 110, "all 110 original role domain records loaded");
         UUID npcId;
         if (!restart) {
-            var role = service.roles().stream().filter(candidate -> candidate.textureKey() != null).findFirst().orElseThrow();
+            var role = service.roles().stream().findFirst().orElseThrow();
             for (int x = 6; x <= 10; x++) for (int z = 11; z <= 15; z++) world.getBlockAt(x, 79, z).setType(Material.STONE);
             npcId = service.spawnRole(role.id(), new Location(world, 8.5, 80, 13.5));
             require(service.recruit(npcId, owner), "trusted NPC recruitment assigns owner");
@@ -656,6 +709,10 @@ public final class SmokeProbe extends JavaPlugin {
             require(shortBarrel.snapshot().servings() == 9, "barrel yields nine bottled servings");
             for (int i = 0; i < 9; i++) require(matches(shortBarrel.extractOutput(), "reverie_dreams:beverage/affgado", 1), "affgado serving: " + i);
             require(shortBarrel.extractOutput() == null, "barrel cannot duplicate tenth serving");
+            require(fairyBarrel.snapshot().servings() == 3 && matches(fairyBarrel.extractOutput(), "reverie_dreams:beverage/fairy_rain", 1),
+                    "fairy rain yields three servings");
+            require(qiBarrel.snapshot().servings() == 4 && matches(qiBarrel.extractOutput(), "reverie_dreams:beverage/qi_health", 1),
+                    "qi health yields four servings");
             require(longBarrel.snapshot().ticksRemaining() > 0, "long recipe still running before save");
             require(shortKitchen.snapshot().ticksRemaining() == 0 && matches(shortKitchen.extractOutput(64), "reverie_dreams:cuisine/dew_boiled_eggs", 1),
                     "native kitchen ticker produces original dew boiled eggs");
@@ -714,7 +771,7 @@ public final class SmokeProbe extends JavaPlugin {
                             require(ice.extractOutput() != null && ice.extractOutput() == null, "restored ice output extracted exactly once");
                             require(matches(longKitchen.extractOutput(64), "reverie_dreams:cuisine/oedo_boat_festival", 1), "kitchen resumes saved recipe and produces original meal");
                             require(longKitchen.extractOutput(64) == null, "resumed kitchen output transfers exactly once");
-                            for (int x : List.of(8, 9, 10, 11, 14, 512, 513)) require(CraftEngineBlocks.remove(world.getBlockAt(x, 80, 12)), "drained machine removal: " + x);
+                            for (int x : List.of(8, 9, 10, 11, 12, 13, 14, 512, 513)) require(CraftEngineBlocks.remove(world.getBlockAt(x, 80, 12)), "drained machine removal: " + x);
                             require(CraftEngineBlocks.remove(world.getBlockAt(8, 70, 8)), "drained altar removed");
                             cancel();
                             finish(null);
@@ -729,6 +786,17 @@ public final class SmokeProbe extends JavaPlugin {
         var saved = YamlConfiguration.loadConfiguration(fixture.toFile());
         if (!restart) {
             shortKitchen = placeKitchen(8, "steamer");
+            var pan = placeKitchen(7, "frying_pan");
+            pan.offerInput(0, new ItemStack(Material.PORKCHOP));
+            for (String shoot : List.of("large_bamboo_shoot", "ingredient/bamboo_shoots")) {
+                pan.offerInput(1, item("reverie_dreams:" + shoot));
+                require(pan.choices().stream().anyMatch(choice -> choice.recipeId().equals("reverie_dreams:bamboo_shoots_fried_meat")
+                                && matches(choice.preview(), "reverie_dreams:cuisine/bamboo_shoots_fried_meat", 1)),
+                        "kitchen recognizes bamboo ingredient: " + shoot);
+                pan.takeInput(1, 1);
+            }
+            pan.takeInput(0, 1);
+            require(CraftEngineBlocks.remove(world.getBlockAt(7, 80, 12)), "bamboo fixture removed");
             automatedKitchen = placeKitchen(9, "steamer");
             world.getBlockAt(9, 79, 12).setType(Material.HOPPER);
             longKitchen = placeKitchen(513, "cutting_board");
@@ -869,7 +937,7 @@ public final class SmokeProbe extends JavaPlugin {
     private void verifyDanmaku() {
         var service = DanmakuModule.service();
         var rules = service.rules();
-        require(rules.types().size() == 11, "all eleven ordinary danmaku types loaded");
+        require(rules.types().size() == 27, "all 27 craftable ordinary danmaku types loaded");
         var registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.DAMAGE_TYPE);
         require(registry.get(NamespacedKey.fromString("reverie_dreams:danmaku_generic")) != null
                         && registry.get(NamespacedKey.fromString("reverie_dreams:danmaku_real")) != null,

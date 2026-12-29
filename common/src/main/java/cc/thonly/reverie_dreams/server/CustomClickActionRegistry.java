@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Map;
 import java.util.function.BiConsumer;
+import cc.thonly.reverie_dreams.world.settlement.tengu.ShogiTable;
 import cc.thonly.reverie_dreams.board.BoardGames;
 import cc.thonly.reverie_dreams.server.dialog.RedstoneConfigDialog;
 import cc.thonly.reverie_dreams.server.dialog.RecordPlayerDialog;
@@ -28,6 +29,8 @@ import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
 public class CustomClickActionRegistry {
     private static final Map<Identifier, BiConsumer<ServerPlayer, ServerboundCustomClickActionPacket>> REGISTRY = new Object2ObjectOpenHashMap<>(256);
     public static final Identifier STOP_DIALOG_VIDEO_KEY = ReverieDreams.id("stop/dialog_video");
+    public static final Holder<BiConsumer<ServerPlayer, ServerboundCustomClickActionPacket>> SHOGI_ACTION =
+            registerCustomAction(ShogiTable.ACTION, ShogiTable::handle);
     public static final Holder<BiConsumer<ServerPlayer, ServerboundCustomClickActionPacket>> BOARD_ACTION = registerCustomAction(
             BoardGames.ACTION, BoardGames::handle);
     public static final Holder<BiConsumer<ServerPlayer, ServerboundCustomClickActionPacket>> NPC_PROTOTYPE_ACTION =

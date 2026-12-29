@@ -1,17 +1,25 @@
 package cc.thonly.reverie_dreams.data.danmaku.stg.runtime;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuAim;
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
+import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuDefaults;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuFamiliar;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuLaser;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuOp;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuSpawner;
+import cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming;
 import cc.thonly.reverie_dreams.entity.misc.BaseDanmakuEntity;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuLaserEntity;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuFamiliarEntity;
+import cc.thonly.reverie_dreams.networking.payload.SpellcardCuePacket;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
+import cc.thonly.reverie_dreams.registry.content.danmaku.soku.SokuMoves;
+import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpells;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -33,6 +41,14 @@ import java.util.function.Predicate;
  * phaseOwned（阶段持有子弹）的实例还会按时间线应用图案级操作（{@link DanmakuOp}）。
  */
 public final class DanmakuPatternRuntime {
+    /** Caster policy shared by the main spell and all of its familiar emitters. */
+    @FunctionalInterface
+    public interface EmitterPlacement {
+        EmitterPlacement UNCHANGED = point -> point;
+        Vec3 emitterPosition(Vec3 point);
+        default void onProjectileSpawned(Entity projectile) {}
+    }
+
     private static final double TARGET_SEARCH_RADIUS = 48.0D;
 
     private final DanmakuPattern pattern;
@@ -41,10 +57,12 @@ public final class DanmakuPatternRuntime {
     private final Entity source;
     @Nullable
     private final Entity caster;
+    private final EmitterPlacement placement;
     private final SpellCastOrigin origin;
     @Nullable
     private final SpellCastOrigin viewOrigin;
     private final int timelineEnd;
+    private SpellTiming timing;
     private final List<DanmakuEmitterRuntime> emitters;
     private final DanmakuLaserRuntime lasers;
     private final DanmakuStrikeRuntime strikes;
@@ -54,16 +72,59 @@ public final class DanmakuPatternRuntime {
     @Nullable
     private Vec3 sampledTarget;
     @Nullable
-    private final Entity target;
+    private Entity target;
     @Nullable
     private final SequencedSet<Entity> ownedEntities;
-    /**
-     * phaseOwned 时待生成/已生成的使魔实例。
-     */
+    /** An optional per-cast tally shared with all familiar casts, never with a different session. */
+    public static final class Tally {
+        private int live, spawned, peak;
+        public int spawned() { return spawned; }
+        public int peak() { return peak; }
+    }
+    private Tally tally;
+    @Nullable
+    private SpellBudget budget;
+    @Nullable
+    private SpellFormation formation;
+
+    /** One allowance per cast, including familiars and splits. Reserve space for laser cues. */
+    static final class SpellBudget {
+        private long tick = Long.MIN_VALUE;
+        private int fired;
+        private int beams;
+        private boolean extendedPhase;
+
+        int remaining(long now, int live) {
+            if (tick != now) {
+                tick = now;
+                fired = 0;
+            }
+            return Math.max(0, Math.min(48 - fired, 384 - (live - beams)));
+        }
+    }
+
+    public boolean usesSpellFormation() {
+        return budget != null;
+    }
+
+    public int availableShots() {
+        return budget == null ? Integer.MAX_VALUE : budget.remaining(world.getGameTime(), tally.live);
+    }
+
+    public boolean canFireBeam() {
+        return budget == null || budget.beams < 16;
+    }
+
+    public Tally measure() {
+        if (tally == null) tally = new Tally();
+        return tally;
+    }
+
     private final List<FamiliarInstance> familiars = new ArrayList<>();
     private int tick = -1;
     private int previousAttackTick = -1;
     private boolean canceled = false;
+    private Runnable endCue;
 
     /**
      * 一个待生成/已生成的使魔及其子图案运行时。
@@ -92,9 +153,11 @@ public final class DanmakuPatternRuntime {
         this.world = world;
         this.source = source;
         this.caster = caster;
+        this.placement = caster instanceof EmitterPlacement custom ? custom : EmitterPlacement.UNCHANGED;
         this.origin = origin;
         this.viewOrigin = viewOrigin;
-        this.timelineEnd = pattern.timing().isTimed() ? pattern.timing().duration() - 1 : pattern.maxDuration();
+        this.timing = pattern.timing();
+        this.timelineEnd = timing.isTimed() ? timing.duration() - 1 : pattern.maxDuration();
         this.target = target;
         this.ownedEntities = phaseOwned ? new LinkedHashSet<>() : null;
         if (phaseOwned) {
@@ -152,7 +215,25 @@ public final class DanmakuPatternRuntime {
         if (pattern == null) {
             return null;
         }
-        return source instanceof Player player ? startFromView(world, player, pattern) : start(world, source, pattern);
+        var runtime = source instanceof Player player ? startFromView(world, player, pattern) : start(world, source, pattern);
+        runtime.prepareSpell(patternId);
+        runtime.announceSpell(source, patternId, 0, 0);
+        return runtime;
+    }
+
+    private void prepareSpell(Identifier id) {
+        if (TouhouSpells.isBuiltin(id, pattern)) {
+            budget = new SpellBudget();
+            measure();
+        }
+    }
+
+    // Announce top-level casts only. Combat techniques and familiar sub-patterns share the director.
+    private void announceSpell(Entity source, Identifier patternId, int phase, int phaseTicks) {
+        if (SokuMoves.find(patternId) == null) {
+            int duration = phaseTicks > 0 ? phaseTicks : timelineEnd + 1;
+            endCue = SpellcardCuePacket.broadcast(world, source, DanmakuDefaults.displayName(patternId), duration, phase);
+        }
     }
 
     /**
@@ -162,14 +243,41 @@ public final class DanmakuPatternRuntime {
     @Nullable
     public static DanmakuPatternRuntime castPhase(ServerLevel world, Entity source, Vec3 origin, Entity target,
                                                   Identifier patternId) {
+        return castPhase(world, source, origin, target, patternId, 0, 0);
+    }
+
+    @Nullable
+    public static DanmakuPatternRuntime castPhase(ServerLevel world, Entity source, Vec3 origin, Entity target,
+                                                  Identifier patternId, int phase, int phaseTicks) {
         DanmakuPattern pattern = BuiltInRegistryProviders.DANMAKU_PATTERN.findValue(patternId).orElse(null);
         if (pattern == null || !source.isAlive() || source.level() != world || !target.isAlive() || target.level() != world) {
             return null;
         }
         DanmakuPatternRuntime runtime = new DanmakuPatternRuntime(pattern, world, source, source,
                 new SpellCastOrigin(world, source, origin), null, target, true);
+        runtime.prepareSpell(patternId);
+        // Extend this built-in cast only. Keep its intro and loop, or replay the full
+        // score for a finite card. Player casts and data pack replacements keep their own clocks.
+        var original = pattern.timing();
+        if (runtime.usesSpellFormation() && original.isTimed() && phaseTicks > original.duration()) {
+            runtime.budget.extendedPhase = true;
+            runtime.timing = original.loopLength() > 0
+                    ? new SpellTiming(phaseTicks, original.loopStart(), original.loopLength())
+                    : new SpellTiming(phaseTicks, 0, original.duration());
+        }
         DanmakuDirector.add(runtime);
+        runtime.announceSpell(source, patternId, phase, phaseTicks);
         return runtime;
+    }
+
+    /** Keep the phase timeline and familiar emitters when the focused participant leaves. */
+    public void retargetPhase(Entity previous, Entity replacement) {
+        if (target != previous || ownedEntities == null || replacement.level() != world || !replacement.isAlive()) return;
+        target = replacement;
+        targetSampled = false;
+        formation = null;
+        for (var familiar : familiars)
+            if (familiar.runtime != null) familiar.runtime.retargetPhase(previous, replacement);
     }
 
     public void tick() {
@@ -185,12 +293,16 @@ public final class DanmakuPatternRuntime {
             return;
         }
         this.targetSampled = false;
+        this.formation = null;
         this.tick++;
-        if (this.pattern.timing().hasExpired(this.tick)) {
+        if (this.timing.hasExpired(this.tick)) {
             this.stopAndClear();
             return;
         }
-        int attackTick = this.pattern.timing().attackTick(this.tick);
+        if (budget != null && budget.extendedPhase && tick % 10 == 0) {
+            releaseInactiveProjectiles();
+        }
+        int attackTick = this.timing.attackTick(this.tick);
         if (this.previousAttackTick < 0 || attackTick <= this.previousAttackTick) {
             this.scheduled.clear();
             this.lasers.seek(attackTick);
@@ -209,10 +321,23 @@ public final class DanmakuPatternRuntime {
         this.applyDueOps(attackTick);
         this.lasers.fire(attackTick, this::spawnLaser);
         this.strikes.fire(attackTick, this, this.origin);
-        if (!this.pattern.timing().isTimed() && attackTick >= this.timelineEnd
+        if (!this.timing.isTimed() && attackTick >= this.timelineEnd
                 && (this.ownedEntities == null || this.ownedEntities.isEmpty())
                 && this.familiars.stream().noneMatch(f -> f.runtime != null && !f.runtime.isDone())) {
-            this.canceled = true;
+            this.stopEmitting();
+        }
+    }
+
+    // Outside entity-ticking chunks, shots no longer age and can starve later loops
+    // of the shared allowance. Snapshot first because discard calls untrack.
+    private void releaseInactiveProjectiles() {
+        if (ownedEntities == null || ownedEntities.isEmpty()) return;
+        var inactive = ownedEntities.stream()
+                .filter(entity -> entity.isRemoved() || !world.isPositionEntityTicking(entity.blockPosition()))
+                .toList();
+        for (var entity : inactive) {
+            untrack(entity);
+            if (!entity.isRemoved()) entity.discard();
         }
     }
 
@@ -222,12 +347,28 @@ public final class DanmakuPatternRuntime {
         }
     }
 
+    Vec3 emitterPosition(Vec3 position) {
+        return placement.emitterPosition(position);
+    }
+
     private void spawnLaser(DanmakuLaser laser) {
-        var placement = DanmakuLaserRuntime.place(laser, this.getOrigin(), this.origin.yaw(), this.viewFrame());
-        DanmakuLaserEntity beam = DanmakuSpawner.spawnBeam(this.world, this.getCaster(), placement.origin(),
-                placement.cue(), DanmakuTypes.LASER);
+        if (!canFireBeam()) return;
+        SpellFormation field = formation();
+        Vec3 start;
+        DanmakuLaser cue;
+        if (field == null) {
+            var placement = DanmakuLaserRuntime.place(laser, this.getOrigin(), this.origin.yaw(), this.viewFrame());
+            start = emitterPosition(placement.origin());
+            cue = placement.cue();
+        } else {
+            start = spellMuzzle(getOrigin(), field.offset(laser.offset()));
+            cue = field.beam(laser);
+        }
+        DanmakuLaserEntity beam = DanmakuSpawner.spawnBeam(this.world, this.getCaster(), start,
+                cue, DanmakuTypes.LASER);
         if (beam != null) {
-            beam.setCastOffset(placement.origin().subtract(this.getOrigin()));
+            if (field == null) beam.setCastOffset(start.subtract(this.getOrigin()));
+            else if (cue.sweepPerTick() != 0) beam.setSpellSweepAxis(field.frame().toWorld(new Vec3(0, 1, 0)));
             this.track(beam);
         }
     }
@@ -245,13 +386,16 @@ public final class DanmakuPatternRuntime {
             if (attackTick != spec.delay()) {
                 continue;
             }
-            DanmakuFamiliarEntity entity = DanmakuFamiliarEntity.spawn(this.world, this.origin, spec, this.viewOrigin != null);
+            DanmakuFamiliarEntity entity = DanmakuFamiliarEntity.spawn(this.world, this.origin, spec,
+                    this.viewOrigin != null || usesSpellFormation());
             if (entity == null) {
                 continue;
             }
             DanmakuPatternRuntime subRuntime = new DanmakuPatternRuntime(
                     spec.pattern(), this.world, entity, this.caster,
                     new SpellCastOrigin(this.world, entity, entity.position()), this.viewOrigin, this.target, true);
+            subRuntime.tally = tally;
+            subRuntime.budget = budget;
             DanmakuDirector.add(subRuntime);
             instance.entity = entity;
             instance.runtime = subRuntime;
@@ -286,6 +430,10 @@ public final class DanmakuPatternRuntime {
      */
     public void stopEmitting() {
         this.canceled = true;
+        if (endCue != null) {
+            endCue.run();
+            endCue = null;
+        }
     }
 
     /**
@@ -315,12 +463,23 @@ public final class DanmakuPatternRuntime {
         } else {
             return;
         }
-        this.ownedEntities.add(entity);
+        if (this.ownedEntities.add(entity) && tally != null) {
+            placement.onProjectileSpawned(entity);
+            if (budget != null) {
+                if (entity instanceof DanmakuLaserEntity) budget.beams++;
+                else budget.fired++;
+            }
+            tally.spawned++;
+            tally.peak = Math.max(tally.peak, ++tally.live);
+        }
     }
 
     public void untrack(Entity entity) {
         if (this.ownedEntities != null) {
-            this.ownedEntities.remove(entity);
+            if (this.ownedEntities.remove(entity) && tally != null) {
+                tally.live--;
+                if (budget != null && entity instanceof DanmakuLaserEntity) budget.beams--;
+            }
         }
     }
 
@@ -342,7 +501,9 @@ public final class DanmakuPatternRuntime {
             return;
         }
         while (!this.ownedEntities.isEmpty()) {
-            this.ownedEntities.removeFirst().discard();
+            Entity entity = this.ownedEntities.getFirst();
+            untrack(entity);
+            entity.discard();
         }
     }
 
@@ -356,10 +517,38 @@ public final class DanmakuPatternRuntime {
     }
 
     @Nullable
+    SpellFormation formation() {
+        if (budget == null) return null;
+        if (formation == null) {
+            Vec3 focus = targetPosition();
+            SpellCastOrigin pose = viewOrigin != null ? viewOrigin : origin;
+            if (focus == null && source == caster && caster instanceof ServerPlayer player
+                    && !DanmakuCombat.hasSelection(player)) {
+                // Rotate the whole free-aim plane once. Sub-emitters retain their authored offsets.
+                var aim = DanmakuAim.projectile(player, pose.position(), 0);
+                focus = pose.position().add(Vec3.directionFromRotation(aim.pitch(), aim.yaw())
+                        .scale(SpellFormation.FREE_AIM_RANGE));
+            }
+            if (focus == null) {
+                focus = pose.position().add(pose.aimFrame().toWorld(new Vec3(0, 0, SpellFormation.FREE_AIM_RANGE)));
+            }
+            formation = SpellFormation.towards(getOrigin(), focus, pose.yaw());
+        }
+        return formation;
+    }
+
+    Vec3 spellMuzzle(Vec3 anchor, Vec3 offset) {
+        Vec3 point = emitterPosition(anchor.add(offset));
+        return SpellCover.muzzle(world, anchor, point);
+    }
+
+    @Nullable
     public Vec3 targetPosition() {
         if (!this.targetSampled) {
-            Entity target = this.findTarget();
-            this.sampledTarget = target == null ? null : target.getEyePosition();
+            Entity target = usesSpellFormation() && hasPlayerCaster() && this.target == null
+                    ? DanmakuCombat.target(this.caster) : this.findTarget();
+            this.sampledTarget = target == null ? null : usesSpellFormation()
+                    ? target.getBoundingBox().getCenter() : target.getEyePosition();
             this.targetSampled = true;
         }
         return this.sampledTarget;

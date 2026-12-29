@@ -19,9 +19,15 @@ out vec2 texCoord;
 out vec4 vertexColor;
 out float sphericalDistance;
 out float cylindricalDistance;
+out vec2 localUV;
+flat out uint threat;
+flat out vec4 spriteBounds;
 
 void main() {
     vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+    localUV = corner;
+    threat = Flags & 12u;
+    spriteBounds = vec4(min(Uv01.xy, Uv23.xy), max(Uv01.xy, Uv23.xy));
     vec3 position = Origin + EdgeU * corner.x + EdgeV * corner.y;
     gl_Position = ProjMat * View * vec4(position, 1.0);
     texCoord = gl_VertexID == 0 ? Uv01.xy : gl_VertexID == 1 ? Uv01.zw : gl_VertexID == 2 ? Uv23.zw : Uv23.xy;

@@ -4,22 +4,19 @@ import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.api.registry.BookPageManager;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
-import cc.thonly.reverie_dreams.server.CustomClickActionRegistry;
+import cc.thonly.reverie_dreams.server.page.GuidebookCanvas;
 import cc.thonly.reverie_dreams.server.page.BookPage;
 import cc.thonly.reverie_dreams.server.page.BookPageBuilder;
 import lombok.extern.slf4j.Slf4j;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -111,59 +108,39 @@ public class DefaultBookPages {
     private static BookPageBuilder buildPage(RegistryAccess access, Identifier id, Chapter chapter,
                                              List<Identifier> readingOrder, int index) {
         boolean isChapter = id.equals(chapter.id());
-        BookPageBuilder builder = BookPage.builder(access).key(id).prev(isChapter ? ROOT_ID : chapter.id()).rootEntry(isChapter);
-        builder.common(common -> {
-            common.title(builder.getTitleKey(id));
-            common.addTextBody(builder.getContentKey(id), 320);
-            if (id.equals(BASIC_GETTING_STARTED)) {
-                for (Identifier target : List.of(BASIC_GENSOKYO_ALTAR, BASIC_ROLE_AND_PARTNER, BASIC_TOUHOU_MYSTIA,
-                        RESTAURANT, EXPLORATION, TROUBLESHOOTING)) {
-                    common.addTextBody(readLink(target), 320);
-                }
-            }
-            if (id.equals(AUTHORIZED)) {
-                common.addTextBody(sourceLink(Component.literal("大猫凌霜 · Bilibili"), "https://space.bilibili.com/7039204/"), 320);
-                common.addTextBody(sourceLink(Component.translatable("guidebook.reverie_dreams.map_source"),
-                        "https://www.bilibili.com/video/BV1adYF66Ehj/"), 320);
-            }
-            if (isChapter) {
-                for (Identifier section : chapter.sections()) {
-                    common.addTextBody(readLink(section), 320);
-                }
-            } else {
-                common.addTextBody(link(chapter.id(), Component.translatable("guidebook.reverie_dreams.chapter",
-                        Component.translatable(chapter.id().toLanguageKey() + ".title"))), 320);
-            }
-            if (index > 0) {
-                Identifier previous = readingOrder.get(index - 1);
-                common.addTextBody(link(previous, Component.translatable("guidebook.reverie_dreams.previous",
-                        Component.translatable(previous.toLanguageKey() + ".title"))), 320);
-            }
-            if (index + 1 < readingOrder.size()) {
-                Identifier next = readingOrder.get(index + 1);
-                common.addTextBody(link(next, Component.translatable("guidebook.reverie_dreams.next",
-                        Component.translatable(next.toLanguageKey() + ".title"))), 320);
-            }
-            common.addTextBody(link(ROOT_ID, Component.translatable("guidebook.reverie_dreams.contents")), 320);
-        });
-        return builder;
+        return BookPage.builder(access).key(id).prev(isChapter ? ROOT_ID : chapter.id()).rootEntry(isChapter)
+                .sheets((language, sheet) -> GuidebookCanvas.article(ROOT_ID, chapter.id(), readingOrder, index,
+                        language, sheet, links(id, chapter)));
     }
 
-    private static Component readLink(Identifier target) {
-        return link(target, Component.translatable("guidebook.reverie_dreams.read",
-                Component.translatable(target.toLanguageKey() + ".title")));
+    private static List<GuidebookCanvas.Link> links(Identifier id, Chapter chapter) {
+        var links = new ArrayList<GuidebookCanvas.Link>();
+        if (id.equals(BASIC_GETTING_STARTED)) {
+            for (Identifier target : List.of(BASIC_GENSOKYO_ALTAR, BASIC_ROLE_AND_PARTNER, BASIC_TOUHOU_MYSTIA,
+                    RESTAURANT, EXPLORATION, TROUBLESHOOTING)) {
+                links.add(readLink(target, "read"));
+            }
+        }
+        if (id.equals(AUTHORIZED)) {
+            links.add(sourceLink("大猫凌霜 · Bilibili", "https://space.bilibili.com/7039204/"));
+            links.add(sourceLink("guidebook.reverie_dreams.map_source", "https://www.bilibili.com/video/BV1adYF66Ehj/"));
+        }
+        if (id.equals(chapter.id())) {
+            for (Identifier section : chapter.sections()) links.add(readLink(section, "read"));
+        } else {
+            links.add(readLink(chapter.id(), "chapter"));
+        }
+        return links;
     }
 
-    private static Component sourceLink(Component label, String url) {
-        return label.copy().withStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW).withUnderlined(true)
-                .withClickEvent(new ClickEvent.OpenUrl(URI.create(url))));
+    private static GuidebookCanvas.Link readLink(Identifier target, String action) {
+        String title = target.toLanguageKey() + ".title";
+        return new GuidebookCanvas.Link(title, GuidebookCanvas.gotoPage(target),
+                Component.translatable("guidebook.reverie_dreams." + action, Component.translatable(title)));
     }
 
-    private static Component link(Identifier target, Component label) {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("id", target.toString());
-        return label.copy().withStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW).withUnderlined(true)
-                .withClickEvent(new ClickEvent.Custom(CustomClickActionRegistry.PAGE_GOTO_KEY, Optional.of(tag))));
+    private static GuidebookCanvas.Link sourceLink(String label, String url) {
+        return new GuidebookCanvas.Link(label, new ClickEvent.OpenUrl(URI.create(url)), Component.literal(url));
     }
 
     public static Identifier key(String name) {

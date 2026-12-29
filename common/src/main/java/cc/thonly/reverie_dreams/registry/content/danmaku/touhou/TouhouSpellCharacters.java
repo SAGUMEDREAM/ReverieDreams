@@ -5,7 +5,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 符卡目录的角色归属，用于物品提示。
+ * 早期目录没有逐卡声明的归属。目录和物品提示使用同一套关卡规则。
  *
  * <p>按各作 ECL 的关卡流程和卡号区间归属到角色实体翻译键；三骚灵共用卡与
  * 风神录一面道中使用独立文案键。卡号顺序与目录登记顺序一致。
@@ -19,12 +19,15 @@ public final class TouhouSpellCharacters {
 
     @Nullable
     public static String translationKey(Identifier patternId) {
+        String declared = TouhouSpells.characterKeyOf(patternId);
+        return declared != null ? declared : encounterOwner(patternId);
+    }
+
+    // Called while constructing the catalog, so this lookup must not consult the catalog itself.
+    @Nullable
+    static String encounterOwner(Identifier patternId) {
         if (!patternId.getNamespace().equals(ReverieDreams.MOD_ID)) {
             return null;
-        }
-        String declared = TouhouSpells.characterKey(patternId);
-        if (declared != null) {
-            return declared;
         }
         String[] path = patternId.getPath().split("/");
         if (path.length != 3 || !path[0].equals("touhou")) {

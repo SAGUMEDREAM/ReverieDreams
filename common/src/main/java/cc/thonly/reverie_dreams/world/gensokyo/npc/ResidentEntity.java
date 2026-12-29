@@ -119,6 +119,14 @@ public final class ResidentEntity extends PathfinderMob {
             ResidentDefinition definition = definition();
             ResidentCharacter character = ResidentCharacters.get(roleId());
             if (character != null) {
+                // An old entity chunk can load after its station has moved. Never load the new
+                // district from here. The station recreates the same UUID once it is active.
+                if (!ResidentCharacters.belongsTo(level, character)
+                        || (!ResidentStation.contains(home, blockPosition(), character.walkRadius())
+                        && !ResidentCharacters.loaded(level, home, character.walkRadius() + 1))) {
+                    discard();
+                    return;
+                }
                 if (tickCount % 20 == 0 || !isCharacter()) updateCharacter(character);
                 moveWithin(level, home, character.walkRadius());
                 if (isRemoved()) return;
@@ -167,7 +175,19 @@ public final class ResidentEntity extends PathfinderMob {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer serverPlayer && !serverPlayer.level().getGameRules().get(RDBuiltInGameRules.DO_GENSOKYO_NPCS.value())) return InteractionResult.PASS;
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (isCharacter()) return InteractionResult.SUCCESS;
+        if (isCharacter()) {
+            if (player instanceof ServerPlayer visitor) {
+                var role = ResidentCharacters.get(roleId());
+                if (role != null && !cc.thonly.reverie_dreams.world.moon.travel.LaunchResearch
+                        .interact(visitor, role.character().identifier(), role.anchor())) {
+                    var lines = role.role().getCustomer().chats();
+                    BossMenu.openNpc(visitor, this, lines.isEmpty() ? null : () ->
+                            cc.thonly.reverie_dreams.server.dialog.NPCSpeech.sayTo(this, visitor,
+                                    lines.get(getRandom().nextInt(lines.size()))));
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (player instanceof ServerPlayer serverPlayer) {
             ResidentPrototype.get(serverPlayer.level().getServer()).interact(serverPlayer, this);
         }

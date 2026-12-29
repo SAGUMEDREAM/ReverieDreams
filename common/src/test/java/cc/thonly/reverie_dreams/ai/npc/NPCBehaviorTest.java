@@ -23,9 +23,13 @@ class NPCBehaviorTest {
     @Test void allBuiltinRolesHaveGroundedProfilesAndVisualVariantsKeepTheSameBehavior() throws Exception {
         try (var files = Files.list(directory())) {
             var cards = files.filter(f -> f.toString().endsWith(".json")).toList();
-            assertEquals(123, cards.size());
+            assertEquals(195, cards.size());
             for (var file : cards) {
                 var data = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                var prompt = NPCPersonas.buildPrompt(data);
+                assertTrue(prompt.startsWith(data.get("persona").getAsString() + "\n【本模组二创】"), file.toString());
+                assertTrue(prompt.endsWith(data.get("fan_portrayal").getAsString()), file.toString());
+                assertTrue(prompt.length() <= 4096, file.toString());
                 var behavior = NPCBehavior.fromCard(data);
                 assertTrue(behavior.configured(), file.toString());
                 assertTrue(data.getAsJsonObject("behavior").get("interpretation").getAsString().contains("不是原作"));
@@ -34,15 +38,36 @@ class NPCBehaviorTest {
             }
         }
     }
+    @Test void optionalFanPortrayalAffectsOnlyDialogueAndPreservesLegacyCards() throws Exception {
+        var data = card("koakuma");
+        String base = data.get("persona").getAsString();
+        var profile = NPCBehavior.fromCard(data);
+        var direction = data.remove("fan_portrayal");
+        assertEquals(base, NPCPersonas.buildPrompt(data));
+        assertEquals(profile, NPCBehavior.fromCard(data));
+        data.add("fan_portrayal", new JsonObject());
+        assertEquals(base, NPCPersonas.buildPrompt(data));
+        data.addProperty("fan_portrayal", "  ");
+        assertEquals(base, NPCPersonas.buildPrompt(data));
+        data.addProperty("fan_portrayal", "x".repeat(4096));
+        assertEquals(base, NPCPersonas.buildPrompt(data));
+        data.add("fan_portrayal", direction);
+        data.getAsJsonObject("behavior").getAsJsonArray("evidence").add(direction);
+        assertThrows(IllegalArgumentException.class, () -> NPCBehavior.fromCard(data));
+        data.addProperty("persona", "x".repeat(4097));
+        assertThrows(IllegalArgumentException.class, () -> NPCPersonas.buildPrompt(data));
+    }
     @Test void rolePreferencesChangeOrderingWithoutRemovingOtherSupportedOrders() throws Exception {
         var youmu = NPCBehavior.fromCard(card("youmu"));
         var sakuya = NPCBehavior.fromCard(card("sakuya"));
         var nitori = NPCBehavior.fromCard(card("kawasiro_nitori"));
+        var minoriko = NPCBehavior.fromCard(card("aki_minoriko"));
+        assertEquals("farm", minoriko.skills().getFirst().id());
         assertEquals("farm", youmu.skills().getFirst().id());
         assertEquals("sort_chests", sakuya.skills().getFirst().id());
         assertEquals("smelt", nitori.skills().getFirst().id());
         Set<String> supported = NPCSkills.ALL.stream().map(NPCSkills.Skill::id).collect(Collectors.toSet());
-        for (var profile : List.of(youmu, sakuya, nitori)) {
+        for (var profile : List.of(youmu, sakuya, nitori, minoriko)) {
             assertEquals(supported, profile.skills().stream().map(NPCSkills.Skill::id).collect(Collectors.toSet()));
             assertEquals(supported.size(), profile.skills().size());
         }

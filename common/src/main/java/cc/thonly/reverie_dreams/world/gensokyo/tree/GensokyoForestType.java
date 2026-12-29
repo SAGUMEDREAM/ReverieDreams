@@ -78,7 +78,8 @@ public enum GensokyoForestType {
     }
 
     public Identifier biomeId() {
-        return ReverieDreams.id(biomePath());
+        // Stand planning also runs before the game registries are bootstrapped in offline previews.
+        return Identifier.fromNamespaceAndPath(ReverieDreams.MOD_ID, biomePath());
     }
 
     public ResourceKey<Biome> biomeKey() {

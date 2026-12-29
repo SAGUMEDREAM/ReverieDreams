@@ -1,0 +1,55 @@
+{
+  "actors_version": 1,
+  "content_sha256": "36383fe3836b641e9f6fa7e4257bd025753fc2ccb8711109780382b243190547",
+  "content_version": 5,
+  "function_points": [
+    {
+      "id": "work_0",
+      "pos": [
+        1,
+        1,
+        4
+      ]
+    },
+    {
+      "id": "lamp_0",
+      "pos": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "id": "goods_0",
+      "pos": [
+        5,
+        1,
+        4
+      ]
+    },
+    {
+      "id": "display_0",
+      "pos": [
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "id": "noren_0",
+      "pos": [
+        1,
+        3,
+        0
+      ]
+    }
+  ],
+  "size": [
+    7,
+    6,
+    6
+  ],
+  "source_sha256": "3673b9702c2d107585e963d5e02afa6b6aa656b2cc540b46f04b1aa2bf167124",
+  "template_sha256": "36383fe3836b641e9f6fa7e4257bd025753fc2ccb8711109780382b243190547",
+  "version": 1
+}

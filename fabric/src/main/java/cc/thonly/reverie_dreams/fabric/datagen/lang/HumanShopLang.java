@@ -7,6 +7,7 @@ public final class HumanShopLang {
     private HumanShopLang() {}
 
     public static void add(FabricLanguageProvider.TranslationBuilder builder, String locale) {
+        SettlementDialogLang.add(builder, locale);
         String[] text = switch (locale) {
             case "en_us" -> new String[]{"Village bookseller", "Serving another customer. Please wait.",
                     "Closed. Open from morning until sunset (1000–12000).", "The shopkeeper is away from the counter.",

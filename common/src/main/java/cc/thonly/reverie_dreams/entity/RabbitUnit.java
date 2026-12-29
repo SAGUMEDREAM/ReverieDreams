@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.entity;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarWatch;
 import cc.thonly.reverie_dreams.api.entity.type.FriendlyFaction;
 import cc.thonly.reverie_dreams.api.entity.type.VariantData;
 import cc.thonly.reverie_dreams.api.entity.type.YouseiType;
@@ -85,6 +86,10 @@ public class RabbitUnit extends BaseNPCLikeEntity implements Leashable, Friendly
     private final WalkingLegs walkingLegs = new WalkingLegs();
     @Setter(lombok.AccessLevel.NONE)
     private float bulletDefense;
+    private final LunarWatch watch = new LunarWatch();
+
+    public LunarWatch watch() { return this.watch; }
+
     private boolean evacuationStarted;
     private boolean evacuationSettled;
 
@@ -271,6 +276,7 @@ public class RabbitUnit extends BaseNPCLikeEntity implements Leashable, Friendly
             if (this.getTarget() != null) super.setTarget(null);
         }
         if (this.getTarget() != null && !this.canAttack(this.getTarget())) {
+            if (this.getTarget() instanceof Player) this.getNavigation().stop();
             this.setTarget(null);
         }
         double x = this.getX(), z = this.getZ();
@@ -286,7 +292,7 @@ public class RabbitUnit extends BaseNPCLikeEntity implements Leashable, Friendly
     @Override public boolean canAttack(LivingEntity target) {
         if (this.isEvacuating() || target == null || target instanceof RabbitUnit || target instanceof YoukaiRabbit || target == this.getOwner()
                 || FriendlyFaction.isFriendLy(this, target)) return false;
-        if (target instanceof Player player && (player.isCreative() || player.isSpectator())) return false;
+        if (target instanceof Lunarian || target instanceof Player player && !this.watch.permits(this, player)) return false;
         if (target instanceof BaseNPCLikeEntity npc && this.isAlliedTo(npc)) return false;
         return super.canAttack(target);
     }
@@ -423,7 +429,9 @@ public class RabbitUnit extends BaseNPCLikeEntity implements Leashable, Friendly
     }
 
     @Override public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
-        return !this.isEvacuating() && super.hurtServer(world, source, amount);
+        if (this.isEvacuating() || !super.hurtServer(world, source, amount)) return false;
+        if (amount > 0) LunarWatch.report(this, source);
+        return true;
     }
 
     @Override protected void actuallyHurt(ServerLevel world, DamageSource source, float amount) {

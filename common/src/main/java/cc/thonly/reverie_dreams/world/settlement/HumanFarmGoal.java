@@ -3,13 +3,14 @@ package cc.thonly.reverie_dreams.world.settlement;
 import cc.thonly.reverie_dreams.entity.HumanEntity;
 import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCFarmGoal;
 import cc.thonly.reverie_dreams.entity.ai.work.FarmTransaction;
+import cc.thonly.reverie_dreams.entity.ai.work.WorkClaims;
 import cc.thonly.reverie_dreams.inventory.NPCWorkInventory;
 import cc.thonly.reverie_dreams.inventory.storage.StorageTransfer;
 import net.minecraft.world.entity.item.ItemEntity;
 import cc.thonly.reverie_dreams.registry.content.block.RDCropBlocks;
+import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoFarmField;
-import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoStructureGeneration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
@@ -29,12 +31,23 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Real crop work on the resident's deterministically assigned authored field. */
+/** Real crop work with roster allocation, distinct work areas and short-lived task claims. */
 public final class HumanFarmGoal extends Goal {
     private static final int SEARCH_RADIUS = 12;
     private final HumanEntity human;
     private GensokyoFarmField field;
     private BlockPos cropTarget;
+    private BlockPos cropStand;
+    private long cropSelectedAt;
+    private long nextClaimRenewal;
+    private BlockPos workArea;
+    private boolean enteredArea;
+    private long nextAreaAt;
+    private long areaSelectedAt;
+    private List<BlockPos> workAreas = List.of();
+    private int workSlot;
+    private int fieldWorkers = 1;
+    private final HumanFarmTasks tasks = new HumanFarmTasks();
     private ItemEntity pickupTarget;
     private List<ItemStack> harvestProducts = List.of();
     private long nextPickupScan;
@@ -68,6 +81,7 @@ public final class HumanFarmGoal extends Goal {
         if (this.human.isChild() || !(this.human.level() instanceof ServerLevel level) || this.human.residenceBed() == null
                 || this.human.isTame() || !this.human.isAlive() || SettlementPilotData.hasAssignment(this.human)
                 || SettlementDutyGoal.isInterrupted(this.human) || this.human.settlementTradeSession().isActive()
+                || this.human.economy().visit() != null
                 || !(level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator))
             return false;
         boolean working = HumanResidenceGoal.routine(this.human).isWorking(level.getOverworldClockTime());
@@ -83,13 +97,23 @@ public final class HumanFarmGoal extends Goal {
             return false;
         var prepared = generator.prepareAuthoredStructures(level);
         if (!prepared.isDone() || prepared.isCompletedExceptionally()) return false;
-        this.field = assignedField(prepared.join(), this.human, account.profession());
+        var assignment = HumanFarmAssignments.get(level, prepared.join(), this.human);
+        this.field = assignment == null ? null : assignment.field();
         if (this.field == null) {
             this.human.setFarmParcel(-1);
             if (this.human.residenceActivity().startsWith("farm_"))
                 this.human.setResidenceActivity("at_home");
             return false;
         }
+        // Replace legacy overcrowded ordinary assignments; authored families keep their shared field.
+        if (this.human.farmHousehold() != null) {
+            var saved = prepared.join().humanFarmField(this.human.farmHousehold().parcel()).orElse(null);
+            if (saved != null && matches(account.profession(), saved.crop())) this.field = saved;
+        }
+        this.human.setFarmParcel(this.field.parcel());
+        this.workSlot = assignment.slot();
+        this.fieldWorkers = assignment.workers();
+        this.workAreas = prepared.join().humanFarmWorkAreas(this.field.parcel());
         this.returning = !working;
         return true;
     }
@@ -97,6 +121,7 @@ public final class HumanFarmGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         if (this.human.isChild() || !(this.human.level() instanceof ServerLevel level) || this.field == null
+                || this.human.residenceBed() == null || this.human.economy().visit() != null
                 || !this.human.isAlive() || this.human.isTame() || SettlementPilotData.hasAssignment(this.human))
             return false;
         if(SettlementDutyGoal.isInterrupted(this.human)||this.human.settlementTradeSession().isActive())return false;
@@ -117,7 +142,14 @@ public final class HumanFarmGoal extends Goal {
         this.routeFailures = 0;
         this.workUntil = 0;
         this.nextCropScan = 0;
+        WorkClaims.of(this.human.level()).release(this.human.getUUID());
+        this.tasks.reset();
+        this.pickupTarget = null;
+        this.harvestProducts = List.of();
         this.cropTarget = null;
+        this.cropStand = null;
+        this.workArea = null;
+        this.nextAreaAt = 0;
         this.routeSearch = null;
         this.routeDestination = null;
         this.route = List.of();
@@ -126,6 +158,12 @@ public final class HumanFarmGoal extends Goal {
 
     @Override
     public void stop() {
+        // Preserve the return commute without advertising production after an interruption.
+        if ("farm_working".equals(this.human.residenceActivity()))
+            this.human.setResidenceActivity("farm_commuting");
+        WorkClaims.of(this.human.level()).release(this.human.getUUID());
+        this.tasks.reset();
+        this.harvestProducts = List.of();
         this.human.showFarmTool(false);
         this.nextCheck = 0;
         ((SettlementGroundNavigation) this.human.getNavigation()).endPilotControl();
@@ -136,11 +174,14 @@ public final class HumanFarmGoal extends Goal {
         this.field = null;
         this.pickupTarget = null;
         this.cropTarget = null;
+        this.cropStand = null;
+        this.workArea = null;
     }
 
     @Override
     public void tick() {
-        if (this.human.isChild() || !(this.human.level() instanceof ServerLevel level) || this.field == null) return;
+        if (this.human.isChild() || !(this.human.level() instanceof ServerLevel level) || this.field == null
+                || this.human.residenceBed() == null || this.human.economy().visit() != null) return;
         long now = level.getGameTime();
         var navigation = (SettlementGroundNavigation) this.human.getNavigation();
         var routine = HumanResidenceGoal.routine(this.human);
@@ -154,10 +195,14 @@ public final class HumanFarmGoal extends Goal {
         if (this.human.position().distanceToSqr(this.progress) >= .25) {
             this.progress = this.human.position();
             this.progressAt = now;
+            this.areaSelectedAt = now;
         } else if (!navigation.isDone() && now - this.progressAt > 120) {
             navigation.stopPilotPath();
             if (this.cropTarget != null) this.unavailable.put(this.cropTarget, now + 1200);
-            this.cropTarget = null;
+            this.clearCrop(level);
+            if (this.pickupTarget != null) this.rejectPickup(level, now);
+            if (this.workArea != null) this.unavailable.put(this.workArea, now + 1200);
+            this.workArea = null;
             this.nextPath = now + 100;
         }
 
@@ -179,10 +224,33 @@ public final class HumanFarmGoal extends Goal {
             return;
         }
 
-        // Finish the current harvesting action before selecting another crop or field-centre leg.
+        // Finish the current harvesting action before selecting another crop or patrol leg.
         // This is real work time, and must not be misreported as a new commute on the next tick.
-        if(now<this.workUntil){navigation.stopPilotPath();this.human.setResidenceActivity("farm_working");return;}
-        if (this.collectHarvest(level, navigation, now)) return;
+        if (now < this.workUntil) {
+            navigation.stopPilotPath();
+            this.areaSelectedAt = now;
+            this.human.setResidenceActivity("farm_working");
+            return;
+        }
+        // Another worker/player may have harvested and replanted this crop while we were walking.
+        // Never keep walking to (or renewing a claim on) a young plant.
+        if (this.cropTarget != null && !this.validCropTarget(level, now)) {
+            navigation.stopPilotPath();
+            this.clearCrop(level);
+            this.nextCropScan = now;
+            this.nextPath = 0;
+        }
+        if (this.collectHarvest(level, navigation, now)) {
+            this.areaSelectedAt = now;
+            return;
+        }
+        if (this.workArea == null && now >= this.nextAreaAt) this.selectWorkArea(level, now);
+        if (!this.enteredArea && HumanFarmTasks.inWorkArea(this.human.blockPosition(), this.workArea)) {
+            this.enteredArea = true;
+            // Commute time is not an empty-area inspection. Always scan after arrival.
+            this.nextCropScan = now;
+            this.nextAreaAt = now + 100;
+        }
         if (this.cropTarget == null && now >= this.nextCropScan)
             this.cropTarget = this.findCrop(level, now);
         if (this.cropTarget != null) {
@@ -198,20 +266,27 @@ public final class HumanFarmGoal extends Goal {
             return;
         }
 
-        if (near(this.human, this.field.center())) {
+        if (this.workArea == null) {
             navigation.stopPilotPath();
-            this.human.setResidenceActivity("farm_waiting_for_crops");
+            this.human.setResidenceActivity("farm_waiting_for_chunks");
             return;
         }
-        this.human.setResidenceActivity("farm_commuting");
-        if (now >= this.nextPath && navigation.isDone())
-            this.moveToward(level, navigation, this.field.center(), now);
+        if (near(this.human, this.workArea)) {
+            navigation.stopPilotPath();
+            this.human.setResidenceActivity("farm_waiting_for_crops");
+            if (now >= this.nextAreaAt) this.selectWorkArea(level, now);
+        } else {
+            this.human.setResidenceActivity("farm_commuting");
+            if (now >= this.nextPath && navigation.isDone()) {
+                if (this.human.blockPosition().distSqr(this.workArea) <= 32 * 32)
+                    this.moveWithinField(level, navigation, now);
+                else this.moveToward(level, navigation, this.workArea, now);
+            }
+        }
     }
 
     private void moveToCrop(ServerLevel level, SettlementGroundNavigation navigation, BlockPos crop, long now) {
-        var approaches = List.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST).stream().map(crop::relative)
-                .filter(pos -> level.isPositionEntityTicking(pos) && HumanDoorPassage.standable(level, pos)).toList();
-        var result = navigation.findResidencePath(level, approaches, null);
+        var result = navigation.findResidencePath(level, List.of(this.cropStand), null);
         this.nextPath = now + 2;
         if (result.result() == SettlementGroundNavigation.StartResult.STARTED) {
             navigation.followFarmPath(result.path());
@@ -221,8 +296,70 @@ public final class HumanFarmGoal extends Goal {
             this.nextPath = now + 2 + Math.floorMod(this.human.getUUID().hashCode(), 3);
         } else {
             this.unavailable.put(crop.immutable(), now + 1200);
-            this.cropTarget = null;
+            this.clearCrop(level);
             this.nextCropScan = now + 100;
+        }
+    }
+
+    private void clearCrop(ServerLevel level) {
+        WorkClaims.of(level).release(this.human.getUUID());
+        this.cropTarget = null;
+        this.cropStand = null;
+    }
+
+    private boolean validCropTarget(ServerLevel level, long now) {
+        boolean loaded = level.isPositionEntityTicking(this.cropTarget) && level.hasChunkAt(this.cropTarget);
+        boolean valid = HumanFarmTasks.validCrop(loaded,
+                loaded && level.getBlockState(this.cropTarget).is(this.field.crop()),
+                loaded && NPCFarmGoal.isCrop(this.cropTarget, level), this.cropSelectedAt, now);
+        if (!valid) {
+            if (now - this.cropSelectedAt >= HumanFarmTasks.TARGET_TIMEOUT)
+                this.unavailable.put(this.cropTarget, now + 200);
+            return false;
+        }
+        if (now < this.nextClaimRenewal) return true;
+        this.nextClaimRenewal = now + 40;
+        return WorkClaims.of(level).take(List.of(this.cropTarget, new HumanFarmTasks.Stand(this.cropStand)),
+                this.human.getUUID(), now);
+    }
+
+    private void selectWorkArea(ServerLevel level, long now) {
+        this.workArea = null;
+        this.enteredArea = false;
+        // Bounded metadata scan; unloaded tiles are skipped, never force-loaded.
+        for (int checked = 0; checked < this.workAreas.size(); checked++) {
+            var next = this.tasks.nextArea(this.workAreas, this.workSlot, this.fieldWorkers);
+            if (this.isUnavailable(next, now) || !level.isPositionEntityTicking(next)) continue;
+            this.workArea = next;
+            break;
+        }
+        this.areaSelectedAt = now;
+        this.nextAreaAt = now + 100;
+        this.nextCropScan = now;
+        this.nextPath = now;
+        // Also prevent a failed last route leg from being reused for another work tile.
+        this.routeDestination = null;
+        this.route = List.of();
+        this.routeSearch = null;
+        HumanFarmRoute.withdraw(level, this.human.getUUID());
+    }
+
+    private void moveWithinField(ServerLevel level, SettlementGroundNavigation navigation, long now) {
+        if (now - this.areaSelectedAt > 240) {
+            this.unavailable.put(this.workArea, now + 1200);
+            this.selectWorkArea(level, now);
+            return;
+        }
+        var result = navigation.findResidencePath(level, List.of(this.workArea), null);
+        this.nextPath = now + 2;
+        if (result.result() == SettlementGroundNavigation.StartResult.STARTED) {
+            navigation.followFarmPath(result.path());
+            this.progressAt = now;
+            this.progress = this.human.position();
+        } else if (result.result() == SettlementGroundNavigation.StartResult.UNAVAILABLE) {
+            this.unavailable.put(this.workArea, now + 1200);
+            this.selectWorkArea(level, now);
+            this.nextPath = now + 20;
         }
     }
 
@@ -331,16 +468,40 @@ public final class HumanFarmGoal extends Goal {
 
     private BlockPos findCrop(ServerLevel level, long now) {
         this.nextCropScan = now + 60 + Math.floorMod(this.human.getUUID().hashCode(), 20);
+        // Reach the assigned work zone first, rather than everybody harvesting at the same entrance.
+        if (!HumanFarmTasks.inWorkArea(this.human.blockPosition(), this.workArea)) return null;
         var generator = (GensokyoChunkGenerator) level.getChunkSource().getGenerator();
         var structures = generator.prepareAuthoredStructures(level);
         if (!structures.isDone() || structures.isCompletedExceptionally()) return null;
-        return structures.join().humanFarmWorkPositions(this.field.parcel(), this.human.blockPosition(), SEARCH_RADIUS)
+        var candidates = structures.join().humanFarmWorkPositions(this.field.parcel(), this.human.blockPosition(), SEARCH_RADIUS)
                 .stream().filter(pos -> {
                     if (!level.isPositionEntityTicking(pos) || !level.hasChunkAt(pos)
                             || this.isUnavailable(pos, now)) return false;
                     BlockState state = level.getBlockState(pos);
                     return state.is(this.field.crop()) && NPCFarmGoal.isCrop(pos, level);
-                }).min(Comparator.comparingDouble(this.human.blockPosition()::distSqr)).orElse(null);
+                }).sorted(Comparator.comparingDouble((BlockPos pos) ->
+                        this.human.blockPosition().distSqr(pos)
+                                + (this.workArea == null ? 0 : this.workArea.distSqr(pos) * 2))).toList();
+        var claims = WorkClaims.of(level);
+        for (var pos : candidates) {
+            if (!claims.available(pos, this.human.getUUID(), now)) continue;
+            var stands = Direction.Plane.HORIZONTAL.stream().map(pos::relative)
+                    .filter(stand -> level.isPositionEntityTicking(stand) && HumanDoorPassage.standable(level, stand))
+                    .sorted(Comparator.comparingDouble(this.human.blockPosition()::distSqr)).toList();
+            for (var stand : stands) {
+                var standing = new HumanFarmTasks.Stand(stand);
+                if (!claims.available(standing, this.human.getUUID(), now)
+                        || !claims.take(List.of(pos, standing), this.human.getUUID(), now)) continue;
+                this.cropStand = stand;
+                this.cropSelectedAt = now;
+                this.nextClaimRenewal = now + 40;
+                // Cancel an old commute/patrol path before following the newly selected crop.
+                ((SettlementGroundNavigation) this.human.getNavigation()).stopPilotPath();
+                this.nextPath = now;
+                return pos;
+            }
+        }
+        return null;
     }
 
     private boolean isUnavailable(BlockPos pos, long now) {
@@ -352,6 +513,14 @@ public final class HumanFarmGoal extends Goal {
     }
 
     private void harvest(ServerLevel level, BlockPos pos, long now) {
+        try {
+            this.harvestCrop(level, pos, now);
+        } finally {
+            this.clearCrop(level);
+        }
+    }
+
+    private void harvestCrop(ServerLevel level, BlockPos pos, long now) {
         BlockState mature = level.getBlockState(pos);
         if (!mature.is(this.field.crop()) || !NPCFarmGoal.isCrop(pos, level)) {
             this.cropTarget = null;
@@ -382,9 +551,11 @@ public final class HumanFarmGoal extends Goal {
             level.gameEvent(this.human, GameEvent.BLOCK_CHANGE, pos);
             this.human.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
             this.human.workSounds().harvested();
+            this.creditHarvest(level, drops, seed);
             this.harvestProducts = drops.stream().map(ItemStack::copy).toList();
             this.nextPickupScan = now + 40;
             this.workUntil = now + 40;
+            this.tasks.harvested(now);
         } else if (result == FarmTransaction.Result.NO_SEED || result == FarmTransaction.Result.REFUSED) {
             this.unavailable.put(pos.immutable(), now + 1200);
         }
@@ -392,22 +563,52 @@ public final class HumanFarmGoal extends Goal {
         this.nextCropScan = now + 40;
     }
 
+    /** Real harvested crops feed the household ledger; the replanted seed is not counted twice. */
+    private void creditHarvest(ServerLevel level, List<ItemStack> drops, ItemStack seed) {
+        var data = HumanEconomy.existing(level);
+        var account = data == null ? null : data.account(this.human.getUUID());
+        if (account == null || account.retired()) return;
+        var product = account.profession().product();
+        boolean seedIsProduct = ledgerGood(seed) == product;
+        boolean seedRemoved = false;
+        for (var stack : drops) {
+            var good = ledgerGood(stack);
+            if (good == null || good != product) continue;
+            int count = stack.getCount();
+            if (!seedRemoved && seedIsProduct && ItemStack.isSameItemSameComponents(stack, seed)) {
+                count--; seedRemoved = true;
+            }
+            if (count > 0) data.deposit(this.human.getUUID(), good, count);
+        }
+    }
+
+    private static HumanCommodity ledgerGood(ItemStack stack) {
+        if (stack.is(Items.CARROT)) return HumanCommodity.CARROT;
+        if (stack.is(Items.WHEAT)) return HumanCommodity.WHEAT;
+        if (stack.is(RDIngredientItems.RICE.asItem())) return HumanCommodity.RICE;
+        if (stack.is(RDIngredientItems.SOYBEAN.asItem())) return HumanCommodity.SOYBEAN;
+        return null;
+    }
+
     /** Residents disable general loot pickup; collect only nearby products of their current crop. */
     private boolean collectHarvest(ServerLevel level, SettlementGroundNavigation navigation, long now) {
         if (this.pickupTarget != null && (this.pickupTarget.isRemoved() || this.pickupTarget.hasPickUpDelay()
-                || now >= this.pickupUntil || !this.canCollect(this.pickupTarget))) {
-            this.pickupTarget = null;
+                || now >= this.pickupUntil || !this.canCollect(this.pickupTarget)
+                || !WorkClaims.of(level).available(this.pickupTarget.getUUID(), this.human.getUUID(), now))) {
+            this.rejectPickup(level, now);
             navigation.stopPilotPath();
             this.nextPickupScan = now + 20;
             this.nextPath = 0;
         }
-        if (this.pickupTarget == null && now >= this.nextPickupScan) {
+        if (this.cropTarget == null && this.pickupTarget == null && now >= this.nextPickupScan) {
             this.nextPickupScan = now + 20;
             this.pickupTarget = level.getEntitiesOfClass(ItemEntity.class,
                             this.human.getBoundingBox().inflate(4, 2, 4),
-                            item -> !item.isRemoved() && !item.hasPickUpDelay() && this.canCollect(item))
+                             item -> !item.isRemoved() && !item.hasPickUpDelay() && this.canCollect(item)
+                                     && WorkClaims.of(level).available(item.getUUID(), this.human.getUUID(), now))
                     .stream().min(Comparator.comparingDouble(this.human::distanceToSqr)).orElse(null);
             if (this.pickupTarget != null) {
+                WorkClaims.of(level).take(List.of(this.pickupTarget.getUUID()), this.human.getUUID(), now);
                 this.pickupUntil = now + 100;
                 navigation.stopPilotPath();
                 this.nextPath = 0;
@@ -425,6 +626,7 @@ public final class HumanFarmGoal extends Goal {
                 else this.pickupTarget.setItem(stack);
             }
             this.pickupTarget = null;
+            WorkClaims.of(level).release(this.human.getUUID());
             this.nextPath = 0;
         } else if (now >= this.nextPath && navigation.isDone()) {
             var pos = this.pickupTarget.blockPosition();
@@ -438,7 +640,7 @@ public final class HumanFarmGoal extends Goal {
             if (result.result() == SettlementGroundNavigation.StartResult.STARTED)
                 navigation.followFarmPath(result.path());
             else if (result.result() == SettlementGroundNavigation.StartResult.UNAVAILABLE) {
-                this.pickupTarget = null;
+                this.rejectPickup(level, now);
                 this.nextPickupScan = now + 100;
             }
         }
@@ -447,26 +649,17 @@ public final class HumanFarmGoal extends Goal {
 
     private boolean canCollect(ItemEntity item) {
         var stack = item.getItem();
-        return !stack.isEmpty() && this.harvestProducts.stream()
+        return this.tasks.canPickUp(item.getUUID(), this.human.level().getGameTime())
+                && !stack.isEmpty() && this.harvestProducts.stream()
                 .anyMatch(product -> ItemStack.isSameItemSameComponents(product, stack))
                 && StorageTransfer.capacity(this.human.getInventory(), stack, NPCWorkInventory.CARGO_SIZE) > 0;
     }
 
-    private static GensokyoFarmField assignedField(GensokyoStructureGeneration structures, HumanEntity human,
-                                                    HumanEconomyData.Profession profession) {
-        List<GensokyoFarmField> fields = structures.humanFarmFields().stream()
-                .filter(field -> matches(profession, field.crop()))
-                .sorted(Comparator.comparingDouble(field->field.center().distSqr(human.residenceBed()))).toList();
-        if (fields.isEmpty()) return null;
-        double nearby=Math.sqrt(fields.getFirst().center().distSqr(human.residenceBed()));
-        if(human.farmParcel()>=0){
-            var saved=structures.humanFarmField(human.farmParcel()).orElse(null);
-            if(saved!=null&&matches(profession,saved.crop())&&Math.sqrt(saved.center().distSqr(human.residenceBed()))<=nearby+96)return saved;
-        }
-        var local=fields.stream().filter(field->Math.sqrt(field.center().distSqr(human.residenceBed()))<=nearby+48).limit(4).toList();
-        GensokyoFarmField chosen = local.get(Math.floorMod(human.getUUID().hashCode(), local.size()));
-        human.setFarmParcel(chosen.parcel());
-        return chosen;
+    private void rejectPickup(ServerLevel level, long now) {
+        if (this.pickupTarget != null) this.tasks.rejectItem(this.pickupTarget.getUUID(), now);
+        this.pickupTarget = null;
+        WorkClaims.of(level).release(this.human.getUUID());
+        this.nextPath = now;
     }
 
     static boolean matches(HumanEconomyData.Profession profession, Block crop) {

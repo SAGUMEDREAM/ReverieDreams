@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.mixin.world;
 import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoBoundary;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaProtection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.ServerExplosion;
@@ -33,7 +34,7 @@ public abstract class ServerExplosionBoundaryMixin {
         }
         ServerExplosion explosion = (ServerExplosion) (Object) this;
         // Only suppress block interaction. Vanilla still applies damage and knockback in hurtEntities().
-        if (explosion.getDirectSourceEntity() instanceof Creeper
+        if (ArenaProtection.isArena(explosion.level()) || explosion.getDirectSourceEntity() instanceof Creeper
                 && GensokyoWorlds.isGensokyo(explosion.level())
                 && explosion.level().getGameRules().get(RDBuiltInGameRules.PROTECT_GENSOKYO_FROM_CREEPERS.value())) {
             cir.setReturnValue(new ArrayList<>());

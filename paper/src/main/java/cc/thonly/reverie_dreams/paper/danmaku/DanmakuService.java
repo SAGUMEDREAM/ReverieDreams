@@ -5,7 +5,6 @@ import cc.thonly.reverie_dreams.paper.util.Ids;
 import cc.thonly.reverie_dreams.paper.ReverieDreamsPlugin;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
@@ -29,6 +28,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerItemBreakEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
@@ -60,7 +60,7 @@ import org.bukkit.block.data.Waterlogged;
 /** Real ordinary bullet simulation: one physical hit per logical projectile, no vanilla projectile approximation. */
 @SuppressWarnings("UnstableApiUsage")
 public final class DanmakuService implements Listener {
-    public enum FireStatus { FIRED, COOLDOWN, NOT_DANMAKU, UNSUPPORTED_TRAJECTORY, INVALID_PROPERTIES }
+    public enum FireStatus { FIRED, COOLDOWN, NOT_DANMAKU, UNSUPPORTED_TRAJECTORY, INVALID_PROPERTIES, DEPLETED }
     public record FireResult(FireStatus status,List<UUID> bullets,int cooldownTicks) {}
     public record BulletSnapshot(UUID id,UUID owner,int age,int duration,int bounces,Location position,Vector velocity,DanmakuRules.Properties properties) {}
     public record Impact(UUID bullet,UUID target,boolean block,Location position,double damage) {}
@@ -112,10 +112,14 @@ public final class DanmakuService implements Listener {
         if(player.hasCooldown(held)) return new FireResult(FireStatus.COOLDOWN,List.of(),type.cooldownTicks());
         DanmakuRules.Properties p;
         List<UUID> spawned;
-        try { p=rules.properties(held);spawned=launch(player,held,player.getEyeLocation(),player.getEyeLocation().getPitch(),player.getEyeLocation().getYaw()); }
+        try {
+            p = rules.properties(held);
+            if (rules.depleted(held, p)) return new FireResult(FireStatus.DEPLETED, List.of(), 0);
+            spawned=launch(player,held,player.getEyeLocation(),player.getEyeLocation().getPitch(),player.getEyeLocation().getYaw());
+        }
         catch(IllegalArgumentException malformed) { return new FireResult(malformed.getMessage()!=null&&malformed.getMessage().startsWith("Trajectory")?FireStatus.UNSUPPORTED_TRAJECTORY:FireStatus.INVALID_PROPERTIES,List.of(),0); }
         player.setCooldown(held,Math.max(1,type.cooldownTicks()));
-        if(!p.infinite()) player.getInventory().setItem(hand,wearWithoutBreaking(player,held));
+        if(!p.infinite()) wear(player, hand, held);
         player.getWorld().playSound(player.getLocation(),Ids.MOD_ID + ":fire",SoundCategory.NEUTRAL,1,1);
         if(hand==EquipmentSlot.HAND) player.swingMainHand();else player.swingOffHand();
         return new FireResult(FireStatus.FIRED,spawned,Math.max(1,type.cooldownTicks()));
@@ -175,17 +179,16 @@ public final class DanmakuService implements Listener {
     private void validateSpec(LaunchSpec spec){var p=Objects.requireNonNull(spec.properties());if(!Float.isFinite(spec.initialSpeed())||spec.initialSpeed()<0||spec.initialSpeed()>16||!Float.isFinite(spec.divergence())||spec.divergence()<0||spec.divergence()>180||!Float.isFinite(spec.forwardOffset())||Math.abs(spec.forwardOffset())>16||spec.lifetimeTicks()<1||spec.lifetimeTicks()>72000
             ||!Float.isFinite(p.actualSpeed())||!Float.isFinite(p.damage())||p.damage()<0||!Float.isFinite(p.scale())||!Float.isFinite(p.acceleration())||!Float.isFinite(p.hitboxScale())||damageType(p.damageType())==null)throw new IllegalArgumentException("Invalid explicit source launch properties");}
 
-    private ItemStack wearWithoutBreaking(Player player,ItemStack item) {
-        ItemStack result=item.clone();Integer maximum=result.getData(DataComponentTypes.MAX_DAMAGE);Integer damage=result.getData(DataComponentTypes.DAMAGE);
-        if(maximum==null||damage==null) return result;
-        // Preserve AbstractDanmakuItem's explicit already-depleted guard, then the source max-1 clamp.
-        if(damage>=maximum) { result.subtract(1);return result.isEmpty()?null:result; }
-        if(player.getGameMode()==GameMode.CREATIVE||result.getItemMeta().isUnbreakable()) return result;
-        if(ThreadLocalRandom.current().nextInt(result.getEnchantmentLevel(Enchantment.UNBREAKING)+1)!=0) return result;
-        int delta=Math.min(maximum-1,damage+1)-damage;if(delta<=0)return result;
-        PlayerItemDamageEvent event=new PlayerItemDamageEvent(player,result,delta,1);Bukkit.getPluginManager().callEvent(event);
-        if(!event.isCancelled()&&event.getDamage()!=0) result.setData(DataComponentTypes.DAMAGE,Math.max(0,Math.min(maximum-1,damage+event.getDamage())));
-        return result;
+    private void wear(Player player, EquipmentSlot hand, ItemStack item) {
+        if (player.getGameMode() == GameMode.CREATIVE || item.getItemMeta().isUnbreakable()) return;
+        if (ThreadLocalRandom.current().nextInt(item.getEnchantmentLevel(Enchantment.UNBREAKING) + 1) != 0) return;
+        var before = item.clone();
+        var event = new PlayerItemDamageEvent(player, item.clone(), 1, 1);
+        Bukkit.getPluginManager().callEvent(event);
+        if (event.isCancelled() || event.getDamage() == 0 || !before.equals(player.getInventory().getItem(hand))) return;
+        ItemStack result = rules.afterWear(before, event.getDamage());
+        player.getInventory().setItem(hand, result);
+        if (result == null) Bukkit.getPluginManager().callEvent(new PlayerItemBreakEvent(player, before));
     }
 
     private void tick() {

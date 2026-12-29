@@ -6,6 +6,7 @@ public class RDCreativeTabs {
     public static void initialize() {
         BaseCreativeTab.bootstrap();
         ItemBlockCreativeTab.bootstrap();
+        AccessoryCreativeTab.bootstrap();
         DecorationCreativeTab.bootstrap();
         DanmakuCreativeTab.bootstrap();
         SpellcardCreativeTab.bootstrap();

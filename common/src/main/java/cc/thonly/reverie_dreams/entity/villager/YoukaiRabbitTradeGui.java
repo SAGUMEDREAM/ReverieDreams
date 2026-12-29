@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.entity.villager;
 
 import cc.thonly.reverie_dreams.entity.YoukaiRabbit;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife;
 import cc.thonly.reverie_dreams.entity.variant.YoukaiRabbitTradeState;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
@@ -24,6 +25,7 @@ public final class YoukaiRabbitTradeGui extends MerchantGui {
     private final YoukaiRabbit rabbit;
     private final ServerPlayer customer;
     private final long day;
+    private final boolean discounted;
     private final Map<MerchantOffer, YoukaiRabbitTradeState.Offer> entries = new IdentityHashMap<>();
 
     public YoukaiRabbitTradeGui(ServerPlayer player, YoukaiRabbit rabbit) {
@@ -31,12 +33,14 @@ public final class YoukaiRabbitTradeGui extends MerchantGui {
         this.rabbit = rabbit;
         this.customer = player;
         this.day = rabbit.tradeDay();
+        this.discounted = SettlementLife.discount(player, rabbit);
         rabbit.tradeState().refresh(this.day);
         this.setTitle(rabbit.getName());
         for (var entry : YoukaiRabbitTradeState.dailyOffers(rabbit.getUUID(), this.day)) {
             ItemLike goods = goods(entry);
             ItemLike coin = entry.currency == YoukaiRabbitTradeState.Currency.COPPER ? RDItems.COPPER_COIN : RDItems.SILVER_COIN;
-            ItemCost cost = new ItemCost(entry.buying ? goods : coin, entry.buying ? entry.count : entry.price);
+            ItemCost cost = new ItemCost(entry.buying ? goods : coin, entry.buying ? entry.count
+                    : SettlementLife.price(entry.price, false, discounted));
             ItemStack result = new ItemStack(entry.buying ? coin : goods, entry.buying ? entry.price : entry.count);
             MerchantOffer offer = new MerchantOffer(cost, Optional.empty(), result, entry.stock, 0, 0);
             for (int i = 0; i < rabbit.tradeState().sold(entry); i++) offer.increaseUses();
@@ -44,6 +48,9 @@ public final class YoukaiRabbitTradeGui extends MerchantGui {
             this.addTrade(offer);
         }
         this.setSlot(2, new VirtualTradeOutputSlot(player, this.merchant, this.merchantInventory, 2, 0, 0) {
+            @Override public boolean mayPickup(Player who) {
+                return who == customer && valid() && super.mayPickup(who);
+            }
             @Override public void onTake(Player player, ItemStack stack) {
                 MerchantOffer offer = YoukaiRabbitTradeGui.this.merchantInventory.getActiveOffer();
                 int uses = offer == null ? 0 : offer.getUses();
@@ -70,7 +77,8 @@ public final class YoukaiRabbitTradeGui extends MerchantGui {
     }
 
     private boolean valid() {
-        return this.rabbit.isCurrentTrade(this) && this.rabbit.canTradeWith(this.customer) && this.rabbit.tradeDay() == this.day;
+        return this.rabbit.isCurrentTrade(this) && this.rabbit.canTradeWith(this.customer) && this.rabbit.tradeDay() == this.day
+                && !SettlementLife.refuses(customer, rabbit) && discounted == SettlementLife.discount(customer, rabbit);
     }
     @Override public boolean onTrade(MerchantOffer offer) {
         var entry = this.entries.get(offer);

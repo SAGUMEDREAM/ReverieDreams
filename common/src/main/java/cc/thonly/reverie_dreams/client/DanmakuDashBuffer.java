@@ -3,9 +3,9 @@ package cc.thonly.reverie_dreams.client;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuResources;
 import org.jetbrains.annotations.Nullable;
 
-/** Remember the requested direction for at most three ticks before the cooldown ends. */
+/** Remember the requested direction for at most four ticks before the cooldown ends. */
 final class DanmakuDashBuffer {
-    private static final int WINDOW = 3;
+    private static final int WINDOW = 4;
     private int remaining;
     private int forward;
     private int right;

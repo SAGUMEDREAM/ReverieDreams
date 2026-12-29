@@ -9,6 +9,24 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HumanMarketDataTest {
     private static final UUID RESIDENT = new UUID(0, 1);
+    @Test void deliveryCannotReplayEvenAfterAnotherSaleOrReload() {
+        var data = new HumanMarketData();
+        data.open(RESIDENT, HumanEconomyData.Profession.TOFU_MAKER, 8, 42);
+        for (int i = 0; i < 8; i++) assertTrue(data.complete(RESIDENT, data.current(RESIDENT), "tofu"));
+        var old = data.current(RESIDENT);
+        var receipt = UUID.randomUUID();
+        assertFalse(data.canTake(RESIDENT, old, "tofu"));
+        assertFalse(data.restock(RESIDENT, 7, "tofu", 3, receipt));
+        assertTrue(data.restock(RESIDENT, 8, "tofu", 3, receipt));
+        assertFalse(data.canTake(RESIDENT, old, "bread"));
+        assertTrue(data.complete(RESIDENT, data.current(RESIDENT), "tofu"));
+        var loaded = HumanMarketData.CODEC.parse(JsonOps.INSTANCE,
+                HumanMarketData.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow()).getOrThrow();
+        assertFalse(loaded.restock(RESIDENT, 8, "tofu", 3, receipt));
+        assertEquals(6, loaded.current(RESIDENT).uses().get("tofu"));
+        assertTrue(loaded.open(RESIDENT, old.profession(), 9, 42).deliveries().isEmpty());
+    }
+
     private static final HumanEconomyData.Profession FARMER = HumanEconomyData.Profession.FARMER;
 
     @Test void quotasPersistAcrossReopenReloadAndStaleConcurrentSnapshots() {

@@ -13,17 +13,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import java.util.Set;
 
 /** Player-only daily supply. Both purchases and buyback quotas persist across menus and reloads. */
 public final class HumanMarketData extends SavedData {
-    public record Day(long day, HumanEconomyData.Profession profession, String rare, Map<String, Integer> uses) {
+    public record Day(long day, HumanEconomyData.Profession profession, String rare, Map<String, Integer> uses, Set<UUID> deliveries) {
+        public Day(long day, HumanEconomyData.Profession profession, String rare, Map<String, Integer> uses) {
+            this(day, profession, rare, uses, Set.of());
+        }
         public static final Codec<Day> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.LONG.fieldOf("day").forGetter(Day::day),
                 HumanEconomyData.Profession.CODEC.fieldOf("profession").forGetter(Day::profession),
                 Codec.STRING.fieldOf("rare").forGetter(Day::rare),
-                Codec.unboundedMap(Codec.STRING, Codec.intRange(0, 64)).fieldOf("uses").forGetter(Day::uses)
+                Codec.unboundedMap(Codec.STRING, Codec.intRange(0, 64)).fieldOf("uses").forGetter(Day::uses),
+                UUIDUtil.STRING_CODEC.listOf().xmap(Set::copyOf, ids -> ids.stream().sorted().toList())
+                        .optionalFieldOf("deliveries", Set.of()).forGetter(Day::deliveries)
         ).apply(i, Day::new));
-        public Day { uses = Map.copyOf(uses); }
+        public Day { uses = Map.copyOf(uses); deliveries = Set.copyOf(deliveries); }
         public int used(HumanMarketCatalog.Offer offer) { return uses.getOrDefault(offer.id(), 0); }
         public List<HumanMarketCatalog.Offer> offers() { return HumanMarketCatalog.offers(profession, rare); }
     }
@@ -56,7 +62,23 @@ public final class HumanMarketData extends SavedData {
     public boolean complete(UUID resident, Day expected, String offerId) {
         if (!canTake(resident, expected, offerId)) return false;
         var uses = new LinkedHashMap<>(expected.uses()); uses.merge(offerId, 1, Integer::sum);
-        days.put(resident, new Day(expected.day(), expected.profession(), expected.rare(), uses));
+        days.put(resident, new Day(expected.day(), expected.profession(), expected.rare(), uses, expected.deliveries()));
         setDirty(); return true;
+    }
+
+    /** A delivery replaces the snapshot, invalidating any open quote against the previous stock. */
+    public boolean restock(UUID resident, long day, String product, int batches, UUID receipt) {
+        var expected = current(resident);
+        if (expected == null || expected.day() != day || batches <= 0 || expected.deliveries().contains(receipt)
+                || expected.offers().stream().noneMatch(o -> !o.buying() && o.id().equals(product))) return false;
+        int sold = expected.uses().getOrDefault(product, 0);
+        if (sold <= 0) return false;
+        var uses = new LinkedHashMap<>(expected.uses());
+        uses.put(product, Math.max(0, sold - batches));
+        var receipts = new java.util.HashSet<>(expected.deliveries());
+        receipts.add(receipt);
+        days.put(resident, new Day(day, expected.profession(), expected.rare(), uses, receipts));
+        setDirty();
+        return true;
     }
 }

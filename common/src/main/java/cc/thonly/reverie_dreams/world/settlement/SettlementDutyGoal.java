@@ -106,7 +106,7 @@ public final class SettlementDutyGoal extends Goal {
             return;
         }
         long now = level.getGameTime();
-        if (this.mob instanceof HumanEntity human && human.settlementTradeSession().isActive()) {
+        if (this.mob instanceof SettlementTradeSession.Merchant merchant && merchant.settlementTradeSession().isActive()) {
             this.resetRoad(navigation);
             return;
         }
@@ -171,7 +171,7 @@ public final class SettlementDutyGoal extends Goal {
             this.resetRoad(navigation);
             if (this.duty.behavior() == SettlementPilotData.Behavior.INSPECT_ROUTE && now >= this.nextAttempt) {
                 this.cursor = (this.cursor + 1) % this.duty.sites().size();
-                this.nextAttempt = now + 12;
+                this.nextAttempt = now + (this.mob instanceof cc.thonly.reverie_dreams.entity.Tengu ? 300 : 12);
             }
             return;
         }

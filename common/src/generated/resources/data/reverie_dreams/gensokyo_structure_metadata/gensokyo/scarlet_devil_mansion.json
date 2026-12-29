@@ -1,14 +1,7 @@
 {
-  "version": 1,
-  "content_version": 4,
   "actors_version": 1,
   "content_sha256": "3eb209d4fff39712d2211c6d6647faf82c9714e64f74135b7f45886443ecf5db",
-  "source_sha256": "518d80e0692b226d6ac051452b2b7a1110b651f3fecda4a7abae1d5aed7497d6",
-  "size": [
-    221,
-    165,
-    197
-  ],
+  "content_version": 4,
   "exterior_ground_columns": [
     176,
     177,
@@ -632,5 +625,12 @@
     43536
   ],
   "exterior_ground_y": 51,
-  "template_sha256": "12a3d2f9ffeb4d4a0155e3fe2f5bcdac5774e015296861bda59518dc3003f72d"
+  "size": [
+    221,
+    165,
+    197
+  ],
+  "source_sha256": "518d80e0692b226d6ac051452b2b7a1110b651f3fecda4a7abae1d5aed7497d6",
+  "template_sha256": "12a3d2f9ffeb4d4a0155e3fe2f5bcdac5774e015296861bda59518dc3003f72d",
+  "version": 1
 }

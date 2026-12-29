@@ -307,3 +307,4 @@ tasks.jar {
 }
 
 apply from: rootProject.file('pak/core/gradle/npc-model-providers.gradle')
+apply from: rootProject.file('gradle/fabric-gametest.gradle')

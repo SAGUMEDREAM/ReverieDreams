@@ -13,5 +13,8 @@
   "message.reverie_dreams.danmaku_table.inventory_full": "Not enough inventory space.",
   "message.reverie_dreams.danmaku_table.no_recipe": "No matching recipe.",
   "message.reverie_dreams.danmaku_table.unsupported_output": "This result is not migrated yet.",
-  "message.reverie_dreams.danmaku_table.unavailable": "This table is unavailable."
+  "message.reverie_dreams.danmaku_table.unavailable": "This table is unavailable.",
+  "item.reverie_dreams.danmaku_shape_blueprint": "弾幕形状の設計図",
+  "item.reverie_dreams.danmaku_trajectory_template": "弾幕軌道テンプレート",
+  "message.reverie_dreams.danmaku_table.insufficient_levels": "経験値レベルが足りません。"
 }

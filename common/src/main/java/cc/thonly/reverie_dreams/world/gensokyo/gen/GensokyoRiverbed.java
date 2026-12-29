@@ -1,7 +1,7 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 /**
- * Derived bathymetry only: the authored water-surface elevation never moves.
+ * Derived bed and bank materials. The authored water-surface elevation never moves.
  */
 public final class GensokyoRiverbed {
     public static final int MIN_DEPTH = 1;
@@ -19,6 +19,48 @@ public final class GensokyoRiverbed {
     @FunctionalInterface
     public interface LowBank {
         boolean isLowBank(int x, int z);
+    }
+
+    enum BankCover { WATER, GRAVEL, SOIL, OTHER }
+
+    @FunctionalInterface
+    interface BankProfile {
+        BankCover at(int x, int z);
+    }
+
+    private static final int MAX_STRIP = 7;
+
+    /**
+     * On narrow, low gravel strips let the meadow reach the water in stretches.
+     * Read only the authored cover, including across chunk boundaries. A strip
+     * needs soil behind it and water on the opposite side of the same transect.
+     */
+    static BankCover stripCover(int x, int z, BankProfile bank) {
+        int nearestWater = MAX_STRIP + 1;
+        for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                if (dx == 0 && dz == 0) continue;
+                // Skip extensive gravel flats and small detached islands cheaply.
+                BankCover far = bank.at(x + dx * MAX_STRIP, z + dz * MAX_STRIP);
+                if (far == BankCover.GRAVEL || far == BankCover.WATER) continue;
+                int land = 1;
+                BankCover backing = bank.at(x + dx, z + dz);
+                while (backing == BankCover.GRAVEL && land < MAX_STRIP) {
+                    land++;
+                    backing = bank.at(x + dx * land, z + dz * land);
+                }
+                if (backing != BankCover.SOIL) continue;
+                for (int d = 1; d + land - 1 <= MAX_STRIP && d < nearestWater; d++) {
+                    BankCover cover = bank.at(x - dx * d, z - dz * d);
+                    if (cover == BankCover.WATER) nearestWater = d;
+                    if (cover != BankCover.GRAVEL) break;
+                }
+            }
+        }
+        if (nearestWater > MAX_STRIP) return BankCover.OTHER;
+        double width = 0.65D + 2.4D * noise(x, z, 11.0D, 0x32e39b705cb92da1L)
+                + 1.45D * noise(x + z, z - x, 8.0D, 0x15ac34d26e7b809fL);
+        return nearestWater > width ? BankCover.SOIL : BankCover.GRAVEL;
     }
 
     /**
@@ -87,7 +129,7 @@ public final class GensokyoRiverbed {
         return 0;
     }
 
-    private static double noise(int x, int z, double scale, long salt) {
+    static double noise(int x, int z, double scale, long salt) {
         double px = x / scale;
         double pz = z / scale;
         int x0 = (int) Math.floor(px);

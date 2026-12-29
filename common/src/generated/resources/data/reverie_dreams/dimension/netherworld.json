@@ -1,0 +1,16 @@
+{
+  "type": "reverie_dreams:netherworld",
+  "generator": {
+    "type": "reverie_dreams:netherworld",
+    "biome_source": {
+      "bamboo": "reverie_dreams:netherworld/bamboo",
+      "butterfly": "reverie_dreams:netherworld/butterfly",
+      "cherry": "reverie_dreams:netherworld/cherry",
+      "graves": "reverie_dreams:netherworld/graves",
+      "lake": "reverie_dreams:netherworld/lake",
+      "maple": "reverie_dreams:netherworld/maple",
+      "meadow": "reverie_dreams:netherworld/meadow",
+      "mist": "reverie_dreams:netherworld/mist"
+    }
+  }
+}

@@ -1,0 +1,134 @@
+import groovy.xml.XmlSlurper
+import java.nio.file.Files
+import java.time.Duration
+
+// Use Loom's test classpath without wiring a server (or a client) into every loader build.
+def testMod = 'reverie_dreams_board_client_test'
+def restartMod = 'reverie_dreams_restart_test'
+fabricApi.configureTests {
+    createSourceSet = true
+    modId = testMod
+    enableGameTests = false
+    enableClientGameTests = false
+}
+
+sourceSets.create('restartTest') {
+    compileClasspath += sourceSets.gametest.output + sourceSets.gametest.compileClasspath
+    runtimeClasspath += sourceSets.gametest.runtimeClasspath
+}
+loom.mods.create(restartMod) {
+    sourceSet sourceSets.restartTest
+}
+
+def selector = providers.gradleProperty('gameTestFilter').getOrElse('challenge_recovery_game_test_*')
+def projectPath = projectDir.toPath().toAbsolutePath().normalize()
+def defaultRoot = projectPath.root.toString().equalsIgnoreCase('E:/'.replace('/', File.separator))
+        ? 'E:/Temp/reverie-dreams-tests' : System.getProperty('java.io.tmpdir')
+def parent = rootProject.file(providers.gradleProperty('gameTestRoot').getOrElse(defaultRoot)).toPath().toAbsolutePath().normalize()
+def reports = layout.buildDirectory.dir('test-results/gameTest')
+def expected = ['shared_reward', 'settlement', 'challenge'].collect {
+    restartMod + ':resident_restart_game_test_' + it
+}.toSet()
+
+// A fresh directory belongs to this invocation only. Prepare and verify deliberately share it.
+def owned = [] as Set
+def completed = [] as Set
+def createRun = { String suite ->
+    def dir = parent.resolve("reverie-${suite}-${UUID.randomUUID()}")
+    def cleanup = tasks.register("clean${suite.capitalize()}World", Delete) {
+        onlyIf { owned.contains(dir) }
+        delete dir.toFile()
+        followSymlinks = false
+        doFirst {
+            if (dir.parent != parent || Files.isSymbolicLink(dir) ||
+                    dir.toRealPath().parent != parent.toRealPath()) {
+                throw new GradleException("Refusing to clean unexpected GameTest path: ${dir}")
+            }
+        }
+    }
+    return [dir: dir, cleanup: cleanup]
+}
+def normal = createRun('gameTest')
+def restart = createRun('restartTest')
+
+def registerServer = { String name, def run, String phase ->
+    boolean restarting = phase != null
+    def filter = restarting ? restartMod + ':*' : testMod + ':' + selector
+    def report = reports.get().file(name + '.xml').asFile
+    def sameVolume = projectPath.root == parent.root
+    loom.runs.create(name) {
+        server()
+        source(restarting ? 'restartTest' : 'gametest')
+        ideConfigGenerated(false)
+        // Loom resolves this value relative to the Fabric project directory.
+        if (sameVolume) runDir(projectPath.relativize(run.dir).toString())
+        property 'fabric-api.gametest'
+        property 'fabric-api.gametest.filter', filter
+        property 'fabric-api.gametest.report-file', report.absolutePath
+        if (restarting) property 'rd.restart.phase', phase
+    }
+    def task = tasks.named("run${name.capitalize()}", JavaExec) {
+        group = 'verification'
+        description = restarting ? "Run the ${phase} phase of restartGameTest." :
+                'Run server GameTests matching -PgameTestFilter=<test path glob>.'
+        dependsOn(restarting ? 'restartTestClasses' : 'gametestClasses')
+        finalizedBy run.cleanup
+        timeout = Duration.ofMinutes(20)
+        maxHeapSize = '4G'
+        doFirst {
+            if (!sameVolume) throw new GradleException('Set -PgameTestRoot to a temporary directory on the same drive as Fabric.')
+            if (!restarting && !(selector ==~ /[a-z0-9_.\/*?-]+/)) {
+                throw new GradleException('gameTestFilter must be a nonempty test path glob without a namespace.')
+            }
+            if (phase == 'VERIFY') {
+                if (!completed.contains('PREPARE')) throw new GradleException('A successful prepare JVM is required.')
+            } else {
+                Files.createDirectories(parent)
+                Files.createDirectory(run.dir)
+                owned.add(run.dir)
+            }
+            Files.createDirectories(report.parentFile.toPath())
+            Files.deleteIfExists(report.toPath())
+            if (phase == 'PREPARE') Files.deleteIfExists(new File(report.parentFile, 'restartVerify.xml').toPath())
+            logger.lifecycle("Fabric GameTest ${name} / ${filter} / ${run.dir}")
+            if (!restarting) logger.lifecycle('Restart-only cases excluded from this server. Use :fabric:restartGameTest to run both phases.')
+        }
+        doLast {
+            if (!report.isFile()) throw new GradleException("Missing GameTest report: ${report}")
+            def xml = new XmlSlurper().parse(report)
+            def cases = xml.depthFirst().findAll { it.name() == 'testcase' }
+            def names = cases.collect { it.@name.text() }
+            if (!names || cases.any { it.failure.size() || it.error.size() || it.skipped.size() }) {
+                throw new GradleException("Empty, failed or incomplete GameTest results: ${report}")
+            }
+            if (restarting) {
+                if (names.size() != expected.size() || names.toSet() != expected) {
+                    throw new GradleException("Expected ${expected}, got ${names} in ${report}")
+                }
+                completed.add(phase)
+            } else if (!names.every { it.startsWith(testMod + ':') }) {
+                throw new GradleException("Unexpected GameTest results: ${names}")
+            }
+            logger.lifecycle("Verified ${names.size()} cases in ${report}")
+        }
+    }
+    return task
+}
+
+registerServer('gameTest', normal, null)
+def prepare = registerServer('restartPrepare', restart, 'PREPARE')
+def verify = registerServer('restartVerify', restart, 'VERIFY')
+verify.configure { dependsOn prepare }
+restart.cleanup.configure { mustRunAfter verify }
+
+tasks.register('restartGameTest') {
+    group = 'verification'
+    description = 'Check quest, shared and challenge recovery across two server JVMs.'
+    dependsOn verify
+    doLast {
+        if (!completed.containsAll(['PREPARE', 'VERIFY'])) {
+            throw new GradleException('Restart validation incomplete. Both PREPARE and VERIFY must pass in this invocation.')
+        }
+        logger.lifecycle('Restart validation passed in both server JVMs.')
+    }
+}

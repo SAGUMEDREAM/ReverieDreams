@@ -57,6 +57,19 @@ public interface  WorldLang {
     }
 
     static void addPreset(TranslationBuilder builder, String locale) {
+        builder.add("reverie_dreams.tengu.role.guard", text(locale, "聚落警卫", "聚落警衛", "集落の警備員", "Settlement guard"));
+        builder.add("reverie_dreams.tengu.standing", text(locale, "天狗聚落关系：%s", "天狗聚落關係：%s", "天狗の集落との関係：%s", "Tengu settlement standing: %s"));
+        builder.add("reverie_dreams.tengu.refused", text(locale, "聚落仍在警戒，或你与天狗关系不佳，暂不接待。", "聚落仍在警戒，或你與天狗關係不佳，暫不接待。", "警戒中、または信頼が低いため、今は応対できません。", "Service unavailable while you are under alert or distrusted by the settlement."));
+        builder.add("reverie_dreams.tengu.talk.social", text(locale, "忙完了，一起聊聊今天山里的见闻吧。", "忙完了，一起聊聊今天山裡的見聞吧。", "一息ついて、今日の山の出来事でも話しましょう。", "A moment's rest. What happened around the mountain today?"));
+        builder.add("reverie_dreams.tengu.role.tavern", text(locale, "酒馆店主", "酒館店主", "酒場の店主", "Tavern keeper"));
+        builder.add("reverie_dreams.tengu.role.reporter", text(locale, "报社记者", "報社記者", "新聞記者", "Reporter"));
+        builder.add("reverie_dreams.tengu.role.shopkeeper", text(locale, "聚落商贩", "聚落商販", "集落の商人", "Shopkeeper"));
+        builder.add("reverie_dreams.tengu.role.resident", text(locale, "聚落居民", "聚落居民", "集落の住民", "Resident"));
+        builder.add("reverie_dreams.tengu.talk.guard", text(locale, "我在这里值勤，请沿街道通行。", "我在這裡值勤，請沿街道通行。", "ここで見張りをしています。道に沿って進んでください。", "I'm on duty here. Please keep to the streets."));
+        builder.add("reverie_dreams.tengu.talk.tavern", text(locale, "赶路辛苦了，营业时来喝一杯天狗踊吧。", "趕路辛苦了，營業時來喝一杯天狗踊吧。", "旅のお疲れに、開店中は天狗踊を一杯どうぞ。", "Long journey? Stop by for a Tengu Dance sake during opening hours."));
+        builder.add("reverie_dreams.tengu.talk.reporter", text(locale, "我正沿街采访。有什么山下的新鲜事吗？来，拍张照片！", "我正沿街採訪。有什麼山下的新鮮事嗎？來，拍張照片！", "街で取材中です。山の外のニュースは？一枚撮りましょう！", "I'm reporting around town. Any news from below the mountain? Let's take a photo!"));
+        builder.add("reverie_dreams.tengu.talk.shopkeeper", text(locale, "纸张已经备好了，开店后欢迎来看看。", "紙張已經備好了，開店後歡迎來看看。", "紙は用意できています。開店したらどうぞ。", "The paper is ready. Come browse when the shop opens."));
+        builder.add("reverie_dreams.tengu.talk.resident", text(locale, "我就住在附近。白天出来走走，天黑便回家。", "我就住在附近。白天出來走走，天黑便回家。", "この近くに住んでいます。昼は散歩して、夜には家へ帰ります。", "I live nearby. A walk in the daytime, then home for the night."));
         builder.add("reverie_dreams.settings.music",
                 text(locale, "NPC 音乐", "NPC 音樂", "NPC の音楽", "NPC music"));
         builder.add("reverie_dreams.settings.combat",
@@ -77,6 +90,23 @@ public interface  WorldLang {
                 text(locale, "画面页确认后保存；声音页修改后立即保存。", "畫面頁確認後儲存；聲音頁修改後立即儲存。", "表示設定は確定時、音声設定は変更時に保存します。", "Confirm visual changes to save them. Audio pages save changes immediately."));
         builder.add("reverie_dreams.settings.client.danmaku",
                 text(locale, "弹幕效果", "彈幕畫面設定", "弾幕の表示設定", "Danmaku visuals"));
+        builder.add("reverie_dreams.combat.camera", text(locale, "锁定镜头", "鎖定鏡頭", "ロックオン時のカメラ", "Lock-on camera"));
+        builder.add("reverie_dreams.combat.camera.free", text(locale, "自由镜头", "自由鏡頭", "自由", "Free"));
+        builder.add("reverie_dreams.combat.camera.soft", text(locale, "柔和跟随", "柔和跟隨", "画面端で追従", "Soft follow"));
+        builder.add("reverie_dreams.combat.camera.track", text(locale, "强制跟随", "強制跟隨", "常に追従", "Always follow"));
+        builder.add("reverie_dreams.combat.camera.hint", text(locale, "自由镜头只调整射向，柔和跟随在目标接近画面边缘时转向。STG 视角保持独立。", "自由鏡頭只調整射向，柔和跟隨在目標接近畫面邊緣時轉向。STG 視角保持獨立。", "自由では弾の向きだけを補正します。画面端で追従では目標が端に近づくと視点が動きます。STG 視点には影響しません。", "Free adjusts shots only. Soft follow turns near the edge of the screen. STG keeps its own view."));
+        builder.add("reverie_dreams.combat.cover", text(locale, "弹路受阻", "彈道受阻", "射線が遮られています", "Shot blocked"));
+        builder.add("reverie_dreams.combat.motion", text(locale, "冲刺视野与重击震动", "衝刺視野與重擊震動", "ダッシュの視野変化と強打の揺れ", "Dash FOV and impact shake"));
+        builder.add("reverie_dreams.combat.flash", text(locale, "符卡暗幕与受击闪光", "符卡暗幕與受擊閃光", "宣言時の暗転と被弾フラッシュ", "Spell dimming and damage flashes"));
+        builder.add("reverie_dreams.combat.friendly", text(locale, "友方弹幕可见度 (%)", "友方彈幕可見度 (%)", "味方弾の視認性 (%)", "Friendly shot visibility (%)"));
+        builder.add("reverie_dreams.combat.trails", text(locale, "敌弹描边与高速拖尾", "敵彈描邊與高速拖尾", "敵弾の縁取りと残像", "Enemy outlines and fast shot trails"));
+        builder.add("reverie_dreams.combat.focus", text(locale, "密集弹幕时淡化自身", "密集彈幕時淡化自身", "弾幕が濃い時に自機を薄く表示", "Fade player in dense fire"));
+        builder.add("reverie_dreams.combat.dash_blocked", text(locale, "暂时无法冲刺", "暫時無法衝刺", "今はダッシュできません", "Cannot dash right now"));
+        builder.add("reverie_dreams.combat.air", text(locale, "落地后恢复空中冲刺", "落地後恢復空中衝刺", "着地で空中ダッシュ回復", "Land to restore air dashes"));
+        builder.add("reverie_dreams.combat.obscured", text(locale, "目标被遮挡", "目標被遮擋", "ターゲットが見えません", "Target obscured"));
+        builder.add("reverie_dreams.combat.captured", text(locale, "符卡收取成功", "符卡收取成功", "スペルカード取得", "Spell Card Captured"));
+        builder.add("reverie_dreams.combat.cleared", text(locale, "符卡挑战通过", "符卡挑戰通過", "スペルチャレンジ成功", "Spell Challenge Cleared"));
+        builder.add("reverie_dreams.combat.result", text(locale, "%1$s 分   擦弹 %2$s   精准 %3$s   受击 %4$s", "%1$s 分   擦彈 %2$s   精準 %3$s   受擊 %4$s", "%1$s 点   グレイズ %2$s   精密 %3$s   被弾 %4$s", "%1$s pts   Graze %2$s   Precise %3$s   Hits %4$s"));
         builder.add("reverie_dreams.radio.disabled_hint",
                 text(locale, "唱片机已启动；请在模组设置 → 画面与声音 → 网络电台开启本机播放。", "唱片機已啟動；請在模組設定 → 個人設定 → 網路電台開啟本機播放。", "レコードプレーヤーが起動しています。MOD 設定 → 個人設定 → ネットラジオで再生を有効にしてください。", "A record player is active. Enable playback in Mod settings → Personal settings → Internet radio."));
         builder.add("reverie_dreams.fumo.audio.title",
@@ -171,8 +201,10 @@ public interface  WorldLang {
                 text(locale, "餐厅与生产", "餐廳與生產", "飲食店と生産", "Dining & production"));
         builder.add("reverie_dreams.settings.companions",
                 text(locale, "战斗与音乐", "戰鬥與音樂", "戦闘と音楽", "Combat & music"));
-        builder.add("reverie_dreams.settings.maintenance",
-                text(locale, "高级设置", "進階維護", "高度な管理", "Advanced maintenance"));
+        builder.add("reverie_dreams.settings.advanced",
+                text(locale, "高级设置", "進階設定", "高度な設定", "Advanced settings"));
+
+
         builder.add("reverie_dreams.settings.invalid",
                 text(locale, "配置异常，已停用", "設定異常，已停用", "設定エラーのため無効", "Disabled due to invalid configuration"));
         builder.add("reverie_dreams.settings.ai.info",

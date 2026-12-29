@@ -1,0 +1,51 @@
+{
+  "core": {
+    "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "output": {
+    "components": {
+      "minecraft:dyed_color": 14586283,
+      "minecraft:item_name": {
+        "translate": "reverie_dreams.kaikidan_role_card"
+      },
+      "reverie_dreams:role_card_id": "reverie_dreams:kaikidan"
+    },
+    "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "slots": [
+    {
+      "count": 14,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 15,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 12,
+      "id": "minecraft:crying_obsidian"
+    },
+    {
+      "count": 16,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 18,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 28,
+      "id": "minecraft:glowstone_dust"
+    },
+    {
+      "count": 19,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 20,
+      "id": "reverie_dreams:power"
+    }
+  ]
+}

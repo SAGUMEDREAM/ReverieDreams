@@ -1,0 +1,39 @@
+{
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "objectives": {
+    "type": "all",
+    "children": [
+      {
+        "type": "count",
+        "amount": 1,
+        "event": "dialogue",
+        "id": "reverie_dreams:lunar_city/drill_guard",
+        "target": "reverie_dreams:lunar_city/drill_guard"
+      },
+      {
+        "type": "count",
+        "amount": 1,
+        "event": "dialogue",
+        "id": "reverie_dreams:lunar_city/drill_vendor",
+        "target": "reverie_dreams:lunar_city/drill_vendor"
+      }
+    ]
+  },
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 3,
+      "item": "reverie_dreams:cuisine/mochi"
+    },
+    {
+      "amount": 6,
+      "item": "reverie_dreams:copper_coin"
+    }
+  ],
+  "title": "月兔集训"
+}

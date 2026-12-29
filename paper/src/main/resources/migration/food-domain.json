@@ -307,7 +307,7 @@
       "nativeSaturation": 8.0,
       "nativeConsumableEffects": []
     },
-    "reverie_dreams:ingredient/bamboo_shoots": {
+    "reverie_dreams:large_bamboo_shoot": {
       "category": "ingredient",
       "foodProperties": [
         "reverie_dreams:vegetarian",
@@ -318,7 +318,7 @@
       "extraNutrition": 0,
       "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/butter": {
@@ -4519,7 +4519,7 @@
         "minecraft:red_mushroom",
         "minecraft:brown_mushroom",
         "reverie_dreams:ingredient/truffle",
-        "reverie_dreams:ingredient/bamboo_shoots",
+        "reverie_dreams:large_bamboo_shoot",
         "reverie_dreams:ingredient/cucumber",
         "reverie_dreams:ingredient/chestnut",
         "reverie_dreams:ingredient/toon",
@@ -4766,7 +4766,7 @@
       "items": [
         "reverie_dreams:ingredient/tofu",
         "reverie_dreams:ingredient/dew",
-        "reverie_dreams:ingredient/bamboo_shoots",
+        "reverie_dreams:large_bamboo_shoot",
         "reverie_dreams:ingredient/moonflower",
         "reverie_dreams:ingredient/cucumber",
         "reverie_dreams:ingredient/twin_lotus",
@@ -6579,7 +6579,7 @@
       "minecraft:pufferfish",
       "minecraft:pumpkin",
       "minecraft:red_mushroom",
-      "reverie_dreams:ingredient/bamboo_shoots",
+      "reverie_dreams:large_bamboo_shoot",
       "reverie_dreams:ingredient/black_pork",
       "reverie_dreams:ingredient/black_salt",
       "reverie_dreams:ingredient/broccoli",
@@ -6672,6 +6672,7 @@
     }
   },
   "aliases": {
+    "reverie_dreams:ingredient/bamboo_shoots": "reverie_dreams:large_bamboo_shoot",
     "reverie_dreams:food/seafood_miso_soup": "reverie_dreams:cuisine/seafood_miso_soup",
     "reverie_dreams:food/tofu_miso": "reverie_dreams:cuisine/tofu_miso",
     "reverie_dreams:food/strength_soup": "reverie_dreams:cuisine/strength_soup",

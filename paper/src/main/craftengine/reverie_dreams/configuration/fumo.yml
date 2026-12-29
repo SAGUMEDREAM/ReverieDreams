@@ -1755,7 +1755,7 @@ items:
       - reverie_dreams:fumo
     data:
       item_name: <!i><lang:block.reverie_dreams.fumo.mcky>
-    model: reverie_dreams:block/fumo/mcky
+    model: reverie_dreams:block/fumo/chimata
     behavior:
       type: furniture_item
       rules:
@@ -2287,7 +2287,7 @@ items:
       - reverie_dreams:fumo
     data:
       item_name: <!i><lang:block.reverie_dreams.fumo.new_reimu>
-    model: reverie_dreams:block/fumo/new_reimu
+    model: reverie_dreams:block/fumo/reimu
     behavior:
       type: furniture_item
       rules:

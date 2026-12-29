@@ -308,6 +308,7 @@ public final class GensokyoMapInstaller {
                 generator.authoredStructures(level).finishReady(System.nanoTime() + BATCH_BUDGET_NANOS);
                 generator.authoredStructures(level).tickAdventure();
                 generator.authoredStructures(level).tickLivestock();
+                generator.authoredStructures(level).tickTenguSettlementResidents();
             } catch (Exception error) {
                 LOGGER.error("Could not finalize fixed structure decoration", error);
             }

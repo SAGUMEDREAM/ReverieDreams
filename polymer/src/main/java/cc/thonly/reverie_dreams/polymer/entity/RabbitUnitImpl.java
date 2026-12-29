@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.polymer.entity;
 
 import cc.thonly.reverie_dreams.entity.RabbitUnit;
+import cc.thonly.reverie_dreams.entity.LunarRabbit;
 import cc.thonly.reverie_dreams.entity.variant.RabbitUnitAppearance;
 import cc.thonly.reverie_dreams.entity.variant.RabbitUnitAction;
 import cc.thonly.reverie_dreams.entity.variant.WalkingLegs;
@@ -22,6 +23,7 @@ public final class RabbitUnitImpl implements AnimatedEntity, PolymerHolderEntity
     private final RabbitUnit source;
     private EquippedHumanoidHolder<RabbitUnit, RabbitUnitImpl> holder;
     private RabbitUnitAppearance appearance;
+    private int outfit;
     private RabbitUnitAction action;
     private String animation;
     private int revision = -1;
@@ -40,17 +42,24 @@ public final class RabbitUnitImpl implements AnimatedEntity, PolymerHolderEntity
         this.updateAnimation();
         this.updateFrame();
     }
+    private int currentOutfit() {
+        return source instanceof LunarRabbit rabbit ? rabbit.outfit() : -1;
+    }
+
     private void createHolder() {
         this.appearance = RabbitUnitAppearance.of(this.source.getSkinType().getId());
-        this.holder = new RabbitUnitEquipmentHolder<>(this.source, this, PolymerEntityHelper.getRabbitUnitModel(this.appearance));
+        this.outfit = currentOutfit();
+        var model = outfit < 0 ? PolymerEntityHelper.getRabbitUnitModel(appearance) : PolymerEntityHelper.getLunarOutfit(outfit);
+        this.holder = new RabbitUnitEquipmentHolder<>(this.source, this, model);
         TickHolderEntity.addElementBind(this.source, this.holder);
         EntityAttachment.ofTicking(this.holder, this.source);
         this.action = null;
+        this.animation = null;
         this.walkingLegs = false;
     }
     @Override public void onTick() {
         if (this.holder == null) return;
-        if (this.appearance != RabbitUnitAppearance.of(this.source.getSkinType().getId())) {
+        if (outfit != currentOutfit() || outfit < 0 && appearance != RabbitUnitAppearance.of(source.getSkinType().getId())) {
             this.holder.destroy();
             this.createHolder();
         }

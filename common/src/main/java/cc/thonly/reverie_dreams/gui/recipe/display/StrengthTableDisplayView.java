@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.gui.recipe.display;
 
+import cc.thonly.reverie_dreams.recipe.view.StrengthTablePreview;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.gui.recipe.GuiOpeningPrevCallback;
 import cc.thonly.reverie_dreams.recipe.entry.StrengthTableRecipe;
@@ -58,6 +59,9 @@ public class StrengthTableDisplayView extends SimpleGui implements DisplayView {
         this.setSlot(2, new GuiElementBuilder(this.getValue().getMainItem().build()));
         this.setSlot(3, new GuiElementBuilder(this.getValue().getOffItem().build()));
         this.setSlot(6, new GuiElementBuilder(this.getValue().getOutput().build()));
+        var preview = StrengthTablePreview.of(value, player.clientInformation().language().startsWith("zh"));
+        if (!preview.costIcon().isEmpty()) this.setSlot(0, new GuiElementBuilder(preview.costIcon()));
+        if (!preview.returned().isEmpty()) this.setSlot(7, new GuiElementBuilder(preview.returned()));
         this.setSlot(8, new GuiElementBuilder(RDGuiPlaceholderItems.CLOSE.asItem()).setCallback(this::back));
     }
 

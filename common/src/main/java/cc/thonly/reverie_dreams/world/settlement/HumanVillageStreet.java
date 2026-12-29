@@ -130,7 +130,7 @@ public final class HumanVillageStreet {
                 && state.residents.stream().noneMatch(r -> r.home.equals(human.residenceBed()))
                 && level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator) {
             var structures = generator.prepareAuthoredStructures(level);
-            if (structures.isDone() && structures.join().humanResidenceAt(human.residenceBed())
+            if (structures.isDone() && !structures.isCompletedExceptionally() && structures.join().humanResidenceAt(human.residenceBed())
                     && (state.carrier() != null || reachableCarrier(level, state, human, shop))) register(state, human);
         }
     }

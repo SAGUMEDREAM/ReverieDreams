@@ -1,0 +1,128 @@
+{
+  "format": 1,
+  "text_hash_line_endings": "LF",
+  "editor": "Blockbench 5.2.4",
+  "geometry_codec": "bedrock",
+  "models": [
+    {
+      "model": "crow_tengu_female_reporter",
+      "source": "tools/model-authoring/tengu/crow_tengu_female_reporter.bbmodel",
+      "source_sha256": "19261ef1b87693e2b6f7f95ba852b1bdd348e9bbf13cb9867c8e532123dca34a",
+      "geometry": {
+        "path": "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/crow_tengu_female_reporter.geo.json",
+        "sha256": "81aa29c6367910264116e913406d079da1e8fd3c6031ab8ed8da6c765ee63d58"
+      },
+      "texture": {
+        "path": "common/src/main/resources/assets/reverie_dreams/textures/entity/crow_tengu_female_reporter.png",
+        "sha256": "080253352eb211cc00a37566c0a8a35b6ecb4c76705ec45badff2f265eb99c1b"
+      },
+      "animation": "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/crow_tengu_female_01.animation.json",
+      "bones": 20,
+      "cubes": 81,
+      "polymer_model": {
+        "path": "polymer/src/main/resources/model/reverie_dreams/crow_tengu_female_reporter.bbmodel",
+        "sha256": "19261ef1b87693e2b6f7f95ba852b1bdd348e9bbf13cb9867c8e532123dca34a"
+      }
+    },
+    {
+      "model": "crow_tengu_female_resident",
+      "source": "tools/model-authoring/tengu/crow_tengu_female_resident.bbmodel",
+      "source_sha256": "9facf207238bf147603e58490a68a880baa49087723811451b28a007753b8d9f",
+      "geometry": {
+        "path": "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/crow_tengu_female_resident.geo.json",
+        "sha256": "e4ab4fb3d5185e860f157da9455e01d9d23dd087a97148d729bc73df14204d0c"
+      },
+      "texture": {
+        "path": "common/src/main/resources/assets/reverie_dreams/textures/entity/crow_tengu_female_resident.png",
+        "sha256": "e817a599bb99709a32d0a3e3b2deed3662d7098f82ac24fa6a89c65b9a70945e"
+      },
+      "animation": "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/crow_tengu_female_01.animation.json",
+      "bones": 20,
+      "cubes": 82,
+      "polymer_model": {
+        "path": "polymer/src/main/resources/model/reverie_dreams/crow_tengu_female_resident.bbmodel",
+        "sha256": "9facf207238bf147603e58490a68a880baa49087723811451b28a007753b8d9f"
+      }
+    },
+    {
+      "model": "crow_tengu_female_shopkeeper",
+      "source": "tools/model-authoring/tengu/crow_tengu_female_shopkeeper.bbmodel",
+      "source_sha256": "1b78504f1e1e8260cf2814048a6162ab4f94d030379a3228049d4724c560f004",
+      "geometry": {
+        "path": "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/crow_tengu_female_shopkeeper.geo.json",
+        "sha256": "3413d78407c58f3efabdd6a2a20709156e0a878d21cc43aa7d59af0c19d32d00"
+      },
+      "texture": {
+        "path": "common/src/main/resources/assets/reverie_dreams/textures/entity/crow_tengu_female_shopkeeper.png",
+        "sha256": "1c6de73cc9c26fb20487767b00e017eee9a076257fe502ce1e5c1308e62c3d62"
+      },
+      "animation": "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/crow_tengu_female_01.animation.json",
+      "bones": 20,
+      "cubes": 83,
+      "polymer_model": {
+        "path": "polymer/src/main/resources/model/reverie_dreams/crow_tengu_female_shopkeeper.bbmodel",
+        "sha256": "1b78504f1e1e8260cf2814048a6162ab4f94d030379a3228049d4724c560f004"
+      }
+    },
+    {
+      "model": "crow_tengu_female_tavern",
+      "source": "tools/model-authoring/tengu/crow_tengu_female_tavern.bbmodel",
+      "source_sha256": "8a2b8947c3105b19c85923f658043c753062e9f0b287df25c2fd5eb8bab04ca8",
+      "geometry": {
+        "path": "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/crow_tengu_female_tavern.geo.json",
+        "sha256": "a4af1144fd6bf17b52a8c0744e24b2169f6416b6e2d906b1089f5bc37c3c5d94"
+      },
+      "texture": {
+        "path": "common/src/main/resources/assets/reverie_dreams/textures/entity/crow_tengu_female_tavern.png",
+        "sha256": "47102a9160dd69775ee7b6c3168ece44cbf799edde025970e5d2f1d914122d7a"
+      },
+      "animation": "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/crow_tengu_female_01.animation.json",
+      "bones": 20,
+      "cubes": 84,
+      "polymer_model": {
+        "path": "polymer/src/main/resources/model/reverie_dreams/crow_tengu_female_tavern.bbmodel",
+        "sha256": "8a2b8947c3105b19c85923f658043c753062e9f0b287df25c2fd5eb8bab04ca8"
+      }
+    },
+    {
+      "model": "white_wolf_tengu_female_guard",
+      "source": "tools/model-authoring/tengu/white_wolf_tengu_female_guard.bbmodel",
+      "source_sha256": "9e0cb420fc777172030ec34cacdab8d97db54f30959b1a54a55c72032ddc9ab7",
+      "geometry": {
+        "path": "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/white_wolf_tengu_female_guard.geo.json",
+        "sha256": "b62bb0539190d247fb539e357dec95c4933e0d52d87690b77862cdf5112ccc26"
+      },
+      "texture": {
+        "path": "common/src/main/resources/assets/reverie_dreams/textures/entity/white_wolf_tengu_female_guard.png",
+        "sha256": "94b3764f1ecc525d3238cdce451f3f17ea7fb24e1d7b8a0af9a92093e7fdacd0"
+      },
+      "animation": "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/white_wolf_tengu_female_01.animation.json",
+      "bones": 17,
+      "cubes": 63,
+      "polymer_model": {
+        "path": "polymer/src/main/resources/model/reverie_dreams/white_wolf_tengu_female_guard.bbmodel",
+        "sha256": "9e0cb420fc777172030ec34cacdab8d97db54f30959b1a54a55c72032ddc9ab7"
+      }
+    },
+    {
+      "model": "white_wolf_tengu_female_resident",
+      "source": "tools/model-authoring/tengu/white_wolf_tengu_female_resident.bbmodel",
+      "source_sha256": "ce03c9499903796d7194f77c177b79f2d5152668dd82ed8a9b0f5fed35324883",
+      "geometry": {
+        "path": "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/white_wolf_tengu_female_resident.geo.json",
+        "sha256": "9cfcf47a3ad1ff34f5943d489c0e4bc3c3ab50f43095e36f11aa2ee4c2807c84"
+      },
+      "texture": {
+        "path": "common/src/main/resources/assets/reverie_dreams/textures/entity/white_wolf_tengu_female_resident.png",
+        "sha256": "f89ec8288c4e7ff7dc4e764a285629f63e872517d37ecfbe4ee258ccbf4bcaf7"
+      },
+      "animation": "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/white_wolf_tengu_female_01.animation.json",
+      "bones": 17,
+      "cubes": 63,
+      "polymer_model": {
+        "path": "polymer/src/main/resources/model/reverie_dreams/white_wolf_tengu_female_resident.bbmodel",
+        "sha256": "ce03c9499903796d7194f77c177b79f2d5152668dd82ed8a9b0f5fed35324883"
+      }
+    }
+  ]
+}

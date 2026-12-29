@@ -66,12 +66,15 @@ public class NPCFishingHookRenderer extends EntityRenderer<NPCFishingHook, Fishi
     }
 
     public static HumanoidArm getHoldingArm(BaseNPCLikeEntity owner) {
+        if (owner instanceof cc.thonly.reverie_dreams.entity.HumanEntity human
+                && human.workTool().is(net.minecraft.world.item.Items.FISHING_ROD)) return owner.getMainArm();
         return owner.getMainHandItem().getItem() instanceof FishingRodItem ? owner.getMainArm() : owner.getMainArm().getOpposite();
     }
 
     private Vec3 getHandPos(BaseNPCLikeEntity owner, float swing, float partialTicks) {
         int invert = getHoldingArm(owner) == HumanoidArm.RIGHT ? 1 : -1;
-        if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson()) {
+        if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson()
+                && !(owner instanceof cc.thonly.reverie_dreams.entity.HumanEntity)) {
             float fov = (float) (Integer) this.entityRenderDispatcher.options.fov().get();
             double viewBobbingScale = (double) VIEW_BOBBING_SCALE / (double) fov;
             Vec3 viewVec = null;

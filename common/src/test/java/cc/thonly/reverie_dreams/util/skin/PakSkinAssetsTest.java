@@ -8,11 +8,13 @@ import cc.thonly.reverie_dreams.client.pak.SkinPackManifest;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageInputStream;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -36,21 +38,24 @@ class PakSkinAssetsTest {
         }
         var container = ClassResourceSource.of(PakSkinPacks.class);
         SkinPackManifest catalog = SkinCatalog.load(container::open, new NativePak(container));
-        int decoded = 0;
+        assertEquals(280, expected.size());
         for (SkinPackManifest.Entry entry : catalog.entries().values()) {
             String resource = entry.asset().resource();
             if (!resource.startsWith(SKIN_PREFIX) || !resource.endsWith(".png")) continue;
             String skin = resource.substring(SKIN_PREFIX.length(), resource.length() - 4);
             byte[] actual = PakSkinAssets.decrypt(skin).orElseThrow(() -> new AssertionError("Missing PAK skin " + skin));
-            String sha256 = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(actual));
-            assertEquals(expected.get(skin), sha256, skin);
-            var image = ImageIO.read(new ByteArrayInputStream(actual));
-            assertEquals(64, image.getWidth(), skin);
-            assertEquals(64, image.getHeight(), skin);
-            decoded++;
+            try {
+                String sha256 = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(actual));
+                assertEquals(expected.remove(skin), sha256, skin);
+                var image = ImageIO.read(new MemoryCacheImageInputStream(new ByteArrayInputStream(actual)));
+                assertNotNull(image, skin);
+                assertEquals(64, image.getWidth(), skin);
+                assertEquals(64, image.getHeight(), skin);
+            } finally {
+                Arrays.fill(actual, (byte) 0);
+            }
         }
-        assertEquals(123, decoded);
-        assertEquals(123, expected.size());
+        assertTrue(expected.isEmpty(), () -> "Missing PAK skins " + expected.keySet());
     }
 
     @Test void unlistedSkinHasNoEncryptedSource() throws Exception {

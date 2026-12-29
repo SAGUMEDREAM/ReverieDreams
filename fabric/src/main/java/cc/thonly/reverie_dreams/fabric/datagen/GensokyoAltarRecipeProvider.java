@@ -52,6 +52,7 @@ public class GensokyoAltarRecipeProvider extends AbstractRecipeTypeProvider {
         AltarArtifactRecipes.generate(this);
         AltarWeaponRecipes.generate(this);
         AltarEquipmentRecipes.generate(this);
+        AltarAdornmentRecipes.generate(this);
     }
 
     private void configuredRoleCardRecipe() { AltarRoleCardRecipes.generate(this); }

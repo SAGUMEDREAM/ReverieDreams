@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.polymer.helper;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.data.skin.SkinType;
 import cc.thonly.reverie_dreams.entity.aquatic.AquaticSpecies;
 import cc.thonly.reverie_dreams.registry.content.entity.RDAquaticEntities;
 import cc.thonly.reverie_dreams.entity.variant.GensokyoFairySkin;
@@ -36,6 +37,7 @@ import java.util.function.Function;
 public class PolymerEntityHelper {
     public static final Map<EntityType<? extends Entity>, Function<? extends Entity, PolymerEntity>> ENTITY_TYPE_FUNCTION_MAP = new HashMap<>();
     public static final WeakHashMap<Entity, ItemDisplayElement> POLYMER_PLAYER_ELEMENTS = new WeakHashMap<>();
+    public static final WeakHashMap<Entity, SkinType> PLAYER_SKINS = new WeakHashMap<>();
     private static final ServerEntityHolderQueue HOLD_RENDER_QUEUE = new ServerEntityHolderQueue();
     public static final Model YOUSEI_WING_MODEL = ModelUtil.loadBBModel(ReverieDreams.id("yousei_wing"));
     public static final Model HAIRBALL_MODEL = ModelUtil.loadBBModel(ReverieDreams.id("hairball"));
@@ -50,6 +52,7 @@ public class PolymerEntityHelper {
     private static final Map<GensokyoFairyAppearance, Model> FAIRY_APPEARANCES = createFairyAppearances();
     private static final Map<OniAppearance, Model> ONI_MODELS = createOniModels();
     private static final Map<RabbitUnitAppearance, Model> RABBIT_UNIT_MODELS = createRabbitUnitModels();
+    private static final List<Model> LUNAR_OUTFITS = LunarRabbitModels.load();
     private static final Map<Identifier, Model> FOREST_YOUKAI_MODELS = createForestYoukaiModels();
     private static final Map<Identifier, ForestYoukaiPoseMixer> FOREST_YOUKAI_POSES = new HashMap<>();
 
@@ -86,6 +89,8 @@ public class PolymerEntityHelper {
     }
 
     public static Model getRabbitUnitModel(RabbitUnitAppearance appearance) { return RABBIT_UNIT_MODELS.get(appearance); }
+
+    public static Model getLunarOutfit(int outfit) { return LUNAR_OUTFITS.get(outfit); }
 
     private static Map<OniAppearance, Model> createOniModels() {
         Map<OniAppearance, Model> models = new EnumMap<>(OniAppearance.class);
@@ -133,9 +138,11 @@ public class PolymerEntityHelper {
         for (var species : AquaticSpecies.values()) {
             registerOverlay(RDAquaticEntities.type(species).value(), CuisineAquaticImpl::new);
         }
+        registerOverlay(RDEntityTypes.SEAT.value(), seat -> context -> EntityType.BLOCK_DISPLAY);
         registerOverlay(RDEntityTypes.CUSHION_SEAT.value(), seat -> context -> EntityType.BLOCK_DISPLAY);
+        registerOverlay(RDEntityTypes.DREAM_COCOON.value(), DreamCocoonImpl::new);
         registerOverlay(RDEntityTypes.NIGHTMARE_GUARDIAN.value(), guardian -> context -> EntityType.SKELETON);
-        registerOverlay(RDEntityTypes.GENSOKYO_NPC.value(), resident -> context -> EntityType.VILLAGER);
+        registerOverlay(RDEntityTypes.GENSOKYO_NPC.value(), ResidentImpl::new);
         registerOverlay(RDEntityTypes.NPC_PROTOTYPE_TARGET.value(), target -> context -> EntityType.ARMOR_STAND);
         registerOverlay(RDEntityTypes.SUNFLOWER_YOUSEI.value(), SunflowerYouseiImpl::new);
         registerOverlay(RDEntityTypes.YOUSEI.value(), YouseiImpl::new);
@@ -176,11 +183,14 @@ public class PolymerEntityHelper {
         registerOverlay(RDEntityTypes.MUSHROOM_MONSTER.value(), MushroomMonsterImpl::new);
         registerOverlay(RDEntityTypes.WILD_PIG.value(), WildPigImpl::new);
         registerOverlay(RDEntityTypes.WAGYU.value(), wagyu -> context -> EntityType.COW);
-        registerOverlay(RDEntityTypes.HUMAN.value(), NPCImpl::new);
+        registerOverlay(RDEntityTypes.HUMAN.value(), ResidentImpl::new);
+        registerOverlay(RDEntityTypes.LUNARIAN.value(), ResidentImpl::new);
+        registerOverlay(RDEntityTypes.OLD_CAPITAL_RESIDENT.value(), ResidentImpl::new);
         registerOverlay(RDEntityTypes.TAVERN_VILLAGER.value(), VillagerImpl::new);
         registerOverlay(RDEntityTypes.SCARECROW.value(), ScarecrowImpl::new);
         registerOverlay(RDEntityTypes.UFO.value(), UfoImpl::new);
         registerOverlay(RDEntityTypes.RABBIT_UNIT.value(), RabbitUnitImpl::new);
+        registerOverlay(RDEntityTypes.LUNAR_RABBIT.value(), RabbitUnitImpl::new);
         registerOverlay(RDEntityTypes.ONI.value(), OniImpl::new);
         registerOverlay(RDEntityTypes.WHITE_WOLF_TENGU.value(), TenguImpl::new);
         registerOverlay(RDEntityTypes.CROW_TENGU.value(), TenguImpl::new);
@@ -207,6 +217,7 @@ public class PolymerEntityHelper {
     }
 
     public static void releasePlayerElement(Entity entity) {
+        PLAYER_SKINS.remove(entity);
         var element = POLYMER_PLAYER_ELEMENTS.remove(entity);
         if (element == null) return;
         VirtualEntityUtils.removeVirtualPassenger(entity, element.getEntityId());

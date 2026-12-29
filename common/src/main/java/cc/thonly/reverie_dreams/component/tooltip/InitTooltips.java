@@ -12,6 +12,9 @@ import cc.thonly.reverie_dreams.item.beverage.BeverageSpecialEffects;
 import cc.thonly.reverie_dreams.item.base.RoleCard;
 import cc.thonly.reverie_dreams.item.danmaku.AbstractDanmakuItem;
 import cc.thonly.reverie_dreams.item.danmaku.CombatTechniqueItem;
+import cc.thonly.reverie_dreams.item.danmaku.DanmakuItem;
+import cc.thonly.reverie_dreams.item.weapon.WeaponMaintenance;
+import cc.thonly.reverie_dreams.recipe.view.StrengthTablePreview;
 import cc.thonly.reverie_dreams.item.danmaku.SpellcardItem;
 import cc.thonly.reverie_dreams.item.prop.Cheque;
 import cc.thonly.reverie_dreams.item.prop.FumoLicenseItem;
@@ -103,6 +106,7 @@ public class InitTooltips {
     public static void bootstrap() {
         registerTooltip(InitTooltips::appendItemDescription);
         registerTooltip(InitTooltips::appendItemDescriptionForDetail);
+        registerTooltip(InitTooltips::appendMaintenance);
         registerTooltip(InitTooltips::appendDanmakuTooltip);
         registerTooltip(InitTooltips::appendDanmakuShapeTooltip);
         registerTooltip(InitTooltips::appendDrinkItemTooltip);
@@ -182,6 +186,53 @@ public class InitTooltips {
         for (String line : list) {
             consumer.accept(Component.translatable(line));
         }
+    }
+
+    public static void appendMaintenance(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                         Player player, Consumer<Component> lines, TooltipFlag flag) {
+        var bound = stack.get(RDDataComponentTypes.BOUND_DANMAKU.value());
+        boolean weapon = WeaponMaintenance.canRepair(stack.getItem());
+        if (bound == null && !weapon && !(stack.getItem() instanceof DanmakuItem)) return;
+        var client = SafeClientAccess.safeClientAccess();
+        boolean zh = client.usesChinese();
+        boolean urgent = false;
+        if ((weapon || bound != null) && stack.isDamageableItem()) {
+            lines.accept(remaining(stack, zh ? "本体耐久 " : "Durability "));
+            if (stack.isBroken()) {
+                urgent = true;
+                lines.accept(Component.literal(zh ? "已损坏，需修复" : "Broken, repair required").withStyle(ChatFormatting.RED));
+            }
+        }
+        var ammo = bound == null ? stack : bound.create();
+        if (ammo.getItem() instanceof DanmakuItem) {
+            var properties = ammo.get(RDDataComponentTypes.DANMAKU_PROPERTIES.value());
+            if (bound != null) {
+                lines.accept(Component.literal(zh ? "✦ 绑定弹幕 " : "✦ Bound ").append(ammo.getHoverName()).withStyle(ChatFormatting.AQUA));
+            }
+            if (properties != null && properties.infinite()) {
+                lines.accept(Component.literal(zh ? "剩余次数 ∞" : "Uses ∞").withStyle(ChatFormatting.GREEN));
+            } else {
+                lines.accept(remaining(ammo, zh ? "剩余次数 " : "Uses "));
+                if (ammo.isBroken()) {
+                    urgent = true;
+                    lines.accept(Component.literal(zh ? "弹幕耗尽，无法发射" : "Depleted, cannot fire").withStyle(ChatFormatting.RED));
+                }
+            }
+            if (bound != null) appendDanmakuTooltip(ammo, context, display, player, lines, flag);
+        }
+        if (urgent || client.isShiftDown()) {
+            lines.accept(RDBlocks.STRENGTH_TABLE.asBlock().getName().copy().withStyle(ChatFormatting.GOLD));
+            StrengthTablePreview.hints(lines, stack, zh);
+        } else if (ITEM_DESCRIPTION_FOR_DETAIL_RENDER_DATA.getOrDefault(stack.getItem(), List.of()).isEmpty()) {
+            lines.accept(Component.translatable(DETAIL_HINT).withStyle(ChatFormatting.DARK_GRAY));
+        }
+    }
+
+    private static Component remaining(ItemStack stack, String label) {
+        int max = stack.getMaxDamage();
+        int left = max - stack.getDamageValue();
+        return Component.literal(label + left + "/" + max)
+                .withStyle(left == 0 ? ChatFormatting.RED : left <= max / 5 ? ChatFormatting.YELLOW : ChatFormatting.GRAY);
     }
 
     public static void appendDanmakuTooltip(ItemStack itemStack, Item.TooltipContext context, TooltipDisplay display, Player player, Consumer<Component> consumer, TooltipFlag flag) {

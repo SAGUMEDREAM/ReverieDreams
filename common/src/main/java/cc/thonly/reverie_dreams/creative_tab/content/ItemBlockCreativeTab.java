@@ -12,6 +12,7 @@ import cc.thonly.reverie_dreams.registry.content.effect.RDPotions;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDMedicineItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDWorkshopItems;
+import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -57,6 +58,7 @@ public class ItemBlockCreativeTab implements ItemGroupContentHelper {
                 RDItems.RED_ORB, RDItems.YELLOW_ORB, RDItems.BLUE_ORB, RDItems.GREEN_ORB, RDItems.PURPLE_ORB,
                 RDItems.RAW_SILVER, RDItems.SILVER_INGOT, RDItems.SILVER_NUGGET, RDItems.WATERPROOF_LEATHER,
                 RDItems.DREAM_CRYSTAL_FRAGMENT, RDItems.NIGHTMARE_CRYSTAL,
+                RDItems.LANDER_PLANS, RDItems.LUNAR_LANDER,
                 RDItems.LUNAR_POWER_CELL, RDItems.LUNAR_SIGNAL_COIL, RDItems.LUNAR_SIGNAL_CRYSTAL,
                 RDWorkshopItems.DRIED_HERBS, RDWorkshopItems.HERBAL_POWDER,
                 RDItems.COPPER_COIN, RDItems.SILVER_COIN, RDItems.GOLD_COIN);
@@ -114,12 +116,13 @@ public class ItemBlockCreativeTab implements ItemGroupContentHelper {
 
         // Mod systems follow the source-related props, with travel and dream tools kept together.
         display(remaining, output::accept, RDItems.GUIDEBOOK, RDItems.GENSOKYO_COMPASS,
-                RDItems.GAP_BALL, RDItems.HAKUREI_RIBBON, RDItems.TENGU_CHARM, RDItems.GRAZE_BELL, RDItems.DREAM_STEP, RDItems.DIRECTED_DREAM_STEP,
+                RDItems.GAP_BALL, RDItems.DREAM_STEP, RDItems.DIRECTED_DREAM_STEP,
                 RDItems.DREAM_PILLOW, RDItems.DREAM_MIRROR, RDItems.DREAM_COCOON, RDItems.DREAM_SPOOL);
         display(remaining, output::accept, RDItems.ROLE_CARD, RDItems.ROLE_ARCHIVE, RDItems.SOUL_CARD, RDItems.FUMO_LICENSE,
                 RDItems.DANMAKU_SHAPE_CREATOR, RDItems.SPELL_CARD_TEMPLATE,
                 RDItems.CHEQUE, RDItems.SCARECROW, RDItems.SPEED_FEATHER,
                 RDItems.LOW_GRAVITY_BOOT, RDItems.CROWN_OF_THE_UNDERWORLD, RDItems.ONI_MASK, RDItems.BAD_APPLE);
+        display(remaining, output::accept, WingAccessory.BLANK);
         RDMedicineItems.ALL.forEach(item -> display(remaining, output::accept, item));
         for (var potion : RDPotions.POTIONS) {
             if (potion != RDPotions.ELIXIR_OF_LIFE_POTION && potion != RDPotions.ELIXIR_OF_LIFE_POTION_INF
@@ -161,6 +164,7 @@ public class ItemBlockCreativeTab implements ItemGroupContentHelper {
     private static Set<Item> collectItems() {
         Set<Item> excluded = new HashSet<>(DecorationCreativeTab.getItems());
         excluded.removeAll(DecorationCreativeTab.getLeaves());
+        excluded.addAll(AccessoryCreativeTab.getItems());
         excluded.addAll(KitchenwareCreativeTab.getItems());
         excluded.addAll(SeedCreativeTab.getItems());
         excluded.add(RDItems.SPELLCARD.asItem());

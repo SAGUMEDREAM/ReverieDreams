@@ -3,7 +3,8 @@
   "package": "cc.thonly.reverie_dreams.fabric.gametest.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "DreamTravelTestServerMixin"
+    "DreamTravelTestServerMixin",
+    "ChallengeWriteTestMixin"
   ],
   "injectors": {
     "defaultRequire": 1

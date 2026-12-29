@@ -28,6 +28,7 @@ import java.util.Map;
 public final class SettlementGroundNavigation extends GroundPathNavigation {
     private static final int MAX_LEG = 10;
     static final int MAX_LEG_SQR = MAX_LEG * MAX_LEG;
+    static final int RESIDENCE_RANGE = 48;
     private static final int SEARCH_DISTANCE = 12;
     private static final int SEARCH_PADDING = 8;
     private static final int FOLLOW_PADDING = 2;
@@ -62,7 +63,7 @@ public final class SettlementGroundNavigation extends GroundPathNavigation {
         int minY = Math.min(start.getY(), this.mob.getBlockY()), maxY = Math.max(start.getY(), this.mob.getBlockY());
         int minZ = Math.min(start.getZ(), this.mob.getBlockZ()), maxZ = Math.max(start.getZ(), this.mob.getBlockZ());
         for (BlockPos destination : destinations) {
-            if (start.distSqr(destination) > 48 * 48 || !level.isPositionEntityTicking(destination)) continue;
+            if (start.distSqr(destination) > RESIDENCE_RANGE * RESIDENCE_RANGE || !level.isPositionEntityTicking(destination)) continue;
             targets.add(destination.immutable());
             minX = Math.min(minX, destination.getX()); maxX = Math.max(maxX, destination.getX());
             minY = Math.min(minY, destination.getY()); maxY = Math.max(maxY, destination.getY());

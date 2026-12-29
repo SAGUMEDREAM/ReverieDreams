@@ -111,7 +111,7 @@ public final class YoumuSwordCombat {
 
     static boolean ready(Player player, ItemStack sword) {
         return live(player) && !player.isPassenger() && !player.isSleeping()
-                && !sword.isEmpty() && !player.getCooldowns().isOnCooldown(sword);
+                && !sword.isEmpty() && !sword.isBroken() && !player.getCooldowns().isOnCooldown(sword);
     }
 
     static void cooldown(Player player, ItemStack sword, int ticks) {
@@ -164,6 +164,7 @@ public final class YoumuSwordCombat {
         s.counterUntil = 0;
         s.chargeStage = 0;
         s.partner = hand == InteractionHand.MAIN_HAND && player.getOffhandItem().getItem() instanceof Hakuroken
+                && !player.getOffhandItem().isBroken()
                 && !player.getCooldowns().isOnCooldown(player.getOffhandItem())
                 ? player.getOffhandItem() : ItemStack.EMPTY;
         player.startUsingItem(hand);
@@ -292,10 +293,10 @@ public final class YoumuSwordCombat {
         ItemStack white = s.guard;
         boolean paired = !s.charge.isEmpty() && !s.partner.isEmpty() && player.getMainHandItem() == s.charge
                 && player.getOffhandItem() == s.partner && player.getUseItem() == s.charge
-                && !player.getCooldowns().isOnCooldown(s.partner);
+                && !s.partner.isBroken() && !player.getCooldowns().isOnCooldown(s.partner);
         if (paired)
             white = s.partner;
-        else if (white.isEmpty() || player.getUseItem() != white || player.getItemInHand(s.hand) != white)
+        else if (white.isEmpty() || white.isBroken() || player.getUseItem() != white || player.getItemInHand(s.hand) != white)
             return false;
         Entity attacker = source.getEntity(), direct = source.getDirectEntity();
         Projectile incoming = INCOMING.get();

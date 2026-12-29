@@ -1,0 +1,7 @@
+{
+  "parent": "reverie_dreams:block/large_bamboo/small",
+  "textures": {
+    "0": "reverie_dreams:block/large_bamboo/culm_2",
+    "particle": "reverie_dreams:block/large_bamboo/culm_2"
+  }
+}

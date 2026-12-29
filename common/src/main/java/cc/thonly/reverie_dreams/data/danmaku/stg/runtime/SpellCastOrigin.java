@@ -60,7 +60,7 @@ public final class SpellCastOrigin {
         }
     }
 
-    private static Vec3 bodyMuzzle(Entity entity) {
+    public static Vec3 bodyMuzzle(Entity entity) {
         // The current dimensions already include pose and, where supported, SCALE.
         return new Vec3(entity.getX(), entity.getY(BODY_MUZZLE_HEIGHT), entity.getZ());
     }

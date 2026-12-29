@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -23,10 +24,23 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /** Builds the planned Lunar Capital of layout five, one chunk at a time. */
 public final class LunarCapital {
-    private record Site(LunarPlan.Lot lot, BlockPos origin, Rotation rotation) {}
+    public record Site(Identifier template, BlockPos origin, Rotation rotation) {}
+
+    /** Resolve only authored, unique buildings of the planned city, without touching any chunks. */
+    public static Optional<Site> landmark(LunarCoast coast, Identifier template) {
+        if (coast == null || coast.layoutVersion() != 5) return Optional.empty();
+        return LunarPlan.get().landmark(template).map(lot -> site(coast, lot));
+    }
+
+    private static Site site(LunarCoast coast, LunarPlan.Lot lot) {
+        return new Site(lot.template(),
+                new BlockPos(coast.worldX(lot.u(), lot.v()), lot.y(), coast.worldZ(lot.u(), lot.v())),
+                Rotation.values()[(coast.turns() + lot.turns()) & 3]);
+    }
 
     private final LunarCoast coast;
     private final LunarPlan plan = LunarPlan.get();
@@ -51,10 +65,7 @@ public final class LunarCapital {
             int du = (quarter ? lot.depth() : lot.width()) - 1, dv = (quarter ? lot.width() : lot.depth()) - 1;
             if (lot.turns() == 1 || lot.turns() == 2) du = -du;
             if (lot.turns() >= 2) dv = -dv;
-            var site = new Site(
-                    lot,
-                    new BlockPos(coast.worldX(lot.u(), lot.v()), lot.y(), coast.worldZ(lot.u(), lot.v())),
-                    Rotation.values()[coast.turns() + lot.turns() & 3]);
+            var site = site(coast, lot);
             int x = coast.worldX(lot.u() + du, lot.v() + dv), z = coast.worldZ(lot.u() + du, lot.v() + dv);
             for (int cx = Math.min(x, site.origin.getX()) >> 4; cx <= Math.max(x, site.origin.getX()) >> 4; cx++)
                 for (int cz = Math.min(z, site.origin.getZ()) >> 4; cz <= Math.max(z, site.origin.getZ()) >> 4; cz++)
@@ -105,8 +116,8 @@ public final class LunarCapital {
                 cp.getMaxBlockX(), MoonTerrain.MAX_Y - 1, cp.getMaxBlockZ());
         var manager = level.getLevel().getStructureManager();
         for (var site : buildings) {
-            var template = manager.get(site.lot.template()).orElseThrow(
-                    () -> new IllegalStateException("Missing lunar template " + site.lot.template()));
+            var template = manager.get(site.template()).orElseThrow(
+                    () -> new IllegalStateException("Missing lunar template " + site.template()));
             // Stair corners and wall links are baked into the templates.
             var settings = new StructurePlaceSettings()
                     .setRotation(site.rotation)

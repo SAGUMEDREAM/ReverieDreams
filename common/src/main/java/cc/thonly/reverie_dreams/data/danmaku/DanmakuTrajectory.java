@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.data.danmaku;
 
+import cc.thonly.reverie_dreams.data.danmaku.stg.runtime.SpellCover;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
 import cc.thonly.reverie_dreams.item.base.IDanmakuItem;
 import cc.thonly.reverie_dreams.registry.BuiltinObject;
@@ -13,6 +14,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -57,11 +59,15 @@ public class DanmakuTrajectory implements SerializableProvider<DanmakuTrajectory
         // This is required for vertical patterns and view-aligned rings.
         Vec3 viewDirection = direction(xRot, yRot);
         float offset = offsetDist == null ? 0.0f : offsetDist;
+        Vec3 source = new Vec3(x, y, z);
+        Vec3 muzzle = source.add(viewDirection.scale(offset));
+        // A forward offset must not place the first tick of a player shot behind a wall.
+        if (livingEntity instanceof ServerPlayer && offset != 0) {
+            muzzle = SpellCover.muzzle(world, source, muzzle);
+        }
         stack = stack.copy();
         DanmakuEntity danmakuEntity = DanmakuEntity.create(world, livingEntity, stack,
-                x + viewDirection.x * offset,
-                y + viewDirection.y * offset,
-                z + viewDirection.z * offset,
+                muzzle.x, muzzle.y, muzzle.z,
                 xRot, yRot, inaccuracy == null ? 0.0f : inaccuracy);
         world.addFreshEntity(danmakuEntity);
         return danmakuEntity;

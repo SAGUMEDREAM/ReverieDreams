@@ -241,6 +241,8 @@ public class RDBuiltinPlacedFeatures {
                         ),
                         BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
                                 BlockPredicate.replaceable(),
+                                // 随机偏移可能落入浅水，河床也能支撑落叶。
+                                BlockPredicate.noFluid(),
                                 BlockPredicate.wouldSurvive(
                                         RDWoodBlocks.IROHA_MAPLE_LEAF_LITTER.defaultBlockState(),
                                         Vec3i.ZERO

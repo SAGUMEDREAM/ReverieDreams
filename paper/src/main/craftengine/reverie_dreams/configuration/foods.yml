@@ -404,6 +404,27 @@ items:
       tags:
         - reverie_dreams:ingredient
         - reverie_dreams:touhou-mystia-izakaya_dlc_0
+  # Food and kitchen identity only. Planting and natural generation are separate.
+  reverie_dreams:large_bamboo_shoot:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.large_bamboo_shoot>
+      food:
+        nutrition: 2
+        saturation: 1.2
+        can_always_eat: false
+      components:
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+          sound: minecraft:entity.generic.eat
+          has_consume_particles: true
+          on_consume_effects: []
+    model: reverie_dreams:block/large_bamboo/shoot_2
+    settings:
+      tags:
+        - reverie_dreams:ingredient
+        - reverie_dreams:touhou-mystia-izakaya_dlc_0
   reverie_dreams:ingredient/bamboo_shoots:
     material: paper
     data:

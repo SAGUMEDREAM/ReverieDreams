@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "F": "minecraft:feather",
+    "I": "minecraft:iron_nugget",
+    "L": "minecraft:leather",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "FSF",
+    "FLF",
+    "ISI"
+  ],
+  "result": {
+    "id": "reverie_dreams:wing_blank"
+  }
+}

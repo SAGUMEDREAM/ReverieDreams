@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.block.dream.MirrorBridgeBlock;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.dream.DreamGridLayout;
+import cc.thonly.reverie_dreams.world.dream.DreamRewards;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -29,7 +30,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DreamMirrorItem extends Item {
-    private static final int MAX_SPAN = 24;
     private static final int MAX_APPROACH = 4;
     private static final int MAX_WATER_DEPTH = 3;
     private static final List<Integer> HEIGHT_OFFSETS = List.of(0, 1, -1);
@@ -72,10 +72,11 @@ public class DreamMirrorItem extends Item {
             return List.of();
         }
         BlockPos start = BlockPos.containing(player.getX(), player.getY() - 1.0E-5, player.getZ());
+        int maxSpan = DreamRewards.enhanced(stack) ? 36 : 24;
         for (float yawOffset : AIM_OFFSETS) {
-            List<BlockPos> columns = forwardColumns(start, player.getYRot() + yawOffset);
+            List<BlockPos> columns = forwardColumns(start, player.getYRot() + yawOffset, maxSpan);
             for (int heightOffset : HEIGHT_OFFSETS) {
-                List<DeckCell> span = findSpan(level, player, stack, columns, start.getY(), heightOffset);
+                List<DeckCell> span = findSpan(level, player, stack, columns, start.getY(), heightOffset, maxSpan);
                 if (!span.isEmpty())
                     return span;
             }
@@ -84,8 +85,8 @@ public class DreamMirrorItem extends Item {
     }
 
     private static List<DeckCell> findSpan(ServerLevel level, ServerPlayer player, ItemStack stack, List<BlockPos> columns,
-                                           int shoreY, int heightOffset) {
-        List<DeckCell> span = new ArrayList<>(MAX_SPAN);
+                                           int shoreY, int heightOffset, int maxSpan) {
+        List<DeckCell> span = new ArrayList<>(maxSpan);
         boolean inDream = level.dimension().equals(RDBuiltinLevels.DREAM_WORLD);
         int approach = 0;
         for (BlockPos column : columns) {
@@ -102,7 +103,7 @@ public class DreamMirrorItem extends Item {
                 shoreY = bank.getY();
                 continue;
             }
-            if (span.size() == MAX_SPAN || !clearForTravel(level, deck.above()) || !clearForTravel(level, deck.above(2))
+            if (span.size() == maxSpan || !clearForTravel(level, deck.above()) || !clearForTravel(level, deck.above(2))
                     || (inDream && DreamGridLayout.isGridPosition(deck))
                     || !player.mayInteract(level, deck) || !player.mayUseItemAt(deck, Direction.UP, stack))
                 return List.of();
@@ -114,7 +115,7 @@ public class DreamMirrorItem extends Item {
         return List.of();
     }
 
-    private static List<BlockPos> forwardColumns(BlockPos start, float yaw) {
+    private static List<BlockPos> forwardColumns(BlockPos start, float yaw, int maxSpan) {
         Vec3 forward = Vec3.directionFromRotation(0.0F, yaw);
         double xInterval = Math.abs(forward.x) < 1.0E-6 ? Double.POSITIVE_INFINITY : 1.0 / Math.abs(forward.x);
         double zInterval = Math.abs(forward.z) < 1.0E-6 ? Double.POSITIVE_INFINITY : 1.0 / Math.abs(forward.z);
@@ -122,9 +123,9 @@ public class DreamMirrorItem extends Item {
         int zStep = forward.z < 0 ? -1 : 1;
         double nextX = xInterval * 0.5;
         double nextZ = zInterval * 0.5;
-        List<BlockPos> columns = new ArrayList<>(MAX_APPROACH + MAX_SPAN + 1);
+        List<BlockPos> columns = new ArrayList<>(MAX_APPROACH + maxSpan + 1);
         BlockPos pos = start;
-        for (int i = 0; i < MAX_APPROACH + MAX_SPAN + 1; i++) {
+        for (int i = 0; i < MAX_APPROACH + maxSpan + 1; i++) {
             // Walk one axis at a time so diagonally aimed bridges are connected by full edges.
             if (nextX <= nextZ) {
                 pos = pos.offset(xStep, 0, 0);

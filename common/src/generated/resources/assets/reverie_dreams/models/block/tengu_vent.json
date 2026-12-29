@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "reverie_dreams:block/tengu_vent_front",
+    "side": "reverie_dreams:block/tengu_vent_side",
+    "top": "reverie_dreams:block/tengu_vent_top"
+  }
+}

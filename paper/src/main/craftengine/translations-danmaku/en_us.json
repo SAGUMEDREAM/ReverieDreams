@@ -14,5 +14,21 @@
   "death.attack.danmaku.item": "%1$s was overwhelmed by %2$s using %3$s during a danmaku duel",
   "death.attack.danmaku.player": "%1$s was overwhelmed by %2$s in a danmaku duel",
   "sound.reverie_dreams.fire": "Danmaku Fired",
-  "sound.reverie_dreams.graze": "Graze"
+  "sound.reverie_dreams.graze": "Graze",
+  "item.reverie_dreams.danmaku.leaf": "Falling Leaf Shot",
+  "item.reverie_dreams.danmaku.butterfly": "Butterfly Shot",
+  "item.reverie_dreams.danmaku.icicle": "Icicle Shot",
+  "item.reverie_dreams.danmaku.sakura_petal": "Cherry Petal Shot",
+  "item.reverie_dreams.danmaku.throwing_knife": "Throwing Knife Shot",
+  "item.reverie_dreams.danmaku.pellet": "Point Shot",
+  "item.reverie_dreams.danmaku.needle": "Needle Shot",
+  "item.reverie_dreams.danmaku.water_drop": "Water Drop Shot",
+  "item.reverie_dreams.danmaku.yin_yang": "Yin-Yang Orb",
+  "item.reverie_dreams.danmaku.bacillus": "Bacillus Shot",
+  "item.reverie_dreams.danmaku.heart": "Heart Shot",
+  "item.reverie_dreams.danmaku.arrow": "Arrow Shot",
+  "item.reverie_dreams.danmaku.oval": "Oval Shot",
+  "item.reverie_dreams.danmaku.medium_orb": "Medium Orb",
+  "item.reverie_dreams.danmaku.highlight_orb": "Highlighted Medium Orb",
+  "item.reverie_dreams.danmaku.light_orb": "Light Orb"
 }

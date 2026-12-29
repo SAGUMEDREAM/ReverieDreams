@@ -1,7 +1,6 @@
 package cc.thonly.reverie_dreams.data.danmaku;
 
 import cc.thonly.reverie_dreams.entity.misc.BaseDanmakuEntity;
-import cc.thonly.reverie_dreams.entity.npc.AbstractNPCEntity;
 import cc.thonly.reverie_dreams.item.danmaku.CombatTechniqueItem;
 import cc.thonly.reverie_dreams.item.danmaku.SpellcardItem;
 import cc.thonly.reverie_dreams.item.prop.BombItem;
@@ -9,16 +8,17 @@ import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import eu.pb4.trinkets.api.TrinketsApi;
 import cc.thonly.reverie_dreams.networking.payload.DanmakuCombatPacket;
 import cc.thonly.reverie_dreams.networking.payload.DanmakuCombatPacket.Effect;
+import cc.thonly.reverie_dreams.networking.payload.CombatVisuals;
+import cc.thonly.reverie_dreams.networking.payload.CombatVisuals.Gate;
+import cc.thonly.reverie_dreams.networking.payload.CombatVisuals.Kind;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.tag.RDItemTags;
 import dev.architectury.networking.NetworkManager;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
@@ -27,23 +27,36 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /** Server thread only. The client never supplies an aim vector, distance or cooldown. */
 public final class DanmakuCombat {
     private static final Map<ServerPlayer, State> STATES = new IdentityHashMap<>();
     public static final int RANGE = 32;
-    public static final int COOLDOWN = 50;
+    public static final int COOLDOWN = 40;
     private static final int DASH_TICKS = 5;
-    private static final double CONE = Math.cos(Math.toRadians(25));
+
+    private static DanmakuCombatRules rules = DanmakuCombatRules.DEFAULT;
 
     private DanmakuCombat() {}
+
+    /** Install the stateless server policy during common initialization. */
+    public static void registerRules(DanmakuCombatRules policy) {
+        Objects.requireNonNull(policy);
+        if (rules != DanmakuCombatRules.DEFAULT && rules != policy)
+            throw new IllegalStateException("Combat rules already registered");
+        rules = policy;
+    }
 
     private static final class State {
         LivingEntity target;
         int blocked;
         int nextSearch;
+        int nextSwitch;
         int ready;
         int airDashes;
+        Gate lastGate;
+        int nextHitCue, nextHurtCue;
         boolean precise;
         SpellScore score;
         Vec3 dash;
@@ -73,48 +86,17 @@ public final class DanmakuCombat {
                 || stack.has(RDDataComponentTypes.DANMAKU_PATTERN.value());
     }
 
-    private static boolean valid(ServerPlayer player, LivingEntity target) {
-        if (target == null || target == player || target.level() != player.level()) return false;
-        if (target.getType() == cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes.NPC_PROTOTYPE_TARGET.get()
-                && player.level().dimension().equals(cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels.NPC_PROTOTYPE_ARENA)) {
-            return target.isAlive() && !target.isRemoved() && !target.isInvisibleTo(player)
-                    && player.distanceToSqr(target) <= RANGE * RANGE;
-        }
-        Entity owner = target instanceof TamableAnimal pet ? pet.getOwner()
-                : target instanceof AbstractNPCEntity npc ? npc.getOwner() : null;
-        return (owner == null || owner != player && !player.isAlliedTo(owner))
-                && target.isAlive() && !target.isRemoved() && !target.isSpectator()
-                && target.isPickable() && target.isAttackable() && !target.isInvisibleTo(player)
-                && player.distanceToSqr(target) <= RANGE * RANGE && !player.isAlliedTo(target)
-                && player.canAttack(target) && (!(target instanceof Player other)
-                || (!other.isCreative() && player.canHarmPlayer(other)));
+    static DanmakuCombatRules.Target targetPolicy(ServerPlayer player, LivingEntity candidate) {
+        return rules.target(player, candidate);
     }
 
-    private static LivingEntity pick(ServerPlayer player) {
-        Vec3 eye = player.getEyePosition(), look = player.getLookAngle(), end = eye.add(look.scale(RANGE));
-        LivingEntity best = null;
-        double score = Double.POSITIVE_INFINITY;
-        for (LivingEntity entity : player.level().getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(RANGE), e -> valid(player, e))) {
-            AABB box = entity.getBoundingBox();
-            Vec3 hit = box.clip(eye, end).orElse(null);
-            double rank;
-            if (hit != null || box.contains(eye)) {
-                rank = hit == null ? 0 : eye.distanceToSqr(hit);
-            } else {
-                // Neutral mobs and other players require an explicit crosshair hit.
-                if (!(entity instanceof Enemy) && !(entity instanceof Mob mob && mob.getTarget() == player)) continue;
-                Vec3 delta = box.getCenter().subtract(eye);
-                double dot = delta.normalize().dot(look);
-                if (dot < CONE) continue;
-                rank = 2 * RANGE * RANGE + (1 - dot) * 10000 + delta.length();
-            }
-            if (rank < score && player.hasLineOfSight(entity)) {
-                best = entity;
-                score = rank;
-            }
-        }
-        return best;
+    private static boolean valid(ServerPlayer player, LivingEntity target) {
+        return target != null && DanmakuAim.eligible(player, target);
+    }
+
+    public static boolean hasSelection(ServerPlayer player) {
+        State state = STATES.get(player);
+        return state != null && state.target != null;
     }
 
     @Nullable
@@ -122,6 +104,12 @@ public final class DanmakuCombat {
         if (!(entity instanceof ServerPlayer player)) return null;
         State s = STATES.get(player);
         return s != null && s.blocked == 0 && valid(player, s.target) && armed(player) ? s.target : null;
+    }
+
+    // Occlusion suspends aim immediately, but doesn't erase the attempt during the grace period.
+    public static boolean maintainsLock(ServerPlayer player, LivingEntity opponent) {
+        State s = STATES.get(player);
+        return s != null && s.target == opponent && armed(player) && valid(player, opponent);
     }
 
     public record Aim(float pitch, float yaw) {
@@ -153,11 +141,33 @@ public final class DanmakuCombat {
             NetworkManager.sendToPlayer(player, new DanmakuCombatPacket.Status(
                     s.target == null ? -1 : s.target.getId(), Math.max(0, s.ready - tick),
                     s.lastSpirit, s.lastGrazes, s.lastFlight));
+            syncMobility(player, s);
+        }
+    }
+
+    private static boolean tengu(ServerPlayer player) {
+        return TrinketsApi.getAttachment(player).isEquipped(RDItems.TENGU_CHARM.asItem(), true);
+    }
+
+    private static Gate gate(ServerPlayer player, State s) {
+        if (s.blocked > 0) return Gate.OBSCURED;
+        if (!mobile(player)) return Gate.IMMOBILE;
+        if (!player.onGround() && s.airDashes > 0 && s.airDashes >= (tengu(player) ? 2 : 1)) return Gate.AIR_SPENT;
+        return Gate.OPEN;
+    }
+
+    private static void syncMobility(ServerPlayer player, State s) {
+        if (s.target == null) return;
+        Gate next = gate(player, s);
+        if (s.lastGate != next) {
+            s.lastGate = next;
+            CombatVisuals.send(player, new CombatVisuals.Mobility(s.target.getId(), next));
         }
     }
 
     private static void unlock(ServerPlayer player, State s, int now) {
         s.target = null;
+        s.lastGate = null;
         s.score = null;
         s.resources.endLock();
         s.ribbon = false;
@@ -172,11 +182,25 @@ public final class DanmakuCombat {
         State s = STATES.computeIfAbsent(player, k -> new State());
         if (input.action() == DanmakuCombatPacket.Action.TOGGLE_LOCK) {
             if (s.target != null) {
-                unlock(player, s, now);
+                if (now < s.nextSwitch) return;
+                s.nextSwitch = now + 1;
+                LivingEntity replacement = DanmakuAim.pick(player, DanmakuAim.Search.SWITCH);
+                if (replacement == null || replacement == s.target) {
+                    unlock(player, s, now);
+                } else {
+                    // A transfer belongs to the same attempt. Keep score, resources and all timers.
+                    s.target = replacement;
+                    s.blocked = 0;
+                    s.lastGate = null;
+                    sync(player, s, now);
+                }
             } else if (now >= s.nextSearch) {
                 s.nextSearch = now + 4;
-                s.target = pick(player);
-                if (s.target != null) s.score = new SpellScore();
+                s.target = DanmakuAim.pick(player, DanmakuAim.Search.LOCK);
+                if (s.target != null) {
+                    s.score = rules.score(player);
+                    if (s.score == null) s.score = new SpellScore();
+                }
                 s.ribbon = s.target != null && hasRibbon(player);
                 sync(player, s, now);
             }
@@ -186,15 +210,19 @@ public final class DanmakuCombat {
             if (target(player) != null) BombItem.quickRelease(player);
             return;
         }
-        boolean tengu = TrinketsApi.getAttachment(player).isEquipped(RDItems.TENGU_CHARM.asItem(), true);
-        if (!canDash(now, s.ready, player.onGround(), s.airDashes >= (tengu ? 2 : 1), target(player) != null, mobile(player))) return;
+        Gate mobility = gate(player, s);
+        if (!canDash(now, s.ready, player.onGround(), mobility == Gate.AIR_SPENT, target(player) != null, mobility == Gate.OPEN)) {
+            if (s.target != null) sync(player, s, now);
+            return;
+        }
         Vec3 direction = dashDirection(input.forward(), input.right(), player.getYRot());
         if (direction == null || !s.resources.spendDash()) return;
         s.airDashes = player.onGround() ? 0 : s.airDashes + 1;
         s.precise = false;
-        s.ready = now + (tengu ? 30 : COOLDOWN);
+        s.ready = now + (tengu(player) ? 30 : COOLDOWN);
         s.dashTicks = DASH_TICKS;
-        s.dash = direction.scale(3.5 / DASH_TICKS);
+        rules.action(player, DanmakuCombatRules.Action.DASH);
+        s.dash = direction;
         sync(player, s, now);
     }
 
@@ -211,6 +239,15 @@ public final class DanmakuCombat {
     static Vec3 dashDirection(int forward, int right, float yaw) {
         if (forward < -1 || forward > 1 || right < -1 || right > 1 || (forward == 0 && right == 0)) return null;
         return new Vec3(-right, 0, forward).normalize().yRot((float) -Math.toRadians(yaw));
+    }
+
+    static double dashSpeed(int remaining) {
+        return switch (remaining) {
+            case 5, 4, 3 -> .85;
+            case 2 -> .65;
+            case 1 -> .30;
+            default -> 0;
+        };
     }
 
     private static boolean mobile(ServerPlayer player) {
@@ -231,10 +268,55 @@ public final class DanmakuCombat {
     }
 
     public static @Nullable SpellScore score(ServerPlayer player) {
-        return target(player) == null ? null : STATES.get(player).score;
+        SpellScore duel = rules.score(player);
+        if (duel != null) return duel;
+        State s = STATES.get(player);
+        return s != null && maintainsLock(player, s.target) ? s.score : null;
+    }
+
+    public static void damage(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source, float lost) {
+        damage(victim, source, lost, 0);
+    }
+
+    /** Record every effective hit before death protection. Only the feedback is throttled. */
+    public static void damage(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source,
+                              float healthLost, float absorbed) {
+        float lost = Math.max(0, healthLost) + Math.max(0, absorbed);
+        if (!(lost > 0) || !Float.isFinite(lost)) return;
+        if (source instanceof DanmakuDamageSource impact) impact.record(lost);
+        rules.damage(victim, source, healthLost, absorbed);
+        if (victim instanceof ServerPlayer player) {
+            SpellScore active = score(player);
+            // A fatal hit may still be rescued by a totem after actuallyHurt returns.
+            State locked = STATES.get(player);
+            if (active == null && player.isDeadOrDying() && locked != null) active = locked.score;
+            if (active != null) {
+                active.hit();
+                State state = STATES.computeIfAbsent(player, ignored -> new State());
+                if (player.tickCount >= state.nextHurtCue) {
+                    state.nextHurtCue = player.tickCount + 3;
+                    Vec3 from = source.getSourcePosition();
+                    CombatVisuals.send(player, new CombatVisuals.Impact(lost >= 4 ? Kind.HARD_HURT : Kind.HURT,
+                            from == null ? player.position() : from));
+                }
+            }
+        }
+        if (source.getEntity() instanceof ServerPlayer player) {
+            State state = STATES.get(player);
+            // A lethal blow has already made valid() false by this point.
+            if (rules.showUnlockedHit(player, victim)) {
+                state = STATES.computeIfAbsent(player, ignored -> new State());
+            } else if (state == null || state.target != victim || state.blocked > 0 || !armed(player)) return;
+            if (player.tickCount >= state.nextHitCue) {
+                state.nextHitCue = player.tickCount + 2;
+                CombatVisuals.send(player, new CombatVisuals.Impact(lost >= 4 ? Kind.HEAVY : Kind.HIT,
+                        victim.getBoundingBox().getCenter()));
+            }
+        }
     }
 
     public static void usedBomb(ServerPlayer player) {
+        rules.action(player, DanmakuCombatRules.Action.BOMB);
         var score = score(player);
         if (score != null) {
             score.bomb();
@@ -243,19 +325,28 @@ public final class DanmakuCombat {
     }
 
     public static void graze(ServerPlayer player, BaseDanmakuEntity bullet) {
-        if (target(player) != null && BombItem.hostile(player, bullet)) {
+        if (target(player) == null) {
+            var duel = rules.score(player);
+            if (duel != null && BombItem.hostile(player, bullet)) {
+                duel.graze();
+                rules.action(player, DanmakuCombatRules.Action.GRAZE);
+            }
+            return;
+        }
+        if (BombItem.hostile(player, bullet)) {
             State state = STATES.get(player);
             boolean bell = TrinketsApi.getAttachment(player).isEquipped(RDItems.GRAZE_BELL.asItem(), true);
             state.resources.graze(bell);
             state.score.graze();
+            rules.action(player, DanmakuCombatRules.Action.GRAZE);
             int remaining = state.dashTicks;
             if (state.dash != null && preciseWindow(remaining, state.precise)) {
                 state.precise = true;
                 state.resources.preciseDash(bell);
                 state.score.precise();
+                rules.action(player, DanmakuCombatRules.Action.PRECISE);
                 cue(player, Effect.PRECISE);
-                player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                        bell ? "精准冲刺  +15" : "精准冲刺  +10"), true);
+                player.sendSystemMessage(Component.translatable("challenge.reverie_dreams.combat.precise_dash", bell ? 15 : 10), true);
             }
         }
     }
@@ -308,13 +399,14 @@ public final class DanmakuCombat {
                     stopDash(player, s);
                 } else {
                     if (s.dashTicks == DASH_TICKS) cue(player, Effect.DASH);
-                    horizontal(player, s.dash);
+                    horizontal(player, s.dash.scale(dashSpeed(s.dashTicks)));
                     s.dashTicks--;
                 }
             }
+            syncMobility(player, s);
             tickResources(player, s, now);
             return s.target == null && s.airDashes == 0 && now >= s.ready && now >= s.nextSearch
-                    && s.resources.restored();
+                    && player.tickCount >= s.nextHitCue && player.tickCount >= s.nextHurtCue && s.resources.restored();
         });
     }
 
@@ -331,7 +423,8 @@ public final class DanmakuCombat {
     }
 
     public static boolean canHit(BaseDanmakuEntity bullet, Entity entity) {
-        if (!(entity instanceof ServerPlayer)) return true;
+        if (!(entity instanceof ServerPlayer target)) return true;
+        if (bullet.getOwner() instanceof Player shooter && !rules.allowPlayerHit(shooter, target)) return false;
         AABB box = hitbox(entity);
         if (box == entity.getBoundingBox()) return true;
         return swept(box, bullet.position(), bullet.getDeltaMovement(), bullet.getBbWidth() * 0.5);

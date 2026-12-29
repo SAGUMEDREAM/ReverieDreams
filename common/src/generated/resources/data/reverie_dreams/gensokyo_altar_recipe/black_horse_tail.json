@@ -1,0 +1,44 @@
+{
+  "core": {
+    "count": 1,
+    "id": "reverie_dreams:omamori"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:black_horse_tail"
+  },
+  "slots": [
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:gold_nugget"
+    },
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:black_wool"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:purple_wool"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:string"
+    },
+    {
+      "count": 4,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:string"
+    }
+  ]
+}

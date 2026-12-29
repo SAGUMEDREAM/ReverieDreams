@@ -35,11 +35,12 @@ public final class FurnitureRecipes extends AbstractRecipeDefinitions {
 
     @Override
     public void buildRecipes() {
-        buildFurnitureAndPantryRecipes();
+        buildTablesAndTrading();
+        buildStorageAndPantry();
         buildDecorativeBlock();
     }
 
-    public void buildFurnitureAndPantryRecipes() {
+    void buildTablesAndTrading() {
         // 桌子
         shaped(RecipeCategory.MISC, RDBlocks.TABLE)
                 .pattern("###")
@@ -75,7 +76,9 @@ public final class FurnitureRecipes extends AbstractRecipeDefinitions {
                 .define('G', RDItems.GOLD_COIN)
                 .unlockedBy("has_gold_coin", has(RDItems.GOLD_COIN))
                 .save(output, getSimpleRecipeName(RDItems.CHEQUE));
-        new LunarArsenalRecipes(registries, output).buildRecipes();
+    }
+
+    void buildStorageAndPantry() {
         // 橱柜
         shaped(RecipeCategory.DECORATIONS, RDBlocks.CUPBOARD)
                 .pattern("###")

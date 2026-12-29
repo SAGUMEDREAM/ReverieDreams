@@ -308,6 +308,14 @@ recipes:
     result:
       id: reverie_dreams:lunar_type_1_magazine
       count: 1
+      post_processors:
+      - type: apply_data
+        data:
+          pdc:
+            reverie_dreams:magazine_rounds: 0
+          lore:
+          - <!i><lang:item.reverie_dreams.lunar_type_1_magazine.description>
+          - <!i><lang:item.tooltip.magazine.rounds:0:30>
   reverie_dreams:lunar_type_1_rifle:
     type: shaped
     pattern:
@@ -396,6 +404,14 @@ recipes:
     result:
       id: reverie_dreams:lunar_type_2_magazine
       count: 1
+      post_processors:
+      - type: apply_data
+        data:
+          pdc:
+            reverie_dreams:magazine_rounds: 0
+          lore:
+          - <!i><lang:item.reverie_dreams.lunar_type_2_magazine.description>
+          - <!i><lang:item.tooltip.magazine.rounds:0:12>
   reverie_dreams:lunar_type_3_magazine:
     type: shaped
     pattern:
@@ -410,6 +426,14 @@ recipes:
     result:
       id: reverie_dreams:lunar_type_3_magazine
       count: 1
+      post_processors:
+      - type: apply_data
+        data:
+          pdc:
+            reverie_dreams:magazine_rounds: 0
+          lore:
+          - <!i><lang:item.reverie_dreams.lunar_type_3_magazine.description>
+          - <!i><lang:item.tooltip.magazine.rounds:0:8>
   reverie_dreams:lunar_type_4_magazine:
     type: shaped
     pattern:
@@ -423,6 +447,14 @@ recipes:
     result:
       id: reverie_dreams:lunar_type_4_magazine
       count: 1
+      post_processors:
+      - type: apply_data
+        data:
+          pdc:
+            reverie_dreams:magazine_rounds: 0
+          lore:
+          - <!i><lang:item.reverie_dreams.lunar_type_4_magazine.description>
+          - <!i><lang:item.tooltip.magazine.rounds:0:40>
   reverie_dreams:lunar_type_5_magazine:
     type: shaped
     pattern:
@@ -436,6 +468,14 @@ recipes:
     result:
       id: reverie_dreams:lunar_type_5_magazine
       count: 1
+      post_processors:
+      - type: apply_data
+        data:
+          pdc:
+            reverie_dreams:magazine_rounds: 0
+          lore:
+          - <!i><lang:item.reverie_dreams.lunar_type_5_magazine.description>
+          - <!i><lang:item.tooltip.magazine.rounds:0:5>
   reverie_dreams:lunar_power_cell:
     type: shaped
     pattern:

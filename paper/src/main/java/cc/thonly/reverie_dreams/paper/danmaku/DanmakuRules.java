@@ -42,12 +42,22 @@ public final class DanmakuRules {
     }
     private final Map<String,Type> types=new LinkedHashMap<>();
     private final Map<String,Type> items=new LinkedHashMap<>();
+    private record Colour(int rgb, TextColor name) {}
+    private final Map<String,Colour> colours=new LinkedHashMap<>();
     DanmakuRules() {
         try(var reader=new InputStreamReader(Objects.requireNonNull(getClass().getResourceAsStream("/migration/danmaku-domain.json")),StandardCharsets.UTF_8)) {
             JsonObject root=JsonParser.parseReader(reader).getAsJsonObject();
             if(root.get("schemaVersion").getAsInt()!=1)throw new IllegalArgumentException("Unsupported danmaku domain schema");
             for(var value:root.getAsJsonArray("types")) { Type type=JSON.fromJson(value,Type.class); types.put(type.id,type); }
-            for(var entry:root.getAsJsonObject("items").entrySet()) items.put(entry.getKey(),types.get(entry.getValue().getAsJsonObject().get("type").getAsString()));
+            for(var entry:root.getAsJsonObject("items").entrySet()) {
+                Type type = types.get(entry.getValue().getAsJsonObject().get("type").getAsString());
+                items.put(entry.getKey(), Objects.requireNonNull(type, entry.getKey()));
+            }
+            var names = root.getAsJsonObject("colourNames");
+            for (var entry : root.getAsJsonObject("colours").entrySet()) {
+                var name = TextColor.fromHexString(names.get(entry.getKey()).getAsString());
+                colours.put(entry.getKey(), new Colour(entry.getValue().getAsInt(), Objects.requireNonNull(name, entry.getKey())));
+            }
         } catch(IOException failure) { throw new IllegalStateException("Cannot read danmaku domain",failure); }
     }
     public List<Type> types() { return List.copyOf(types.values()); }
@@ -93,10 +103,45 @@ public final class DanmakuRules {
         return result;
     }
     public ItemStack create(String type,String colour) {
-        String path=type.substring(type.indexOf(':')+1);String id=Ids.MOD_ID + ":danmaku/"+path+(colour==null||colour.equals("default")?"":"/"+colour);
+        String path=type.substring(type.indexOf(':')+1);
+        String base=Ids.MOD_ID + ":danmaku/"+path;
+        boolean tinted = colour != null && !colour.equals("default");
+        // Preserve all previously issued CE IDs. New types carry their colour as components on the base item.
+        String id = tinted && items.containsKey(base + "/" + colour) ? base + "/" + colour : base;
         if(!items.containsKey(id)) throw new IllegalArgumentException("Unknown ordinary danmaku item: "+id);
         var definition=CraftEngineItems.byId(id);if(definition==null) throw new IllegalStateException("CE item is not loaded: "+id);
-        return definition.buildBukkitItem();
+        var result = definition.buildBukkitItem();
+        if (tinted && id.equals(base)) {
+            Colour tint = colours.get(colour);
+            if (tint == null) throw new IllegalArgumentException("Unknown danmaku colour: " + colour);
+            result.setData(DataComponentTypes.DYED_COLOR, DyedItemColor.dyedItemColor(Color.fromRGB(tint.rgb())));
+            result.setData(DataComponentTypes.ITEM_NAME, result.effectiveName().color(tint.name()));
+        }
+        return result;
+    }
+
+    public boolean depleted(ItemStack item, Properties properties) {
+        return !properties.infinite() && item.getDataOrDefault(DataComponentTypes.DAMAGE, 0)
+                >= item.getDataOrDefault(DataComponentTypes.MAX_DAMAGE, Integer.MAX_VALUE);
+    }
+
+    /** Apply a resolved damage event to a copy. Only upgraded ammunition remains at zero uses. */
+    public ItemStack afterWear(ItemStack item, int amount) {
+        ItemStack result = item.clone();
+        Type type = Objects.requireNonNull(type(item), "Expected ordinary danmaku");
+        Properties current = properties(item);
+        if (amount == 0 || current.infinite() || depleted(item, current)) return result;
+        int max = item.getDataOrDefault(DataComponentTypes.MAX_DAMAGE, type.durability());
+        int damage = Math.clamp((long) item.getDataOrDefault(DataComponentTypes.DAMAGE, 0) + amount, 0, max);
+        if (damage == max) {
+            Properties base = defaults(type);
+            boolean upgraded = current.count() != base.count() || current.actualSpeed() != base.actualSpeed()
+                    || current.damage() != base.damage() || !current.templateId().equals(base.templateId())
+                    || item.getPersistentDataContainer().has(TRAJECTORY);
+            if (!upgraded) return null;
+        }
+        result.setData(DataComponentTypes.DAMAGE, damage);
+        return result;
     }
 
     /** Exact DanmakuDyeRecipe RGB/brightness blend; keeps damage, trajectory and all unrelated metadata. */

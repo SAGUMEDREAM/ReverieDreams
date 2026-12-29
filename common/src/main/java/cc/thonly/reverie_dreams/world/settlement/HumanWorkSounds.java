@@ -14,7 +14,8 @@ public final class HumanWorkSounds {
     private long nextSound;
     public HumanWorkSounds(HumanEntity human){this.human=human;}
     public void tick(){
-        if(!ready()||!human.residenceActivity().equals("at_workstation")||!human.residencePostIsWorkstation())return;
+        if(!ready()||!(human.residenceActivity().equals("at_workstation")
+                ||human.residenceActivity().equals("job_processing"))||!human.residencePostIsWorkstation())return;
         var post=human.residencePost();if(post==null||human.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(post))>2.25)return;
         var level=(ServerLevel)human.level();boolean fixture=false;
         for(var side:Direction.Plane.HORIZONTAL)for(int dy=-1;dy<=1;dy++){

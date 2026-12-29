@@ -62,10 +62,12 @@ public final class GensokyoVillageJigsaw {
             BoundingBox reservation = envelope(anchor, lot);
             GensokyoMapData.Anchor selected = null;
             BoundingBox selectedBox = null;
+            int bestScore = Integer.MIN_VALUE;
             long seed = worldSeed ^ Mth.getSeed(GensokyoVillageHeight.seedPosition(map, anchor.pos())) ^ anchor.id().hashCode();
             // Native pools provide weighted candidates. Pack their actual sizes into the frontage,
             // rather than retaining the source socket as the final building coordinate.
-            for (int choice = 0; choice < 16 && selected == null; choice++) {
+            for (int choice = 0; choice < 16; choice++) {
+                if (selected != null && choice >= 4) break;
                 var house = choose(level, anchor, seed + choice * 0x632BE59BD9B4E019L);
                 var template = level.getStructureManager().getOrCreate(house.template());
                 var box = template.getBoundingBox(new StructurePlaceSettings().setRotation(Rotation.valueOf(house.rotation())), house.pos());
@@ -100,9 +102,14 @@ public final class GensokyoVillageJigsaw {
                                 .offset(house.pos()).offset(offset);
                         if (map.surfaceStateAt(outlet.getX(), outlet.getZ()).getFluidState().isEmpty()) continue;
                     }
-                    selected = new GensokyoMapData.Anchor(house.id(), "template", house.template(), null,
+                    var candidateHouse = new GensokyoMapData.Anchor(house.id(), "template", house.template(), null,
                             house.pos().offset(offset), house.rotation(), "NONE", 1, 1);
-                    selectedBox = candidate;
+                    int score = GensokyoVillageRenewal.preference(house.template(), candidateHouse.pos(), result);
+                    if (score > bestScore) {
+                        selected = candidateHouse;
+                        selectedBox = candidate;
+                        bestScore = score;
+                    }
                     break;
                 }
             }
@@ -117,13 +124,18 @@ public final class GensokyoVillageJigsaw {
         return GensokyoVillageStreetPacking.arrange(level,map,edges,fixed,worldSeed);
     }
 
-    private static Set<Long> fixedColumns(ServerLevel level, List<GensokyoMapData.Anchor> anchors, GensokyoMapData map) {
+    static Set<Long> fixedColumns(ServerLevel level, List<GensokyoMapData.Anchor> anchors, GensokyoMapData map) {
         Set<Long> result = new HashSet<>();
         for (var anchor : anchors) {
             if (anchor.template() == null || !anchor.id().getPath().startsWith("human_village_")) continue;
             var template = level.getStructureManager().getOrCreate(anchor.template());
             var rotation = Rotation.valueOf(anchor.rotation().toUpperCase(Locale.ROOT));
             var mirror = Mirror.valueOf(anchor.mirror().toUpperCase(Locale.ROOT));
+            if (GensokyoVillageRenewal.fullProtectedPlot(anchor)) {
+                var box = template.getBoundingBox(new StructurePlaceSettings().setRotation(rotation).setMirror(mirror), anchor.pos());
+                for (int x = box.minX(); x <= box.maxX(); x++)
+                    for (int z = box.minZ(); z <= box.maxZ(); z++) result.add(BlockPos.asLong(x, 0, z));
+            }
             var palettes = ((StructureTemplateAccessor) template).reverie$getPalettes();
             if (palettes.isEmpty()) continue;
             for (var info : palettes.getFirst().blocks()) {
@@ -152,16 +164,20 @@ public final class GensokyoVillageJigsaw {
             }
         }
         if (context == null) throw new IllegalStateException("Could not select fixed jigsaw facing: " + anchor.id());
-        var stub = JigsawPlacement.addPieces(context, pool, Optional.empty(), 1, anchor.pos().above(), false,
-                Optional.empty(), new JigsawStructure.MaxDistance(64), PoolAliasLookup.EMPTY,
-                JigsawStructure.DEFAULT_DIMENSION_PADDING, JigsawStructure.DEFAULT_LIQUID_SETTINGS)
-                .orElseThrow(() -> new IllegalStateException("Missing jigsaw start: " + anchor.id()));
-        var pieces = stub.getPiecesBuilder().build().pieces();
-        if (pieces.size() != 2) throw new IllegalStateException("Expected socket and building: " + anchor.id());
-        var piece = (PoolElementStructurePiece) pieces.get(1);
-        if (!(piece.getElement() instanceof SinglePoolElement single)) throw new IllegalStateException("Village pool requires a single template");
-        return new GensokyoMapData.Anchor(anchor.id(), "template", single.getTemplateLocation(), null,
-                piece.getPosition(), piece.getRotation().name(), "NONE", 1, 1);
+        // All instances on a server share the manager's templates. Vanilla lazily fills the
+        // unsynchronized Palette.blocks cache during both addPieces and getPiecesBuilder.
+        synchronized (level.getStructureManager()) {
+            var stub = JigsawPlacement.addPieces(context, pool, Optional.empty(), 1, anchor.pos().above(), false,
+                    Optional.empty(), new JigsawStructure.MaxDistance(64), PoolAliasLookup.EMPTY,
+                    JigsawStructure.DEFAULT_DIMENSION_PADDING, JigsawStructure.DEFAULT_LIQUID_SETTINGS)
+                    .orElseThrow(() -> new IllegalStateException("Missing jigsaw start: " + anchor.id()));
+            var pieces = stub.getPiecesBuilder().build().pieces();
+            if (pieces.size() != 2) throw new IllegalStateException("Expected socket and building: " + anchor.id());
+            var piece = (PoolElementStructurePiece) pieces.get(1);
+            if (!(piece.getElement() instanceof SinglePoolElement single)) throw new IllegalStateException("Village pool requires a single template");
+            return new GensokyoMapData.Anchor(anchor.id(), "template", single.getTemplateLocation(), null,
+                    piece.getPosition(), piece.getRotation().name(), "NONE", 1, 1);
+        }
     }
 
     public static BoundingBox envelope(GensokyoMapData.Anchor anchor, HumanVillagePools.Lot lot) {

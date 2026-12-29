@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "reverie_dreams:block/tengu_vent",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "reverie_dreams:block/tengu_vent",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "reverie_dreams:block/tengu_vent"
+    },
+    "facing=south": {
+      "model": "reverie_dreams:block/tengu_vent",
+      "y": 180
+    },
+    "facing=up": {
+      "model": "reverie_dreams:block/tengu_vent",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "reverie_dreams:block/tengu_vent",
+      "y": 270
+    }
+  }
+}

@@ -1,15 +1,18 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
+import cc.thonly.reverie_dreams.data.danmaku.SpellScore;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.server.dialog.DialogBuilder;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentDefinition.Progress;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuest.Event;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.architectury.event.EventResult;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -27,7 +30,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -42,9 +44,11 @@ public final class ResidentPrototype {
     private final ResidentQuestInventory inventory;
     private final ResidentQuestEnvironment environment;
     private final ResidentDialogueSession stories;
+    private final SettlementDialog settlements;
     private final ResidentTaskActivity activities;
     private final ResidentSharedTasks shared;
     private final Map<UUID, Menu> menus = new HashMap<>();
+    private final Map<UUID, BossMenu.Prompt> bossPrompts = new HashMap<>();
     private final ResidentArena arena;
 
     private enum Action {
@@ -67,6 +71,7 @@ public final class ResidentPrototype {
                 (player, item, amount, snapshot) -> shared.record(player.getUUID(), Event.OBTAIN, snapshot, count -> count.matches(item) ? amount : 0));
         environment = new ResidentQuestEnvironment(quests, shared);
         stories = new ResidentDialogueSession(this, quests);
+        settlements = new SettlementDialog(quests);
         activities = new ResidentTaskActivity(server, this);
         arena = new ResidentArena(server, this);
         arena.load();
@@ -87,9 +92,11 @@ public final class ResidentPrototype {
             runtime.inventory.reconcile(player);
         }
         if (server.getTickCount() % 100 == 0) runtime.quests.flush();
+        if (server.getTickCount() % 5 == 0) runtime.settlements.tick(server);
         if (server.getTickCount() % 20 != 0) return;
         runtime.stories.expire(server.getTickCount());
         runtime.menus.values().removeIf(menu -> menu.expires() < server.getTickCount());
+        runtime.bossPrompts.values().removeIf(prompt -> prompt.expires() <= server.getTickCount());
         for (ServerLevel level : server.getAllLevels()) ResidentStation.ensureResident(level);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             runtime.quests.refresh(player);
@@ -141,10 +148,12 @@ public final class ResidentPrototype {
         current.arena.disconnect(player);
         current.activities.disconnect(player);
         current.stories.forget(player);
+        current.settlements.forget(player);
         current.shared.record(player.getUUID(), Event.DISCONNECT, ResidentQuestCheck.Snapshot.capture(player), ignored -> 0);
         current.shared.flush();
         current.quests.disconnect(player);
         current.menus.remove(player.getUUID());
+        current.bossPrompts.remove(player.getUUID());
     }
 
     public static <T> T observeInventory(Player player, Supplier<T> operation) {
@@ -157,6 +166,7 @@ public final class ResidentPrototype {
     public static void killed(ServerPlayer player, Entity victim) {
         if (current != null && current.server == player.level().getServer()
                 && victim instanceof LivingEntity living && living != player && living.isDeadOrDying()) {
+            SettlementOccasion.defended(player, living);
             current.record(player, Event.KILL, ResidentQuestCheck.Snapshot.capture(player).with(Map.of(ResidentQuestCounter.TARGET,
                     net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString()), Map.of()), count -> count.matches(victim.getType()) ? 1 : 0);
         }
@@ -182,18 +192,64 @@ public final class ResidentPrototype {
     ResidentTaskActivity taskActivities() { return activities; }
     ResidentQuestProfile questProfile(ServerPlayer player) { return quests.load(player); }
 
+    private static boolean inArena(LivingEntity entity) {
+        return current != null && ArenaProtection.isArena(entity.level()) && entity.level() instanceof ServerLevel level
+                && current.server == level.getServer();
+    }
+
+    public static boolean preventTrialDeath(ServerPlayer player) {
+        return inArena(player) && current.arena.preventDeath(player);
+    }
+
+    public static void recordCombatDamage(LivingEntity victim, DamageSource source, float health, float absorbed) {
+        if (inArena(victim)) current.arena.damage(victim, source, health, absorbed);
+    }
+
+    public static SpellScore duelScore(ServerPlayer player) {
+        return inArena(player) ? current.arena.duelScore(player) : null;
+    }
+
+    public static void recordCombatAction(ServerPlayer player, ChallengeStats.Action action) {
+        if (inArena(player)) current.arena.action(player, action);
+    }
+
     public static EventResult hurt(LivingEntity entity, DamageSource source, float amount) {
+        if (ArenaProtection.isArena(entity.level())
+                && entity.getType() == cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes.NPC_PROTOTYPE_TARGET.get()
+                && (!(source.getEntity() instanceof ServerPlayer owner) || current == null
+                || !current.arena.canDamageTarget(owner, entity))) return EventResult.interruptFalse();
         if (current != null && entity instanceof ServerPlayer player
-                && current.server == player.level().getServer() && current.arena.blocksDamage(player, source, amount)) {
+                && current.server == player.level().getServer() && current.arena.blocksDamage(player, source)) {
             return EventResult.interruptFalse();
         }
         return EventResult.pass();
     }
 
+    public static boolean talk(ServerPlayer player, net.minecraft.world.entity.Mob resident, Component greeting) {
+        var runtime = get(player.level().getServer());
+        if (!runtime.settlements.open(player, resident, greeting)) return false;
+        runtime.stories.forget(player);
+        runtime.menus.remove(player.getUUID());
+        return true;
+    }
+
+    void prompt(ServerPlayer player, BossMenu.Prompt prompt) {
+        bossPrompts.put(player.getUUID(), prompt);
+        prompt.open(player);
+    }
+
     public static void handle(ServerPlayer player, ServerboundCustomClickActionPacket packet) {
         if (player == null || !(packet.payload().orElse(null) instanceof CompoundTag tag)) return;
         ResidentPrototype runtime = get(player.level().getServer());
+        if (tag.contains("boss_prompt")) {
+            var prompt = runtime.bossPrompts.get(player.getUUID());
+            if (prompt == null || !prompt.token().toString().equals(tag.getStringOr("boss_prompt", ""))) return;
+            runtime.bossPrompts.remove(player.getUUID());
+            prompt.choose(player, tag.getStringOr("action", ""));
+            return;
+        }
         if (tag.getBooleanOr("graph", false)) { runtime.stories.handle(player, tag); return; }
+        if (tag.getBooleanOr("settlement", false)) { runtime.settlements.handle(player, tag); return; }
         Menu menu = runtime.menus.get(player.getUUID());
         if (menu == null || !menu.token().toString().equals(tag.getStringOr("session", ""))) return;
         runtime.menus.remove(player.getUUID());
@@ -211,6 +267,7 @@ public final class ResidentPrototype {
     void interact(ServerPlayer player, ResidentEntity entity) {
         ResidentDefinition definition = entity.definition();
         if (definition == null || !canInteract(player, entity)) return;
+        settlements.forget(player);
         record(player, Event.INTERACT, ResidentQuestCheck.Snapshot.capture(player).with(Map.of(ResidentQuestCounter.TARGET, entity.roleId().toString()), Map.of()), count -> count.matches(entity.roleId()) ? 1 : 0);
         if (!stories.open(player, entity)) open(player, entity);
     }
@@ -237,7 +294,8 @@ public final class ResidentPrototype {
                     && (action != Action.ACCEPT || definition.offered().contains(PROTOTYPE))
                     && (action != Action.TURN_IN || definition.accepted().contains(PROTOTYPE))
                     && (action != Action.ACCEPT || quests.canAccept(player, PROTOTYPE, ResidentDefinition.allQuests().get(PROTOTYPE)))) {
-                choices.add(new Choice(action, PROTOTYPE, label));
+                var key = action == Action.TRIAL ? definition.trial().orElseThrow().challenge() : PROTOTYPE;
+                choices.add(new Choice(action, key, label));
             }
         });
         if (definition.visibleQuests().contains(PROTOTYPE) && profile.active().containsKey(PROTOTYPE)) choices.add(new Choice(Action.ABANDON, PROTOTYPE, "放弃观测委托"));
@@ -260,49 +318,48 @@ public final class ResidentPrototype {
         });
         if (!PROTOTYPE.equals(entity.roleId())) definition.trial().ifPresent(trial ->
                 choices.add(new Choice(Action.TRIAL, trial.challenge(), "发起挑战")));
+        if (!PROTOTYPE.equals(entity.roleId()) || profile.completed().containsKey(PROTOTYPE)) {
+            for (var option : definition.challenges()) {
+                choices.add(new Choice(Action.TRIAL, option.trial().challenge(), option.title()));
+            }
+        }
         Menu menu = new Menu(UUID.randomUUID(), entity, step, definition, server.getTickCount() + 600, List.copyOf(choices));
         menus.put(player.getUUID(), menu);
-        DialogBuilder.builder(builder -> {
-            builder.key(ACTION);
-            builder.common(common -> {
-                common.title(definition.name()).setPause(false);
-                common.addTextBody(dialogue.text(), 260);
-                if (profile.active().containsKey(PROTOTYPE)
-                        && quests.watches(player, definition, Event.VISIT)) {
-                    BlockPos point = ResidentStation.site(player.level(), entity.stationId()).offset(definition.visitOffset());
-                    common.addTextBody("观察点 " + point.getX() + " " + point.getY() + " " + point.getZ(), 260);
-                }
-                if (step == Progress.REWARDED || step == Progress.CLEARED) common.addTextBody(definition.reward(), 260);
-                for (var entry : profile.active().entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
-                    if (!definition.visibleQuests().contains(entry.getKey())) continue;
-                    var quest = ResidentDefinition.allQuests().get(entry.getKey());
-                    if (quest == null) continue;
-                    var text = new ArrayList<String>();
-                    quest.watch(profile, entry.getKey(), rule -> {
-                        if (rule instanceof ResidentQuest.Count count) {
-                            text.add(count.target() + " " + entry.getValue().getOrDefault(count.id(), 0) + "/" + count.amount());
-                        }
-                    });
-                    var attempt = profile.journal().attempts().get(entry.getKey());
-                    if (quest.flow().isPresent() && attempt != null) common.addTextBody("阶段 " + attempt.stage() + (attempt.failure().isEmpty() ? "" : " · 失败: " + attempt.failure()), 260);
-                    if (!text.isEmpty()) common.addTextBody(quest.title() + " " + String.join(" · ", text), 260);
-                    if (!quest.costs().isEmpty()) common.addTextBody("交付材料 " + quest.costs().stream()
-                            .map(cost -> cost.item() + " × " + cost.amount()).collect(java.util.stream.Collectors.joining("、")), 260);
-                    var selected = profile.choices().get(entry.getKey());
-                    if (selected != null) common.addTextBody("已选择 " + quest.branches().getOrDefault(selected, selected.toString()), 260);
+        var layout = new ResidentDialogLayout(Component.literal(definition.name()));
+        layout.speech(Component.literal(dialogue.text()));
+        if (profile.active().containsKey(PROTOTYPE)
+                && quests.watches(player, definition, Event.VISIT)) {
+            BlockPos point = ResidentStation.site(player.level(), entity.stationId()).offset(definition.visitOffset());
+            layout.status(Component.literal("观察点 " + point.getX() + " " + point.getY() + " " + point.getZ()));
+        }
+        if (step == Progress.REWARDED || step == Progress.CLEARED) layout.status(Component.literal(definition.reward()));
+        for (var entry : profile.active().entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
+            if (!definition.visibleQuests().contains(entry.getKey())) continue;
+            var quest = ResidentDefinition.allQuests().get(entry.getKey());
+            if (quest == null) continue;
+            var text = new ArrayList<String>();
+            quest.watch(profile, entry.getKey(), rule -> {
+                if (rule instanceof ResidentQuest.Count count) {
+                    text.add(count.target() + " " + entry.getValue().getOrDefault(count.id(), 0) + "/" + count.amount());
                 }
             });
-            builder.actions(buttons -> {
-                for (int index = 0; index < menu.choices().size(); index++) {
-                    var payload = new CompoundTag();
-                    payload.putString("session", menu.token().toString());
-                    payload.putInt("choice", index);
-                    buttons.addButton(Component.literal(menu.choices().get(index).label()),
-                            Optional.of(buttons.actionBuilder().customAction(ACTION, payload)));
-                }
-                buttons.addButton(Component.literal("关闭"), Optional.empty());
-            });
-        }).get().buildOrThrow().open(player);
+            var attempt = profile.journal().attempts().get(entry.getKey());
+            if (quest.flow().isPresent() && attempt != null) layout.status(Component.literal("阶段 " + attempt.stage() + (attempt.failure().isEmpty() ? "" : " · 失败: " + attempt.failure())));
+            if (!text.isEmpty()) layout.status(Component.literal(quest.title() + " " + String.join(" · ", text)));
+            if (!quest.costs().isEmpty()) layout.status(Component.literal("交付材料 " + quest.costs().stream()
+                    .map(cost -> cost.item() + " × " + cost.amount()).collect(java.util.stream.Collectors.joining("、"))));
+            var selected = profile.choices().get(entry.getKey());
+            if (selected != null) layout.status(Component.literal("已选择 " + quest.branches().getOrDefault(selected, selected.toString())));
+        }
+        for (int index = 0; index < menu.choices().size(); index++) {
+            var payload = new CompoundTag();
+            payload.putString("session", menu.token().toString());
+            payload.putInt("choice", index);
+            var choice = menu.choices().get(index);
+            if (choice.action() == Action.CHOOSE || choice.label().length() > 14) layout.singleColumn();
+            layout.choice(Component.literal(choice.label()), payload);
+        }
+        layout.open(player);
     }
 
     static boolean canInteract(ServerPlayer player, ResidentEntity entity) {
@@ -316,7 +373,8 @@ public final class ResidentPrototype {
         ResidentDefinition definition = ResidentDefinition.prototype();
         if (definition == null || progress(player) != step) return false;
         var action = primaryAction(step);
-        return action != null && apply(player, definition, new Choice(action, PROTOTYPE, ""));
+        var key = action == Action.TRIAL ? definition.trial().map(ResidentDefinition.Trial::challenge).orElse(PROTOTYPE) : PROTOTYPE;
+        return action != null && apply(player, definition, new Choice(action, key, ""));
     }
 
     private static Action primaryAction(Progress step) {
@@ -329,7 +387,7 @@ public final class ResidentPrototype {
     }
 
     private boolean apply(ServerPlayer player, ResidentDefinition definition, Choice choice) {
-        if (choice.action() == Action.TRIAL) return definition.trial().filter(trial ->
+        if (choice.action() == Action.TRIAL) return definition.trialFor(choice.quest()).filter(trial ->
                 (definition != ResidentDefinition.prototype() || quests.load(player).completed().containsKey(PROTOTYPE))
                         && arena.start(player, trial)).isPresent();
         var quest = ResidentDefinition.allQuests().get(choice.quest());
@@ -341,8 +399,7 @@ public final class ResidentPrototype {
             case ABANDON -> definition.visibleQuests().contains(choice.quest()) && quests.abandon(player, choice.quest());
             case RETRY -> definition.visibleQuests().contains(choice.quest()) && quests.retry(player, choice.quest(), quest);
             case CHOOSE -> definition.visibleQuests().contains(choice.quest()) && quests.choose(player, choice.quest(), quest, choice.branch());
-            case TRIAL -> quests.load(player).completed().containsKey(PROTOTYPE)
-                    && definition.trial().filter(trial -> arena.start(player, trial)).isPresent();
+            case TRIAL -> throw new IllegalStateException("Challenge handled before quest lookup");
         };
         if (changed && (choice.action() == Action.ACCEPT || choice.action() == Action.ABANDON || choice.action() == Action.RETRY)) resetAttempt(player, choice.quest());
         inventory.reconcile(player);
@@ -367,7 +424,7 @@ public final class ResidentPrototype {
         }
         if (action.operation() == ResidentDialogue.Operation.FACT) return quests.fact(player, action.target(), action.value());
         if (action.operation() == ResidentDialogue.Operation.ACTIVITY) return definition.activities().containsKey(action.target()) && activities.start(player, action.target(), definition.activities().get(action.target()));
-        if (action.operation() == ResidentDialogue.Operation.CHALLENGE) return definition.trial().filter(trial -> trial.challenge().equals(action.target()) && arena.start(player, trial)).isPresent();
+        if (action.operation() == ResidentDialogue.Operation.CHALLENGE) return apply(player, definition, new Choice(Action.TRIAL, action.target(), ""));
         var branch = Identifier.tryParse(action.value());
         if (action.operation() == ResidentDialogue.Operation.CHOOSE && branch == null) return false;
         return apply(player, definition, new Choice(switch (action.operation()) {
@@ -424,21 +481,86 @@ public final class ResidentPrototype {
                         }))));
     }
 
+    public static boolean transferring(ServerPlayer player) {
+        return current != null && current.arena.transferring(player);
+    }
+
+    public static boolean acceptsBullet(net.minecraft.world.entity.projectile.Projectile projectile) {
+        return current != null && current.arena.acceptsBullet(projectile.getOwner(), projectile.position());
+    }
+
+    static boolean previewAllowed(CommandSourceStack source) {
+        return isGameMasters().test(source) || source.getEntity() instanceof ServerPlayer player
+                && ResidentDefinition.arenas().values().stream().anyMatch(map -> map.canPreview(player.getUUID(), false));
+    }
+
+    ResidentArena arena() { return arena; }
+
     public static LiteralArgumentBuilder<CommandSourceStack> challengeCommand() {
         return Commands.literal("challenge")
-                .then(Commands.literal("boss").executes(context -> {
-                    ServerPlayer player = context.getSource().getPlayerOrException();
-                    if (!cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat.armed(player)) {
-                        player.sendSystemMessage(net.minecraft.network.chat.Component.literal("请先在主手或副手拿好可发射的弹幕武器。"));
-                        return 0;
-                    }
-                    if (get(player.level().getServer()).arena.start(player, SpellChallenge.TRIAL)) return 1;
-                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal("暂时无法进入试炼场，请在安全地面重试。"));
-                    return 0;
+                .then(BossCommands.balance())
+                .then(BossCommands.stage())
+                .then(BossCommands.book())
+                .then(Commands.literal("stats")
+                        .then(Commands.literal("summary").executes(context ->
+                                ChallengeHistory.overview(context.getSource().getPlayerOrException()) ? 1 : 0))
+                        .executes(context -> get(context.getSource().getServer()).arena
+                                .showStats(context.getSource().getPlayerOrException(), 0) ? 1 : 0)
+                        .then(Commands.argument("recent", IntegerArgumentType.integer(1, ChallengeHistory.LIMIT))
+                                .executes(context -> get(context.getSource().getServer()).arena.showStats(
+                                        context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "recent")) ? 1 : 0)))
+                .then(Commands.literal("status").requires(isGameMasters()).executes(context -> {
+                    var source = context.getSource();
+                    var pool = get(source.getServer()).arena;
+                    source.sendSuccess(() -> Component.literal("场位 " + pool.occupied() + "/" + ArenaPool.SIZE
+                            + "，场地定义 " + ResidentDefinition.arenas().size()), false);
+                    return 1;
                 }))
+                .then(Commands.literal("preview").requires(ResidentPrototype::previewAllowed)
+                        .then(Commands.argument("arena", IdentifierArgument.id()).suggests((context, builder) -> {
+                            var source = context.getSource();
+                            var player = source.getPlayerOrException();
+                            var admin = isGameMasters().test(source);
+                            return net.minecraft.commands.SharedSuggestionProvider.suggestResource(
+                                    ResidentDefinition.arenas().entrySet().stream()
+                                            .filter(e -> e.getValue().canPreview(player.getUUID(), admin))
+                                            .map(Map.Entry::getKey), builder);
+                        }).executes(context -> {
+                            var source = context.getSource();
+                            return get(source.getServer()).arena.preview(source.getPlayerOrException(),
+                                    IdentifierArgument.getId(context, "arena"), isGameMasters().test(source)) ? 1 : 0;
+                        })))
+                .then(Commands.literal("boss")
+                        .executes(context -> challengeBoss(context.getSource().getPlayerOrException(), null))
+                        .then(Commands.literal("list")
+                                .executes(context -> BossRoster.list(context.getSource().getPlayerOrException(), 1))
+                                .then(Commands.argument("page", IntegerArgumentType.integer(1))
+                                        .executes(context -> BossRoster.list(context.getSource().getPlayerOrException(),
+                                                IntegerArgumentType.getInteger(context, "page")))))
+                        .then(Commands.argument("character", StringArgumentType.word())
+                                .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider
+                                        .suggest(BossRoster.entries().keySet(), builder))
+                                .executes(context -> challengeBoss(context.getSource().getPlayerOrException(),
+                                        StringArgumentType.getString(context, "character")))
+                                .then(BossCommands.difficulty())))
                 .then(Commands.literal("leave").executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
                     return get(player.level().getServer()).arena.leave(player) ? 1 : 0;
                 }));
+    }
+
+    private static int challengeBoss(ServerPlayer player, String id) {
+        var entry = id == null ? null : BossRoster.entries().get(id);
+        if (id != null && entry == null) {
+            player.sendSystemMessage(ChallengeText.message("book.unknown")
+                    .append(ChallengeText.command(ChallengeText.message("book.list"), "boss list")));
+            return 0;
+        }
+        if (entry == null && !cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat.armed(player)) {
+            player.sendSystemMessage(ChallengeText.message("arena.arm"));
+            return 0;
+        }
+        var arena = get(player.level().getServer()).arena;
+        return (entry == null ? arena.start(player, SpellChallenge.TRIAL) : arena.startDuel(player, entry)) ? 1 : 0;
     }
 }

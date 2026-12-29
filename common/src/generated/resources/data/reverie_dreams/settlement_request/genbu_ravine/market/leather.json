@@ -1,0 +1,22 @@
+{
+  "costs": [
+    {
+      "amount": 18,
+      "item": "reverie_dreams:copper_coin"
+    }
+  ],
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 1,
+      "item": "reverie_dreams:waterproof_leather"
+    }
+  ],
+  "title": "防水皮革"
+}

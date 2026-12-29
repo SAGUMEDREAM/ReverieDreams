@@ -1,8 +1,10 @@
 package cc.thonly.reverie_dreams.item.prop;
 
 import cc.thonly.reverie_dreams.api.entity.BedBlockEntityDreamPillow;
+import cc.thonly.reverie_dreams.world.dream.DreamTravel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Tuple;
@@ -34,12 +36,20 @@ public class DreamPillowItem extends Item {
             BlockPos blockPos = context.getClickedPos();
             Tuple<Boolean, BlockPos> bedHead = getBedHead(serverWorld, blockPos);
             if (sneaking && bedHead.getA() && serverWorld.getBlockEntity(bedHead.getB()) instanceof BedBlockEntity blockEntity) {
+                if (!DreamTravel.canDream(serverWorld)) {
+                    player.sendOverlayMessage(Component.translatable("message.reverie_dreams.dream.pillow_world"));
+                    return InteractionResult.FAIL;
+                }
+                if (!player.mayInteract(serverWorld, bedHead.getB()) || !player.mayBuild()) return InteractionResult.FAIL;
                 BedBlockEntityDreamPillow bedBlockEntityDataModifier = (BedBlockEntityDreamPillow) blockEntity;
                 if (bedBlockEntityDataModifier.reverie_dreams$hasDreamPillow()) {
-                    return InteractionResult.PASS;
+                    player.sendOverlayMessage(Component.translatable("message.reverie_dreams.dream.pillow_fitted"));
+                    return InteractionResult.SUCCESS_SERVER;
                 } else {
                     bedBlockEntityDataModifier.reverie_dreams$setHasDreamPillow(true);
+                    blockEntity.setChanged();
                     itemStack.consume(1, player);
+                    player.sendOverlayMessage(Component.translatable("message.reverie_dreams.dream.pillow_ready"));
                     return InteractionResult.SUCCESS_SERVER;
                 }
 

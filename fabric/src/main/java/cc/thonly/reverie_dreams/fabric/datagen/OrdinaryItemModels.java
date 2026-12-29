@@ -10,11 +10,28 @@ import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
 import cc.thonly.reverie_dreams.item.base.RoleCard;
 import cc.thonly.reverie_dreams.item.base.ColoredSpawnEggItem;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
-import cc.thonly.reverie_dreams.registry.content.item.*;
+import cc.thonly.reverie_dreams.registry.content.item.Adornment;
+import cc.thonly.reverie_dreams.registry.content.item.RDAquaticItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDEntityHolderItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDGenbuItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDGuiPlaceholderItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDMedicineItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDWorkshopItems;
+import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import net.minecraft.client.color.item.Constant;
 import net.minecraft.client.color.item.Dye;
 import net.minecraft.client.data.models.ItemModelGenerators;
-import net.minecraft.client.data.models.model.*;
+import net.minecraft.client.data.models.model.ItemModelUtils;
+import net.minecraft.client.data.models.model.ModelLocationUtils;
+import net.minecraft.client.data.models.model.ModelTemplate;
+import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TextureMapping;
+import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -24,13 +41,17 @@ import net.minecraft.world.level.ItemLike;
 import java.util.Optional;
 import net.minecraft.client.renderer.item.properties.select.DisplayContext;
 import net.minecraft.world.item.ItemDisplayContext;
-import static net.minecraft.client.data.models.BlockModelGenerators.*;
 
 final class OrdinaryItemModels {
     private OrdinaryItemModels() {}
 
     static void generateItemModels(ItemModelGenerators itemModelGenerator, net.fabricmc.loader.api.ModContainer modContainer) {
+        for (var type : cc.thonly.reverie_dreams.item.prop.GenbuDevice.Type.values()) {
+            itemModelGenerator.generateFlatItem(RDGenbuItems.CATALOG.get(type).asItem(), ModelTemplates.FLAT_ITEM);
+        }
         RDOfudaItems.ALL.forEach(item -> itemModelGenerator.generateFlatItem(item.asItem(), ModelTemplates.FLAT_ITEM));
+        itemModelGenerator.generateFlatItem(RDItems.LANDER_PLANS.asItem(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.declareCustomModelItem(RDItems.LUNAR_LANDER.asItem());
         itemModelGenerator.declareCustomModelItem(RDItems.LUNAR_POWER_CELL.asItem());
         itemModelGenerator.declareCustomModelItem(RDItems.LUNAR_SIGNAL_COIL.asItem());
         itemModelGenerator.declareCustomModelItem(RDItems.LUNAR_SIGNAL_CRYSTAL.asItem());
@@ -96,6 +117,13 @@ final class OrdinaryItemModels {
         itemModelGenerator.generateFlatItem(RDItems.DREAM_COCOON.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.DREAM_SPOOL.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.TENGU_CHARM.asItem(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(WingAccessory.BLANK.asItem(), ModelTemplates.FLAT_ITEM);
+        for (var wing : WingAccessory.ALL)
+            itemModelGenerator.generateFlatItem(wing.item().asItem(), ModelTemplates.FLAT_ITEM);
+        for (var adornment : Adornment.ALL)
+            itemModelGenerator.generateFlatItem(adornment.item.asItem(), ModelTemplates.FLAT_ITEM);
+        for (var item : cc.thonly.reverie_dreams.registry.content.item.RDTenguItems.ALL)
+            itemModelGenerator.generateFlatItem(item.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.GRAZE_BELL.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.HAKUREI_RIBBON.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.DREAM_STEP.asItem(), ModelTemplates.FLAT_ITEM);

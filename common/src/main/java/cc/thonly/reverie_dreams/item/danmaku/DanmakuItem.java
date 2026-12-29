@@ -1,6 +1,6 @@
 package cc.thonly.reverie_dreams.item.danmaku;
 
-import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuAim;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectoryConfig;
@@ -8,7 +8,6 @@ import cc.thonly.reverie_dreams.data.danmaku.DanmakuType;
 import cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectory;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,53 +30,45 @@ public class DanmakuItem extends AbstractDanmakuItem {
         return this.type;
     }
 
+    public DanmakuProperties baseProperties() {
+        return type == null ? DanmakuProperties.ofDefault() : type.createDanmakuProperties();
+    }
+
+    public boolean hasUpgrades(ItemStack stack, DanmakuProperties current) {
+        var base = baseProperties();
+        return current.count() != base.count() || current.actualSpeed() != base.actualSpeed()
+                || current.damage() != base.damage() || !current.templateId().equals(base.templateId())
+                || stack.has(RDDataComponentTypes.DANMAKU_TRAJECTORY_CONFIG.value());
+    }
+
     @Override
     protected void shootVolley(ServerLevel level, LivingEntity owner, InteractionHand hand,
                                ItemStack stack, DanmakuProperties properties) {
-        if (BuiltInRegistryProviders.DANMAKU_TRAJECTORY.getValue(properties.templateId()) instanceof PlayerTrajectory trajectory) {
-            trajectory.fire(level, owner, hand, stack);
-        } else {
-            for (int i = 0; i < properties.count(); i++) {
-                shoot(level, owner, hand, stack);
-            }
-        }
+        fire(level, owner, hand, stack, properties, properties.count());
     }
 
     @Override
-    public void shoot(ServerLevel serverWorld, LivingEntity user, InteractionHand hand) {
-        shoot(serverWorld, user, hand, user.getItemInHand(hand));
+    public void shoot(ServerLevel level, LivingEntity user, InteractionHand hand) {
+        ItemStack stack = user.getItemInHand(hand);
+        var properties = stack.get(RDDataComponentTypes.DANMAKU_PROPERTIES.value());
+        if (properties != null) fire(level, user, hand, stack, properties, 1);
     }
 
-    private void shoot(ServerLevel serverWorld, LivingEntity user, InteractionHand hand, ItemStack ammunition) {
-        ItemStack stack = ammunition.copy();
-        DanmakuProperties properties = stack.get(RDDataComponentTypes.DANMAKU_PROPERTIES.value());
-        if (properties == null) {
+    private void fire(ServerLevel level, LivingEntity user, InteractionHand hand, ItemStack ammunition,
+                      DanmakuProperties properties, int count) {
+        DanmakuTrajectory trajectory = BuiltInRegistryProviders.DANMAKU_TRAJECTORY.getValue(properties.templateId());
+        if (trajectory == null || count <= 0) return;
+        if (trajectory instanceof PlayerTrajectory template) {
+            template.fire(level, user, hand, ammunition);
             return;
         }
-        Identifier templateId = properties.templateId();
-        DanmakuTrajectory danmakuTrajectory = BuiltInRegistryProviders.DANMAKU_TRAJECTORY.getValue(templateId);
-        DanmakuTrajectoryConfig config = stack.getOrDefault(
+        DanmakuTrajectoryConfig config = ammunition.getOrDefault(
                 RDDataComponentTypes.DANMAKU_TRAJECTORY_CONFIG.value(), DanmakuTrajectoryConfig.EMPTY);
-
-        if (danmakuTrajectory != null) {
-            if (danmakuTrajectory instanceof PlayerTrajectory trajectory) {
-                trajectory.fire(serverWorld, user, hand, ammunition);
-                return;
-            }
-            var aim = DanmakuCombat.Aim.from(user, user.getEyePosition());
-            danmakuTrajectory.run(serverWorld,
-                    user,
-                    stack,
-                    user.getX(),
-                    user.getEyeY(),
-                    user.getZ(),
-                    aim.pitch(),
-                    aim.yaw(),
-                    0.05f,
-                    0.25f,
-                    this,
-                    config);
+        // Resolve one axis per volley. The trajectory still owns pellet spread and movement.
+        var aim = DanmakuAim.projectile(user, user.getEyePosition(), properties.actualSpeed());
+        for (int i = 0; i < count; i++) {
+            trajectory.run(level, user, ammunition.copy(), user.getX(), user.getEyeY(), user.getZ(),
+                    aim.pitch(), aim.yaw(), 0.05f, 0.25f, this, config);
         }
-
     }
 }

@@ -1,6 +1,9 @@
 package cc.thonly.reverie_dreams.data.danmaku;
 
 import cc.thonly.reverie_dreams.networking.payload.DanmakuCombatPacket;
+import cc.thonly.reverie_dreams.networking.payload.CombatVisuals;
+import net.minecraft.world.phys.Vec3;
+import java.util.List;
 import io.netty.buffer.Unpooled;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.RegistryAccess;
@@ -84,6 +87,23 @@ class DanmakuResourcesTest {
                 DanmakuCombatPacket.Status.CODEC.encode(buf, status);
                 assertEquals(status, DanmakuCombatPacket.Status.CODEC.decode(buf));
             }
+            for (var gate : CombatVisuals.Gate.values()) {
+                var mobility = new CombatVisuals.Mobility(456, gate);
+                CombatVisuals.Mobility.CODEC.encode(buf, mobility);
+                assertEquals(mobility, CombatVisuals.Mobility.CODEC.decode(buf));
+            }
+            var at = new Vec3(-4.25, 7.75, 1);
+            for (var kind : CombatVisuals.Kind.values()) {
+                var impact = new CombatVisuals.Impact(kind, at);
+                CombatVisuals.Impact.CODEC.encode(buf, impact);
+                assertEquals(impact, CombatVisuals.Impact.CODEC.decode(buf));
+            }
+            var wave = new CombatVisuals.Wave(at, List.of(Vec3.ZERO, at));
+            CombatVisuals.Wave.CODEC.encode(buf, wave);
+            assertEquals(wave, CombatVisuals.Wave.CODEC.decode(buf));
+            var result = new CombatVisuals.Result(true, 10400, 31, 2, 0, 0);
+            CombatVisuals.Result.CODEC.encode(buf, result);
+            assertEquals(result, CombatVisuals.Result.CODEC.decode(buf));
             assertFalse(buf.isReadable());
         } finally {
             buf.release();

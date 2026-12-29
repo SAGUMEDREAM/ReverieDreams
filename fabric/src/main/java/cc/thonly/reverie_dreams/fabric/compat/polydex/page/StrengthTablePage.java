@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.fabric.compat.polydex.page;
 
+import cc.thonly.reverie_dreams.recipe.view.StrengthTablePreview;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.recipe.entry.StrengthTableRecipe;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
@@ -12,13 +13,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Getter
 public class StrengthTablePage implements PolydexPage {
@@ -30,6 +29,7 @@ public class StrengthTablePage implements PolydexPage {
     public final StrengthTableRecipe value;
     private final List<PolydexIngredient<?>> ingredients;
     private final PolydexStack<?> output;
+    private final PolydexStack<?> returned;
 
     public StrengthTablePage(Identifier key, StrengthTableRecipe value) {
         this.key = key.withPrefix("recipe/");
@@ -42,6 +42,8 @@ public class StrengthTablePage implements PolydexPage {
         }
         this.ingredients = list;
         this.output = PolydexStack.of(this.value.getOutput().build());
+        var extra = StrengthTablePreview.of(value, false).returned();
+        this.returned = extra.isEmpty() ? null : PolydexStack.of(extra);
     }
 
     @Override
@@ -61,39 +63,13 @@ public class StrengthTablePage implements PolydexPage {
 
     @Override
     public void createPage(@Nullable PolydexEntry polydexEntry, ServerPlayer serverPlayerEntity, PageBuilder layout) {
-        String[][] views = {
-                {"X", "X", "X", "X", "X", "X", "X", "X", "X"},
-                {"X", "X", "X", "X", "X", "X", "X", "X", "X"},
-                {"X", "I", "I", "X", "T", "X", "I", "X", "X"},
-                {"X", "X", "X", "X", "X", "X", "X", "X", "X"},
-                {"X", "X", "X", "X", "X", "X", "X", "X", "X"},
-        };
-
-        AtomicInteger input = new AtomicInteger(0);
-        for (int row = 0; row < views.length; row++) {
-            for (int col = 0; col < views[row].length; col++) {
-                layout.set(col, row, getViewStack(input, views[row][col]));
-            }
-        }
-    }
-
-    private ItemStack getViewStack(AtomicInteger input, String s) {
-        if (s.equals("X")) {
-            return RDGuiPlaceholderItems.EMPTY_SLOT.createStack();
-        } else if (s.equals("I")) {
-            int i = input.get();
-            input.incrementAndGet();
-            if (i == 0) {
-                return this.value.getMainItem().build().copy();
-            } else if (i == 1) {
-                return this.value.getOffItem().build().copy();
-            } else if (i == 2) {
-                return this.value.getOutput().build().copy();
-            }
-        } else if (s.equals("T")) {
-            return RDGuiPlaceholderItems.PROGRESS_TO_RESULT.createStack();
-        }
-        return Items.AIR.getDefaultInstance();
+        var preview = StrengthTablePreview.of(value, serverPlayerEntity.clientInformation().language().startsWith("zh"));
+        layout.set(1, 2, value.getMainItem().build());
+        layout.set(2, 2, value.getOffItem().build());
+        layout.set(4, 2, RDGuiPlaceholderItems.PROGRESS_TO_RESULT.createStack());
+        layout.set(6, 2, value.getOutput().build());
+        if (!preview.returned().isEmpty()) layout.set(7, 2, preview.returned());
+        if (!preview.costIcon().isEmpty()) layout.set(4, 1, preview.costIcon());
     }
 
     @Override
@@ -108,6 +84,6 @@ public class StrengthTablePage implements PolydexPage {
 
     @Override
     public boolean isOwner(MinecraftServer minecraftServer, PolydexEntry polydexEntry) {
-        return polydexEntry.isPartOf(output);
+        return polydexEntry.isPartOf(output) || (returned != null && polydexEntry.isPartOf(returned));
     }
 }

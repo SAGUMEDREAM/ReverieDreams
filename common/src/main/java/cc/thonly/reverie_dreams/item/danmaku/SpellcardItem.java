@@ -78,7 +78,7 @@ public class SpellcardItem extends Item {
 
             // 旧版符卡：保留兼容
 
-            LegacySpellcardRuntime.startFromPlayer(definition, world, player);
+            LegacySpellcardRuntime.startFromPlayer(definition, world, player, itemStack.getHoverName());
             cooldowns.addCooldown(itemStack, 40);
             damageSpellcard(player, itemStack);
             world.playSound(null, player.getX(), player.getEyeY(), player.getZ(), RDSoundEvents.SPELL_CARD, player.getSoundSource(), 1.0f, 1.0f);

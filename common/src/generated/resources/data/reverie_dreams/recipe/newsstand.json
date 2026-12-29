@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:lectern",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "WWW",
+    "WBW",
+    "W W"
+  ],
+  "result": {
+    "id": "reverie_dreams:newsstand"
+  }
+}

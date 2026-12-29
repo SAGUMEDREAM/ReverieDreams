@@ -21,6 +21,10 @@ public final class VillageSupplies {
     public static final ResourceKey<LootTable> FISHING = key("fishing");
     public static final ResourceKey<LootTable> REPAIRS = key("repairs");
     public static final ResourceKey<LootTable> HERBS = key("herbs");
+    public static final ResourceKey<LootTable> SUNDRIES = key("sundries");
+    public static final ResourceKey<LootTable> TEA = key("tea");
+    public static final ResourceKey<LootTable> SUPPER = key("supper");
+    public static final ResourceKey<LootTable> BREWING = key("brewing");
 
     private static ResourceKey<LootTable> key(String path) {
         return ResourceKey.create(Registries.LOOT_TABLE, ReverieDreams.id("chest/gensokyo/village_daily/" + path));
@@ -43,8 +47,10 @@ public final class VillageSupplies {
                     case "market/wall_milling": return GRAIN;
                 }
             }
-            if (state.is(Blocks.BARREL) && prop.pos().getY() == group.origin().getY())
-                return group.house().getPath().endsWith("_brewery") ? GRAIN : PANTRY;
+            if (state.is(Blocks.BARREL) && prop.pos().getY() == group.origin().getY()) {
+                if (group.house().getPath().endsWith("_brewery")) return BREWING;
+                return group.theme().endsWith("/human_village_market_supper") ? SUPPER : PANTRY;
+            }
             if (state.getBlock() instanceof WorkshopStorageBlock storage) {
                 return switch (storage.kind()) {
                     case INGREDIENT_BASKET -> PANTRY;
@@ -58,7 +64,18 @@ public final class VillageSupplies {
         }
         boolean crate = state.is(RDBlocks.WOODEN_BOX.chestBlock().asBlock());
         if (state.is(Blocks.BARREL)) {
+            // Only merchant rooms have barrels. Stock one per street house, even in a paired shop.
+            if (group.theme().startsWith("machiya_")) {
+                for (var slot : group.props())
+                    if (slot.state().is(Blocks.BARREL)) return slot.pos().equals(prop.pos()) ? SUNDRIES : null;
+                return null;
+            }
             switch (group.theme()) {
+                case "stall_food_wood": return SUPPER;
+                case "stall_produce_cart": return GRAIN;
+                case "front_stock": return SUNDRIES;
+                case "front_craft": return REPAIRS;
+                case "front_casks": return BREWING;
                 case "commons_laundry": return LAUNDRY;
                 case "commons_garden": return GARDEN;
                 case "commons_woodwork": return REPAIRS;
@@ -79,6 +96,7 @@ public final class VillageSupplies {
                         : state.getValue(BlockStateProperties.HORIZONTAL_FACING);
                 if (!prop.pos().equals(GensokyoVillagePiles.transform(group, facing, 0, 1))) yield null;
                 yield switch (group.house().getPath()) {
+                    case "human_village_sake_brewery" -> BREWING;
                     case "human_village_river_boat_house" -> FISHING;
                     case "human_village_riverside_warehouse" -> REPAIRS;
                     default -> GRAIN;

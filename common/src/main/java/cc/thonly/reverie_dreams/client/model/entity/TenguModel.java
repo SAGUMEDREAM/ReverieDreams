@@ -27,6 +27,6 @@ public final class TenguModel extends DefaultedEntityGeoModel<Tengu> {
 
     @Override
     public Identifier getAnimationResource(Tengu entity) {
-        return entity.appearance().resourceId();
+        return entity.appearance().animationId();
     }
 }

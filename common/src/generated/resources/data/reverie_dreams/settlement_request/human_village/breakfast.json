@@ -1,0 +1,35 @@
+{
+  "costs": [
+    {
+      "amount": 2,
+      "item": "reverie_dreams:ingredient/tofu"
+    }
+  ],
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "objectives": {
+    "type": "count",
+    "amount": 2,
+    "event": "buy",
+    "id": "reverie_dreams:human_village/buy_tofu",
+    "target": "reverie_dreams:ingredient/tofu",
+    "where": {
+      "type": "check",
+      "probe": "attribute",
+      "target": "reverie_dreams:market_offer",
+      "value": "reverie_dreams:human_village/tofu"
+    }
+  },
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 12,
+      "item": "reverie_dreams:copper_coin"
+    }
+  ],
+  "title": "豆农的早饭"
+}

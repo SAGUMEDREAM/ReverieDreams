@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:bamboo_slab",
+    "F": "minecraft:feather",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "S S",
+    "B B",
+    "F F"
+  ],
+  "result": {
+    "id": "reverie_dreams:tengu_geta"
+  }
+}

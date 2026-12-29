@@ -9,6 +9,8 @@ import cc.thonly.reverie_dreams.server.dialog.DialogBuilder;
 import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerFactory;
 import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerKeys;
 import cc.thonly.reverie_dreams.util.nbs.NotaUtils;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.BossMusic;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.BossSongbook;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -87,6 +89,8 @@ public final class MusicSelectionDialog {
                 common.setCanCloseWithEscape(true);
                 common.setPause(false);
 
+                if (target.block && player.level().getBlockEntity(target.pos) instanceof MusicBlockEntity box && !box.upgraded())
+                    common.addTextBody(Component.translatable("dialog.music.boss.start"), 280);
                 if (files.isEmpty()) {
                     common.addTextBody(Component.translatable("dialog.music.empty"), 280);
                 } else {
@@ -104,6 +108,11 @@ public final class MusicSelectionDialog {
 
             builder.actions(actions -> {
                 ActionBuilder actionBuilder = actions.actionBuilder();
+
+                if (target.block && player.level().getBlockEntity(target.pos) instanceof MusicBlockEntity box && box.upgraded()) {
+                    actions.addButton(Component.translatable("dialog.music.boss.title"),
+                            Optional.of(actionBuilder.customAction(CustomClickActionRegistry.MUSIC_PAGE_KEY, bookPage(target, 0))));
+                }
 
                 for (int i = start; i < end; i++) {
                     String file = files.get(i);
@@ -139,6 +148,103 @@ public final class MusicSelectionDialog {
         }).get().buildOrThrow().open(player);
     }
 
+    private static CompoundTag bookPage(Target target, int page) {
+        var tag = targetTag(target, page);
+        tag.putBoolean("songbook", true);
+        return tag;
+    }
+
+    @Nullable
+    private static MusicBlockEntity upgradedBox(ServerPlayer player, BlockPos pos) {
+        if (canUseBlock(player, pos) && player.level().getBlockEntity(pos) instanceof MusicBlockEntity box
+                && box.upgraded()) return box;
+        player.sendSystemMessage(Component.translatable("dialog.music.boss.unavailable"));
+        return null;
+    }
+
+    private static void openSongbook(ServerPlayer player, Target target, int requested) {
+        var box = upgradedBox(player, target.pos);
+        if (box == null) return;
+        var book = BossSongbook.read(player);
+        if (book == null) return;
+        int pages = Math.max(1, Math.ceilDiv(book.choices().size(), PAGE_SIZE));
+        int page = Math.clamp(requested, 0, pages - 1);
+        int start = page * PAGE_SIZE;
+        int end = Math.min(start + PAGE_SIZE, book.choices().size());
+        DialogBuilder.builder(builder -> {
+            builder.columns(1);
+            builder.common(common -> {
+                common.title(Component.translatable("dialog.music.boss.title"));
+                common.setCanCloseWithEscape(true);
+                common.setPause(false);
+                common.addTextBody(Component.translatable("dialog.music.boss.progress",
+                        book.unlocked(), book.total(), page + 1, pages), 300);
+                common.addTextBody(Component.translatable("dialog.music.boss.hint"), 300);
+            });
+            builder.actions(actions -> {
+                var click = actions.actionBuilder();
+                for (var choice : book.choices().subList(start, end)) {
+                    var tag = targetTag(target, page);
+                    tag.putString("file", "boss/" + choice.id());
+                    var label = Component.empty();
+                    if (choice.id().equals(box.getSelect())) label.append("▶ ");
+                    label.append(choice.label());
+                    var tooltip = choice.label().copy();
+                    boolean enabled = choice.playable();
+                    if (enabled && !choice.id().startsWith("album/")) {
+                        var credit = BossMusic.credit(choice.id());
+                        if (credit == null) {
+                            enabled = false;
+                            label.append(" · ").append(Component.translatable("dialog.music.boss.missing"));
+                        } else tooltip.append("\n").append(credit);
+                    }
+                    actions.addButton(label, Optional.of(tooltip), 300, enabled
+                            ? Optional.of(click.customAction(CustomClickActionRegistry.MUSIC_SELECT_KEY, tag))
+                            : Optional.empty());
+                }
+                if (page > 0) actions.addButton(Component.translatable("dialog.music.prev"), 300,
+                        Optional.of(click.customAction(CustomClickActionRegistry.MUSIC_PAGE_KEY, bookPage(target, page - 1))));
+                if (page + 1 < pages) actions.addButton(Component.translatable("dialog.music.next"), 300,
+                        Optional.of(click.customAction(CustomClickActionRegistry.MUSIC_PAGE_KEY, bookPage(target, page + 1))));
+                actions.addButton(Component.translatable("dialog.music.boss.normal"), 300,
+                        Optional.of(click.customAction(CustomClickActionRegistry.MUSIC_PAGE_KEY, targetTag(target, 0))));
+                actions.addButton(Component.translatable("dialog.text.exit"), 300, Optional.empty());
+            });
+        }).get().buildOrThrow().open(player);
+    }
+
+    public static void previousBossTrack(ServerPlayer player, BlockPos pos) {
+        selectBoss(player, pos, null);
+    }
+
+    private static int selectBoss(ServerPlayer player, BlockPos pos, @Nullable String id) {
+        var box = upgradedBox(player, pos);
+        if (box == null) return 0;
+        var book = BossSongbook.read(player);
+        if (book == null) return 0;
+        var selected = book.find(id == null ? box.getSelect() : id);
+        if (id == null) {
+            var playable = book.playable();
+            if (!playable.isEmpty()) {
+                int i = selected == null ? -1 : playable.indexOf(selected);
+                selected = playable.get(i <= 0 ? playable.size() - 1 : i - 1);
+            }
+        }
+        if (selected == null || !box.selectBossTrack(selected.id())) {
+            player.sendSystemMessage(Component.translatable("dialog.music.boss.unavailable"));
+            return 0;
+        }
+        return finishSelection(player, box, selected.title());
+    }
+
+    private static int finishSelection(ServerPlayer player, MusicBlockEntity box, Component title) {
+        boolean powered = player.level().hasNeighborSignal(box.getBlockPos());
+        if (powered) box.startPlayback();
+        player.sendSystemMessage(Component.translatable(powered
+                ? "item.reverie_dreams.music.switch_music" : "dialog.music.waiting_redstone", title));
+        return 1;
+    }
+
     public static void handleSelect(ServerPlayer player, ServerboundCustomClickActionPacket packet) {
         if (player == null) {
             return;
@@ -166,6 +272,7 @@ public final class MusicSelectionDialog {
     }
 
     private static int select(ServerPlayer player, Target target, String file) {
+        if (target.block && file.startsWith("boss/")) return selectBoss(player, target.pos, file.substring(5));
         // 不信任客户端 payload，避免用 ../ 之类的路径读取任意文件
         if (!NotaUtils.isAvailableSong(file)) {
             player.sendSystemMessage(Component.translatable("dialog.music.empty"), false);
@@ -180,17 +287,7 @@ public final class MusicSelectionDialog {
             }
 
             blockEntity.setSelect(file);
-            blockEntity.setChanged();
-            // 避免已通电的音乐盒在下一 tick 的 isFirst 逻辑里重复启动同一首歌
-            blockEntity.isFirst = false;
-
-            if (player.level().hasNeighborSignal(target.pos)) {
-                blockEntity.startPlayback();
-                player.sendSystemMessage(Component.translatable("item.reverie_dreams.music.switch_music", file), false);
-            } else {
-                player.sendSystemMessage(Component.translatable("dialog.music.waiting_redstone", file), false);
-            }
-            return 1;
+            return finishSelection(player, blockEntity, Component.literal(file));
         }
 
         InteractionHand hand = target.hand;
@@ -246,7 +343,8 @@ public final class MusicSelectionDialog {
 
         int page = tag.getIntOr("page", 0);
         if (target.block) {
-            openForBlock(player, target.pos, page);
+            if (tag.getBooleanOr("songbook", false)) openSongbook(player, target, page);
+            else openForBlock(player, target.pos, page);
         } else {
             openForInstrument(player, target.hand, page);
         }

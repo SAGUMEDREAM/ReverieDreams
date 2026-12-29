@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.settlement;
 
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.pathfinder.Node;
@@ -7,6 +8,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.PathfindingContext;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
@@ -52,6 +54,11 @@ final class HumanWalkNodeEvaluator extends WalkNodeEvaluator {
         if (support.getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock
                 && support.getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN)) return PathType.BLOCKED;
         PathType type = super.getPathTypeOfMob(context, x, y, z, mob);
+        // A shallow irrigation ditch borders the walking surface one block below
+        // the feet. Keep vanilla costs for water itself, flooded banks and drops.
+        if (type == PathType.WATER_BORDER && support.is(Blocks.GRASS_BLOCK)
+                && GensokyoWorlds.isGensokyo(mob.level()) && isDryCanalBank(context, new BlockPos(x, y, z)))
+            return PathType.WALKABLE;
         if (type == PathType.WALKABLE && !Double.isFinite(HumanDoorPassage.supportSurface(context.level(), new BlockPos(x, y - 1, z))))
             return PathType.BLOCKED;
         if (type != PathType.BLOCKED && type != PathType.TRAPDOOR && type != PathType.OPEN) return type;
@@ -71,6 +78,29 @@ final class HumanWalkNodeEvaluator extends WalkNodeEvaluator {
             if (!context.getBlockState(pos).getFluidState().isEmpty()) return type;
         }
         return context.level().noCollision(mob, body) ? PathType.WALKABLE : type;
+    }
+
+    private static boolean isDryCanalBank(PathfindingContext context, BlockPos feet) {
+        if (!HumanDoorPassage.standable(context.level(), feet)) return false;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (!context.getBlockState(feet.relative(side)).getFluidState().isEmpty()) return false;
+        }
+        BlockPos ground = feet.below();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos canal = ground.relative(side);
+            if (!context.getBlockState(canal).is(Blocks.WATER)
+                    || !context.getBlockState(canal.below()).is(Blocks.CLAY)
+                    || !context.getBlockState(canal.above()).isAir()) continue;
+            // A level grass strip with a solid inland shoulder, not a lone tile
+            // between two ditches. The regular traversal checks still apply.
+            if (!context.getBlockState(ground.relative(side.getClockWise())).is(Blocks.GRASS_BLOCK)
+                    || !context.getBlockState(ground.relative(side.getCounterClockWise())).is(Blocks.GRASS_BLOCK))
+                continue;
+            BlockPos inland = ground.relative(side.getOpposite());
+            if (context.getBlockState(inland).is(Blocks.GRASS_BLOCK)
+                    || context.getBlockState(inland.above()).is(Blocks.GRASS_BLOCK)) return true;
+        }
+        return false;
     }
 
     @Override

@@ -1,0 +1,26 @@
+{
+  "costs": [
+    {
+      "amount": 8,
+      "item": "minecraft:bamboo"
+    }
+  ],
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 1,
+      "item": "reverie_dreams:copper_coin"
+    },
+    {
+      "amount": 2,
+      "item": "minecraft:firework_rocket"
+    }
+  ],
+  "title": "竹筒里的惊喜"
+}

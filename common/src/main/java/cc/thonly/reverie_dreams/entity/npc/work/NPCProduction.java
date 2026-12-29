@@ -89,6 +89,11 @@ public final class NPCProduction {
         Capture capture = CAPTURE.get();
         if (capture != null && entity instanceof ItemEntity item && entity.level() == capture.npc.level()) {
             item(capture.npc, capture.skill, item.getItem());
+            if (capture.npc instanceof cc.thonly.reverie_dreams.entity.HumanEntity
+                    && capture.skill.equals("human_shear") && item.getItem().is(net.minecraft.tags.ItemTags.WOOL)) {
+                cc.thonly.reverie_dreams.inventory.NPCWorkInventory.insert(capture.npc.getInventory(), item.getItem());
+                if (item.getItem().isEmpty()) item.discard();
+            }
         }
         Source source = BIRTHS.remove(entity);
         if (source != null && entity.level() instanceof ServerLevel level

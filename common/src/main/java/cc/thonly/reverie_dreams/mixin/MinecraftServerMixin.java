@@ -105,6 +105,8 @@ public class MinecraftServerMixin {
             Registry<LevelStem> registry) {
         Set<Map.Entry<ResourceKey<LevelStem>, LevelStem>> entries = DreamGeneratorUpgrade.entries(
                 registry.entrySet(), ((MinecraftServer) (Object) this).registryAccess().lookupOrThrow(Registries.BIOME));
+        if (GensokyoFeature.isEnabled())
+            entries = cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaProtection.instances(entries);
         if (GensokyoFeature.isEnabled() && !GensokyoWorlds.isOverworld((MinecraftServer) (Object) this)) {
             return entries;
         }

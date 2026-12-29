@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import cc.thonly.reverie_dreams.world.moon.MoonTerrain;
+import cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
@@ -29,6 +30,7 @@ import java.util.Optional;
 public class RDBuiltInDimensionTypes {
     public static final ResourceKey<DimensionType> DREAM_WORLD = getOrCreateRegistryKey("dream_world");
     public static final ResourceKey<DimensionType> THE_MOON = getOrCreateRegistryKey("the_moon");
+    public static final ResourceKey<DimensionType> NETHERWORLD = getOrCreateRegistryKey("netherworld");
     public static final ResourceKey<DimensionType> GENSOKYO = getOrCreateRegistryKey("gensokyo");
     public static final ResourceKey<DimensionType> GENSOKYO_OVERWORLD = getOrCreateRegistryKey("gensokyo_overworld");
 
@@ -72,6 +74,28 @@ public class RDBuiltInDimensionTypes {
                 new BedRule(BedRule.Rule.ALWAYS, BedRule.Rule.NEVER, false, Optional.empty())));
         context.register(GENSOKYO_OVERWORLD, gensokyo(context, BedRule.CAN_SLEEP_WHEN_DARK));
         bootstrapMoon(context);
+        context.register(NETHERWORLD, new DimensionType(
+                false, true, false, false, 1.0, NetherworldTerrain.MIN_Y,
+                NetherworldTerrain.HEIGHT, NetherworldTerrain.HEIGHT,
+                TagKey.create(Registries.BLOCK, Identifier.withDefaultNamespace("infiniburn_overworld")),
+                .105f, new DimensionType.MonsterSettings(UniformInt.of(0, 7), 0),
+                DimensionType.Skybox.OVERWORLD, CardinalLighting.Type.DEFAULT,
+                EnvironmentAttributeMap.builder()
+                        .set(EnvironmentAttributes.SKY_COLOR, 0xADBCDF)
+                        .set(EnvironmentAttributes.FOG_COLOR, 0xEDDCED)
+                        .set(EnvironmentAttributes.FOG_START_DISTANCE, 28f)
+                        .set(EnvironmentAttributes.FOG_END_DISTANCE, 206f)
+                        .set(EnvironmentAttributes.CLOUD_HEIGHT, 63f)
+                        .set(EnvironmentAttributes.CLOUD_COLOR, ARGB.white(.72f))
+                        .set(EnvironmentAttributes.CAN_START_RAID, false)
+                        .set(EnvironmentAttributes.PIGLINS_ZOMBIFY, false)
+                        .set(EnvironmentAttributes.NETHER_PORTAL_SPAWNS_PIGLINS, false)
+                        .set(EnvironmentAttributes.BED_RULE, new BedRule(BedRule.Rule.ALWAYS,
+                                BedRule.Rule.NEVER, false, Optional.empty()))
+                        .set(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, false)
+                        .build(),
+                timeLines.getOrThrow(TimelineTags.IN_OVERWORLD),
+                Optional.of(clocks.getOrThrow(WorldClocks.OVERWORLD))));
     }
 
     /** Moon definitions do not require the unrelated fixed-map terrain to be loaded. */

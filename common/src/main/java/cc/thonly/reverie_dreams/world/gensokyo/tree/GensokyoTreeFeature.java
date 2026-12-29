@@ -1,8 +1,11 @@
 package cc.thonly.reverie_dreams.world.gensokyo.tree;
 
+import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
+import cc.thonly.reverie_dreams.world.gensokyo.road.GensokyoRoadProtection;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -16,8 +19,6 @@ import net.minecraft.world.level.levelgen.feature.TreeFeature;
 
 import java.util.Random;
 
-import cc.thonly.reverie_dreams.world.gensokyo.road.GensokyoRoadProtection;
-
 /**
  * Checks the complete footprint before writing: rejected trees leave no partial trunks.
  */
@@ -28,27 +29,45 @@ public final class GensokyoTreeFeature extends Feature<GensokyoTreeConfiguration
 
     @Override
     public boolean place(FeaturePlaceContext<GensokyoTreeConfiguration> context) {
-        return placeTree(context.level(), context.origin(), context.config(), context.random().nextLong());
+        long seed = context.random().nextLong();
+        if (context.level() instanceof WorldGenRegion region && context.chunkGenerator() instanceof GensokyoChunkGenerator generator) {
+            var base = context.config().settings();
+            var grown = GensokyoForestGrowth.select(generator.mapData(), context.origin(), base, region.getSeed(), seed);
+            if (!grown.equals(base)) {
+                var structures = generator.authoredStructures(region.getLevel());
+                if (GensokyoForestGrowth.clearOfBuildings(context.origin(), structures::reserved)
+                        && placeNatural(region, context.origin(), context.config(), grown, seed))
+                    return true;
+            }
+        }
+        // A wider crown or an exposed root may not fit. Retry the original specimen at the same site.
+        return placeTree(context.level(), context.origin(), context.config(), seed);
+    }
+
+    static boolean placeNatural(WorldGenLevel level, BlockPos origin, GensokyoTreeConfiguration config,
+                                GensokyoTreeShape.Settings settings, long seed) {
+        return placeTree(level, origin, config, settings, seed, false, 0, 0, 0);
     }
 
     public static boolean placeTree(WorldGenLevel level, BlockPos origin, GensokyoTreeConfiguration config, long seed) {
-        return placeTree(level, origin, config, seed, false, 0, 0, 0);
+        return placeNatural(level, origin, config, config.settings(), seed);
     }
 
     // Only the geographically scoped waterfall decorator opts into rocky rooting.
     static boolean placeOnRock(WorldGenLevel level, BlockPos origin, GensokyoTreeConfiguration config, long seed) {
-        return placeTree(level, origin, config, seed, true, 0, 0, 0);
+        return placeTree(level, origin, config, config.settings(), seed, true, 0, 0, 0);
     }
 
     static boolean placeCliff(WorldGenLevel level, BlockPos origin, GensokyoTreeConfiguration config,
                               long seed, int dx, int dz, int drop) {
-        return placeTree(level, origin, config, seed, true, dx, dz, drop);
+        return placeTree(level, origin, config, config.settings(), seed, true, dx, dz, drop);
     }
 
-    private static boolean placeTree(WorldGenLevel level, BlockPos origin, GensokyoTreeConfiguration config, long seed,
+    private static boolean placeTree(WorldGenLevel level, BlockPos origin, GensokyoTreeConfiguration config,
+                                     GensokyoTreeShape.Settings settings, long seed,
                                      boolean allowRock, int downhillX, int downhillZ, int drop) {
-        for (int dx = 0; dx < config.trunkWidth(); dx++) {
-            for (int dz = 0; dz < config.trunkWidth(); dz++) {
+        for (int dx = 0; dx < settings.trunkWidth(); dx++) {
+            for (int dz = 0; dz < settings.trunkWidth(); dz++) {
                 BlockPos soil = origin.offset(dx, -1, dz);
                 // In 26.1, dirt excludes grass_block, podzol and mycelium.
                 if (level.isOutsideBuildHeight(soil) || !level.ensureCanWrite(soil) || GensokyoRoadProtection.reserved(level, soil)
@@ -57,12 +76,19 @@ public final class GensokyoTreeFeature extends Feature<GensokyoTreeConfiguration
                     return false;
             }
         }
-        GensokyoTreeShape.Tree tree = drop > 0
-                ? GensokyoTreeShape.cliff(config.settings(), new Random(seed), downhillX, downhillZ, drop)
-                : GensokyoTreeShape.create(config.settings(), new Random(seed));
+        boolean grown = !settings.equals(config.settings());
+        var random = new Random(seed);
+        GensokyoTreeShape.Tree tree;
+        if (drop > 0)
+            tree = GensokyoTreeShape.cliff(settings, random, downhillX, downhillZ, drop);
+        else if (grown)
+            tree = GensokyoTreeShape.natural(settings, random);
+        else
+            tree = GensokyoTreeShape.create(settings, random);
+        boolean checkRoots = grown || settings.crownStyle() == GensokyoTreeShape.CrownStyle.JUNGLE_CANOPY;
         for (GensokyoTreeShape.Voxel voxel : tree.voxels()) {
             BlockPos pos = position(origin, voxel.point());
-            if (config.crownStyle() == GensokyoTreeShape.CrownStyle.JUNGLE_CANOPY && voxel.log() && voxel.point().y() == 0
+            if (checkRoots && voxel.log() && voxel.point().y() == 0
                     && (!level.ensureCanWrite(pos.below())
                     || !level.getBlockState(pos.below()).is(BlockTags.SUBSTRATE_OVERWORLD)))
                 return false;

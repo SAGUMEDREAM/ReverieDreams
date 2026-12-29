@@ -44,6 +44,29 @@ final class ClientSettingsScreen extends SettingsMenuScreen {
                 .setTooltip(Component.translatable("reverie_dreams.settings.client.sprite_renderer_hint"))
                 .setDefaultValue(true)
                 .setSaveConsumer(DanmakuRenderOptions::setSpriteRendering).build());
-        return builder.build();
+        var options = DanmakuRenderOptions.current();
+        rendering.addEntry(entries.startEnumSelector(Component.translatable("reverie_dreams.combat.camera"),
+                        DanmakuRenderOptions.LockCamera.class, options.lockCamera())
+                .setDefaultValue(DanmakuRenderOptions.LockCamera.FREE)
+                .setEnumNameProvider(mode -> Component.translatable("reverie_dreams.combat.camera."
+                        + mode.name().toLowerCase(java.util.Locale.ROOT)))
+                .setTooltip(Component.translatable("reverie_dreams.combat.camera.hint"))
+                .setSaveConsumer(value -> options.lockCamera = value).build());
+        rendering.addEntry(entries.startBooleanToggle(Component.translatable("reverie_dreams.combat.motion"),
+                        options.cameraMotion).setDefaultValue(true)
+                .setSaveConsumer(value -> options.cameraMotion = value).build());
+        rendering.addEntry(entries.startBooleanToggle(Component.translatable("reverie_dreams.combat.flash"),
+                        options.flashes).setDefaultValue(true)
+                .setSaveConsumer(value -> options.flashes = value).build());
+        rendering.addEntry(entries.startBooleanToggle(Component.translatable("reverie_dreams.combat.trails"),
+                        options.threats).setDefaultValue(true)
+                .setSaveConsumer(value -> options.threats = value).build());
+        rendering.addEntry(entries.startBooleanToggle(Component.translatable("reverie_dreams.combat.focus"),
+                        options.fadePlayer).setDefaultValue(true)
+                .setSaveConsumer(value -> options.fadePlayer = value).build());
+        rendering.addEntry(entries.startIntSlider(Component.translatable("reverie_dreams.combat.friendly"),
+                        options.friendlyVisibility, 10, 100).setDefaultValue(65)
+                .setSaveConsumer(value -> options.friendlyVisibility = value).build());
+        return builder.setSavingRunnable(DanmakuRenderOptions::save).build();
     }
 }

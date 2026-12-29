@@ -15,6 +15,19 @@ final class DanmakuSeal {
     private static final double TURN = Math.PI * 2;
     private static final List<Stroke> RIM = rim();
     private static final List<Stroke> STAR = star();
+    private static final List<Stroke> PETALS = petals();
+
+    private static List<Stroke> petals() {
+        var lines = new ArrayList<Stroke>();
+        for (int i = 0; i < 6; i++) {
+            double a = TURN * i / 6;
+            for (int side : new int[] {-1, 1}) {
+                line(lines, a, .18, a + side * .34, .5, .02, false);
+                line(lines, a + side * .34, .5, a, .78, .02, true);
+            }
+        }
+        return List.copyOf(lines);
+    }
 
     private record Stroke(float x, float z, float u, float v, float nx, float nz, boolean accent) {
         void emit(PoseStack.Pose pose, VertexConsumer vertices, int color) {
@@ -62,6 +75,19 @@ final class DanmakuSeal {
     }
 
     static void submit(PoseStack poses, SubmitNodeCollector output, Vec3 center, float time, float size, int rgb) {
+        submit(poses, output, center, time, size, rgb, false);
+    }
+
+    static void ring(PoseStack poses, SubmitNodeCollector output, Vec3 center, float radius, float opacity, int rgb) {
+        if (radius < .1f || opacity <= 0) return;
+        poses.pushPose();
+        poses.translate(center.x, center.y + .18, center.z);
+        poses.scale(radius, 1, radius);
+        layer(poses, output, RIM, rgb, (int) (opacity * 132));
+        poses.popPose();
+    }
+
+    static void submit(PoseStack poses, SubmitNodeCollector output, Vec3 center, float time, float size, int rgb, boolean petals) {
         if (time < 0 || time >= 1) return;
         float appear = Math.min(1, time * 4);
         float radius = size * (1 - .72f * (1 - appear) * (1 - appear) + time * .07f);
@@ -72,7 +98,7 @@ final class DanmakuSeal {
         poses.mulPose(Axis.YP.rotationDegrees(time * 48));
         layer(poses, output, RIM, rgb, alpha);
         poses.mulPose(Axis.YP.rotationDegrees(18 - time * 108));
-        layer(poses, output, STAR, rgb, alpha);
+        layer(poses, output, petals ? PETALS : STAR, rgb, alpha);
         poses.popPose();
     }
 

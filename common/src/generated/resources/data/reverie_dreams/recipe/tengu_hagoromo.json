@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "F": "minecraft:feather",
+    "M": "minecraft:phantom_membrane",
+    "S": "reverie_dreams:speed_feather"
+  },
+  "pattern": [
+    "FSF",
+    "FMF",
+    "F F"
+  ],
+  "result": {
+    "id": "reverie_dreams:tengu_hagoromo"
+  }
+}

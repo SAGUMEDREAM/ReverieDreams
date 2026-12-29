@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.entity.npc;
 
 import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.BossMenu;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.api.entity.type.ChatAIEntity;
 import cc.thonly.reverie_dreams.api.item.ItemStackExtension;
@@ -92,9 +93,10 @@ public class NPCLikeInteractionEvents {
         return NPCInteractResult.PASS;
     });
     public static final NPCLikeInteractionEvent MESSAGE = registerCompanionEvent("message", (world, player, stack, hand, entity) -> {
-        if (stack.isEmpty() && !player.isShiftKeyDown() && entity.isTame()) {
-            return handleChat(world, player, stack, hand, entity);
-        }
+        if (player.isShiftKeyDown()) return NPCInteractResult.PASS;
+        if (stack.isEmpty() && entity instanceof NPCSimpleEntity npc && openChallenge(world, player, hand, npc))
+            return NPCInteractResult.SUCCESS;
+        if (stack.isEmpty() && entity.isTame()) return handleChat(world, player, stack, hand, entity);
         return NPCInteractResult.PASS;
     });
     public static final NPCLikeInteractionEvent ON_OPEN_INVENTORY = registerCompanionEvent("on_open_inventory", (world, player, stack, hand, entity) -> {
@@ -337,7 +339,16 @@ public class NPCLikeInteractionEvents {
                 log.error("Role Interaction event {} triggering failed", interact != null ? interact.name() : i, err);
             }
         }
+        // Let feeding, gifts, skins and third-party interactions take priority over weapons.
+        if (!player.isShiftKeyDown() && !itemStack.isEmpty() && entity instanceof NPCCompanionEntity
+                && openChallenge(world, player, hand, entity)) return InteractionResult.SUCCESS_SERVER;
         return InteractionResult.PASS;
+    }
+
+    private static boolean openChallenge(ServerLevel world, ServerPlayer player, InteractionHand hand, NPCSimpleEntity npc) {
+        return BossMenu.openNpc(player, npc, npc.isTame() ? () -> {
+            if (npc.isTame()) handleChat(world, player, ItemStack.EMPTY, hand, npc);
+        } : null);
     }
 
     private static NPCInteractResult handleChat(ServerLevel world, ServerPlayer player, ItemStack stack, InteractionHand hand, BaseNPCLikeEntity entity) {

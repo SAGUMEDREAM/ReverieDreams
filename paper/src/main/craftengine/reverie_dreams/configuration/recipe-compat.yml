@@ -1,6 +1,41 @@
 # Four bricks already craft into one vanilla bricks block. Preserve both source
 # recipes and provide the same four-brick material cost through a stonecutter.
 recipes:
+  # The two original 2x2 wheat recipes compete for the same grid. Both of these
+  # four-wheat layouts stay usable regardless of which original wins on reload.
+  reverie_dreams:compat/flour_from_wheat:
+    type: shaped
+    pattern:
+      - XXX
+      - ' X '
+    ingredients:
+      X: minecraft:wheat
+    result:
+      id: reverie_dreams:ingredient/flour
+      count: 1
+  reverie_dreams:compat/tatami_corner_from_wheat:
+    type: shaped
+    pattern:
+      - 'X  '
+      - XXX
+    ingredients:
+      X: minecraft:wheat
+    result:
+      id: reverie_dreams:tatami_corner
+      count: 1
+  # Preserve the previous survival route until Paper has the Dream chest loot source.
+  reverie_dreams:compat/dream_pickaxe_without_dream_chests:
+    type: shaped
+    pattern:
+      - XXX
+      - ' # '
+      - ' # '
+    ingredients:
+      '#': minecraft:stick
+      X: reverie_dreams:dream_crystal_fragment
+    result:
+      id: reverie_dreams:dream_pickaxe
+      count: 1
   reverie_dreams:compat/kawara_tiles_from_bricks:
     type: stonecutting
     ingredients: minecraft:bricks

@@ -127,6 +127,16 @@ export default [
     "item": "reverie_dreams:item/yukimi_lantern"
   },
   {
+    "source": "lander/lunar_lander.bbmodel",
+    "model": "reverie_dreams:block/lunar_lander",
+    "item": "reverie_dreams:item/lunar_lander"
+  },
+  {
+    "source": "boundary/boundary_statue.bbmodel",
+    "model": "reverie_dreams:block/boundary_statue",
+    "item": "reverie_dreams:item/boundary_statue"
+  },
+  {
     "source": "shrine/hokora.bbmodel",
     "model": "reverie_dreams:block/hokora",
     "item": "reverie_dreams:item/hokora"

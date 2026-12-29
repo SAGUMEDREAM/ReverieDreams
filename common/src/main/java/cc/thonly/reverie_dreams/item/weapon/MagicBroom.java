@@ -79,7 +79,7 @@ public class MagicBroom extends SwordItem {
 
         for (int ring = 0; ring < 2; ring++) {
             double radius = 0.55 + ring * 0.38;
-            int count = 16 + ring * 8;
+            int count = 8 + ring * 4;
             for (int i = 0; i < count; i++) {
                 double angle = Math.PI * 2.0 * i / count + ring * 0.18;
                 level.sendParticles(NORMAL_MAGIC,
@@ -90,8 +90,8 @@ public class MagicBroom extends SwordItem {
             }
         }
 
-        for (int i = 0; i < 12; i++) {
-            double t = i / 11.0;
+        for (int i = 0; i < 6; i++) {
+            double t = i / 5.0;
             double angle = t * Math.PI * 2.6;
             double radius = 0.55 * (1.0 - t * 0.25);
             level.sendParticles(NORMAL_MAGIC,
@@ -119,15 +119,15 @@ public class MagicBroom extends SwordItem {
         Vec3 end = target.position().add(0.0, target.getBbHeight() * 0.55, 0.0);
         Vec3 delta = end.subtract(start);
 
-        for (int i = 0; i <= 14; i++) {
-            Vec3 point = start.add(delta.scale(i / 14.0));
+        for (int i = 0; i <= 7; i++) {
+            Vec3 point = start.add(delta.scale(i / 7.0));
             level.sendParticles(JUMP_SLASH_MAGIC, point.x, point.y, point.z, 1, 0.02, 0.02, 0.02, 0.0);
         }
 
         double impactY = target.getY() + 0.1;
         for (int ring = 0; ring < 2; ring++) {
             double radius = 0.75 + ring * 0.55;
-            int count = 20 + ring * 8;
+            int count = 10 + ring * 4;
             for (int i = 0; i < count; i++) {
                 double angle = Math.PI * 2.0 * i / count + ring * 0.24;
                 level.sendParticles(JUMP_SLASH_MAGIC,
@@ -155,9 +155,13 @@ public class MagicBroom extends SwordItem {
         Player player = context.getPlayer();
         BlockPos blockPos = context.getClickedPos();
         InteractionHand hand = context.getHand();
-        if (!world.isClientSide() && player != null) {
-            cc.thonly.reverie_dreams.entity.misc.MagicBroom entity = new cc.thonly.reverie_dreams.entity.misc.MagicBroom(RDEntityTypes.MAGIC_BROOM.value(), world, blockPos.getX() + 0.5f, blockPos.getY() + 1, blockPos.getZ() + 0.5f, IngredientStack.of(itemStack.copy()), player.getUUID());
-            world.addFreshEntity(entity);
+        if (player == null || itemStack.isEmpty() || itemStack.isBroken()) return InteractionResult.FAIL;
+        if (!world.isClientSide()) {
+            var entity = new cc.thonly.reverie_dreams.entity.misc.MagicBroom(RDEntityTypes.MAGIC_BROOM.value(), world);
+            entity.setPos(Vec3.atBottomCenterOf(blockPos.above()));
+            entity.setOwner(player.getUUID());
+            entity.setItemStack(IngredientStack.of(itemStack.copyWithCount(1)));
+            if (!world.noCollision(entity) || !world.addFreshEntity(entity)) return InteractionResult.FAIL;
             itemStack.consume(1, player);
             player.swing(hand);
             return InteractionResult.SUCCESS_SERVER;

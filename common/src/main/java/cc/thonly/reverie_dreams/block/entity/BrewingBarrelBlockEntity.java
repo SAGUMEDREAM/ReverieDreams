@@ -167,7 +167,19 @@ public class BrewingBarrelBlockEntity extends BlockEntity {
         return this.count > 0 && this.output.isPresent() && !this.output.get().isEmpty();
     }
 
+    /** Commit a serving only after the receiving inventory has room for the whole bottle. */
+    public boolean bottleInto(java.util.function.Predicate<ItemStack> receiver) {
+        if (!hasOutput() || isBrewing() || !receiver.test(output.orElseThrow().build())) return false;
+        if (--count == 0) clearOutput();
+        else setChanged();
+        return true;
+    }
+
     public boolean startMatchesBrewing() {
+        return startMatchesBrewing(-1);
+    }
+
+    public boolean startMatchesBrewing(int exactSlots) {
         if (this.isBrewing() || this.hasOutput()) {
             return false;
         }
@@ -183,6 +195,7 @@ public class BrewingBarrelBlockEntity extends BlockEntity {
         }
 
         BrewingBarrelRecipe first = matches.getFirst();
+        if (exactSlots >= 0 && first.getMaterials().size() != exactSlots) return false;
         Identifier recipeKey = RecipeManager.BREWING_BARREL.getRecipeKey(first);
         this.recipeEntry = Optional.of(
                 new BrewingBarrelRecipe.IdEntry(

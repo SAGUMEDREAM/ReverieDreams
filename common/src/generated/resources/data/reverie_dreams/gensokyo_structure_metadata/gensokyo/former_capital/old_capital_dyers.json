@@ -1,13 +1,13 @@
 {
   "actors_version": 1,
-  "content_sha256": "b99b3911603d5fb3804af69c7e734a900b1a594d1204fc646bc24bfa114afad2",
-  "content_version": 8,
+  "content_sha256": "cb66242bf1f5ffc173c9b63e3facb5c34d7a87bbc2632337bf673022534631a1",
+  "content_version": 10,
   "size": [
     13,
     10,
     10
   ],
-  "source_sha256": "804609e2846eb812ba77ae090f26e5d76950820861c819ecc0e17517f0537d2b",
-  "template_sha256": "b99b3911603d5fb3804af69c7e734a900b1a594d1204fc646bc24bfa114afad2",
+  "source_sha256": "6200366a34a8871f8182f36226484d6ab900a2419f0f8cf29a5eb1bee7e59f85",
+  "template_sha256": "cb66242bf1f5ffc173c9b63e3facb5c34d7a87bbc2632337bf673022534631a1",
   "version": 1
 }

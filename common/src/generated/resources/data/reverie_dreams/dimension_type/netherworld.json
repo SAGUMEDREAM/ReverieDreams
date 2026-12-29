@@ -1,0 +1,35 @@
+{
+  "ambient_light": 0.105,
+  "attributes": {
+    "minecraft:gameplay/bed_rule": {
+      "can_set_spawn": "never",
+      "can_sleep": "always"
+    },
+    "minecraft:gameplay/can_start_raid": false,
+    "minecraft:gameplay/nether_portal_spawns_piglin": false,
+    "minecraft:gameplay/piglins_zombify": false,
+    "minecraft:gameplay/respawn_anchor_works": false,
+    "minecraft:visual/cloud_color": "#b7ffffff",
+    "minecraft:visual/cloud_height": 63.0,
+    "minecraft:visual/fog_color": "#eddced",
+    "minecraft:visual/fog_end_distance": 206.0,
+    "minecraft:visual/fog_start_distance": 28.0,
+    "minecraft:visual/sky_color": "#adbcdf"
+  },
+  "coordinate_scale": 1.0,
+  "default_clock": "minecraft:overworld",
+  "has_ceiling": false,
+  "has_ender_dragon_fight": false,
+  "has_skylight": true,
+  "height": 320,
+  "infiniburn": "#minecraft:infiniburn_overworld",
+  "logical_height": 320,
+  "min_y": 0,
+  "monster_spawn_block_light_limit": 0,
+  "monster_spawn_light_level": {
+    "type": "minecraft:uniform",
+    "max_inclusive": 7,
+    "min_inclusive": 0
+  },
+  "timelines": "#minecraft:in_overworld"
+}

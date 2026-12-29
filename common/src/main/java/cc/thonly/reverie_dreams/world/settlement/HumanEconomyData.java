@@ -23,6 +23,7 @@ public final class HumanEconomyData extends SavedData {
     public static final int MAX_RELATIONS = 12;
     public static final int MAX_STOCK = 64;
     public static final int WORK_INTERVAL = 2400;
+    public static final int WAGE = 4;
 
     public enum Profession implements StringRepresentable {
         GROWER("grower", "菜农"), FARMER("farmer", "粮农"), BAKER("baker", "面包师"),
@@ -50,7 +51,8 @@ public final class HumanEconomyData extends SavedData {
             };
         }
         public HumanCommodity input() {
-            return switch (this) { case BAKER -> HumanCommodity.WHEAT; case PAPERMAKER -> HumanCommodity.TIMBER;
+            return switch (this) { case FISHER -> HumanCommodity.CHARCOAL;
+                case BAKER -> HumanCommodity.WHEAT; case PAPERMAKER -> HumanCommodity.TIMBER;
                 case SCRIBE -> HumanCommodity.PAPER; case TOFU_MAKER -> HumanCommodity.SOYBEAN;
                 case CHARCOAL_BURNER -> HumanCommodity.TIMBER; case TANNER -> HumanCommodity.HIDE;
                 case SPINNER -> HumanCommodity.WOOL; default -> null; };
@@ -89,25 +91,26 @@ public final class HumanEconomyData extends SavedData {
                 Codec.LONG.fieldOf("last_read").forGetter(a -> a.lastRead),
                 Codec.LONG.fieldOf("revision").forGetter(a -> a.revision),
                 Codec.BOOL.fieldOf("retired").forGetter(a -> a.retired),
-                Codec.unboundedMap(HumanCommodity.CODEC, Codec.LONG).optionalFieldOf("household_use", Map.of()).forGetter(a -> a.householdUse)
+                Codec.unboundedMap(HumanCommodity.CODEC, Codec.LONG).optionalFieldOf("household_use", Map.of()).forGetter(a -> a.householdUse),
+                Codec.LONG.optionalFieldOf("last_ration_day", -1L).forGetter(a -> a.lastRationDay)
         ).apply(i, Account::new));
         final BlockPos home;
         final Profession profession;
         int coins;
         final EnumMap<HumanCommodity, Integer> stock = new EnumMap<>(HumanCommodity.class);
         final LinkedHashMap<UUID, Relation> relations = new LinkedHashMap<>();
-        long lastWork, lastAid, lastRead, revision;
+        long lastWork, lastAid, lastRead, revision, lastRationDay;
         boolean retired;
         final Map<HumanCommodity, Long> householdUse = new EnumMap<>(HumanCommodity.class);
 
         private Account(BlockPos home, Profession profession, int coins, Map<HumanCommodity, Integer> stock,
                         List<Relation> relations, long lastWork, long lastAid, long lastRead, long revision, boolean retired,
-                        Map<HumanCommodity, Long> householdUse) {
+                        Map<HumanCommodity, Long> householdUse, long lastRationDay) {
             this.home = home.immutable(); this.profession = profession; this.coins = coins;
             this.stock.putAll(stock); relations.forEach(r -> this.relations.put(r.other(), r));
             this.lastWork = lastWork; this.lastAid = lastAid; this.lastRead = lastRead;
             this.revision = revision; this.retired = retired;
-            this.householdUse.putAll(householdUse);
+            this.householdUse.putAll(householdUse); this.lastRationDay = lastRationDay;
         }
         public BlockPos home() { return this.home; }
         public Profession profession() { return this.profession; }
@@ -116,6 +119,7 @@ public final class HumanEconomyData extends SavedData {
         public Map<HumanCommodity, Integer> stock() { return Map.copyOf(this.stock); }
         public List<Relation> relations() { return List.copyOf(this.relations.values()); }
         public boolean retired() { return this.retired; }
+        public long lastRationDay() { return this.lastRationDay; }
         public int trust(UUID other) { var r = this.relations.get(other); return r == null ? 0 : r.trust(); }
         int reserve(HumanCommodity good) {
             return Math.max(good.nutrition > 0 ? 2 : 0, this.profession.inputs().getOrDefault(good, 0));
@@ -153,6 +157,8 @@ public final class HumanEconomyData extends SavedData {
             Identifier.parse("reverie_dreams:human_village_economy"), HumanEconomyData::new, CODEC, DataFixTypes.LEVEL);
     private long treasury = INITIAL_MONEY;
     private long sequence;
+    // Runtime only. Price, stock and social changes do not change the farm roster.
+    private long rosterRevision;
     private final Map<UUID, Account> accounts = new LinkedHashMap<>();
     private final List<Receipt> receipts = new ArrayList<>();
 
@@ -162,6 +168,7 @@ public final class HumanEconomyData extends SavedData {
         if (this.totalMoney() != INITIAL_MONEY) throw new IllegalArgumentException("Village economy money does not balance");
     }
     public Account account(UUID id) { return this.accounts.get(id); }
+    long rosterRevision() { return this.rosterRevision; }
     public Map<UUID, Account> accounts() { return Map.copyOf(this.accounts); }
     public List<Receipt> receipts() { return List.copyOf(this.receipts); }
     public long treasury() { return this.treasury; }
@@ -179,8 +186,12 @@ public final class HumanEconomyData extends SavedData {
         var existing = this.accounts.get(id);
         if (existing != null) return existing;
         int grant = (int) Math.min(24, this.treasury);
-        var a = new Account(home, job, grant, Map.of(HumanCommodity.BREAD, 2), List.of(), now, now - 24000, now, 0, false, Map.of());
-        this.treasury -= grant; this.accounts.put(id, a); this.setDirty(); return a;
+        var a = new Account(home, job, grant, Map.of(HumanCommodity.BREAD, 2), List.of(), now, now - 24000, now, 0, false, Map.of(), -1L);
+        this.treasury -= grant;
+        this.accounts.put(id, a);
+        this.rosterRevision++;
+        this.setDirty();
+        return a;
     }
 
     public boolean work(UUID id, long now) {
@@ -191,14 +202,43 @@ public final class HumanEconomyData extends SavedData {
         var a = this.account(id);
         if (a == null || a.retired || now - a.lastWork < WORK_INTERVAL) return false;
         var job = a.profession; var product = job.product();
+        if (produceGoods && job == Profession.FISHER) return false;
         if (produceGoods && (a.stock(product) + job.outputCount() > MAX_STOCK
                 || job.inputs().entrySet().stream().anyMatch(e -> a.stock(e.getKey()) < e.getValue()))) return false;
         if (produceGoods) {
             job.inputs().forEach((good, count) -> a.stock.put(good, a.stock(good) - count));
             a.stock.put(product, a.stock(product) + job.outputCount());
         }
-        int wage = (int) Math.min(2, this.treasury);
+        int wage = (int) Math.min(WAGE, this.treasury);
         this.treasury -= wage; a.coins += wage; a.lastWork = now; a.revision++; this.setDirty(); return true;
+    }
+
+    /** Deposit real harvested crops into the household ledger without minting money. */
+    public int deposit(UUID id, HumanCommodity good, int count) {
+        var a = this.account(id);
+        if (a == null || a.retired || count <= 0) return 0;
+        int added = Math.min(MAX_STOCK - a.stock(good), count);
+        if (added <= 0) return 0;
+        a.stock.put(good, a.stock(good) + added); a.revision++; this.setDirty(); return added;
+    }
+
+    /** Called only after real raw fish has arrived at a stove. One charcoal cooks up to eight. */
+    public int cookFish(UUID id, int rawCount) {
+        var a = this.account(id);
+        if (a == null || a.retired || a.profession != Profession.FISHER || rawCount <= 0
+                || a.stock(HumanCommodity.CHARCOAL) < 1) return 0;
+        int cooked = Math.min(Math.min(rawCount, 8), MAX_STOCK - a.stock(HumanCommodity.FISH));
+        if (cooked <= 0) return 0;
+        a.stock.put(HumanCommodity.CHARCOAL, a.stock(HumanCommodity.CHARCOAL) - 1);
+        a.stock.put(HumanCommodity.FISH, a.stock(HumanCommodity.FISH) + cooked);
+        a.revision++; this.setDirty(); return cooked;
+    }
+
+    /** Daily village ration: one authoritative claim per resident per game day. */
+    public boolean ration(UUID id, long day) {
+        var a = this.account(id);
+        if (a == null || a.retired || a.lastRationDay >= day) return false;
+        a.lastRationDay = day; a.revision++; this.setDirty(); return true;
     }
 
     public void conflict(UUID injured, UUID attacker, long now) {
@@ -279,6 +319,11 @@ public final class HumanEconomyData extends SavedData {
     /** Deceased residents retain an estate, including coins, so death cannot destroy or reissue money. */
     public void retire(UUID id) {
         var a = this.account(id);
-        if (a != null && !a.retired) { a.retired = true; a.revision++; this.setDirty(); }
+        if (a != null && !a.retired) {
+            a.retired = true;
+            a.revision++;
+            this.rosterRevision++;
+            this.setDirty();
+        }
     }
 }

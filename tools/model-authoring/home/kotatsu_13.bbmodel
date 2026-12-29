@@ -19,8 +19,8 @@
   "variable_placeholder_buttons": [],
   "unhandled_root_fields": {},
   "resolution": {
-    "width": 512,
-    "height": 512
+    "width": 256,
+    "height": 256
   },
   "elements": [
     {
@@ -54,55 +54,55 @@
       "faces": {
         "north": {
           "uv": [
-            2,
-            2,
-            18,
-            3
+            109,
+            19,
+            125,
+            20
           ],
           "texture": 0
         },
         "east": {
           "uv": [
-            38,
-            2,
-            54,
-            3
+            109,
+            25,
+            125,
+            26
           ],
           "texture": 0
         },
         "south": {
           "uv": [
-            20,
-            2,
-            36,
-            3
+            109,
+            22,
+            125,
+            23
           ],
           "texture": 0
         },
         "west": {
           "uv": [
-            56,
-            2,
-            72,
-            3
+            37,
+            27,
+            53,
+            28
           ],
           "texture": 0
         },
         "up": {
           "uv": [
-            74,
-            2,
-            90,
-            18
+            1,
+            1,
+            17,
+            17
           ],
           "texture": 0
         },
         "down": {
           "uv": [
-            92,
-            2,
-            108,
-            18
+            19,
+            1,
+            35,
+            17
           ],
           "texture": 0
         }
@@ -141,55 +141,55 @@
       "faces": {
         "north": {
           "uv": [
-            138,
-            108,
-            153,
-            109
+            120,
+            94,
+            135,
+            95
           ],
           "texture": 0
         },
         "east": {
           "uv": [
-            172,
-            108,
-            188,
-            109
+            91,
+            33,
+            107,
+            34
           ],
           "texture": 0
         },
         "south": {
           "uv": [
-            155,
-            108,
-            170,
-            109
+            18,
+            100,
+            33,
+            101
           ],
           "texture": 0
         },
         "west": {
           "uv": [
-            190,
-            108,
-            206,
-            109
+            109,
+            34,
+            125,
+            35
           ],
           "texture": 0
         },
         "up": {
           "uv": [
-            208,
-            108,
-            223,
-            124
+            213,
+            1,
+            228,
+            17
           ],
           "texture": 0
         },
         "down": {
           "uv": [
-            225,
-            108,
-            240,
-            124
+            230,
+            1,
+            245,
+            17
           ],
           "texture": 0
         }
@@ -228,55 +228,55 @@
       "faces": {
         "north": {
           "uv": [
-            242,
-            108,
-            257,
-            109
+            1,
+            102,
+            16,
+            103
           ],
           "texture": 0
         },
         "east": {
           "uv": [
-            276,
-            108,
-            292,
-            109
+            37,
+            36,
+            53,
+            37
           ],
           "texture": 0
         },
         "south": {
           "uv": [
-            259,
-            108,
-            274,
-            109
+            35,
+            100,
+            50,
+            101
           ],
           "texture": 0
         },
         "west": {
           "uv": [
-            294,
-            108,
-            310,
-            109
+            1,
+            38,
+            17,
+            39
           ],
           "texture": 0
         },
         "up": {
           "uv": [
-            312,
-            108,
-            327,
-            124
+            141,
+            18,
+            156,
+            34
           ],
           "texture": 0
         },
         "down": {
           "uv": [
-            329,
-            108,
-            344,
-            124
+            158,
+            18,
+            173,
+            34
           ],
           "texture": 0
         }
@@ -315,55 +315,55 @@
       "faces": {
         "north": {
           "uv": [
-            490,
-            2,
-            491,
-            8
+            254,
+            84,
+            255,
+            90
           ],
           "texture": 0
         },
         "east": {
           "uv": [
-            2,
-            20,
-            18,
-            26
+            73,
+            19,
+            89,
+            25
           ],
           "texture": 0
         },
         "south": {
           "uv": [
-            493,
-            2,
-            494,
-            8
+            254,
+            92,
+            255,
+            98
           ],
           "texture": 0
         },
         "west": {
           "uv": [
-            20,
-            20,
-            36,
-            26
+            91,
+            19,
+            107,
+            25
           ],
           "texture": 0
         },
         "up": {
           "uv": [
-            38,
-            20,
-            39,
-            36
+            253,
+            1,
+            254,
+            17
           ],
           "texture": 0
         },
         "down": {
           "uv": [
-            41,
-            20,
-            42,
-            36
+            127,
+            19,
+            128,
+            35
           ],
           "texture": 0
         }
@@ -381,16 +381,16 @@
   ],
   "textures": [
     {
-      "name": "japanese_home.png",
-      "folder": "block",
+      "name": "kotatsu.png",
+      "folder": "block/home",
       "namespace": "reverie_dreams",
       "id": "atlas",
       "group": "",
       "scope": 0,
-      "width": 512,
-      "height": 512,
-      "uv_width": 512,
-      "uv_height": 512,
+      "width": 256,
+      "height": 256,
+      "uv_width": 256,
+      "uv_height": 256,
       "particle": false,
       "use_as_default": false,
       "layers_enabled": false,
@@ -410,7 +410,7 @@
       "internal": true,
       "saved": false,
       "uuid": "66f72d96-40a9-4349-69e5-2ef4c6fd26c5",
-      "relative_path": "../../../common/src/main/resources/assets/reverie_dreams/textures/block/japanese_home.png"
+      "relative_path": "../../../common/src/main/resources/assets/reverie_dreams/textures/block/home/kotatsu.png"
     },
     {
       "name": "blue_wool.png",

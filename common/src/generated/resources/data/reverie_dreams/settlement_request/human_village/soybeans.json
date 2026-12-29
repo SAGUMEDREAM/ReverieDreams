@@ -1,0 +1,26 @@
+{
+  "costs": [
+    {
+      "amount": 12,
+      "item": "reverie_dreams:ingredient/soybean"
+    }
+  ],
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 10,
+      "item": "reverie_dreams:copper_coin"
+    },
+    {
+      "amount": 2,
+      "item": "reverie_dreams:ingredient/tofu"
+    }
+  ],
+  "title": "明早的豆腐"
+}

@@ -21,8 +21,14 @@ public final class ResidentQuestEvents {
                 count -> count.matches(target) ? amount : 0);
     }
     public static void item(ServerPlayer player, ResidentQuest.Event event, ItemStack result, int amount) {
+        item(player, event, result, amount, java.util.Map.of());
+    }
+    private static void item(ServerPlayer player, ResidentQuest.Event event, ItemStack result, int amount,
+                             java.util.Map<Identifier, String> source) {
         if (amount <= 0 || result.isEmpty() || !player.level().getServer().isSameThread()) return;
-        ResidentPrototype.get(player.level().getServer()).record(player, event, ResidentQuestCheck.Snapshot.capture(player).with(java.util.Map.of(ResidentQuestCounter.TARGET, BuiltInRegistries.ITEM.getKey(result.getItem()).toString()), java.util.Map.of()),
+        var attributes = new java.util.HashMap<>(source);
+        attributes.put(ResidentQuestCounter.TARGET, BuiltInRegistries.ITEM.getKey(result.getItem()).toString());
+        ResidentPrototype.get(player.level().getServer()).record(player, event, ResidentQuestCheck.Snapshot.capture(player).with(attributes, java.util.Map.of()),
                 count -> count.matches(result.getItem().builtInRegistryHolder()) ? amount : 0);
     }
     public static void harvested(ServerPlayer player, BlockState state) {
@@ -33,9 +39,15 @@ public final class ResidentQuestEvents {
                         : count.matches(BuiltInRegistries.BLOCK.getKey(state.getBlock()))) ? 1 : 0);
     }
     public static void traded(ServerPlayer player, net.minecraft.world.item.trading.MerchantOffer offer, int uses) {
-        item(player, ResidentQuest.Event.BUY, offer.getResult(), Math.multiplyExact(offer.getResult().getCount(), uses));
-        item(player, ResidentQuest.Event.SELL, offer.getCostA(), Math.multiplyExact(offer.getCostA().getCount(), uses));
-        item(player, ResidentQuest.Event.SELL, offer.getCostB(), Math.multiplyExact(offer.getCostB().getCount(), uses));
+        traded(player, offer, uses, null);
+    }
+    public static void traded(ServerPlayer player, net.minecraft.world.item.trading.MerchantOffer offer, int uses,
+                              Identifier marketOffer) {
+        var source = marketOffer == null ? java.util.Map.<Identifier, String>of()
+                : java.util.Map.of(SettlementRequest.MARKET_OFFER, marketOffer.toString());
+        item(player, ResidentQuest.Event.BUY, offer.getResult(), Math.multiplyExact(offer.getResult().getCount(), uses), source);
+        item(player, ResidentQuest.Event.SELL, offer.getCostA(), Math.multiplyExact(offer.getCostA().getCount(), uses), source);
+        item(player, ResidentQuest.Event.SELL, offer.getCostB(), Math.multiplyExact(offer.getCostB().getCount(), uses), source);
     }
     public static boolean cooked(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos position,
                                  java.util.UUID owner, ItemStack output) {

@@ -19,8 +19,8 @@ class DanmakuDashBufferTest {
     @Test void allEightDirectionsSurviveBuffer() {
         for (int f = -1; f <= 1; f++) for (int r = -1; r <= 1; r++) {
             if (f == 0 && r == 0) continue;
-            assertTrue(buffer.offer(3, f > 0, f < 0, r < 0, r > 0));
-            for (int cooldown = 3; cooldown > 0; cooldown--) assertNull(buffer.poll(cooldown, 20));
+            assertTrue(buffer.offer(4, f > 0, f < 0, r < 0, r > 0));
+            for (int cooldown = 4; cooldown > 0; cooldown--) assertNull(buffer.poll(cooldown, 20));
             var dash = buffer.poll(0, 20);
             assertNotNull(dash);
             assertEquals(f, dash.forward());
@@ -30,10 +30,10 @@ class DanmakuDashBufferTest {
     }
 
     @Test void earlyOrStaleInputNeverLaunches() {
-        assertFalse(buffer.offer(4, true, false, false, false));
+        assertFalse(buffer.offer(5, true, false, false, false));
         assertNull(buffer.poll(0, 100));
         buffer.offer(3, true, false, false, false);
-        for (int i = 0; i < 4; i++) assertNull(buffer.poll(2, 100));
+        for (int i = 0; i < 5; i++) assertNull(buffer.poll(2, 100));
         assertNull(buffer.poll(0, 100));
     }
 

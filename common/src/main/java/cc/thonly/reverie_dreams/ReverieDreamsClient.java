@@ -58,6 +58,9 @@ public class ReverieDreamsClient {
                 ReverieDreams.id("danmaku_renderer"));
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> DanmakuInstancedRenderer.reset());
         ClientLifecycleEvent.CLIENT_STOPPING.register(client -> DanmakuInstancedRenderer.reset());
+        cc.thonly.reverie_dreams.client.HagoromoRenderer.initialize();
+        cc.thonly.reverie_dreams.client.wing.WingRenderer.initialize();
+        cc.thonly.reverie_dreams.client.adornment.AdornmentRenderer.initialize();
         RDBlockEntityRenderers.initialize();
         RDEntityRenderers.initialize();
         RDKeyMappings.initialize();
@@ -103,6 +106,7 @@ public class ReverieDreamsClient {
         ClientTickEvent.CLIENT_POST.register(FumoAudioClient::tick);
         ClientTickEvent.CLIENT_POST.register(RadioAudioClient::tick);
         ClientTickEvent.CLIENT_POST.register(WindCaveAmbience::tick);
+        ClientTickEvent.CLIENT_POST.register(cc.thonly.reverie_dreams.client.GenbuMachinery::tick);
         ClientTickEvent.CLIENT_POST.register(HakureiVeilRenderer::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> WindCaveAmbience.reset());
         ClientLifecycleEvent.CLIENT_STOPPING.register(client -> WindCaveAmbience.reset());

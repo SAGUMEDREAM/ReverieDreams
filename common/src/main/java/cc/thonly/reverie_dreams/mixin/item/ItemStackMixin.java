@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.api.item.ItemStackExtension;
 import cc.thonly.reverie_dreams.api.item.callback.ItemEvent;
 import cc.thonly.reverie_dreams.entity.villager.TavernVillager;
 import cc.thonly.reverie_dreams.item.danmaku.BoundDanmaku;
+import cc.thonly.reverie_dreams.item.weapon.WeaponMaintenance;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.util.item.ItemTagMigration;
 import net.minecraft.core.BlockPos;
@@ -186,19 +187,21 @@ public abstract class ItemStackMixin<T> implements ItemStackExtension,
     ) {
         ItemStack itemStack = (ItemStack) (Object) this;
         ItemEvent.ITEM_TOOLTIP.invoker().appendTooltip(itemStack, context, displayComponent, player, textConsumer, type);
-        var bound = itemStack.get(RDDataComponentTypes.BOUND_DANMAKU.value());
-        if (bound != null) {
-            ItemStack ammo = bound.create();
-            var properties = ammo.get(RDDataComponentTypes.DANMAKU_PROPERTIES.value());
-            String remaining = properties != null && properties.infinite() ? "\u221e"
-                    : (ammo.getMaxDamage() - ammo.getDamageValue()) + "/" + ammo.getMaxDamage();
-            textConsumer.accept(Component.literal("\u2726 ").append(ammo.getHoverName()).append(" (" + remaining + ")"));
-        }
+    }
+
+    // Vanilla has applied enchantments, durability criteria and the new damage value at this point.
+    @Inject(method = "applyDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isBroken()Z"), cancellable = true)
+    private void reverie_dreams$keepSpecialWeapon(CallbackInfo ci) {
+        if (WeaponMaintenance.disabled((ItemStack) (Object) this)) ci.cancel();
     }
 
     @Inject(method = "use", at = @At("HEAD"), cancellable = true)
     private void reverie_dreams$forceDanmaku(Level level, Player player, InteractionHand hand,
                                              CallbackInfoReturnable<InteractionResult> cir) {
+        if (WeaponMaintenance.disabled((ItemStack) (Object) this)) {
+            cir.setReturnValue(InteractionResult.FAIL);
+            return;
+        }
         if (player.isShiftKeyDown()) {
             InteractionResult result = BoundDanmaku.fire((ItemStack) (Object) this, player, hand, InteractionResult.PASS);
             if (result != InteractionResult.PASS) {
@@ -221,6 +224,10 @@ public abstract class ItemStackMixin<T> implements ItemStackExtension,
     // Let the normal use packet handle the shot once, even when aimed at a block.
     @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
     private void reverie_dreams$skipToolAction(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
+        if (WeaponMaintenance.disabled((ItemStack) (Object) this)) {
+            cir.setReturnValue(InteractionResult.FAIL);
+            return;
+        }
         Player player = context.getPlayer();
         if (player != null && player.isShiftKeyDown() && player.getItemInHand(context.getHand()) == (Object) this
                 && this.components.has(RDDataComponentTypes.BOUND_DANMAKU.value())) {
@@ -230,6 +237,10 @@ public abstract class ItemStackMixin<T> implements ItemStackExtension,
 
     @Inject(method = "interactLivingEntity", at = @At("HEAD"), cancellable = true)
     public void reverie_dreams$useOnVillager(Player user, LivingEntity entity, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+        if (WeaponMaintenance.disabled((ItemStack) (Object) this)) {
+            cir.setReturnValue(InteractionResult.FAIL);
+            return;
+        }
         if (entity instanceof Villager villager && this.getItem() == Items.BARREL) {
             if (user.level() instanceof ServerLevel world) {
                 BlockPos blockPos = entity.blockPosition();

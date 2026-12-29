@@ -4,11 +4,19 @@ import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.dream.DreamArchipelagoLayout;
 import cc.thonly.reverie_dreams.world.dream.DreamChestLoot;
+import cc.thonly.reverie_dreams.world.dream.DreamRewards;
 import cc.thonly.reverie_dreams.world.dream.scene.DreamSanctuaryScene;
 import cc.thonly.reverie_dreams.world.dream.scene.DreamScene;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Relative;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -16,6 +24,8 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.EnumSet;
 
 public final class DreamSanctuaryGameTest {
     @GameTest(maxTicks=600)
@@ -54,15 +64,46 @@ public final class DreamSanctuaryGameTest {
         h.assertTrue(dream.getBlockEntity(pos) instanceof ChestBlockEntity,"generated main chest has its actual block entity");
         var chest=(ChestBlockEntity)dream.getBlockEntity(pos);
         h.assertTrue(DreamChestLoot.SANCTUARY.equals(chest.getLootTable()),"generated main chest carries the correct table marker");
-        chest.unpackLootTable(h.makeMockServerPlayerInLevel());
-        int count=count(chest);
-        h.assertTrue(count==1 && chest.getLootTable()==null,"first opening generates one reward and clears its pending table");
-        chest.unpackLootTable(h.makeMockServerPlayerInLevel());
-        h.assertTrue(count(chest)==count,"a second player opening cannot create another reward");
-        var saved=chest.saveWithFullMetadata(dream.registryAccess());
-        var restored=(ChestBlockEntity)BlockEntity.loadStatic(pos,dream.getBlockState(pos),saved,dream.registryAccess());
-        h.assertTrue(restored!=null && restored.getLootTable()==null && count(restored)==1,"real container serialization preserves contents and spent loot marker");
+        var first = h.makeMockServerPlayerInLevel();
+        var later = h.makeMockServerPlayerInLevel();
+        try {
+            for (var player : new ServerPlayer[]{first, later}) {
+                var stand = pos.relative(dream.getBlockState(pos).getValue(net.minecraft.world.level.block.ChestBlock.FACING));
+                player.teleportTo(dream, stand.getX() + .5, stand.getY(), stand.getZ() + .5,
+                        EnumSet.noneOf(Relative.class), 0, 0, true);
+                player.setGameMode(GameType.SURVIVAL);
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            }
+            chest.unpackLootTable(first);
+            h.assertTrue(count(chest)==1 && chest.getLootTable()==null,"first opening generates one reward and clears its pending table");
+            chest.unpackLootTable(later);
+            h.assertTrue(count(chest)==1,"a second player opening cannot create another reward");
+            var saved=chest.saveWithFullMetadata(dream.registryAccess());
+            var restored=(ChestBlockEntity)BlockEntity.loadStatic(pos,dream.getBlockState(pos),saved,dream.registryAccess());
+            h.assertTrue(restored!=null && restored.getLootTable()==null && count(restored)==1,"real container serialization preserves contents and spent loot marker");
+            later.setShiftKeyDown(true);
+            h.assertTrue(!claim(later, pos), "no personal copy while the shared knot is still there");
+            for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+                if (chest.getItem(slot).is(RDItems.DREAM_STEP.asItem())) chest.removeItem(slot, 1);
+            }
+            first.setShiftKeyDown(true);
+            h.assertTrue(!claim(first, pos), "first opener cannot claim an extra knot after moving the original");
+            later.setShiftKeyDown(false);
+            h.assertTrue(!claim(later, pos), "ordinary interaction leaves the shared chest accessible");
+            later.setShiftKeyDown(true);
+            h.assertTrue(claim(later, pos) && later.getInventory().contains(s -> s.is(RDItems.DREAM_STEP.asItem()))
+                    && count(chest) == 0, "a later player can claim one personal knot without refilling the chest");
+            later.getInventory().clearContent();
+            h.assertTrue(!claim(later, pos), "discarding a personal knot cannot reset the claim");
+        } finally {
+            dream.getServer().getPlayerList().remove(first);
+            dream.getServer().getPlayerList().remove(later);
+        }
         h.succeed();
+    }
+
+    private static boolean claim(ServerPlayer player, BlockPos pos) {
+        return DreamRewards.interact(player, InteractionHand.MAIN_HAND, pos, Direction.UP) == InteractionResult.SUCCESS_SERVER;
     }
     private static int count(ChestBlockEntity chest){int n=0;for(int slot=0;slot<chest.getContainerSize();slot++)if(chest.getItem(slot).is(RDItems.DREAM_STEP.asItem()))n+=chest.getItem(slot).getCount();return n;}
     private static void clearFloor(GameTestHelper h,DreamScene scene,BlockPos floor) {

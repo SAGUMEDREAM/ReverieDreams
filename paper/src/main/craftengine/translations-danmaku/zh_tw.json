@@ -14,5 +14,21 @@
   "death.attack.danmaku.item": "%1$s 被 %2$s 在對戰的過程中使用 %3$s 被打的滿身瘡痍",
   "death.attack.danmaku.player": "%1$s 與 %2$s 對戰的過程中滿身瘡痍",
   "sound.reverie_dreams.fire": "彈幕發射",
-  "sound.reverie_dreams.graze": "擦彈"
+  "sound.reverie_dreams.graze": "擦彈",
+  "item.reverie_dreams.danmaku.leaf": "落葉彈",
+  "item.reverie_dreams.danmaku.butterfly": "蝴蝶彈",
+  "item.reverie_dreams.danmaku.icicle": "冰錐彈",
+  "item.reverie_dreams.danmaku.sakura_petal": "櫻花瓣彈",
+  "item.reverie_dreams.danmaku.throwing_knife": "飛刀彈",
+  "item.reverie_dreams.danmaku.pellet": "點彈",
+  "item.reverie_dreams.danmaku.needle": "針彈",
+  "item.reverie_dreams.danmaku.water_drop": "水滴彈",
+  "item.reverie_dreams.danmaku.yin_yang": "陰陽玉",
+  "item.reverie_dreams.danmaku.bacillus": "桿菌彈",
+  "item.reverie_dreams.danmaku.heart": "心彈",
+  "item.reverie_dreams.danmaku.arrow": "矢彈",
+  "item.reverie_dreams.danmaku.oval": "橢彈",
+  "item.reverie_dreams.danmaku.medium_orb": "中玉",
+  "item.reverie_dreams.danmaku.highlight_orb": "高光中玉",
+  "item.reverie_dreams.danmaku.light_orb": "光玉"
 }

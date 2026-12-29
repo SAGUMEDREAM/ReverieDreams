@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.prop;
 
+import cc.thonly.reverie_dreams.world.gensokyo.gate.ShrineTravel;
 import cc.thonly.reverie_dreams.component.GapRecorder;
 import cc.thonly.reverie_dreams.entity.misc.GapPortalEntity;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
@@ -68,6 +69,11 @@ public class GapBall extends Item {
         if (serverLevel.getServer() == null || serverLevel.getServer().getLevel(targetDimension) == null) {
             player.sendSystemMessage(Component.translatable(
                     "dialog.gap.dimension_missing", targetId), false);
+            return InteractionResult.SUCCESS_SERVER;
+        }
+
+        if (!ShrineTravel.of(player).hasVisited(player, targetDimension)) {
+            player.sendSystemMessage(Component.translatable("dialog.gap.visit_first"), true);
             return InteractionResult.SUCCESS_SERVER;
         }
 

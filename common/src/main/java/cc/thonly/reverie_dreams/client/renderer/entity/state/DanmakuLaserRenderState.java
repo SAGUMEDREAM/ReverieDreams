@@ -10,4 +10,5 @@ public class DanmakuLaserRenderState extends EntityRenderState {
     public float beamWidth;
     public int color;
     public boolean active;
+    public float remaining;
 }

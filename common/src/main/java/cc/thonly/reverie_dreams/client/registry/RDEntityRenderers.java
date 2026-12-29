@@ -10,7 +10,6 @@ import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import dev.architectury.registry.client.level.entity.EntityRendererRegistry;
 import dev.architectury.registry.registries.RegistrySupplier;
-import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 import net.minecraft.client.renderer.entity.BeeRenderer;
 import net.minecraft.client.renderer.entity.CowRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -22,7 +21,7 @@ public class RDEntityRenderers {
     public static void initialize() {
         EntityRendererRegistry.register(RDEntityTypes.NIGHTMARE_GUARDIAN, SkeletonRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.GENSOKYO_NPC, ResidentRenderer::new);
-        EntityRendererRegistry.register(RDEntityTypes.NPC_PROTOTYPE_TARGET, ArmorStandRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.NPC_PROTOTYPE_TARGET, ArenaOpponentRenderer::new);
         // EmptyRenderer
         for (NPCRoleType npcRole : BuiltInRegistryProviders.NPC_ROLE_TYPE) {
             RegistrySupplier<EntityType<NPCSimpleRedirectEntity>> entityType = npcRole.getEntityType();
@@ -36,6 +35,7 @@ public class RDEntityRenderers {
         EntityRendererRegistry.register(RDEntityTypes.KNIFE, DanmakuLikeRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.DANMAKU_FAMILIAR, DanmakuFamiliarRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.DANMAKU_LASER, DanmakuLaserRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.WASHI_KITE, WashiKiteRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.FISHING_BOBBER, NPCFishingHookRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.THROWN_CUISINE_ITEM, ThrownItemRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.THROWN_EXORCISM_PAPER, ThrownItemRenderer::new);
@@ -71,6 +71,8 @@ public class RDEntityRenderers {
         EntityRendererRegistry.register(RDEntityTypes.GAP_PORTAL, GapPortalRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.DREAM_COCOON, DreamCocoonRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.CURSED_DECOY, CursedDecoyRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.LUNAR_LANDER,
+                cc.thonly.reverie_dreams.client.renderer.entity.LunarLanderRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.MAGIC_BROOM, MagicBroomRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.WHEEL_CHAIR, WheelchairRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.SEAT, EmptyRenderer::new);
@@ -89,6 +91,8 @@ public class RDEntityRenderers {
         EntityRendererRegistry.register(RDEntityTypes.GOBLIN, wideNPCLikeRendererProvider);
         EntityRendererRegistry.register(RDEntityTypes.RABBIT_UNIT, RabbitUnitRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.LUNAR_RABBIT, RabbitUnitRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.KAPPA, KappaRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.LUNARIAN, LunarianRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.WATER_ELEMENTAL, wideNPCLikeRendererProvider);
         EntityRendererRegistry.register(RDEntityTypes.FIRE_ELEMENTAL, wideNPCLikeRendererProvider);
         EntityRendererRegistry.register(RDEntityTypes.ICE_ELEMENTAL, wideNPCLikeRendererProvider);

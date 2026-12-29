@@ -1,14 +1,20 @@
 package cc.thonly.reverie_dreams.client;
 
 import cc.thonly.reverie_dreams.client.camera.STGCameraController;
+import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions;
+import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions.LockCamera;
+import cc.thonly.reverie_dreams.item.weapon.WeaponOfTheMoon;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import net.minecraft.client.CameraType;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.util.Mth;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuResources;
 import cc.thonly.reverie_dreams.networking.payload.DanmakuCombatPacket;
+import cc.thonly.reverie_dreams.networking.payload.CombatVisuals;
+import cc.thonly.reverie_dreams.networking.payload.CombatVisuals.Gate;
 import cc.thonly.reverie_dreams.networking.payload.DanmakuCombatPacket.Action;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaOpponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import dev.architectury.networking.NetworkManager;
@@ -28,6 +34,7 @@ public final class DanmakuCombatClient {
     private static DanmakuFeedback feedback;
     private static int cooldown;
     private static final DanmakuDashBuffer dashBuffer = new DanmakuDashBuffer();
+    private static final DanmakuReticle reticle = new DanmakuReticle();
     private static int awaitingLock;
     private static float lastYaw, lastPitch;
     private static int freeLookTicks;
@@ -35,6 +42,8 @@ public final class DanmakuCombatClient {
     private static DanmakuCombatPacket.Status status;
     private static int bombs;
     private static boolean bombCooling;
+    private static Gate gate = Gate.OPEN;
+    private static int focusTicks;
     private static final Component SPIRIT = Component.translatableWithFallback("hud.reverie_dreams.spirit", "Spirit");
     private static final Component GRAZE = Component.translatableWithFallback("hud.reverie_dreams.graze", "Graze");
     private static final Component FLIGHT = Component.translatableWithFallback("hud.reverie_dreams.flight", "Flight");
@@ -63,7 +72,7 @@ public final class DanmakuCombatClient {
         Minecraft mc = Minecraft.getInstance();
         if (mc.getWindow().handle() != window || !canControl(mc) || !DanmakuCombat.armed(mc.player)) return false;
         awaitingLock = active() ? 0 : 40;
-        if (awaitingLock > 0 && !mc.player.isPassenger()) {
+        if (!mc.player.isPassenger()) {
             // A click can precede the next vanilla movement update after a flick.
             var player = mc.player;
             player.connection.send(new ServerboundMovePlayerPacket.Rot(
@@ -80,6 +89,17 @@ public final class DanmakuCombatClient {
         }
     }
 
+    public static void receive(CombatVisuals.Mobility mobility) {
+        if (locked != null && locked.getId() == mobility.target()) {
+            gate = mobility.gate();
+            if (gate != Gate.OPEN) dashBuffer.clear();
+        }
+    }
+
+    public static LivingEntity lockTarget() {
+        return active() ? locked : null;
+    }
+
     public static void receive(DanmakuCombatPacket.Status status) {
         LivingEntity previous = locked;
         LocalPlayer previousOwner = owner;
@@ -88,6 +108,11 @@ public final class DanmakuCombatClient {
                 && mc.level.getEntity(status.targetId()) instanceof LivingEntity target ? target : null;
         owner = locked == null ? null : mc.player;
         if (previous != locked || previousOwner != owner) {
+            if (previous == null || previousOwner != owner) {
+                CombatEffects.resetChains();
+                focusTicks = 0;
+            }
+            gate = Gate.OPEN;
             dashBuffer.clear();
             freeLookTicks = 0;
             if (owner != null) {
@@ -110,7 +135,10 @@ public final class DanmakuCombatClient {
             DanmakuKeys.hint(mc);
         } else {
             var before = DanmakuCombatClient.status;
-            if (status.grazes() > before.grazes()) feedback.graze();
+            if (status.grazes() > before.grazes()) {
+                feedback.graze();
+                CombatEffects.grazes(status.grazes() - before.grazes());
+            }
             if (status.flightTicks() >= 0 && status.flightTicks() < before.flightTicks()) feedback.flight(owner);
         }
         DanmakuCombatClient.status = status;
@@ -137,8 +165,10 @@ public final class DanmakuCombatClient {
 
     private static void trackTarget(Minecraft mc) {
         float yaw = owner.getYRot(), pitch = owner.getXRot();
+        LockCamera mode = DanmakuRenderOptions.current().lockCamera();
         // Keep a stable playfield in STG. Leave mouse input and other cameras in control.
-        if (STGCameraController.Instance.get().isEnabled() || mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT
+        if (mode == LockCamera.FREE || gate == Gate.OBSCURED || WeaponOfTheMoon.isAiming(owner)
+                || STGCameraController.Instance.get().isEnabled() || mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT
                 || owner.isPassenger() || owner.isFallFlying() || owner.isSleeping()
                 || Math.abs(Mth.wrapDegrees(yaw - lastYaw)) > 0.25f || Math.abs(pitch - lastPitch) > 0.25f) {
             freeLookTicks = 6;
@@ -149,24 +179,37 @@ public final class DanmakuCombatClient {
             Vec3 delta = locked.getBoundingBox().getCenter().subtract(owner.getEyePosition());
             if (delta.horizontalDistance() > 0.45) {
                 var aim = DanmakuCombat.Aim.towards(delta);
-                owner.setYRot(yaw + followStep(aim.yaw() - yaw, 12));
-                owner.setXRot(pitch + followStep(aim.pitch() - pitch, 6));
+                double aspect = (double) mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight());
+                double halfHeight = Math.toRadians(mc.options.fov().get() * .5);
+                double halfWidth = Math.atan(Math.tan(halfHeight) * aspect);
+                owner.setYRot(yaw + followStep(mode, aim.yaw() - yaw, halfWidth, 12));
+                owner.setXRot(pitch + followStep(mode, aim.pitch() - pitch, halfHeight, 6));
             }
         }
         lastYaw = owner.getYRot();
         lastPitch = owner.getXRot();
     }
 
-    static float followStep(float error, float limit) {
+    static float followStep(LockCamera mode, float error, double halfFov, float limit) {
+        if (mode == LockCamera.FREE) return 0;
         float angle = Mth.wrapDegrees(error);
+        if (mode == LockCamera.SOFT) {
+            // Perspective projection: the central 70% of the viewport is a dead zone.
+            float edge = (float) Math.toDegrees(Math.atan(.70 * Math.tan(halfFov)));
+            float excess = Math.max(0, Math.abs(angle) - edge);
+            return Math.copySign(Math.min(limit * .4f, excess * .20f), angle);
+        }
         if (Math.abs(angle) <= 1) return 0;
         return Math.clamp(angle * 0.36f, -limit, limit);
     }
 
     public static void tick(Minecraft mc) {
+        CombatEffects.tick(mc);
+        SpellcardOverlay.tick(mc);
         boolean bomb = DanmakuKeys.BOMB.poll(mc);
         boolean dash = DanmakuKeys.DASH.poll(mc);
         if (awaitingLock > 0) awaitingLock--;
+        reticle.tick(mc, lockTarget(), gate);
         if (!active()) {
             dashBuffer.clear();
             owner = null;
@@ -177,6 +220,7 @@ public final class DanmakuCombatClient {
         if (mc.getCameraEntity() != owner) feedback = null;
         else if (feedback != null && !mc.isPaused()) feedback.tick(owner, locked);
         if (cooldown > 0 && !mc.isPaused()) cooldown--;
+        focusTicks = owner.isShiftKeyDown() ? Math.min(focusTicks + 1, 10000) : 0;
         countBombs();
         if (!canControl(mc)) {
             dashBuffer.clear();
@@ -184,12 +228,20 @@ public final class DanmakuCombatClient {
         }
         trackTarget(mc);
         if (bomb) {
-            if (bombs == 0) hint(mc, "no_bomb", "No Bomb in inventory");
+            if (gate == Gate.OBSCURED) mc.gui.setOverlayMessage(Component.translatable("reverie_dreams.combat.obscured"), false);
+            else if (bombs == 0) hint(mc, "no_bomb", "No Bomb in inventory");
             else if (bombCooling) hint(mc, "bomb_cooldown", "Bomb on cooldown");
             else NetworkManager.sendToServer(new DanmakuCombatPacket(Action.BOMB, 0, 0));
         }
         if (dash) {
-            if (status.spirit() < DanmakuResources.DASH_COST) hint(mc, "spirit", "Dash needs 20 spirit");
+            if (gate != Gate.OPEN) {
+                String reason = switch (gate) {
+                    case OBSCURED -> "obscured";
+                    case AIR_SPENT -> "air";
+                    default -> "dash_blocked";
+                };
+                mc.gui.setOverlayMessage(Component.translatable("reverie_dreams.combat." + reason), false);
+            } else if (status.spirit() < DanmakuResources.DASH_COST) hint(mc, "spirit", "Dash needs 20 spirit");
             else if (!dashBuffer.offer(cooldown, mc.options.keyUp.isDown(), mc.options.keyDown.isDown(),
                     mc.options.keyLeft.isDown(), mc.options.keyRight.isDown())) {
                 hint(mc, "cooldown", "Dash on cooldown");
@@ -201,39 +253,39 @@ public final class DanmakuCombatClient {
 
     public static void submit(PoseStack poses, Vec3 camera, SubmitNodeCollector output) {
         Minecraft mc = Minecraft.getInstance();
-        if (feedback == null || !active() || mc.getCameraEntity() != owner) return;
+        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        SpellcardOverlay.submit(poses, camera, output, partial);
+        CombatEffects.submit(poses, camera, output, partial);
+        if (feedback == null || !active() || gate == Gate.OBSCURED || mc.getCameraEntity() != owner) return;
         feedback.submit(owner, locked, camera, poses, output, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
     }
 
     public static void draw(GuiGraphicsExtractor g, float partial) {
         Minecraft mc = Minecraft.getInstance();
-        if (!active() || mc.getCameraEntity() != owner || mc.options.hideGui) return;
-        drawResources(g, mc);
+        SpellcardOverlay.draw(g, mc, partial);
+        CombatEffects.draw(g, mc, partial);
+        if (mc.options.hideGui || mc.player == null || mc.getCameraEntity() != mc.player) return;
+        int gap = feedback == null ? 0 : feedback.lockRadius(partial) - 9;
+        reticle.draw(g, mc, lockTarget(), gate, gap, partial);
+        if (!active() || mc.getCameraEntity() != owner) return;
+        // Boss selection, opening instructions and the exit link are still visible in the left chat column.
+        int panelX = locked instanceof ArenaOpponent opponent && opponent.isDuel() ? g.guiWidth() - 109 : 9;
+        drawResources(g, mc, panelX);
         int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
         if (feedback != null) feedback.draw(g, cx, cy, partial);
-        if (owner.hasLineOfSight(locked)) {
-            Vec3 pos = locked.getPosition(partial);
-            Vec3 point = mc.gameRenderer.projectPointToScreen(pos.add(0, locked.getBbHeight() * .5, 0));
-            if (point.z >= 0 && point.z <= 1 && Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1) {
-                Vec3 head = mc.gameRenderer.projectPointToScreen(pos.add(0, locked.getBbHeight(), 0));
-                int x = (int) Math.round((1 + point.x) * cx);
-                int y = (int) Math.round((1 - point.y) * cy);
-                int top = (int) Math.round((1 - head.y) * cy);
-                int gap = feedback == null ? 0 : feedback.lockRadius(partial) - 9;
-                int radius = Math.clamp(Math.round((y - top) * locked.getBbWidth() / locked.getBbHeight()), 7, 40);
-                drawLock(g, x, y, radius + 3 + gap, Math.max(9, Math.min(y - 12, top - 8)));
+        if (gate == Gate.OBSCURED || reticle.covered()) {
+            String key = gate == Gate.OBSCURED ? "obscured" : "cover";
+            g.text(mc.font, Component.translatable("reverie_dreams.combat." + key),
+                    panelX, g.guiHeight() - 120, GOLD);
+        }
+        if (gate != Gate.OBSCURED && owner.isShiftKeyDown() && !DanmakuReticle.scoped(owner)) {
+            int x = cx, y = cy;
+            if (!mc.options.getCameraType().isFirstPerson()) {
+                Vec3 body = mc.gameRenderer.projectPointToScreen(owner.getPosition(partial).add(0, owner.getBbHeight() * .5, 0));
+                x = (int) Math.round((1 + body.x) * cx);
+                y = (int) Math.round((1 - body.y) * cy);
             }
-            if (owner.isShiftKeyDown()) {
-                int x = cx, y = cy;
-                if (!mc.options.getCameraType().isFirstPerson()) {
-                    Vec3 body = mc.gameRenderer.projectPointToScreen(owner.getPosition(partial).add(0, owner.getBbHeight() * .5, 0));
-                    x = (int) Math.round((1 + body.x) * cx);
-                    y = (int) Math.round((1 - body.y) * cy);
-                }
-                g.fill(x - 3, y - 3, x + 4, y + 4, 0xff6d2429);
-                g.fill(x - 2, y - 2, x + 3, y + 3, 0xffffeed8);
-                g.fill(x - 1, y - 1, x + 2, y + 2, 0xffbd4940);
-            }
+            CombatEffects.focus(g, x, y, focusTicks + partial);
         }
     }
 
@@ -243,37 +295,6 @@ public final class DanmakuCombatClient {
     private static final int VERMILION = 0xffee4952;
     private static final int JADE = 0xff74d6cd;
 
-    // Folded paper vanes, mirrored about the target. The centre stays open for bullets.
-    private static void drawLock(GuiGraphicsExtractor g, int x, int y, int radius, int top) {
-        for (int sign = -1; sign <= 1; sign += 2) {
-            int tip = x + sign * radius;
-            for (int i = -6; i <= 6; i++) {
-                int offset = Math.abs(i);
-                int u = tip + sign * offset;
-                int v = y + i;
-                g.fill(u - 3, v, u + 4, v + 1, INK);
-                if (offset == 6) continue;
-                g.fill(u - 2, v, u + 3, v + 1, i < 0 ? PAPER : GOLD);
-                int fold = u + sign;
-                g.fill(fold - 1, v, fold + 2, v + 1, i < 0 ? VERMILION : 0xffba2540);
-            }
-        }
-        float fraction = Math.clamp(locked.getHealth() / locked.getMaxHealth(), 0f, 1f);
-        g.fill(x - 19, top - 2, x + 20, top + 2, INK);
-        g.fill(x - 17, top - 1, x + 18, top + 1, 0xff693044);
-        int end = x - 17 + Math.round(35 * fraction);
-        if (end > x - 17) {
-            g.fill(x - 17, top - 1, end, top + 1, VERMILION);
-            g.fill(x - 17, top - 1, end, top, 0xffffa08b);
-        }
-        diamond(g, x - 19, top, GOLD);
-        diamond(g, x + 19, top, GOLD);
-        for (int i = 0; i < 4; i++) {
-            g.fill(x - 4 + i, top + 2 + i, x + 5 - i, top + 3 + i, INK);
-            if (i < 3) g.fill(x - 2 + i, top + 2 + i, x + 3 - i, top + 3 + i, GOLD);
-        }
-    }
-
     private static void diamond(GuiGraphicsExtractor g, int x, int y, int color) {
         g.fill(x - 2, y - 1, x + 3, y + 2, INK);
         g.fill(x - 1, y - 2, x + 2, y + 3, INK);
@@ -281,8 +302,8 @@ public final class DanmakuCombatClient {
         g.fill(x, y - 1, x + 1, y + 2, color);
     }
 
-    private static void drawResources(GuiGraphicsExtractor g, Minecraft mc) {
-        int x = 9, y = g.guiHeight() - 103;
+    private static void drawResources(GuiGraphicsExtractor g, Minecraft mc, int x) {
+        int y = g.guiHeight() - 103;
         boolean ribbon = status.flightTicks() >= 0;
         int bottom = y + (ribbon ? 43 : 29);
         g.fill(x - 5, y - 3, x + 105, bottom, 0xd4111426);
@@ -305,7 +326,7 @@ public final class DanmakuCombatClient {
             }
         }
         g.text(mc.font, GRAZE.copy().append(" " + status.grazes()), x, y + 18, PAPER);
-        boolean ready = cooldown == 0 && status.spirit() >= cost;
+        boolean ready = gate == Gate.OPEN && cooldown == 0 && status.spirit() >= cost;
         int color = ready ? JADE : VERMILION;
         int width = 32 - Math.clamp(cooldown, 0, cooldownDuration) * 32 / cooldownDuration;
         for (int i = 0; i < 4; i++) {

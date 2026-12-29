@@ -43,7 +43,7 @@ final class ResidentContentValidator {
                         case ABANDON, RETRY, CHOOSE -> { if (!definition.visibleQuests().contains(action.target())) fail(role, field, "quest is not visible here");
                             if (action.operation() == ResidentDialogue.Operation.CHOOSE && (Identifier.tryParse(action.value()) == null
                                     || !quests.get(action.target()).branches().containsKey(Identifier.tryParse(action.value())))) fail(role, field, "unknown branch"); }
-                        case CHALLENGE -> { if (definition.trial().filter(trial -> trial.challenge().equals(action.target())).isEmpty()) fail(role, field, "unknown challenge"); }
+                        case CHALLENGE -> { if (definition.trialFor(action.target()).isEmpty()) fail(role, field, "unknown challenge"); }
                         case ACTIVITY -> { if (!definition.activities().containsKey(action.target())) fail(role, field, "unknown activity"); }
                         case TEAM_CREATE, WORLD_JOIN, SHARED_CLAIM -> { if (!definition.shared().containsKey(action.target())) fail(role, field, "unknown shared task"); }
                         default -> { }

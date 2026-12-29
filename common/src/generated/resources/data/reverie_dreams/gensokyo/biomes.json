@@ -337,6 +337,38 @@
       "id": "reverie_dreams:moon_sea"
     },
     {
+      "color": "#5f51b8",
+      "id": "reverie_dreams:netherworld/bamboo"
+    },
+    {
+      "color": "#5197b8",
+      "id": "reverie_dreams:netherworld/butterfly"
+    },
+    {
+      "color": "#51b891",
+      "id": "reverie_dreams:netherworld/cherry"
+    },
+    {
+      "color": "#b85551",
+      "id": "reverie_dreams:netherworld/graves"
+    },
+    {
+      "color": "#b8a951",
+      "id": "reverie_dreams:netherworld/lake"
+    },
+    {
+      "color": "#6e51b8",
+      "id": "reverie_dreams:netherworld/maple"
+    },
+    {
+      "color": "#b85161",
+      "id": "reverie_dreams:netherworld/meadow"
+    },
+    {
+      "color": "#b8515d",
+      "id": "reverie_dreams:netherworld/mist"
+    },
+    {
       "color": "#515fb8",
       "id": "reverie_dreams:nightmare"
     },

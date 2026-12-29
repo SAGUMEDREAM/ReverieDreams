@@ -27,11 +27,11 @@
       "id": "reverie_dreams:beverage-beer",
       "materials": [
         {
-          "id": "minecraft:wheat_seeds",
+          "id": "minecraft:wheat",
           "count": 1
         },
         {
-          "id": "minecraft:wheat_seeds",
+          "id": "minecraft:wheat",
           "count": 1
         },
         {
@@ -115,7 +115,11 @@
           "count": 1
         },
         {
-          "id": "minecraft:wheat_seeds",
+          "id": "reverie_dreams:ingredient/sticky_rice",
+          "count": 1
+        },
+        {
+          "id": "reverie_dreams:ingredient/sticky_rice",
           "count": 1
         }
       ],
@@ -247,7 +251,8 @@
         "id": "reverie_dreams:beverage/fairy_rain",
         "count": 1
       },
-      "cost_time": 60
+      "cost_time": 60,
+      "servings": 3
     },
     {
       "id": "reverie_dreams:beverage-fire_rat_fur",
@@ -305,7 +310,7 @@
         "id": "reverie_dreams:beverage/fruity_high_ball",
         "count": 1
       },
-      "cost_time": 1380
+      "cost_time": 600
     },
     {
       "id": "reverie_dreams:beverage-fruity_sour",
@@ -327,7 +332,7 @@
         "id": "reverie_dreams:beverage/fruity_sour",
         "count": 1
       },
-      "cost_time": 1380
+      "cost_time": 900
     },
     {
       "id": "reverie_dreams:beverage-godfather",
@@ -389,7 +394,7 @@
         "id": "reverie_dreams:beverage/green_tea",
         "count": 1
       },
-      "cost_time": 60
+      "cost_time": 200
     },
     {
       "id": "reverie_dreams:beverage-gyokuro_tea",
@@ -407,7 +412,7 @@
         "id": "reverie_dreams:beverage/gyokuro_tea",
         "count": 1
       },
-      "cost_time": 60
+      "cost_time": 360
     },
     {
       "id": "reverie_dreams:beverage-heaven_and_earth_are_useless",
@@ -727,7 +732,8 @@
         "id": "reverie_dreams:beverage/qi_health",
         "count": 1
       },
-      "cost_time": 60
+      "cost_time": 60,
+      "servings": 4
     },
     {
       "id": "reverie_dreams:beverage-qilin",
@@ -760,6 +766,14 @@
         },
         {
           "id": "minecraft:sweet_berries",
+          "count": 1
+        },
+        {
+          "id": "reverie_dreams:ingredient/lemon",
+          "count": 1
+        },
+        {
+          "id": "minecraft:honey_bottle",
           "count": 1
         }
       ],
@@ -811,7 +825,7 @@
         "id": "reverie_dreams:beverage/satellite_iced_coffee",
         "count": 1
       },
-      "cost_time": 60
+      "cost_time": 300
     },
     {
       "id": "reverie_dreams:beverage-scarlet_devil",

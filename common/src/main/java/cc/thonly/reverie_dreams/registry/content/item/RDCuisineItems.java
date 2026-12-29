@@ -2,6 +2,9 @@ package cc.thonly.reverie_dreams.registry.content.item;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.api.registry.AliasManager;
+import cc.thonly.reverie_dreams.api.registry.block.CuisineBlockBindings;
+import cc.thonly.reverie_dreams.item.base.CuisineBlockItem;
+import cc.thonly.reverie_dreams.registry.content.block.RDCuisineBlocks;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.delegate.ItemDelegate;
 import net.minecraft.core.registries.Registries;
@@ -208,13 +211,22 @@ public class RDCuisineItems {
     }
 
     private static ItemDelegate registerFoodItem(String name, int nutrition, float saturation) {
-        return registerFoodItem(name, foodFactory(nutrition, saturation), new Item.Properties());
+        var block = RDCuisineBlocks.registerPlaceable("cuisine/" + name);
+        var item = registerFoodItem(name, props -> new CuisineBlockItem(block.asBlock(),
+                foodProperties(props, nutrition, saturation).useItemDescriptionPrefix()), new Item.Properties());
+        block.bindBlockItem(item);
+        CuisineBlockBindings.bind(item, block);
+        return item;
     }
 
     /** Saturation is the actual amount restored, not the builder's multiplier. */
     public static Function<Item.Properties, Item> foodFactory(int nutrition, float saturation) {
-        return props -> new Item(props.component(RDDataComponentTypes.FOOD_ITEM_TYPE.value(), Unit.INSTANCE)
-                .food(new FoodProperties(nutrition, saturation, false)));
+        return props -> new Item(foodProperties(props, nutrition, saturation));
+    }
+
+    private static Item.Properties foodProperties(Item.Properties props, int nutrition, float saturation) {
+        return props.component(RDDataComponentTypes.FOOD_ITEM_TYPE.value(), Unit.INSTANCE)
+                .food(new FoodProperties(nutrition, saturation, false));
     }
 
 

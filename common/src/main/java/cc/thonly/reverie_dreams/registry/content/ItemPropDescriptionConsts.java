@@ -1,9 +1,11 @@
 package cc.thonly.reverie_dreams.registry.content;
 
 import cc.thonly.reverie_dreams.component.tooltip.InitTooltips;
+import cc.thonly.reverie_dreams.registry.content.item.Adornment;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDMedicineItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems;
+import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDBambooBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDBambooForestBlocks;
@@ -329,6 +331,12 @@ public class ItemPropDescriptionConsts {
         addItemForDetail(RDItems.TENGU_CHARM.asItem(), TENGU_CHARM_DESCRIPTION);
         addItemForDetail(RDItems.GRAZE_BELL.asItem(), GRAZE_BELL_DESCRIPTION);
         addItemForDetail(RDItems.HAKUREI_RIBBON.asItem(), HAKUREI_RIBBON_DESCRIPTION);
+        for (var wing : WingAccessory.ALL) {
+            addItemForDetail(wing.item().asItem(), WingAccessory.DESCRIPTION);
+        }
+        for (var piece : Adornment.ALL) {
+            addItemForDetail(piece.item.asItem(), List.of(piece.slot.descriptionKey(), piece.hintKey()));
+        }
         addItemForDetail(RDItems.DREAM_STEP.asItem(), DREAM_STEP_DESCRIPTION);
         addItemForDetail(RDItems.DIRECTED_DREAM_STEP.asItem(), DIRECTED_DREAM_STEP_DESCRIPTION);
         addItemForDetail(RDItems.NIGHTMARE_CRYSTAL.asItem(), NIGHTMARE_CRYSTAL_DESCRIPTION);

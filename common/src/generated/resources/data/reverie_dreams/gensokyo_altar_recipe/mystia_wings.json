@@ -1,0 +1,44 @@
+{
+  "core": {
+    "count": 1,
+    "id": "reverie_dreams:wing_blank"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:mystia_wings"
+  },
+  "slots": [
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:note_block"
+    },
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 2,
+      "id": "minecraft:pink_dye"
+    },
+    {
+      "count": 2,
+      "id": "minecraft:brown_dye"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:feather"
+    },
+    {
+      "count": 6,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:feather"
+    }
+  ]
+}

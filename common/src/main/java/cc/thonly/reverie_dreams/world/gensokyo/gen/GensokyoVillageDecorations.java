@@ -129,7 +129,7 @@ final class GensokyoVillageDecorations {
         for (var stand : GensokyoVillageFrontages.sideStands(frontagePlan, map, village, extraOccupied, level.getSeed()))
             register(stand);
         extraOccupied.addAll(grounds.columns());
-        for (var shelter : GensokyoVillageShelters.plan(map, village, houses, bounds, extraOccupied, yardColumns, level.getSeed()))
+        for (var shelter : GensokyoVillageShelters.plan(level, map, village, houses, bounds, extraOccupied, yardColumns, level.getSeed()))
             register(shelter);
         livestock = new GensokyoVillageLivestock(level,yards,courtyards);
         for(var pen:livestock.plans()) {
@@ -259,16 +259,7 @@ final class GensokyoVillageDecorations {
                 if (prop.state.getBlock() instanceof EntityBlock block) {
                     var entity=block.newBlockEntity(prop.pos,prop.state);
                     if (entity instanceof Container container) stock(group, prop, container);
-                    if (entity instanceof SignBlockEntity sign && !prop.inscription().isEmpty()) {
-                        var text = new SignText();
-                        for (int line = 0; line < prop.inscription().size(); line++)
-                            text = text.setMessage(line, Component.literal(prop.inscription().get(line)));
-                        // Worldgen block entities are unattached. The interactive setter sends a level update.
-                        var tag = new CompoundTag();
-                        tag.put("front_text", SignText.DIRECT_CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), text).getOrThrow());
-                        tag.putBoolean("is_waxed", true);
-                        sign.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));
-                    }
+                    if (entity instanceof SignBlockEntity sign) inscribe(sign,prop,registries);
                     if (entity!=null) chunk.setBlockEntity(entity);
                 }
             }
@@ -277,6 +268,18 @@ final class GensokyoVillageDecorations {
         GensokyoStructureChunkState.mark(chunk,MARKER);
         chunk.markUnsaved();
         generateCourtyardGates(chunk);
+    }
+
+    static void inscribe(SignBlockEntity sign, Prop prop, HolderLookup.Provider registries) {
+        if (prop.inscription().isEmpty()) return;
+        var text = new SignText();
+        for (int line = 0; line < prop.inscription().size(); line++)
+            text = text.setMessage(line, Component.literal(prop.inscription().get(line)));
+        // Worldgen block entities are unattached. The interactive setter sends a level update.
+        var tag = new CompoundTag();
+        tag.put("front_text", SignText.DIRECT_CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), text).getOrThrow());
+        tag.putBoolean("is_waxed", true);
+        sign.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));
     }
 
     private void generateCourtyardGates(ChunkAccess chunk){

@@ -1,14 +1,7 @@
 {
-  "version": 1,
-  "content_version": 1,
   "actors_version": 1,
   "content_sha256": "5d7075300843baa4d0e0e435bd19a0a1af5983d9dc472cbe252a21e24dbb5940",
-  "source_sha256": "9c386d39cc452190aadb9e2f4623146803519093e7a84d37095d647d54011465",
-  "size": [
-    326,
-    236,
-    344
-  ],
+  "content_version": 1,
   "function_points": [
     {
       "id": "retainer_rations_0",
@@ -139,5 +132,12 @@
       ]
     }
   ],
-  "template_sha256": "5d7075300843baa4d0e0e435bd19a0a1af5983d9dc472cbe252a21e24dbb5940"
+  "size": [
+    326,
+    236,
+    344
+  ],
+  "source_sha256": "9c386d39cc452190aadb9e2f4623146803519093e7a84d37095d647d54011465",
+  "template_sha256": "5d7075300843baa4d0e0e435bd19a0a1af5983d9dc472cbe252a21e24dbb5940",
+  "version": 1
 }

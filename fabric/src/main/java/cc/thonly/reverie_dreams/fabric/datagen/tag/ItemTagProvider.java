@@ -16,6 +16,8 @@ import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.registry.content.item.Adornment;
+import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import cc.thonly.reverie_dreams.registry.impl.RegistryProvider;
 import cc.thonly.reverie_dreams.registry.tag.RDItemTags;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
@@ -29,7 +31,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -163,6 +167,14 @@ public class ItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
         valueLookupBuilder(RDItemTags.DREAM_TOOL_MATERIALS).add(RDItems.DREAM_CRYSTAL_FRAGMENT.asItem());
 
         // 弹幕
+        var wings = valueLookupBuilder(WingAccessory.ALLOWED);
+        WingAccessory.ALL.forEach(wing -> wings.add(wing.item().asItem()));
+        for (var slot : Adornment.Slot.values()) {
+            var allowed = valueLookupBuilder(slot.allowed);
+            Adornment.ALL.stream().filter(piece -> piece.slot == slot).forEach(piece -> allowed.add(piece.item.asItem()));
+        }
+        valueLookupBuilder(eu.pb4.trinkets.api.DefaultTrinketSlotTags.CHEST_BACK)
+                .add(cc.thonly.reverie_dreams.registry.content.item.RDTenguItems.MANTLE.asItem());
         valueLookupBuilder(eu.pb4.trinkets.api.DefaultTrinketSlotTags.CHEST_CAPE)
                 .add(RDItems.HAKUREI_RIBBON.asItem(), RDItems.TENGU_CHARM.asItem(), RDItems.GRAZE_BELL.asItem());
         TagAppender<Item, Item> danmaku = valueLookupBuilder(RDItemTags.DANMAKU_ITEM);

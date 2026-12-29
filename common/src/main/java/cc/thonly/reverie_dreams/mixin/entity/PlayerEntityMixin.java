@@ -4,8 +4,15 @@ import cc.thonly.reverie_dreams.api.entity.PlayerEntityDataModifier;
 import cc.thonly.reverie_dreams.entity.Ghost;
 import cc.thonly.reverie_dreams.entity.ai.goal.GhostStatusEffectTargetGoal;
 import cc.thonly.reverie_dreams.item.WingType;
+import cc.thonly.reverie_dreams.item.weapon.WeaponMaintenance;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import cc.thonly.reverie_dreams.registry.content.effect.RDStatusEffects;
 import cc.thonly.reverie_dreams.server.PlayerSettings;
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
+import net.minecraft.world.damagesource.DamageSource;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -29,6 +36,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Player.class)
 public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEntityDataModifier {
 
+    @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
+    private void reverie_dreams$stopBrokenWeaponAttack(CallbackInfo ci) {
+        if (WeaponMaintenance.disabled(getMainHandItem())) ci.cancel();
+    }
+
+    @Inject(method = "cannotAttackWithItem", at = @At("HEAD"), cancellable = true)
+    private void reverie_dreams$checkWeaponDurability(ItemStack stack, int ticks, CallbackInfoReturnable<Boolean> cir) {
+        if (WeaponMaintenance.disabled(stack)) cir.setReturnValue(true);
+    }
+
     @Shadow
     public abstract boolean hasInfiniteMaterials();
 
@@ -48,6 +65,20 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
 
     protected PlayerEntityMixin(EntityType<? extends LivingEntity> entityType, Level world) {
         super(entityType, world);
+    }
+
+    // Player overrides actuallyHurt without calling LivingEntity's implementation.
+    @Inject(method = "actuallyHurt", at = @At("HEAD"))
+    private void reverie_dreams$beforePlayerDamage(ServerLevel level, DamageSource source, float amount, CallbackInfo ci,
+            @Share("playerSpellHealth") LocalFloatRef before, @Share("playerShield") LocalFloatRef shield) {
+        before.set(getHealth());
+        shield.set(getAbsorptionAmount());
+    }
+
+    @Inject(method = "actuallyHurt", at = @At("RETURN"))
+    private void reverie_dreams$afterPlayerDamage(ServerLevel level, DamageSource source, float amount, CallbackInfo ci,
+            @Share("playerSpellHealth") LocalFloatRef before, @Share("playerShield") LocalFloatRef shield) {
+        DanmakuCombat.damage(this, source, before.get() - getHealth(), shield.get() - getAbsorptionAmount());
     }
 
     @Inject(method = "<init>", at = @At("RETURN"))

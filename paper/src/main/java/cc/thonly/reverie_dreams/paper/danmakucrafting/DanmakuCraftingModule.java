@@ -110,7 +110,7 @@ public final class DanmakuCraftingModule implements Listener {
     static void refresh(DanmakuTableController controller){for(var view:List.copyOf(VIEWS.getOrDefault(controller,List.of())))view.refresh();}
     static void closeViews(DanmakuTableController controller){var views=VIEWS.remove(controller);if(views!=null)for(var view:views)for(var viewer:List.copyOf(view.inventory.getViewers()))viewer.closeInventory();}
     private void closeLater(Player player,Inventory inventory){Bukkit.getScheduler().runTask(plugin,()->{if(player.getOpenInventory().getTopInventory()==inventory)player.closeInventory();});}
-    private void openCreator(Player player,EquipmentSlot hand){ItemStack held=player.getInventory().getItem(hand);if(!DanmakuCraftingRules.id(held).equals(Ids.MOD_ID + ":danmaku_recipe_creator"))return;player.openInventory(new ShapeView(held,hand).inventory);}
+    private void openCreator(Player player,EquipmentSlot hand){ItemStack held=player.getInventory().getItem(hand);if(!DanmakuCraftingRules.id(held).equals(DanmakuCraftingRules.BLUEPRINT))return;player.openInventory(new ShapeView(held,hand).inventory);}
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)public void click(InventoryClickEvent event){
         var holder=event.getView().getTopInventory().getHolder();if(!(holder instanceof TableView)&&!(holder instanceof ShapeView))return;
         int size=event.getView().getTopInventory().getSize(),raw=event.getRawSlot();boolean ordinary=event.getClick()==ClickType.LEFT||event.getClick()==ClickType.RIGHT;

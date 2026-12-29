@@ -1,0 +1,26 @@
+{
+  "costs": [
+    {
+      "amount": 8,
+      "item": "minecraft:carrot"
+    }
+  ],
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 6,
+      "item": "reverie_dreams:copper_coin"
+    },
+    {
+      "amount": 8,
+      "item": "minecraft:bamboo"
+    }
+  ],
+  "title": "竹林里的口粮"
+}

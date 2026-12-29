@@ -1,0 +1,9 @@
+[mcp_servers.deepslate]
+command = "E:/CodeProject/JavaProject/ReverieDreams/.agent/workspaces/deepslate-mcp/tools/runtime/node_modules/node-win-x64/bin/node.exe"
+args = ["E:/CodeProject/JavaProject/ReverieDreams/.agent/workspaces/deepslate-mcp/tools/deepslate-mcp/bin/deepslate-mcp.js"]
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+
+[mcp_servers.deepslate.env]
+DEEPSLATE_JAR_PATH = "E:/CodeProject/Maven/gradle-user-home/caches/fabric-loom/26.1.2/minecraft-client.jar"
+DEEPSLATE_CACHE_DIR = "E:/CodeProject/JavaProject/ReverieDreams/.agent/workspaces/deepslate-mcp/data/cache-26.1.2"

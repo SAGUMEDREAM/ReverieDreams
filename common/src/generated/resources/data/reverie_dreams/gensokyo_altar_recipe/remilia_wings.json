@@ -1,0 +1,44 @@
+{
+  "core": {
+    "count": 1,
+    "id": "reverie_dreams:wing_blank"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:remilia_wings"
+  },
+  "slots": [
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:redstone_block"
+    },
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 4,
+      "id": "minecraft:leather"
+    },
+    {
+      "count": 4,
+      "id": "minecraft:leather"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:feather"
+    },
+    {
+      "count": 12,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:feather"
+    }
+  ]
+}

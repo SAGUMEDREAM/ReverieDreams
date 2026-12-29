@@ -19,8 +19,8 @@
   "variable_placeholder_buttons": [],
   "unhandled_root_fields": {},
   "resolution": {
-    "width": 512,
-    "height": 512
+    "width": 256,
+    "height": 256
   },
   "elements": [
     {
@@ -54,37 +54,37 @@
       "faces": {
         "north": {
           "uv": [
-            2,
-            2,
-            18,
-            3
+            109,
+            19,
+            125,
+            20
           ],
           "texture": 0
         },
         "east": {
           "uv": [
-            38,
-            2,
-            54,
-            3
+            109,
+            25,
+            125,
+            26
           ],
           "texture": 0
         },
         "south": {
           "uv": [
-            20,
-            2,
-            36,
-            3
+            109,
+            22,
+            125,
+            23
           ],
           "texture": 0
         },
         "west": {
           "uv": [
-            56,
-            2,
-            72,
-            3
+            37,
+            27,
+            53,
+            28
           ],
           "texture": 0
         },
@@ -141,46 +141,46 @@
       "faces": {
         "north": {
           "uv": [
-            55,
-            126,
-            71,
-            127
+            109,
+            37,
+            125,
+            38
           ],
           "texture": 0
         },
         "east": {
           "uv": [
-            91,
-            126,
-            107,
-            127
+            145,
+            39,
+            161,
+            40
           ],
           "texture": 0
         },
         "south": {
           "uv": [
-            73,
-            126,
-            89,
-            127
+            127,
+            39,
+            143,
+            40
           ],
           "texture": 0
         },
         "west": {
           "uv": [
-            109,
-            126,
-            125,
-            127
+            37,
+            39,
+            53,
+            40
           ],
           "texture": 0
         },
         "up": {
           "uv": [
-            127,
-            126,
-            143,
-            142
+            37,
+            1,
+            53,
+            17
           ],
           "texture": 0
         },
@@ -228,37 +228,37 @@
       "faces": {
         "north": {
           "uv": [
-            145,
-            126,
-            161,
-            127
+            1,
+            41,
+            17,
+            42
           ],
           "texture": 0
         },
         "east": {
           "uv": [
-            181,
-            126,
-            197,
-            127
+            55,
+            39,
+            71,
+            40
           ],
           "texture": 0
         },
         "south": {
           "uv": [
-            163,
-            126,
-            179,
-            127
+            19,
+            41,
+            35,
+            42
           ],
           "texture": 0
         },
         "west": {
           "uv": [
-            199,
-            126,
-            215,
-            127
+            73,
+            39,
+            89,
+            40
           ],
           "texture": 0
         },
@@ -273,10 +273,10 @@
         },
         "down": {
           "uv": [
-            217,
-            126,
-            233,
-            142
+            55,
+            1,
+            71,
+            17
           ],
           "texture": 0
         }
@@ -293,16 +293,16 @@
   ],
   "textures": [
     {
-      "name": "japanese_home.png",
-      "folder": "block",
+      "name": "kotatsu.png",
+      "folder": "block/home",
       "namespace": "reverie_dreams",
       "id": "atlas",
       "group": "",
       "scope": 0,
-      "width": 512,
-      "height": 512,
-      "uv_width": 512,
-      "uv_height": 512,
+      "width": 256,
+      "height": 256,
+      "uv_width": 256,
+      "uv_height": 256,
       "particle": false,
       "use_as_default": false,
       "layers_enabled": false,
@@ -322,7 +322,7 @@
       "internal": true,
       "saved": false,
       "uuid": "534f2749-8530-bd92-ea67-edbaf6c34416",
-      "relative_path": "../../../common/src/main/resources/assets/reverie_dreams/textures/block/japanese_home.png"
+      "relative_path": "../../../common/src/main/resources/assets/reverie_dreams/textures/block/home/kotatsu.png"
     },
     {
       "name": "blue_wool.png",

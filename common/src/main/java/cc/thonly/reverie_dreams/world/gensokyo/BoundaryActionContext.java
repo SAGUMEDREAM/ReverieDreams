@@ -8,6 +8,17 @@ package cc.thonly.reverie_dreams.world.gensokyo;
 public final class BoundaryActionContext {
     private static final ThreadLocal<Boolean> PLAYER_ACTION = ThreadLocal.withInitial(() -> false);
 
+    private static final ThreadLocal<Boolean> PLACING = new ThreadLocal<>();
+
+    public static void enterUse(net.minecraft.world.item.ItemStack stack) {
+        enter();
+        PLACING.set(stack.getItem() instanceof net.minecraft.world.item.BlockItem);
+    }
+
+    public static boolean placing() {
+        return Boolean.TRUE.equals(PLACING.get());
+    }
+
     private BoundaryActionContext() {
     }
 
@@ -17,6 +28,7 @@ public final class BoundaryActionContext {
 
     public static void exit() {
         PLAYER_ACTION.remove();
+        PLACING.remove();
     }
 
     public static boolean active() {

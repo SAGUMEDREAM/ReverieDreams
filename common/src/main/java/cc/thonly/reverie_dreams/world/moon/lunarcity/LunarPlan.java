@@ -12,6 +12,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * The hand-surveyed Lunar Capital: finished ground, loose masonry and building lots, all in the
@@ -34,6 +37,7 @@ final class LunarPlan {
     private final byte[] heights;
     private final int[] surface, loose, piles;
     private final List<Lot> lots;
+    private final Map<Identifier, List<Lot>> byTemplate;
     private final List<Resident> residents;
 
     private static final class Holder {
@@ -78,6 +82,7 @@ final class LunarPlan {
                     placements[i + 1], placements[i + 2], placements[i + 3], placements[i + 4]));
         }
         lots = List.copyOf(placed);
+        byTemplate = lots.stream().collect(Collectors.groupingBy(Lot::template));
         residents = tag.getListOrEmpty("residents").compoundStream().map(post -> new Resident(
                 LunarRabbit.Duty.of(post.getStringOr("duty", "")),
                 post.getIntOr("u", 0), post.getIntOr("y", 0), post.getIntOr("v", 0), post.getIntOr("turns", 0))).toList();
@@ -117,6 +122,12 @@ final class LunarPlan {
 
     List<Lot> lots() {
         return lots;
+    }
+
+    /** A repeated template (e.g. a market stall) cannot identify a particular building. */
+    Optional<Lot> landmark(Identifier template) {
+        var matches = byTemplate.getOrDefault(template, List.of());
+        return matches.size() == 1 ? Optional.of(matches.getFirst()) : Optional.empty();
     }
 
     List<Resident> residents() {

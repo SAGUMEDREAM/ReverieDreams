@@ -11,6 +11,9 @@ import net.minecraft.resources.Identifier;
 public final class RabbitUnitModel extends DefaultedEntityGeoModel<RabbitUnit> {
     public static final DataTicket<RabbitUnitAppearance> APPEARANCE = DataTicket.create(ReverieDreams.MOD_ID + ":rabbit_unit_appearance", RabbitUnitAppearance.class);
 
+    public static final DataTicket<Identifier> CLOTHING =
+            DataTicket.create(ReverieDreams.MOD_ID + ":lunar_clothing", Identifier.class);
+
     public RabbitUnitModel() {
         super(ReverieDreams.id("rabbit_unit_0"));
     }
@@ -22,7 +25,8 @@ public final class RabbitUnitModel extends DefaultedEntityGeoModel<RabbitUnit> {
 
     @Override
     public Identifier getTextureResource(GeoRenderState state) {
-        return state.getOrDefaultGeckolibData(APPEARANCE, RabbitUnitAppearance.LILAC).textureId();
+        return state.getOrDefaultGeckolibData(CLOTHING,
+                state.getOrDefaultGeckolibData(APPEARANCE, RabbitUnitAppearance.LILAC).textureId());
     }
 
     @Override

@@ -1,0 +1,51 @@
+{
+  "core": {
+    "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "output": {
+    "components": {
+      "minecraft:dyed_color": 4313055,
+      "minecraft:item_name": {
+        "translate": "reverie_dreams.yumejikuu_role_card"
+      },
+      "reverie_dreams:role_card_id": "reverie_dreams:yumejikuu"
+    },
+    "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "slots": [
+    {
+      "count": 14,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 15,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 24,
+      "id": "minecraft:amethyst_shard"
+    },
+    {
+      "count": 16,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 18,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 10,
+      "id": "minecraft:ender_pearl"
+    },
+    {
+      "count": 19,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 20,
+      "id": "reverie_dreams:power"
+    }
+  ]
+}

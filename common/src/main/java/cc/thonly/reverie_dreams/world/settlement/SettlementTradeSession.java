@@ -1,49 +1,64 @@
 package cc.thonly.reverie_dreams.world.settlement;
 
 import cc.thonly.reverie_dreams.entity.HumanEntity;
+import cc.thonly.reverie_dreams.entity.Tengu;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife;
+import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarResident;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
-/**
- * Runtime ownership of a single merchant menu.
- */
+import java.util.Locale;
+
+/** The active window owns its customer and exactly one typed source of offers. */
 public final class SettlementTradeSession {
+    public interface Merchant { SettlementTradeSession settlementTradeSession(); }
+    static SettlementTradeSession session(Mob resident) {
+        return ((Merchant) resident).settlementTradeSession();
+    }
+    private static boolean child(Mob resident) { return resident instanceof HumanEntity human && human.isChild(); }
     public enum Status { OPEN, BUSY, CLOSED, AWAY, SOLD_OUT, STORAGE_UNAVAILABLE }
-    private @Nullable SettlementTradeGui gui;
-    private @Nullable ServerPlayer customer;
-    private @Nullable SettlementTrade expected;
-    private @Nullable SettlementPilotData data;
-    private @Nullable HumanMarketData market;
-    private @Nullable HumanMarketData.Day marketDay;
+    private @Nullable SettlementTradeGui<?> current;
+
+    public static boolean offersTrade(Mob resident) {
+        if (child(resident)) return false;
+        if (resident instanceof LunarResident local) return local.life().stall() != null;
+        var data = SettlementPilotData.existingFor(resident);
+        return (data != null && data.trade(resident.getUUID()) != null) || marketResident(resident);
+    }
 
     /** A registered merchant always handles the interaction, including refusal feedback. */
-    public boolean interact(HumanEntity resident, ServerPlayer player) {
-        if (resident.isChild()) return false;
-        var current = SettlementPilotData.existingFor(resident);
-        if ((current == null || current.trade(resident.getUUID()) == null) && !marketResident(resident)) return false;
+    public boolean interact(Mob resident, ServerPlayer player) {
+        if (!offersTrade(resident)) return false;
         if (!this.open(resident, player)) this.feedback(resident, player);
         return true;
     }
 
-    public Status status(HumanEntity resident, ServerPlayer player) {
-        if (resident.isChild()) return Status.CLOSED;
-        var current = SettlementPilotData.existingFor(resident);
-        var offer = current == null ? null : current.trade(resident.getUUID());
+    public Status status(Mob resident, ServerPlayer player) {
+        if (child(resident) || SettlementLife.refuses(player, resident)) return Status.CLOSED;
+        if (current != null && current.customer() != player) return Status.BUSY;
+        if (resident instanceof LunarResident local) {
+            return local.life().status(player);
+        }
+        var data = SettlementPilotData.existingFor(resident);
+        var offer = data == null ? null : data.trade(resident.getUUID());
         if (!(resident.level() instanceof ServerLevel level)) return Status.AWAY;
-        if (this.gui != null && this.customer != player) return Status.BUSY;
         if (offer == null && marketResident(resident)) {
-            if (!HumanEconomy.working(resident)) return Status.CLOSED;
-            return eligibleMarket(level, resident, player) ? Status.OPEN : Status.AWAY;
+            if (!HumanEconomy.working((HumanEntity) resident)) return Status.CLOSED;
+            return eligibleMarket(level, (HumanEntity) resident, player) ? Status.OPEN : Status.AWAY;
         }
         if (offer == null) return Status.AWAY;
-        var member = current.member(resident.getUUID());
-        var layout = current.layoutFor(member);
+        var member = data.member(resident.getUUID());
+        var layout = data.layoutFor(member);
         var routine = layout == null || member == null ? null : layout.routines().get(member.role());
         if (routine != null && !routine.isWorking(level.getOverworldClockTime())) return Status.CLOSED;
-        if (!eligible(level, resident, player, current, offer)) return Status.AWAY;
+        if (!eligible(level, resident, player, data, offer)) return Status.AWAY;
+        if (resident instanceof Tengu tengu && TenguResidents.resident(tengu) != null)
+            return Status.OPEN; // Individual catalog lines, not the obsolete single quote, own sold-out state.
         var room = offer.stockroom().orElse(null);
         if (room != null) {
             if (!SettlementChestInventory.isAvailable(level, room.goods())
@@ -54,121 +69,139 @@ public final class SettlementTradeSession {
         return Status.OPEN;
     }
 
-    void feedback(HumanEntity resident, ServerPlayer player) {
+    void feedback(Mob resident, ServerPlayer player) {
+        if (resident instanceof Tengu tengu && TenguSecurity.refuses(tengu, player)) {
+            TenguSecurity.feedback(player, "refused");
+            return;
+        }
+        if (SettlementLife.refuses(player, resident)) {
+            player.sendSystemMessage(Component.translatable("dialog.reverie_dreams.settlement.refused"), true);
+            return;
+        }
         var state = this.status(resident, player);
-        if (state != Status.OPEN) player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+        if (state != Status.OPEN) player.sendSystemMessage(Component.translatable(
                 "shop.reverie_dreams." + (marketResident(resident) && state == Status.CLOSED
-                        ? "market_closed" : state.name().toLowerCase(java.util.Locale.ROOT))), true);
+                        ? "market_closed" : state.name().toLowerCase(Locale.ROOT))), true);
     }
 
-    public boolean open(HumanEntity resident, ServerPlayer player) {
-        if (resident.isChild()) return false;
-        if (this.gui != null || !(resident.level() instanceof ServerLevel level))
-            return false;
-        HumanVillageShop.migrateDefaultPrice(resident);
-        var currentData = SettlementPilotData.existingFor(resident);
-        var offer = currentData == null ? null : currentData.trade(resident.getUUID());
-        if (offer == null && marketResident(resident)) return this.openMarket(level, resident, player);
-        if (offer == null || offer.uses() >= offer.stock() || !eligible(level, resident, player, currentData, offer)
-                || !canExchange(level, offer, offer.payment())) {
+    public boolean open(Mob resident, ServerPlayer player) {
+        if (current != null || !(resident.level() instanceof ServerLevel level)
+                || child(resident) || SettlementLife.refuses(player, resident)) {
             return false;
         }
-        var menu = new SettlementTradeGui(player, resident, offer);
-        this.gui = menu;
-        this.customer = player;
-        this.expected = offer;
-        this.data = currentData;
-        if (!menu.open()) {
-            this.clear();
+        var source = source(level, resident, player);
+        if (source == null) {
             return false;
         }
-        resident.getNavigation().stop();
-        return true;
+        var menu = new SettlementTradeGui<>(player, source);
+        current = menu;
+        boolean opened = false;
+        try {
+            opened = menu.open();
+            if (!opened || current != menu) {
+                return false;
+            }
+            if (source instanceof SettlementTradeSource.Village && resident instanceof HumanEntity human) {
+                human.economy().cancelVisit();
+            }
+            resident.getNavigation().stop();
+            return true;
+        } finally {
+            if (!opened) {
+                removed(menu);
+            }
+        }
+    }
+
+    private static @Nullable SettlementTradeSource<?> source(ServerLevel level, Mob resident, ServerPlayer player) {
+        if (resident instanceof LunarResident local) {
+            var life = local.life();
+            var stall = life.stall();
+            if (stall == null || life.status(player) != Status.OPEN) {
+                return null;
+            }
+            life.market().begin(life.day());
+            return new SettlementTradeSource.Lunar(level, resident, life, stall);
+        }
+        if (resident instanceof HumanEntity human) {
+            HumanVillageShop.migrateDefaultPrice(human);
+        }
+        var data = SettlementPilotData.existingFor(resident);
+        var posting = data == null ? null : data.trade(resident.getUUID());
+        if (posting == null) {
+            if (!(resident instanceof HumanEntity human) || !eligibleMarket(level, human, player)) {
+                return null;
+            }
+            var market = level.getDataStorage().computeIfAbsent(HumanMarketData.TYPE);
+            var account = HumanEconomy.existing(level).account(human.getUUID());
+            var day = market.open(human.getUUID(), account.profession(),
+                    Math.floorDiv(level.getOverworldClockTime(), 24000L), level.getSeed());
+            return new SettlementTradeSource.Village(level, human, market, day);
+        }
+        if (!eligible(level, resident, player, data, posting)) {
+            return null;
+        }
+        if (resident instanceof Tengu tengu) {
+            var member = TenguResidents.resident(tengu);
+            if (member != null) {
+                if (!member.slot().role().merchant()) {
+                    return null;
+                }
+                var market = level.getDataStorage().computeIfAbsent(TenguMarketData.TYPE);
+                var day = market.open(tengu.getUUID(), member.slot().role(),
+                        Math.floorDiv(level.getOverworldClockTime(), 24000L), member.stockedDay(), posting.uses());
+                return new SettlementTradeSource.TenguShop(level, tengu, data, posting, market, day);
+            }
+        }
+        if (posting.uses() >= posting.stock() || !canExchange(level, posting, posting.payment())) {
+            return null;
+        }
+        return new SettlementTradeSource.Fixed(level, resident, data, posting);
     }
 
     public boolean isActive() {
-        return this.gui != null;
+        return current != null;
     }
 
-    public void tick(HumanEntity resident) {
-        if (this.gui != null && !valid(resident, this.customer, this.gui)) {
-            this.feedback(resident, this.customer);
-            this.close();
+    public void tick(Mob resident) {
+        var menu = current;
+        if (menu != null && !valid(resident, menu)) {
+            feedback(resident, menu.customer());
+            close();
         }
     }
 
     public void close() {
-        var menu = this.gui;
-        this.clear();
-        if (menu != null)
+        var menu = current;
+        current = null;
+        if (menu != null) {
             menu.close();
+        }
     }
 
-    private void clear() {
-        this.gui = null;
-        this.customer = null;
-        this.expected = null;
-        this.data = null;
-        this.market = null;
-        this.marketDay = null;
+    // A delayed removal from an old window must never release its successor.
+    void removed(SettlementTradeGui<?> menu) {
+        if (current == menu) {
+            current = null;
+        }
     }
 
-    static boolean valid(HumanEntity resident, ServerPlayer player, SettlementTradeGui gui) {
-        if (resident.isChild()) return false;
-        var session = resident.settlementTradeSession();
-        var data = session.data;
-        var expected = session.expected;
-        if (session.market != null) return session.gui == gui && session.customer == player
-                && resident.level() instanceof ServerLevel level
-                && level.getDataStorage().get(HumanMarketData.TYPE) == session.market
-                && session.market.current(resident.getUUID()) == session.marketDay
-                && Math.floorDiv(level.getOverworldClockTime(), 24000L) <= session.marketDay.day()
-                && eligibleMarket(level, resident, player);
-        return session.gui == gui && session.customer == player && data != null && expected != null
-                && resident.level() instanceof ServerLevel level && SettlementPilotData.existingFor(resident) == data
-                && data.trade(resident.getUUID()) == expected && eligible(level, resident, player, data, expected);
+    boolean valid(Mob resident, SettlementTradeGui<?> menu) {
+        return current == menu && !child(resident) && menu.quoteCurrent();
     }
 
-    static boolean canTake(HumanEntity resident, ServerPlayer player, SettlementTradeGui gui, ItemStack payment) {
-        return valid(resident, player, gui) && canExchange((ServerLevel) resident.level(),
-                resident.settlementTradeSession().expected, payment);
-    }
-
-    private static boolean canExchange(ServerLevel level, SettlementTrade offer, ItemStack payment) {
+    static boolean canExchange(ServerLevel level, SettlementTrade offer, ItemStack payment) {
         var room = offer.stockroom().orElse(null);
         return room == null || (!payment.isEmpty() && SettlementChestInventory.canExchange(level,
                 room.goods(), offer.result(), room.till(), payment));
     }
 
-    static void complete(HumanEntity resident, ServerPlayer player, SettlementTradeGui gui, int count, ItemStack payment) {
-        var session = resident.settlementTradeSession();
-        if (!valid(resident, player, gui))
-            throw new IllegalStateException("Settlement trade session changed during payment");
-        var room = session.expected.stockroom().orElse(null);
-        if (room != null) {
-            // Slot preflight and vanilla payment run synchronously on this same server thread.
-            if (count != 1 || !SettlementChestInventory.exchange((ServerLevel) resident.level(),
-                    room.goods(), session.expected.result(), room.till(), payment)) {
-                throw new IllegalStateException("Settlement stock changed during payment");
-            }
-            return;
-        }
-        session.data.completeTrade(resident.getUUID(), session.expected, count);
-        session.expected = session.data.trade(resident.getUUID());
+    private static boolean marketResident(Mob resident) {
+        return resident instanceof HumanEntity human && human.residenceBed() != null && !human.isTame()
+                && human.economy().enrolled() && !SettlementPilotData.hasAssignment(resident);
     }
 
-    static void close(HumanEntity resident, SettlementTradeGui gui) {
-        var session = resident.settlementTradeSession();
-        if (session.gui == gui)
-            session.clear();
-    }
-
-    private static boolean marketResident(HumanEntity resident) {
-        return resident.residenceBed() != null && !resident.isTame() && resident.economy().enrolled()
-                && !SettlementPilotData.hasAssignment(resident);
-    }
-
-    private static boolean eligibleMarket(ServerLevel level, HumanEntity resident, ServerPlayer player) {
+    static boolean eligibleMarket(ServerLevel level, HumanEntity resident, ServerPlayer player) {
         return level.getServer().isSameThread() && marketResident(resident) && HumanEconomy.working(resident)
                 && player.isAlive() && !player.isSpectator() && player.level() == level
                 && resident.distanceToSqr(player) <= 64 && resident.hasLineOfSight(player)
@@ -177,36 +210,11 @@ public final class SettlementTradeSession {
                 && !SettlementDutyGoal.hasNearbyFuse(level, resident);
     }
 
-    private boolean openMarket(ServerLevel level, HumanEntity resident, ServerPlayer player) {
-        if (!eligibleMarket(level, resident, player)) return false;
-        var market = level.getDataStorage().computeIfAbsent(HumanMarketData.TYPE);
-        var account = HumanEconomy.existing(level).account(resident.getUUID());
-        var day = market.open(resident.getUUID(), account.profession(), Math.floorDiv(level.getOverworldClockTime(), 24000L), level.getSeed());
-        var menu = new SettlementTradeGui(player, resident, day);
-        this.gui = menu; this.customer = player; this.market = market; this.marketDay = day;
-        if (!menu.open()) { this.clear(); return false; }
-        resident.economy().cancelVisit();
-        resident.getNavigation().stop(); return true;
-    }
-
-    static boolean canTakeMarket(HumanEntity resident, ServerPlayer player, SettlementTradeGui gui, String id, int uses) {
-        var session = resident.settlementTradeSession();
-        return valid(resident, player, gui) && session.market != null
-                && session.marketDay.uses().getOrDefault(id, 0) == uses
-                && session.market.canTake(resident.getUUID(), session.marketDay, id);
-    }
-
-    static void completeMarket(HumanEntity resident, ServerPlayer player, SettlementTradeGui gui, String id, int count) {
-        var session = resident.settlementTradeSession();
-        if (count != 1 || !valid(resident, player, gui)
-                || !session.market.complete(resident.getUUID(), session.marketDay, id))
-            throw new IllegalStateException("Player market changed during payment");
-        session.marketDay = session.market.current(resident.getUUID());
-    }
-
-    private static boolean eligible(ServerLevel level, HumanEntity resident, ServerPlayer player,
+    static boolean eligible(ServerLevel level, Mob resident, ServerPlayer player,
                                     SettlementPilotData data, SettlementTrade offer) {
         if (!level.getServer().isSameThread() || !player.isAlive() || player.isSpectator() || player.level() != level
+                || resident instanceof Tengu tengu && (tengu.isTame() || TenguSecurity.refuses(tengu, player)
+                || TenguSecurity.nearbyAlert(tengu))
                 || SettlementDutyGoal.isInterrupted(resident) || resident.isOnFire() || resident.hurtTime > 0
                 || SettlementDutyGoal.hasNearbyFuse(level, resident)
                 || resident.distanceToSqr(player) > 64 || !level.isPositionEntityTicking(offer.position())

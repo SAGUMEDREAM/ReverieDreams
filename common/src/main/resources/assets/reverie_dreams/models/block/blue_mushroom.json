@@ -7,7 +7,7 @@
     32
   ],
   "textures": {
-    "atlas": "reverie_dreams:block/blue_mushroom_atlas",
+    "atlas": "reverie_dreams:block/mushroom/blue_mushroom",
     "particle": "reverie_dreams:block/blue_mushroom_cap"
   },
   "elements": [

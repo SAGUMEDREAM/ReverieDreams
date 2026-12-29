@@ -1,0 +1,44 @@
+{
+  "core": {
+    "count": 1,
+    "id": "reverie_dreams:wing_blank"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:larva_wings"
+  },
+  "slots": [
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 4,
+      "id": "minecraft:honeycomb"
+    },
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 2,
+      "id": "minecraft:orange_dye"
+    },
+    {
+      "count": 2,
+      "id": "minecraft:yellow_dye"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:feather"
+    },
+    {
+      "count": 6,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:feather"
+    }
+  ]
+}

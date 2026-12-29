@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import cc.thonly.reverie_dreams.world.settlement.tengu.MountainWind;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -183,8 +184,24 @@ public class HangingOrnamentBlock extends HorizontalDirectionalBlock {
             level.setBlock(pos, state.setValue(POWERED, false), 3);
             level.updateNeighborsAt(pos, this);
         } else if (kind == Kind.CHIME && !state.getValue(POWERED)) {
-            chime(level, pos);
-            level.scheduleTick(pos, this, 160 + random.nextInt(240));
+            if (!MountainWind.inVillage(level, pos)) {
+                chime(level, pos);
+                level.scheduleTick(pos, this, 160 + random.nextInt(240));
+                return;
+            }
+            boolean exposed = false;
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                var edge = pos.relative(side, 2);
+                if (level.hasChunkAt(edge) && level.canSeeSky(edge)
+                        && level.getBlockState(pos.relative(side)).getCollisionShape(level, pos.relative(side)).isEmpty()) {
+                    exposed = true;
+                    break;
+                }
+            }
+            if (exposed && MountainWind.gust(level)) {
+                chime(level, pos);
+                level.scheduleTick(pos, this, 115 + random.nextInt(70));
+            } else level.scheduleTick(pos, this, 35 + random.nextInt(18));
         }
     }
 

@@ -80,7 +80,7 @@ public final class GensokyoOldHellTerrain {
     private static boolean inTunnel(List<Node> route, int x, int y, int z, int sea, int radius, int clearance) {
         var row = routeSample(route, x, z);
         int floor = sea + row.floor();
-        return y > floor && y < tunnelRoof(x, z, floor, row.distanceSquared(), radius, clearance, false);
+        return y > floor && y < tunnelRoof(x, z, floor, row.distanceSquared(), radius, clearance);
     }
 
     public static boolean inDeepChamber(double x,double y,double z,int seaLevel) {
@@ -366,7 +366,7 @@ public final class GensokyoOldHellTerrain {
         int side=Math.abs(x-3424);
         if(z<8536||z>=8620||side>8)return;
         int floor=map.seaLevel()+routeSample(MAIN,3424,z).floor();
-        int roof = tunnelRoof(x, z, floor, side * side, 8, 14, false);
+        int roof = tunnelRoof(x, z, floor, side * side, 8, 14);
         // Patch the actual arched ceiling; each hanging tip has a solid support.
         boolean cluster=side>=4&&side<=6&&Math.floorMod(z+side*3,17)<=2;
         if(cluster) {
@@ -458,53 +458,34 @@ public final class GensokyoOldHellTerrain {
     }
 
     private static int tunnelRoof(int x, int z, int floor, double distanceSquared,
-                                  int radius, int clearance, boolean mouth) {
-        double width = mouth ? radius : radius + 2 + 1.5 * (rockNoise(x,z,17,157) + 1);
+                                  int radius, int clearance) {
+        double width = radius + 2 + 1.5 * (rockNoise(x,z,17,157) + 1);
         if (distanceSquared > width * width) return floor;
         double crown = Math.sqrt(Math.max(0, 1 - distanceSquared / (width * width)));
-        double relief = mouth ? 0 : 4 * rockNoise(x,z,9,173);
+        double relief = 4 * rockNoise(x,z,9,173);
         return floor + 5 + Math.max(0, (int) (clearance * crown + relief));
     }
 
     private static void path(List<Span> spans,GensokyoMapData map,int x,int z,List<Node> path,int radius,int clearance) {
         var sample=routeSample(path,x,z);
         double best=sample.distanceSquared();
-        if(path==MAIN && z>=8656)radius=3;
-        if(path==MAIN && sample.floor()==CAPITAL.y && z>=CITY_GATE.z()-5 && x<=CITY_GATE.x())radius=3;
-        int floor=map.seaLevel()+sample.floor();
-        boolean mouth=path==MAIN && z>=8620;
-        int terrain=map.heightAt(x,z);
-        if(mouth && best>9) {
-            double side=Math.sqrt(best)-3;
-            int bank=terrain>floor?Math.min(terrain,floor+(int)Math.ceil(side*1.5)):
-                    Math.max(terrain,floor-(int)Math.ceil(side));
-            if(best<=32*32 && bank!=terrain) {
-                if(terrain<bank-3)spans.add(new Span(terrain,bank-3,STONE));
-                spans.add(new Span(Math.min(terrain,bank-3),bank,Blocks.DIRT.defaultBlockState()));
-                spans.add(new Span(bank,bank+1,Blocks.GRASS_BLOCK.defaultBlockState()));
-                if(bank<terrain)spans.add(new Span(bank+1,terrain+8,AIR));
-            }
+        if (path == MAIN && z >= WindCaveEntrance.START_Z) {
+            WindCaveEntrance.column(spans, map, x, z, sample);
             return;
         }
-        int roof = tunnelRoof(x, z, floor, best, radius, clearance, mouth);
+        if(path==MAIN && sample.floor()==CAPITAL.y && z>=CITY_GATE.z()-5 && x<=CITY_GATE.x())radius=3;
+        int floor=map.seaLevel()+sample.floor();
+        int roof = tunnelRoof(x, z, floor, best, radius, clearance);
         if (roof <= floor) return;
         if(best>radius*radius) {
             // Excavated rock shoulders remain rock, rather than widening the paved stair deck.
             spans.add(new Span(floor+1,roof,AIR));
             return;
         }
-        if(mouth)roof=Math.max(roof,terrain+8);
-        BlockState ground=sample.ground();
-        if(mouth) {
-            long halfSteps=Math.round(sample.grade()*2)+2;
-            boolean slab=(halfSteps&1)!=0;
-            floor=map.seaLevel()+(int)Math.floorDiv(halfSteps,2)-(slab?0:1);
-            ground=(slab?Blocks.COBBLESTONE_SLAB:Blocks.COBBLESTONE).defaultBlockState();
-        }
-        int base=mouth?Math.min(floor-2,terrain):roadBase(map,x,z,floor);
+        int base=roadBase(map,x,z,floor);
         spans.add(new Span(base,floor-2,Blocks.STONE_BRICKS.defaultBlockState()));
         spans.add(new Span(Math.max(base,floor-2),floor,STONE));
-        spans.add(new Span(floor,floor+1,ground));
+        spans.add(new Span(floor,floor+1,sample.ground()));
         spans.add(new Span(floor+1,roof,AIR));
     }
 

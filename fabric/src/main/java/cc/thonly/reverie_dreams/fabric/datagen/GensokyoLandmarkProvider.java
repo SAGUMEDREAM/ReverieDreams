@@ -54,7 +54,7 @@ public final class GensokyoLandmarkProvider extends AbstractGensokyoLandmarkProv
         this.add(GensokyoLandmarkKeys.SHINREIBYOU, LandmarkKind.SITE, 8485, 3809);
         this.add(GensokyoLandmarkKeys.DREAM_PALACE_MAUSOLEUM, LandmarkKind.SITE, 8309, 3778);
         this.add(GensokyoLandmarkKeys.THREE_FAIRIES_NEW_HOUSE, LandmarkKind.SITE_LABEL, 11225, 4350);
-        this.add(GensokyoLandmarkKeys.GHOST_MANSION, LandmarkKind.SITE, 10608, 2960);
+        this.add(GensokyoLandmarkKeys.GHOST_MANSION, LandmarkKind.SITE, 10585, 2963);
         this.add(GensokyoLandmarkKeys.GENBU_RAVINE, LandmarkKind.TERRAIN, 10160, 2304);
         this.add(GensokyoLandmarkKeys.KIRISAME_RESIDENCE, LandmarkKind.SITE, 11454, 2642);
         this.add(GensokyoLandmarkKeys.OKIHORI, LandmarkKind.WATER_REGION, 11136, 2816);

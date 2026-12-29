@@ -51,6 +51,7 @@ public final class ProductionController extends BlockEntityController implements
     private String recipeId = "";
     private int ticksRemaining;
     private int totalTicks;
+    private int batchServings = ProductionRecipes.DEFAULT_SERVINGS;
     private int servings;
     private boolean loaded;
     private boolean removed;
@@ -135,6 +136,7 @@ public final class ProductionController extends BlockEntityController implements
         consumedInputs = inputs;
         recipeId = recipe.id();
         ticksRemaining = totalTicks = recipe.ticks();
+        batchServings = recipe.servings();
         inventory.clear(); // Original consumes one from every occupied one-item slot, including extras.
         closeViewers();
         dirty();
@@ -194,7 +196,7 @@ public final class ProductionController extends BlockEntityController implements
         --ticksRemaining;
         if (ticksRemaining == 0) {
             if (kind == Kind.BARREL) {
-                servings = 9;
+                servings = batchServings;
                 consumedInputs = new ItemStack[9];
             }
             location().getWorld().playSound(location(), kind == Kind.ICE ? Sound.BLOCK_GLASS_BREAK
@@ -262,6 +264,7 @@ public final class ProductionController extends BlockEntityController implements
         data.putInt("remaining", ticksRemaining);
         data.putInt("total", totalTicks);
         data.putInt("servings", servings);
+        if (kind == Kind.BARREL) data.putInt("batchServings", batchServings);
         saveItems(data, "input", inventory.getContents());
         saveItems(data, "escrow", consumedInputs);
         saveItems(data, "ice", iceOutputs.toArray(ItemStack[]::new));
@@ -283,9 +286,12 @@ public final class ProductionController extends BlockEntityController implements
             int remaining = data.getInt("remaining", 0);
             int total = data.getInt("total", 0);
             int count = data.getInt("servings", 0);
+            // Schema 1 originally promised nine servings for every batch, including work in progress.
+            int batch = data.getInt("batchServings", ProductionRecipes.DEFAULT_SERVINGS);
             byte[] bytes = data.getByteArray("output");
             ItemStack output = bytes == null || bytes.length == 0 ? null : ItemStack.deserializeBytes(bytes);
-            if (remaining < 0 || total < remaining || count < 0 || count > 9
+            if (remaining < 0 || total < remaining || batch < 1 || batch > ProductionRecipes.DEFAULT_SERVINGS
+                    || count < 0 || count > batch || (remaining > 0 && count > 0)
                     || (kind == Kind.BARREL && (remaining > 0 || count > 0) && empty(output))
                     || (kind == Kind.ICE && remaining > 0 && Arrays.stream(ice).filter(i -> !empty(i)).count() != 8)
                     || Arrays.stream(inputs).anyMatch(i -> !empty(i) && i.getAmount() != 1)) {
@@ -299,6 +305,7 @@ public final class ProductionController extends BlockEntityController implements
             pendingOutput = output;
             ticksRemaining = remaining;
             totalTicks = total;
+            batchServings = batch;
             servings = count;
             recipeId = data.getString("recipe", "");
             unreadableData = null;

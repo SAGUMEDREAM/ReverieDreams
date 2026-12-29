@@ -27,7 +27,7 @@ final class OldCapitalFestival {
             var red=RDWoodBlocks.IROHA_MAPLE_BUNDLE;
             var gold=RDWoodBlocks.ITAYA_MAPLE_BUNDLE;
             return new Materials(RDBlocks.CHOCHIN.asBlock(),RDBlocks.ANDON.asBlock(),RDBlocks.TEA_SET.asBlock(),
-                    RDBlocks.ZABUTON.asBlock(),RDBlocks.KAWARA_TILES.asBlock(),RDBlocks.KAWARA_TILES_SLAB.asBlock(),
+                    RDBlocks.ZABUTON.asBlock(),Blocks.DEEPSLATE_TILES,Blocks.DEEPSLATE_TILE_SLAB,
                     red.log().asBlock(),red.leaves().asBlock(),gold.log().asBlock(),gold.leaves().asBlock(),
                     RDBlocks.NOREN_INDIGO.asBlock(),RDBlocks.NOREN_RED.asBlock(),
                     RDJapaneseHomeBlocks.HIBACHI.asBlock(),RDJapaneseShrineBlocks.YUKIMI_LANTERN.asBlock());

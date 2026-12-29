@@ -1,0 +1,22 @@
+{
+  "costs": [
+    {
+      "amount": 5,
+      "item": "reverie_dreams:copper_coin"
+    }
+  ],
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 3,
+      "item": "minecraft:cooked_beef"
+    }
+  ],
+  "title": "旧都夜市"
+}

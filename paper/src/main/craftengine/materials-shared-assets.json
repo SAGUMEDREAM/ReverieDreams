@@ -1,5 +1,6 @@
 {
   "models": [
+    "assets/reverie_dreams/models/item/nightmare_crystal.json",
     "assets/reverie_dreams/models/item/point.json",
     "assets/reverie_dreams/models/item/power.json",
     "assets/reverie_dreams/models/item/upgraded_health_fragment.json",
@@ -15,6 +16,7 @@
     "assets/reverie_dreams/models/item/waterproof_leather.json"
   ],
   "textures": [
+    "assets/reverie_dreams/textures/item/nightmare_crystal.png",
     "assets/reverie_dreams/textures/item/point.png",
     "assets/reverie_dreams/textures/item/power.png",
     "assets/reverie_dreams/textures/item/upgraded_health_fragment.png",

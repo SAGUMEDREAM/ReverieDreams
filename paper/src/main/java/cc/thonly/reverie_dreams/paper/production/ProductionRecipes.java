@@ -29,7 +29,14 @@ import java.io.IOException;
 /** Source data is copied without changing order, counts, or processing time. */
 final class ProductionRecipes {
     record Ingredient(String id, int count) {}
-    record BarrelRecipe(String id, List<Ingredient> materials, Ingredient output, int ticks) {}
+    static final int DEFAULT_SERVINGS = 9;
+    record BarrelRecipe(String id, List<Ingredient> materials, Ingredient output, int ticks, int servings) {
+        BarrelRecipe {
+            if (servings < 1 || servings > DEFAULT_SERVINGS) {
+                throw new IllegalArgumentException("Invalid serving count for " + id + ": " + servings);
+            }
+        }
+    }
 
     private static List<BarrelRecipe> barrels = List.of();
     private static List<String> iceOutputs = List.of();
@@ -51,7 +58,8 @@ final class ProductionRecipes {
                     throw new IllegalArgumentException("Invalid barrel slot recipe: " + recipe);
                 }
                 recipes.add(new BarrelRecipe(recipe.get("id").getAsString(), List.copyOf(ingredients),
-                        ingredient(recipe.getAsJsonObject("output")), Math.max(1, recipe.get("cost_time").getAsInt())));
+                        ingredient(recipe.getAsJsonObject("output")), Math.max(1, recipe.get("cost_time").getAsInt()),
+                        recipe.has("servings") ? recipe.get("servings").getAsInt() : DEFAULT_SERVINGS));
             }
             // The original matcher chooses the longest matching ordered prefix first.
             recipes.sort(Comparator.comparingInt((BarrelRecipe r) -> r.materials.size()).reversed());

@@ -5,6 +5,7 @@ import cc.thonly.reverie_dreams.world.region.Polygon2D;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -23,9 +24,9 @@ final class GensokyoVillageShelters {
             new Size(5,4,24), new Size(4,3,28), new Size(3,3,32), new Size(3,2,36));
     // Long frontages go first. Smaller wings use the remaining shallow lots.
     private static final List<Size> STREET_HOUSES = List.of(
-            new Size(13,7,12), new Size(11,6,18), new Size(9,5,30),
+            new Size(13,7,12), new Size(11,6,20), new Size(9,5,32),
             new Size(8,6,42), new Size(7,6,52), new Size(7,5,62),
-            new Size(6,5,70), new Size(5,5,80), new Size(5,4,90), new Size(4,4,100));
+            new Size(6,5,68), new Size(5,5,74), new Size(5,4,78), new Size(4,4,82));
     private record Front(BlockPos entry, Direction facing, int steps, long order) {}
 
     private enum Use {
@@ -44,7 +45,7 @@ final class GensokyoVillageShelters {
         }
     }
 
-    static List<GensokyoVillageDecorations.Group> plan(GensokyoMapData map, Polygon2D village,
+    static List<GensokyoVillageDecorations.Group> plan(ServerLevel level, GensokyoMapData map, Polygon2D village,
             List<GensokyoMapData.Anchor> houses, Map<Identifier, BoundingBox> bounds, Set<Long> blocked,
             Set<Long> reserved, long seed) {
         var lots = houses.stream().filter(h -> bounds.containsKey(h.id())).toList();
@@ -97,6 +98,11 @@ final class GensokyoVillageShelters {
             }
         }
         // Existing yards and open stalls keep first choice, including their street approaches.
+        // Closed houses need their full roof silhouette, just like the main jigsaw lots.
+        // Keep this extra canopy projection local: low open stalls and later yard uses
+        // retain their existing reservations, while fixed trees and landmarks stay intact.
+        var houseBlocked = new HashSet<>(blocked);
+        houseBlocked.addAll(GensokyoVillageJigsaw.fixedColumns(level, map.anchors(), map));
         var plaza = bounds.get(Identifier.parse("reverie_dreams:human_village_dragon_statue"));
         var housesAdded = new ArrayList<GensokyoVillageDecorations.Group>();
         fronts.sort(Comparator.comparingInt(Front::steps).thenComparingLong(Front::order));
@@ -105,8 +111,9 @@ final class GensokyoVillageShelters {
             for (var front : fronts) {
                 if (housesAdded.size() >= size.cumulativeLimit) break;
                 if (plaza != null && front.entry.distSqr(plaza.getCenter().atY(y)) < 55*55) continue;
-                var origin = fit(map,village,blocked,front,size);
+                var origin = fit(map,village,houseBlocked,front,size);
                 if (origin == null) continue;
+                if (GensokyoVillageRenewal.breathingSpace(origin, seed)) continue;
                 var side = front.facing.getClockWise();
                 var approaches = new ArrayList<Long>();
                 for (int door : doors) {
@@ -114,11 +121,11 @@ final class GensokyoVillageShelters {
                     for (int step=1; step<=front.steps; step++) {
                         var p = start.relative(front.facing,step);
                         int x=p.getX(), z=p.getZ();
-                        if (blocked.contains(column(x,z))) break;
+                        if (houseBlocked.contains(column(x,z))) break;
                         if (step==front.steps) {
                             if (GensokyoVillageRoads.ordinaryRoad(map,village,x,z)) approaches.add(column(x,z));
                         } else {
-                            if (!free(map,village,blocked,x,z,y)) break;
+                            if (!free(map,village,houseBlocked,x,z,y)) break;
                             approaches.add(column(x,z));
                         }
                     }
@@ -126,8 +133,11 @@ final class GensokyoVillageShelters {
                 if (approaches.size()!=doors.length*front.steps) continue;
                 var owner = lots.stream().min(Comparator.comparingDouble(a ->
                         bounds.get(a.id()).getCenter().distSqr(front.entry))).orElseThrow();
-                var group = GensokyoVillageMachiya.build(owner.id(),origin,front.facing,size.width,size.depth,front.order);
+                String form = GensokyoVillageRenewal.form(origin, housesAdded, seed);
+                var group = GensokyoVillageMachiya.build(level,owner.id(),origin,front.facing,size.width,size.depth,front.order,form);
                 housesAdded.add(group);
+                GensokyoVillageFrontages.reserve(houseBlocked,group);
+                houseBlocked.addAll(approaches);
                 GensokyoVillageFrontages.reserve(blocked,group);
                 blocked.addAll(approaches);
                 reserved.addAll(approaches);

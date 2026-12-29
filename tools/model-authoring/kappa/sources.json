@@ -1,0 +1,29 @@
+{
+  "models": [
+    "kappa_salvager_01",
+    "kappa_salvager_02",
+    "kappa_salvager_03",
+    "kappa_salvager_04",
+    "kappa_engineer_01",
+    "kappa_engineer_02",
+    "kappa_engineer_03",
+    "kappa_engineer_04",
+    "kappa_optical_01",
+    "kappa_optical_02",
+    "kappa_optical_03",
+    "kappa_optical_04",
+    "kappa_merchant_01",
+    "kappa_merchant_02",
+    "kappa_merchant_03",
+    "kappa_merchant_04",
+    "kappa_cook_01",
+    "kappa_cook_02",
+    "kappa_cook_03",
+    "kappa_cook_04",
+    "kappa_guard_01",
+    "kappa_guard_02",
+    "kappa_guard_03",
+    "kappa_guard_04"
+  ],
+  "animation": "geckolib/animations/entity/kappa.animation.json"
+}

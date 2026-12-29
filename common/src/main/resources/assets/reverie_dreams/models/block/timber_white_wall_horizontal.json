@@ -1,7 +1,7 @@
 {
   "textures": {
     "particle": "reverie_dreams:block/japanese_particles/plaster",
-    "atlas": "reverie_dreams:block/kagu"
+    "atlas": "reverie_dreams:block/timber_white_wall_horizontal"
   },
   "elements": [
     {
@@ -20,40 +20,40 @@
           "texture": "#atlas",
           "cullface": "north",
           "uv": [
-            4,
+            0,
             0,
             8,
-            2
+            8
           ]
         },
         "south": {
           "texture": "#atlas",
           "cullface": "south",
           "uv": [
-            4,
+            0,
             0,
             8,
-            2
+            8
           ]
         },
         "west": {
           "texture": "#atlas",
           "cullface": "west",
           "uv": [
-            12,
+            8,
             0,
             16,
-            2
+            8
           ]
         },
         "east": {
           "texture": "#atlas",
           "cullface": "east",
           "uv": [
-            12,
+            8,
             0,
             16,
-            2
+            8
           ]
         },
         "up": {
@@ -61,9 +61,9 @@
           "cullface": "up",
           "uv": [
             0,
-            2,
-            4,
-            4
+            8,
+            8,
+            16
           ]
         },
         "down": {
@@ -71,9 +71,9 @@
           "cullface": "down",
           "uv": [
             0,
-            2,
-            4,
-            4
+            8,
+            8,
+            16
           ]
         }
       }

@@ -24,7 +24,7 @@ public final class DreamSanctuaryScene {
     }
 
     private DreamScene build(long seed) {
-        var shape = DreamIslandShape.forScene("archive_ruin_memory", seed);
+        var shape = DreamIslandShape.forScene("suspended_sanctuary", seed);
         var stone = RDBlocks.DREAM_STONE.block().defaultBlockState();
         var brick = RDBlocks.DREAM_STONE_BRICK.block().defaultBlockState();
         var wood = Blocks.DARK_OAK_PLANKS.defaultBlockState();
@@ -69,15 +69,54 @@ public final class DreamSanctuaryScene {
         set(-2,7,-5,Blocks.SEA_LANTERN.defaultBlockState());
         set(2,7,-5,Blocks.SEA_LANTERN.defaultBlockState());
 
-        // A pitched, partly missing roof preserves the hall silhouette and reveals its two levels.
-        for(int x=-12;x<=12;x++) for(int z=-12;z<=11;z++) {
-            if(x< -3 && z>=3 && z<=8)continue;
-            int y=8+(12-Math.abs(x))/2;
-            BlockState roof=Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS.defaultBlockState()
-                    .setValue(StairBlock.FACING,x<=0?Direction.EAST:Direction.WEST);
-            set(x,y,z,roof);
+        // Keep the moon landing open to the sky. The southern tower and the north
+        // reading gallery are distinct volumes, with a skylight above the broken stair.
+        var hall = new DreamCarpentry(blocks);
+        for (int side : new int[]{-10,10}) {
+            for (int i : new int[]{-7,-3,3,7}) {
+                hall.pillar(side,i,0,5,Blocks.STRIPPED_MANGROVE_LOG);
+                hall.pillar(i,side,0,5,Blocks.STRIPPED_MANGROVE_LOG);
+            }
+            hall.beam(-11,5,side,11,side);
+            hall.beam(side,5,-11,side,11);
+            for (int x : new int[]{-5,0,5}) {
+                hall.put(x,2,side,Blocks.LIGHT_BLUE_STAINED_GLASS);
+                hall.put(x,3,side,Blocks.LIGHT_BLUE_STAINED_GLASS);
+            }
         }
-        fill(0,15,-13,0,15,12,Blocks.POLISHED_BLACKSTONE_BRICK_SLAB.defaultBlockState());
+        hall.frame(-10,10,0,10,6,10,Blocks.DARK_OAK_LOG);
+        for (int x : new int[]{-6,0,6}) {
+            hall.pillar(x,10,6,10,Blocks.DARK_OAK_LOG);
+            hall.beam(x,10,0,x,11);
+        }
+        hall.fill(-10,6,1,5,6,10,Blocks.SPRUCE_PLANKS);
+        hall.fill(-10,7,10,10,7,10,Blocks.CHISELED_STONE_BRICKS);
+        hall.roof(0,11,5,13,8,false);
+        hall.frame(-4,4,2,8,14,19,Blocks.STRIPPED_MANGROVE_LOG);
+        hall.fill(-4,14,2,4,14,8,Blocks.DARK_OAK_PLANKS);
+        for (int z : new int[]{2,8}) {
+            hall.fill(-3,15,z,3,18,z,Blocks.CALCITE);
+            hall.fill(-2,16,z,2,17,z,Blocks.YELLOW_STAINED_GLASS);
+            for (int x : new int[]{-2,0,2}) hall.fill(x,15,z,x,18,z,Blocks.STRIPPED_DARK_OAK_LOG);
+        }
+        for (int x : new int[]{-4,4}) {
+            hall.fill(x,15,3,x,18,7,Blocks.CALCITE);
+            hall.fill(x,16,4,x,17,6,Blocks.YELLOW_STAINED_GLASS);
+        }
+        hall.fill(0,15,5,0,18,5,Blocks.OCHRE_FROGLIGHT);
+        hall.roof(0,20,5,7,6,true);
+        hall.fill(0,25,5,0,26,5,Blocks.CUT_COPPER);
+        hall.put(0,27,5,Blocks.LIGHTNING_ROD);
+        hall.frame(-3,10,-10,-4,6,11,Blocks.DARK_OAK_LOG);
+        hall.roof(4,12,-7,9,5,false);
+        for (int x : new int[]{-3,5,10}) hall.pendant(x,11,-10,Blocks.OCHRE_FROGLIGHT);
+        hall.frame(-14,-11,-3,3,0,5,Blocks.STRIPPED_MANGROVE_LOG);
+        hall.roof(-13,6,0,4,5,true);
+        for (int z : new int[]{-3,3}) hall.pendant(-15,5,z,Blocks.OCHRE_FROGLIGHT);
+        for (int[] tree : new int[][]{{-15,9},{15,-6}}) {
+            hall.fill(tree[0]-2,-2,tree[1]-2,tree[0]+2,0,tree[1]+2,Blocks.MOSS_BLOCK);
+            hall.blossom(tree[0],tree[1],10,4);
+        }
         for(int z:new int[]{-10,10}) {
             fill(-10,6,z,10,6,z,wood);
             set(-8,3,z+Integer.signum(-z),Blocks.SEA_LANTERN.defaultBlockState());

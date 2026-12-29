@@ -52,10 +52,7 @@ public class TimeStopClock extends Item {
         world.playSound(null, user.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 0.5f, 1.0f);
 
         if (!user.hasInfiniteMaterials()) {
-            itemStack.hurtWithoutBreaking(1, user);
-            if (itemStack.isDamageableItem() && itemStack.getDamageValue() >= itemStack.getMaxDamage()) {
-                itemStack.shrink(1);
-            }
+            itemStack.hurtAndBreak(1, user, hand);
         }
 
         return InteractionResult.SUCCESS_SERVER;

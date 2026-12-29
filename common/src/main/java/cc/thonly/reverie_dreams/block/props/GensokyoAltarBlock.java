@@ -7,6 +7,7 @@ import cc.thonly.reverie_dreams.recipe.entry.GensokyoAltarRecipe;
 import cc.thonly.reverie_dreams.recipe.type.GensokyoAltarRecipeType;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.entity.RDBlockEntityTypes;
+import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerFactory;
 import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerKeys;
 import com.mojang.serialization.MapCodec;
@@ -41,6 +42,8 @@ import java.util.List;
 @Getter
 public class GensokyoAltarBlock extends BaseEntityBlock {
     private static final VoxelShape SHAPE = Block.column(16.0, 0.0, 12.0);
+    private static final int CENTER_PARTICLES_PER_TYPE = 160;
+    private static final int PORTAL_PARTICLES_PER_POINT = 24;
     public static final int[][] OFFSETS = {
             {0, -4}, {-3, -3}, {3, -3},
             {-4, 0}, {4, 0},
@@ -71,15 +74,8 @@ public class GensokyoAltarBlock extends BaseEntityBlock {
                 SimpleContainer inventory = blockEntity.getInventory();
                 GensokyoAltarRecipe craft = this.tryCraft(inventory, pos);
                 if (craft != null) {
-                    List<ServerPlayer> players = serverWorld.players();
-                    for (var serverPlayerEntity : players) {
-                        serverWorld.sendParticles(serverPlayerEntity, ParticleTypes.ENCHANT, true, false, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 10000, 6, 6, 6, 0.5);
-                        serverWorld.sendParticles(serverPlayerEntity, ParticleTypes.WITCH, true, false, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 10000, 0, 0, 0, 0.5);
-                        for (var offset : OFFSETS) {
-                            serverWorld.sendParticles(serverPlayerEntity, ParticleTypes.PORTAL, true, false, offset[0] + 0.5, pos.getY(), offset[1] + 0.5, 800, 3, 5, 3, 0.5);
-                        }
-                    }
                     consumeRecipe(inventory, craft, serverPlayer);
+                    playCraftEffect(serverWorld, pos, inventory.getItem(8));
                     world.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS);
                     blockEntity.setChanged();
                     SimpleTriggerFactory.create(SimpleTriggerKeys.GENSOKYO_ALTAR_CRAFTING).trigger(serverPlayer);
@@ -107,6 +103,28 @@ public class GensokyoAltarBlock extends BaseEntityBlock {
             }
         }
         return super.playerWillDestroy(world, pos, state, player);
+    }
+
+    static BlockPos structurePoint(BlockPos center, int[] offset, int height) {
+        return center.offset(offset[0], height, offset[1]);
+    }
+
+    void playCraftEffect(ServerLevel serverWorld, BlockPos pos, ItemStack output) {
+        for (WingAccessory wing : WingAccessory.ALL) {
+            if (output.is(wing.item().asItem())) {
+                serverWorld.blockEvent(pos, this, GensokyoAltarBlockEntity.WING_RITUAL, wing.ritualId());
+                return;
+            }
+        }
+        serverWorld.sendParticles(ParticleTypes.ENCHANT, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5,
+                CENTER_PARTICLES_PER_TYPE, 6, 6, 6, 0.5);
+        serverWorld.sendParticles(ParticleTypes.WITCH, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5,
+                CENTER_PARTICLES_PER_TYPE, 0, 0, 0, 0.5);
+        for (var offset : OFFSETS) {
+            var point = structurePoint(pos, offset, 0);
+            serverWorld.sendParticles(ParticleTypes.PORTAL, point.getX() + 0.5, point.getY(), point.getZ() + 0.5,
+                    PORTAL_PARTICLES_PER_POINT, 3, 5, 3, 0.5);
+        }
     }
 
     private static void consumeRecipe(SimpleContainer inventory, GensokyoAltarRecipe recipe, ServerPlayer player) {
@@ -162,7 +180,7 @@ public class GensokyoAltarBlock extends BaseEntityBlock {
             Block expected = y == 2 ? top : base;
             for (int i = 0; i < OFFSETS.length - 1; i++) {
                 int[] offset = OFFSETS[i];
-                if (!world.getBlockState(center.offset(offset[0], y, offset[1])).is(expected)) {
+                if (!world.getBlockState(structurePoint(center, offset, y)).is(expected)) {
                     return new StructureIssue(offset[0], y, offset[1], expected);
                 }
             }

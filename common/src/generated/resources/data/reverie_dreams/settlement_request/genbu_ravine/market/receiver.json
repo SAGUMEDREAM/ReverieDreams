@@ -1,0 +1,22 @@
+{
+  "costs": [
+    {
+      "amount": 24,
+      "item": "reverie_dreams:copper_coin"
+    }
+  ],
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 1,
+      "item": "reverie_dreams:remote_client"
+    }
+  ],
+  "title": "无线接收器"
+}

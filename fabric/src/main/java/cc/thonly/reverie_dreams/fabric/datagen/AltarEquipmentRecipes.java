@@ -1,11 +1,13 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.recipe.entry.GensokyoAltarRecipe;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.effect.RDPotions;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 
@@ -144,6 +146,48 @@ final class AltarEquipmentRecipes {
                 ),
                 provider.ofItem(RDItems.CROWN_OF_THE_UNDERWORLD)
         ));
-        }
+        wings(provider);
+    }
+
+    private static void wings(GensokyoAltarRecipeProvider provider) {
+        wing(provider, WingAccessory.FLANDRE, provider.ofItem(Items.AMETHYST_CLUSTER), provider.ofItem(Items.AMETHYST_CLUSTER),
+                provider.ofItem(RDItems.DREAM_CRYSTAL_FRAGMENT), 16);
+        wing(provider, WingAccessory.REMILIA, provider.ofItem(Items.LEATHER, 4), provider.ofItem(Items.LEATHER, 4),
+                provider.ofItem(Items.REDSTONE_BLOCK), 12);
+        wing(provider, WingAccessory.NUE, provider.ofItem(Items.REDSTONE_BLOCK), provider.ofItem(Items.LAPIS_BLOCK),
+                provider.ofItem(Items.ENDER_PEARL), 16);
+        wing(provider, WingAccessory.CROW_TENGU, provider.ofItem(Items.BLACK_DYE, 4), provider.ofItem(Items.BLACK_DYE, 4),
+                provider.ofItem(RDItems.SPEED_FEATHER), 8);
+        wing(provider, WingAccessory.CIRNO, provider.ofItem(Items.PACKED_ICE, 4), provider.ofItem(Items.PACKED_ICE, 4),
+                provider.ofItem(Items.BLUE_ICE), 9);
+        wing(provider, WingAccessory.DAIYOUSEI, provider.ofItem(Items.GREEN_STAINED_GLASS), provider.ofItem(Items.GREEN_STAINED_GLASS),
+                provider.ofItem(RDItems.FAIRY_DUST, 4), 4);
+        wing(provider, WingAccessory.LILY_WHITE, provider.ofItem(Items.WHITE_TULIP, 2), provider.ofItem(Items.WHITE_TULIP, 2),
+                provider.ofItem(Items.PINK_PETALS, 4), 4);
+        wing(provider, WingAccessory.MYSTIA, provider.ofItem(Items.PINK_DYE, 2), provider.ofItem(Items.BROWN_DYE, 2),
+                provider.ofItem(Items.NOTE_BLOCK), 6);
+        wing(provider, WingAccessory.UTSUHO, provider.ofItem(Items.OBSIDIAN, 4), provider.ofItem(Items.OBSIDIAN, 4),
+                provider.ofItem(Items.MAGMA_BLOCK, 4), 16);
+        wing(provider, WingAccessory.CLOWNPIECE, provider.ofItem(Items.BLAZE_POWDER, 4), provider.ofItem(Items.BLUE_DYE, 4),
+                provider.ofItem(Items.FIRE_CHARGE, 4), 12);
+        wing(provider, WingAccessory.HATATE, provider.ofItem(Items.PURPLE_DYE, 4), provider.ofItem(Items.INK_SAC, 4),
+                provider.ofItem(Items.SPYGLASS), 8);
+        wing(provider, WingAccessory.LARVA, provider.ofItem(Items.ORANGE_DYE, 2), provider.ofItem(Items.YELLOW_DYE, 2),
+                provider.ofItem(Items.HONEYCOMB, 4), 6);
+    }
+
+    private static void wing(GensokyoAltarRecipeProvider provider, WingAccessory wing, IngredientStack left,
+                             IngredientStack right, IngredientStack top, int power) {
+        provider.factory.register(wing.item(), new GensokyoAltarRecipe(
+                provider.ofItem(WingAccessory.BLANK),
+                List.of(
+                        provider.ofItem(RDItems.FAIRY_DUST), top, provider.ofItem(RDItems.FAIRY_DUST),
+                        left, right,
+                        provider.ofItem(Items.FEATHER), provider.ofItem(RDItems.POWER, power), provider.ofItem(Items.FEATHER)
+                ),
+                provider.ofItem(wing.item())
+        ));
+    }
+
     private AltarEquipmentRecipes() {}
 }

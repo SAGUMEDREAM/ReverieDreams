@@ -1,6 +1,6 @@
 package cc.thonly.reverie_dreams.item.prop;
 
-import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuAim;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
@@ -30,7 +30,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -52,7 +51,6 @@ public class VaisravanasPagodaItem extends Item {
     private static final int DOMAIN_PULSES = 7;
     private static final int DOMAIN_INTERVAL_TICKS = 20 * 2;
     private static final int DOMAIN_DURABILITY_COST = 10;
-    private static final double ATTACK_RANGE = 24.0D;
     private static final double DOMAIN_RADIUS = 14.0D;
     private static final float DIRECT_DAMAGE = 7.0F;
     private static final float DOMAIN_DAMAGE = 5.0F;
@@ -96,25 +94,11 @@ public class VaisravanasPagodaItem extends Item {
 
     private static void fireBarrage(ServerLevel level, ServerPlayer player, ItemStack stack) {
         Vec3 origin = player.getEyePosition();
-        LivingEntity target = DanmakuCombat.target(player);
-        if (target == null || origin.distanceToSqr(target.getEyePosition()) > ATTACK_RANGE * ATTACK_RANGE) {
-            target = findNearestTarget(level, player, origin, ATTACK_RANGE);
-        }
-
-        float pitch;
-        float yaw;
-        if (target != null) {
-            float[] rotation = rotationTo(origin, target.getEyePosition());
-            pitch = rotation[0];
-            yaw = rotation[1];
-        } else {
-            pitch = player.getXRot();
-            yaw = player.getYRot();
-        }
+        var aim = DanmakuAim.projectile(player, origin, 0);
 
         Set<UUID> treasureRolls = new HashSet<>();
         for (int i = -2; i <= 2; i++) {
-            fireLaser(level, player, origin, pitch, yaw + i * 6.0F, true, treasureRolls);
+            fireLaser(level, player, origin, aim.pitch(), aim.yaw() + i * 6.0F, true, treasureRolls);
         }
         level.playSound(null, player.blockPosition(), RDSoundEvents.FIRE.value(),
                 SoundSource.PLAYERS, 1.0F, 0.8F);
@@ -238,12 +222,6 @@ public class VaisravanasPagodaItem extends Item {
                         && owner.hasLineOfSight(target)));
         targets.sort(Comparator.comparingDouble(target -> center.distanceToSqr(target.position())));
         return targets;
-    }
-
-    @Nullable
-    private static LivingEntity findNearestTarget(ServerLevel level, ServerPlayer owner, Vec3 center, double radius) {
-        List<LivingEntity> targets = findTargets(level, owner, center, radius);
-        return targets.isEmpty() ? null : targets.get(0);
     }
 
     private static float[] rotationTo(Vec3 from, Vec3 to) {

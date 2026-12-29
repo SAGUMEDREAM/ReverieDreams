@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "atlas": "reverie_dreams:block/shrine_racks",
-    "particle": "reverie_dreams:block/shrine_racks"
+    "atlas": "reverie_dreams:block/set2/ofuda_rack",
+    "particle": "reverie_dreams:block/set2/ofuda_rack"
   },
   "elements": [
     {

@@ -1,0 +1,26 @@
+{
+  "costs": [
+    {
+      "amount": 3,
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 8,
+      "item": "reverie_dreams:copper_coin"
+    },
+    {
+      "amount": 2,
+      "item": "minecraft:copper_ingot"
+    }
+  ],
+  "title": "水炮检修"
+}

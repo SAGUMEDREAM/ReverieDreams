@@ -31,7 +31,7 @@ public record WheelChairImpl(Wheelchair source) implements PolymerEntity, Polyme
 
     @Override
     public void onCreated() {
-        this.source.setNoGravity(true);
+        if (ELEMENTS.containsKey(source)) return;
         var x = new ItemDisplayElement();
         var holder = new WheelChairHolder(this.source);
         var stack = new ItemStack(RDBlocks.WHEEL_CHAIR);

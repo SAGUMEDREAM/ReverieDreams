@@ -140,7 +140,7 @@ public final class HumanStreetArrivals {
         if (!HumanResidenceGoal.allowedActivitySite(level, vacancy.home())) { state.status = "住处位于固定建筑，拒绝入住"; return; }
         if (level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator) {
             var structures = generator.prepareAuthoredStructures(level);
-            if (!structures.isDone() || !structures.join().humanResidenceAt(vacancy.home())) {
+            if (!structures.isDone() || structures.isCompletedExceptionally() || !structures.join().humanResidenceAt(vacancy.home())) {
                 state.status = "原生成住宅资格已失效，等待检查"; return;
             }
         }
@@ -222,7 +222,7 @@ public final class HumanStreetArrivals {
             if (!safeArrival(level, position) || !level.canSeeSky(position)) continue;
             if (level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator) {
                 var structures = generator.prepareAuthoredStructures(level);
-                if (!structures.isDone() || structures.join().humanResidenceAt(position)) continue;
+                if (!structures.isDone() || structures.isCompletedExceptionally() || structures.join().humanResidenceAt(position)) continue;
             }
             state.point = position; state.pathStep = 0; state.setDirty(); return;
         }

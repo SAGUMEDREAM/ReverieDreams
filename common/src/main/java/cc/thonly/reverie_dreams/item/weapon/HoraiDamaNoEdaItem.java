@@ -1,6 +1,6 @@
 package cc.thonly.reverie_dreams.item.weapon;
 
-import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuAim;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
 import cc.thonly.reverie_dreams.item.base.SwordItem;
@@ -33,10 +33,11 @@ public class HoraiDamaNoEdaItem extends SwordItem {
         if (!world.isClientSide() && user instanceof ServerPlayer player) {
             ServerLevel serverWorld = (ServerLevel) world;
 
-            var aim = DanmakuCombat.Aim.from(user, user.getEyePosition());
-            float pitch = aim.pitch();
-            float yaw = aim.yaw();
             DelayedTask.repeat(world.getServer(), 3, 5, () -> {
+                if (!player.isAlive() || player.isRemoved() || player.level() != serverWorld) return;
+                var aim = DanmakuAim.projectile(player, player.getEyePosition(), 1.5f);
+                float pitch = aim.pitch();
+                float yaw = aim.yaw();
                 DanmakuEntity center = spawnFireball(serverWorld, player, pitch, yaw);
                 spawnFireball(serverWorld, player, pitch, yaw - 10);
                 spawnFireball(serverWorld, player, pitch, yaw + 10);
@@ -49,7 +50,7 @@ public class HoraiDamaNoEdaItem extends SwordItem {
             ItemCooldowns itemCooldownManager = player.getCooldowns();
             itemCooldownManager.addCooldown(stack, 20 * 5);
             if (!player.hasInfiniteMaterials()) {
-                stack.hurtWithoutBreaking(1, player);
+                stack.hurtAndBreak(1, player, hand);
             }
             return InteractionResult.SUCCESS_SERVER;
         }

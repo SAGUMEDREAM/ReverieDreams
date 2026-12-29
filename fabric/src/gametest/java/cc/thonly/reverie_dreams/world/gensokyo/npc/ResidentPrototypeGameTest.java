@@ -1,6 +1,21 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
+import cc.thonly.reverie_dreams.entity.KappaProfession;
 import cc.thonly.reverie_dreams.entity.misc.BaseDanmakuEntity;
+import cc.thonly.reverie_dreams.entity.HumanEntity;
+import cc.thonly.reverie_dreams.entity.LunarRabbit;
+import cc.thonly.reverie_dreams.entity.Tengu;
+import cc.thonly.reverie_dreams.world.settlement.HumanMarketData;
+import cc.thonly.reverie_dreams.world.settlement.TenguRelationsData;
+import cc.thonly.reverie_dreams.world.settlement.TenguResidentData;
+import cc.thonly.reverie_dreams.world.settlement.TenguResidents;
+import cc.thonly.reverie_dreams.world.settlement.TenguMarketData;
+import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.network.protocol.game.ServerboundSelectTradePacket;
+import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.world.settlement.HumanEconomyData;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentDefinition.Progress;
@@ -18,7 +33,10 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
+import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
@@ -36,7 +54,6 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
@@ -46,6 +63,11 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.CrafterBlockEntity;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -70,6 +92,584 @@ public final class ResidentPrototypeGameTest {
     private static final Identifier APPLES = Identifier.parse("reverie_dreams:test_apples");
     private static final Identifier ZOMBIE = Identifier.parse("reverie_dreams:test_zombie");
     private static final Identifier TALK = Identifier.parse("reverie_dreams:test_talk");
+
+    @GameTest(padding = 16)
+    public void settlementDialogTradesAndSettlesOnce(GameTestHelper test) {
+        var level = test.getLevel();
+        var server = level.getServer();
+        var clock = level.dimensionType().defaultClock().orElseThrow();
+        long previous = level.getOverworldClockTime();
+        var player = connect(level, profile("TofuBuyer"));
+        var runtime = ResidentPrototype.get(server);
+        var origin = test.absolutePos(new BlockPos(3, 2, 3));
+        buildFloor(level, origin);
+        var first = test.spawn(RDEntityTypes.HUMAN.get(), new BlockPos(3, 2, 3));
+        var second = test.spawn(RDEntityTypes.HUMAN.get(), new BlockPos(5, 2, 3));
+        try {
+            server.clockManager().setTotalTicks(clock, 6000);
+            var economy = level.getDataStorage().computeIfAbsent(HumanEconomyData.TYPE);
+            for (var resident : List.of(first, second)) {
+                resident.setResidenceBed(resident.blockPosition());
+                resident.setResidencePost(resident.blockPosition(), false);
+                economy.enroll(resident.getUUID(), resident.blockPosition(), level.getGameTime(), HumanEconomyData.Profession.TOFU_MAKER);
+            }
+            for (var request : SettlementRequest.values())
+                test.assertTrue(ResidentDefinition.allQuests().containsKey(request.id()), "loaded " + request.id());
+            var near = Vec3.atBottomCenterOf(origin.east());
+            player.snapTo(near);
+            var trade = settlementButton(player, first, "trade");
+            test.assertTrue(player.dialog.columns() == 2 && player.dialog.exitAction().isPresent(),
+                    "settlement home has two columns and a separate exit");
+            test.assertFalse(first.settlementTradeSession().isActive(), "dialogue does not reserve the shop");
+            player.snapTo(Vec3.atBottomCenterOf(origin.west(7)));
+            ResidentPrototype.handle(player, trade);
+            player.snapTo(near);
+            ResidentPrototype.handle(player, trade);
+            test.assertFalse(first.settlementTradeSession().isActive(), "out of reach clicks are consumed");
+            ResidentPrototype.handle(player, settlementButton(player, first, "trade"));
+            test.assertTrue(first.settlementTradeSession().isActive(), "trade choice opens the existing shop");
+            player.closeContainer();
+            first.settlementTradeSession().close();
+            var id = SettlementRequest.SOYBEANS.id();
+            ResidentPrototype.handle(player, settlementButton(player, first, "request"));
+            ResidentPrototype.handle(player, settlementButton(player, null, "accept"));
+            test.assertTrue(runtime.questProfile(player).active().containsKey(id), "accepted");
+            var beans = RDIngredientItems.SOYBEAN.asItem();
+            var coins = RDItems.COPPER_COIN.asItem();
+            var market = level.getDataStorage().computeIfAbsent(HumanMarketData.TYPE);
+            var seller = second.getUUID();
+            market.open(seller, HumanEconomyData.Profession.TOFU_MAKER, 0, level.getSeed());
+            for (int i = 0; i < 8; i++) market.complete(seller, market.current(seller), "tofu");
+            player.getInventory().setItem(2, new ItemStack(beans, 12));
+            ResidentPrototype.handle(player, settlementButton(player, second, "submit"));
+            var deliver = settlementButton(player, null, "submit");
+            player.getInventory().getItem(2).shrink(1);
+            ResidentPrototype.handle(player, deliver);
+            test.assertTrue(player.getInventory().countItem(beans) == 11 && runtime.questProfile(player).active().containsKey(id),
+                    "missing goods at confirmation leave the quest and inventory untouched");
+            player.getInventory().getItem(2).grow(1);
+            test.assertFalse(market.canTake(seller, market.current(seller), "tofu"), "no refill on missing goods");
+            ResidentPrototype.handle(player, settlementButton(player, second, "submit"));
+            deliver = settlementButton(player, null, "submit");
+            int before = player.getInventory().countItem(coins);
+            ResidentPrototype.handle(player, deliver);
+            ResidentPrototype.handle(player, deliver);
+            test.assertTrue(player.getInventory().countItem(beans) == 0 && player.getInventory().countItem(coins) == before + 10
+                    && player.getInventory().countItem(RDIngredientItems.TOFU.asItem()) == 2, "one cost and one payout");
+            test.assertFalse(runtime.questBook().canAccept(player, id, ResidentDefinition.allQuests().get(id)), "daily limit");
+            test.assertTrue(market.current(seller).uses().get("tofu") == 5 && market.current(seller).deliveries().size() == 1,
+                    "only receiving stall reopens for three batches, replay ignored");
+            runtime.questBook().disconnect(player);
+            test.assertTrue(SettlementLife.standing(player, second) == 2 && SettlementLife.points(runtime.questProfile(player), "moon") == 0,
+                    "local goodwill survives reload and does not leak to another region");
+            test.assertTrue(runtime.questProfile(player).completed().containsKey(id), "completed after reload");
+            server.clockManager().setTotalTicks(clock, 30000);
+            test.assertTrue(runtime.questBook().canAccept(player, id, ResidentDefinition.allQuests().get(id)), "available next day");
+        } finally {
+            server.clockManager().setTotalTicks(clock, previous);
+            first.discard();
+            second.discard();
+            ResidentPrototype.disconnect(player);
+            server.getPlayerList().remove(player);
+        }
+        test.succeed();
+    }
+
+    @GameTest(padding = 16)
+    public void settlementDialogRegionalTasks(GameTestHelper test) {
+        var level = test.getLevel();
+        var server = level.getServer();
+        var clock = level.dimensionType().defaultClock().orElseThrow();
+        long previous = level.getOverworldClockTime();
+        var player = connect(level, profile("MarketRunner"));
+        var origin = test.absolutePos(new BlockPos(3, 2, 3));
+        buildFloor(level, origin);
+        try {
+            server.clockManager().setTotalTicks(clock, 6000);
+            player.snapTo(Vec3.atBottomCenterOf(origin.east()));
+            marketErrand(test, player);
+            player.getInventory().clearContent();
+            tenguRounds(test, player);
+            player.getInventory().clearContent();
+            var pos = new BlockPos(3, 2, 3);
+            var oni = test.spawn(RDEntityTypes.OLD_CAPITAL_RESIDENT.get(), pos);
+            oni.settleAt(origin);
+            ResidentPrototype.handle(player, settlementButton(player, oni, "request"));
+            ResidentPrototype.handle(player, settlementButton(player, null, "accept"));
+            SettlementDialog.openJournal(player);
+            test.assertTrue(player.dialog != null && ResidentPrototype.get(server).questProfile(player).active()
+                    .containsKey(SettlementRequest.FEAST.id()), "settled oni offers feast");
+            oni.discard();
+            var rabbit = test.spawn(RDEntityTypes.YOUKAI_RABBIT.get(), pos);
+            ResidentPrototype.handle(player, settlementButton(player, rabbit, "request"));
+            ResidentPrototype.handle(player, settlementButton(player, null, "accept"));
+            ResidentPrototype.handle(player, settlementButton(player, rabbit, "trade"));
+            test.assertTrue(rabbit.isTrading(), "rabbit keeps its own trade GUI");
+            player.closeContainer();
+            rabbit.discard();
+            var moon = test.spawn(RDEntityTypes.LUNAR_RABBIT.get(), pos);
+            moon.station(LunarRabbit.Duty.HIDER, origin, 0);
+            player.dialog = null;
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RDIngredientItems.PEACH.asItem(), 2));
+            moon.mobInteract(player, InteractionHand.MAIN_HAND);
+            moon.mobInteract(player, InteractionHand.MAIN_HAND);
+            test.assertTrue(player.dialog == null && player.getMainHandItem().getCount() == 1, "daily peach takes priority");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            moon.station(LunarRabbit.Duty.VENDOR, origin, 0);
+            player.setShiftKeyDown(true);
+            moon.mobInteract(player, InteractionHand.MAIN_HAND);
+            test.assertTrue(player.dialog == null, "sneaking keeps the lunar greeting");
+            player.setShiftKeyDown(false);
+            ResidentPrototype.handle(player, settlementButton(player, moon, "trade"));
+            test.assertTrue(moon.life().session().isActive(), "lunar vendor opens the original market");
+            player.closeContainer();
+            moon.discard();
+        } finally {
+            server.clockManager().setTotalTicks(clock, previous);
+            ResidentPrototype.disconnect(player);
+            server.getPlayerList().remove(player);
+        }
+        test.succeed();
+    }
+
+    private static void marketErrand(GameTestHelper test, TestPlayer player) {
+        var level = test.getLevel();
+        var runtime = ResidentPrototype.get(level.getServer());
+        var buyer = test.spawn(RDEntityTypes.HUMAN.get(), new BlockPos(3, 2, 3));
+        var seller = test.spawn(RDEntityTypes.HUMAN.get(), new BlockPos(5, 2, 3));
+        for (var resident : List.of(buyer, seller)) {
+            resident.setResidenceBed(resident.blockPosition());
+            resident.setResidencePost(resident.blockPosition(), false);
+            level.getDataStorage().computeIfAbsent(HumanEconomyData.TYPE).enroll(resident.getUUID(), resident.blockPosition(),
+                    level.getGameTime(), resident == buyer ? HumanEconomyData.Profession.BEAN_GROWER : HumanEconomyData.Profession.TOFU_MAKER);
+        }
+        var id = SettlementRequest.BREAKFAST.id();
+        ResidentPrototype.handle(player, settlementButton(player, buyer, "request"));
+        ResidentPrototype.handle(player, settlementButton(player, null, "accept"));
+        var tofu = new ItemStack(RDIngredientItems.TOFU.asItem(), 2);
+        player.getInventory().setItem(4, tofu.copy());
+        ResidentQuestEvents.item(player, ResidentQuest.Event.BUY, tofu, 2);
+        test.assertFalse(runtime.questBook().ready(player, id, ResidentDefinition.allQuests().get(id)),
+                "holding tofu and an unrelated purchase cannot satisfy this order");
+        player.getInventory().setItem(4, ItemStack.EMPTY);
+        ResidentPrototype.handle(player, settlementButton(player, seller, "trade"));
+        var offers = level.getDataStorage().get(HumanMarketData.TYPE).current(seller.getUUID()).offers();
+        var offer = offers.stream().filter(line -> line.id().equals("tofu")).findFirst().orElseThrow();
+        var menu = player.containerMenu;
+        player.connection.handleSelectTrade(new ServerboundSelectTradePacket(offers.indexOf(offer)));
+        menu.getSlot(0).setByPlayer(offer.payment());
+        menu.clicked(2, 0, ContainerInput.PICKUP, player);
+        test.assertTrue(ItemStack.matches(menu.getCarried(), tofu), "successful tofu purchase");
+        player.getInventory().setItem(4, menu.getCarried());
+        menu.setCarried(ItemStack.EMPTY);
+        player.closeContainer();
+        settleRequest(player, buyer);
+        test.assertTrue(runtime.questProfile(player).completed().containsKey(id)
+                && player.getInventory().countItem(tofu.getItem()) == 0, "the buyer collects the purchased tofu");
+        buyer.discard();
+        seller.discard();
+    }
+
+    private static void tenguRounds(GameTestHelper test, TestPlayer player) {
+        var level = test.getLevel();
+        var runtime = ResidentPrototype.get(level.getServer());
+        var guard = test.spawn(RDEntityTypes.WHITE_WOLF_TENGU.get(), new BlockPos(3, 2, 3));
+        var reporter = test.spawn(RDEntityTypes.CROW_TENGU.get(), new BlockPos(5, 2, 3));
+        var shop = test.spawn(RDEntityTypes.CROW_TENGU.get(), new BlockPos(4, 2, 4));
+        for (Tengu tengu : List.<Tengu>of(guard, reporter, shop)) {
+            var role = tengu == guard ? TenguResidentData.Role.GUARD :
+                    tengu == reporter ? TenguResidentData.Role.REPORTER : TenguResidentData.Role.SHOPKEEPER;
+            var pos = tengu.blockPosition();
+            var slot = Identifier.parse("reverie_dreams:test/" + role.getSerializedName());
+            test.assertTrue(TenguResidents.bind(tengu, new TenguResidentData.Slot(slot, slot, role, tengu != guard,
+                    pos, pos, pos)), "bound " + role);
+        }
+        var id = SettlementRequest.ROUNDS.id();
+        ResidentPrototype.handle(player, settlementButton(player, guard, "request"));
+        ResidentPrototype.handle(player, settlementButton(player, null, "accept"));
+        for (int i = 0; i < 2; i++) ResidentPrototype.handle(player, settlementButton(player, reporter, "talk"));
+        test.assertFalse(runtime.questBook().ready(player, id, ResidentDefinition.allQuests().get(id)), "distinct roles required");
+        var message = settlementButton(player, shop, "talk");
+        var reputation = level.getDataStorage().computeIfAbsent(TenguRelationsData.TYPE);
+        reputation.report(player.getUUID(), player.blockPosition(), level.getGameTime());
+        ResidentPrototype.handle(player, message);
+        test.assertFalse(runtime.questBook().ready(player, id, ResidentDefinition.allQuests().get(id)), "alarm cancels a stale choice");
+        reputation.clear(player.getUUID());
+        ResidentPrototype.handle(player, settlementButton(player, shop, "talk"));
+        settleRequest(player, guard);
+        test.assertTrue(runtime.questProfile(player).completed().containsKey(id), "two reports received");
+        guard.discard();
+        reporter.discard();
+        shop.discard();
+    }
+
+    @GameTest(padding = 16)
+    public void kappaIndustry(GameTestHelper test) {
+        GenbuIndustryGameTest.production(test);
+        var player = connect(test.getLevel(), profile("GenbuBuyer"));
+        try {
+            GenbuIndustryGameTest.trade(test, player);
+        } finally {
+            ResidentPrototype.disconnect(player);
+            test.getLevel().getServer().getPlayerList().remove(player);
+        }
+        test.succeed();
+    }
+
+    @GameTest(padding = 16)
+    public void kappaMarketAndAlarm(GameTestHelper test) {
+        var level = test.getLevel();
+        var server = level.getServer();
+        var player = connect(level, profile("GenbuGuest"));
+        var pos = new BlockPos(3, 2, 3);
+        var origin = test.absolutePos(pos);
+        buildFloor(level, origin);
+        player.snapTo(Vec3.atBottomCenterOf(origin.east()));
+        var diver = test.spawn(RDEntityTypes.KAPPA.get(), pos);
+        diver.station(KappaProfession.SALVAGER, origin, 0);
+        try {
+            test.assertFalse(diver.canTalk(player), "a lone diver avoids strangers");
+            var food = new ItemStack(RDIngredientItems.CUCUMBER.asItem(), 2);
+            player.setItemInHand(InteractionHand.MAIN_HAND, food);
+            test.assertTrue(diver.canTalk(player), "offered food reassures the diver");
+            diver.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+            var guard = test.spawn(RDEntityTypes.KAPPA.get(), pos.south(3));
+            guard.station(KappaProfession.GUARD, origin.south(3), 2);
+            guard.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+            test.assertTrue(food.getCount() == 1 && SettlementLife.standing(player, guard) == 1,
+                    "one gift per community per player per game day");
+            player.getInventory().clearContent();
+            ResidentPrototype.handle(player, settlementButton(player, diver, "request"));
+            ResidentPrototype.handle(player, settlementButton(player, null, "accept"));
+            player.getInventory().setItem(5, new ItemStack(Items.STRING, 6));
+            settleRequest(player, diver);
+            var coins = RDItems.COPPER_COIN.asItem();
+            var shrimp = RDIngredientItems.SHRIMP.asItem();
+            test.assertTrue(SettlementLife.standing(player, guard) == 3 && player.getInventory().countItem(coins) == 6
+                    && player.getInventory().countItem(shrimp) == 2, "net repair pays and earns goodwill");
+            ResidentPrototype.handle(player, localButton(player, diver, SettlementRequest.SHRIMP));
+            var purchase = settlementButton(player, null, "buy");
+            ResidentPrototype.handle(player, purchase);
+            ResidentPrototype.handle(player, purchase);
+            test.assertTrue(player.getInventory().countItem(coins) == 2 && player.getInventory().countItem(shrimp) == 5
+                    && SettlementLife.standing(player, diver) == 3, "sale costs once and does not award goodwill");
+            test.assertFalse(diver.hurtServer(level, guard.damageSources().mobAttack(guard), 3), "no friendly fire");
+            diver.hurtServer(level, player.damageSources().playerAttack(player), 2);
+            test.assertTrue(guard.getTarget() == player && diver.getTarget() == player && !guard.canTalk(player)
+                    && SettlementLife.standing(player, guard) == -2, "local alarm targets the aggressor only");
+            guard.discard();
+        } finally {
+            diver.discard();
+            ResidentPrototype.disconnect(player);
+            server.getPlayerList().remove(player);
+        }
+        test.succeed();
+    }
+
+    @GameTest(padding = 16, maxTicks = 80)
+    public void kappaDefenceAndWater(GameTestHelper test) {
+        var level = test.getLevel();
+        var base = new BlockPos(2, 2, 4);
+        var origin = test.absolutePos(base);
+        // The padded test level can contain terrain outside the empty structure.
+        // Clear a bounded lane including headroom for the golem and both sight lines.
+        for (var block : BlockPos.betweenClosed(origin.offset(-2, 0, -4), origin.offset(7, 4, 4))) {
+            level.setBlock(block, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        buildFloor(level, origin);
+        var engineer = test.spawn(RDEntityTypes.KAPPA.get(), base);
+        engineer.station(KappaProfession.ENGINEER, origin, 2);
+        var guard = test.spawn(RDEntityTypes.KAPPA.get(), base.south(3));
+        guard.station(KappaProfession.GUARD, origin.south(3), 1);
+        var enemy = test.spawn(EntityType.IRON_GOLEM, base.east(5));
+        enemy.setNoAi(true);
+        engineer.setNoAi(false);
+        guard.setNoAi(false);
+        test.assertTrue(guard.hasLineOfSight(enemy) && engineer.hasLineOfSight(enemy),
+                "firing lane clear before triggering the alarm");
+        var before = enemy.getHealth();
+        engineer.hurtServer(level, enemy.damageSources().mobAttack(enemy), 1);
+        test.assertTrue(engineer.getTarget() == enemy && guard.getTarget() == enemy, "guard heard distress call");
+        var pool = origin.north(3);
+        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
+            for (int y = 0; y <= 2; y++) level.setBlockAndUpdate(pool.offset(i, y, j), Blocks.WATER.defaultBlockState());
+        }
+        var swimmer = test.spawn(RDEntityTypes.KAPPA.get(), base.north(3));
+        swimmer.station(KappaProfession.SALVAGER, pool, 3);
+        swimmer.setAirSupply(100);
+        var volley = new java.util.concurrent.atomic.AtomicBoolean();
+        test.onEachTick(() -> {
+            if (!level.getEntitiesOfClass(BaseDanmakuEntity.class, guard.getBoundingBox().inflate(16),
+                    bullet -> bullet.getOwner() == guard).isEmpty()) volley.set(true);
+        });
+        test.startSequence().thenExecuteAfter(10, () -> {
+            test.assertTrue(enemy.getHealth() < before, "engineer arm reaches five blocks");
+            test.assertTrue(volley.get(), "no guard shot within ten ticks, target=" + guard.getTarget()
+                    + " sight=" + guard.hasLineOfSight(enemy) + " age=" + guard.tickCount);
+            test.assertTrue(swimmer.isInWater() && swimmer.getAirSupply() >= 100, "can stay submerged");
+            enemy.discard();
+        }).thenExecuteAfter(4, () -> {
+            test.assertTrue(guard.getTarget() == null && engineer.getTarget() == null, "alarm stops when enemy leaves");
+            guard.discard();
+            engineer.discard();
+            swimmer.discard();
+        }).thenSucceed();
+    }
+
+    @GameTest(padding = 12, maxTicks = 60)
+    public void kappaMillPower(GameTestHelper test) {
+        var level = test.getLevel();
+        var press = test.absolutePos(new BlockPos(2, 2, 2));
+        var clutch = press.east(3);
+        var intake = press.west();
+        var signal = press.north().above(2);
+        level.setBlockAndUpdate(signal.below(), Blocks.WAXED_CHISELED_COPPER.defaultBlockState());
+        level.setBlockAndUpdate(signal, Blocks.WAXED_COPPER_BULB.defaultBlockState());
+        var mill = new GenbuWaterworks(clutch, intake, press, signal);
+        level.setBlockAndUpdate(press, Blocks.CRAFTER.defaultBlockState().setValue(BlockStateProperties.ORIENTATION,
+                net.minecraft.core.FrontAndTop.SOUTH_UP));
+        level.setBlockAndUpdate(press.south(), Blocks.BARREL.defaultBlockState());
+        level.setBlockAndUpdate(press.above(), Blocks.STONE_BUTTON.defaultBlockState()
+                .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
+        level.setBlockAndUpdate(clutch.south(), Blocks.WAXED_CHISELED_COPPER.defaultBlockState());
+        var lever = Blocks.LEVER.defaultBlockState();
+        level.setBlockAndUpdate(clutch, lever);
+        var machine = (CrafterBlockEntity) level.getBlockEntity(press);
+        var output = (BarrelBlockEntity) level.getBlockEntity(press.south());
+        machine.setItem(0, new ItemStack(Items.OAK_LOG));
+        level.setBlockAndUpdate(intake, Blocks.WATER.defaultBlockState());
+        mill.tick(level);
+        test.assertTrue(!machine.isTriggered(), "clutch disengaged");
+        level.setBlockAndUpdate(intake, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(clutch, lever.setValue(LeverBlock.POWERED, true));
+        mill.tick(level);
+        test.assertTrue(!machine.isTriggered() && !level.getBlockState(signal).getValue(BlockStateProperties.LIT), "dry intake");
+        level.setBlockAndUpdate(intake, Blocks.WATER.defaultBlockState());
+        for (int i = 0; i < output.getContainerSize(); i++) output.setItem(i, new ItemStack(Items.STONE, 64));
+        mill.tick(level);
+        test.assertTrue(!machine.isTriggered(), "full barrel");
+        test.assertTrue(level.getBlockState(signal).getValue(BlockStateProperties.LIT), "powered receiver with idle press");
+        level.setBlockAndUpdate(clutch, lever);
+        mill.tick(level);
+        test.assertTrue(!level.getBlockState(signal).getValue(BlockStateProperties.LIT), "receiver goes dark on shutdown");
+        level.setBlockAndUpdate(signal, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(clutch, lever.setValue(LeverBlock.POWERED, true));
+        output.clearContent();
+        mill.tick(level);
+        mill.tick(level);
+        test.assertTrue(level.getBlockState(signal).is(Blocks.STONE), "dismantled receiver stays dismantled");
+        test.assertTrue(machine.isTriggered(), "wet mill pulses a loaded press");
+        test.startSequence().thenExecuteAfter(8, () -> test.assertTrue(machine.isEmpty()
+                && output.countItem(Items.OAK_PLANKS) == 4, "one vanilla craft delivered to the barrel")).thenSucceed();
+    }
+
+    @GameTest(padding = 12)
+    public void kappaOutfitsAndPopulation(GameTestHelper test) {
+        var level = test.getLevel();
+        var pos = new BlockPos(3, 2, 3);
+        var anchor = test.absolutePos(pos);
+        var actor = test.spawn(RDEntityTypes.KAPPA.get(), pos);
+        var names = new java.util.HashSet<String>();
+        for (var job : KappaProfession.values()) {
+            for (int style = 0; style < 4; style++) {
+                actor.station(job, anchor, style);
+                actor.setHealth(job.health - 4);
+                var data = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+                actor.saveWithoutId(data);
+                actor.station(KappaProfession.MERCHANT, anchor.south(), 0);
+                actor.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data.buildResult()));
+                test.assertTrue(actor.job() == job && actor.style() == style && anchor.equals(actor.post())
+                        && actor.getMaxHealth() == job.health && actor.getHealth() == job.health - 4
+                        && actor.canBreatheUnderwater(), "roundtrip " + job.model(style));
+                names.add(actor.job().model(actor.style()));
+            }
+        }
+        test.assertTrue(names.size() == 24, "distinct outfits");
+        test.assertTrue(KappaProfession.COOK.period(17000) == KappaProfession.Period.REST
+                && KappaProfession.GUARD.period(17000) == KappaProfession.Period.WORK, "night shift");
+        var roster = new KappaSettlement();
+        var posts = KappaSettlement.posts(level, true);
+        var legacy = KappaSettlement.posts(level, false);
+        test.assertTrue(legacy.size() == 16 && posts.subList(0, 16).equals(legacy), "legacy river crews keep their slots");
+        test.assertTrue(posts.stream().map(KappaSettlement.Post::name).distinct().count() == 48
+                && posts.stream().map(KappaSettlement.Post::anchor).distinct().count() == 48
+                && posts.stream().filter(KappaSettlement.Post::needsFloorPlate).count() == 32, "unique port posts");
+        for (var post : posts) roster.fill(post, UUID.randomUUID());
+        var first = posts.getFirst();
+        roster.fill(first, actor.getUUID());
+        var encoded = KappaSettlement.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, roster).getOrThrow();
+        var restored = KappaSettlement.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, encoded).getOrThrow();
+        restored.release(UUID.randomUUID(), 0);
+        test.assertTrue(posts.size() == 48 && posts.stream().noneMatch(post -> restored.due(post, 48000)),
+                "unloaded slots survive and strangers cannot release them");
+        restored.release(actor.getUUID(), 100);
+        restored.release(actor.getUUID(), 120);
+        test.assertTrue(!restored.due(first, 24099) && restored.due(first, 24100), "one day replacement");
+        actor.discard();
+        test.succeed();
+    }
+
+    @GameTest(padding = 16)
+    public void settlementDialogStockAndEvents(GameTestHelper test) {
+        var level = test.getLevel();
+        var server = level.getServer();
+        var clock = level.dimensionType().defaultClock().orElseThrow();
+        var previous = level.getOverworldClockTime();
+        var player = connect(level, profile("LocalCustomer"));
+        var origin = test.absolutePos(new BlockPos(3, 2, 3));
+        buildFloor(level, origin);
+        player.snapTo(Vec3.atBottomCenterOf(origin.east()));
+        var runtime = ResidentPrototype.get(server);
+        var pos = new BlockPos(3, 2, 3);
+        try {
+            server.clockManager().setTotalTicks(clock, 7000);
+            var tavern = test.spawn(RDEntityTypes.CROW_TENGU.get(), pos);
+            var slot = Identifier.parse("reverie_dreams:test/restock_tavern");
+            test.assertTrue(TenguResidents.bind(tavern, new TenguResidentData.Slot(slot, slot,
+                    TenguResidentData.Role.TAVERN, true, origin, origin, origin)), "local tavern");
+            var market = level.getDataStorage().computeIfAbsent(TenguMarketData.TYPE);
+            var seller = tavern.getUUID();
+            market.open(seller, TenguResidentData.Role.TAVERN, 0, 0, 12);
+            ResidentPrototype.handle(player, localButton(player, tavern, SettlementRequest.WINE));
+            ResidentPrototype.handle(player, settlementButton(player, null, "accept"));
+            for (int i = 1; i <= 4; i++) player.getInventory().setItem(i, new ItemStack(RDBeverageItems.TENGU_DANCE.asItem()));
+            ResidentPrototype.handle(player, localButton(player, tavern, SettlementRequest.WINE));
+            var supply = settlementButton(player, null, "submit");
+            ResidentPrototype.handle(player, supply);
+            ResidentPrototype.handle(player, supply);
+            test.assertTrue(market.current(seller).uses().get("tengu_dance") == 8 && SettlementLife.standing(player, tavern) == 1,
+                    "four bottles restored and a single native help credit");
+            tavern.discard();
+            player.getInventory().clearContent();
+            var oni = test.spawn(RDEntityTypes.OLD_CAPITAL_RESIDENT.get(), pos);
+            oni.settleAt(origin);
+            long night = eventDay(level, "oni", 1) * 24000L + 14000;
+            server.clockManager().setTotalTicks(clock, night);
+            var coins = RDItems.COPPER_COIN.asItem();
+            player.getInventory().setItem(5, new ItemStack(coins, 15));
+            ResidentPrototype.handle(player, localButton(player, oni, SettlementRequest.NIGHT));
+            var stale = settlementButton(player, null, "buy");
+            server.clockManager().setTotalTicks(clock, night + 12000);
+            ResidentPrototype.handle(player, stale);
+            test.assertTrue(player.getInventory().countItem(coins) == 15, "expired night quote cannot charge");
+            server.clockManager().setTotalTicks(clock, night);
+            ResidentPrototype.handle(player, localButton(player, oni, SettlementRequest.NIGHT));
+            var buy = settlementButton(player, null, "buy");
+            ResidentPrototype.handle(player, buy);
+            ResidentPrototype.handle(player, buy);
+            test.assertTrue(player.getInventory().countItem(coins) == 10 && player.getInventory().countItem(Items.COOKED_BEEF) == 3
+                    && SettlementLife.standing(player, oni) == 0, "night purchase once, no goodwill farming");
+            oni.discard();
+            player.getInventory().clearContent();
+            var human = test.spawn(RDEntityTypes.HUMAN.get(), pos);
+            human.setResidenceBed(origin);
+            human.setResidencePost(origin, false);
+            level.getDataStorage().computeIfAbsent(HumanEconomyData.TYPE).enroll(human.getUUID(), origin,
+                    level.getGameTime(), HumanEconomyData.Profession.TOFU_MAKER);
+            server.clockManager().setTotalTicks(clock, eventDay(level, "human", 0) * 24000L + 6000);
+            test.assertTrue(SettlementLife.discount(player, human), "fair day retail discount");
+            server.clockManager().setTotalTicks(clock, eventDay(level, "human", 2) * 24000L + 6000);
+            test.assertFalse(SettlementLife.discount(player, human), "ordinary price outside fair");
+            runtime.questBook().fact(player, SettlementRequest.key("standing/human"), "5");
+            player.getInventory().setItem(5, new ItemStack(coins, 20));
+            ResidentPrototype.handle(player, localButton(player, human, SettlementRequest.VILLAGE_GOODS));
+            ResidentPrototype.handle(player, settlementButton(player, null, "buy"));
+            test.assertTrue(player.getInventory().countItem(coins) == 8 && SettlementLife.discount(player, human), "regulars' stock and discount");
+            runtime.questBook().fact(player, SettlementRequest.key("standing/human"), "-15");
+            human.hurtServer(level, player.damageSources().playerAttack(player), 1);
+            test.assertTrue(SettlementLife.standing(player, human) == -20 && !human.settlementTradeSession().open(human, player),
+                    "accepted hit blocks the direct trade route too");
+            human.discard();
+        } finally {
+            server.clockManager().setTotalTicks(clock, previous);
+            ResidentPrototype.disconnect(player);
+            server.getPlayerList().remove(player);
+        }
+        test.succeed();
+    }
+
+    @GameTest(padding = 16)
+    public void settlementDialogVolunteer(GameTestHelper test) {
+        var level = test.getLevel();
+        var server = level.getServer();
+        var clock = level.dimensionType().defaultClock().orElseThrow();
+        var previous = level.getOverworldClockTime();
+        var player = connect(level, profile("Volunteer"));
+        var origin = test.absolutePos(new BlockPos(3, 2, 3));
+        buildFloor(level, origin);
+        player.snapTo(Vec3.atBottomCenterOf(origin.east()));
+        var runtime = ResidentPrototype.get(server);
+        var pos = new BlockPos(3, 2, 3);
+        try {
+            var guard = test.spawn(RDEntityTypes.LUNAR_RABBIT.get(), pos);
+            var vendor = test.spawn(RDEntityTypes.LUNAR_RABBIT.get(), pos.east(2));
+            guard.station(LunarRabbit.Duty.GUARD, origin, 0);
+            vendor.station(LunarRabbit.Duty.VENDOR, origin.east(2), 0);
+            long drill = eventDay(level, "moon", 0);
+            server.clockManager().setTotalTicks(clock, drill * 24000L + 6000);
+            ResidentPrototype.handle(player, localButton(player, guard, SettlementRequest.DRILL));
+            ResidentPrototype.handle(player, settlementButton(player, null, "accept"));
+            ResidentPrototype.handle(player, settlementButton(player, guard, "talk"));
+            ResidentPrototype.handle(player, settlementButton(player, guard, "talk"));
+            var id = SettlementRequest.DRILL.id();
+            test.assertFalse(runtime.questBook().ready(player, id, ResidentDefinition.allQuests().get(id)), "two posts required");
+            do { drill++; } while (SettlementOccasion.roll(level.getSeed(), drill, "moon") == 0);
+            server.clockManager().setTotalTicks(clock, drill * 24000L + 6000);
+            ResidentPrototype.handle(player, settlementButton(player, vendor, "talk"));
+            ResidentPrototype.handle(player, localButton(player, vendor, SettlementRequest.DRILL));
+            ResidentPrototype.handle(player, settlementButton(player, null, "submit"));
+            test.assertTrue(runtime.questProfile(player).completed().containsKey(id), "finish after the drill day");
+            guard.discard();
+            vendor.discard();
+            player.getInventory().clearContent();
+            var human = test.spawn(RDEntityTypes.HUMAN.get(), pos);
+            human.setResidenceBed(origin);
+            human.setResidencePost(origin, false);
+            level.getDataStorage().computeIfAbsent(HumanEconomyData.TYPE).enroll(human.getUUID(), origin,
+                    level.getGameTime(), HumanEconomyData.Profession.BEAN_GROWER);
+            var attacker = test.spawn(EntityType.ZOMBIE, pos.south(2));
+            ResidentPrototype.handle(player, localButton(player, human, SettlementRequest.WATCH));
+            ResidentPrototype.handle(player, settlementButton(player, null, "accept"));
+            attacker.hurtServer(level, player.damageSources().playerAttack(player), 100);
+            ResidentPrototype.handle(player, localButton(player, human, SettlementRequest.WATCH));
+            ResidentPrototype.handle(player, settlementButton(player, null, "submit"));
+            test.assertTrue(runtime.questProfile(player).completed().containsKey(SettlementRequest.WATCH.id()), "nearby kill counts");
+            human.discard();
+        } finally {
+            server.clockManager().setTotalTicks(clock, previous);
+            ResidentPrototype.disconnect(player);
+            server.getPlayerList().remove(player);
+        }
+        test.succeed();
+    }
+
+    private static long eventDay(ServerLevel level, String region, int value) {
+        for (long day = 1; day < 300; day++)
+            if (SettlementOccasion.roll(level.getSeed(), day, region) == value) return day;
+        throw new AssertionError("No matching day for " + region);
+    }
+
+    private static ServerboundCustomClickActionPacket localButton(TestPlayer player, Mob resident, SettlementRequest request) {
+        player.dialog = null;
+        resident.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        return player.dialog.actions().stream().filter(button -> button.button().label().getContents().equals(Component.translatable(request.key()).getContents()))
+                .findFirst().map(ResidentPrototypeGameTest::click).orElseThrow(() -> new AssertionError("Missing " + request));
+    }
+
+    private static void settleRequest(TestPlayer player, Mob resident) {
+        ResidentPrototype.handle(player, settlementButton(player, resident, "submit"));
+        ResidentPrototype.handle(player, settlementButton(player, null, "submit"));
+    }
+
+    private static ServerboundCustomClickActionPacket settlementButton(TestPlayer player, Mob resident, String key) {
+        if (resident != null) {
+            player.dialog = null;
+            resident.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        }
+        return player.dialog.actions().stream().filter(button -> button.button().label().getContents().equals(
+                        Component.translatable("dialog.reverie_dreams.settlement." + key).getContents()))
+                .findFirst().map(ResidentPrototypeGameTest::click).orElseThrow(() -> new AssertionError("Missing " + key));
+    }
 
     @GameTest(padding = 16)
     public void visitAttemptsResetWithoutRecountingOtherTasks(GameTestHelper test) {
@@ -339,9 +939,7 @@ public final class ResidentPrototypeGameTest {
         test.succeed();
     }
 
-    @GameTest
-    public void sharedRewardSurvivesServerProcessRestart(GameTestHelper test) {
-        String mode = System.getProperty("resident.restart", "disabled"); if (mode.equals("disabled")) { test.succeed(); return; }
+    void sharedRewardSurvivesServerProcessRestart(GameTestHelper test, RestartPhase phase) {
         var world = test.getLevel(); var server = world.getServer(); var original = server.getResourceManager();
         var identity = new GameProfile(UUID.nameUUIDFromBytes("resident-shared-restart".getBytes(StandardCharsets.UTF_8)), "SharedRestart");
         var questId = Identifier.parse("reverie_dreams:restart_shared_quest"); var activity = Identifier.parse("reverie_dreams:restart_shared");
@@ -352,7 +950,7 @@ public final class ResidentPrototypeGameTest {
         try {
             installQuests(original, Map.of(questId, quest)); actor = connect(world, identity);
             var runtime = ResidentPrototype.get(server); var shared = runtime.sharedTasks();
-            if (mode.equals("prepare")) {
+            if (phase == RestartPhase.PREPARE) {
                 var round = shared.createTeam(actor, activity, new ResidentSharedTask(ResidentSharedTask.Scope.TEAM, questId, 0, 1));
                 test.assertTrue(round != null && shared.startTeam(actor), "restart team prepared");
                 ResidentQuestEvents.report(actor, ResidentQuest.Event.KILL, Identifier.parse("minecraft:zombie"), 1);
@@ -789,15 +1387,12 @@ public final class ResidentPrototypeGameTest {
         return runtime.questProfile(actor).active().get(quest).getOrDefault(Identifier.parse("reverie_dreams:" + goal), 0);
     }
 
-    @GameTest(maxTicks = 200)
-    public void settlementSurvivesServerProcessRestart(GameTestHelper test) {
-        String mode = System.getProperty("resident.restart", "disabled");
-        if (mode.equals("disabled")) { test.succeed(); return; }
+    void settlementSurvivesServerProcessRestart(GameTestHelper test, RestartPhase phase) {
         var world = test.getLevel();
         var identity = new GameProfile(UUID.nameUUIDFromBytes("resident-process-restart".getBytes(StandardCharsets.UTF_8)), "RestartProbe");
         var questId = Identifier.parse("reverie_dreams:restart_probe");
         try {
-            if (mode.equals("prepare")) {
+            if (phase == RestartPhase.PREPARE) {
                 var player = connect(world, identity);
                 player.snapTo(test.absolutePos(new BlockPos(2, 5, 2)).getCenter());
                 for (int slot = 0; slot < 36; slot++) player.getInventory().setItem(slot, new ItemStack(Items.STONE, 64));
@@ -816,7 +1411,6 @@ public final class ResidentPrototypeGameTest {
                         ResidentQuestProfile.EMPTY.withActive(questId, Map.of(TALK, 1)).prepare(settlement),
                         world.registryAccess().createSerializationContext(JsonOps.INSTANCE));
             } else {
-                test.assertTrue(mode.equals("verify"), "known restart mode");
                 var before = ResidentFiles.read(ResidentFiles.progress(world.getServer(), identity.id()), ResidentQuestProfile.CODEC,
                         world.registryAccess().createSerializationContext(JsonOps.INSTANCE)).orElseThrow();
                 test.assertTrue(before.pending().isPresent(), "previous server process left a durable pending transaction");
@@ -1068,8 +1662,7 @@ public final class ResidentPrototypeGameTest {
         BlockPos secondFloor = second.blockPosition().below();
         test.assertTrue(arena.getBlockState(firstFloor).is(Blocks.SMOOTH_STONE)
                 && arena.getBlockState(secondFloor).is(Blocks.SMOOTH_STONE), "each cell is built before teleporting");
-        var firstTargets = arena.getEntitiesOfClass(ArmorStand.class, new AABB(first.blockPosition()).inflate(8),
-                target -> target.getType() == RDEntityTypes.NPC_PROTOTYPE_TARGET.get());
+        var firstTargets = arena.getEntitiesOfClass(ArenaOpponent.class, new AABB(first.blockPosition()).inflate(8));
         test.assertTrue(firstTargets.size() == 1, "the first cell contains one practice target");
         // A winning fixture need not dodge projectiles. The other player explicitly exercises lethal damage.
         first.setInvulnerable(true);
@@ -1136,6 +1729,132 @@ public final class ResidentPrototypeGameTest {
 
     private static ResidentEntity resident(ServerLevel world) {
         return (ResidentEntity) world.getEntity(ResidentStation.instanceId(world));
+    }
+
+    @GameTest(padding = 16, maxTicks = 700)
+    public void arenaMapLeasesSurviveDisconnectAndTemplateReplacement(GameTestHelper test) {
+        var world = test.getLevel();
+        var server = world.getServer();
+        var pool = new ArenaPool();
+        var first = pool.acquire(UUID.randomUUID(), null);
+        for (int i = 1; i < ArenaPool.SIZE; i++)
+            test.assertTrue(pool.acquire(UUID.randomUUID(), null) != null, "eight concurrent leases");
+        test.assertTrue(pool.acquire(UUID.randomUUID(), null) == null, "capacity is enforced");
+        pool.release(null, first);
+        var replacement = pool.acquire(UUID.randomUUID(), null);
+        pool.release(null, first);
+        test.assertTrue(replacement.slot() == first.slot() && pool.occupied() == ArenaPool.SIZE,
+                "an expired lease cannot free a reused slot");
+
+        // Other resident fixtures intentionally restart the runtime. Wait for the legacy rounds to finish.
+        test.startSequence().thenExecuteAfter(180, () -> {})
+                .thenWaitUntil(() -> test.assertTrue(ResidentPrototype.get(server).arena().occupied() == 0, "idle pool"))
+                .thenExecute(() -> exerciseArenaMaps(test));
+    }
+
+    private static void exerciseArenaMaps(GameTestHelper test) {
+        var world = test.getLevel();
+        var server = world.getServer();
+        var arena = server.getLevel(RDBuiltinLevels.NPC_PROTOTYPE_ARENA);
+        var runtime = ResidentPrototype.get(server);
+        var pool = runtime.arena();
+        var site = test.absolutePos(new BlockPos(2, 6, 2));
+        buildFloor(world, site);
+        var day = new ArenaConnection();
+        var night = new ArenaConnection();
+        var a = connect(world, profile("MapA"), day);
+        var b = connect(world, profile("MapB"));
+        var c = connect(world, profile("MapC"), night);
+        a.snapTo(Vec3.atBottomCenterOf(site));
+        b.snapTo(Vec3.atBottomCenterOf(site.east(2)));
+        c.snapTo(Vec3.atBottomCenterOf(site.west(2)));
+        Identifier one = Identifier.parse("reverie_dreams:test_arena_one");
+        Identifier two = Identifier.parse("reverie_dreams:test_arena_two");
+        var manager = server.getResourceManager();
+        var input = arenaResource(manager, world, site, one, Blocks.STONE, 7, ChallengeArenaMap.Access.TESTING, List.of(b.getUUID()));
+        input = arenaResource(input, world, site, two, Blocks.GOLD_BLOCK, 4, ChallengeArenaMap.Access.RELEASED, List.of());
+        ResidentDefinition.reload(input);
+        var base = ResidentDefinition.prototype().trial().orElseThrow();
+        var trial = new ResidentDefinition.Trial(base.pattern(), 600, two, "normal", false, Optional.of(two));
+        var denied = new ResidentDefinition.Trial(base.pattern(), 600, one, "normal", false, Optional.of(one));
+        test.assertTrue(!pool.preview(a, one, false) && !pool.start(a, denied), "preview is not a public challenge");
+        test.assertTrue(pool.preview(a, one, true) && !pool.preview(a, one, true), "one pending build per player");
+        test.assertTrue(pool.preview(b, one, false) && pool.start(c, trial), "tester allow-list and a different live trial");
+        test.assertTrue(a.level() == world && pool.occupied() == 3, "do not teleport into unfinished terrain");
+        var oldFloor = new java.util.concurrent.atomic.AtomicReference<BlockPos>();
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(a.level() == arena && b.level() == arena && c.level() == arena, "three maps ready"))
+                .thenExecute(() -> {
+                    var floor = a.blockPosition().below();
+                    oldFloor.set(floor);
+                    test.assertTrue(Math.abs(a.getX() - b.getX()) == ArenaPool.SPACING, "independent map copies");
+                    test.assertTrue(arena.getBlockState(floor).is(Blocks.STONE)
+                            && arena.getBlockState(c.blockPosition().below()).is(Blocks.GOLD_BLOCK), "independent palettes");
+                    test.assertTrue(day.time == 6000 && day.rain == 1 && night.time == 18000 && night.rain == 0,
+                            "concurrent players receive separate clock and weather overrides");
+                    test.assertTrue(arena.getBlockState(a.blockPosition().east(8)).is(Blocks.BARRIER), "collision shell");
+                    test.assertTrue(!a.gameMode.destroyBlock(floor) && !arena.destroyBlock(floor, true)
+                                    && !arena.setBlock(floor, Blocks.AIR.defaultBlockState(), 3),
+                            "protected from mining and indirect writes");
+                    test.assertTrue(!a.teleportTo(arena, b.getX(), b.getY(), b.getZ(), Set.of(), 0, 0, true), "cross-cell teleport blocked");
+                    test.assertTrue(arena.getEntitiesOfClass(ArenaOpponent.class, new AABB(floor).inflate(12)).isEmpty(),
+                            "preview has no combat target");
+                    ResidentPrototype.disconnect(a);
+                    server.getPlayerList().remove(a);
+                    test.assertTrue(pool.occupied() == 2 && pool.leave(c), "disconnect releases ownership immediately");
+                    var clock = world.registryAccess().getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+                    var expected = server.clockManager().createFullSyncPacket().clockUpdates().get(clock);
+                    test.assertTrue(expected != null && expected.equals(night.received), "ordinary world clock restored on return");
+                    test.assertTrue(pool.preview(c, one, true) && c.level() == arena && c.blockPosition().below().equals(floor),
+                            "cached slot reused before previous owner reconnects");
+                })
+                .thenExecuteAfter(4, () -> connect(world, a.getGameProfile()))
+                .thenWaitUntil(() -> test.assertTrue(server.getPlayerList().getPlayer(a.getUUID()).level() == world, "old owner returned"))
+                .thenExecute(() -> {
+                    test.assertTrue(pool.occupied() == 2 && c.level() == arena && arena.getBlockState(oldFloor.get()).is(Blocks.STONE),
+                            "delayed return did not clear new occupant");
+                    c.snapTo(Vec3.atBottomCenterOf(b.blockPosition()));
+                })
+                .thenExecuteAfter(2, () -> {
+                    test.assertTrue(c.blockPosition().below().equals(oldFloor.get()), "out of bounds movement corrected");
+                    test.assertTrue(pool.leave(c) && pool.leave(b) && pool.occupied() == 0, "previews return independently");
+                    test.assertTrue(runtime.progress(b) == Progress.AVAILABLE, "preview cannot advance quests");
+                    ResidentPrototype.stop(server);
+                    var cold = ResidentPrototype.get(server).arena();
+                    test.assertTrue(cold.start(c, trial) && cold.leave(c) && cold.occupied() == 0 && c.level() == world,
+                            "cancellation during preparation");
+                    test.assertTrue(cold.start(c, trial), "rebuild from recorded footprint after restart");
+                })
+                .thenWaitUntil(() -> test.assertTrue(c.level() == arena, "replacement ready"))
+                .thenExecute(() -> {
+                    var floor = oldFloor.get();
+                    test.assertTrue(c.blockPosition().below().equals(floor) && arena.getBlockState(floor).is(Blocks.GOLD_BLOCK)
+                            && arena.getBlockState(floor.east(7)).isAir(), "old outer edge erased on replacement");
+                    test.assertTrue(ResidentPrototype.get(server).arena().leave(c), "live trial can be exited");
+                    ResidentDefinition.reload(manager);
+                    for (var p : List.of(server.getPlayerList().getPlayer(a.getUUID()), b, c)) {
+                        ResidentPrototype.disconnect(p);
+                        server.getPlayerList().remove(p);
+                    }
+                }).thenSucceed();
+    }
+
+    private static ResourceManager arenaResource(ResourceManager original, ServerLevel world, BlockPos site,
+                                                  Identifier id, Block floor, int radius, ChallengeArenaMap.Access access,
+                                                  List<UUID> testers) {
+        var pack = original.getResource(FileToIdConverter.json(ResidentDefinition.DIRECTORY)
+                .idToFile(ResidentDefinition.PROTOTYPE)).orElseThrow().source();
+        var origin = site.offset(-radius, -1, -radius);
+        for (var pos : BlockPos.betweenClosed(origin, site.offset(radius, -1, radius)))
+            world.setBlock(pos, floor.defaultBlockState(), Block.UPDATE_CLIENTS);
+        world.getStructureManager().getOrCreate(id).fillFromWorld(world, origin,
+                new BlockPos(2 * radius + 1, 1, 2 * radius + 1), false, List.of());
+        var map = new ChallengeArenaMap(id, new BlockPos(radius, 1, radius), new BlockPos(0, 0, 3),
+                new BlockPos(0, 0, -3), radius, 10, access, testers,
+                Optional.of(radius == 7 ? 6000 : 18000), Optional.of(radius == 7));
+        var data = ChallengeArenaMap.CODEC.encodeStart(JsonOps.INSTANCE, map).getOrThrow().toString().getBytes(StandardCharsets.UTF_8);
+        return new TestResource(original, FileToIdConverter.json("challenge_arena").idToFile(id),
+                new Resource(pack, () -> new ByteArrayInputStream(data)));
     }
 
     private static void buildFloor(ServerLevel world, BlockPos site) {
@@ -1432,9 +2151,33 @@ public final class ResidentPrototypeGameTest {
         }
     }
 
+    private static final class ArenaConnection extends Connection {
+        net.minecraft.world.clock.ClockNetworkState received;
+        long time = -1;
+        float rain = -1;
+
+        ArenaConnection() { super(PacketFlow.SERVERBOUND); }
+
+        @Override public void send(Packet<?> packet, io.netty.channel.ChannelFutureListener listener, boolean flush) {
+            if (packet instanceof ClientboundSetTimePacket update) {
+                update.clockUpdates().forEach((clock, state) -> {
+                    if (clock.is(net.minecraft.world.clock.WorldClocks.OVERWORLD)) {
+                        received = state;
+                        time = state.rate() == 0 ? state.totalTicks() : -1;
+                    }
+                });
+            } else if (packet instanceof ClientboundGameEventPacket event
+                    && event.getEvent() == ClientboundGameEventPacket.RAIN_LEVEL_CHANGE) rain = event.getParam();
+            super.send(packet, listener, flush);
+        }
+    }
+
     private static TestPlayer connect(ServerLevel world, GameProfile profile) {
+        return connect(world, profile, new Connection(PacketFlow.SERVERBOUND));
+    }
+
+    private static TestPlayer connect(ServerLevel world, GameProfile profile, Connection connection) {
         var cookie = CommonListenerCookie.createInitial(profile, false);
-        var connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         var server = world.getServer();
         var data = server.getPlayerList().loadPlayerData(new NameAndId(profile))

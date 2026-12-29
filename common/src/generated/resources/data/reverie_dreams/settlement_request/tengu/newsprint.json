@@ -1,0 +1,26 @@
+{
+  "costs": [
+    {
+      "amount": 16,
+      "item": "minecraft:paper"
+    }
+  ],
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 12,
+      "item": "reverie_dreams:copper_coin"
+    },
+    {
+      "amount": 3,
+      "item": "minecraft:feather"
+    }
+  ],
+  "title": "加印号外"
+}

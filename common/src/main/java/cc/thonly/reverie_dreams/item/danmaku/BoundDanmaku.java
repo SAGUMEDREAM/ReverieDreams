@@ -32,7 +32,7 @@ public final class BoundDanmaku {
         }
     }
 
-    static boolean isWeaponOrTool(ItemStack stack) {
+    public static boolean isWeaponOrTool(ItemStack stack) {
         return stack.has(DataComponents.TOOL) || stack.has(DataComponents.WEAPON)
                 || stack.has(DataComponents.PIERCING_WEAPON) || stack.has(DataComponents.KINETIC_WEAPON)
                 || stack.getItem() instanceof ProjectileWeaponItem
@@ -56,7 +56,7 @@ public final class BoundDanmaku {
             return original;
         }
         ItemStack ammo = template.create();
-        if (player.getCooldowns().isOnCooldown(ammo)) {
+        if (!ammo.has(RDDataComponentTypes.DANMAKU_PROPERTIES.value()) || player.getCooldowns().isOnCooldown(ammo)) {
             return InteractionResult.FAIL;
         }
         InteractionResult result = item.useDanmaku(player.level(), player, hand, ammo);

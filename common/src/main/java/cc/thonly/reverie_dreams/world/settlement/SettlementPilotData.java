@@ -312,8 +312,8 @@ public final class SettlementPilotData extends SavedData {
         if (removed != null) {
             data.trades.remove(mob.getUUID());
             data.tasks.remove(mob.getUUID());
-            if (mob instanceof HumanEntity human)
-                human.settlementTradeSession().close();
+            if (mob instanceof SettlementTradeSession.Merchant merchant)
+                merchant.settlementTradeSession().close();
             SettlementHaul haul = data.haul(mob.getUUID());
             if (haul != null && !haul.carrying()) {
                 data.hauls.remove(mob.getUUID());
@@ -391,8 +391,9 @@ public final class SettlementPilotData extends SavedData {
 
     private static boolean registerTrade(Mob resident, Identifier site, ItemStack payment, ItemStack result, int stock,
                                          Optional<SettlementTrade.Stockroom> stockroom) {
-        if (!(resident instanceof HumanEntity human) || !(resident.level() instanceof ServerLevel level)
-                || !level.getServer().isSameThread() || !human.isAlive() || human.isTame())
+        if (!(resident instanceof SettlementTradeSession.Merchant) || !(resident.level() instanceof ServerLevel level)
+                || !level.getServer().isSameThread() || !resident.isAlive()
+                || resident instanceof TamableAnimal animal && animal.isTame())
             return false;
         var data = existingFor(resident);
         if (data == null || data.trades.containsKey(resident.getUUID()))
@@ -414,6 +415,15 @@ public final class SettlementPilotData extends SavedData {
 
     public @Nullable SettlementTrade trade(UUID resident) {
         return this.trades.get(resident);
+    }
+
+    /** Caller owns the day marker; replacing the quote invalidates any stale merchant session. */
+    boolean restockTrade(UUID resident) {
+        var trade = this.trades.get(resident);
+        if (trade == null || trade.stockroom().isPresent()) return false;
+        this.trades.put(resident, trade.withUses(0));
+        this.setDirty();
+        return true;
     }
 
     boolean repriceTrade(UUID resident, SettlementTrade expected, ItemStack payment) {

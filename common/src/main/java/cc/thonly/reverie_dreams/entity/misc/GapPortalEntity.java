@@ -1,5 +1,7 @@
 package cc.thonly.reverie_dreams.entity.misc;
 
+import cc.thonly.reverie_dreams.world.gensokyo.gate.ShrineTravel;
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.dream.DreamSleepAnchor;
@@ -62,6 +64,32 @@ public class GapPortalEntity extends Entity {
     private BlockPos targetPos = BlockPos.ZERO;
     private Component targetName = Component.empty();
     private boolean dreamReturn;
+    private boolean arenaExit;
+
+    /** The arena owns admission, per-player destinations and the lease. Never use ordinary gap travel here. */
+    public static GapPortalEntity arenaExit(ServerLevel level, int lifetime) {
+        var portal = new GapPortalEntity(RDEntityTypes.GAP_PORTAL.value(), level);
+        portal.arenaExit = true;
+        portal.setLifetime(lifetime);
+        return portal;
+    }
+    private boolean boundaryOfuda;
+
+    public void markBoundaryOfuda() {
+        boundaryOfuda = true;
+    }
+
+    // Check the traveler, not just the player who opened the shared rift.
+    private boolean canCross(ServerPlayer player, ServerLevel target) {
+        if (dreamReturn || player.level() == target) return true;
+        var travel = ShrineTravel.of(player);
+        if (boundaryOfuda) {
+            if (!GensokyoWorlds.isGensokyo(target) || travel.crossedTorii(player)) return true;
+        } else if (travel.hasVisited(player, target.dimension())) return true;
+        if (age % 20 == 0) player.sendSystemMessage(Component.translatable(
+                boundaryOfuda ? "gate.reverie_dreams.cross_first" : "dialog.gap.visit_first"), true);
+        return false;
+    }
 
     public GapPortalEntity(EntityType<? extends GapPortalEntity> entityType, Level level) {
         super(entityType, level);
@@ -132,7 +160,7 @@ public class GapPortalEntity extends Entity {
             return;
         }
 
-        if (this.age >= TELEPORT_GRACE_TICKS && (!this.dreamReturn || this.age % 5 == 0)) {
+        if (!arenaExit && this.age >= TELEPORT_GRACE_TICKS && (!this.dreamReturn || this.age % 5 == 0)) {
             this.teleportOccupants(level);
         }
     }
@@ -170,6 +198,7 @@ public class GapPortalEntity extends Entity {
             return;
         }
 
+        if (entity instanceof ServerPlayer traveler && !canCross(traveler, targetLevel)) return;
         BlockPos destination = this.targetPos;
         if (this.dreamReturn) {
             destination = ((DreamSleepAnchor) entity).reverie_dreams$getDreamSleepAnchor();
@@ -188,7 +217,7 @@ public class GapPortalEntity extends Entity {
         keepChunksLoaded(targetLevel, destination, 2);
         targetLevel.getChunkAt(destination);
 
-        BlockPos safe = findSafePosition(targetLevel, entity, destination, this.dreamReturn);
+        BlockPos safe = findSafePosition(targetLevel, entity, destination, this.dreamReturn || boundaryOfuda);
         if (safe == null) {
             if (this.dreamReturn && this.age % 20 == 0 && entity instanceof ServerPlayer player) {
                 player.sendSystemMessage(Component.translatable("message.reverie_dreams.dream_spool.blocked"), true);

@@ -359,6 +359,1524 @@
     ],
     "subtitle": "sound.reverie_dreams.combat/precise"
   },
+  "duel/boss/encore/aki_shizuha": {
+    "sounds": [
+      "reverie_dreams:duel/boss/encore/aki_shizuha"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/boss/encore/kisume": {
+    "sounds": [
+      "reverie_dreams:duel/boss/encore/kisume"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/boss/encore/nishida_satono": {
+    "sounds": [
+      "reverie_dreams:duel/boss/encore/nishida_satono"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s04_015_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s04_015_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s04_017_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s04_017_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s04_021_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s04_021_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s04_021_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s04_021_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s04_023_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s04_023_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s04_025_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s04_025_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s04_028_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s04_028_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s04_028_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s04_028_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s04_031_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s04_031_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s04_031_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s04_031_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s05_033_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s05_033_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s05_034_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s05_034_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s05_035_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s05_035_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s05_036_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s05_036_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s05_037_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s05_037_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s05_038_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s05_038_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s05_039_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s05_039_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s06_040_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s06_040_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s06_040_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s06_040_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s06_041_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s06_041_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s06_043_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s06_043_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s06_044_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s06_044_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s06_045_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s06_045_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s06_046_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s06_046_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s06_047_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s06_047_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s06_048_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s06_048_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s06_049_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s06_049_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s06_050_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s06_050_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s07_052_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s07_052_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s07_053_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s07_053_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s07_054_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s07_054_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s07_055_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s07_055_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s07_056_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s07_056_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s07_057_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s07_057_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s07_059_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s07_059_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s07_060_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s07_060_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s07_061_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s07_061_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s07_062_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s07_062_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th06/s07_063_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th06/s07_063_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s01_003_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s01_003_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s02_001_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s02_001_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s02_001_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s02_001_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s02_002_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s02_002_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s02_002_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s02_002_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s02_003_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s02_003_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s02_003_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s02_003_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s03_001_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s03_001_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s03_001_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s03_001_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s03_002_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s03_002_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s03_002_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s03_002_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s03_003_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s03_003_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s03_003_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s03_003_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s03_004_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s03_004_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s03_004_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s03_004_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s03_005_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s03_005_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s04_001_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s04_001_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s04_002_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s04_002_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s04_002_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s04_002_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s04_003_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s04_003_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s04_003_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s04_003_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s04_004_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s04_004_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s04_004_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s04_004_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s04_005_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s04_005_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s04_005_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s04_005_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s04_006_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s04_006_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s04_006_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s04_006_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s05_002_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s05_002_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s05_002_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s05_002_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s05_003_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s05_003_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s05_004_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s05_004_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s05_004_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s05_004_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s06_002_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s06_002_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s06_002_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s06_002_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s06_005_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s06_005_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s06_005_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s06_005_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s06_007_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s06_007_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s06_007_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s06_007_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s07_002_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s07_002_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s07_004_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s07_004_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s07_005_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s07_005_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s07_006_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s07_006_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s07_007_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s07_007_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s07_008_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s07_008_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s07_009_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s07_009_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s07_010_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s07_010_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s07_011_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s07_011_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th07/s07_012_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th07/s07_012_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s01_001_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s01_001_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s01_001_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s01_001_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s01_002_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s01_002_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s01_002_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s01_002_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s01_003_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s01_003_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s01_003_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s01_003_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s01_004_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s01_004_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s02_001_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s02_001_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s02_001_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s02_001_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s02_002_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s02_002_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s02_002_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s02_002_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s02_003_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s02_003_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s02_003_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s02_003_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s02_004_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s02_004_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s02_004_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s02_004_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s02_005_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s02_005_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s02_005_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s02_005_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s03_002_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s03_002_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s03_002_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s03_002_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s03_003_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s03_003_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s03_003_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s03_003_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s03_005_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s03_005_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s03_006_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s03_006_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s03_008_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s03_008_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s03_008_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s03_008_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s03_009_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s03_009_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s03_009_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s03_009_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04a_001_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04a_001_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04a_001_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04a_001_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04a_002_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04a_002_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04a_002_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04a_002_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04a_003_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04a_003_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04a_003_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04a_003_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04a_004_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04a_004_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04a_004_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04a_004_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04a_005_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04a_005_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04a_005_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04a_005_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04a_006_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04a_006_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04a_006_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04a_006_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04b_001_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04b_001_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04b_001_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04b_001_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04b_002_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04b_002_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04b_002_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04b_002_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04b_003_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04b_003_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04b_003_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04b_003_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04b_004_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04b_004_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04b_004_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04b_004_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04b_005_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04b_005_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04b_005_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04b_005_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04b_006_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04b_006_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s04b_006_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s04b_006_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s05_003_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s05_003_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s05_003_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s05_003_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s05_004_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s05_004_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s05_004_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s05_004_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s05_005_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s05_005_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s05_005_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s05_005_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s05_006_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s05_006_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s05_006_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s05_006_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06a_001_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06a_001_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06a_001_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06a_001_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06a_002_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06a_002_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06a_002_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06a_002_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06a_003_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06a_003_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06a_003_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06a_003_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06a_004_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06a_004_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06a_004_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06a_004_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06a_005_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06a_005_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06a_005_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06a_005_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06a_006_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06a_006_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06a_006_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06a_006_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06a_007_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06a_007_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06a_007_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06a_007_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_001_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_001_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_001_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_001_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_002_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_002_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_002_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_002_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_003_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_003_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_003_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_003_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_004_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_004_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_004_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_004_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_006_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_006_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_006_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_006_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_007_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_007_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_007_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_007_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_008_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_008_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_008_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_008_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_009_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_009_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_009_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_009_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_010_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_010_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_010_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_010_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_011_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_011_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s06b_011_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s06b_011_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s07_002_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s07_002_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s07_005_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s07_005_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s07_006_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s07_006_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s07_007_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s07_007_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s07_008_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s07_008_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s07_009_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s07_009_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s07_010_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s07_010_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s07_011_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s07_011_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s07_012_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s07_012_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s07_013_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s07_013_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s07_014_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s07_014_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th08/s07_015_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th08/s07_015_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s01_007_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s01_007_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s01_008_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s01_008_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s02_011_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s02_011_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s02_012_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s02_012_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s02_015_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s02_015_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s02_016_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s02_016_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s02_019_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s02_019_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s02_020_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s02_020_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s02_023_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s02_023_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s02_024_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s02_024_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s03_027_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s03_027_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s03_028_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s03_028_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s03_031_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s03_031_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s03_032_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s03_032_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s03_035_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s03_035_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s03_036_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s03_036_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s03_039_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s03_039_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s03_040_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s03_040_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s04_043_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s04_043_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s04_044_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s04_044_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s04_047_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s04_047_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s04_048_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s04_048_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s04_050_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s04_050_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s04_051_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s04_051_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s04_054_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s04_054_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s04_055_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s04_055_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s05_058_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s05_058_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s05_059_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s05_059_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s05_062_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s05_062_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s05_063_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s05_063_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s05_066_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s05_066_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s05_067_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s05_067_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s05_070_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s05_070_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s05_071_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s05_071_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s05_074_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s05_074_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s05_075_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s05_075_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s06_078_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s06_078_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s06_079_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s06_079_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s06_082_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s06_082_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s06_083_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s06_083_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s06_086_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s06_086_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s06_087_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s06_087_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s06_090_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s06_090_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s06_091_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s06_091_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s06_094_normal": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s06_094_normal"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s06_095_hard": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s06_095_hard"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s07_098_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s07_098_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s07_099_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s07_099_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s07_100_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s07_100_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s07_101_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s07_101_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s07_102_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s07_102_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s07_103_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s07_103_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s07_104_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s07_104_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s07_105_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s07_105_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s07_106_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s07_106_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s07_107_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s07_107_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s07_108_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s07_108_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
+  "duel/touhou/th10/s07_109_extra": {
+    "sounds": [
+      "reverie_dreams:duel/touhou/th10/s07_109_extra"
+    ],
+    "subtitle": "sound.reverie_dreams.spell_card"
+  },
   "empty": {
     "sounds": [
       "reverie_dreams:empty"

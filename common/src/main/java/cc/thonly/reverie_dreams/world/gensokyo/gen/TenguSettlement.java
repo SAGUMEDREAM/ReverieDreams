@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
+import cc.thonly.reverie_dreams.world.settlement.tengu.StreetLamp;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData.Anchor;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.Role;
@@ -34,24 +35,18 @@ import java.util.Map;
  * private view; the exact paving, retaining walls and roadside lamps are written per chunk by {@link #generate}.
  */
 final class TenguSettlement {
-    static final Map<Role, List<String>> TEMPLATES = Map.of(
-            Role.FIXED, List.of("tengu_gate", "tengu_hall"),
-            Role.PUBLIC, List.of("tengu_office", "tengu_press", "tengu_guardhouse", "tengu_watchtower", "tengu_tavern", "tengu_sutra", "tengu_dojo", "tengu_smithy", "tengu_stage", "tengu_brewery", "tengu_studio", "tengu_observatory", "tengu_cedar", "tengu_iizuna", "tengu_bath", "tengu_drum"),
-            Role.HOME, List.of("tengu_house_a", "tengu_house_b", "tengu_house_c", "tengu_house_d", "tengu_house_e", "tengu_row_a", "tengu_row_b", "tengu_house_f", "tengu_house_g"),
-            Role.CLIFF, List.of("tengu_cliff_a", "tengu_cliff_b", "tengu_cliff_c", "tengu_teahouse"),
-            Role.SHOP, List.of("tengu_paper_a", "tengu_paper_b", "tengu_store_a", "tengu_store_b", "tengu_papermill", "tengu_kura"),
-            Role.LANDING, List.of("tengu_landing_a", "tengu_landing_b", "tengu_terrace"),
-            Role.YARD, List.of("tengu_board", "tengu_well", "tengu_hokora", "tengu_woodpile", "tengu_newsrack", "tengu_shogi", "tengu_roost", "tengu_stall_a", "tengu_stall_b", "tengu_maple", "tengu_pond", "tengu_garden"),
-            Role.PART, List.of("tengu_lantern", "tengu_walkway", "tengu_bridge", "tengu_stockade"));
+    static final Map<Role, List<String>> TEMPLATES = TenguSettlementCatalog.TEMPLATES;
     private static final String[] ROTATIONS = {"NONE", "CLOCKWISE_90", "CLOCKWISE_180", "COUNTERCLOCKWISE_90"};
 
     private final GensokyoMapData map;
     private final Long2ObjectMap<List<Detail>> details;
+    private final Map<Long,List<TenguWorkshops.Depot>> depots;
 
     private record Detail(BlockPos pos, BlockState state) {}
 
-    private TenguSettlement(GensokyoMapData map, Long2ObjectMap<List<Detail>> details) {
+    private TenguSettlement(GensokyoMapData map, Long2ObjectMap<List<Detail>> details, Map<Long,List<TenguWorkshops.Depot>> depots) {
         this.map = map;
+        this.depots = depots;
         this.details = details;
     }
 
@@ -69,7 +64,7 @@ final class TenguSettlement {
                 ReverieDreams.LOGGER.error("The tengu settlement does not fit map {} version {}", map.id(), map.mapVersion(), failure);
             }
         }
-        return new TenguSettlement(map, new Long2ObjectOpenHashMap<>());
+        return new TenguSettlement(map, new Long2ObjectOpenHashMap<>(), Map.of());
     }
 
     static TenguSettlementPlan.Ground ground(GensokyoMapData map) {
@@ -133,6 +128,7 @@ final class TenguSettlement {
                 put(details, new BlockPos(wall.x(), y, wall.z()), pick(MASONRY, wall.x(), y, wall.z()));
         for (var lamp : plan.lamps)
             put(details, new BlockPos(lamp.x(), lamp.y(), lamp.z()), RDBlocks.STONE_LANTERN.asBlock().defaultBlockState()
+                    .setValue(StreetLamp.AUTOMATIC, true)
                     .setValue(HorizontalDirectionalBlock.FACING, Direction.from2DDataValue(lamp.turns() + 2)));
 
         var anchors = new ArrayList<>(map.anchors());
@@ -144,7 +140,7 @@ final class TenguSettlement {
                 map.originX(), map.originZ(), map.minY(), map.worldHeight(), map.seaLevel(), map.dirtDepth(),
                 map.biomeTransition(), map.spawn(), map.biomePalette(), map.surfacePalette(),
                 map.heightLayer().patched(x, z, width, heights), map.biomeLayer(), map.surfaceLayer().patched(x, z, width, surfaces),
-                List.copyOf(anchors), map.underground(), map.roads().with(roads)), details);
+                List.copyOf(anchors), map.underground(), map.roads().with(roads)), details, TenguWorkshops.depots(plan));
     }
 
     private static void put(Long2ObjectMap<List<Detail>> details, BlockPos pos, BlockState state) {
@@ -154,8 +150,11 @@ final class TenguSettlement {
     /** Runs after the headroom is cleared and before the buildings are written. */
     void generate(ChunkAccess chunk) {
         var list = details.get(chunk.getPos().pack());
-        if (list == null) return;
-        for (var detail : list) chunk.setBlockState(detail.pos, detail.state, Block.UPDATE_NONE);
+        if (list != null) for (var detail : list) {
+            chunk.setBlockState(detail.pos, detail.state, Block.UPDATE_NONE);
+            if (detail.state.getBlock() instanceof StreetLamp) StreetLamp.schedule(chunk, detail.pos, detail.state);
+        }
+        for (var depot : depots.getOrDefault(chunk.getPos().pack(), List.of())) depot.generate(chunk);
     }
 
     // ---------------------------------------------------------------- materials

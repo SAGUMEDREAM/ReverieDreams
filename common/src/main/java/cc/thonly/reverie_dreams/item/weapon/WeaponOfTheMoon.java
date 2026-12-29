@@ -1,6 +1,6 @@
 package cc.thonly.reverie_dreams.item.weapon;
 
-import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuAim;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
 import cc.thonly.reverie_dreams.networking.payload.LunarShotPosePacket;
@@ -132,7 +132,7 @@ public class WeaponOfTheMoon extends Item {
         if (!(user instanceof Player player)) {
             return;
         }
-        if (!player.isAlive() || player.isSpectator()) {
+        if (stack.isBroken() || !player.isAlive() || player.isSpectator()) {
             player.stopUsingItem();
             return;
         }
@@ -225,7 +225,7 @@ public class WeaponOfTheMoon extends Item {
             return false;
         if (owner instanceof Player player && hand != null) {
             ItemStack weapon = player.getItemInHand(hand);
-            if (!weapon.is(this))
+            if (!weapon.is(this) || weapon.isBroken())
                 return false;
             ensureCooldownGroup(weapon, getWeaponType());
             if (player.getCooldowns().isOnCooldown(weapon))
@@ -236,6 +236,7 @@ public class WeaponOfTheMoon extends Item {
                 return false;
             }
             this.setRounds(weapon, remainingRounds);
+            weapon.hurtAndBreak(1, player, hand);
             player.getCooldowns().addCooldown(weapon, getWeaponType().shotInterval());
         }
 
@@ -245,7 +246,7 @@ public class WeaponOfTheMoon extends Item {
                 damage, RDDamageTypes.DANMAKU_GENERIC, 1.0f, type.speed(), 0,
                 false, false, DanmakuProperties.CURRENT_SPEED_VERSION, type.bulletHitboxScale());
         float spread = spreadOverride > 0 ? spreadOverride : type.spread(aimed);
-        var aim = DanmakuCombat.Aim.from(owner, owner.getEyePosition());
+        var aim = DanmakuAim.firearm(owner, owner.getEyePosition(), aimed && type == LunarWeaponType.SNIPER);
         for (int pellet = 0; pellet < type.pellets(); pellet++) {
             DanmakuEntity projectile = new DanmakuEntity(owner, owner.getX(), owner.getEyeY(), owner.getZ(), world,
                     LunarBulletVisuals.forWeapon(type));
@@ -321,8 +322,10 @@ public class WeaponOfTheMoon extends Item {
 
         if (!fireShot(player, world, hand, 0, false))
             return InteractionResult.FAIL;
-        weapon.set(RDDataComponentTypes.LUNAR_TRIGGER_HELD.get(), Unit.INSTANCE);
-        player.startUsingItem(hand);
+        if (!weapon.isBroken()) {
+            weapon.set(RDDataComponentTypes.LUNAR_TRIGGER_HELD.get(), Unit.INSTANCE);
+            player.startUsingItem(hand);
+        }
         awardShot(player, weapon);
         return InteractionResult.CONSUME;
     }

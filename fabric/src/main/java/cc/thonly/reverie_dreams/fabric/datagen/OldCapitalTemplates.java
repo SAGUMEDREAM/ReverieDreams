@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
+import cc.thonly.reverie_dreams.block.decor.TatamiBlock;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseSet2Blocks;
 import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind;
 import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopCounterBlock;
@@ -23,7 +24,8 @@ import java.util.List;
 final class OldCapitalTemplates {
     final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
     final Map<BlockPos, CompoundTag> data = new LinkedHashMap<>();
-    private static final int CONTENT_VERSION = 8;
+    private static final int CONTENT_VERSION = 10;
+    private static final int MARKET_CONTENT_VERSION = 11;
     int width=19,depth=19,height=14,wallHeight=5;
 
     static Map<String, CompoundTag> create(HolderLookup.Provider registries) throws IOException {
@@ -66,7 +68,7 @@ final class OldCapitalTemplates {
             OldCapitalStreetHouses.frontage(b,kind);
             OldCapitalStreetHouses.upperFloor(b,kind);
             OldCapitalRoofs.cover(b,kind);
-            result.put("old_capital_"+kind,b.export());
+            result.put("old_capital_"+kind,b.export(kind.equals("market") ? MARKET_CONTENT_VERSION : CONTENT_VERSION));
         }
         var spring = new OldCapitalTemplates();
         OldCapitalPublicBuildings.springPavilion(spring);
@@ -111,12 +113,35 @@ final class OldCapitalTemplates {
     void set(int x,int y,int z,Block block){set(x,y,z,block.defaultBlockState());}
     void set(int x,int y,int z,BlockState state){blocks.put(new BlockPos(x,y,z),state);}
     static ListTag pos(int x,int y,int z){var p=new ListTag();p.add(IntTag.valueOf(x));p.add(IntTag.valueOf(y));p.add(IntTag.valueOf(z));return p;}
+    private boolean hasMat(BlockPos pos, Block mat) {
+        var state = blocks.get(pos);
+        return state != null && state.is(mat);
+    }
+
+    private BlockState connectMat(BlockPos pos, BlockState state) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            state = state.setValue(TatamiBlock.property(side), hasMat(pos.relative(side), state.getBlock()));
+        }
+        for (var corner : TatamiBlock.Corner.values()) {
+            state = state.setValue(corner.property, state.getValue(TatamiBlock.property(corner.first))
+                    && state.getValue(TatamiBlock.property(corner.second))
+                    && hasMat(pos.relative(corner.first).relative(corner.second), state.getBlock()));
+        }
+        return state;
+    }
+
     private CompoundTag export() throws IOException {
+        return export(CONTENT_VERSION);
+    }
+
+    private CompoundTag export(int contentVersion) throws IOException {
         if (blocks.size()!=width*height*depth) throw new IOException("Incomplete Old Capital volume");
         for (var p : blocks.keySet()) {
             if (p.getX()<0 || p.getX()>=width || p.getY()<0 || p.getY()>=height || p.getZ()<0 || p.getZ()>=depth)
                 throw new IOException("Old Capital block outside template at "+p);
         }
+        // Resolve the finished floor after walls and thresholds have replaced individual mats.
+        blocks.replaceAll((pos, state) -> state.getBlock() instanceof TatamiBlock ? connectMat(pos, state) : state);
         // Templates bypass placement updates: resolve adjoining counters before exporting
         // so isolated worktops and the ends of serving rows retain their visible supports.
         for(var entry:blocks.entrySet())if(entry.getValue().getBlock() instanceof WorkshopCounterBlock) {
@@ -142,7 +167,7 @@ final class OldCapitalTemplates {
         root.putInt("DataVersion",SharedConstants.getCurrentVersion().dataVersion().version());
         root.put("size",pos(width,height,depth));root.put("palette",palette);root.put("blocks",entries);root.put("entities",new ListTag());
         String sourceHash=GensokyoTemplateSources.fingerprint(root);
-        var metadata=new CompoundTag();metadata.putInt("version",1);metadata.putInt("content_version",CONTENT_VERSION);metadata.putInt("actors_version",1);
+        var metadata=new CompoundTag();metadata.putInt("version",1);metadata.putInt("content_version",contentVersion);metadata.putInt("actors_version",1);
         metadata.putString("source_sha256",sourceHash);metadata.putString("content_sha256",sourceHash);metadata.put("size",pos(width,height,depth));
         root.put("reverie_structure_metadata",metadata);
         return root;

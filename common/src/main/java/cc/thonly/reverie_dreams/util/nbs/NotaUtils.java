@@ -1,6 +1,6 @@
 package cc.thonly.reverie_dreams.util.nbs;
 
-import cc.thonly.reverie_dreams.block.props.MusicBlock;
+import cc.thonly.reverie_dreams.server.nota.model.Playlist;
 import cc.thonly.reverie_dreams.item.prop.MusicalInstrumentItem;
 import cc.thonly.reverie_dreams.server.DelayedTask;
 import cc.thonly.reverie_dreams.server.nota.model.RepeatMode;
@@ -23,17 +23,14 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.phys.Vec3;
 
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.registry.content.NPCWorkModes;
@@ -81,100 +78,38 @@ public final class NotaUtils {
     }
 
     public static void playAt(Level world, BlockPos pos, String select) {
-        if (world.isClientSide() || select == null || select.isEmpty()) {
-            return;
+        if (world.isClientSide() || !world.hasChunkAt(pos) || !isAvailableSong(select)) return;
+        try (var in = new java.io.BufferedInputStream(Files.newInputStream(getFilePath(select),
+                java.nio.file.LinkOption.NOFOLLOW_LINKS))) {
+            var song = NBSDecoderPlus.parse(in);
+            if (song != null && song.getSpeed() > 0 && song.getLength() > 0 && song.getLength() < Short.MAX_VALUE)
+                playAt(world, pos, new Playlist(song));
+        } catch (IOException | RuntimeException ex) {
+            log.warn("Cannot play music box selection {}", select, ex);
         }
+    }
 
-        MinecraftServer server = world.getServer();
-        if (server == null) {
-            return;
+    /** Start synchronously so a delayed request cannot resurrect a removed or unpowered block. */
+    public static void playAt(Level world, BlockPos pos, Playlist playlist) {
+        if (!(world instanceof ServerLevel level) || !level.hasChunkAt(pos) || !level.hasNeighborSignal(pos)) return;
+        stopAt(world, pos);
+        var player = new PositionSongPlayer(playlist, level);
+        player.setBlockPos(pos.immutable());
+        player.setDistance(MAX_DISTANCE);
+        player.setRepeatMode(RepeatMode.ALL);
+        for (var listener : level.players()) {
+            if (player.isInRange(listener)) player.addPlayer(listener);
         }
-        // 区块未加载时绝不能读取方块状态，否则 getBlockState 会把区块重新加载。
-        if (!world.hasChunkAt(pos)) {
-            return;
-        }
+        blockMusicPlayCache.computeIfAbsent(level, k -> new HashMap<>()).put(pos.asLong(), player);
+        player.setPlaying(true);
+    }
 
-        String filename = select.intern();
-        PlayerList playerManager = server.getPlayerList();
-        Song song;
-        try {
-            song = NBSDecoderPlus.parse(getFilePath(filename).toFile());
-        } catch (FileNotFoundException e) {
-            return;
-        } catch (Exception e) {
-            log.error("Failed to read music: {}", filename, e);
-            return;
-        }
-
-        DelayedTask.create(server, 2, () -> {
-            if (song == null || !world.hasChunkAt(pos)) {
-                return;
-            }
-            Map<Long, SongPlayer> blockPos2SongPlayer = blockMusicPlayCache.computeIfAbsent(world, k -> new HashMap<>());
-            SongPlayer songPlayer = blockPos2SongPlayer.get(pos.asLong());
-            if (songPlayer != null) {
-                songPlayer.destroy();
-                blockPos2SongPlayer.remove(pos.asLong());
-            }
-
-            PositionSongPlayer psp = new PositionSongPlayer(song, world);
-            psp.setBlockPos(new BlockPos(pos));
-            psp.setDistance(MAX_DISTANCE);
-            psp.setRepeatMode(RepeatMode.ALL);
-            for (var sPlayer : playerManager.getPlayers()) {
-                psp.addPlayer(sPlayer);
-            }
-            psp.setPlaying(true);
-            blockPos2SongPlayer.put(pos.asLong(), psp);
-            AtomicInteger age = new AtomicInteger();
-            DelayedTask.whenTick(server, () -> {
-                // 已经停止：不要再读区块，直接结束定时任务。
-                if (!psp.isPlaying()) {
-                    return true;
-                }
-                // 区块已卸载：立即结束，绝不能调用 getBlockState，否则会重新加载区块。
-                if (!world.hasChunkAt(pos)) {
-                    return true;
-                }
-                BlockState blockState = world.getBlockState(pos);
-                return !(blockState.getBlock() instanceof MusicBlock);
-            }, 4, () -> {
-                // destroy() 会取消 Timer 线程，并从 NotaAPI 的玩家列表里移除自己。
-                psp.destroy();
-                blockPos2SongPlayer.remove(pos.asLong(), psp);
-            }, () -> {
-                if (age.get() <= 4) {
-                    age.getAndIncrement();
-                } else {
-                    age.set(0);
-                }
-                if (psp.isPlaying()) {
-                    ServerLevel serverWorld = (ServerLevel) world;
-                    ParticleOptions particleEffect = ParticleTypes.NOTE;
-                    List<ServerPlayer> players = serverWorld.players();
-                    for (ServerPlayer player : players) {
-                        if (psp.hasPlayer(player))
-                            continue;
-                        double squaredDistance = pos.distToCenterSqr(player.position());
-                        if (squaredDistance > MAX_DISTANCE * MAX_DISTANCE)
-                            continue;
-                        psp.addPlayer(player);
-                    }
-
-                    double px = pos.getX() + 0.5;
-                    double py = pos.getY() + 1;
-                    double pz = pos.getZ() + 0.5;
-
-                    serverWorld.sendParticles(
-                            particleEffect,
-                            px, py, pz,
-                            1,
-                            0, 0, 0,
-                            0.01
-                    );
-                }
-            });
-        });
+    public static void stopAt(Level world, BlockPos pos) {
+        var players = blockMusicPlayCache.get(world);
+        if (players == null) return;
+        var current = players.remove(pos.asLong());
+        if (current != null) current.destroy();
+        if (players.isEmpty()) blockMusicPlayCache.remove(world);
     }
 
     public static void play(LivingEntity user, String playingMusic, NoteBlockInstrument noteBlockInstrument) {

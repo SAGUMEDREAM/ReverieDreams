@@ -24,6 +24,7 @@ public final class HumanChildGoal extends Goal {
     private long chooseAt, pathAt, destinationAt;
     private @Nullable BlockPos destination;
     private @Nullable HumanEntity playmate;
+    private boolean returning;
     private Vec3 progress;
     private long progressAt;
 
@@ -34,6 +35,7 @@ public final class HumanChildGoal extends Goal {
 
     @Override public boolean canUse() {
         return child.isChild() && child.isAlive() && !child.isTame() && !child.isPassenger()
+                && !child.isLeashed() && !child.isOrderedToSit() && child.getSleepingPos().isEmpty()
                 && !child.isOnFire() && child.hurtTime == 0 && child.level() instanceof ServerLevel level
                 && level.isPositionEntityTicking(child.blockPosition());
     }
@@ -47,6 +49,9 @@ public final class HumanChildGoal extends Goal {
     }
     @Override public void stop() {
         clearRest();
+        destination = null;
+        playmate = null;
+        chooseAt = destinationAt = 0;
         ((SettlementGroundNavigation) child.getNavigation()).endPilotControl();
         if (child.level() instanceof ServerLevel level) {
             SettlementPilotData.getOrCreate(level).withdrawPathRequest(child.getUUID());
@@ -71,12 +76,16 @@ public final class HumanChildGoal extends Goal {
         var navigation = (SettlementGroundNavigation) child.getNavigation();
         boolean goingHome = clock >= 11000 || clock < 1000 || level.isRaining()
                 || child.blockPosition().distSqr(home()) > 96 * 96;
+        if (goingHome != returning) {
+            returning = goingHome;
+            navigation.stopPilotPath();
+            SettlementPilotData.getOrCreate(level).withdrawPathRequest(child.getUUID());
+            destination = null;
+            chooseAt = destinationAt = pathAt = 0;
+        }
         if (goingHome) {
             playmate = null;
-            if (!child.residenceActivity().startsWith("child_returning")
-                    && !child.residenceActivity().startsWith("child_resting")
-                    && !child.residenceActivity().startsWith("child_sleeping")) destinationAt = 0;
-            if (now >= destinationAt || destination == null || !safe(level, destination)) {
+            if (now >= destinationAt || destination != null && !safe(level, destination)) {
                 List<BlockPos> approaches = child.family() == null ? List.of(home())
                         : SettlementBed.humanApproaches(level, home());
                 destination = approaches.stream().filter(p -> safe(level, p))
@@ -103,6 +112,7 @@ public final class HumanChildGoal extends Goal {
         clearRest();
         HumanEntity parent = guardian(level);
         if (now >= chooseAt) {
+            navigation.stopPilotPath();
             int roll = child.getRandom().nextInt(100);
             activity = parent != null && roll < 45 ? Activity.WATCH : roll < 78 ? Activity.PLAY : Activity.WANDER;
             chooseAt = now + 200 + child.getRandom().nextInt(401);
@@ -125,7 +135,7 @@ public final class HumanChildGoal extends Goal {
                 return;
             }
             child.setResidenceActivity("child_following");
-            if (now >= destinationAt || destination == null) {
+            if (now >= destinationAt) {
                 destination = null;
                 for (int attempt = 0; attempt < 4 && destination == null; attempt++) {
                     var spot = around(level, parent.blockPosition(), 3, 96);
@@ -137,7 +147,7 @@ public final class HumanChildGoal extends Goal {
             child.setResidenceActivity(activity == Activity.PLAY ? "child_playing" : "child_wandering");
             if (playmate != null && playmate.isAlive() && child.distanceToSqr(playmate) < 100)
                 child.getLookControl().setLookAt(playmate, 25, 25);
-            if (now >= destinationAt || destination == null) {
+            if (now >= destinationAt) {
                 BlockPos centre = playmate != null && playmate.isAlive()
                         && playmate.blockPosition().distSqr(home()) <= 12 * 12 ? playmate.blockPosition() : home();
                 destination = around(level, centre, activity == Activity.PLAY ? 5 : 9, 16);

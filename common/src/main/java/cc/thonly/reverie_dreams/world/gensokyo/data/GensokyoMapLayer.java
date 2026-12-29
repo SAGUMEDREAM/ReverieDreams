@@ -11,11 +11,17 @@ public final class GensokyoMapLayer {
     private final byte[] bytes;
     private final int[] offsets;
     private final short[] bases;
-    private final Patch patch;
+    private final Overlay patch;
+
+    @FunctionalInterface
+    public interface Overlay {
+        int over(int localX, int localZ, int original);
+    }
 
     /** Replaced cells in one rectangle; {@link GensokyoMapData#NO_SURFACE} leaves the layer's own value. */
-    private record Patch(int x, int z, int width, short[] values) {
-        int over(int cellX, int cellZ, int value) {
+    private record Patch(int x, int z, int width, short[] values) implements Overlay {
+        @Override
+        public int over(int cellX, int cellZ, int value) {
             int column = cellX - x, row = cellZ - z;
             if (column < 0 || column >= width || row < 0 || row >= values.length / width) return value;
             short replacement = values[row * width + column];
@@ -34,7 +40,7 @@ public final class GensokyoMapLayer {
         this.patch = null;
     }
 
-    private GensokyoMapLayer(GensokyoMapLayer source, Patch patch) {
+    private GensokyoMapLayer(GensokyoMapLayer source, Overlay patch) {
         this.pages = source.pages;
         this.layer = source.layer;
         this.width = source.width;
@@ -49,6 +55,12 @@ public final class GensokyoMapLayer {
     public GensokyoMapLayer patched(int x, int z, int width, short[] values) {
         if (patch != null) throw new IllegalStateException("Map layer already patched");
         return new GensokyoMapLayer(this, new Patch(x, z, width, values));
+    }
+
+    /** Derive a read-only view on top of any settlement edits, shared by point and batch reads. */
+    public GensokyoMapLayer overlaid(Overlay overlay) {
+        return new GensokyoMapLayer(this, patch == null ? overlay
+                : (x, z, value) -> overlay.over(x, z, patch.over(x, z, value)));
     }
 
     private int over(int x, int z, int value) {

@@ -25,6 +25,8 @@ public final class HumanEconomy {
     private static final List<HumanCommodity> FOODS = List.of(HumanCommodity.TOFU, HumanCommodity.FISH,
             HumanCommodity.BREAD, HumanCommodity.CARROT, HumanCommodity.RICE, HumanCommodity.SOYBEAN);
     public static final int DECISIONS_PER_TICK = 8;
+    public static final int SEARCH_RADIUS = SettlementGroundNavigation.RESIDENCE_RANGE;
+    private static final int DAY_TICKS = 24_000;
     private static final Map<ServerLevel, Village> VILLAGES = new WeakHashMap<>();
     private final HumanEntity human;
     private long nextDecision, nextRegistration, lastBiology = -1;
@@ -32,7 +34,12 @@ public final class HumanEconomy {
     private int sellerChecks;
     private String activity = "尚未登记";
 
-    record Visit(HumanEconomyData.Quote quote, UUID walker, UUID partner) {}
+    record Visit(HumanEconomyData.Quote quote, UUID walker, UUID partner) {
+        boolean current(Visit mine, Visit theirs, long now) {
+            // A later appointment can have identical terms but owns a different trip.
+            return mine == this && theirs == this && now <= quote.expires();
+        }
+    }
     record Presence(BlockPos position, long seen) {}
     private static final class Village {
         HumanEconomyData data;
@@ -71,13 +78,13 @@ public final class HumanEconomy {
         List<UUID> sellers(BlockPos position, HumanCommodity good) {
             var result = new ArrayList<UUID>();
             int sx = position.getX() >> 5, sz = position.getZ() >> 5;
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
                 var local = this.offers.get(sector(sx + dx, sz + dz));
                 var ids = local == null ? null : local.get(good);
                 if (ids == null || ids.isEmpty()) continue;
                 var iterator = ids.iterator();
                 UUID rotate = iterator.next(); iterator.remove(); ids.add(rotate);
-                for (UUID id : ids) { result.add(id); if (result.size() == 24) return result; }
+                for (UUID id : ids) { result.add(id); if (result.size() == 32) return result; }
             }
             return result;
         }
@@ -92,6 +99,11 @@ public final class HumanEconomy {
                 || this.human.residenceBed() == null || this.human.residenceLeisure() != null
                 || this.human.isTame() || !this.human.isAlive()) return Items.AIR;
         var post = post(this.human);
+        if (this.human.residenceActivity().startsWith("job_") && ready(this.human) && working(this.human)) {
+            var jobData = existing(level);
+            var worker = jobData == null ? null : jobData.account(this.human.getUUID());
+            if (worker != null && !worker.retired()) return toolFor(worker.profession(), this.human.getUUID());
+        }
         if (post == null) return Items.AIR;
         boolean onDuty = switch (this.human.residenceActivity()) {
             case "going_to_post" -> true;
@@ -155,7 +167,8 @@ public final class HumanEconomy {
             this.nextRegistration = now + 200 + Math.floorMod(this.human.getUUID().hashCode(), 100);
             if (!(level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator)) return;
             var structures = generator.prepareAuthoredStructures(level);
-            if (!structures.isDone() || !structures.join().humanResidenceAt(this.human.residenceBed())) return;
+            if (!structures.isDone() || structures.isCompletedExceptionally()
+                    || !structures.join().humanResidenceAt(this.human.residenceBed())) return;
             data = level.getDataStorage().computeIfAbsent(HumanEconomyData.TYPE);
             account = data.enroll(this.human.getUUID(), this.human.residenceBed(), now);
         }
@@ -167,23 +180,26 @@ public final class HumanEconomy {
         }
         if (!village.take(now)) return;
         this.nextDecision = now + 80 + Math.floorMod(this.human.getUUID().hashCode(), 40);
-        this.sellerChecks = 24;
+        this.sellerChecks = 32;
         this.biology(level, data, now);
         if (!ready(this.human)) { this.cancelVisit(); village.observe(this.human, account, null, now); return; }
         BlockPos post = post(this.human);
         village.observe(this.human, account, post, now);
         if (this.visit != null) {
-            if (now > this.visit.quote().expires()) this.cancelVisit();
+            if (now > this.visit.quote().expires() || !working(this.human)) this.cancelVisit();
             else return;
         }
-        if (!working(this.human)) { this.activity = "休息"; return; }
         int nutrition = this.human.getFoodData().getNutrition();
         if (nutrition <= 6) data.relief(this.human.getUUID(), now);
+        if (!working(this.human)) { this.activity = "休息"; return; }
         boolean farmRoutine = this.human.residenceActivity().startsWith("farm_");
         boolean physicalFarmWork = this.human.residenceActivity().equals("farm_working");
+        boolean professionRoutine = this.human.residenceActivity().startsWith("job_");
         boolean atWork = physicalFarmWork || !farmRoutine
+                && !professionRoutine
                 && post != null && this.human.position().distanceToSqr(Vec3.atBottomCenterOf(post)) < 2.25;
-        if (atWork && nutrition > 3 && data.work(this.human.getUUID(), now, !physicalFarmWork)) {
+        // Dedicated goals now own production. Merely standing by a post cannot create goods.
+        if (physicalFarmWork && nutrition > 3 && data.work(this.human.getUUID(), now, false)) {
             this.human.getFoodData().setExhaustionLevel(this.human.getFoodData().getExhaustionLevel() + .5f);
             this.activity = "生产" + account.profession().product().label;
         }
@@ -224,10 +240,34 @@ public final class HumanEconomy {
         else if (atWork) this.activity = "在岗，等待采购或顾客";
     }
 
+    /** Deterministic per-resident daily meal: different food and time each game day, reload-safe. */
+    static HumanCommodity dailyFood(UUID id, long day) {
+        int mixed = id.hashCode() ^ (int) (day * 0x9E3779B1L) ^ (int) (day >>> 32);
+        return FOODS.get(Math.floorMod(mixed, FOODS.size()));
+    }
+
+    static int dailyMealTime(UUID id, long day) {
+        int mixed = id.hashCode() * 31 + (int) day * 17;
+        return Math.floorMod(mixed, DAY_TICKS);
+    }
+
+    private void dailyRation(HumanEconomyData data, long now) {
+        long day = Math.floorDiv(now, (long) DAY_TICKS);
+        int time = (int) Math.floorMod(now, (long) DAY_TICKS);
+        if (time < dailyMealTime(this.human.getUUID(), day)) return;
+        var good = dailyFood(this.human.getUUID(), day);
+        var properties = new ItemStack(good.item()).get(DataComponents.FOOD);
+        if (properties == null || !data.ration(this.human.getUUID(), day)) return;
+        this.human.getFoodData().eat(properties);
+        this.human.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        this.activity = "领取今日口粮：" + good.label;
+    }
+
     private void biology(ServerLevel level, HumanEconomyData data, long now) {
         long elapsed = this.lastBiology < 0 ? 0 : Math.clamp(now - this.lastBiology, 0, 200);
         this.lastBiology = now;
         var food = this.human.getFoodData();
+        this.dailyRation(data, now);
         food.setExhaustionLevel(food.getExhaustionLevel() + elapsed * (this.human.isSleeping() ? .001f : .003f));
         if (food.getNutrition() <= 14) {
             for (var good : FOODS) {
@@ -254,13 +294,16 @@ public final class HumanEconomy {
         HumanEconomyData.Quote quote = null;
         double score = Double.MAX_VALUE;
         int checked = 0;
+        boolean fixedBuyer = SettlementPilotData.hasAssignment(this.human);
         for (UUID id : village.sellers(this.human.blockPosition(), good)) {
-            if (++checked > 4 || this.sellerChecks-- <= 0) break;
             var presence = village.active.get(id);
             if (presence == null || now - presence.seen() > 300 || this.human.getUUID().equals(id)
-                    || !(level.getEntity(id) instanceof HumanEntity seller) || !ready(seller)
+                    || !withinSearchRange(this.human.blockPosition(), presence.position())) continue;
+            if (++checked > 8 || this.sellerChecks-- <= 0) break;
+            if (!(level.getEntity(id) instanceof HumanEntity seller) || !ready(seller)
                     || seller.economy().visit != null || !working(seller)
-                    || this.human.distanceToSqr(seller) > 48 * 48) continue;
+                    || !withinSearchRange(this.human.blockPosition(), seller.blockPosition())
+                    || fixedBuyer && SettlementPilotData.hasAssignment(seller) && !canHandoff(this.human, seller)) continue;
             var candidate = data.quote(id, this.human.getUUID(), good, nutrition, now);
             if (candidate == null) continue;
             var buyerAccount = data.account(this.human.getUUID());
@@ -272,17 +315,20 @@ public final class HumanEconomy {
         }
         if (best == null) return false;
         if (canHandoff(this.human, best)) {
-            this.complete(level, best, quote, now); return true;
+            this.settle(level, best, quote, now); return true;
         }
         HumanEntity walker = this.human;
         HumanEntity partner = best;
-        if (SettlementPilotData.hasAssignment(this.human)) {
-            if (SettlementPilotData.hasAssignment(best)) return false;
+        if (fixedBuyer) {
             walker = best; partner = this.human;
         }
         this.beginVisit(new Visit(quote, walker.getUUID(), partner.getUUID()), best);
         this.activity = "采购" + good.label; best.economy().activity = "接待居民采购";
         return true;
+    }
+
+    static boolean withinSearchRange(BlockPos buyer, BlockPos seller) {
+        return buyer.distSqr(seller) <= SEARCH_RADIUS * SEARCH_RADIUS;
     }
 
     void beginVisit(Visit visit, HumanEntity partner) {
@@ -291,6 +337,12 @@ public final class HumanEconomy {
     }
 
     void complete(ServerLevel level, HumanEntity partner, HumanEconomyData.Quote quote, long now) {
+        if (this.visit == null || this.visit.quote() != quote
+                || !this.visit.current(this.visit, partner.economy().visit, now)) return;
+        this.settle(level, partner, quote, now);
+    }
+
+    private void settle(ServerLevel level, HumanEntity partner, HumanEconomyData.Quote quote, long now) {
         var data = existing(level);
         if (data == null || !ready(this.human) || !ready(partner) || !working(this.human) || !working(partner)
                 || !canHandoff(this.human, partner)) return;

@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
-import cc.thonly.reverie_dreams.server.dialog.DialogBuilder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -8,7 +7,6 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 /** Menus are disposable. Persistent facts and quest mutations live in the book. */
@@ -33,17 +31,17 @@ final class ResidentDialogueSession {
         var options = node.options().stream().filter(option -> option.when().map(condition -> condition.test(context)).orElse(true)).toList();
         var session = new Session(UUID.randomUUID(), entity, definition, nodeId, player.level().getServer().getTickCount() + 600, options);
         sessions.put(player.getUUID(), session);
-        DialogBuilder.builder(builder -> {
-            builder.key(ResidentPrototype.ACTION);
-            builder.common(common -> { common.title(node.speaker().isEmpty() ? definition.name() : node.speaker()).setPause(false); common.addTextBody(node.text(), 300); });
-            builder.actions(buttons -> {
-                for (int index = 0; index < options.size(); index++) {
-                    var payload = new CompoundTag(); payload.putBoolean("graph", true); payload.putString("session", session.token.toString()); payload.putInt("choice", index);
-                    buttons.addButton(Component.literal(options.get(index).label()), Optional.of(buttons.actionBuilder().customAction(ResidentPrototype.ACTION, payload)));
-                }
-                buttons.addButton(Component.literal("关闭"), Optional.empty());
-            });
-        }).get().buildOrThrow().open(player);
+        var layout = new ResidentDialogLayout(Component.literal(node.speaker().isEmpty() ? definition.name() : node.speaker()));
+        layout.singleColumn();
+        layout.speech(Component.literal(node.text()));
+        for (int index = 0; index < options.size(); index++) {
+            var payload = new CompoundTag();
+            payload.putBoolean("graph", true);
+            payload.putString("session", session.token.toString());
+            payload.putInt("choice", index);
+            layout.choice(Component.literal(options.get(index).label()), payload);
+        }
+        layout.open(player);
     }
     void handle(ServerPlayer player, CompoundTag tag) {
         var session = sessions.get(player.getUUID());

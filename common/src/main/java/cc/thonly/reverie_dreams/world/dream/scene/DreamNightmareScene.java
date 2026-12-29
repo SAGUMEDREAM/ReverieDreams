@@ -19,7 +19,7 @@ public final class DreamNightmareScene {
     private final Map<BlockPos,ResourceKey<LootTable>> chests=new LinkedHashMap<>();
     public static DreamScene create(long seed){return new DreamNightmareScene().build(seed);}
     private DreamScene build(long seed) {
-        var shape=DreamIslandShape.forScene("archive_ruin_memory",seed);
+        var shape=DreamIslandShape.forScene("nightmare_sealed_court",seed);
         var stone=Blocks.DEEPSLATE.defaultBlockState();var brick=Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
         for(int x=shape.minX();x<=shape.maxX();x++)for(int z=shape.minZ();z<=shape.maxZ();z++) {
             if(!shape.contains(x,z))continue;
@@ -33,9 +33,31 @@ public final class DreamNightmareScene {
         for(int z:new int[]{-12,12})fill(-12,1,z,12,3,z,brick);
         fill(12,1,-12,12,3,12,brick);
         fill(-12,1,-12,-12,3,-4,brick);fill(-12,1,4,-12,3,12,brick);
-        for(int x:new int[]{-9,9})for(int z:new int[]{-8,8})fill(x,1,z,x,7,z,Blocks.BONE_BLOCK.defaultBlockState());
-        fill(-9,7,-8,9,7,-8,Blocks.BONE_BLOCK.defaultBlockState());
-        fill(-9,7,8,-3,7,8,Blocks.BONE_BLOCK.defaultBlockState());fill(3,7,8,9,7,8,Blocks.BONE_BLOCK.defaultBlockState());
+        var court = new DreamCarpentry(blocks);
+        for (int z : new int[]{-10,10}) {
+            court.frame(-10,10,z-2,z+2,0,6,Blocks.POLISHED_BASALT);
+            court.roof(0,7,z,13,4,false);
+            for (int x : new int[]{-5,0,5}) {
+                court.pillar(x,z*4/5,0,6,Blocks.POLISHED_BASALT);
+                court.pendant(x+1,6,z*4/5,Blocks.SEA_LANTERN);
+            }
+        }
+        // A shattered eclipse rising behind the altar. Cut away the upper-left arc.
+        for(int y=0;y<=22;y++)for(int z=-11;z<=11;z++) {
+            double r=Math.hypot(y-11,z);
+            if(r<8 || r>11 || y>16 && z< -4 && z> -9)continue;
+            court.fill(11,y,z,13,y,z,Blocks.POLISHED_BLACKSTONE_BRICKS);
+            court.put(10,y,z,r<9 ? Blocks.CRYING_OBSIDIAN : r>10 ? Blocks.BONE_BLOCK : Blocks.OBSIDIAN);
+            if(r>=9 && r<=10 && (z==0 || y==11))court.put(10,y,z,Blocks.SEA_LANTERN);
+        }
+        for(int z:new int[]{-5,5}) {
+            court.fill(7,0,z,7,8,z,Blocks.POLISHED_BASALT);
+            court.fill(6,8,z,8,8,z,Blocks.CHISELED_POLISHED_BLACKSTONE);
+            court.fill(7,9,z,7,10,z,Blocks.PEARLESCENT_FROGLIGHT);
+            court.put(7,11,z,Blocks.POLISHED_BLACKSTONE_BRICK_SLAB);
+        }
+        court.frame(-14,-11,-4,4,0,6,Blocks.POLISHED_BASALT);
+        court.roof(-13,7,0,4,6,false);
         for(int x:new int[]{-5,5})for(int z:new int[]{-7,5})fill(x,1,z,x,3,z+2,brick);
         fill(1,1,-2,1,1,2,Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.EAST));
         fill(2,0,-2,2,1,2,brick);

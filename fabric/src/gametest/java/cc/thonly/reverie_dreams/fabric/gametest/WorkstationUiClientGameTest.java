@@ -34,7 +34,6 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.ContainerInput;
@@ -68,15 +67,18 @@ public final class WorkstationUiClientGameTest implements FabricClientGameTest {
             reload.join();
             require(context.computeOnClient(client -> net.minecraft.client.resources.language.I18n.exists("gui.reverie_dreams.kitchen.start")),
                     "Generated Chinese translations are loaded");
-            this.testKitchen(context, world);
-            this.testAltar(context, world);
+            if (!Boolean.getBoolean("reverie.workstation.strengthOnly")) {
+                this.testKitchen(context, world);
+                this.testAltar(context, world);
+            }
             this.testStrength(context, world);
+            if (Boolean.getBoolean("reverie.workstation.checkJei")) JeiProbe.check(context);
         } catch (IOException e) {
             throw new AssertionError("Cannot save workstation screenshots", e);
         } finally {
             this.closeWorld(context, world);
         }
-        System.out.println("WORKSTATION_UI_CLIENT_GAMETEST_PASS: six pages, kitchen pagination and submission, altar guidance, strength preview and claim");
+        System.out.println("WORKSTATION_UI_CLIENT_GAMETEST_PASS: strength preview, claim, detach and recipe view");
     }
 
     private void testKitchen(ClientGameTestContext context, TestSingleplayerContext world) throws IOException {
@@ -187,11 +189,14 @@ public final class WorkstationUiClientGameTest implements FabricClientGameTest {
         var strength = world.getServer().computeOnServer(server -> {
             var player = server.getPlayerList().getPlayers().getFirst();
             var level = server.overworld();
+            player.giveExperienceLevels(5);
             var pos = player.blockPosition().offset(-3, 0, 3);
             level.setBlockAndUpdate(pos, RDBlocks.STRENGTH_TABLE.asBlock().defaultBlockState());
             var entity = (StrengthenTableBlockEntity) level.getBlockEntity(pos);
             require(entity != null, "Strength table entity exists");
-            var item = BuiltInRegistries.ITEM.stream().filter(value -> value instanceof DanmakuItem).findFirst().orElseThrow();
+            var item = RecipeManager.STRENGTH_TABLE.values().stream()
+                    .filter(r -> r.getOffItem().getItem() == RDItems.SPEED_FEATHER.asItem())
+                    .findFirst().orElseThrow().getMainItem().getItem();
             entity.getInventory().setItem(0, item.getDefaultInstance());
             entity.getInventory().setItem(1, RDItems.SPEED_FEATHER.createStack());
             var gui = new StrengthTableGui(player, entity, false);
@@ -217,13 +222,71 @@ public final class WorkstationUiClientGameTest implements FabricClientGameTest {
             require(entity.getInventory().isEmpty() && expected != null && expected.equals(
                     player.getInventory().getItem(0).get(properties)),
                     "Strength applies the previewed properties and grants the result to the player");
-            var item = BuiltInRegistries.ITEM.stream().filter(value -> value instanceof DanmakuItem).findFirst().orElseThrow();
-            var recipe = RecipeManager.STRENGTH_TABLE.getMatches(List.of(IngredientStack.of(item),
-                    IngredientStack.of(RDItems.SPEED_FEATHER.createStack()))).getFirst();
+            var recipe = RecipeManager.STRENGTH_TABLE.values().stream()
+                    .filter(r -> r.getOffItem().getItem() == Items.SHEARS).findFirst().orElseThrow();
+            entity.getInventory().setItem(0, recipe.getMainItem().build());
+            entity.getInventory().setItem(1, recipe.getOffItem().build());
+            strength.onTick();
+            require(strength.getGuiElement(7).getItemStack().getItem() instanceof DanmakuItem,
+                    "Detach previews the returned ammunition");
+        });
+        capture(context, "strength-detach", "\ub004", 1);
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var recipe = RecipeManager.STRENGTH_TABLE.values().stream()
+                    .filter(r -> r.getOffItem().getItem() == Items.SHEARS).findFirst().orElseThrow();
             require(new StrengthTableDisplayView(player,
                     RecipeKeyEntry.of(fixture("upgrade"), recipe), null).open(), "Strength recipe opens");
         });
         capture(context, "strength-recipe", "\ue009", 1);
+        context.runOnClient(client -> {
+            var ammo = RecipeManager.STRENGTH_TABLE.values().stream()
+                    .filter(r -> r.getOffItem().getItem() == Items.SHEARS).findFirst().orElseThrow()
+                    .getMainItem().build().get(RDDataComponentTypes.BOUND_DANMAKU.value()).create();
+            ammo.setDamageValue(ammo.getMaxDamage());
+            var lines = ammo.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(client.level), client.player,
+                    net.minecraft.world.item.TooltipFlag.NORMAL);
+            require(lines.stream().anyMatch(line -> line.getString().contains("弹幕耗尽"))
+                    && lines.stream().anyMatch(line -> line.getString().contains("15%")), "Localized exhausted ammo tooltip");
+        });
+    }
+
+    // Optional test-only JEI entrypoint. The regular workstation suite does not require JEI.
+    public static final class JeiProbe implements mezz.jei.api.IModPlugin {
+        private static volatile mezz.jei.api.runtime.IJeiRuntime runtime;
+
+        @Override
+        public Identifier getPluginUid() {
+            return fixture("strength_viewer");
+        }
+
+        @Override
+        public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime available) {
+            runtime = available;
+        }
+
+        @Override
+        public void onRuntimeUnavailable() {
+            runtime = null;
+        }
+
+        static void check(ClientGameTestContext context) throws IOException {
+            context.waitFor(client -> runtime != null, 600);
+            context.runOnClient(client -> {
+                var manager = runtime.getRecipeManager();
+                var type = cc.thonly.reverie_dreams.compat.jei.JeiRecipeTypes.STRENGTH_TABLE;
+                var rows = manager.createRecipeLookup(type).get().toList();
+                var detach = rows.stream().filter(row -> row.getOffItem().getItem() == Items.SHEARS).findFirst().orElseThrow();
+                var clear = rows.stream().filter(row -> row.getOffItem().getItem() == Items.MILK_BUCKET).findFirst().orElseThrow();
+                System.out.println("JEI strength rows " + rows.size());
+                runtime.getRecipesGui().showRecipes(manager.getRecipeCategory(type), List.of(detach, clear), List.of());
+            });
+            context.waitFor(client -> client.screen != null && client.screen.getClass().getName().startsWith("mezz.jei."), 200);
+            context.waitTicks(8);
+            var image = context.takeScreenshot("strength-jei");
+            var output = System.getProperty("reverie.npcUiClientTest.output");
+            if (output != null) Files.copy(image, Path.of(output, "screenshots", "strength-jei.png"), StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 
     private static Identifier fixture(String name) {

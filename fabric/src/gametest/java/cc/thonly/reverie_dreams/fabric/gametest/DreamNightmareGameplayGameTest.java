@@ -5,7 +5,10 @@ import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
+import cc.thonly.reverie_dreams.world.dream.DreamArchipelagoLayout;
 import cc.thonly.reverie_dreams.world.dream.DreamChestLoot;
+import cc.thonly.reverie_dreams.world.dream.DreamRewards;
+import cc.thonly.reverie_dreams.world.dream.DreamRouteTravel;
 import cc.thonly.reverie_dreams.world.dream.DreamStepState;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -74,9 +77,11 @@ public final class DreamNightmareGameplayGameTest {
                     h.assertTrue(guards.size()==1,"first node wakes one local guardian, actual tracked entities="+guards.size());
                     var guardian=guards.getFirst();guardian.setNoAi(true);
                     BlockPos second=node.east(3);dream.setBlock(second,RDBlocks.NIGHTMARE_KNOT.defaultBlockState(),3);
-                    // Actual survival destruction removes the block before calling playerDestroy.
-                    var old=dream.getBlockState(second);dream.removeBlock(second,false);
-                    old.getBlock().playerDestroy(dream,b,second,old,null,new ItemStack(Items.IRON_PICKAXE));
+                    travel(b,dream,second.south(2));
+                    b.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_PICKAXE));
+                    h.assertTrue(b.hasCorrectToolForDrops(dream.getBlockState(second))
+                                    && b.gameMode.destroyBlock(second) && dream.getBlockState(second).isAir(),
+                            "a survival iron pickaxe breaks the knot through the real harvest check");
                     h.assertTrue(count(b,RDItems.NIGHTMARE_CRYSTAL.asItem())==1&&dream.getEntitiesOfClass(NightmareGuardian.class,area).size()==1,"mining grants one material and nearby events share the existing sentry");
                     BlockPos chestPos=node.east(8);dream.setBlock(chestPos,Blocks.CHEST.defaultBlockState(),3);
                     var chest=(ChestBlockEntity)dream.getBlockEntity(chestPos);chest.setLootTable(DreamChestLoot.NIGHTMARE,91);
@@ -90,10 +95,71 @@ public final class DreamNightmareGameplayGameTest {
                     var restored=(ChestBlockEntity)BlockEntity.loadStatic(chestPos,dream.getBlockState(chestPos),saved,dream.registryAccess());
                     h.assertTrue(restored!=null&&restored.getLootTable()==null&&contents(restored,RDItems.NIGHTMARE_CRYSTAL.asItem())==2,"real container reload preserves spent seal and contents");
                     verifyCycle(h,dream,a,b,guardian,area);
+                    verifyInfusion(h,dream,a,b,node);
                     cleanup.run();h.succeed();
                 } catch(Throwable error){cleanup.run();throw error;}
             });
         } catch(Throwable error){cleanup.run();throw error;}
+    }
+
+    private static void verifyInfusion(GameTestHelper h, ServerLevel level, ServerPlayer opener, ServerPlayer visitor, BlockPos start) {
+        var bench = start.west(2);
+        level.setBlock(bench, Blocks.SMITHING_TABLE.defaultBlockState(), 3);
+        for (var player : new ServerPlayer[]{visitor, opener}) {
+            travel(player, level, start);
+            player.setOnGround(true);
+            player.setShiftKeyDown(true);
+            player.setItemInHand(InteractionHand.OFF_HAND, RDItems.NIGHTMARE_CRYSTAL.toStack(4));
+            player.setItemInHand(InteractionHand.MAIN_HAND, RDItems.DREAM_SPOOL.toStack());
+            DreamRewards.interact(player, InteractionHand.MAIN_HAND, bench, Direction.UP);
+        }
+        h.assertTrue(!DreamRewards.enhanced(visitor.getMainHandItem()) && visitor.getOffhandItem().getCount() == 4,
+                "an uninitiated player cannot spend a crystal");
+        var spool = opener.getMainHandItem();
+        DreamRewards.interact(opener, InteractionHand.MAIN_HAND, bench, Direction.UP);
+        h.assertTrue(DreamRewards.enhanced(spool) && opener.getOffhandItem().getCount() == 3,
+                "one seal unlocks infusion and repeat use cannot spend a second crystal");
+        for (BlockPos p : new BlockPos[]{start, start.south()}) {
+            level.setBlock(p.below(), RDBlocks.DREAM_STONE_BRICK.block().defaultBlockState(), 3);
+            h.assertTrue(DreamRouteTravel.bind(opener, spool, p.below()) && p.equals(DreamRouteTravel.anchor(spool)),
+                    "twin shuttle binds an independent camp");
+            DreamRouteTravel.selectOtherCamp(opener, spool);
+        }
+        h.assertTrue(start.equals(DreamRouteTravel.anchor(spool)),"cycling twice restores the original camp");
+        for (var tool : new ItemStack[]{RDItems.DREAM_MIRROR.toStack(), RDItems.DREAM_COCOON.toStack(), RDItems.DREAM_STEP.toStack()}) {
+            opener.setItemInHand(InteractionHand.MAIN_HAND, tool);
+            DreamRewards.interact(opener, InteractionHand.MAIN_HAND, bench, Direction.UP);
+            h.assertTrue(DreamRewards.enhanced(tool), "each tool accepts a seal");
+        }
+        h.assertTrue(opener.getOffhandItem().isEmpty(), "four distinct infusions cost four crystals");
+        var knot = opener.getMainHandItem();
+        travel(opener,level,start.above(5));
+        opener.setOnGround(false);
+        opener.setShiftKeyDown(false);
+        opener.fallDistance = 5;
+        var origin = opener.position();
+        h.assertTrue(knot.getItem().use(level,opener,InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS_SERVER,
+                "an infused knot can take its ordinary step");
+        opener.setPos(origin.add(1, 0, 0));
+        opener.setShiftKeyDown(true);
+        opener.getCooldowns().removeCooldown(opener.getCooldowns().getCooldownGroup(knot));
+        h.assertTrue(knot.getItem().use(level,opener,InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS_SERVER
+                && opener.position().distanceToSqr(origin) < .01 && opener.fallDistance == 5,
+                "the echo retraces one step and preserves fall distance");
+        opener.getCooldowns().removeCooldown(opener.getCooldowns().getCooldownGroup(knot));
+        h.assertTrue(knot.getItem().use(level,opener,InteractionHand.MAIN_HAND) == InteractionResult.FAIL,
+                "the retraced step cannot be used again before landing");
+        var station = DreamArchipelagoLayout.stationLanding(0, 0);
+        level.getChunkAt(station);
+        for (var player : new ServerPlayer[]{visitor, opener}) {
+            travel(player, level, station);
+            player.setShiftKeyDown(true);
+            player.setItemInHand(InteractionHand.MAIN_HAND, RDItems.DREAM_COCOON.toStack());
+            var result = DreamRewards.interact(player, InteractionHand.MAIN_HAND, station.below(), Direction.UP);
+            h.assertTrue(result == (player == opener ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL)
+                            && player.level() == level && player.getMainHandItem().getCount() == 1,
+                    "only an initiated traveler receives the duel invitation, without transport or consumption");
+        }
     }
 
     private static void verifyUpgradeAndSharedUse(GameTestHelper h,ServerPlayer player,ServerLevel level,BlockPos air) {

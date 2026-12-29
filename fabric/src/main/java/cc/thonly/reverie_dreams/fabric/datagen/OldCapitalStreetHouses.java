@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseSet2Blocks;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopDeskBlock;
 import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.*;
@@ -60,8 +62,8 @@ final class OldCapitalStreetHouses {
         }
         for(int x=2;x<=building.width-3;x++) {
             building.set(x,4,2,Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));
-            building.set(x,4,1,RDBlocks.KAWARA_TILES_STAIRS.asBlock().defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH));
-            building.set(x,4,3,RDBlocks.KAWARA_TILES.asBlock());
+            building.set(x,4,1,Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH));
+            building.set(x,4,3,Blocks.DEEPSLATE_TILES);
         }
         for(int x:new int[]{c-3,c+3}) {
             building.set(x,1,3,Blocks.AIR);building.set(x,2,3,Blocks.AIR);
@@ -71,8 +73,8 @@ final class OldCapitalStreetHouses {
             case "house" -> {
                 building.workshop(4,1,3,WorkshopKind.SHOP_BENCH);
                 building.set(building.width-5,1,3,Blocks.POTTED_FERN);
-                building.workshop(4,1,9,WorkshopKind.FUMIZUKUE);
-                building.workshop(4,2,9,WorkshopKind.SUZURI);
+                building.set(4,1,9,RDJapaneseSet2Blocks.get(WorkshopKind.FUMIZUKUE).asBlock().defaultBlockState()
+                        .setValue(WorkshopDeskBlock.ACCESSORY, WorkshopDeskBlock.Accessory.INKSTONE));
             }
             case "residence" -> {
                 building.workshop(4,1,3,WorkshopKind.FLOWER_VASE);
@@ -113,7 +115,8 @@ final class OldCapitalStreetHouses {
                 for(int x=4;x<=7;x++)building.workshop(x,1,2,WorkshopKind.CONNECTED_COUNTER);
                 building.workshop(4,2,2,WorkshopKind.INGREDIENT_BASKET);
                 building.workshop(7,2,2,WorkshopKind.BOOK_STACK);
-                for(int x=building.width-8;x<=building.width-5;x++)building.workshop(x,1,2,WorkshopKind.MERCHANDISE_SHELF);
+                // Keep all four north-facing shelves clear of the banner post at width - 5.
+                for(int x=building.width-9;x<=building.width-6;x++)building.workshop(x,1,2,WorkshopKind.MERCHANDISE_SHELF);
             }
             case "longhouse" -> {
                 // Two additional room doors open onto the common gallery.

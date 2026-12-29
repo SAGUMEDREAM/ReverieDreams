@@ -30,10 +30,10 @@ public final class LunarFirstPersonRenderer {
 
     // Points on each gun's dyeItem model: the rear grip, fore-end and exposed magazine.
     // All five gun models share the first-person display transform (Y 180°, Y offset 6.5).
-    private record GunPose(float scale, float height, float depth,
-                           float gripY, float gripZ, float supportY, float supportZ,
-                           float magazineY, float magazineZ) {
-        static GunPose forWeapon(LunarWeaponType type) {
+    public record GunPose(float scale, float height, float depth,
+                          float gripY, float gripZ, float supportY, float supportZ,
+                          float magazineY, float magazineZ) {
+        public static GunPose forWeapon(LunarWeaponType type) {
             return switch (type) {
                 case RIFLE -> RIFLE_POSE;
                 case PISTOL -> PISTOL_POSE;

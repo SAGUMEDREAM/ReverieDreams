@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.mixin.server;
 
 import cc.thonly.reverie_dreams.world.gensokyo.BoundaryActionContext;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoBoundary;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaProtection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,7 +33,7 @@ public abstract class ServerPlayerGameModeBoundaryMixin {
 
     @Inject(method = "destroyBlock", at = @At("HEAD"), cancellable = true)
     private void reverie_dream$protectGensokyoDestroy(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
-        if (GensokyoBoundary.isOutsideMap(this.level, pos)) {
+        if (ArenaProtection.isArena(this.level) || GensokyoBoundary.isOutsideMap(this.level, pos)) {
             cir.setReturnValue(false);
             return;
         }
@@ -49,7 +50,7 @@ public abstract class ServerPlayerGameModeBoundaryMixin {
             ServerPlayer player, Level level, ItemStack stack, InteractionHand hand,
             CallbackInfoReturnable<InteractionResult> cir
     ) {
-        BoundaryActionContext.enter();
+        BoundaryActionContext.enterUse(stack);
     }
 
     @Inject(method = "useItem", at = @At("RETURN"))
@@ -67,12 +68,12 @@ public abstract class ServerPlayerGameModeBoundaryMixin {
     ) {
         BlockPos clicked = hit.getBlockPos();
         BlockPos placement = clicked.relative(hit.getDirection());
-        if (GensokyoBoundary.isOutsideMap(this.level, clicked)
+        if (ArenaProtection.blockedInteraction(this.level, clicked, stack) || GensokyoBoundary.isOutsideMap(this.level, clicked)
                 || GensokyoBoundary.isOutsideMap(this.level, placement)) {
             cir.setReturnValue(InteractionResult.FAIL);
             return;
         }
-        BoundaryActionContext.enter();
+        BoundaryActionContext.enterUse(stack);
     }
 
     @Inject(method = "useItemOn", at = @At("RETURN"))

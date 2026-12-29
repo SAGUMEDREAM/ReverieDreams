@@ -13,5 +13,8 @@
   "message.reverie_dreams.danmaku_table.inventory_full": "物品栏空间不足。",
   "message.reverie_dreams.danmaku_table.no_recipe": "没有匹配配方。",
   "message.reverie_dreams.danmaku_table.unsupported_output": "此结果尚未移植。",
-  "message.reverie_dreams.danmaku_table.unavailable": "当前无法使用此工作台。"
+  "message.reverie_dreams.danmaku_table.unavailable": "当前无法使用此工作台。",
+  "item.reverie_dreams.danmaku_shape_blueprint": "彈幕形狀圖紙",
+  "item.reverie_dreams.danmaku_trajectory_template": "彈幕軌跡範本",
+  "message.reverie_dreams.danmaku_table.insufficient_levels": "經驗等級不足。"
 }

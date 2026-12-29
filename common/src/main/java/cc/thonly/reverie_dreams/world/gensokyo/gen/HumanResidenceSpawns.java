@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-/** Generated residential plots and authored farmsteads; fixed landmarks remain unpopulated. */
+/** Generated homes and explicitly residential authored plots. Guest beds stay unassigned. */
 public final class HumanResidenceSpawns {
     private HumanResidenceSpawns() {}
 
@@ -32,6 +32,14 @@ public final class HumanResidenceSpawns {
                 || !anchor.template().getPath().startsWith("gensokyo/human_village_")) return false;
         if (isFarmhouse(anchor)) return true;
         String id = anchor.id().getPath();
+        // These landmarks retain living quarters for the households on the original plots.
+        switch (id) {
+            case "human_village_indigo_works", "human_village_gentouza",
+                 "human_village_apothecary", "human_village_festival_square",
+                 "human_village_wagasa", "human_village_bell_tower" -> {
+                return anchor.template().getPath().equals("gensokyo/" + id);
+            }
+        }
         return id.startsWith("human_village_lot_") || id.startsWith("human_village_infill_")
                 || id.startsWith("human_village_quarter_");
     }

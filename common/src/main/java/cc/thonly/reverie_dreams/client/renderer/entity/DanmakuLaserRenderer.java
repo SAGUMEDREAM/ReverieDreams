@@ -47,6 +47,8 @@ public class DanmakuLaserRenderer extends EntityRenderer<DanmakuLaserEntity, Dan
         state.beamLength = entity.getBeamLength();
         state.beamWidth = entity.getBeamWidth();
         state.active = entity.getState() == DanmakuLaserEntity.STATE_ACTIVE;
+        state.remaining = entity.visualDeadline() == 0 ? 20 : Math.max(0,
+                entity.visualDeadline() - entity.level().getGameTime() - partialTick);
         state.traveling = entity.hasMovingBeamArt();
         var dye = entity.getDisplayItem().get(DataComponents.DYED_COLOR);
         state.color = dye == null ? DEFAULT_COLOR : dye.rgb();
@@ -66,14 +68,37 @@ public class DanmakuLaserRenderer extends EntityRenderer<DanmakuLaserEntity, Dan
             matrices.popPose();
             return;
         }
-        float radius = state.beamWidth * (state.active ? 0.5f : 0.11f);
+        float radius = state.beamWidth * .5f;
         float length = state.beamLength;
         int color = state.color;
         boolean active = state.active;
+        float remaining = state.remaining;
+        float age = state.ageInTicks;
         nodeCollector.submitCustomGeometry(matrices, RenderTypes.lightning(), (pose, vertices) -> {
-            prism(pose, vertices, radius, length, color, active ? 170 : 155);
             if (active) {
-                prism(pose, vertices, radius * 0.37f, length, 0xFFFFFF, 255);
+                // Keep the damaging width visible until the very last active tick.
+                prism(pose, vertices, radius, length, color, 125);
+                prism(pose, vertices, radius * .37f * Math.clamp(remaining / 3, .15f, 1), length, 0xffffff, 255);
+                float stride = Math.max(3, length / 64);
+                for (float z = age * .55f % stride; z < length; z += stride) {
+                    band(pose, vertices, radius, z, Math.min(z + .38f, length), 0xffffff, 90);
+                }
+            } else {
+                float thickness = Math.min(.03f, radius * .15f);
+                int guide = color == DEFAULT_COLOR || color == 0xffffff ? 0xffb449 : color;
+                for (int sign = -1; sign <= 1; sign += 2) {
+                    float x = radius * sign;
+                    strip(pose, vertices, x - thickness, x + thickness, 0, length, guide, 176);
+                }
+                float gap = .52f * Math.clamp((remaining - 3) / 9, 0, 1);
+                int warning = remaining < 3 && cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions.current().flashes
+                        ? 0xffffff : guide;
+                float stride = Math.max(1, length / 96);
+                for (float z = 0; z < length; z += stride) {
+                    strip(pose, vertices, -thickness, thickness, z, Math.min(length, z + stride * (1 - gap)), warning, 230);
+                }
+                // Edge-on views still see a warning.
+                prism(pose, vertices, thickness * .65f, length, warning, 55);
             }
         });
         matrices.popPose();
@@ -114,18 +139,20 @@ public class DanmakuLaserRenderer extends EntityRenderer<DanmakuLaserEntity, Dan
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, nx, ny, 0);
     }
 
+    private static void strip(PoseStack.Pose pose, VertexConsumer vertices, float left, float right, float from, float to, int color, int alpha) {
+        // Lightning culls back faces. Show the same warning from above and below.
+        vertex(pose, vertices, left, 0, from, color, alpha);
+        vertex(pose, vertices, left, 0, to, color, alpha);
+        vertex(pose, vertices, right, 0, to, color, alpha);
+        vertex(pose, vertices, right, 0, from, color, alpha);
+        vertex(pose, vertices, left, 0, from, color, alpha);
+        vertex(pose, vertices, right, 0, from, color, alpha);
+        vertex(pose, vertices, right, 0, to, color, alpha);
+        vertex(pose, vertices, left, 0, to, color, alpha);
+    }
+
     private static void prism(PoseStack.Pose pose, VertexConsumer vertices, float r, float length, int color, int alpha) {
-        for (int side = 0; side < 4; side++) {
-            float x = side == 0 || side == 3 ? -r : r;
-            float y = side < 2 ? -r : r;
-            int next = (side + 1) & 3;
-            float nx = next == 0 || next == 3 ? -r : r;
-            float ny = next < 2 ? -r : r;
-            vertex(pose, vertices, x, y, 0, color, alpha);
-            vertex(pose, vertices, nx, ny, 0, color, alpha);
-            vertex(pose, vertices, nx, ny, length, color, alpha);
-            vertex(pose, vertices, x, y, length, color, alpha);
-        }
+        band(pose, vertices, r, 0, length, color, alpha);
         vertex(pose, vertices, -r, r, 0, color, alpha);
         vertex(pose, vertices, r, r, 0, color, alpha);
         vertex(pose, vertices, r, -r, 0, color, alpha);
@@ -134,6 +161,20 @@ public class DanmakuLaserRenderer extends EntityRenderer<DanmakuLaserEntity, Dan
         vertex(pose, vertices, r, -r, length, color, alpha);
         vertex(pose, vertices, r, r, length, color, alpha);
         vertex(pose, vertices, -r, r, length, color, alpha);
+    }
+
+    private static void band(PoseStack.Pose pose, VertexConsumer vertices, float r, float start, float length, int color, int alpha) {
+        for (int side = 0; side < 4; side++) {
+            float x = side == 0 || side == 3 ? -r : r;
+            float y = side < 2 ? -r : r;
+            int next = (side + 1) & 3;
+            float nx = next == 0 || next == 3 ? -r : r;
+            float ny = next < 2 ? -r : r;
+            vertex(pose, vertices, x, y, start, color, alpha);
+            vertex(pose, vertices, nx, ny, start, color, alpha);
+            vertex(pose, vertices, nx, ny, length, color, alpha);
+            vertex(pose, vertices, x, y, length, color, alpha);
+        }
     }
 
     private static void vertex(PoseStack.Pose pose, VertexConsumer vertices, float x, float y, float z, int color, int alpha) {

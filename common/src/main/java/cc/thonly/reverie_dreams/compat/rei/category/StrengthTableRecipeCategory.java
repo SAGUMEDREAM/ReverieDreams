@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.compat.rei.category;
 
+import cc.thonly.reverie_dreams.recipe.view.StrengthTablePreview;
 import cc.thonly.reverie_dreams.compat.rei.REICategoryIdentifiers;
 import cc.thonly.reverie_dreams.compat.rei.display.StrengthTableDisplay;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
@@ -25,7 +26,7 @@ public class StrengthTableRecipeCategory implements DisplayCategory<StrengthTabl
 
         int slotSize = 18;
 
-        int width = 116;
+        int width = 136;
         int height = 27;
 
         int xOffset = startX + (bounds.getWidth() - width) / 2;
@@ -67,12 +68,21 @@ public class StrengthTableRecipeCategory implements DisplayCategory<StrengthTabl
                 .entries(display.getOutputEntries().get(0))
                 .markOutput());
 
+        if (display.getOutputEntries().size() > 1) {
+            widgets.add(Widgets.createSlot(new Rectangle(xOffset + 96, centerY, slotSize, slotSize))
+                    .entries(display.getOutputEntries().get(1)).markOutput());
+        }
+        var cost = StrengthTablePreview.of(display.getRecipe()).costIcon();
+        if (!cost.isEmpty()) {
+            widgets.add(Widgets.createSlot(new Rectangle(xOffset + 118, centerY, slotSize, slotSize))
+                    .entry(EntryStacks.of(cost)).disableBackground());
+        }
         return widgets;
     }
 
     @Override
     public int getDisplayWidth(StrengthTableDisplay display) {
-        return 116 + 18;
+        return 136 + 18;
     }
 
     @Override

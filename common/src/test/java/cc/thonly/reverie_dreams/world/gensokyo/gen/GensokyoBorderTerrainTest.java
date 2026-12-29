@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.world.gensokyo.GensokyoBoundaryCollision;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoBorderTerrain.HiganPlant;
 import org.junit.jupiter.api.Test;
 import java.util.HashSet;
 import java.util.List;
@@ -25,15 +26,18 @@ class GensokyoBorderTerrainTest {
         var seam = t.sample(-1, 5200);
         assertEquals(667, seam.visibleY());
         assertEquals(666, seam.groundY());
-        assertEquals("minecraft:poppy", seam.flower());
+        assertEquals("minecraft:short_grass", seam.flower());
+        assertEquals("minecraft:poppy", t.sample(1540, -1).flower());
+        assertEquals("reverie_dreams:red_spider_lily", t.sample(-1, 175).flower());
+        assertEquals("reverie_dreams:red_spider_lily", t.sample(-128, -128).flower());
+        assertNull(t.sample(1540, -128).flower());
         int flowers = 0;
         for (int d = 1; d <= 1024; d++) {
             for (var c : List.of(t.sample(-d, 5200), t.sample(1540, -d), t.sample(-d, -d))) {
                 assertEquals("minecraft:plains", c.biome());
-                assertTrue(c.surface().equals("minecraft:grass_block")
-                        || (c.flower() != null && c.surface().equals("minecraft:dirt")));
+                assertEquals("minecraft:grass_block", c.surface());
                 assertTrue(Math.abs(c.groundY() - 666) <= 7);
-                if (c.flower() != null) flowers++;
+                if (c.flower() != null && !c.flower().equals("minecraft:short_grass")) flowers++;
             }
         }
         assertTrue(flowers > 600 && flowers < 2500);
@@ -41,6 +45,30 @@ class GensokyoBorderTerrainTest {
         // X=4500 belongs to the gravel shore. The mountain belt starts farther east.
         assertTrue(t.sample(5500, -1024).groundY() > 750);
     }
+
+    @Test void higanLiliesClusterOnDryBanksAndLeaveGrassyOpenings() {
+        int inland = 0, bank = 0, pairs = 0, flowers = 0;
+        for (int z = 0; z < 256; z++) {
+            for (int x = 0; x < 256; x++) {
+                assertEquals(HiganPlant.ORIGINAL, GensokyoBorderTerrain.higanPlantAt(x, z, 23, 0));
+                var high = GensokyoBorderTerrain.higanPlantAt(x, z, 28, 0);
+                var low = GensokyoBorderTerrain.higanPlantAt(x, z, 24, 0);
+                if (high == HiganPlant.GRASS) continue;
+                flowers++;
+                if (low == HiganPlant.LILY) bank++;
+                if (high == HiganPlant.LILY) {
+                    assertEquals(HiganPlant.LILY, low);
+                    inland++;
+                    if (GensokyoBorderTerrain.higanPlantAt(x + 1, z, 28, 0) == HiganPlant.LILY) pairs++;
+                }
+            }
+        }
+        assertTrue(flowers > 256 * 256 * .55 && flowers < 256 * 256 * .80);
+        assertTrue(inland > flowers * .20 && inland < flowers * .50);
+        assertTrue(bank > flowers * .65 && bank < flowers * .95);
+        assertTrue(pairs > inland * .65);
+    }
+
     @Test void fixedShoreAndPhantomMeadowKeepTheirLowRelief() {
         var t = new GensokyoBorderTerrain(new FlatMap(12800, 10240, 0, 0, 0, 1280, 640, 665,
                 "minecraft:grass_block", "reverie_dreams:gensokyo_phantom_meadow"));

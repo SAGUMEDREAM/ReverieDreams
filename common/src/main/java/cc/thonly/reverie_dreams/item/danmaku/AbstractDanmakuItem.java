@@ -5,10 +5,10 @@ import cc.thonly.reverie_dreams.data.danmaku.DanmakuVolleyBudget;
 import cc.thonly.reverie_dreams.item.base.IDanmakuItem;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.content.sound.RDSoundEvents;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.DuelSound;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -58,6 +58,10 @@ public abstract class AbstractDanmakuItem extends Item implements IDanmakuItem {
     }
 
     final InteractionResult useDanmaku(Level world, Player user, InteractionHand hand, ItemStack itemStack) {
+        DanmakuProperties properties = itemStack.getOrDefault(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), DanmakuProperties.ofDefault());
+        if (itemStack.isEmpty() || (!properties.infinite() && itemStack.isBroken())) {
+            return InteractionResult.FAIL;
+        }
         if (!world.isClientSide() && world instanceof ServerLevel serverWorld) {
             var cooldownManager = user.getCooldowns();
             if (cooldownManager.isOnCooldown(itemStack)) {
@@ -67,29 +71,30 @@ public abstract class AbstractDanmakuItem extends Item implements IDanmakuItem {
                     ? Math.max(1, danmakuItem.type().getCooldownTicks())
                     : 10;
             cooldownManager.addCooldown(itemStack, cooldownTicks);
-            DanmakuProperties properties = itemStack.getOrDefault(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), DanmakuProperties.ofDefault());
             DanmakuVolleyBudget.begin(DanmakuVolleyBudget.MAX_BULLETS_PER_USE);
             try {
                 this.shootVolley(serverWorld, user, hand, itemStack, properties);
             } finally {
                 DanmakuVolleyBudget.end();
             }
-            if (!properties.infinite() && itemStack != user.getItemInHand(hand)) {
-                // Breaking the embedded ammo must never send a break event for the held tool.
-                itemStack.hurtAndBreak(1, serverWorld, user instanceof ServerPlayer player ? player : null, ignored -> {});
-            } else if (!properties.infinite()) {
-                Integer cur = itemStack.get(DataComponents.DAMAGE);
-                Integer max = itemStack.get(DataComponents.MAX_DAMAGE);
-                if (cur != null && max != null && cur >= max) {
-                    itemStack.setCount(0);
-                }
-                itemStack.hurtWithoutBreaking(1, user);
-                if (itemStack.isDamageableItem() && itemStack.getDamageValue() >= itemStack.getMaxDamage()) {
-                    itemStack.shrink(1);
+            if (!properties.infinite()) {
+                boolean embedded = itemStack != user.getItemInHand(hand);
+                if (itemStack.nextDamageWillBreak() && (embedded
+                        || this instanceof DanmakuItem ammo && ammo.hasUpgrades(itemStack, properties))) {
+                    // Resolve Unbreaking and creative immunity on a copy. Keep the original at zero uses.
+                    ItemStack lastShot = itemStack.copy();
+                    lastShot.hurtAndBreak(1, serverWorld, user instanceof ServerPlayer player ? player : null, ignored -> {});
+                    itemStack.setDamageValue(lastShot.isEmpty() ? itemStack.getMaxDamage() : lastShot.getDamageValue());
+                } else if (embedded) {
+                    itemStack.hurtAndBreak(1, serverWorld, user instanceof ServerPlayer player ? player : null, ignored -> {});
+                } else {
+                    itemStack.hurtAndBreak(1, user, hand);
                 }
             }
 
-            world.playSound(null, user.getX(), user.getY(), user.getZ(), RDSoundEvents.FIRE, SoundSource.NEUTRAL, 1f, 1.0f);
+            if (!DuelSound.playPlayerShot(user, SoundSource.NEUTRAL)) {
+                world.playSound(null, user.getX(), user.getY(), user.getZ(), RDSoundEvents.FIRE, SoundSource.NEUTRAL, 1f, 1.0f);
+            }
             user.swing(hand);
             return InteractionResult.SUCCESS_SERVER;
         }

@@ -1,0 +1,44 @@
+{
+  "core": {
+    "count": 1,
+    "id": "reverie_dreams:golden_fox_tail"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:nine_fox_tails"
+  },
+  "slots": [
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 1,
+      "id": "reverie_dreams:dream_crystal_fragment"
+    },
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 4,
+      "id": "reverie_dreams:ofuda"
+    },
+    {
+      "count": 4,
+      "id": "reverie_dreams:ofuda"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:string"
+    },
+    {
+      "count": 16,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:string"
+    }
+  ]
+}

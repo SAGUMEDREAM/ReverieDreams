@@ -21,6 +21,8 @@ import java.util.List;
                 .xmap(values -> new IntPair(values.get(0), values.get(1)), pair -> List.of(pair.first, pair.second));
     }
 
+    /** Kind 5 (meadow) and 6 (yard) retain the original allocation weight when converted from
+     * a field. Other grass and yards carry parcel zero. Only kind 1 is cultivable. */
     public record Run(int start, int length, int kind, int parcel, int y) {
         public static final Codec<Run> CODEC = Codec.INT.listOf(5, 5)
                 .xmap(values -> new Run(values.get(0), values.get(1), values.get(2), values.get(3), values.get(4)),

@@ -17,3 +17,5 @@ node tools/model-authoring/export-models.mjs --port=9437 --family=home
 `--check` 不写导出物。等价的角度表示（如 225° 与 -135°）、省略的展示默认值和 `minecraft` 默认命名空间不会制造无意义差异。几何元素与有意义的数组顺序保留。新增一个原稿时在 `sources.mjs` 登记，并在所属模型贡献者登记方块、状态和模型引用；不要把物品定义、blockstate、配方或标签塞进原稿导入器。
 
 贴图和模型 ID 保持现有值。原稿恢复与格式验证不代表现有美术获得用户验收，也不授权自动修改碰撞或游戏规则。
+
+女性天狗职业服装原稿见 [`tengu/README.md`](tengu/README.md) 与该目录的 `sources.json`。这是独立的实体几何导出清单，不使用上面的方块/物品 `sources.mjs` 或 `AuthoredModels` Provider；运行时复用现有女性天狗骨骼动画。

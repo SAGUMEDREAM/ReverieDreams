@@ -108,6 +108,9 @@ public class RDItems {
     public static final ItemDelegate COPPER_COIN = registerItem("copper_coin", props -> new Item(props.stacksTo(96)), new Item.Properties());
     public static final ItemDelegate SILVER_COIN = registerItem("silver_coin", props -> new Item(props.stacksTo(96)), new Item.Properties());
     public static final ItemDelegate GOLD_COIN = registerItem("gold_coin", props -> new Item(props.stacksTo(96)), new Item.Properties());
+    public static final ItemDelegate LANDER_PLANS = registerItem("lander_plans", Item::new, new Item.Properties());
+    public static final ItemDelegate LUNAR_LANDER = registerItem("lunar_lander",
+            cc.thonly.reverie_dreams.world.moon.travel.LunarLanderItem::new, new Item.Properties().stacksTo(1));
     public static final ItemDelegate LUNAR_POWER_CELL = registerItem("lunar_power_cell", Item::new, new Item.Properties());
     public static final ItemDelegate LUNAR_SIGNAL_COIL = registerItem("lunar_signal_coil", Item::new, new Item.Properties());
     public static final ItemDelegate LUNAR_SIGNAL_CRYSTAL = registerItem("lunar_signal_crystal", Item::new, new Item.Properties());
@@ -207,7 +210,7 @@ public class RDItems {
 
     // 武器
     public static final ItemDelegate HAKUREI_CANE = registerItem("hakurei_cane", props -> new HakureiCane(1f, -2.4f, props), new Item.Properties());
-    public static final ItemDelegate BAGUA_FURNACE = registerItem("bagua_furnace", props -> new BaguaFurnace(props.stacksTo(1).durability(200).component(DataComponents.CONSUMABLE, new Consumable(5, ItemUseAnimation.BLOCK, Holder.direct(SoundEvents.FIRECHARGE_USE), false, new ArrayList<>())).repairable(Items.NETHERITE_INGOT)), new Item.Properties());
+    public static final ItemDelegate BAGUA_FURNACE = registerItem("bagua_furnace", props -> new BaguaFurnace(props.stacksTo(1).durability(200).component(DataComponents.CONSUMABLE, new Consumable(5, ItemUseAnimation.BLOCK, Holder.direct(SoundEvents.FIRECHARGE_USE), false, new ArrayList<>())).repairable(RDItemTags.POWER_BLOCK)), new Item.Properties());
     public static final ItemDelegate WIND_BLESSING_CANE = registerItem("wind_blessing_cane", props -> new WindBlessingCane(1f, -2.4f, props), new Item.Properties());
     public static final ItemDelegate MAGIC_BROOM = registerItem("magic_broom", props -> new MagicBroom(1f, -2.4f, props), new Item.Properties());
     public static final ItemDelegate GUNGNIR = registerItem("gungnir", props -> new Gungnir(props), new Item.Properties());
@@ -222,7 +225,7 @@ public class RDItems {
     public static final ItemDelegate SWORD_OF_HISOU = registerItem("sword_of_hisou", props -> new SwordOfHisou(2.5f, -2.4f, props), new Item.Properties());
     public static final ItemDelegate MANPOZUCHI = registerItem("manpozuchi", props -> new ManpozuchiItem(3.5f, -2.5f, props), new Item.Properties());
     public static final ItemDelegate NUE_TRIDENT = registerItem("nue_trident", props -> new NueTrident(3.5f, -2.8f, props), new Item.Properties());
-    public static final ItemDelegate TRUMPET_GUN = registerItem("trumpet_gun", props -> new TrumpetGun(props.stacksTo(1).durability(150).repairable(Items.GOLD_BLOCK)), new Item.Properties());
+    public static final ItemDelegate TRUMPET_GUN = registerItem("trumpet_gun", props -> new TrumpetGun(props.stacksTo(1).durability(150).repairable(Items.GOLD_INGOT)), new Item.Properties());
     public static final ItemDelegate TREASURE_HUNTING_ROD = registerItem("treasure_hunting_rod", props -> new TreasureHuntingRod(2f, -2.8f, props), new Item.Properties());
     public static final ItemDelegate DEATH_SCYTHE = registerItem("death_scythe", props -> new DeathScytheItem(1.5f, -2.4f, props), new Item.Properties());
     public static final ItemDelegate VIOLIN = registerItem("violin", props -> new MusicalInstrumentItem(props.stacksTo(1).equippable(EquipmentSlot.HEAD).component(RDDataComponentTypes.NOTE_TYPE.value(), NoteBlockInstrument.FLUTE)), new Item.Properties());
@@ -309,6 +312,10 @@ public class RDItems {
 
     public static void initialize() {
         RDOfudaItems.initialize();
+        RDTenguItems.initialize();
+        WingAccessory.initialize();
+        Adornment.initialize();
+        RDGenbuItems.initialize();
         cc.thonly.reverie_dreams.item.AncientIronEquipment.initialize();
         RDWorkshopItems.initialize();
         RDMedicineItems.initialize();
@@ -319,7 +326,8 @@ public class RDItems {
     }
 
     private static ItemDelegate registerLunarWeapon(LunarWeaponType type) {
-        return registerItem(type.itemPath(), props -> new WeaponOfTheMoon(props.stacksTo(1), type), new Item.Properties());
+        return registerItem(type.itemPath(), props -> new WeaponOfTheMoon(props.stacksTo(1)
+                .durability(1200).repairable(RDItemTags.SILVER_TOOL_MATERIALS), type), new Item.Properties());
     }
 
     private static ItemDelegate registerLunarMagazine(LunarWeaponType type) {

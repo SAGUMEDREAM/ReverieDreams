@@ -5,14 +5,20 @@ import cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTemplates;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.SmithingTransformRecipeBuilder;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CookingBookCategory;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +28,7 @@ public final class EquipmentRecipes extends AbstractRecipeDefinitions {
 
     @Override
     public void buildRecipes() {
+        buildDirectedDreamStep();
         buildCombatAndRoleRecipes();
         buildTrajectoryTemplates();
         buildWorkBlock();
@@ -30,7 +37,25 @@ public final class EquipmentRecipes extends AbstractRecipeDefinitions {
         buildMaid();
         buildMagicIce();
         buildDream();
+        buildWings();
         buildMusicBlock();
+    }
+
+    void buildDirectedDreamStep() {
+        SmithingTransformRecipeBuilder.smithing(Ingredient.of(Items.AMETHYST_SHARD),
+                        Ingredient.of(RDItems.DREAM_STEP.asItem()), Ingredient.of(RDItems.NIGHTMARE_CRYSTAL.asItem()),
+                        RecipeCategory.TOOLS, RDItems.DIRECTED_DREAM_STEP.asItem())
+                .unlocks("has_nightmare_crystal", has(RDItems.NIGHTMARE_CRYSTAL.asItem()))
+                .save(output, ResourceKey.create(Registries.RECIPE, RDItems.DIRECTED_DREAM_STEP.getId()));
+    }
+
+    public void buildWings() {
+        shaped(RecipeCategory.TOOLS, WingAccessory.BLANK)
+                .pattern("FSF").pattern("FLF").pattern("ISI")
+                .define('F', Items.FEATHER).define('S', Items.STRING)
+                .define('L', Items.LEATHER).define('I', Items.IRON_NUGGET)
+                .unlockedBy("has_feather", has(Items.FEATHER))
+                .save(output, getSimpleRecipeName(WingAccessory.BLANK));
     }
 
     public void buildCombatAndRoleRecipes() {

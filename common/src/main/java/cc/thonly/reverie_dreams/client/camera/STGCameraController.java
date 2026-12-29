@@ -6,6 +6,16 @@ import net.minecraft.client.Minecraft;
 
 public final class STGCameraController {
     private CameraType previous;
+    private float from, blend, previousZoom, zoom;
+
+    public float blend(float partial) {
+        float t = from + (blend - from) * partial;
+        return t * t * (3 - 2 * t);
+    }
+
+    public float zoom(float partial) {
+        return previousZoom + (zoom - previousZoom) * partial;
+    }
 
     private STGCameraController() {}
 
@@ -23,11 +33,22 @@ public final class STGCameraController {
     }
 
     public void check(Minecraft mc) {
-        if (!isEnabled()) return;
-        if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
+        if (isEnabled() && mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
             previous = null; // Respect an explicit vanilla perspective change.
-        } else if (!DanmakuCombatClient.active() || mc.getCameraEntity() != mc.player) {
-            restore(mc);
+            from = blend = 0;
+        }
+        var target = DanmakuCombatClient.lockTarget();
+        if (target == null || mc.getCameraEntity() != mc.player) {
+            if (isEnabled()) restore(mc);
+            from = blend = previousZoom = zoom = 0;
+            return;
+        }
+        if (!mc.isPaused()) {
+            from = blend;
+            blend = Math.clamp(blend + (isEnabled() ? .125f : -.125f), 0, 1);
+            previousZoom = zoom;
+            float desired = Math.clamp((mc.player.distanceTo(target) - 7) * .28f, 0, 4);
+            zoom += (desired - zoom) * .15f;
         }
     }
 

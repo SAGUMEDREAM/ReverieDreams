@@ -89,6 +89,7 @@ public abstract class SongPlayer {
 	}
 
 	private synchronized void onTaskRun(TimerTask task) {
+		if (task != this.task) return; // A previously queued tick may arrive after a track change.
 		// 服务器停止/对象已销毁/API 正在关闭：取消任务、定时器并摘掉玩家引用
 		if (this.destroyed || NotaAPI.getAPI().isDisabling() || this.server != api.getServer()) {
 			task.cancel();
@@ -154,7 +155,8 @@ public abstract class SongPlayer {
 		this.task = new TimerTask() {
 			@Override
 			public synchronized void run() {
-				onTaskRun(this);
+				// Resolve players and send notes on the server thread. A stop invalidates queued ticks.
+				if (server != null) server.executeIfPossible(() -> onTaskRun(this));
 			}
 		};
 		try {

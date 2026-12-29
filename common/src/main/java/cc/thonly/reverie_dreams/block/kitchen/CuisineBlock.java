@@ -9,7 +9,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Model-only registry entry. Has no BlockItem; the plate retains the actual food stack.
+ * A placed dish also supplies the display model for a serving stored in a plate.
  */
 public class CuisineBlock extends Block {
     public static final MapCodec<CuisineBlock> CODEC = simpleCodec(CuisineBlock::new);

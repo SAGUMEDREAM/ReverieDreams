@@ -69,6 +69,9 @@ public final class GensokyoBorderTerrain {
     }
 
     public static final Settings SETTINGS = Settings.load();
+    static final String SPIDER_LILY = "reverie_dreams:red_spider_lily";
+    static final int HIGAN_EAST = 2473;
+    static final int HIGAN_SOUTH = 6326;
     /**
      * Direct-mapped cache size; border columns are sampled by several concurrent worldgen stages.
      */
@@ -337,7 +340,7 @@ public final class GensokyoBorderTerrain {
         terrain = lerp(bank, relief, smooth(d / 48));
 
         // Higan uses the authored flower height rather than the soil height.
-        int margin = Math.min(2473 - u, 6326 - v);
+        int margin = Math.min(HIGAN_EAST - u, HIGAN_SOUTH - v);
         double higan = smooth(1 + margin / 540.0);
         if (higan > 0) {
             boolean red = edgeSurface.equals("minecraft:poppy") || edgeSurface.equals("minecraft:red_tulip");
@@ -406,7 +409,40 @@ public final class GensokyoBorderTerrain {
         return new Column(ground, Integer.MIN_VALUE, surface, biome);
     }
 
-    private static Column flowerField(int x, int z, double d, int margin, int ground, String edgeSurface, boolean red) {
+    enum HiganPlant { ORIGINAL, GRASS, LILY }
+
+    // The authored Y is the plant, not its supporting block. Keep the original
+    // flowers on the floodable shelf instead of raising a bank to protect lilies.
+    static HiganPlant higanPlantAt(int x, int z, int flowerAboveSea, double outside) {
+        if (flowerAboveSea <= 23) return HiganPlant.ORIGINAL;
+        if (higanGrassAt(x, z, outside)) return HiganPlant.GRASS;
+        return spiderLilyAt(x, z, flowerAboveSea) ? HiganPlant.LILY : HiganPlant.ORIGINAL;
+    }
+
+    // Break up the very dense authored field with irregular grassy openings.
+    // Outside the map, taper this off as the existing border thins the flowers.
+    private static boolean higanGrassAt(int x, int z, double outside) {
+        if (outside >= 32) return false;
+        double clearing = noise((.8 * x + .6 * z) / 21 + 27, (.8 * z - .6 * x) / 14 - 11);
+        double tufts = noise((x - .45 * z) / 5.5 - 7, (z + .45 * x) / 6.8 + 43);
+        double cover = .07 + .88 * smooth((.60 * clearing + .40 * tufts + .05) / .42);
+        return (hash(z + 809, x - 251) + 1) * .5 < cover * (1 - smooth(outside / 32));
+    }
+
+    // The same flower layer runs across both edges of Higan. The Sanzu bank
+    // drops from 27–28 blocks above sea level inland to 23–25 by the water.
+    // Bend the broad drifts before adding smaller clumps and a broken fringe.
+    private static boolean spiderLilyAt(int x, int z, int flowerAboveSea) {
+        double u = x + 10 * noise(x / 26.0 + 47, z / 26.0 - 41);
+        double v = z + 10 * noise(x / 24.0 - 16, z / 24.0 - 76);
+        double drift = noise((u + .55 * v) / 33 + 17, (v - .55 * u) / 56 - 21);
+        double clump = noise((.8 * u - .6 * v) / 11 - 63, (.6 * u + .8 * v) / 7 + 19);
+        double fringe = noise(x / 3.1 + 8, z / 3.1 - 39);
+        double bank = smooth((28.5 - flowerAboveSea) / 5.5);
+        return .48 * drift + .34 * clump + .18 * fringe + .13 * hash(x + 83, z - 127) > .13 - .365 * bank;
+    }
+
+    private Column flowerField(int x, int z, double d, int margin, int ground, String edgeSurface, boolean red) {
         double patches = fbm(x / 36.0 + 43, z / 36.0 - 17);
         double density = lerp(.78, clamp(.48 + patches * .85, .06, .92), smooth(d / 26));
         double bank = smooth((margin + 12 + patches * 34) / 64);
@@ -415,11 +451,14 @@ public final class GensokyoBorderTerrain {
             flower = edgeSurface;
         else if (d > 0 && (hash(x, z) + 1) * .5 < density * bank)
             flower = hash(z + 71, x - 37) < -.76 ? "minecraft:red_tulip" : "minecraft:poppy";
-        // The authored poppies grow on dirt. Break up the change to grass in patches.
-        double soil = noise(x / 6.0 + 17, z / 6.0) * 6 + hash(z, x) * 3;
-        boolean dirt = flower != null && d < 9 + soil;
-        String surface = dirt ? "minecraft:dirt" : "minecraft:grass_block";
-        return new Column(ground, Integer.MIN_VALUE, surface, "minecraft:plains", flower);
+        if (flower != null) {
+            flower = switch (higanPlantAt(x, z, ground + 1 - map.seaLevel(), d)) {
+                case ORIGINAL -> flower;
+                case GRASS -> "minecraft:short_grass";
+                case LILY -> SPIDER_LILY;
+            };
+        }
+        return new Column(ground, Integer.MIN_VALUE, "minecraft:grass_block", "minecraft:plains", flower);
     }
 
     private String biome(String edge, boolean edgeWater, boolean cold, boolean water, int height, double d, int x, int z) {

@@ -7,6 +7,13 @@ import cc.thonly.reverie_dreams.entity.npc.KeepInventoryTypes;
 import cc.thonly.reverie_dreams.entity.variant.TenguAppearance;
 import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
 import cc.thonly.reverie_dreams.server.dialog.NPCSpeech;
+import cc.thonly.reverie_dreams.world.settlement.SettlementDutyGoal;
+import cc.thonly.reverie_dreams.world.settlement.SettlementGroundNavigation;
+import cc.thonly.reverie_dreams.world.settlement.SettlementTradeSession;
+import cc.thonly.reverie_dreams.world.settlement.TenguResidents;
+import cc.thonly.reverie_dreams.world.settlement.TenguGuardGoal;
+import cc.thonly.reverie_dreams.world.settlement.TenguSecurity;
+import cc.thonly.reverie_dreams.world.settlement.TenguSocialGoal;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -30,6 +37,8 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
+import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -41,7 +50,7 @@ import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.base.GeoRenderState;
 
 @SuppressWarnings("UnstableApiUsage")
-public abstract class Tengu extends BaseNPCLikeEntity implements GeoEntity, FriendlyFaction, VariantData {
+public abstract class Tengu extends BaseNPCLikeEntity implements GeoEntity, FriendlyFaction, VariantData, SettlementTradeSession.Merchant {
     public static final String WALKING_LEGS_CLIP = "animation.walk_legs";
     private static final String NEUTRAL_LEGS_CLIP = "animation.walk_legs_neutral";
     private static final String NATURAL_SPAWN = "NaturalTenguSpawn";
@@ -49,10 +58,30 @@ public abstract class Tengu extends BaseNPCLikeEntity implements GeoEntity, Frie
     private static final EntityDataAccessor<Boolean> FEMALE = SynchedEntityData.defineId(Tengu.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(Tengu.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> ACTION_START = SynchedEntityData.defineId(Tengu.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Boolean> RESIDENT_WALKING = SynchedEntityData.defineId(Tengu.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<String> RESIDENT_OUTFIT = SynchedEntityData.defineId(Tengu.class, EntityDataSerializers.STRING);
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     protected BlockPos post;
     private boolean naturalSpawn;
     private final TenguLocomotion.Gait gait = new TenguLocomotion.Gait();
+    private final SettlementTradeSession settlementTradeSession = new SettlementTradeSession();
+
+    @Override
+    public SettlementTradeSession settlementTradeSession() { return this.settlementTradeSession; }
+
+    /** Only enrolled crows switch to walking; wild crows keep their original flight controller. */
+    public void enableSettlementWalking() {
+        if (this.level().isClientSide()) return;
+        if (!(this.navigation instanceof SettlementGroundNavigation)) {
+            this.navigation.stop();
+            this.navigation = new SettlementGroundNavigation(this, this.level());
+            this.moveControl = new MoveControl(this);
+        }
+        this.fairyFlight = false;
+        ((SettlementGroundNavigation) this.navigation).setCanOpenDoors(true);
+        this.entityData.set(RESIDENT_WALKING, true);
+        this.setNoGravity(false);
+    }
 
     public abstract boolean isCrow();
 
@@ -61,7 +90,7 @@ public abstract class Tengu extends BaseNPCLikeEntity implements GeoEntity, Frie
         this.xpReward = 5;
         if (!level.isClientSide()) {
             this.entityData.set(VARIANT, this.random.nextInt(4));
-            this.setFemale(this.random.nextBoolean());
+            this.setFemale(TenguAppearance.femaleSpawnRoll(this.random.nextInt(4)));
         }
     }
 
@@ -72,6 +101,8 @@ public abstract class Tengu extends BaseNPCLikeEntity implements GeoEntity, Frie
         builder.define(FEMALE, false);
         builder.define(ACTION, 0);
         builder.define(ACTION_START, -100L);
+        builder.define(RESIDENT_WALKING, false);
+        builder.define(RESIDENT_OUTFIT, "");
     }
 
     public boolean isFemale() {
@@ -83,7 +114,22 @@ public abstract class Tengu extends BaseNPCLikeEntity implements GeoEntity, Frie
     }
 
     public TenguAppearance appearance() {
-        return TenguAppearance.of(this.isCrow(), this.isFemale(), this.entityData.get(VARIANT));
+        return TenguAppearance.resolve(this.isCrow(), this.isFemale(), this.entityData.get(VARIANT),
+                this.entityData.get(RESIDENT_OUTFIT));
+    }
+
+    public boolean isReporter() {
+        return this.isCrow() && "reporter".equals(this.entityData.get(RESIDENT_OUTFIT));
+    }
+
+    /** Separate from the original colour variant, so wild/tamed skins retain their IDs. */
+    public void setSettlementOutfit(String role) {
+        if (this.level().isClientSide()) return;
+        if (TenguAppearance.resident(this.isCrow(), role) == null) {
+            this.entityData.set(RESIDENT_OUTFIT, "");
+            return;
+        }
+        this.entityData.set(RESIDENT_OUTFIT, role);
     }
 
     @Override
@@ -255,11 +301,35 @@ public abstract class Tengu extends BaseNPCLikeEntity implements GeoEntity, Frie
         super.registerGoals();
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 7));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers(Tengu.class));
+        this.goalSelector.addGoal(4, new OpenDoorGoal(this, true) {
+            @Override public boolean canUse() {
+                return Tengu.this.entityData.get(RESIDENT_WALKING)
+                        && Tengu.this.navigation instanceof SettlementGroundNavigation && super.canUse();
+            }
+        });
+        this.goalSelector.addGoal(SettlementDutyGoal.PRIORITY, new SettlementDutyGoal(this));
+        this.goalSelector.addGoal(6, new TenguSocialGoal(this));
+        this.targetSelector.addGoal(0, new TenguGuardGoal(this));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+            @Override public boolean canUse() {
+                return TenguResidents.resident(Tengu.this) == null && super.canUse();
+            }
+        }.setAlertOthers(Tengu.class));
     }
 
     @Override
     public void tick() {
+        // The client's crow constructor enables flight too. Mirror the server's resident mode
+        // before BaseNPCLikeEntity.aiStep can turn gravity off again on the rendering side.
+        if (this.entityData.get(RESIDENT_WALKING)) {
+            this.fairyFlight = false;
+            this.setNoGravity(false);
+        }
+        if (!this.level().isClientSide()) {
+            TenguResidents.tick(this);
+            SettlementDutyGoal.tickSleepingResident(this);
+            this.settlementTradeSession.tick(this);
+        }
         double x = this.getX(), y = this.getY(), z = this.getZ();
         super.tick();
         double horizontal = Math.hypot(this.getX() - x, this.getZ() - z);
@@ -272,13 +342,17 @@ public abstract class Tengu extends BaseNPCLikeEntity implements GeoEntity, Frie
         if (!this.level().isClientSide()) {
             if (this.post == null)
                 this.post = this.blockPosition();
-            if (this.getTarget() != null && this.distanceToSqr(this.post.getX() + .5, this.post.getY(), this.post.getZ() + .5) > 32 * 32) {
+            // Duty navigation uses short local legs. Residents must disengage before a chase
+            // carries them outside the return range; wild/tamed tengu retain the old leash.
+            int defenseRange = !this.isTame() && TenguResidents.resident(this) != null ? TenguSecurity.DEFENSE_RADIUS : 32;
+            if (this.getTarget() != null && this.distanceToSqr(this.post.getX() + .5, this.post.getY(), this.post.getZ() + .5) > defenseRange * defenseRange) {
                 this.setTarget(null);
                 this.getNavigation().stop();
             }
-            if (this.getTarget() != null && this.tickCount % 20 == 0) {
+            if (this.getTarget() != null && !this.isTame() && TenguResidents.resident(this) == null && this.tickCount % 20 == 0) {
                 int count = 0;
-                for (var ally : this.level().getEntitiesOfClass(Tengu.class, this.getBoundingBox().inflate(12), e -> e != this && e.isAlive() && e.getTarget() == null)) {
+                for (var ally : this.level().getEntitiesOfClass(Tengu.class, this.getBoundingBox().inflate(12),
+                        e -> e != this && e.isAlive() && !e.isTame() && TenguResidents.resident(e) == null && e.getTarget() == null)) {
                     if (count++ >= 8)
                         break;
                     if (EntityTargetUtil.canAttack(this.getTarget(), ally))
@@ -306,6 +380,10 @@ public abstract class Tengu extends BaseNPCLikeEntity implements GeoEntity, Frie
                 && !this.isLeashed() && !this.isPersistenceRequired() && !this.isPassenger() && !this.isVehicle();
     }
 
+    public void setPost(BlockPos post) {
+        this.post = post == null ? null : post.immutable();
+    }
+
     public boolean isNaturallySpawned() {
         return this.naturalSpawn;
     }
@@ -315,6 +393,7 @@ public abstract class Tengu extends BaseNPCLikeEntity implements GeoEntity, Frie
         super.readAdditionalSaveData(input);
         this.setVariantData(Identifier.tryParse(input.getStringOr("Variant", TenguAppearance.of(this.isCrow(), 0).modelId().toString())));
         this.setFemale(input.getBooleanOr("Female", false));
+        this.setSettlementOutfit(input.getStringOr("SettlementOutfit", ""));
         this.post = input.read("TenguPost", BlockPos.CODEC).orElse(null);
         this.naturalSpawn = input.getBooleanOr(NATURAL_SPAWN, false);
     }
@@ -324,15 +403,38 @@ public abstract class Tengu extends BaseNPCLikeEntity implements GeoEntity, Frie
         super.addAdditionalSaveData(output);
         output.putString("Variant", this.getVariantData().toString());
         output.putBoolean("Female", this.isFemale());
+        String outfit = this.entityData.get(RESIDENT_OUTFIT);
+        if (!outfit.isEmpty()) output.putString("SettlementOutfit", outfit);
         if (this.post != null)
             output.store("TenguPost", BlockPos.CODEC, this.post);
         output.putBoolean(NATURAL_SPAWN, this.naturalSpawn);
     }
 
     @Override
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        var resident = TenguResidents.resident(this);
+        boolean accepted = super.hurtServer(level, source, amount);
+        if (accepted && resident != null) TenguSecurity.hurt(this, resident, source);
+        return accepted;
+    }
+
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        super.die(source);
+        if (this.dead) TenguResidents.died(this);
+    }
+
+    @Override
+    public void remove(net.minecraft.world.entity.Entity.RemovalReason reason) {
+        if (!this.level().isClientSide()) this.settlementTradeSession.close();
+        super.remove(reason);
+    }
+
+    @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).isEmpty() && !player.isShiftKeyDown() && this.getTarget() == null) {
             if (player instanceof ServerPlayer listener) {
+                if (TenguResidents.interact(this, listener)) return InteractionResult.SUCCESS;
                 NPCSpeech.sayTo(this, listener, Component.translatable(this.isCrow()
                         ? "reverie_dreams.tengu.crow_greeting" : "reverie_dreams.tengu.guard_greeting"));
             }

@@ -58,6 +58,8 @@ public final class DanmakuEmitterRuntime {
     }
 
     void fire(int patternTick) {
+        int available = owner.availableShots();
+        if (available == 0) return;
         DanmakuEmitter emitter = this.emitter;
         int localTick = patternTick - this.start;
         int duration = this.duration;
@@ -71,13 +73,24 @@ public final class DanmakuEmitterRuntime {
         float jitter = Math.max(0f, emitter.jitter());
         ThreadLocalRandom random = scatterPosition || scatterSpeed || scatter.yawHalfRange() > 0 || jitter > 0
                 ? ThreadLocalRandom.current() : null;
-        SpellAimFrame viewFrame = this.owner.viewFrame();
+        SpellFormation field = owner.formation();
+        SpellAimFrame viewFrame = field == null ? this.owner.viewFrame() : field.frame();
         Vec3 localMuzzle = offset;
         if (scatterPosition) {
             localMuzzle = localMuzzle.add((random.nextFloat() - 0.5f) * scatter.width(), 0,
                     (random.nextFloat() - 0.5f) * scatter.depth());
         }
-        Vec3 muzzle = anchor.add(viewFrame == null ? localMuzzle : viewFrame.toWorld(localMuzzle));
+        Vec3 muzzle;
+        if (field == null) {
+            muzzle = owner.emitterPosition(anchor.add(viewFrame == null ? localMuzzle : viewFrame.toWorld(localMuzzle)));
+        } else {
+            muzzle = owner.spellMuzzle(anchor, field.offset(localMuzzle));
+            if (emitter.aim() == EmitAim.TARGET || emitter.aim() == EmitAim.TARGET_OR_SOURCE_FACING) {
+                // Re-aim side guns after fitting their muzzle. Pitch/yaw remain authored offsets.
+                field = SpellFormation.towards(muzzle, field.focus(), owner.sourceYaw(0));
+                viewFrame = field.frame();
+            }
+        }
 
         float basePitch = emitter.pitch();
         float baseYaw = emitter.yaw();
@@ -122,9 +135,12 @@ public final class DanmakuEmitterRuntime {
         basePitch += sample(emitter.pitchRange(), progress);
         baseYaw += sample(emitter.yawRange(), progress);
 
-        List<EmitShape.Shot> shots = emitter.shape().emit(basePitch, baseYaw);
+        List<EmitShape.Shot> shots = field == null ? emitter.shape().emit(basePitch, baseYaw)
+                : field.shots(emitter.shape(), basePitch, baseYaw, owner.getTick(), available);
+        var bullet = field == null ? emitter.bullet() : field.orient(emitter.bullet());
         Entity caster = this.owner.getCaster();
         for (EmitShape.Shot shot : shots) {
+            if (available-- <= 0) break;
             float shotPitch = shot.pitch();
             float shotYaw = shot.yaw();
             if (scatter.yawHalfRange() > 0) {
@@ -140,7 +156,7 @@ public final class DanmakuEmitterRuntime {
             }
             Vec3 spawnOffset = shot.offset();
             if (viewFrame != null) {
-                spawnOffset = viewFrame.toWorld(spawnOffset);
+                spawnOffset = field == null ? viewFrame.toWorld(spawnOffset) : field.offset(spawnOffset);
                 float[] angles = DanmakuMath.pitchYaw(Vec3.ZERO, viewFrame.toWorld(DanmakuMath.direction(shotPitch, shotYaw)));
                 shotPitch = angles[0];
                 shotYaw = angles[1];
@@ -148,10 +164,10 @@ public final class DanmakuEmitterRuntime {
             this.owner.track(DanmakuSpawner.spawn(
                     this.owner.getWorld(),
                     caster,
-                    muzzle.add(spawnOffset),
+                    field == null ? owner.emitterPosition(muzzle.add(spawnOffset)) : owner.spellMuzzle(muzzle, spawnOffset),
                     shotPitch,
                     shotYaw,
-                    emitter.bullet(),
+                    field == null ? bullet : field.flight(bullet, speedScale),
                     speedScale
             ));
         }

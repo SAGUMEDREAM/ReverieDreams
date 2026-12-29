@@ -1,14 +1,7 @@
 {
-  "version": 1,
-  "content_version": 1,
   "actors_version": 1,
   "content_sha256": "ad00e23c0b631356d465011d0d8aebde3c063af928400109ce55d2529fceeea8",
-  "source_sha256": "c5259743113b68b1eed81d9e5ba2875aac824c59643b12c830581128202149fe",
-  "size": [
-    213,
-    222,
-    213
-  ],
+  "content_version": 1,
   "function_points": [
     {
       "id": "pilgrim_supplies_0",
@@ -155,5 +148,12 @@
       ]
     }
   ],
-  "template_sha256": "ad00e23c0b631356d465011d0d8aebde3c063af928400109ce55d2529fceeea8"
+  "size": [
+    213,
+    222,
+    213
+  ],
+  "source_sha256": "c5259743113b68b1eed81d9e5ba2875aac824c59643b12c830581128202149fe",
+  "template_sha256": "ad00e23c0b631356d465011d0d8aebde3c063af928400109ce55d2529fceeea8",
+  "version": 1
 }

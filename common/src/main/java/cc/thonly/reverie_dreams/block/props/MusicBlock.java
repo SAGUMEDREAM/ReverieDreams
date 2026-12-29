@@ -3,7 +3,6 @@ package cc.thonly.reverie_dreams.block.props;
 import cc.thonly.reverie_dreams.block.entity.MusicBlockEntity;
 import cc.thonly.reverie_dreams.registry.content.block.entity.RDBlockEntityTypes;
 import cc.thonly.reverie_dreams.server.dialog.music.MusicSelectionDialog;
-import cc.thonly.reverie_dreams.server.nota.player.SongPlayer;
 import cc.thonly.reverie_dreams.util.nbs.NotaUtils;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -25,8 +24,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Map;
 
 public class MusicBlock extends BaseEntityBlock {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
@@ -56,6 +53,11 @@ public class MusicBlock extends BaseEntityBlock {
                 return InteractionResult.SUCCESS_SERVER;
             }
 
+            if (blockEntity.upgraded() && blockEntity.playingBossTrack()) {
+                MusicSelectionDialog.previousBossTrack(serverPlayer, pos);
+                return InteractionResult.SUCCESS_SERVER;
+            }
+
             int index = blockEntity.prev();
             if (blockEntity.getFilenames().isEmpty()) {
                 serverPlayer.sendSystemMessage(Component.translatable("item.reverie_dreams.music.no_files"), false);
@@ -74,22 +76,6 @@ public class MusicBlock extends BaseEntityBlock {
     }
 
     @Override
-    public BlockState playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
-        BlockEntity blockEntity = world.getBlockEntity(pos);
-        if (blockEntity instanceof MusicBlockEntity musicBlockEntity) {
-            SongPlayer selfPlayer = musicBlockEntity.getSelfPlayer();
-            if (selfPlayer != null) {
-                selfPlayer.destroy();
-                Map<Long, SongPlayer> blockPos2SongPlayer = NotaUtils.blockMusicPlayCache.get(world);
-                if (blockPos2SongPlayer != null) {
-                    blockPos2SongPlayer.remove(pos.asLong());
-                }
-            }
-        }
-        return super.playerWillDestroy(world, pos, state, player);
-    }
-
-    @Override
     protected void neighborChanged(BlockState state, Level world, BlockPos pos, Block sourceBlock, @Nullable Orientation wireOrientation, boolean notify) {
         super.neighborChanged(state, world, pos, sourceBlock, wireOrientation, notify);
 
@@ -98,13 +84,11 @@ public class MusicBlock extends BaseEntityBlock {
 
         if (hasPower != wasPowered) {
             world.setBlock(pos, state.setValue(POWERED, hasPower), Block.UPDATE_ALL);
-
-            if (hasPower) {
-                BlockEntity blockEntity = world.getBlockEntity(pos);
-                if (blockEntity instanceof MusicBlockEntity musicBlockEntity) {
-                    musicBlockEntity.startPlayback();
-                }
-            }
+        }
+        if (world instanceof ServerLevel && world.getBlockEntity(pos) instanceof MusicBlockEntity music) {
+            if (music.playingBossTrack() && !music.upgraded()) music.setSelect("");
+            else if (!hasPower) NotaUtils.stopAt(world, pos);
+            else if (!wasPowered && music.getSelfPlayer() == null) music.startPlayback();
         }
     }
 

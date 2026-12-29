@@ -22,7 +22,7 @@ abstract class LunarOreFeatureMixin {
 
     @WrapOperation(method = "doPlace", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/WorldGenLevel;ensureCanWrite(Lnet/minecraft/core/BlockPos;)Z"))
-    private boolean reverie$clipCityVein(WorldGenLevel level, BlockPos position, Operation<Boolean> original) {
-        return LunarOrePlacement.canWrite(position) && original.call(level, position);
+    private boolean reverie$clipLunarVein(WorldGenLevel level, BlockPos position, Operation<Boolean> original) {
+        return LunarOrePlacement.canWrite(level, position) && original.call(level, position);
     }
 }

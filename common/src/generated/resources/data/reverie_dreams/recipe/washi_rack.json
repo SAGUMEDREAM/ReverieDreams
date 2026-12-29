@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:string",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "WBW",
+    "W W",
+    "W W"
+  ],
+  "result": {
+    "id": "reverie_dreams:washi_rack"
+  }
+}

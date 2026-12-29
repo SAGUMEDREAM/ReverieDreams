@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -95,14 +96,21 @@ public final class NPCService implements Listener {
     private void active() { thread(); if (!enabled) throw new IllegalStateException("NPC service is disabled"); }
 
     private void loadDomain() {
-        try (var stream = plugin.getResource("migration/npc-domain.json")) {
+        try (var stream = plugin.getResource("migration/npc-domain.json");
+             var manifest = plugin.getResource("migration/npc-shared-assets.json")) {
             if (stream == null) throw new IllegalStateException("Missing migration/npc-domain.json");
+            if (manifest == null) throw new IllegalStateException("Missing migration/npc-shared-assets.json");
+            var textures = new HashSet<String>();
+            JsonParser.parseReader(new InputStreamReader(manifest, StandardCharsets.UTF_8)).getAsJsonObject()
+                    .getAsJsonArray("textures").forEach(path -> textures.add(path.getAsString()));
             var root = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
             if (root.get("schemaVersion").getAsInt() != 1) throw new IllegalStateException("Unsupported NPC domain schema");
             for (var entry : root.getAsJsonObject("roles").entrySet()) {
                 var data = entry.getValue().getAsJsonObject();
                 var skin = data.getAsJsonObject("skin");
-                String texture = skin.get("textureKey").isJsonNull() ? null : skin.get("textureKey").getAsString();
+                // Historical role metadata includes skin paths no longer shipped as public PNGs.
+                String texture = !skin.get("texturePath").isJsonNull() && textures.contains(skin.get("texturePath").getAsString())
+                        ? skin.get("textureKey").getAsString() : null;
                 roles.put(entry.getKey(), new NPCRole(entry.getKey(), skin.get("id").getAsString(), texture,
                         skin.getAsJsonObject("sourceConfig").get("type").getAsString(),
                         data.get("translationKey").getAsString(), data.getAsJsonObject("names").get("zh_cn").getAsString()));

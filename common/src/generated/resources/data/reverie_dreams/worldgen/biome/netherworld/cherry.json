@@ -1,0 +1,36 @@
+{
+  "attributes": {
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:cherry_leaves"
+        },
+        "probability": 7.0E-4
+      }
+    ],
+    "minecraft:visual/fog_color": "#eddced",
+    "minecraft:visual/sky_color": "#adbcdf",
+    "minecraft:visual/water_fog_color": "#599fa5"
+  },
+  "carvers": [],
+  "downfall": 0.55,
+  "effects": {
+    "foliage_color": "#78936c",
+    "grass_color": "#899d70",
+    "water_color": "#599fa5"
+  },
+  "features": [],
+  "has_precipitation": true,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 0.62
+}

@@ -6,7 +6,9 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuLaser;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuMath;
 import cc.thonly.reverie_dreams.data.danmaku.stg.LaserVolume;
 import cc.thonly.reverie_dreams.data.danmaku.stg.MovingLaserSpec;
+import cc.thonly.reverie_dreams.data.danmaku.stg.motion.DanmakuMotionState;
 import cc.thonly.reverie_dreams.data.danmaku.stg.runtime.DanmakuPatternRuntime;
+import cc.thonly.reverie_dreams.data.danmaku.stg.runtime.SpellCover;
 import net.minecraft.core.BlockPos;
 import cc.thonly.reverie_dreams.registry.content.RDDamageTypes;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
@@ -35,7 +37,7 @@ import java.util.UUID;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 
 /**
- * 有限长度的直线激光，穿透方块。固定激光随施法实体移动，飞行激光独立于施法原点推进。
+ * 内置符卡在预警时确定起点，按方块遮挡截短光束。其他固定激光沿用跟随施法实体的行为。
  *
  * <p>状态机：预警（默认 20 tick，细激光视觉）→ 激活（粗激光，逐 tick 对线段附近的
  * LivingEntity 造成 LASER 类型默认伤害）→ discard。owner 死亡即消失。
@@ -60,6 +62,10 @@ public class DanmakuLaserEntity extends Entity {
             SynchedEntityData.defineId(DanmakuLaserEntity.class, EntityDataSerializers.STRING);
     public static final EntityDataAccessor<ItemStack> DATA_DISPLAY_ITEM =
             SynchedEntityData.defineId(DanmakuLaserEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<Long> ACTIVE_AT =
+            SynchedEntityData.defineId(DanmakuLaserEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> ENDS_AT =
+            SynchedEntityData.defineId(DanmakuLaserEntity.class, EntityDataSerializers.LONG);
 
     private static final long HIT_ATTEMPT_INTERVAL = 10L;
 
@@ -68,6 +74,9 @@ public class DanmakuLaserEntity extends Entity {
     private float sweepPerTick;
     private float sweepHalfAngle;
     private float sweepStartYaw;
+    private float spellLength;
+    private Vec3 sweepAxis;
+    private Vec3 sweepStart;
     private Vec3 castOffset = Vec3.ZERO;
     @Nullable
     private DanmakuPatternRuntime spellRuntime;
@@ -100,7 +109,7 @@ public class DanmakuLaserEntity extends Entity {
                 return;
             }
             if (this.movingBeam == null) {
-                Vec3 origin = this.spellRuntime.getOrigin().add(this.castOffset);
+                Vec3 origin = spellLength > 0 ? position() : this.spellRuntime.getOrigin().add(this.castOffset);
                 if (!serverLevel.isPositionEntityTicking(BlockPos.containing(origin))) {
                     this.discard();
                     return;
@@ -116,6 +125,7 @@ public class DanmakuLaserEntity extends Entity {
             }
         }
         if (this.tickCount < this.warnTicks) {
+            if (spellLength > 0) clipSpellBeam(serverLevel);
             this.warnParticles(serverLevel);
             return;
         }
@@ -125,6 +135,11 @@ public class DanmakuLaserEntity extends Entity {
         }
         if (this.getState() != STATE_ACTIVE) {
             this.setState(STATE_ACTIVE);
+        } else if (this.sweepPerTick != 0f && sweepAxis != null) {
+            float turn = DanmakuLaser.sweepOffset(sweepPerTick, sweepHalfAngle, tickCount - warnTicks);
+            Vec3 direction = DanmakuMotionState.rotate(sweepStart, sweepAxis, -turn);
+            float[] angles = DanmakuMath.pitchYaw(Vec3.ZERO, direction);
+            setRotation(angles[0], angles[1]);
         } else if (this.sweepPerTick != 0f) {
             float yaw = this.sweepHalfAngle > 0f
                     ? this.sweepStartYaw + DanmakuLaser.sweepOffset(this.sweepPerTick, this.sweepHalfAngle,
@@ -134,12 +149,23 @@ public class DanmakuLaserEntity extends Entity {
         }
         var moving = this.movingBeam;
         if (moving == null) {
+            if (spellLength > 0 && !clipSpellBeam(serverLevel)) return;
             this.damageAlongBeam(serverLevel, owner, this.beamVolume());
             return;
         }
         Vec3 start = this.position();
         float nextLength = moving.nextLength(this.getBeamLength());
         float advance = moving.tailAdvance(this.getBeamLength(), nextLength);
+        if (spellLength > 0) {
+            float swept = nextLength + advance;
+            double clear = SpellCover.clearDistance(serverLevel, start, start.add(beamDirection().scale(swept)));
+            if (clear + 1e-5 < swept) {
+                if (clear > .1) damageAlongBeam(serverLevel, owner,
+                        new LaserVolume(start, getPitch(), getYaw(), (float) clear, getBeamWidth()));
+                discard();
+                return;
+            }
+        }
         Vec3 next = start.add(this.beamDirection().scale(advance));
         if (!serverLevel.isPositionEntityTicking(BlockPos.containing(next))) {
             this.discard();
@@ -266,6 +292,22 @@ public class DanmakuLaserEntity extends Entity {
 
     public void setSpellRuntime(DanmakuPatternRuntime runtime) {
         this.spellRuntime = runtime;
+        if (runtime.usesSpellFormation() && level() instanceof ServerLevel server) {
+            spellLength = getBeamLength();
+            clipSpellBeam(server);
+        }
+    }
+
+    public void setSpellSweepAxis(Vec3 axis) {
+        sweepAxis = axis;
+        sweepStart = beamDirection();
+    }
+
+    private boolean clipSpellBeam(ServerLevel level) {
+        Vec3 end = position().add(beamDirection().scale(spellLength));
+        float clear = (float) SpellCover.clearDistance(level, position(), end);
+        setBeam(clear, getBeamWidth());
+        return clear >= .1f;
     }
 
     /** World offset fixed at creation, added to the live cast origin each tick. */
@@ -311,6 +353,8 @@ public class DanmakuLaserEntity extends Entity {
         builder.define(DATA_LENGTH, 16f);
         builder.define(DATA_WIDTH, 0.5f);
         builder.define(DATA_STATE, STATE_WARN);
+        builder.define(ACTIVE_AT, 0L);
+        builder.define(ENDS_AT, 0L);
         builder.define(DATA_OWNER_UUID, "");
         builder.define(DATA_DISPLAY_ITEM, ItemStack.EMPTY);
     }
@@ -319,6 +363,7 @@ public class DanmakuLaserEntity extends Entity {
     protected void readAdditionalSaveData(ValueInput view) {
         view.read("WarnTicks", Codec.INT).ifPresent(value -> this.warnTicks = value);
         view.read("ActiveTicks", Codec.INT).ifPresent(value -> this.activeTicks = value);
+        syncVisualTiming();
     }
 
     @Override
@@ -400,5 +445,16 @@ public class DanmakuLaserEntity extends Entity {
     public void setTimings(int warnTicks, int activeTicks) {
         this.warnTicks = Math.max(1, warnTicks);
         this.activeTicks = Math.max(1, activeTicks);
+        syncVisualTiming();
+    }
+
+    private void syncVisualTiming() {
+        long active = level().getGameTime() - tickCount + this.warnTicks;
+        entityData.set(ACTIVE_AT, active);
+        entityData.set(ENDS_AT, active + this.activeTicks);
+    }
+
+    public long visualDeadline() {
+        return entityData.get(getState() == STATE_ACTIVE ? ENDS_AT : ACTIVE_AT);
     }
 }

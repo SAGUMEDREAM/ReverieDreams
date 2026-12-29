@@ -35,7 +35,10 @@ public class RoleCards {
                     NPCRoleTypes.PATCHOULI,
                     NPCRoleTypes.SAKUYA,
                     NPCRoleTypes.REMILIA,
-                    NPCRoleTypes.FLANDRE)
+                    NPCRoleTypes.FLANDRE,
+                    NPCRoleTypes.DAIYOUSEI,
+                    NPCRoleTypes.KOAKUMA,
+                    NPCRoleTypes.SATSUKI_RIN)
     ).build());
     public static final RoleCard YOUYOUMU = register(new RoleCard(ReverieDreams.id("youyoumu"),
             16717035L,
@@ -49,7 +52,9 @@ public class RoleCards {
                     NPCRoleTypes.RAN,
                     NPCRoleTypes.YOUMU,
                     NPCRoleTypes.YUYUKO,
-                    NPCRoleTypes.YUKARI)
+                    NPCRoleTypes.YUKARI,
+                    NPCRoleTypes.LAYLA_PRISMRIVER,
+                    NPCRoleTypes.YOUKI)
     ).build());
     public static final RoleCard EIYASHOU = register(new RoleCard(ReverieDreams.id("eiyashou"),
             6160593L,
@@ -59,12 +64,15 @@ public class RoleCards {
                     NPCRoleTypes.REISEN,
                     NPCRoleTypes.ERIN,
                     NPCRoleTypes.HOURAISAN_KAGUYA,
-                    NPCRoleTypes.HUZIWARA_NO_MOKOU)
+                    NPCRoleTypes.HUZIWARA_NO_MOKOU,
+                    NPCRoleTypes.INABA_TEWI)
     ).build());
     public static final RoleCard KAEIZUKA = register(new RoleCard(ReverieDreams.id("kaeizuka"),
             53595L,
             List.of(NPCRoleTypes.SHIKIEIKI_YAMAXANADU,
-                    NPCRoleTypes.KAZAMI_YUKA)
+                    NPCRoleTypes.KAZAMI_YUKA,
+                    NPCRoleTypes.MEDICINE_MELANCHOLY,
+                    NPCRoleTypes.ONOZUKA_KOMACHI)
     ).build());
     public static final RoleCard FUUJINROKU = register(new RoleCard(ReverieDreams.id("fuujinroku"),
             6934784L,
@@ -74,7 +82,9 @@ public class RoleCards {
                     NPCRoleTypes.AYA,
                     NPCRoleTypes.KOCHIYA_SANAE,
                     NPCRoleTypes.YASAKA_KANAKO,
-                    NPCRoleTypes.MORIYA_SUWAKO)
+                    NPCRoleTypes.MORIYA_SUWAKO,
+                    NPCRoleTypes.AKI_SHIZUHA,
+                    NPCRoleTypes.AKI_MINORIKO)
     ).build());
     public static final RoleCard CHIREIDEN = register(new RoleCard(ReverieDreams.id("chireiden"),
             41777L,
@@ -92,7 +102,13 @@ public class RoleCards {
             1506915L,
             List.of(NPCRoleTypes.NAZRIN,
                     NPCRoleTypes.TATARA_KOGASA,
-                    NPCRoleTypes.HOUJUU_NUE)
+                    NPCRoleTypes.HOUJUU_NUE,
+                    NPCRoleTypes.ICHIRIN_UNZAN,
+                    NPCRoleTypes.MIZUHASHI_MURASA,
+                    NPCRoleTypes.TORAMARU_SHOU,
+                    NPCRoleTypes.HIJIRI_BYAKUREN,
+                    NPCRoleTypes.UNZAN,
+                    NPCRoleTypes.HIJIRI_MYOUREN)
     ).build());
     public static final RoleCard SHINREIBYOU = register(new RoleCard(ReverieDreams.id("shinreibyou"),
             16775603L,
@@ -113,8 +129,9 @@ public class RoleCards {
                     NPCRoleTypes.IMAIZUMI_KAGEROU,
                     NPCRoleTypes.KIJIN_SEIJIA,
                     NPCRoleTypes.SUKUNA_SHINMYOUMARU,
-                    NPCRoleTypes.HORIKAWA_RAIKO
-            )
+                    NPCRoleTypes.HORIKAWA_RAIKO,
+                    NPCRoleTypes.TSUKUMO_BENBEN,
+                    NPCRoleTypes.TSUKUMO_YATSUHASHI)
     ).build());
     public static final RoleCard KANJUDEN = register(new RoleCard(ReverieDreams.id("kanjuden"),
             14024704L,
@@ -208,7 +225,80 @@ public class RoleCards {
             16683336L,
             List.of(
                     NPCRoleTypes.SUIKA,
-                    NPCRoleTypes.TENSHI
+                    NPCRoleTypes.TENSHI,
+                    NPCRoleTypes.NAGAE_IKU,
+                    NPCRoleTypes.HATA_NO_KOKORO,
+                    NPCRoleTypes.HATA_NO_KAWAKATSU,
+                    NPCRoleTypes.USAMI_SUMIREKO,
+                    NPCRoleTypes.IBARAKI_KASEN,
+                    NPCRoleTypes.YORIGAMI_JOON,
+                    NPCRoleTypes.YORIGAMI_SHION,
+                    NPCRoleTypes.TOUTETSU_YUUMA)
+    ).build());
+
+    public static final RoleCard REIIDEN = register(new RoleCard(ReverieDreams.id("reiiden"), 0xB34654L,
+            List.of(
+                    NPCRoleTypes.PC98_REIMU, NPCRoleTypes.SINGYOKU,
+                    NPCRoleTypes.MIMA, NPCRoleTypes.KIKURI,
+                    NPCRoleTypes.KONNGARA, NPCRoleTypes.ELIS,
+                    NPCRoleTypes.SARIEL
+            )
+    ).build());
+    public static final RoleCard FUUMAROKU = register(new RoleCard(ReverieDreams.id("fuumaroku"), 0x8749B9L,
+            List.of(
+                    NPCRoleTypes.PC98_MARISA, NPCRoleTypes.RIKA,
+                    NPCRoleTypes.NOROIKO, NPCRoleTypes.MEIRA,
+                    NPCRoleTypes.MATENSHI
+            )
+    ).build());
+    public static final RoleCard YUMEJIKUU = register(new RoleCard(ReverieDreams.id("yumejikuu"), 0x41CFDFL,
+            List.of(
+                    NPCRoleTypes.ELLEN, NPCRoleTypes.KOTOHIME,
+                    NPCRoleTypes.KANA_ANABERAL, NPCRoleTypes.ASAKURA_RIKAKO,
+                    NPCRoleTypes.KITASHIRAKAWA_CHIYURI, NPCRoleTypes.OKAZAKI_YUMEMI,
+                    NPCRoleTypes.RUUKOTO
+            )
+    ).build());
+    public static final RoleCard GENSOUKYOU = register(new RoleCard(ReverieDreams.id("gensoukyou"), 0x26775EL,
+            List.of(
+                    NPCRoleTypes.ORANGE, NPCRoleTypes.KURUMI,
+                    NPCRoleTypes.ELLY, NPCRoleTypes.PC98_YUUKA,
+                    NPCRoleTypes.MUGETSU, NPCRoleTypes.GENGETSU
+            )
+    ).build());
+    public static final RoleCard KAIKIDAN = register(new RoleCard(ReverieDreams.id("kaikidan"), 0xDE91ABL,
+            List.of(
+                    NPCRoleTypes.SARA, NPCRoleTypes.LOUISE,
+                    NPCRoleTypes.PC98_ALICE, NPCRoleTypes.YUKI,
+                    NPCRoleTypes.MAI, NPCRoleTypes.YUMEKO,
+                    NPCRoleTypes.SHINKI, NPCRoleTypes.WA_DEMON,
+                    NPCRoleTypes.HIKARIKO, NPCRoleTypes.LUCIA,
+                    NPCRoleTypes.AYANA
+            )
+    ).build());
+    public static final RoleCard BUNKACHOU = register(new RoleCard(ReverieDreams.id("bunkachou"), 0x566978L,
+            List.of(
+                    NPCRoleTypes.AYA, NPCRoleTypes.HIMEKAIDOU_HATATE
+            )
+    ).build());
+    public static final RoleCard PUBLICATIONS = register(new RoleCard(ReverieDreams.id("publications"), 0xC8A371L,
+            List.of(
+                    NPCRoleTypes.MORICHIKA_RINNOSUKE, NPCRoleTypes.HIEDA_NO_AKYUU,
+                    NPCRoleTypes.MOTOORI_KOSUZU, NPCRoleTypes.OKUNODA_MIYOI,
+                    NPCRoleTypes.WATATSUKI_TOYOHIME, NPCRoleTypes.WATATSUKI_YORIHIME,
+                    NPCRoleTypes.MIYADEGUCHI_MIZUCHI, NPCRoleTypes.REISEN_II,
+                    NPCRoleTypes.TOKIKO, NPCRoleTypes.BAIRIN_FAIRY,
+                    NPCRoleTypes.FORTUNE_TELLER, NPCRoleTypes.ANXIOUS_VILLAGER
+            )
+    ).build());
+    public static final RoleCard ILLUSTRATIONS = register(new RoleCard(ReverieDreams.id("illustrations"), 0xA480D4L,
+            List.of(
+                    NPCRoleTypes.JACKET_GIRL, NPCRoleTypes.LABEL_GIRL,
+                    NPCRoleTypes.GO_GIRL, NPCRoleTypes.HERMIT_GIRL,
+                    NPCRoleTypes.BEERKO, NPCRoleTypes.FUTURE_MIKO,
+                    NPCRoleTypes.SWEEPING_MAID, NPCRoleTypes.MOONLIGHT_REVIVAL,
+                    NPCRoleTypes.SHINTO_FANTASY, NPCRoleTypes.HAKUSAN_ASCETIC,
+                    NPCRoleTypes.FOURTH_FAIRY
             )
     ).build());
 

@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.compat.rei.display;
 
+import cc.thonly.reverie_dreams.recipe.view.StrengthTablePreview;
 import cc.thonly.reverie_dreams.compat.rei.REICategoryIdentifiers;
 import cc.thonly.reverie_dreams.recipe.BaseRecipe;
 import cc.thonly.reverie_dreams.recipe.entry.StrengthTableRecipe;
@@ -27,10 +28,15 @@ public class StrengthTableDisplay extends BasicDisplay {
     StrengthTableRecipe recipe;
 
     public StrengthTableDisplay(StrengthTableRecipe recipe) {
+        this(recipe, StrengthTablePreview.of(recipe));
+    }
+
+    private StrengthTableDisplay(StrengthTableRecipe recipe, StrengthTablePreview preview) {
         super(List.of(
                 REIItemUtils.getItem(recipe.getMainItem()),
                 REIItemUtils.getItem(recipe.getOffItem())
-        ), List.of(REIItemUtils.getItem(recipe.getOutput())));
+        ), preview.returned().isEmpty() ? List.of(REIItemUtils.getItem(recipe.getOutput()))
+                : List.of(REIItemUtils.getItem(recipe.getOutput()), REIItemUtils.getItem(preview.returned())));
         this.recipe = recipe;
     }
 

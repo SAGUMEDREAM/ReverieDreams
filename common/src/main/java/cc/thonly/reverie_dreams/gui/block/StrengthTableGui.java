@@ -1,16 +1,15 @@
 package cc.thonly.reverie_dreams.gui.block;
 
+import cc.thonly.reverie_dreams.recipe.view.StrengthTablePreview;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.block.entity.StrengthenTableBlockEntity;
-import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.gui.GuiCommon;
 import cc.thonly.reverie_dreams.item.IngredientStack;
-import cc.thonly.reverie_dreams.item.template.SpellCardTemplateItem;
 import cc.thonly.reverie_dreams.recipe.RecipeManager;
 import cc.thonly.reverie_dreams.recipe.type.StrengthTableRecipeType;
+import cc.thonly.reverie_dreams.recipe.type.StrengthTableRecipeType.Fee;
 import cc.thonly.reverie_dreams.recipe.type.StrengthTableRecipeType.UpgradeStatus;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
-import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerFactory;
 import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerKeys;
 import cc.thonly.reverie_dreams.util.sound.SoundEventPlayUtils;
@@ -29,13 +28,13 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-import java.util.Locale;
 
 @Getter
 public class StrengthTableGui extends SimpleGui implements GuiCommon {
     public static final String[][] GRID = new String[][]{
             {"X", "X", "I", "I", "X", "X", "I", "X", "X"}
     };
+    private static final int RETURN_SLOT = 7;
     private static final int COST_SLOT = 8;
     StrengthenTableBlockEntity blockEntity;
     GuiElementBuilder output;
@@ -84,13 +83,14 @@ public class StrengthTableGui extends SimpleGui implements GuiCommon {
         ItemStack offStack = this.blockEntity.getInventory().getItem(1).copy();
         var type = (StrengthTableRecipeType) RecipeManager.STRENGTH_TABLE;
         var upgrade = type.evaluateUpgrade(new IngredientStack(mainStack), new IngredientStack(offStack));
+        boolean chinese = player.clientInformation().language().startsWith("zh");
+        this.clearSlot(RETURN_SLOT);
         if (upgrade.status() == UpgradeStatus.READY) {
             ItemStack result = upgrade.output().getLazyStack().copy();
             boolean creative = player.isCreative();
             int cost = upgrade.fee().cost(creative);
             int available = player.experienceLevel;
             boolean affordable = upgrade.fee().canAfford(available, creative);
-            boolean chinese = player.clientInformation().language().startsWith("zh");
             Component price = Component.literal(creative
                     ? (chinese ? "创造模式免费" : "Free in Creative")
                     : (chinese ? "经验消耗：" + cost + " 级" : "Cost: " + cost + (cost == 1 ? " level" : " levels")))
@@ -101,11 +101,17 @@ public class StrengthTableGui extends SimpleGui implements GuiCommon {
                     .setCount(Math.max(1, cost)).setName(price).addLoreLine(balance);
             this.output = new GuiElementBuilder(result)
                     .setCallback((index, click, action, basedGui) -> this.clickOutput(mainStack, offStack));
-            addChanges(this.output, mainStack, offStack, result);
+            var operation = Component.literal(StrengthTablePreview.label(upgrade.fee(), chinese)).withStyle(ChatFormatting.GOLD);
+            this.output.addLoreLine(operation);
+            bottle.addLoreLine(operation);
+            StrengthTablePreview.details(upgrade, mainStack, result, chinese).forEach(this.output::addLoreLine);
+            if (!upgrade.returned().isEmpty()) {
+                this.setSlot(RETURN_SLOT, new GuiElementBuilder(upgrade.returned().copy())
+                        .addLoreLine(Component.literal(chinese ? "确认后一起返还" : "Returned on confirmation").withStyle(ChatFormatting.GREEN)));
+            }
             this.output.addLoreLine(price).addLoreLine(balance);
             if (affordable) {
-                this.output.addLoreLine(Component.translatableWithFallback("gui.reverie_dreams.strength.take",
-                        chinese ? "点击完成强化" : "Click to apply the upgrade"));
+                this.output.addLoreLine(Component.literal(chinese ? "点击确认" : "Click to confirm"));
             } else {
                 int missing = cost - available;
                 Component warning = Component.literal(chinese ? "还需要 " + missing + " 级经验"
@@ -118,40 +124,19 @@ public class StrengthTableGui extends SimpleGui implements GuiCommon {
             this.clearSlot(COST_SLOT);
             this.output = new GuiElementBuilder(upgrade.status() == UpgradeStatus.INVALID ? Items.BARRIER : Items.PAPER)
                     .setName(switch (upgrade.status()) {
-                        case MISSING_SUBJECT -> Component.translatableWithFallback("gui.reverie_dreams.strength.subject", "Place a danmaku item");
-                        case MISSING_MATERIAL -> Component.translatableWithFallback("gui.reverie_dreams.strength.material", "Add an upgrade material");
+                        case MISSING_SUBJECT -> Component.literal(chinese ? "放入弹幕、武器或绑定工具" : "Insert danmaku, a weapon or a bound tool");
+                        case MISSING_MATERIAL -> Component.literal(chinese ? "放入强化或维护材料" : "Add upgrade or maintenance material");
+                        case NO_CHANGE -> Component.literal(chinese ? "无需修复或重置" : "Nothing to repair or reset");
                         case INVALID -> Component.translatableWithFallback("gui.reverie_dreams.strength.invalid", "These items cannot be combined");
                         case LIMIT -> Component.translatableWithFallback("gui.reverie_dreams.strength.limit", "This upgrade exceeds the limit");
                         case READY -> throw new IllegalStateException("Upgrade has a result");
                     })
                     .setCallback(() -> SoundEventPlayUtils.playUISound(this.player, 1.0f, 1.0f));
+            if (upgrade.status() == UpgradeStatus.MISSING_MATERIAL || upgrade.status() == UpgradeStatus.INVALID) {
+                StrengthTablePreview.hints(this.output::addLoreLine, mainStack, chinese);
+            }
         }
         this.setSlot(6, this.output);
-    }
-
-    private static void addChanges(GuiElementBuilder builder, ItemStack mainStack, ItemStack material, ItemStack result) {
-        var type = RDDataComponentTypes.DANMAKU_PROPERTIES.value();
-        var before = mainStack.getOrDefault(type, DanmakuProperties.ofDefault());
-        var after = result.getOrDefault(type, DanmakuProperties.ofDefault());
-        if (before.actualSpeed() != after.actualSpeed()) {
-            builder.addLoreLine(Component.translatableWithFallback("gui.reverie_dreams.strength.speed", "Speed: %s → %s",
-                    number(before.actualSpeed()), number(after.actualSpeed())));
-        }
-        if (before.count() != after.count()) {
-            builder.addLoreLine(Component.translatableWithFallback("gui.reverie_dreams.strength.count", "Projectiles: %s → %s",
-                    before.count(), after.count()));
-        }
-        if (before.damage() != after.damage()) {
-            builder.addLoreLine(Component.translatableWithFallback("gui.reverie_dreams.strength.damage", "Damage: %s → %s",
-                    number(before.damage()), number(after.damage())));
-        }
-        if (material.getItem() instanceof SpellCardTemplateItem) {
-            builder.addLoreLine(Component.translatableWithFallback("gui.reverie_dreams.strength.template", "Applies the supplied spell-card template"));
-        }
-    }
-
-    private static String number(float value) {
-        return String.format(Locale.ROOT, "%.2f", value);
     }
 
     private void clickOutput(ItemStack previewSubject, ItemStack previewMaterial) {
@@ -178,10 +163,20 @@ public class StrengthTableGui extends SimpleGui implements GuiCommon {
             this.refreshOutput();
             return;
         }
+        if (upgrade.fee() == Fee.UNBIND) {
+            material.hurtAndBreak(1, player.level(), player, ignored -> {});
+        }
+        inventory.setChanged();
         this.blockEntity.setChanged();
         player.getInventory().placeItemBackInInventory(result);
+        if (!upgrade.returned().isEmpty()) {
+            player.getInventory().placeItemBackInInventory(upgrade.returned().copy());
+        }
         this.refreshOutput();
-        SimpleTriggerFactory.create(SimpleTriggerKeys.DANMAKU_UPGRADE).trigger(player);
+        switch (upgrade.fee()) {
+            case SPEED, COUNT, DAMAGE, TEMPLATE, BIND -> SimpleTriggerFactory.create(SimpleTriggerKeys.DANMAKU_UPGRADE).trigger(player);
+            default -> { }
+        }
         SoundEventPlayUtils.playUISound(player, SoundEvents.ANVIL_USE, 1.0f, 1.0f);
     }
 

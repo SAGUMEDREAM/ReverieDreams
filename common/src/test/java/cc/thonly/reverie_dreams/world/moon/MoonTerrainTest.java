@@ -5,6 +5,32 @@ import java.util.EnumMap;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MoonTerrainTest {
+    @Test void dryImpactHasARecessedFloorAndLowRimsOnBothSides() {
+        // Isolate the impact profile from the legacy terrain by feeding it a flat plateau.
+        int center = -476, z = -32;
+        int floor = MoonTerrain.sample(1, center, z).floor(48, 1);
+        for (int direction : new int[]{-1, 1}) {
+            int rim = MoonTerrain.sample(1, center + direction * 35, z).floor(48, 1);
+            int plain = MoonTerrain.sample(1, center + direction * 60, z).floor(48, 1);
+            assertTrue(floor < plain - 8);
+            assertTrue(rim > plain && rim <= 48);
+        }
+    }
+
+    @Test void basaltFollowsTheDeepPartOfTheBasin() {
+        // Cross the dry shoulder, mare floor and sea along a single west-east transect.
+        assertEquals(MoonTerrain.Region.HIGHLANDS, MoonTerrain.sample(1, -1790, -2296).region());
+        assertEquals(MoonTerrain.Region.BASALT_MARE, MoonTerrain.sample(1, -1730, -2296).region());
+        assertEquals(MoonTerrain.Region.SEA_BOUNDARY, MoonTerrain.sample(1, -1680, -2296).region());
+    }
+
+    @Test void onlyShelteredShallowsCanCollectPaleSediment() {
+        assertEquals(MoonTerrain.Region.SEA_BOUNDARY, MoonTerrain.sample(1, -1672, -2296).region());
+        assertFalse(MoonTerrain.gentleShore(1, -1672, -2296));
+        assertEquals(MoonTerrain.Region.SEA_BOUNDARY, MoonTerrain.sample(1, -2890, -1800).region());
+        assertTrue(MoonTerrain.gentleShore(1, -2890, -1800));
+    }
+
     @Test void allFourRegionsExistOnBothSidesOfTheOriginAndSeedsMatter() {
         var counts = new EnumMap<MoonTerrain.Region, Integer>(MoonTerrain.Region.class);
         int changed = 0;

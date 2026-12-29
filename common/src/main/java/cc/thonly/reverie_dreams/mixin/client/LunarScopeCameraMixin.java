@@ -18,6 +18,7 @@ public abstract class LunarScopeCameraMixin {
     @Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
     private void reverie_dreams$lunarScopeFov(float partialTick, CallbackInfoReturnable<Float> cir) {
         float dynamic = oldFovModifier + (fovModifier - oldFovModifier) * partialTick;
-        cir.setReturnValue(LunarScopeClient.modifyFov(cir.getReturnValue(), dynamic));
+        float scoped = LunarScopeClient.modifyFov(cir.getReturnValue(), dynamic);
+        cir.setReturnValue(cc.thonly.reverie_dreams.client.CombatEffects.fov(scoped, partialTick));
     }
 }

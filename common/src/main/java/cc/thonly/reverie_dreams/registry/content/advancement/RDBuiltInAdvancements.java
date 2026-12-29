@@ -22,6 +22,9 @@ public class RDBuiltInAdvancements {
     public static final ResourceKey<Advancement> LAYLA_PRISMRIVER = getOrCreateKey("layla_prismriver");
     public static final ResourceKey<Advancement> WOOD_WITH_SPIRITUAL_POWER = getOrCreateKey("wood_with_spiritual_power");
     public static final ResourceKey<Advancement> GENSOKYO_ALTAR_CRAFTING = getOrCreateKey("gensokyo_altar_crafting");
+    public static final ResourceKey<Advancement> FIRST_WINGS = getOrCreateKey("first_wings");
+    public static final ResourceKey<Advancement> SCARLET_SISTERS = getOrCreateKey("scarlet_sisters");
+    public static final ResourceKey<Advancement> GENSOKYO_SKY = getOrCreateKey("gensokyo_sky");
     public static final ResourceKey<Advancement> PSYCHOLOGIST = getOrCreateKey("psychologist");
     public static final ResourceKey<Advancement> MAKE_FRIEND = getOrCreateKey("make_friend");
     public static final ResourceKey<Advancement> TAKING_PHOTO = getOrCreateKey("taking_photo");

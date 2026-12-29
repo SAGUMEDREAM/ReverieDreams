@@ -1,0 +1,44 @@
+{
+  "core": {
+    "count": 1,
+    "id": "reverie_dreams:wing_blank"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:flandre_wings"
+  },
+  "slots": [
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 1,
+      "id": "reverie_dreams:dream_crystal_fragment"
+    },
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:amethyst_cluster"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:amethyst_cluster"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:feather"
+    },
+    {
+      "count": 16,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:feather"
+    }
+  ]
+}

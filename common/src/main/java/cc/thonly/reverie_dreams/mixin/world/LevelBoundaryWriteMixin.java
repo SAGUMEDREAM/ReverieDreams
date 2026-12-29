@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.mixin.world;
 
 import cc.thonly.reverie_dreams.world.gensokyo.BoundaryActionContext;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoBoundary;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaProtection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -19,6 +20,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @SuppressWarnings("ConstantValue")
 @Mixin(Level.class)
 public abstract class LevelBoundaryWriteMixin {
+    // Reject before vanilla calculates loot, even if a tool bypasses ServerPlayerGameMode.
+    @Inject(method = "destroyBlock(Lnet/minecraft/core/BlockPos;ZLnet/minecraft/world/entity/Entity;I)Z",
+            at = @At("HEAD"), cancellable = true)
+    private void reverie_dream$protectArenaDrops(CallbackInfoReturnable<Boolean> cir) {
+        if ((Object) this instanceof ServerLevel level && ArenaProtection.isArena(level)) cir.setReturnValue(false);
+    }
+
     @Inject(
             method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z",
             at = @At("HEAD"),
@@ -45,8 +53,8 @@ public abstract class LevelBoundaryWriteMixin {
             CallbackInfoReturnable<Boolean> cir
     ) {
         if (((Object) this) instanceof ServerLevel serverLevel
-                && BoundaryActionContext.active()
-                && GensokyoBoundary.isOutsideMap(serverLevel, pos)) {
+                && (ArenaProtection.protectedBlock(serverLevel, pos, state)
+                || BoundaryActionContext.active() && GensokyoBoundary.isOutsideMap(serverLevel, pos))) {
             cir.setReturnValue(false);
         }
     }

@@ -1,0 +1,63 @@
+{
+  "actors_version": 1,
+  "content_sha256": "da744b75336f5e7e2a1a598474d47d8f68ffd09dcbb7eb28def698c65cd25c29",
+  "content_version": 3,
+  "function_points": [
+    {
+      "id": "entrance",
+      "pos": [
+        8,
+        9,
+        2
+      ]
+    },
+    {
+      "id": "crop",
+      "pos": [
+        4,
+        9,
+        6
+      ]
+    },
+    {
+      "id": "post/cucumber",
+      "pos": [
+        3,
+        9,
+        6
+      ]
+    },
+    {
+      "id": "post/chef",
+      "pos": [
+        13,
+        9,
+        6
+      ]
+    },
+    {
+      "id": "post/pickle_trade",
+      "pos": [
+        8,
+        9,
+        9
+      ]
+    },
+    {
+      "id": "post/irrigation",
+      "pos": [
+        9,
+        9,
+        5
+      ]
+    }
+  ],
+  "size": [
+    17,
+    29,
+    15
+  ],
+  "source_sha256": "c74739361f2a954087cba6d8224ae8489e2d7c0c6020ecbd7b717f3f1a6374dc",
+  "template_sha256": "2cf6ac04434fd244bd83a6c60fdf5da5ebe60936ec2624e41abb4f28267ed7d2",
+  "version": 1
+}

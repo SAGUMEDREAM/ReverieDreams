@@ -1,0 +1,26 @@
+{
+  "costs": [
+    {
+      "amount": 6,
+      "item": "minecraft:string"
+    }
+  ],
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 6,
+      "item": "reverie_dreams:copper_coin"
+    },
+    {
+      "amount": 2,
+      "item": "reverie_dreams:ingredient/shrimp"
+    }
+  ],
+  "title": "修补捞网"
+}

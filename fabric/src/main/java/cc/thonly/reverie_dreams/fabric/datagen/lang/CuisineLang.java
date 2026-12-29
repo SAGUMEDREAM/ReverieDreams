@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.fabric.datagen.lang;
 
+import cc.thonly.reverie_dreams.api.registry.block.CuisineBlockBindings;
 import cc.thonly.reverie_dreams.registry.content.BeverageProperties;
 import cc.thonly.reverie_dreams.registry.content.FoodProperties;
 import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
@@ -8,7 +9,24 @@ import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider.TranslationBuilder;
 
 public interface CuisineLang {
-    static void add(TranslationBuilder builder) {
+    static void addBlockNames(TranslationBuilder builder, java.util.Map<String, String> names) {
+        for (var binding : CuisineBlockBindings.bindings()) {
+            var block = binding.block().value();
+            var name = names.get(binding.item().value().getDescriptionId());
+            if (name != null && !names.containsKey(block.getDescriptionId())) builder.add(block, name);
+        }
+    }
+
+    static void add(TranslationBuilder output) {
+        var names = new java.util.HashMap<String, String>();
+        addNames((key, name) -> {
+            output.add(key, name);
+            names.put(key, name);
+        });
+        addBlockNames(output, names);
+    }
+
+    private static void addNames(TranslationBuilder builder) {
         builder.add(RDIngredientItems.BLACK_SALT.asItem(), "黑盐");
         builder.add(RDIngredientItems.BLACK_PORK.asItem(), "黑毛猪肉");
         builder.add(RDIngredientItems.BROCCOLI.asItem(), "西兰花");

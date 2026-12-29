@@ -36,15 +36,12 @@
 
 ## 1. Welcome & Overview
 
-Welcome to **Reverie Dreams**! This guide will help you get started with the mod.
+Listen for the bell at an Overworld shrine. Beyond the torii you can shop at Genbu Ravine, wait for the full moon at Misty Lake, or open a little restaurant serving rice balls and Ramune.
 
-> The gameplay sections follow the in-game guide. Chapter 3 preserves the earlier exploration records.
-
-This mod is a magic and adventure mod inspired by various excellent Touhou doujin mods and games, adding a wealth of Touhou Project content to modern Minecraft.
+Right-click the guide to open it. If you left it at home, type `/touhou guidebook`.
 
 ### Quick Links
 
-- Hold the in-game guide and use it to open the contents. Use your installed recipe browser to look up recipes.
 - 💬 [QQ Dev/Feedback Group](https://qm.qq.com/q/CkrwCz2m5i)
 - 💬 [Discord Community](https://discord.gg/8nzjpm8wex)
 
@@ -54,403 +51,363 @@ This mod is a magic and adventure mod inspired by various excellent Touhou douji
 
 ### 2.1 Getting Started
 
-#### Getting the guide
+#### Save a few slots
 
-Put a book in the center of a crafting table and surround it with 8 Power. Hold the guide and use it to open the contents.
+Set aside 18 Power, 18 Point and 4 Danmaku Cores. With 4 Red Dye and a blueprint, you have everything you need for the red Small Orb in the third chapter of the in-game guide.
 
-#### Choose one thing to try
+#### Take a copper ingot for the road
 
-Pack food, tools and light. Save any Power, Point, danmaku cores, fairy materials and gems you find.
-Build the altar for role cards and special items. To run a restaurant, start with one dish and one drink. To explore Gensokyo, bring a Boundary Ofuda and plan your way back.
+Look for a Boundary Statue beside an Overworld shrine or a ruined torii. Offer it the ingot. When the bell rings, walk through the gate. At Hakurei Shrine, look for the statue that opens the way home.
 
-#### Reading a recipe
+#### Finding your place
 
-Check the workstation, counts and slots. Templates and role cards may need specific data. Power and Point are items you can keep in your inventory.
+Hover over a ribbon to read the chapter name. Click to jump there. The gold-edged ribbon takes you back from a topic to its chapter. Use the arrows to turn pages or click Back to contents.
 
-- [Build the altar](#22-gensokyo-altar-setup)
-- [Befriend a companion](#25-role-partners)
-- [Cook and open a restaurant](#26-mystias-izakaya-touhou-cooking)
-- [Plan an exploration route](#27-gensokyo-dreams-and-the-moon)
-- [Troubleshoot a problem](#42-troubleshooting)
-
----
+Left your book at home? Type `/touhou guidebook` to read it. To make a spare, surround a book with 8 Power on a crafting table.
 
 ### 2.2 Gensokyo Altar Setup
 
-#### Prepare
+#### Mark the center
 
-1 Gensokyo Altar, 16 Stripped Jomon Sugi Logs and 8 Blessed Spiritual Logs. Craft the altar with an emerald block directly above an enchanting table.
+Craft a block of emerald directly above an enchanting table. Put the Gensokyo Altar in the middle of a flat nine-by-nine clearing.
 
-#### Build eight pillars
+#### Raise eight pillars
 
-From the altar, place pillars 4 blocks away in each cardinal direction, and at diagonal offsets of 3 blocks along both axes.
-Each pillar starts at the altar's Y level: stripped logs at Y and Y+1, a blessed log at Y+2. Keep the altar in the center.
+Gather 24 Stripped Jomon Sugi Logs. Mark a spot four blocks out in each cardinal direction. Move each corner spot one block inward on both axes. The northeast pillar, for example, goes three east and three north of the altar.
 
-#### Blessing
+Start every pillar level with the altar's base. Stack three logs at each spot.
 
-Use paper on a stripped log to bless it; shears remove the blessing. Other wood or unstripped logs cannot substitute.
+#### Bless the tops
 
-#### Check coordinates
+Right-click the top log of each pillar with paper. Leave the lower two bare. Shears remove a misplaced blessing. Right-click the altar with an empty hand and hover over the lower-right icon to locate a misplaced block.
 
-East is +X; south is +Z. The eight X/Z offsets are:
-(0,-4), (-3,-3), (3,-3), (-4,0), (4,0), (-3,3), (3,3), (0,4).
-No particular floor material is required.
+#### Eight Alarm Ofuda
 
-#### Altar: Crafting & Troubleshooting
+##### Lay out a cross
 
-##### Operate
+Right-click the altar empty-handed. Put 8 Ofuda in the center, 1 Orange Dye above and 2 Power below. Put 2 Fairy Dust on the left and 1 Redstone Dust on the right. Leave all four corners empty.
 
-1. Right-click the altar with an empty hand to open its nine slots.
-2. Put the core in the center and other ingredients in the eight outer slots, with the required quantities.
-3. Close the menu, then sneak-right-click with an empty hand to craft.
-4. Reopen it to collect the result from the center.
+##### Hang one by the door
 
-##### Read the layout
+Close the menu and sneak-right-click the altar empty-handed. Reopen it and take the 8 Alarm Ofuda from the center. Place one by the door to hear a bell when an enemy approaches.
 
-Outer slots run left to right, top to bottom, skipping the center. They are not numbered clockwise. Required empty slots matter too.
+##### Reading other recipes
 
-##### If crafting fails
-
-Missing structure: check the eight positions, starting height and blessed top layer.
-Missing recipe: check the core, slot order, quantities, empty slots and template or card data.
-Excess core items are returned; check the ground if your inventory is full.
-
-Hover over the status icon in the lower right. A structure issue shows the first problem's relative coordinates and required block. For recipe issues, check the core, outer slots and counts.
-
----
+Read the outer slots left to right, row by row. Skip the center and count empty spaces. Surplus core items go back into your inventory or land at your feet if it's full.
 
 ### 2.3 Danmaku Guide
 
-#### Prepare
+#### Draw a red Small Orb
 
-A Danmaku Creator template, Danmaku Crafting Table, and the dye, cores, Power and Point specified by the recipe.
+Right-click a Danmaku Shape Blueprint. Light up just the four middle squares of the six-by-six grid. Leave two dark rings around them. Confirm to record the shape.
 
-#### Craft your first danmaku
+#### Add color
 
-1. Right-click with the creator template to open the editor.
-2. Draw and save a supported outline from the target recipe.
-3. Place the template containing shape data and the ingredients in the table's matching slots.
-4. Click the result to collect it, then hold it and right-click to fire.
+Open the Danmaku Crafting Table. Insert the blueprint, 4 Red Dye, 4 Danmaku Cores, 18 Power and 18 Point. Take the Small Orb and right-click to try it out in a clearing.
 
-#### Check the result
+#### Give it a curve
 
-Ordinary danmaku uses durability and has a firing cooldown. If no result appears, check the outline, saved data, color and ingredient quantities. An arbitrary drawing does not register a new projectile type.
-The creator template defines the crafting shape; a spell-card template configures trajectories. See the following pages for upgrades and firearms.
+The blueprint sets the shape. A Danmaku Trajectory Template changes the flight path. Each shot costs durability. Wait for the cooldown before firing again.
 
-#### Danmaku: Upgrades & Spell Cards
+#### Upgrades & Binding
 
-##### Upgrade
+##### One level
 
-Put supported danmaku in the Strength Table's main slot and a material in the second slot. Check and collect the preview.
-Speed Feather: projectile speed +0.25, up to 2.5.
-Slime block: firing count +1; this upgrade path reaches at most 2.
-Iron sword: damage +0.25; the result must stay below 5.5.
-Spell-card template: replaces the trajectory template and its settings.
+Put danmaku in the main slot of the Strengthening Table and a material in the second. Preview the change. Taking the result spends your levels.
 
-##### No result?
+A Speed Feather adds 0.25 speed up to 2.5. The cooldown stays the same. An iron sword adds 0.25 damage if the result stays below 5.5. Use a filled Danmaku Trajectory Template to change the pattern.
 
-The item may be unsupported, the material incorrect, or the numerical limit reached. Speed Feathers change projectile travel speed; firing cooldown stays the same.
+##### Two levels
 
-##### Spell cards and clearing bullets
+A slime block adds a shot, up to two. Or put an unbound iron pickaxe in the main slot and a Small Orb in the second. Take the pickaxe and sneak-right-click into the air to fire. The bound orb still wears down.
 
-Right-click a spell card to release its recorded danmaku. A Bomb clears nearby hostile danmaku into Point and is consumed. Crafting templates, trajectory templates and usable spell cards serve different purposes.
+##### In a tight spot
 
-#### Weapons: Ammo, Reloading & Aiming
+Right-click a Spell Card to release its pattern. Spend a Bomb to turn nearby enemy bullets into Point.
 
-##### Lunar firearms
+#### Reloading & Aiming
 
-Carry a matching magazine. Right-click to shoot; Types I and IV support holding for automatic fire, while II, III and V fire per press.
-Sneak and tap use to reload. Hold for at least 6 ticks (normally 0.3 seconds) to aim, then left-click to fire. Hold left-click for automatic fire with Types I and IV. Release use to stop aiming. Reloading prevents shooting. Crafted magazines are empty. To fill one, combine a matching magazine, 1 Power Block and 5 gunpowder in any order on a crafting table.
-Aiming applies Slowness to movement and view and reduces spread. Keep inventory room for returned ammunition.
+##### Fill a magazine
 
-##### Trumpet Gun
+Craft a matching empty magazine with 1 Power Block and 5 Gunpowder in any arrangement. Keep the full magazine in your inventory. Hold your lunar gun, sneak and tap right-click to reload.
 
-Carry Power items. Right-click for a burst of up to three shots, consuming one Power per shot actually fired. One or two Power are enough for a shorter burst.
+##### Aim down the sights
 
-##### Tengu Shield
+Right-click to fire. Hold for automatic fire on Types I and IV. Tap for each shot on II, III and V.
 
-Hold use to raise it; blocking starts after about 0.25 seconds. Face the attack and watch for attacks from behind or damage that bypasses shields.
+While sneaking, hold right-click for about 0.3 seconds to aim. Your spread tightens and movement and turning slow down. Left-click to shoot, holding for automatic fire on I and IV. Release right-click to lower the sights. Finish reloading before firing.
 
-##### Troubleshoot
+##### At close range
 
-Check magazine type, rounds and reload cooldown. Read each weapon's tooltip for its own use action.
+The Trumpet Gun fires up to three shots for 1 Power each. Even a single Power will do.
 
----
+Face the attack and raise the Tengu Shield early. Blocking starts about 0.35 seconds after you hold right-click.
 
 ### 2.4 Fumo Plushies
 
-#### Fumo dolls
+#### Room on the shelf
 
-Fumo are decorative collectibles, not a prerequisite for other systems. Trade with a Fumo merchant; using a Fumo Sales License on a villager changes its profession.
-Placed dolls support 16 orientations and play their corresponding sound when right-clicked.
+Trade with a Fumo seller for a doll. Turn slightly before placing it to pick one of sixteen directions. Right-click to hear its sound.
 
-#### Find complete information
+#### A new merchant
 
-Use current recipes for quantities, workstations and variants. Check drops and trades for ingredient sources. The Wiki contains full catalogs and an altar 3D preview; this book is for quick operational checks while playing.
-
-#### Compatibility and help
-
-Recipe browsing, information displays and server resource packs have different purposes. Select components for your loader and server deployment. The following pages explain lookup tools and troubleshooting.
-Server datapacks and settings can change gameplay; check local rules when they differ from this guide.
-
----
+Use a Fumo Sales License on a villager to make them a Fumo seller. This spends the license and replaces their trades. Pick someone you haven't traded with yet.
 
 ### 2.5 Role Partners
 
-#### Summon and befriend
+#### Bring cake
 
-Use a valid role card on a block. Click a character's text in the Dialog, then confirm summoning. Group cards offer their own group.
-Feed an unowned companion a befriending food, such as cake. Each attempt has a 40% chance and consumes food even on failure. Datapacks can change eligible foods.
+Use a character card on a block and click a name to summon someone. A group card lets you choose. Offer cake to an unclaimed companion. Each try costs one cake and has a four-in-ten chance of success.
 
-#### Manage
+#### Meet at the field
 
-Sneak-right-click with an empty hand to manage an NPC you have permission to access. Review inventory, equipment, state and work mode. Normal empty-hand interaction opens conversation.
-Bring the companion to the site, then switch from another state to Work. Its current position becomes the workplace. Select a work mode afterward; changing modes alone does not reset that position.
+Right-click your companion empty-handed to chat, or sneak-right-click to manage gear, inventory and actions.
 
-#### Store and release
+Walk to the field together. Switch to Working there, then pick Farming Crops. Changing jobs keeps the same work point. To move it, leave Working, walk to the new spot and switch back.
 
-Use a blank Soul Card on your companion to store it, then use the filled card on a block to release it.
-Death drops depend on the retention setting. To revive a dropped character archive, put it in the altar center with 2 diamonds in each outer slot and craft. Its owner can then use the enabled archive on a block. Blank cards contain no saved character.
+#### Travelling together
 
-#### Check first
+Use a blank Soul Card on your companion to carry them with you. Right-click a block to let them out.
 
-Ownership, state, workplace, paths, supplies and cargo space.
+If they fall, recover their Character Archive Card. Place it in the altar's center with 2 diamonds in each outer slot. Activate the altar. The original owner can use the restored card on a block to bring them back.
 
-If the model has supported actions, open the action wheel from the companion menu and select a group and action.
+#### Fields, Flocks & Hives
 
-#### Companions: Farming & Gathering
+##### Within reach
 
-##### Common preparation
+The usual work range is eight blocks horizontally and vertically from the work point. Leave paths through fields, gates and pastures.
 
-Provide reachable targets around the workplace, tools, consumables and cargo space. Default horizontal and vertical ranges are both 8 blocks; servers can change them.
+##### Crops and livestock
 
-##### Mode supplies
+Leave matching seeds for replanting. Stock the animals' favorite food for breeding. Breeding stops at the herd limit. For shearing, supply usable shears and wait for the wool to grow back.
 
-Farming: mature crops and matching seeds. Harvested crops are replanted as the same crop, never an arbitrary seed.
-Breeding: the animal's breeding food. Reserves and local population limits depend on settings.
-Shearing: usable shears and sheep with wool.
-Bee products: full nests or hives, shears or bottles, depending on the selected product. Safe smoke is required by default.
-Fishing: a rod, suitable water and a reachable place to stand.
+##### Honey and fish
 
-##### If work pauses
+Let a hive fill and light a campfire beneath it. Supply shears for honeycomb or glass bottles for honey. For fishing, give your companion a rod and a spot on the bank with a clear cast.
 
-Check supplies, tool durability, cargo and paths, then crop maturity, breeding readiness or hive fullness. Repeatedly switching modes cannot satisfy missing requirements.
+#### Patrols, Furnaces & Music
 
-#### Companions: Combat, Smelting & Music
+##### Guard the gate
 
-##### Combat
+Set the work point where you want a guard, then choose Clearing Mobs. Provide armor, a weapon and ammunition for ranged attacks.
 
-Provide weapons, armor and ammunition, then a workplace or patrol area. Faction, ownership and server settings also affect valid targets.
+##### Keep the furnace going
 
-##### Smelting
+Leave room to stand at the furnace. Stock ingredients and fuel nearby, with a chest for finished goods. If the fire goes out, check the fuel, the output slot and the chest.
 
-Provide reachable furnaces, ingredients, fuel and receiving containers. Check the recipe and output slot. Missing fuel, blocked output or full containers can pause work.
+##### Room for cargo
 
-##### Music
+Cargo slots are separate from hands and armor. By default your companion looks for a suitable container when 14 of the 18 slots are in use.
 
-The server must prepare local NBS songs and a playlist before selecting music mode. Volume, range and looping follow configuration.
+##### A dinner performance
 
-##### Other modes
+Once the host sets up an NBS playlist, choose the music job. Switch back to Normal to let your companion join the diners.
 
-See the storage topic for chest sorting and the restaurant staff topic for cooking and serving. Eligible idle companions visit restaurants on their own. Crank jobs require the corresponding optional mod.
+#### Sorting with Item Frames
 
-##### Cargo
+##### Three chests
 
-Cargo is separate from hands and equipment. There are 18 cargo slots by default; automatic unloading is attempted at 14 occupied slots. Nearby containers must still be reachable, have room and allow those items.
+Set up an input chest, a sorting chest and an overflow chest within reach. Put a sample in an item frame on each and choose Box Classification.
 
-#### Companions: Item-Frame Sorting
+##### Try wheat
 
-##### Prepare
+Leave the wheat sample on the sorting chest as it is. Rotate the input sample four times and the overflow sample six times. Put wheat in the input chest and follow it to its destination.
 
-Place containers within the work area with clear paths. Attach an item frame containing a sample, then enable chest sorting.
+##### Two turns per rule
 
-##### Rotate to select a rule
+Count from the starting position. Zero or one turn matches the item, two or three match its tag group, four or five mark input and six or seven take overflow.
 
-The eight rotations form four pairs, starting from the initial position:
-0–1: Same item ID as the sample.
-2–3: Same category, using server-approved tags.
-4–5: Input container; take items out for sorting.
-6–7: Overflow; accept items other destinations cannot hold.
-Two rotations advance to the next mode.
-
-##### Troubleshoot
-
-All frames on one container should use the same mode; mixed modes conflict. Check capacity, paths and permitted tags. Unframed containers follow their existing contents and empty-container settings.
-Different item components are not forcibly merged. Configured food and tool reserves are retained; equipped items are not ordinary cargo.
-
----
+Keep all frames on one chest in the same mode. Companions keep their equipment, reserved food and tools.
 
 ### 2.6 Mystia's Izakaya (Touhou Cooking)
 
-#### Cook your first dish
+#### One kelp, one rice ball
 
-1. Check its recipe and required kitchenware type.
-2. Place a cooking pot, cutting board, frying pan, grill or steamer. Right-click to open it.
-3. Fill the five ingredient slots and click the desired candidate dish to start cooking.
-4. Wait for completion, then reopen to collect it.
+Right-click the Cutting Board, add a piece of fresh kelp and select Rice ball at the top. Open it again when the dish is ready. This recipe takes no rice or fuel.
 
-#### Mind your ingredients
+Hungry? Hold right-click to eat. Sneak-right-click to set it on the table for a friend.
 
-Starting consumes one item from every nonempty ingredient slot, including extras. No additional coal is required to start these kitchen blocks.
-Extra ingredients may add food properties or cause conflicting results. Inspect the actual dish before serving; identical names do not guarantee identical properties.
+#### A pinch of something extra
 
-#### Continue
+Try a pot, fryer, grill or steamer for other dishes. Click a dish to start cooking. Each occupied input slot contributes one item. Extras can change the dish's traits. Clashing flavors can ruin a meal.
 
-Establish ingredient and drink supplies before setting up a restaurant. A Fast Recipe Book can save a dish and be used on matching kitchenware, but still requires real ingredients. See the crop and brewing pages below.
+Save a favorite combination in a Quick Recipe Book to use again when you've gathered the ingredients.
 
-#### Ingredients: Planting & Harvesting
+#### A Second Harvest
 
-##### Plant
+##### Start small
 
-Obtain the matching seed and plant it on farmland with sufficient light. The mod's crops normally require light level 9 or higher for natural growth and support bone meal.
-Seeds have different grass-drop and chest-loot sources. Meat, seafood and seasonings may instead come from drops or trades.
+Keep seeds from grass and chests. Plant in farmland at light level 9 or higher. Use bone meal on a few plants if supper can't wait.
 
-##### Harvest
+##### Leave the roots
 
-Empty-hand right-click a mature mod crop to drop its harvest and restore a seedling of the same crop. Immature crops cannot be harvested this way. Breaking follows its loot table.
-Vanilla and other mods' crops follow their own rules.
+Right-click a ripe crop with an empty hand. You take the harvest and leave a seedling. Paddy soil holds moisture and stands up well to foot traffic.
 
-##### Paddy fields and companions
+##### A helping hand
 
-Paddy fields stay moist and resist trampling, but still need the appropriate seeds. Supply farming companions with matching seeds, cargo space and reachable fields.
+Set a farming work point near the field. Leave matching seeds and room for the harvest so your companion can pick and replant.
 
-##### Troubleshoot
+#### A Barrel of Ramune
 
-Check soil, light and loaded chunks if growth stops. Look up the particular seed's acquisition method.
+##### Split the sugar
 
-#### Drinks: Brewing & Bottling
+Right-click the Brewing Barrel. Put one sugar in each of two slots. Close it and sneak-right-click the barrel empty-handed. Stay nearby for three seconds and listen for the chime.
 
-##### Prepare
+##### Bring nine bottles
 
-A Brewing Barrel, recipe ingredients and glass bottles. Recipes include teas, juices and alcoholic drinks.
+Right-click with glass bottles to fill one at a time. Ramune fills nine bottles, Fairy Rain fills three and Qi Health Care fills four. Empty the barrel before starting another batch.
 
-##### Operate
+##### A second round
 
-1. Right-click to open the barrel and fill its nine slots according to the recipe.
-2. Close it, then sneak-right-click with an empty hand to start.
-3. Wait for completion, then use glass bottles on the barrel.
-4. Each batch fills 9 bottles, consuming one empty bottle per serving. Collect the entire batch before starting another.
+Each occupied slot contributes one item per batch. For several rounds of Ramune, use two stacks of sugar and start the barrel again after bottling.
 
-##### Check progress
+#### Night Sparrow Café
 
-The chunk must keep ticking. If brewing will not start, check the recipe, extra ingredients, active progress and uncollected output.
-Starting consumes one item from every nonempty input slot. Avoid unrelated ingredients. Recipe times use ticks; normally 20 ticks equal one second. Inspect the actual bottled drink's properties.
-A Menu Book permits orders; it does not create drink stock.
+##### Tonight's menu
 
-#### 6. Running a Restaurant
+Put up a Night Sparrow Bell, a Menu Book and a few chairs with a clear path to each. Keep the book and chairs within range of the bell, initially eight blocks horizontally and vertically.
 
-##### Open your first restaurant
+##### Ring for dinner
 
-1. Place a Mystia Bell, a Menu Book and reachable seats. Prepare real dishes and drinks.
-2. Use the Menu Book to list at least one valid dish and one valid drink.
-3. Sneak-use the bell to bind the nearby book in settings. If the shop cannot open, read the status shown there.
-4. Use the bell normally to open. Keep befriended companions in their normal state within the shop area.
+Right-click the book and list at least one dish and one drink. Keep actual rice balls and bottled Ramune on hand.
 
-##### Range and guests
+Sneak-right-click the bell to select the book. Right-click again normally to open. Leave a few companions nearby in Normal mode so they can stop by for a meal.
 
-The bell covers 8 blocks horizontally by default. While closed, adjust that to 2–16. Its vertical range is 8 blocks. Keep the book and seats inside.
-Eligible idle companions visit on their own. Their daily allowance is 2–4 meals, with a delay between visits. The menu lists choices. Stock the actual food and drinks separately.
+##### Closing time
 
-#### Restaurant: Customers & Orders
+Ring again to stop taking new guests. You can finish orders already taken. While closed, adjust the horizontal range from 2 to 16 blocks to fit the room.
 
-##### Serve your first order manually
+#### Taking the First Order
 
-After the guest sits down, use an empty hand to ask for the order. Use the matching dish and drink on the guest separately. Each delivery uses one item. The order settles once both are delivered and the guest leaves after eating.
+##### Wait for a guest to sit
 
-##### Read the order
+Right-click empty-handed to take the order. If they ask for a rice ball and Ramune, right-click them once with each. The bill is paid when both arrive. The seat clears when they finish eating.
 
-If either part names a specific item, serve the order yourself. Staff handle orders only when both parts are preference-based and nothing has been delivered. Preferences use the menu, the items' actual traits and the guest's tastes. Characters without a profile use the general rules.
+##### When they describe a taste
 
-##### If no one orders
+Match the dish and drink to the requested traits. Check the finished food before serving it. If both requests are just preferences, you can leave the entire order to staff.
 
-Check the bell, menu binding, both menu categories, normal-state companions in range, and a path to the seats. The meal interval and daily cap can also apply.
-Closing stops new visits. Existing orders can still be completed.
+If the guest names either item or you've already served one, finish the order yourself.
 
-#### Restaurant: Cooks and Servers
+#### A Cook and a Server
 
-##### Try a manual order first
+##### Walk the route
 
-Staff handle orders where both parts are preference-based and nothing has been delivered. Serve manually first to check your menu, shop range and seats.
+Put cookware, empty plates and storage inside the bell's range. Stock the containers with ingredients and bottled drinks. Walk from storage to the stove, then to the plates and seats. Keep that path clear.
 
-##### Set up the kitchen
+##### Two work points
 
-Put suitable cookware, empty plates and reachable storage inside the bell's area. Stock ingredients and bottled drinks. Leave room to stand next to stations and walk between them.
+Take one companion to the stove, switch to Working and choose Cook. Do the same for a second companion in the aisle and choose Server.
 
-##### Assign the team
+##### Let them take a table
 
-Bring two companions to the shop. Switch them into their working state there to set their work points, then choose Cooking and Serving. The cook plates the dish. The server fetches the dish and drink for a seated guest.
-If staff stop, check the work points, paths, cookware, empty plates and stock.
-
----
+Leave a fresh order with two taste preferences to the pair. The cook plates the food and the server delivers the meal and drink. Empty plate? Check the ingredients. A dish waiting too long? Check the aisle.
 
 ### 2.7 Gensokyo, Dreams and the Moon
 
-#### Before leaving
+#### Through the torii
 
-Bring food, lighting, equipment and a way back. Remember the exit; Slow Falling does not grant unlimited flight.
+Find an Overworld shrine or ruined torii. Right-click the Boundary Statue with a Copper Coin or copper ingot in your main hand. When the bell rings, walk through the intact gate within 30 seconds. Reopen a lit statue empty-handed.
 
-#### Gensokyo
+#### On a pillow
 
-Use a Boundary Ofuda on a block to open a gap. Enter it to travel to Gensokyo. The gap lasts 3 minutes and consumes the ofuda. Using one in Gensokyo attempts to return to your recorded origin.
+Sneak-right-click a bed in the Overworld or Gensokyo with a Dream Pillow. Sleep to wake at Huai'an Station. Leave room by the bed for your return.
 
-#### Dream World
+#### Under a full moon
 
-Sneak-use a Dream Pillow on an Overworld bed to install it. Sleep there normally; waking takes you to the Dream World. Sleeping and waking in the Dream World returns you to the Overworld spawn.
+Find the silver ring in Misty Lake on a full moon night. Stay underwater inside it for three seconds to reach the lunar sea. Missed the moon? Cross a bridge in the Dream World or ask about a rocket at Eientei.
 
-#### The Moon
+#### From Hakurei to the Markets
 
-Ascend above the End's travel threshold to reach the Moon. Ascending above the Moon's or Dream World's corresponding threshold returns you to the End. Prepare for both directions.
+##### The way back
 
-#### Loading
+Use the statue at Hakurei Shrine empty-handed to open the gate for free. If it's missing, right-click a post of the intact gate with an empty hand.
 
-Gensokyo has its own map and generator. Initial map preparation and new chunks can take time; let loading finish.
+Once you've crossed in person, use a Boundary Ofuda on a block. One opens a two-way gap for three minutes. It leads to Hakurei Shrine from outside and back from Gensokyo.
 
-#### Gensokyo: Compass and Landmarks
+A Gap Ball takes you to dimensions you have visited. Right-click the air to choose a destination, then a block to open the gap.
 
-##### Choose a destination
+##### Follow the compass
 
-Enter Gensokyo with a Boundary Ofuda. Use the Gensokyo Compass there and choose a landmark to see its coordinates and distance. Keep the compass in hand after closing the list for navigation.
+Put a compass in the center of a crafting table with 1 Power on each side. Right-click the Gensokyo Compass and pick the Scarlet Devil Mansion, Eientei or Moriya Shrine. Keep it in hand. The distance is horizontal, so look uphill too.
 
-##### First trip
+##### Keep some room for shopping
 
-Try Hakurei Shrine first. Plan the next leg toward Eientei in the Bamboo Forest, Moriya Shrine on Youkai Mountain, or the Scarlet Devil Mansion. These landmarks keep their relative positions on the fixed terrain.
+At Genbu Ravine's west market, use 4 cucumbers on the guild lectern for the day's copper payment. Browse empty-handed and order with copper ingots.
 
-##### Finding your way back
+Look for Bunbunmaru News at the Tengu Settlement shop. Two Copper Coins buy a copy when it's in stock. Right-click to read.
 
-Remember your entry point or carry a spare Boundary Ofuda. Bring food and light. The compass distance is horizontal, so watch the roads, slopes and elevation near your destination.
+#### Beyond Huai'an Station
 
-#### Moon: Supplies & Signal Towers
+##### Back to your own bed
 
-##### Secure supplies
+Sleep in a dream bed to wake beside the bed you came from. There's one at the station. Once you've slept in a dream bed, use a Dream Shuttle on later visits to return to the last one you slept in. Go through and sleep there to leave.
 
-The Moon has highlands, maria, ice craters, caves and ores. Prepare food, lighting and a return route to the End before ranging farther.
+If your bed is gone or blocked, you wake at your Overworld spawn or, if that's blocked, at world spawn. If both are blocked, you stay in the dream. A fatal hit here wakes you with your items, experience and three hearts.
 
-##### Repair a natural signal tower
+##### Down by the west bridge
 
-Right-click the lodestone console in its maintenance room. Follow the prompts to install a power unit, a signal coil and two calibration crystals, in order. Obtain parts from relevant lunar loot or crafting recipes.
-Repair progress is saved in the world; a tower does not repeatedly grant its completion reward.
+Bamboo lies west, tea fields south and the mirror garden east. Pack food, torches and a few blocks. Look for lit scaffolding near the station end of the west bridge.
 
-##### Scan and navigate
+Sneak to descend to the blue grid. Go northwest, with X and Z both decreasing. At the lit landing below the Suspended Sanctuary, hold jump in the scaffolding to climb.
 
-After repair, scan nearby signals. Wait, then reopen the console for research facility, supply ruin and anomaly facility coordinates.
-Hold a compass in your main hand and select a destination. Only one compass is bound, and navigation works on the Moon.
+##### A second step
 
-##### No console?
+Follow the wooden stairs along the main hall up to the gallery. The chest holds a Dream Step and Dream Crystal Fragments. Jump and right-click the Dream Step in midair for an extra push toward the broken walkway.
 
-An ordinary lodestone or player-built tower is not a natural signal tower. If no targets are found within scan range, try another tower.
+Land on solid ground to reset it. Watch the drop. It works outside dreams too. Repair it on an anvil with Dream Crystal Fragments.
 
----
+##### A camp to come back to
+
+Sneak-right-click a Dreamstone Brick at your feet with the shuttle. To revisit it in a dream, stand firmly, aim into the air and hold sneak and right-click for two seconds. Keep the space above the brick clear. Wait twenty seconds between trips.
+
+##### Ask the reef
+
+Touch the three Resonant Dream Crystals empty-handed from shortest to tallest. Start with the shortest again after a mistake. The first sequence earns fragments. Touch again to reread the clue to the dark islands.
+
+##### Three arrows
+
+Find cover before you sneak-right-click or mine a Nightmare Knot. You gain a Nightmare Crystal and wake the guard. Disturbing the sealed cache for the first time also wakes it.
+
+Duck behind a wall when you see soul particles. The guard draws for about 1.5 seconds, fires three arrows and pauses for about three seconds. Cross then, or retreat beyond 18 blocks.
+
+##### Steer the leap
+
+The cache holds two Nightmare Crystals and two amethyst shards. There's another crystal in the hidden loft. Put an amethyst shard, a Dream Step and a Nightmare Crystal into a smithing table from left to right. The Directed Dream Step turns sideways momentum toward your aim and keeps its wear and enchantments.
+
+#### Three Ways to the Moon
+
+##### By water
+
+On a full moon night, stay submerged for three seconds inside the silver ring near X 5500, Z 7470 at Misty Lake. The ring in the lunar sea works for the return at any time. Mark the landing. Normal death rules apply on the Moon.
+
+##### Over the dream bridge
+
+In the Suspended Sanctuary northwest of Huai'an Station, right-click the sea lanterns in order. Start in the secret room, then visit the terrace and the bridgehead. Sneak for a second under the arch at the far end to reach the outskirts of the Lunar Capital. Sneak for a second in the landing ring to return.
+
+##### A rocket from Eientei
+
+Give paper to Eirin, a Lunar Signal Coil to Reisen and a Lunar Power Cell to Eirin for the plans. Build a Lunar Rocket. Place it in the Overworld or Gensokyo, use gunpowder to fuel it, board empty-handed and press jump. Keep another gunpowder for the return.
+
+##### Signal towers
+
+Find the lodestone console in a tower's maintenance room. Install a Lunar Power Cell, a Lunar Signal Coil and two Lunar Calibration Crystals in that order. Take the compass.
+
+Start a scan and reopen the console after a short wait. Hold the compass in your main hand to choose a lab, supply site or containment facility. Try another tower if the area is quiet.
 
 ### 2.8 Workshop and Herb Drying
 
-#### Stone Mill and Yagen
+#### Flour for the kitchen
 
-Use an empty hand on an empty station to view recipes. Use a matching ingredient on the station to put in one item. Use an empty hand repeatedly to grind, then use it again to collect the output. Sneak-use with empty hands to retrieve the input early.
+Use wheat on a Stone Mill. Right-click repeatedly with an empty hand to grind it into flour. One poppy in a Yagen Medicine Grinder makes two Red Dye.
 
-#### Herb Drying Tray
+Right-click an empty tool empty-handed to browse recipes. Sneak-right-click to recover an ingredient.
 
-Use an ingredient on the tray to insert one unit, up to four at a time. The tray dries in open daylight without rain. Finished herbs replace the inputs in their positions.
-Use an empty hand to view recipes and hover the status icon for each position's progress and pause reason. Sneak-use to take the last occupied position, even before drying finishes.
+#### Catch the sun
+
+Set a Herb Drying Tray under open sky and add up to four ingredients. Drying pauses at night and in the rain.
+
+Right-click empty-handed and hover over the status icon for progress. Sneak-right-click empty-handed to collect the last item you put down first.
 
 ---
 
@@ -825,42 +782,39 @@ I didn't stay any longer.
 
 ### 4.1 Compatibility
 
-#### Recipes and information
+#### Where do I make this?
 
-Use JEI, REI or RRV recipe and usage lookup when installed. Polydex offers lookup when enabled by the server. Jade displays block and entity information; it is not a recipe database.
-Use components matching your Minecraft version and loader, with their required configuration.
+Search by item name in JEI, REI or RRV. Check the station at the top of the recipe before counting materials. Servers with Polydex offer recipe lookup too. Point at a block or creature to see details with Jade.
 
-#### Server resource packs
+#### Playing together
 
-The optional Fabric Polymer extension provides resource-pack visuals to vanilla clients. This is a separate deployment mode. Normal mod installations still need the client setup required by the server.
+Fabric servers with the Polymer extension accept vanilla clients. Accept the server resource pack to see the items.
 
-#### Optional integrations
+#### More companion options
 
-Companion cranks and YSM appearances require their respective integrations and settings. Integration-specific entries are absent without them.
-
-#### Recipe missing?
-
-Check whether the lookup tool supports that custom workstation and whether ingredients require specific data. Some items come from drops, trades or interactions instead of crafting.
+The YSM integration adds companion appearances. The crank integration adds a job for turning a crank.
 
 ### 4.2 Troubleshooting
 
-#### No crafting result
+#### The gate stayed shut
 
-Check workstation → slots → quantities → template or card variant. Then check the altar's three layers, the danmaku outline, or whether you clicked a candidate dish.
+For the first offering, use a Copper Coin or copper ingot in your main hand. Check the torii is intact. The bell gives you half a minute. Touch the statue again to reopen it.
 
-#### Companion stands still
+#### No Small Orb
 
-Check permission → Work state and workplace → mode → tools and supplies → cargo space → target readiness and paths. Read its status before changing modes.
+The four center squares should be lit with two dark rings around them. Confirm before returning the blueprint to the Danmaku Crafting Table. Count 18 Power and 18 Point.
 
-#### Customer does not order
+#### Still at the old field
 
-Check that the bell is open, the book is bound, both menu categories are valid, normal-state companions are in range and seats are reachable. Meal intervals and the daily cap also affect visits.
+Changing jobs keeps the work point. Leave Working and switch back at the new spot.
 
-#### Barrel has no drink
+#### Empty seats
 
-Check brewing was started → chunk keeps ticking → brewing finished → use a glass bottle. Collect all nine servings before starting the next batch.
+Sneak-right-click the bell to check the linked menu. List both a dish and a drink. Clear a path to chairs in range and leave nearby companions in Normal mode.
 
-Still stuck? Record the item, action and message, then compare against the server's current recipes and rules.
+#### The next batch won't start
+
+Try filling one more bottle. Once the barrel is empty, split the two sugar between slots and sneak-right-click empty-handed.
 
 ---
 

@@ -28,7 +28,7 @@ public final class HumanResidenceGoal extends Goal {
     private final HumanEntity human;
     private List<Site> candidates = List.of();
     private int candidateIndex;
-    private List<BlockPos> outdoorStops = List.of();
+    private final HumanResidenceOutings outings = new HumanResidenceOutings();
     private Site validating;
     private boolean postVerified;
     private boolean returning;
@@ -119,7 +119,8 @@ public final class HumanResidenceGoal extends Goal {
             this.nextAttempt = now;
             this.failures = 0;
             if(!goHome&&!gather&&this.human.residencePost()!=null&&!this.human.residencePostIsWorkstation()
-                    &&!level.canSeeSky(this.human.residencePost()))this.postVerified=false;
+                    && (!level.hasChunkAt(this.human.residencePost())
+                    || !level.canSeeSky(this.human.residencePost()))) this.postVerified = false;
         }
         if (this.human.settlementTradeSession().isActive()) {
             navigation.stopPilotPath();
@@ -165,7 +166,7 @@ public final class HumanResidenceGoal extends Goal {
                 if (ready.isDone() && !ready.isCompletedExceptionally()) {
                     var places = ready.join().villageVisits().entrySet().stream()
                             .filter(e -> bed.distSqr(e.getKey()) <= 30 * 30 && loadedStand(level, e.getKey())
-                                    && !level.getBlockState(e.getValue()).isAir())
+                                    && level.hasChunkAt(e.getValue()) && !level.getBlockState(e.getValue()).isAir())
                             .sorted(Comparator.comparingDouble(e -> bed.distSqr(e.getKey()))).limit(4).toList();
                     for (var place : places) {
                         var centre = place.getKey();
@@ -182,15 +183,10 @@ public final class HumanResidenceGoal extends Goal {
                 }
             }
             if (stop == null) {
-                if (this.outdoorStops.isEmpty() && now >= this.nextSurvey) {
-                    if (!SettlementPilotData.getOrCreate(level).takeResidenceSurveyBudget(now)) return;
-                    this.nextSurvey = now + 400;
-                    this.outdoorStops = survey(level, bed, this.human.getUUID().hashCode()).stream()
-                            .filter(site -> !site.workstation()).map(Site::position).filter(level::canSeeSky).toList();
-                }
+                if (!this.refreshOutdoorStops(level, now)) return;
                 int choices = 0;
-                for (var p : this.outdoorStops) {
-                    if (!loadedStand(level, p) || this.isUnavailable(p, now) || this.claimed(level, p)) continue;
+                for (var p : this.outings.stops()) {
+                    if (!loadedStand(level, p) || !level.canSeeSky(p) || this.isUnavailable(p, now) || this.claimed(level, p)) continue;
                     if (this.human.getRandom().nextInt(++choices) == 0) stop = p;
                 }
             }
@@ -285,8 +281,8 @@ public final class HumanResidenceGoal extends Goal {
                 if (!SettlementPilotData.getOrCreate(level).takeResidenceSurveyBudget(now)) { this.nextAttempt = now + 1; return; }
                 this.candidates = survey(level, this.human.residenceBed(), this.human.getUUID().hashCode())
                         .stream().filter(site -> !this.isUnavailable(site.position(), now)).toList();
-                this.outdoorStops = this.candidates.stream().filter(site -> !site.workstation())
-                        .map(Site::position).filter(level::canSeeSky).distinct().toList();
+                this.outings.surveyed(this.candidates.stream().filter(site -> !site.workstation())
+                        .map(Site::position).filter(level::canSeeSky).toList(), now);
                 // An indoor floor tile is a fallback, not a lifelong daytime occupation.
                 // Keep real counters and profession-specific tools ahead of outdoor free time.
                 Set<BlockPos> counters=Set.of();
@@ -362,14 +358,19 @@ public final class HumanResidenceGoal extends Goal {
             this.nextLeisureCheck = now + 40;
             if (!loadedStand(level, leisure) || this.claimed(level, leisure)
                     || this.human.residenceLeisureUntil() > 0 && now >= this.human.residenceLeisureUntil()) {
+                navigation.stopPilotPath();
+                this.activeTarget = null;
                 this.human.planResidenceLeisure(null, 0, now + 160 + profile * 40);
                 leisure = null;
             }
         }
         if (leisure == null && this.at(post) && now >= this.human.residenceNextLeisure()) {
+            // Saved downstairs jobs bypass preparePost's survey after reload. Discover outside
+            // independently rather than relying on twelve random tiles inside a large room.
+            if (!this.refreshOutdoorStops(level, now)) return;
             if (level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator) {
                 var structures = generator.prepareAuthoredStructures(level);
-                if (structures.isDone()) {
+                if (structures.isDone() && !structures.isCompletedExceptionally()) {
                     // Prefer a usable household court before considering other nearby visits.
                     for (var destinations : List.of(structures.join().householdVisits(this.human.residenceBed()), structures.join().villageVisits())) {
                         int choices = 0;
@@ -377,7 +378,8 @@ public final class HumanResidenceGoal extends Goal {
                             var stop = visit.getKey();
                             double distance = stop.distSqr(post);
                             if (distance < 4 || distance >= 32*32 || this.isUnavailable(stop, now) || !loadedStand(level, stop)
-                                    || level.getBlockState(visit.getValue()).isAir() || this.claimed(level, stop)) continue;
+                                    || !level.hasChunkAt(visit.getValue()) || level.getBlockState(visit.getValue()).isAir()
+                                    || this.claimed(level, stop)) continue;
                             // Include nearby side/rear yards, while retaining the bounded residence path budget.
                             if (this.human.getRandom().nextInt(++choices) == 0) leisure = stop;
                         }
@@ -387,7 +389,7 @@ public final class HumanResidenceGoal extends Goal {
             }
             if (leisure == null) {
                 int choices = 0;
-                for (var stop : this.outdoorStops) {
+                for (var stop : this.outings.stops()) {
                     if (stop.distSqr(post) < 16 || this.isUnavailable(stop, now)
                             || !loadedStand(level, stop) || !level.canSeeSky(stop) || this.claimed(level, stop)) continue;
                     if (this.human.getRandom().nextInt(++choices) == 0) leisure = stop;
@@ -420,12 +422,25 @@ public final class HumanResidenceGoal extends Goal {
             this.human.planResidenceLeisure(null, 0, now + 100);
     }
 
+    private boolean refreshOutdoorStops(ServerLevel level, long now) {
+        this.outings.revalidate(now, p -> loadedStand(level, p) && level.canSeeSky(p));
+        if (!this.outings.needsSurvey(now)) return true;
+        if (!SettlementPilotData.getOrCreate(level).takeResidenceSurveyBudget(now)) {
+            this.nextAttempt = now + 2;
+            return false;
+        }
+        this.outings.surveyed(survey(level, this.human.residenceBed(), this.human.getUUID().hashCode()).stream()
+                .filter(site -> !site.workstation()).map(Site::position).filter(level::canSeeSky).toList(), now);
+        return true;
+    }
+
     private boolean move(ServerLevel level, SettlementGroundNavigation navigation, List<BlockPos> targets, long now) {
         if (!navigation.isDone()) return true;
         this.activeTarget = targets.isEmpty() ? null : targets.getFirst();
         var result = navigation.findResidencePath(level, targets, null);
         switch (result.result()) {
             case STARTED -> {
+                this.activeTarget = result.path().getTarget();
                 navigation.followResidencePath(result.path());
                 this.progressAt = now;
                 this.progressPosition = this.human.position();
@@ -505,7 +520,8 @@ public final class HumanResidenceGoal extends Goal {
     static boolean allowedActivitySite(ServerLevel level, BlockPos pos) {
         if (!(level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator)) return true;
         var structures = generator.prepareAuthoredStructures(level);
-        return structures.isDone() && !structures.join().fixedHumanBuildingAt(pos) && !structures.join().livestockPenAt(pos);
+        return structures.isDone() && !structures.isCompletedExceptionally()
+                && !structures.join().fixedHumanBuildingAt(pos) && !structures.join().livestockPenAt(pos);
     }
 
     private static boolean validPost(ServerLevel level, BlockPos pos, boolean workstation) {
@@ -520,7 +536,7 @@ public final class HumanResidenceGoal extends Goal {
         return false;
     }
 
-    private static boolean matchingWorkstationNearby(ServerLevel level, BlockPos pos, HumanEconomyData.Profession profession) {
+    static boolean matchingWorkstationNearby(ServerLevel level, BlockPos pos, HumanEconomyData.Profession profession) {
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos neighbor = pos.relative(side);
             var chunk = level.getChunkSource().getChunkNow(neighbor.getX() >> 4, neighbor.getZ() >> 4);
@@ -552,7 +568,7 @@ public final class HumanResidenceGoal extends Goal {
         Map<BlockPos, BlockPos> counters = Map.of();
         if (level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator) {
             var structures = generator.prepareAuthoredStructures(level);
-            if (structures.isDone()) counters = structures.join().marketPosts();
+            if (structures.isDone() && !structures.isCompletedExceptionally()) counters = structures.join().marketPosts();
         }
         Set<BlockPos> vendors = new LinkedHashSet<>();
         Set<BlockPos> work = new LinkedHashSet<>(), inside = new LinkedHashSet<>(), outside = new LinkedHashSet<>(), landings = new LinkedHashSet<>();

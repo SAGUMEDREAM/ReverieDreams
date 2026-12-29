@@ -1,0 +1,22 @@
+{
+  "costs": [
+    {
+      "amount": 10,
+      "item": "reverie_dreams:copper_coin"
+    }
+  ],
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 2,
+      "item": "reverie_dreams:cuisine/moon_cake"
+    }
+  ],
+  "title": "月都点心盒"
+}

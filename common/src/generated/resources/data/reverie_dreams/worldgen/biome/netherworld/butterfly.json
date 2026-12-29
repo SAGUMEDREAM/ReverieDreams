@@ -1,0 +1,36 @@
+{
+  "attributes": {
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:firefly"
+        },
+        "probability": 0.003
+      }
+    ],
+    "minecraft:visual/fog_color": "#ddd3ef",
+    "minecraft:visual/sky_color": "#a89ece",
+    "minecraft:visual/water_fog_color": "#6688ab"
+  },
+  "carvers": [],
+  "downfall": 0.55,
+  "effects": {
+    "foliage_color": "#669679",
+    "grass_color": "#799a85",
+    "water_color": "#6688ab"
+  },
+  "features": [],
+  "has_precipitation": true,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 0.62
+}

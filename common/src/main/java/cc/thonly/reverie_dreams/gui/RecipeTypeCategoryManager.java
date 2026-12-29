@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.gui;
 
+import cc.thonly.reverie_dreams.recipe.view.StrengthTablePreview;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuType;
 import cc.thonly.reverie_dreams.gui.recipe.GuiOpeningPrevCallback;
@@ -161,6 +162,8 @@ public class RecipeTypeCategoryManager {
                                     SimpleGui view = new StrengthTableDisplayView(gui.getPlayer(), key2ValueEntry, () -> new BasePageGui(gui.getPlayer(), gui.getRecipeGuiInfo(), gui.getRecipeTypeInfo(), gui.getPrevGuiCallback()));
                                     view.open();
                                 });
+                        var preview = StrengthTablePreview.of(recipe, gui.getPlayer().clientInformation().language().startsWith("zh"));
+                        if (!preview.costIcon().isEmpty()) icon.addLoreLine(preview.costIcon().getHoverName());
                         GuiElementBuilderSetter.setter(icon, recipe.getOutput().build());
                         gui.setSlot(gui.getGridSlot(slotIndex), icon);
                     })

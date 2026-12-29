@@ -1,5 +1,7 @@
 package cc.thonly.reverie_dreams.world.gensokyo.tree;
 
+import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
+import cc.thonly.reverie_dreams.world.gensokyo.road.GensokyoRoadNetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -25,6 +27,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.HashSet;
 import java.util.Optional;
@@ -151,6 +154,60 @@ class GensokyoTreeFeatureTest {
             assertFalse(GensokyoTreeFeature.placeTree(world.level, ORIGIN, GensokyoForestBootstrap.configuration(GensokyoTreeProfile.MAGIC_OAK), 8));
             assertEquals(0, world.writes);
         }
+    }
+
+    @Test
+    void growthFollowsStandsButRetainsWaterRoadCliffAndBuildingEdges() {
+        var type = GensokyoForestType.FOREST;
+        var base = GensokyoTreeProfile.FOREST_OAK.settings();
+        var flat = new short[17 * 17];
+        java.util.Arrays.fill(flat, (short) 63);
+        var surface = new short[flat.length];
+        var map = new GensokyoMapData(1, 1, GensokyoForestBootstrap.id("gensokyo"), 17, 17, -8, -8,
+                0, 256, 60, 3, 0, null, List.of(type.biomeId()),
+                List.of(Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.WATER.defaultBlockState()),
+                flat, new byte[flat.length], surface, List.of(), Map.of());
+        var interior = GensokyoForestGrowth.select(map, ORIGIN, base, 1, 123);
+        assertNotEquals(base, interior);
+        assertEquals(interior, GensokyoForestGrowth.select(map, ORIGIN, base, 1, 123));
+        assertTrue(GensokyoForestGrowth.grow(type.biomeId(), base, 0.8, 0.1).minHeight()
+                > GensokyoForestGrowth.grow(type.biomeId(), base, 0.2, 0.1).minHeight());
+        assertEquals(base, GensokyoForestGrowth.grow(GensokyoForestType.TAIGA.biomeId(), base, 0.9, 0.01));
+        assertFalse(GensokyoForestGrowth.clearOfBuildings(ORIGIN, ORIGIN.offset(8, 5, -8)::equals));
+        surface[map.index(4, 0)] = 1;
+        assertEquals(base, GensokyoForestGrowth.select(map, ORIGIN, base, 1, 123));
+        surface[map.index(4, 0)] = 0;
+        flat[map.index(0, -8)] = 72;
+        assertEquals(base, GensokyoForestGrowth.select(map, ORIGIN, base, 1, 123));
+        flat[map.index(0, -8)] = 63;
+        var road = GensokyoRoadNetwork.EMPTY.with(List.of(new GensokyoRoadNetwork.Column(0, 4, 63, 64, 68)));
+        var roadside = new GensokyoMapData(1, 1, map.id(), 17, 17, -8, -8, 0, 256, 60, 3, 0, null,
+                map.biomePalette(), map.surfacePalette(), flat, new byte[flat.length], surface, List.of(), Map.of(), road);
+        assertEquals(base, GensokyoForestGrowth.select(roadside, ORIGIN, base, 1, 123));
+    }
+
+    @Test
+    void exposedRootsAndHighBranchesRejectTheWholeAncientTreeBeforeWriting() {
+        var config = GensokyoForestBootstrap.configuration(GensokyoTreeProfile.FOREST_OAK);
+        var settings = GensokyoForestGrowth.grow(GensokyoForestType.FOREST.biomeId(), config.settings(), 0.9, 0.01);
+        var shape = GensokyoTreeShape.natural(settings, new Random(42));
+        assertEquals(GensokyoTreeShape.Form.OLD_GROWTH, shape.form());
+        var open = new MemoryWorld();
+        assertTrue(GensokyoTreeFeature.placeNatural(open.level, ORIGIN, config, settings, 42));
+        assertEquals(shape.voxels().size(), open.writes);
+        var feet = shape.voxels().stream().map(GensokyoTreeShape.Voxel::point).filter(p -> p.y() == 0).toList();
+        assertEquals(6, feet.size());
+        for (var foot : feet) {
+            var world = new MemoryWorld();
+            world.states.put(ORIGIN.offset(foot.x(), -1, foot.z()), Blocks.WATER.defaultBlockState());
+            assertFalse(GensokyoTreeFeature.placeNatural(world.level, ORIGIN, config, settings, 42));
+            assertEquals(0, world.writes);
+        }
+        var blocked = new MemoryWorld();
+        blocked.writable = p -> p.getY() < ORIGIN.getY() + 24;
+        assertFalse(GensokyoTreeFeature.placeNatural(blocked.level, ORIGIN, config, settings, 42));
+        assertEquals(0, blocked.writes);
+        assertTrue(GensokyoTreeFeature.placeTree(blocked.level, ORIGIN, config, 42));
     }
 
     @Test

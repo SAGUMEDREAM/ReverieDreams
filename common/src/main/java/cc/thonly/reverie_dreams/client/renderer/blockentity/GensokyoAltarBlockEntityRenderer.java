@@ -3,6 +3,9 @@ package cc.thonly.reverie_dreams.client.renderer.blockentity;
 import cc.thonly.reverie_dreams.block.props.GensokyoAltarBlock;
 import cc.thonly.reverie_dreams.block.entity.GensokyoAltarBlockEntity;
 import cc.thonly.reverie_dreams.client.renderer.blockentity.state.GensokyoAltarBlockEntityRenderState;
+import cc.thonly.reverie_dreams.client.wing.WingRitualRenderer;
+import cc.thonly.reverie_dreams.recipe.type.GensokyoAltarRecipeType;
+import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -22,6 +25,7 @@ import org.jspecify.annotations.Nullable;
 public class GensokyoAltarBlockEntityRenderer implements BlockEntityRenderer<GensokyoAltarBlockEntity, GensokyoAltarBlockEntityRenderState> {
 
     private final ItemModelResolver itemModelResolver;
+    private final WingRitualRenderer wings = new WingRitualRenderer();
 
     public GensokyoAltarBlockEntityRenderer(BlockEntityRendererProvider.Context ctx) {
         this.itemModelResolver = ctx.itemModelResolver();
@@ -40,6 +44,8 @@ public class GensokyoAltarBlockEntityRenderer implements BlockEntityRenderer<Gen
                                    ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
 
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTick, cameraPosition, breakProgress);
+        state.ritualWing = null;
+        state.ritualTime = -1;
         if (blockEntity.getLevel() == null) {
             return;
         }
@@ -49,8 +55,27 @@ public class GensokyoAltarBlockEntityRenderer implements BlockEntityRenderer<Gen
         state.gameTime = blockEntity.getLevel().getGameTime();
         state.partialTick = partialTick;
 
+        // The server has already consumed the ingredients. Reconstruct the visual copies from
+        // the synced recipe, never from the player's next batch or the contents of the output slot.
+        int elapsed = blockEntity.getWingRitualTicks();
+        if (elapsed >= 0 && blockEntity.getBlockPos().getCenter().distanceToSqr(cameraPosition) <= 32 * 32) {
+            state.ritualWing = blockEntity.getRitualWing();
+            state.ritualTime = elapsed + partialTick;
+        }
+        var recipes = GensokyoAltarRecipeType.getInstance();
+        var ritual = state.ritualWing != null && recipes != null
+                ? recipes.getRecipeById(state.ritualWing.item().getId()) : null;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack item = inventory.getItem(i);
+            if (state.ritualWing != null) {
+                if (i == 8) {
+                    item = state.ritualTime < WingRitualRenderer.REVEAL
+                            ? new ItemStack(WingAccessory.BLANK.asItem()) : ItemStack.EMPTY;
+                } else {
+                    item = ritual != null && state.ritualTime < WingRitualRenderer.GATHER && i < ritual.getSlots().size()
+                            ? ritual.getSlots().get(i).getLazyStack() : ItemStack.EMPTY;
+                }
+            }
 
             // 空物品处理
             if (item.isEmpty()) {
@@ -85,6 +110,10 @@ public class GensokyoAltarBlockEntityRenderer implements BlockEntityRenderer<Gen
 
         int[][] offsets = GensokyoAltarBlock.OFFSETS;
 
+        if (state.ritualWing != null) {
+            wings.submit(state.ritualWing, state.ritualTime, poseStack, nodeCollector);
+        }
+
         for (int i = 0; i < offsets.length; i++) {
             ItemStackRenderState renderState = state.itemStates[i];
             if (renderState == null)
@@ -113,11 +142,11 @@ public class GensokyoAltarBlockEntityRenderer implements BlockEntityRenderer<Gen
         float time = (state.gameTime + state.partialTick);
         double floatY = Math.sin((time + index * 5) * 0.1) * 0.05;
 
-        poseStack.translate(
-                offset.x + 0.5,
-                offset.y + (isCore ? 1 - 0.2 : 3) + 0.2 + floatY,
-                offset.z + 0.5
-        );
+        if (state.ritualWing != null) {
+            WingRitualRenderer.moveIngredient(poseStack, offset, isCore, state.ritualTime);
+        } else {
+            poseStack.translate(offset.x + 0.5, offset.y + (isCore ? 1 : 3.2) + floatY, offset.z + 0.5);
+        }
 
         float angle = (time * (isCore ? 2f : 4f) + index * 20) % 360;
         poseStack.mulPose(Axis.YP.rotationDegrees(angle));

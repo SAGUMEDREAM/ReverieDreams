@@ -1,7 +1,7 @@
 {
   "textures": {
     "particle": "reverie_dreams:block/japanese_particles/iron",
-    "atlas": "reverie_dreams:block/japanese_living"
+    "atlas": "reverie_dreams:block/jizaikagi"
   },
   "elements": [
     {
@@ -18,55 +18,55 @@
       "faces": {
         "north": {
           "uv": [
-            2,
-            8,
-            2.25,
-            12
+            14,
+            0,
+            14.25,
+            4
           ],
           "texture": "#atlas"
         },
         "south": {
           "uv": [
-            1.75,
-            8,
-            2,
-            12
+            13.75,
+            0,
+            14,
+            4
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            2,
-            8,
-            2.25,
-            12
+            14,
+            0,
+            14.25,
+            4
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            1.75,
-            8,
-            2,
-            12
+            13.75,
+            0,
+            14,
+            4
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
+            13.75,
             1.75,
-            9.75,
-            2,
-            10
+            14,
+            2
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            1.75,
-            10,
+            13.75,
             2,
-            10.25
+            14,
+            2.25
           ],
           "texture": "#atlas"
         }
@@ -190,10 +190,10 @@
         },
         "up": {
           "uv": [
-            6.5,
-            13.75,
-            6.75,
-            14
+            2.5,
+            5.75,
+            2.75,
+            6
           ],
           "texture": "#atlas"
         },

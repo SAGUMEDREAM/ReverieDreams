@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.item.prop;
 
 import cc.thonly.reverie_dreams.entity.misc.BaseDanmakuEntity;
+import cc.thonly.reverie_dreams.networking.payload.CombatVisuals;
 import cc.thonly.reverie_dreams.registry.content.advancement.RDCriteriaTriggers;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.content.sound.RDSoundEvents;
@@ -23,6 +24,8 @@ public class BombItem extends Item {
     }
 
     static boolean friendly(Player user, Entity target) {
+        if (target instanceof Player && user.level() == target.level()
+                && cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaProtection.isField(user.level())) return true;
         if (target == user || user.isAlliedTo(target) || target instanceof Player other && !user.canHarmPlayer(other)) return true;
         Entity owner = target instanceof net.minecraft.world.entity.TamableAnimal pet ? pet.getOwner()
                 : target instanceof cc.thonly.reverie_dreams.entity.npc.AbstractNPCEntity npc ? npc.getOwner() : null;
@@ -65,9 +68,16 @@ public class BombItem extends Item {
         serverWorld.playSound(null, user.getX(), user.getEyeY(), user.getZ(), RDSoundEvents.SPELL_CARD, user.getSoundSource(), 1.0f, 1.0f);
         var bullets = serverWorld.getEntitiesOfClass(BaseDanmakuEntity.class, user.getBoundingBox().inflate(20),
                 bullet -> hostile(user, bullet));
-        for (var bullet : bullets) {
-            bullet.cancelParticle(serverWorld);
-            bullet.discard();
+        // Cancel immediately. Spread the visual cost over a bounded, evenly sampled wave.
+        var fragments = new java.util.ArrayList<net.minecraft.world.phys.Vec3>();
+        int count = Math.min(bullets.size(), CombatVisuals.Wave.LIMIT);
+        for (int i = 0; i < count; i++) {
+            fragments.add(bullets.get(i * bullets.size() / count).position());
+        }
+        for (var bullet : bullets) bullet.discard();
+        var wave = new CombatVisuals.Wave(user.position(), fragments);
+        for (var viewer : serverWorld.players()) {
+            if (viewer.distanceToSqr(user) <= 32 * 32) CombatVisuals.send(viewer, wave);
         }
         if (!bullets.isEmpty()) {
             serverWorld.addFreshEntity(new ItemEntity(serverWorld, user.getX(), user.getY(), user.getZ(),

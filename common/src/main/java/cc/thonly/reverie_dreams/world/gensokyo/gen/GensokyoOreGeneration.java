@@ -3,9 +3,9 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 import cc.thonly.reverie_dreams.ReverieDreams;
 
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
+import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLayer;
 import cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoForestBootstrap;
 import cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoForestType;
-import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -26,6 +26,8 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.OreFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -126,26 +128,30 @@ public final class GensokyoOreGeneration {
         long decorationSeed = decorationSeed(random, level.getSeed(), chunk);
         // Terrain is static during this pass, so column tops and biome verdicts repeat
         // across the hundreds of fitsVein probes. Both caches live for one chunk only.
-        Long2IntOpenHashMap solidTops = new Long2IntOpenHashMap();
-        solidTops.defaultReturnValue(Integer.MIN_VALUE);
+        var solidTops = new SolidTops(map, chunk);
         Long2ObjectOpenHashMap<TerrainRange> terrainRanges = new Long2ObjectOpenHashMap<>();
-        Map<Band, Map<Holder<Biome>, Boolean>> biomeChecks = new HashMap<>();
+        Map<Restriction, Map<Holder<Biome>, Boolean>> biomeChecks = new EnumMap<>(Restriction.class);
         for (Band band : BANDS) {
             ConfiguredFeature<?, ?> feature = features.getOrThrow(band.feature).value();
             if (!(feature.feature() instanceof OreFeature) || !(feature.config() instanceof OreConfiguration config))
                 continue;
             seedBand(random, decorationSeed, band);
             int count = band.sampleCount(random);
+            var checks = biomeChecks.computeIfAbsent(band.restriction, ignored -> new HashMap<>());
             for (int attempt = 0; attempt < count; attempt++) {
                 int x = chunk.getMinBlockX() + random.nextInt(16);
                 int z = chunk.getMinBlockZ() + random.nextInt(16);
-                int top = cachedSolidTop(map, solidTops, x, z);
+                int top = solidTops.at(x, z);
                 if (top == GensokyoMapData.NO_SURFACE)
                     continue;
                 int y = band.sampleY(random, top, map.seaLevel());
                 BlockPos origin = new BlockPos(x, y, z);
-                boolean allowed = biomeChecks.computeIfAbsent(band, ignored -> new HashMap<>())
-                        .computeIfAbsent(level.getBiome(origin), biome -> allowsBiome(band, biome));
+                var biome = level.getBiome(origin);
+                Boolean allowed = checks.get(biome);
+                if (allowed == null) {
+                    allowed = allowsBiome(band.restriction, biome);
+                    checks.put(biome, allowed);
+                }
                 if (!allowed)
                     continue;
                 if (!fitsVein(map, x, y, z, config.size, solidTops, terrainRanges))
@@ -156,29 +162,45 @@ public final class GensokyoOreGeneration {
         }
     }
 
-    private static int cachedSolidTop(GensokyoMapData map, Long2IntOpenHashMap cache, int x, int z) {
-        long key = BlockPos.asLong(x, 0, z);
-        int cached = cache.get(key);
-        if (cached != Integer.MIN_VALUE)
-            return cached;
-        int top = solidTop(map, x, z);
-        cache.put(key, top);
-        return top;
+    /** Dense local probes cover the source chunk and its eight neighbors. Never shared across workers. */
+    private static final class SolidTops {
+        private static final int WIDTH = 3 * 16;
+        private final int[] heights = new int[WIDTH * WIDTH];
+        private final int minX, minZ;
+        private final GensokyoMapData map;
+        private final GensokyoMapLayer.Columns columns;
+
+        SolidTops(GensokyoMapData map, ChunkPos chunk) {
+            this.map = map;
+            columns = map.columns();
+            minX = chunk.getMinBlockX() - 16;
+            minZ = chunk.getMinBlockZ() - 16;
+            Arrays.fill(heights, Integer.MIN_VALUE);
+        }
+
+        int at(int x, int z) {
+            int dx = x - minX, dz = z - minZ;
+            // Larger custom ore features must still check their entire footprint.
+            if (dx < 0 || dz < 0 || dx >= WIDTH || dz >= WIDTH)
+                return solidTop(map, columns, x, z);
+            int index = dz * WIDTH + dx;
+            if (heights[index] == Integer.MIN_VALUE)
+                heights[index] = solidTop(map, columns, x, z);
+            return heights[index];
+        }
     }
 
     static boolean allowsBiome(Band band, Holder<Biome> biome) {
-        boolean gensokyoForest = false;
-        for (GensokyoForestType type : GensokyoForestType.values()) {
-            if (biome.unwrapKey().map(key -> key.equals(GensokyoForestBootstrap.biome(type))).orElse(false)) {
-                gensokyoForest = true;
-                break;
-            }
+        return allowsBiome(band.restriction, biome);
+    }
+
+    private static boolean allowsBiome(Restriction restriction, Holder<Biome> biome) {
+        if (!biome.is(BiomeTags.IS_OVERWORLD)) {
+            var key = biome.unwrapKey().orElse(null);
+            if (key == null) return false;
+            if (!key.identifier().equals(MAPLE_FOREST) && !isGensokyoForest(key)) return false;
         }
-        if (!biome.is(BiomeTags.IS_OVERWORLD)
-                && !biome.unwrapKey().map(k -> k.identifier().equals(MAPLE_FOREST)).orElse(false)
-                && !gensokyoForest)
-            return false;
-        return switch (band.restriction) {
+        return switch (restriction) {
             case OVERWORLD -> true;
             case MOUNTAIN -> biome.value().getGenerationSettings().features().stream()
                     .flatMap(set -> set.stream()).anyMatch(f -> f.unwrapKey()
@@ -187,12 +209,22 @@ public final class GensokyoOreGeneration {
         };
     }
 
+    private static boolean isGensokyoForest(ResourceKey<Biome> key) {
+        for (var type : GensokyoForestType.values())
+            if (key.equals(GensokyoForestBootstrap.biome(type))) return true;
+        return false;
+    }
+
     static int solidTop(GensokyoMapData map, int x, int z) {
-        if (!map.contains(x, z))
-            return GensokyoMapData.NO_SURFACE;
-        int top = map.heightAt(x, z);
-        var state = map.surfaceStateAt(x, z);
-        if (top == GensokyoMapData.NO_SURFACE || state.isAir())
+        return solidTop(map, map.columns(), x, z);
+    }
+
+    private static int solidTop(GensokyoMapData map, GensokyoMapLayer.Columns columns, int x, int z) {
+        var cell = columns.at(x, z);
+        int top = cell.height();
+        if (top == GensokyoMapData.NO_SURFACE) return GensokyoMapData.NO_SURFACE;
+        var state = map.surfaceState(cell.surface());
+        if (state.isAir())
             return GensokyoMapData.NO_SURFACE;
         if (state.is(Blocks.WATER))
             return top - GensokyoRiverbed.depthAt(x, z,
@@ -207,12 +239,10 @@ public final class GensokyoOreGeneration {
      * Conservative bounds around OreFeature's complete ellipsoid envelope.
      */
     static boolean fitsVein(GensokyoMapData map, int x, int y, int z, int size) {
-        Long2IntOpenHashMap solidTops = new Long2IntOpenHashMap();
-        solidTops.defaultReturnValue(Integer.MIN_VALUE);
-        return fitsVein(map, x, y, z, size, solidTops, new Long2ObjectOpenHashMap<>());
+        return fitsVein(map, x, y, z, size, new SolidTops(map, new ChunkPos(x >> 4, z >> 4)), new Long2ObjectOpenHashMap<>());
     }
 
-    private static boolean fitsVein(GensokyoMapData map, int x, int y, int z, int size, Long2IntOpenHashMap solidTops,
+    private static boolean fitsVein(GensokyoMapData map, int x, int y, int z, int size, SolidTops solidTops,
                                     Long2ObjectOpenHashMap<TerrainRange> terrainRanges) {
         int radius = Mth.ceil((size / 16.0F * 2.0F + 1.0F) / 2.0F);
         int horizontal = Mth.ceil(size / 8.0F) + radius + 1;
@@ -221,13 +251,13 @@ public final class GensokyoOreGeneration {
         int high = y + vertical;
         if (low < miningFloor(map) || high >= map.minY() + map.worldHeight())
             return false;
-        int center = cachedSolidTop(map, solidTops, x, z);
+        int center = solidTops.at(x, z);
         if (center == GensokyoMapData.NO_SURFACE || low < center - MAX_DEPTH || high > center - SURFACE_COVER)
             return false;
         long key = BlockPos.asLong(x, horizontal, z);
         TerrainRange range = terrainRanges.get(key);
         if (range == null) {
-            range = terrainRange(map, solidTops, x, z, horizontal);
+            range = terrainRange(solidTops, x, z, horizontal);
             terrainRanges.put(key, range);
         }
         if (range.lowest() == GensokyoMapData.NO_SURFACE
@@ -250,12 +280,12 @@ public final class GensokyoOreGeneration {
     /**
      * These two limits are equivalent to applying both depth constraints to every column.
      */
-    private static TerrainRange terrainRange(GensokyoMapData map, Long2IntOpenHashMap solidTops, int x, int z, int radius) {
+    private static TerrainRange terrainRange(SolidTops solidTops, int x, int z, int radius) {
         int lowest = Integer.MAX_VALUE;
         int highest = Integer.MIN_VALUE;
         for (int sx = x - radius; sx <= x + radius; sx++) {
             for (int sz = z - radius; sz <= z + radius; sz++) {
-                int top = cachedSolidTop(map, solidTops, sx, sz);
+                int top = solidTops.at(sx, sz);
                 if (top == GensokyoMapData.NO_SURFACE)
                     return TerrainRange.MISSING;
                 lowest = Math.min(lowest, top);

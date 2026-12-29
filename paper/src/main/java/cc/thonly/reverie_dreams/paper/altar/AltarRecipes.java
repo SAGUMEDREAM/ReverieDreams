@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.paper.altar;
 
 import cc.thonly.reverie_dreams.paper.util.Ids;
+import cc.thonly.reverie_dreams.paper.danmakucrafting.DanmakuCraftingRules;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -75,7 +76,7 @@ final class AltarRecipes {
             // Setting an arbitrary PDC flag is not a replacement for the NPC service's missing respawn transaction.
             return new Plan(Ids.MOD_ID + ":role_archive", null, null, "archive_respawn_not_migrated");
         }
-        if (diamonds && id(inputs[8]).equals(Ids.MOD_ID + ":spell_card_template")) {
+        if (diamonds && DanmakuCraftingRules.id(inputs[8]).equals(DanmakuCraftingRules.TRAJECTORY_TEMPLATE)) {
             int[] amounts = {2, 2, 2, 2, 2, 2, 2, 2, inputs[8].getAmount()};
             ItemStack copy = inputs[8].clone(); copy.setAmount(2);
             return new Plan(Ids.MOD_ID + ":copy_spell_card_template", amounts, copy, null);

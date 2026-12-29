@@ -1,0 +1,111 @@
+{
+  "actors_version": 1,
+  "content_sha256": "cca1abf2baea8488ebcff8facff2964726d601696c99c29a38f5a7706ae22edc",
+  "content_version": 5,
+  "function_points": [
+    {
+      "id": "entrance",
+      "pos": [
+        14,
+        10,
+        1
+      ]
+    },
+    {
+      "id": "crane",
+      "pos": [
+        10,
+        10,
+        8
+      ]
+    },
+    {
+      "id": "warehouse",
+      "pos": [
+        19,
+        10,
+        3
+      ]
+    },
+    {
+      "id": "belt",
+      "pos": [
+        5,
+        10,
+        4
+      ]
+    },
+    {
+      "id": "hook",
+      "pos": [
+        2,
+        18,
+        8
+      ]
+    },
+    {
+      "id": "recovery",
+      "pos": [
+        15,
+        10,
+        12
+      ]
+    },
+    {
+      "id": "post/sorting",
+      "pos": [
+        19,
+        10,
+        7
+      ]
+    },
+    {
+      "id": "post/porter",
+      "pos": [
+        14,
+        10,
+        5
+      ]
+    },
+    {
+      "id": "post/hoist",
+      "pos": [
+        10,
+        10,
+        5
+      ]
+    },
+    {
+      "id": "post/cargo_watch",
+      "pos": [
+        7,
+        10,
+        1
+      ]
+    },
+    {
+      "id": "post/shipper",
+      "pos": [
+        21,
+        10,
+        5
+      ]
+    },
+    {
+      "id": "post/pier_watch",
+      "pos": [
+        7,
+        10,
+        11
+      ]
+    }
+  ],
+  "size": [
+    26,
+    30,
+    14
+  ],
+  "source_sha256": "212e9bb6610413d1fa1319c398e7157e1b87c78266d73dadc5c4ba495c7440ef",
+  "template_sha256": "6610425db4ee2e5cd02cb77bab34bf3db9c11dc5a969fc70df3f39659be8500b",
+  "version": 1
+}

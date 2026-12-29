@@ -13,6 +13,8 @@ import java.util.UUID;
 
 public record ResidentChallengeResult(UUID session, Identifier challenge, String difficulty, Outcome outcome,
                                       Map<Identifier, Double> metrics) {
+    enum Recording { SAVED, ALREADY_HANDLED, RETRY }
+
     public enum Outcome implements StringRepresentable {
         WIN, LOSS, EXIT, TIMEOUT, DISCONNECT, INTERRUPTED;
         public static final Codec<Outcome> CODEC = StringRepresentable.fromEnum(Outcome::values);

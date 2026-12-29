@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "map_version": 61,
+  "map_version": 67,
   "id": "reverie_dreams:gensokyo",
   "width": 12800,
   "depth": 10240,
@@ -549,13 +549,13 @@
       "scale": 1
     },
     {
-      "id": "reverie_dreams:human_village_lot_505",
-      "type": "jigsaw",
-      "structure": "reverie_dreams:gensokyo/human_village/shops/start",
+      "id": "reverie_dreams:human_village_tsukimi_inn",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/human_village_tsukimi_inn",
       "pos": [
-        7014,
-        665,
-        5139
+        7015,
+        664,
+        5151
       ],
       "rotation": "COUNTERCLOCKWISE_90",
       "mirror": "NONE",
@@ -577,13 +577,13 @@
       "scale": 1
     },
     {
-      "id": "reverie_dreams:human_village_lot_509",
-      "type": "jigsaw",
-      "structure": "reverie_dreams:gensokyo/human_village/homes/start",
+      "id": "reverie_dreams:human_village_apothecary",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/human_village_apothecary",
       "pos": [
-        6824,
-        665,
-        5053
+        6817,
+        664,
+        5054
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -843,13 +843,13 @@
       "scale": 1
     },
     {
-      "id": "reverie_dreams:human_village_lot_530",
-      "type": "jigsaw",
-      "structure": "reverie_dreams:gensokyo/human_village/homes/start",
+      "id": "reverie_dreams:human_village_bell_tower",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/human_village_bell_tower",
       "pos": [
-        7128,
-        665,
-        4982
+        7123,
+        664,
+        4983
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -983,13 +983,13 @@
       "scale": 1
     },
     {
-      "id": "reverie_dreams:human_village_lot_540",
-      "type": "jigsaw",
-      "structure": "reverie_dreams:gensokyo/human_village/homes/start",
+      "id": "reverie_dreams:human_village_gentouza",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/human_village_gentouza",
       "pos": [
-        7093,
-        665,
-        5164
+        7087,
+        664,
+        5165
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -1067,13 +1067,13 @@
       "scale": 1
     },
     {
-      "id": "reverie_dreams:human_village_lot_546",
-      "type": "jigsaw",
-      "structure": "reverie_dreams:gensokyo/human_village/homes/start",
+      "id": "reverie_dreams:human_village_wagasa",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/human_village_wagasa",
       "pos": [
-        7197,
-        665,
-        5052
+        7191,
+        664,
+        5053
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -1151,13 +1151,13 @@
       "scale": 1
     },
     {
-      "id": "reverie_dreams:human_village_lot_552",
-      "type": "jigsaw",
-      "structure": "reverie_dreams:gensokyo/human_village/homes/start",
+      "id": "reverie_dreams:human_village_festival_square",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/human_village_festival_square",
       "pos": [
-        7093,
-        665,
-        5214
+        7086,
+        664,
+        5215
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -2131,13 +2131,13 @@
       "scale": 1
     },
     {
-      "id": "reverie_dreams:human_village_lot_634",
-      "type": "jigsaw",
-      "structure": "reverie_dreams:gensokyo/human_village/longhouses/start",
+      "id": "reverie_dreams:human_village_indigo_works",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/human_village_indigo_works",
       "pos": [
-        7200,
-        665,
-        5214
+        7183,
+        664,
+        5215
       ],
       "rotation": "NONE",
       "mirror": "NONE",
@@ -6329,6 +6329,20 @@
       "mirror": "NONE",
       "integrity": 1,
       "scale": 1
+    },
+    {
+      "id": "reverie_dreams:lost_house",
+      "type": "template",
+      "template": "reverie_dreams:gensokyo/lost_house",
+      "pos": [
+        8941,
+        688,
+        2803
+      ],
+      "rotation": "NONE",
+      "mirror": "NONE",
+      "scale": 1,
+      "integrity": 1
     }
   ],
   "biome_transition": 0,

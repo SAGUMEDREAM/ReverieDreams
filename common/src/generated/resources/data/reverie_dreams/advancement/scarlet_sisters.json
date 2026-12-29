@@ -1,0 +1,56 @@
+{
+  "parent": "reverie_dreams:first_wings",
+  "criteria": {
+    "flandre_wings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "reverie_dreams:flandre_wings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "remilia_wings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "reverie_dreams:remilia_wings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.scarlet_sisters"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "reverie_dreams:remilia_wings"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.scarlet_sisters"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "flandre_wings"
+    ],
+    [
+      "remilia_wings"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,6 +1,6 @@
 package cc.thonly.reverie_dreams.item.weapon;
 
-import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuAim;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
 import cc.thonly.reverie_dreams.item.base.SwordItem;
@@ -46,19 +46,15 @@ public class HakureiCane extends SwordItem {
                 return InteractionResult.FAIL;
             }
             ServerLevel serverWorld = (ServerLevel) world;
-            var aim = DanmakuCombat.Aim.from(user, user.getEyePosition());
-            float pitch = aim.pitch();
-            float yaw = aim.yaw();
-
-            Vec3 look = Vec3.directionFromRotation(pitch, yaw);
-            Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
-
             Runnable factory = () -> {
                 if (!player.isAlive() || player.isRemoved() || player.level() != serverWorld) {
                     return;
                 }
+                var aim = DanmakuAim.projectile(user, user.getEyePosition(), 3.4f);
+                Vec3 look = Vec3.directionFromRotation(aim.pitch(), aim.yaw());
+                Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
                 forEachLane(lanes, side -> spawnDanmaku(serverWorld, user, side,
-                        side == 0 ? look : right, pitch, yaw - side, focused));
+                        side == 0 ? look : right, aim.pitch(), aim.yaw() - side, focused));
                 SoundEventPlayUtils.playSound(user, RDSoundEvents.FIRE.value(), SoundSource.NEUTRAL, 1.0f, 1.0f);
             };
             factory.run();
@@ -70,7 +66,7 @@ public class HakureiCane extends SwordItem {
             ItemCooldowns itemCooldownManager = player.getCooldowns();
             itemCooldownManager.addCooldown(stack, 5);
             if (!player.hasInfiniteMaterials()) {
-                stack.hurtWithoutBreaking(1, player);
+                stack.hurtAndBreak(1, player, hand);
             }
             return InteractionResult.SUCCESS_SERVER;
         }

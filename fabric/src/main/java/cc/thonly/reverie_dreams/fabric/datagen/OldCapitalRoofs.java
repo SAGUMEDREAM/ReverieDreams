@@ -24,9 +24,8 @@ final class OldCapitalRoofs {
             case "house", "residence_inn", "teahouse", "bathhouse", "spring", "longhouse" -> true;
             default -> false;
         };
-        boolean slate = kind.equals("warehouse") || kind.equals("storehouse") || pavilion || kind.equals("grill");
-        var slab = slate ? Blocks.DEEPSLATE_TILE_SLAB : RDBlocks.KAWARA_TILES_SLAB.asBlock();
-        var tile = slate ? Blocks.DEEPSLATE_TILES : RDBlocks.KAWARA_TILES.asBlock();
+        var slab = Blocks.DEEPSLATE_TILE_SLAB;
+        var tile = Blocks.DEEPSLATE_TILES;
         int z0 = stall ? 0 : pavilion ? 1 : 2;
         int z1 = b.depth-1-z0;
         int eave = pavilion ? 7 : stall ? 5 : b.wallHeight;

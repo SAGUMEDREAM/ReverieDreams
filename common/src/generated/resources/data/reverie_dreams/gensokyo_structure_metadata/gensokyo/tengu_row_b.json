@@ -1,7 +1,7 @@
 {
   "actors_version": 1,
-  "content_sha256": "9e48c90c45cd41182557c50af92d416399d3446a372f21b2438eb88bdb9b9955",
-  "content_version": 1,
+  "content_sha256": "82126a7e60dc3a1dedbe1ae95112022709e2a07df293089c4a9b32b3c94f30ea",
+  "content_version": 3,
   "function_points": [
     {
       "id": "entrance",
@@ -34,6 +34,6 @@
     15
   ],
   "source_sha256": "9e48c90c45cd41182557c50af92d416399d3446a372f21b2438eb88bdb9b9955",
-  "template_sha256": "b56c44bb7fd7f77ce4687df47f8f8d91524ad1a54e927eac021fab5aed7fc167",
+  "template_sha256": "82126a7e60dc3a1dedbe1ae95112022709e2a07df293089c4a9b32b3c94f30ea",
   "version": 1
 }

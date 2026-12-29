@@ -228,6 +228,8 @@ public class ModelProvider extends AbstractModelProvider {
                 })));
         blockStateModelGenerator.registerSimpleItemModel(recordPlayer, ReverieDreams.id("item/decoration/record_player"));
 
+        cc.thonly.reverie_dreams.fabric.datagen.model.AuthoredModels.upload(blockStateModelGenerator, ReverieDreams.id("block/lunar_lander"));
+        cc.thonly.reverie_dreams.fabric.datagen.model.AuthoredModels.upload(blockStateModelGenerator, ReverieDreams.id("item/lunar_lander"));
         DreamBlockModels.generate(blockStateModelGenerator);
         blockStateModelGenerator.blockStateOutput.accept(MultiVariantGenerator.dispatch(RDBlocks.NETHERWORLD_BARRIER.asBlock())
                 .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_AXIS)
@@ -241,6 +243,7 @@ public class ModelProvider extends AbstractModelProvider {
         JapaneseExteriorModels.generateJapaneseExteriorBlockAsset(blockStateModelGenerator);
         JapaneseShrineModels.generate(blockStateModelGenerator);
         JapaneseHomeModels.generate(blockStateModelGenerator);
+        TenguBlockModels.generate(blockStateModelGenerator);
         JapaneseLivingModels.generate(blockStateModelGenerator);
         WorkshopBlockStates.generate(blockStateModelGenerator);
         SulfurBlockStates.generate(blockStateModelGenerator);

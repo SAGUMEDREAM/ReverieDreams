@@ -1,5 +1,8 @@
 package cc.thonly.reverie_dreams.fabric.datagen.tag;
 
+import cc.thonly.reverie_dreams.world.netherworld.NetherworldBiomes;
+import cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain;
+
 import cc.thonly.reverie_dreams.api.registry.tag.ConventionalBiomeTags;
 import cc.thonly.reverie_dreams.entity.aquatic.AquaticSpecies;
 import cc.thonly.reverie_dreams.registry.tag.RDBiomeTags;
@@ -179,6 +182,7 @@ public final class BiomeTagProvider extends FabricTagsProvider<Biome> {
                 .addOptionalTag(ConventionalBiomeTags.IS_SNOWY_PLAINS)
                 .addOptionalTag(ConventionalBiomeTags.IS_COLD_END);
         builder(RDBiomeTags.UFO_SPAWN_AREA).addOptionalTag(ConventionalBiomeTags.IS_MOUNTAIN_PEAK);
-        builder(RDBiomeTags.GHOST_SPAWN_AREA).add(RDBuiltinBiomes.GENSOKYO_MUENZUKA);
+        builder(RDBiomeTags.GHOST_SPAWN_AREA).add(RDBuiltinBiomes.GENSOKYO_MUENZUKA)
+                .add(NetherworldBiomes.key(NetherworldTerrain.Region.GRAVES));
     }
 }

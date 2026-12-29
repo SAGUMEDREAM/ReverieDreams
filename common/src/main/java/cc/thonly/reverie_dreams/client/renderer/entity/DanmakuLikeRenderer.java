@@ -76,13 +76,32 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
             extractPapilioTrail(entity, state);
         }
         state.scale = state.properties.scale() * 0.85f;
-        boolean hostile = false;
-        if (DanmakuCombatClient.active()) {
-            var player = net.minecraft.client.Minecraft.getInstance().player;
-            var shooter = entity.getOwner();
-            boolean friendly = shooter == player || shooter != null && player.isAlliedTo(shooter);
-            if (friendly) state.scale *= 0.55f;
-            else hostile = true;
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        var shooter = entity.getOwner();
+        boolean friendly = player != null && shooter != null && (shooter == player || player.isAlliedTo(shooter));
+        var options = DanmakuRenderOptions.current();
+        state.opacity = 255;
+        state.threat = state.imminent = false;
+        state.streak = Vec3.ZERO;
+        state.halo = 0;
+        if (friendly && DanmakuCombatClient.active() && !LunarBulletVisuals.isBullet(state.itemStack)) {
+            state.scale *= .55f;
+            state.opacity = Math.round(2.55f * Math.clamp(options.friendlyVisibility, 10, 100));
+        } else if (!friendly && player != null && options.threats && !LunarBulletVisuals.isBullet(state.itemStack)) {
+            double distance = player.distanceToSqr(entity);
+            state.threat = distance < 18 * 18;
+            if (distance < 9 * 9) {
+                Vec3 motion = entity.getDeltaMovement();
+                Vec3 delta = player.getBoundingBox().getCenter().subtract(entity.position());
+                double closest = Math.clamp(delta.dot(motion) / Math.max(1e-6, motion.lengthSqr()), 0, 5);
+                state.imminent = delta.subtract(motion.scale(closest)).lengthSqr() < 1.2;
+                if (motion.lengthSqr() > .36 && state.trailTicks == 0) {
+                    state.streak = motion.normalize().scale(Math.min(.85, motion.length() * .68));
+                }
+                if (state.imminent || state.scale > 1.3f) {
+                    state.halo = Math.clamp(entity.getBbWidth() * .64f, .09f, .85f);
+                }
+            }
         }
         state.alignToFlight = isType(state, DanmakuTypes.AMULET)
                 || isType(state, DanmakuTypes.ARROWHEAD) || isType(state, DanmakuTypes.ARROW)
@@ -94,6 +113,8 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
                 || isType(state, DanmakuTypes.BACILLUS);
         state.flightOrientation = state.alignToFlight
                 ? entity.getVisualDirection().orientation(partialTick) : null;
+        state.bossEdge = state.threat && state.flightOrientation != null && shooter != null
+                && shooter.getType() == RDEntityTypes.NPC_PROTOTYPE_TARGET.get();
         state.flightRotation = state.alignToFlight && state.flightOrientation == null && this.entityRenderDispatcher.camera != null
                 ? entity.getVisualDirection().rotation(this.entityRenderDispatcher.camera.rotation(), partialTick) : 0f;
         state.yinYang = isType(state, DanmakuTypes.YIN_YANG);
@@ -106,16 +127,20 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
         state.roll = entity.getRoll();
         state.rollO = entity.getRollO();
         state.partialTick = partialTick;
-        if (!hostile && !LunarBulletVisuals.isBullet(state.itemStack) && this.entityRenderDispatcher.camera != null && this.entityRenderDispatcher.camera.entity().distanceToSqr(entity) < MIN_DISTANCE) {
+        if (friendly && !LunarBulletVisuals.isBullet(state.itemStack) && player.distanceToSqr(entity) < MIN_DISTANCE) {
             return;
         }
         if (!state.itemStack.isEmpty()) {
             state.display = true;
             if (state.tile && state.scale > 0 && entity.getType() == RDEntityTypes.DANMAKU.value()
-                    && DanmakuInstancedRenderer.enabled()) {
+                    && (DanmakuInstancedRenderer.enabled() || state.opacity < 255)) {
                 var sprite = this.orbSprites.resolveBillboard(state.itemStack, this.itemModelResolver);
                 if (sprite != null) {
-                    if (sprite.supportsInstancing()) {
+                    if (state.opacity < 255 && !IrisShaderStatus.active()) {
+                        state.cachedSprite = sprite;
+                        return;
+                    }
+                    if (sprite.supportsInstancing() && DanmakuInstancedRenderer.enabled()) {
                         state.instanceSprite = sprite;
                         return;
                     }
@@ -152,15 +177,25 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
             return;
         }
         if (state.trailTicks > 0) submitPapilioTrail(state, matrices, nodeCollector, cameraRenderState.pos);
+        if (state.halo > 0 || state.streak != Vec3.ZERO) submitWarning(state, matrices, nodeCollector, cameraRenderState.pos);
+        float edge = state.bossEdge ? edgeWidth(state, cameraRenderState.pos) : 0;
         if (state.instanceFrame != null && state.outlineColor == 0) {
             this.modifyPoseStack(state, matrices);
             boolean accepted = state.instanceFrame.append(state, matrices.last());
+            if (accepted && edge > 0) {
+                sidePose(matrices, edge);
+                state.instanceFrame.append(state, matrices.last());
+            }
             matrices.popPose();
             if (accepted) return;
         }
         if (state.cachedSprite != null && state.outlineColor == 0) {
             this.modifyPoseStack(state, matrices);
             boolean accepted = CachedDanmakuRenderer.submit(state, matrices, nodeCollector);
+            if (accepted && edge > 0) {
+                sidePose(matrices, edge);
+                CachedDanmakuRenderer.submit(state, matrices, nodeCollector);
+            }
             matrices.popPose();
             if (accepted) return;
         }
@@ -185,7 +220,28 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
             this.modifyPoseStackFlat(state, matrices);
         }
         state.itemRenderState.submit(matrices, nodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+        if (edge > 0) {
+            sidePose(matrices, edge);
+            state.itemRenderState.submit(matrices, nodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+        }
         matrices.popPose();
+    }
+
+    // The existing face keeps its world-space attitude. A narrow orthogonal face fills
+    // only the grazing angles. Both faces have the same +Y flight axis, tip and centre.
+    private static float edgeWidth(DanmakuEntityRenderState state, Vec3 eye) {
+        var normal = state.flightOrientation.transformPositiveZ(new org.joml.Vector3f());
+        double dx = eye.x - state.x, dy = eye.y - state.y - .25 * state.scale, dz = eye.z - state.z;
+        double depth = dx * normal.x + dy * normal.y + dz * normal.z;
+        double distance2 = dx * dx + dy * dy + dz * dz;
+        if (distance2 < 1e-6 || depth * depth >= .09 * distance2) return 0;
+        float width = .26f * (1f - (float) (depth * depth / (.09 * distance2)));
+        return width < .04f ? 0 : width;
+    }
+
+    private static void sidePose(PoseStack pose, float width) {
+        pose.mulPose(Axis.YP.rotationDegrees(90));
+        pose.scale(width, 1, width);
     }
 
     public void modifyPoseStack(DanmakuEntityRenderState state, PoseStack matrices) {
@@ -224,6 +280,37 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
         matrices.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(state.partialTick, state.xRotO, state.xRot)));
         matrices.mulPose(Axis.XP.rotationDegrees(90.0f));
         matrices.mulPose(Axis.ZP.rotationDegrees(-90.0f));
+    }
+
+    private static void submitWarning(DanmakuEntityRenderState state, PoseStack matrices, SubmitNodeCollector collector, Vec3 eye) {
+        Vec3 view = eye.subtract(state.x, state.y, state.z).normalize();
+        Vec3 streak = state.streak;
+        float radius = state.halo;
+        float turn = state.ageInTicks * .045f;
+        int rgb = state.imminent ? 0xffedaa : 0xe8d5ee;
+        collector.submitCustomGeometry(matrices, RenderTypes.lightning(), (pose, vertices) -> {
+            if (streak != Vec3.ZERO) {
+                Vec3 side = streak.cross(view).normalize().scale(.038);
+                trailVertex(vertices, pose, side, rgb, 155);
+                trailVertex(vertices, pose, side.scale(-1), rgb, 155);
+                trailVertex(vertices, pose, streak.scale(-1).subtract(side.scale(.15)), rgb, 0);
+                trailVertex(vertices, pose, streak.scale(-1).add(side.scale(.15)), rgb, 0);
+            }
+            if (radius <= 0) return;
+            Vec3 right = view.cross(Math.abs(view.y) < .95 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0)).normalize();
+            Vec3 up = view.cross(right);
+            for (int i = 0; i < 8; i++) {
+                double a = turn + Math.PI * i / 4;
+                Vec3 dir = right.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
+                Vec3 side = dir.cross(view).scale(radius * .14);
+                Vec3 base = dir.scale(radius);
+                Vec3 tip = dir.scale(radius * 1.12);
+                trailVertex(vertices, pose, base.subtract(side), rgb, 160);
+                trailVertex(vertices, pose, base.add(side), rgb, 160);
+                trailVertex(vertices, pose, tip.add(side), rgb, 90);
+                trailVertex(vertices, pose, tip.subtract(side), rgb, 90);
+            }
+        });
     }
 
     private static void extractPapilioTrail(DanmakuEntity entity, DanmakuEntityRenderState state) {

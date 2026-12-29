@@ -17,6 +17,7 @@ public class BookPageBuilder {
     ActionButtonBuilder actions = new ActionButtonBuilder();
     Identifier prev = null;
     boolean rootEntry = true;
+    private BookPage.Sheets sheets;
 
     protected BookPageBuilder(RegistryAccess registryAccess) {
         this.registryAccess = registryAccess;
@@ -40,6 +41,12 @@ public class BookPageBuilder {
 
     public boolean isRootEntry() {
         return this.rootEntry;
+    }
+
+    /** Optional player-specific pagination. Regular addon pages keep the action dialog. */
+    public BookPageBuilder sheets(BookPage.Sheets sheets) {
+        this.sheets = sheets;
+        return this;
     }
 
     public BookPageBuilder common(Consumer<CommonDialogDataBuilder> function) {
@@ -73,6 +80,6 @@ public class BookPageBuilder {
     }
 
     public BookPage build() {
-        return new BookPage(this.key, this.registryAccess, this.common, this.actions, this.prev);
+        return new BookPage(this.key, this.registryAccess, this.common, this.actions, this.prev, this.sheets);
     }
 }

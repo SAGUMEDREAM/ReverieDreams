@@ -87,7 +87,8 @@ public class DecorationCreativeTab implements ItemGroupContentHelper {
                 RDJapaneseSet2Blocks.get(WorkshopKind.OFUDA_RACK), RDWorkshopItems.OFUDA,
                 RDJapaneseSet2Blocks.get(WorkshopKind.OMAMORI_CABINET), RDWorkshopItems.OMAMORI,
                 RDJapaneseSet2Blocks.get(WorkshopKind.KOMAINU_A), RDJapaneseSet2Blocks.get(WorkshopKind.KOMAINU_UN),
-                RDJapaneseShrineBlocks.INCENSE_BURNER, RDJapaneseShrineBlocks.JIZO_STATUE, RDJapaneseShrineBlocks.HOKORA,
+                RDJapaneseShrineBlocks.INCENSE_BURNER, RDJapaneseShrineBlocks.JIZO_STATUE,
+                RDJapaneseShrineBlocks.BOUNDARY_STATUE, RDJapaneseShrineBlocks.HOKORA,
                 RDJapaneseHomeBlocks.KAMIDANA, RDJapaneseHomeBlocks.BUTSUDAN);
 
         // Garden paths, bridges and lanterns.

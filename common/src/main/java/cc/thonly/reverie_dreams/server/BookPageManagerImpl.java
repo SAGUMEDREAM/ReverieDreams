@@ -7,6 +7,7 @@ import cc.thonly.reverie_dreams.server.dialog.DialogBuilder;
 import cc.thonly.reverie_dreams.server.dialog.DialogEntry;
 import cc.thonly.reverie_dreams.server.page.BookPage;
 import cc.thonly.reverie_dreams.server.page.BookPageBuilder;
+import cc.thonly.reverie_dreams.server.page.GuidebookCanvas;
 import cc.thonly.reverie_dreams.util.lazy.LazyFunction;
 import cc.thonly.reverie_dreams.util.lazy.LazySupplier;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
@@ -79,6 +80,10 @@ public class BookPageManagerImpl implements BookPageManager {
 
     public DialogEntry createRootDialog(String namespace, RegistryAccess registryAccess) {
         List<Identifier> keys = this.getRootPages(namespace, registryAccess);
+        // A pack or addon can extend the registry. Never silently drop extra chapters.
+        if (GuidebookCanvas.supports(keys)) {
+            return GuidebookCanvas.contents(Component.translatable(getRootId(namespace)), keys);
+        }
         LazySupplier<DialogBuilder> dialogBuilderLazy = DialogBuilder.builder(builder -> {
             builder.common(common -> {
                 common.title(Component.translatable(getRootId(namespace)));
@@ -248,7 +253,8 @@ public class BookPageManagerImpl implements BookPageManager {
             getInstance().openRoot(namespace, player);
             return;
         }
-        getInstance().openIfExists(key, player);
+        BookPage page = getInstance().getPage(key, player.registryAccess());
+        if (page != null) page.open(player, compound.getIntOr("sheet", 0));
     }
 
     public static BookPageManagerImpl getInstance() {

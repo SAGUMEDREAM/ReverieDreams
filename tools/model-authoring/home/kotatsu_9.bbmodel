@@ -19,8 +19,8 @@
   "variable_placeholder_buttons": [],
   "unhandled_root_fields": {},
   "resolution": {
-    "width": 512,
-    "height": 512
+    "width": 256,
+    "height": 256
   },
   "elements": [
     {
@@ -54,55 +54,55 @@
       "faces": {
         "north": {
           "uv": [
-            2,
-            2,
-            18,
-            3
+            109,
+            19,
+            125,
+            20
           ],
           "texture": 0
         },
         "east": {
           "uv": [
-            38,
-            2,
-            54,
-            3
+            109,
+            25,
+            125,
+            26
           ],
           "texture": 0
         },
         "south": {
           "uv": [
-            20,
-            2,
-            36,
-            3
+            109,
+            22,
+            125,
+            23
           ],
           "texture": 0
         },
         "west": {
           "uv": [
-            56,
-            2,
-            72,
-            3
+            37,
+            27,
+            53,
+            28
           ],
           "texture": 0
         },
         "up": {
           "uv": [
-            74,
-            2,
-            90,
-            18
+            1,
+            1,
+            17,
+            17
           ],
           "texture": 0
         },
         "down": {
           "uv": [
-            92,
-            2,
-            108,
-            18
+            19,
+            1,
+            35,
+            17
           ],
           "texture": 0
         }
@@ -141,55 +141,55 @@
       "faces": {
         "north": {
           "uv": [
-            323,
-            73,
-            338,
-            74
+            52,
+            94,
+            67,
+            95
           ],
           "texture": 0
         },
         "east": {
           "uv": [
-            357,
-            73,
-            372,
-            74
+            186,
+            87,
+            201,
+            88
           ],
           "texture": 0
         },
         "south": {
           "uv": [
-            340,
-            73,
-            355,
-            74
+            169,
+            87,
+            184,
+            88
           ],
           "texture": 0
         },
         "west": {
           "uv": [
-            374,
-            73,
-            389,
-            74
+            203,
+            87,
+            218,
+            88
           ],
           "texture": 0
         },
         "up": {
           "uv": [
-            391,
-            73,
-            406,
-            88
+            227,
+            68,
+            242,
+            83
           ],
           "texture": 0
         },
         "down": {
           "uv": [
-            408,
-            73,
-            423,
-            88
+            37,
+            42,
+            52,
+            57
           ],
           "texture": 0
         }
@@ -228,55 +228,55 @@
       "faces": {
         "north": {
           "uv": [
-            425,
-            73,
-            440,
-            74
+            152,
+            90,
+            167,
+            91
           ],
           "texture": 0
         },
         "east": {
           "uv": [
-            459,
-            73,
-            474,
-            74
+            135,
+            91,
+            150,
+            92
           ],
           "texture": 0
         },
         "south": {
           "uv": [
-            442,
-            73,
-            457,
-            74
+            118,
+            91,
+            133,
+            92
           ],
           "texture": 0
         },
         "west": {
           "uv": [
-            476,
-            73,
-            491,
-            74
+            86,
+            93,
+            101,
+            94
           ],
           "texture": 0
         },
         "up": {
           "uv": [
-            493,
-            73,
-            508,
-            88
+            1,
+            44,
+            16,
+            59
           ],
           "texture": 0
         },
         "down": {
           "uv": [
-            2,
-            91,
-            17,
-            106
+            18,
+            44,
+            33,
+            59
           ],
           "texture": 0
         }
@@ -315,55 +315,55 @@
       "faces": {
         "north": {
           "uv": [
-            372,
-            2,
-            386,
-            8
+            119,
+            105,
+            133,
+            111
           ],
           "texture": 0
         },
         "east": {
           "uv": [
-            404,
-            2,
-            405,
-            8
+            88,
+            42,
+            89,
+            48
           ],
           "texture": 0
         },
         "south": {
           "uv": [
-            388,
-            2,
-            402,
-            8
+            18,
+            103,
+            32,
+            109
           ],
           "texture": 0
         },
         "west": {
           "uv": [
-            407,
-            2,
-            408,
-            8
+            224,
+            71,
+            225,
+            77
           ],
           "texture": 0
         },
         "up": {
           "uv": [
-            410,
-            2,
-            424,
-            3
+            17,
+            111,
+            31,
+            112
           ],
           "texture": 0
         },
         "down": {
           "uv": [
-            426,
-            2,
-            440,
-            3
+            33,
+            112,
+            47,
+            113
           ],
           "texture": 0
         }
@@ -402,55 +402,55 @@
       "faces": {
         "north": {
           "uv": [
-            490,
-            2,
-            491,
-            8
+            254,
+            84,
+            255,
+            90
           ],
           "texture": 0
         },
         "east": {
           "uv": [
-            2,
-            20,
-            18,
-            26
+            73,
+            19,
+            89,
+            25
           ],
           "texture": 0
         },
         "south": {
           "uv": [
-            493,
-            2,
-            494,
-            8
+            254,
+            92,
+            255,
+            98
           ],
           "texture": 0
         },
         "west": {
           "uv": [
-            20,
-            20,
-            36,
-            26
+            91,
+            19,
+            107,
+            25
           ],
           "texture": 0
         },
         "up": {
           "uv": [
-            38,
-            20,
-            39,
-            36
+            253,
+            1,
+            254,
+            17
           ],
           "texture": 0
         },
         "down": {
           "uv": [
-            41,
-            20,
-            42,
-            36
+            127,
+            19,
+            128,
+            35
           ],
           "texture": 0
         }
@@ -489,55 +489,55 @@
       "faces": {
         "north": {
           "uv": [
-            206,
-            20,
-            208,
-            26
+            248,
+            68,
+            250,
+            74
           ],
           "texture": 0
         },
         "east": {
           "uv": [
-            214,
-            20,
-            216,
-            26
+            252,
+            68,
+            254,
+            74
           ],
           "texture": 0
         },
         "south": {
           "uv": [
-            210,
-            20,
-            212,
-            26
+            248,
+            76,
+            250,
+            82
           ],
           "texture": 0
         },
         "west": {
           "uv": [
-            218,
-            20,
-            220,
-            26
+            252,
+            76,
+            254,
+            82
           ],
           "texture": 0
         },
         "up": {
           "uv": [
-            222,
-            20,
-            224,
-            22
+            235,
+            62,
+            237,
+            64
           ],
           "texture": 0
         },
         "down": {
           "uv": [
-            226,
-            20,
-            228,
-            22
+            47,
+            118,
+            49,
+            120
           ],
           "texture": 0
         }
@@ -557,16 +557,16 @@
   ],
   "textures": [
     {
-      "name": "japanese_home.png",
-      "folder": "block",
+      "name": "kotatsu.png",
+      "folder": "block/home",
       "namespace": "reverie_dreams",
       "id": "atlas",
       "group": "",
       "scope": 0,
-      "width": 512,
-      "height": 512,
-      "uv_width": 512,
-      "uv_height": 512,
+      "width": 256,
+      "height": 256,
+      "uv_width": 256,
+      "uv_height": 256,
       "particle": false,
       "use_as_default": false,
       "layers_enabled": false,
@@ -586,7 +586,7 @@
       "internal": true,
       "saved": false,
       "uuid": "c099750f-a1b8-35c4-09c2-95fd7a0dc077",
-      "relative_path": "../../../common/src/main/resources/assets/reverie_dreams/textures/block/japanese_home.png"
+      "relative_path": "../../../common/src/main/resources/assets/reverie_dreams/textures/block/home/kotatsu.png"
     },
     {
       "name": "blue_wool.png",

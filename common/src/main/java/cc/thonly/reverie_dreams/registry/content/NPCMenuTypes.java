@@ -6,6 +6,7 @@ import cc.thonly.reverie_dreams.data.npc.NPCWorkMode;
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.entity.npc.NPCCompanionEntity;
 import cc.thonly.reverie_dreams.entity.npc.NPCSimpleEntity;
+import cc.thonly.reverie_dreams.gui.entity.NPCOutfitGui;
 import cc.thonly.reverie_dreams.gui.entity.NPCSkinGui;
 import cc.thonly.reverie_dreams.gui.entity.NPCStateGui;
 import cc.thonly.reverie_dreams.gui.entity.NPCWorkGui;
@@ -15,6 +16,7 @@ import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.impl.RegistryProvider;
 import cc.thonly.reverie_dreams.util.sound.SoundEventPlayUtils;
 import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.BossMenu;
 import eu.pb4.sgui.api.elements.GuiElementBuilder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -257,6 +259,23 @@ public class NPCMenuTypes {
 //                    })
 //                    .predicate(ofSimple())
 //    );
+    public static final NPCMenuType CHALLENGE = registerMenuType("boss_challenge", new NPCMenuType()
+            .predicate(BossMenu::canOffer)
+            .factory((player, npc, currentGui) -> new GuiElementBuilder(BossMenu.challengeIcon())
+                    .setItemName(Component.literal("挑战").append(" · ").append(npc.getName()))
+                    .setLore(List.of(Component.literal("世界难度 · ").append(player.level().getDifficulty().getDisplayName())))
+                    .setCallback((index, click, input, gui) -> {
+                        if (gui != currentGui) return;
+                        currentGui.close();
+                        BossMenu.openChallenge(player, npc);
+                    })));
+
+    public static final NPCMenuType CHANGE_OUTFIT = registerMenuType("change_outfit",
+            new NPCMenuType()
+                    .factory(NPCOutfitGui::button)
+                    .predicate(NPCOutfitGui::available)
+    );
+
     public static final NPCMenuType MODIFY_SKIN = registerMenuType("modify_skin",
             new NPCMenuType()
                     .factory((player, npc, currentGui) -> {

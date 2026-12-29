@@ -25,6 +25,10 @@ public final class StarterRecipes extends AbstractRecipeDefinitions {
         shaped(RecipeCategory.MISC, RDBlocks.RECORD_PLAYER).pattern(" I ").pattern("BNB").pattern("PPP")
                 .define('I', Items.IRON_INGOT).define('B', Items.BLACK_DYE).define('N', Items.NOTE_BLOCK).define('P', ItemTags.PLANKS)
                 .unlockedBy("has_note_block", has(Items.NOTE_BLOCK)).save(output, getSimpleRecipeName(RDBlocks.RECORD_PLAYER));
+        shaped(RecipeCategory.TOOLS, RDItems.LUNAR_LANDER).pattern(" I ").pattern("IPI").pattern("CFC")
+                .define('I', Items.IRON_BLOCK).define('P', RDItems.LANDER_PLANS)
+                .define('C', Items.COPPER_BLOCK).define('F', Items.BLAST_FURNACE)
+                .unlockedBy("has_plans", has(RDItems.LANDER_PLANS)).save(output, getSimpleRecipeName(RDItems.LUNAR_LANDER));
         shaped(RecipeCategory.MISC, RDItems.LUNAR_POWER_CELL).pattern("IRI").pattern("RQR").pattern("IRI")
                 .define('I', Items.IRON_INGOT).define('R', Items.REDSTONE).define('Q', Items.QUARTZ)
                 .unlockedBy("has_redstone", has(Items.REDSTONE)).save(output, getSimpleRecipeName(RDItems.LUNAR_POWER_CELL));
@@ -43,6 +47,15 @@ public final class StarterRecipes extends AbstractRecipeDefinitions {
                 .define('#', Items.BOOK)
                 .unlockedBy("has_diamond", has(Items.DIAMOND))
                 .save(output, getSimpleRecipeName(RDItems.GUIDEBOOK));
+
+        shaped(RecipeCategory.TOOLS, RDItems.GENSOKYO_COMPASS)
+                .pattern(" P ")
+                .pattern("PCP")
+                .pattern(" P ")
+                .define('P', RDItems.POWER)
+                .define('C', Items.COMPASS)
+                .unlockedBy("has_compass", has(Items.COMPASS))
+                .save(output);
 
         // Point / 块
         offerIngotToBlockRecipe(output, RDItems.POINT.asItem(), RDBlocks.POINT_BLOCK.asItem());

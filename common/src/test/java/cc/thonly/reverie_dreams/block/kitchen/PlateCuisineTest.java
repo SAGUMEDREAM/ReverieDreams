@@ -84,6 +84,67 @@ class PlateCuisineTest {
         finally {holders.set(registry,old);frozen.setBoolean(registry,freeze);}
     }
 
+    @Test void staleDrinkFlagRepairIsDeferredPastWorldAttachment() throws Exception {
+        var f = fixture();
+        f.world.state = plate.defaultBlockState().setValue(PlateBlock.HAS_DRINK, true);
+        f.world.rejectBlockWrites = true;
+        f.contents.setLevel(f.world);
+        assertTrue(f.world.state.getValue(PlateBlock.HAS_DRINK));
+        assertEquals(0, f.world.blockWrites);
+        f.world.rejectBlockWrites = false;
+        reconcileDrinkState(f.contents);
+        assertFalse(f.world.state.getValue(PlateBlock.HAS_DRINK));
+        assertEquals(1, f.world.blockWrites);
+        reconcileDrinkState(f.contents);
+        assertEquals(1, f.world.blockWrites);
+        var shape = plate.getShape(f.world.state, f.world, BlockPos.ZERO,
+                net.minecraft.world.phys.shapes.CollisionContext.empty());
+        assertEquals(1 / 16.0, shape.min(Direction.Axis.X));
+        assertEquals(15 / 16.0, shape.max(Direction.Axis.X));
+        assertEquals(1 / 16.0, shape.min(Direction.Axis.Z));
+        assertEquals(15 / 16.0, shape.max(Direction.Axis.Z));
+    }
+
+    @Test void loadedDrinkCanBeReconciledWithoutWritingDuringAttachment() throws Exception {
+        var f = fixture();
+        f.contents.setDrink(IngredientStack.of(Items.APPLE));
+        f.world.rejectBlockWrites = true;
+        f.contents.setLevel(f.world);
+        assertFalse(f.world.state.getValue(PlateBlock.HAS_DRINK));
+        f.world.rejectBlockWrites = false;
+        reconcileDrinkState(f.contents);
+        assertTrue(f.world.state.getValue(PlateBlock.HAS_DRINK));
+        assertTrue(f.contents.getDrink().build().is(Items.APPLE));
+        assertEquals(1, f.world.blockWrites);
+    }
+
+    // Unit fixtures have no Architectury loader. Exercise the actual native
+    // reconciliation separately from optional loader proxies; the client
+    // regression covers the complete ticker with the real mod environment.
+    private static void reconcileDrinkState(PlateBlockEntity contents) throws Exception {
+        var method = PlateBlockEntity.class.getDeclaredMethod("syncDrinkState");
+        method.setAccessible(true);
+        method.invoke(contents);
+    }
+
+    @Test void lifecycleRepairRunsFromTickerNotChunkAttachmentOrNbtLoading() throws Exception {
+        java.lang.classfile.ClassModel model;
+        try (var bytes = PlateBlockEntity.class.getResourceAsStream("PlateBlockEntity.class")) {
+            assertNotNull(bytes);
+            model = java.lang.classfile.ClassFile.of().parse(bytes.readAllBytes());
+        }
+        for (String name : List.of("setLevel", "loadAdditional", "tick")) {
+            var method = model.methods().stream().filter(m -> m.methodName().equalsString(name)).findFirst().orElseThrow();
+            boolean repairs = false;
+            for (var instruction : method.code().orElseThrow()) {
+                if (instruction instanceof java.lang.classfile.instruction.InvokeInstruction call
+                        && call.owner().equals(model.thisClass()) && call.name().equalsString("syncDrinkState"))
+                    repairs = true;
+            }
+            assertEquals(name.equals("tick"), repairs, "Unexpected repair call from " + name);
+        }
+    }
+
     @Test void lowerPlateTracksSupportAndMerging() throws Exception {
         var world = fixture().world;
         var slab = Blocks.OAK_SLAB.defaultBlockState();
@@ -366,17 +427,25 @@ class PlateCuisineTest {
 
     static class World extends ServerLevel {
         TestPlate plate;ItemEntity dropped;int drops;boolean client,acceptsSpawns;
+        boolean rejectBlockWrites;int blockWrites;
         BlockState state, support;
         World(){super(null,null,null,null,null,null,false,0,List.of(),false);}
         @Override public BlockEntity getBlockEntity(BlockPos pos){return plate;}
         @Override public BlockState getBlockState(BlockPos pos){return support != null && pos.getY() < 0 ? support : state;}
         @Override public boolean isClientSide(){return client;}
+        @Override public boolean setBlock(BlockPos pos, BlockState next, int flags) {
+            if (rejectBlockWrites) throw new AssertionError("A chunk still being attached must not be requested by a level write");
+            blockWrites++;
+            state = next;
+            return true;
+        }
         @Override public boolean addFreshEntity(Entity entity){if(!acceptsSpawns)return false;dropped=(ItemEntity)entity;drops++;return true;}
     }
     static class TestPlate extends PlateBlockEntity {
         IngredientStack stack;float rotation;
         TestPlate(){super(BlockPos.ZERO,Blocks.AIR.defaultBlockState());}
         @Override public IngredientStack getItem(){return stack;}
+        @Override public BlockState getBlockState(){return ((World) getLevel()).state;}
         @Override public void setItem(IngredientStack stack){this.stack=stack;}
         @Override public void setYaw(float yaw){rotation=yaw;}
     }

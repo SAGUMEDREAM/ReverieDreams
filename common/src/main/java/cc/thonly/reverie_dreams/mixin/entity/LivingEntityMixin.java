@@ -194,7 +194,7 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
             if (
                     bedHead.getA() &&
                             this.level().getBlockEntity(bedHead.getB()) instanceof BedBlockEntity bedBlockEntity &&
-                            this.level() == server.overworld()
+                            DreamTravel.canDream(this.level())
             ) {
                 BedBlockEntityDreamPillow bedBlockEntityDataModifier = (BedBlockEntityDreamPillow) bedBlockEntity;
                 if (bedBlockEntityDataModifier.reverie_dreams$hasDreamPillow()) {
@@ -238,7 +238,9 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
             return;
         }
         this.processDeathLevel();
-        this.processDimTeleportTick();
+        if (this.level().dimension().equals(RDBuiltinLevels.THE_MOON)) {
+            this.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20, 0, false, false));
+        }
         if (this.tickCount >= this.reverie_dreams$nextDreamArmorHealTick
                 && livingEntity.isAlive() && livingEntity.getHealth() < livingEntity.getMaxHealth()
                 && DreamArmorItem.wearsFullSet(livingEntity) && !livingEntity.hasEffect(MobEffects.REGENERATION)) {
@@ -279,41 +281,6 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
         }
     }
 
-    @Unique
-    public void processDimTeleportTick() {
-        if (!this.level().isClientSide()) {
-            MinecraftServer server = this.level().getServer();
-            Level world = this.level();
-            double mobY = this.getY();
-            ResourceKey<Level> moonKey = RDBuiltinLevels.getMoon();
-            ResourceKey<Level> dreamKey = RDBuiltinLevels.getDreamWorld();
-            ResourceKey<Level> registryKey = world.dimension();
-            boolean onMoon = registryKey.equals(moonKey);
-            if (server != null) {
-                ServerLevel moonWorld = server.getLevel(moonKey);
-                ServerLevel dreamWorld = server.getLevel(dreamKey);
-                ServerLevel endWorld = server.getLevel(Level.END);
-                if (moonWorld != null && endWorld != null) {
-                    if (registryKey.equals(Level.END)) {
-                        if (mobY >= endWorld.getHeight()) {
-                            this.teleportTo(moonWorld, this.getX(), moonWorld.getMaxY() - 1, this.getZ(), EnumSet.noneOf(Relative.class), this.getYRot(), this.getXRot(), true);
-                        }
-                    } else if (onMoon || registryKey.equals(dreamKey)) {
-                        if (onMoon) {
-                            this.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20, 0, false, false));
-                        }
-                        int ceiling = onMoon ? moonWorld.getMaxY()
-                                : (dreamWorld != null ? dreamWorld.getMaxY() : moonWorld.getMaxY());
-                        if (mobY > ceiling) {
-                            this.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40 * 20, 0, false, false));
-                            this.teleportTo(endWorld, this.getX(), endWorld.getHeight() - 1, this.getZ(), EnumSet.noneOf(Relative.class), this.getYRot(), this.getXRot(), true);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     @SuppressWarnings("DataFlowIssue")
     @Unique
     private static boolean reverie_dreams$isMelee(DamageSource source) {
@@ -337,19 +304,21 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
 
     @Inject(method = "actuallyHurt", at = @At("HEAD"))
     private void reverie_dreams$beforeSpellDamage(ServerLevel level, DamageSource source, float amount, CallbackInfo ci,
-            @Share("spellHealth") LocalFloatRef before) {
-        if ((Object) this instanceof net.minecraft.server.level.ServerPlayer player) {
-            before.set(player.getHealth() + player.getAbsorptionAmount());
+            @Share("spellHealth") LocalFloatRef before, @Share("spellShield") LocalFloatRef shield) {
+        if (source.getEntity() instanceof ServerPlayer && !((Object) this instanceof ServerPlayer)) {
+            var victim = (net.minecraft.world.entity.LivingEntity) (Object) this;
+            before.set(victim.getHealth());
+            shield.set(victim.getAbsorptionAmount());
         }
     }
 
     @Inject(method = "actuallyHurt", at = @At("RETURN"))
     private void reverie_dreams$afterSpellDamage(ServerLevel level, DamageSource source, float amount, CallbackInfo ci,
-            @Share("spellHealth") LocalFloatRef before) {
-        if ((Object) this instanceof net.minecraft.server.level.ServerPlayer player
-                && before.get() > player.getHealth() + player.getAbsorptionAmount()) {
-            var score = cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat.score(player);
-            if (score != null) score.hit();
+            @Share("spellHealth") LocalFloatRef before, @Share("spellShield") LocalFloatRef shield) {
+        if (before.get() > 0) {
+            var victim = (net.minecraft.world.entity.LivingEntity) (Object) this;
+            cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat.damage(victim, source,
+                    before.get() - victim.getHealth(), shield.get() - victim.getAbsorptionAmount());
         }
     }
 
@@ -384,23 +353,22 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
             cir.setReturnValue(false);
             return;
         }
-        // Keep the Moon's existing return-to-spawn rule for players without a medicine rescue.
-        if ((Object)this instanceof Player && level.dimension().equals(RDBuiltinLevels.getMoon()) && damage >= this.getHealth()
-                && !this.hasEffect(RDStatusEffects.ELIXIR_OF_LIFE.builtInHolder())
-                && !(this.kanjuWorld != null && this.kanjuBlockPos != null && this.hasEffect(RDStatusEffects.KANJU_KUSURI.builtInHolder()))) {
-            ServerLevel home = level.getServer().overworld();
-            BlockPos spawn = home.getRespawnData().pos();
-            this.setHealth(this.getMaxHealth());
-            this.fallDistance = 0;
-            this.teleportTo(home, spawn.getX() + 0.5, spawn.getY() + 1.5, spawn.getZ() + 0.5,
-                    EnumSet.noneOf(Relative.class), this.getYRot(), this.getXRot(), true);
-        }
     }
 
     @Inject(method = "checkTotemDeathProtection", at = @At("HEAD"), cancellable = true)
     private void reverie_dreams$deathInsurance(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         if (!(this.level() instanceof ServerLevel level)) return;
         if (this.triggerDeathInKanju(level, source) || this.triggerDeathInElixir(level, source)) {
+            cir.setReturnValue(true);
+        }
+    }
+
+    // Let vanilla apply armor, absorption, immunity and death protection before deciding a trial loss.
+    @Inject(method = "checkTotemDeathProtection", at = @At("RETURN"), cancellable = true)
+    private void reverie_dreams$trialOrDreamDefeat(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+        if (!cir.getReturnValueZ() && (Object) this instanceof ServerPlayer player
+                && (DreamTravel.awakenOnDeath(player)
+                || cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype.preventTrialDeath(player))) {
             cir.setReturnValue(true);
         }
     }

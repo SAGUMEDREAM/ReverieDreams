@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
+import cc.thonly.reverie_dreams.fabric.datagen.lang.ChallengeLang;
 import cc.thonly.reverie_dreams.fabric.datagen.lang.CommandHelpLang;
+import cc.thonly.reverie_dreams.fabric.datagen.lang.CuisineLang;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.fabric.util.DataProviderHelper;
 import com.mojang.serialization.Codec;
@@ -30,10 +32,15 @@ public final class LocalizedLangProvider extends FabricLanguageProvider {
             case "zh_tw" -> "草徑半磚";
             default -> "Dirt Path Slab";
         });
+        CuisineLang.addBlockNames(builder, entries);
         CommandHelpLang.add(builder, locale);
+        ChallengeLang.add(builder, locale);
         cc.thonly.reverie_dreams.fabric.datagen.lang.YoukaiSpawnLang.add(builder, locale);
         cc.thonly.reverie_dreams.fabric.datagen.lang.DanmakuRenderLang.add(builder, locale);
         cc.thonly.reverie_dreams.fabric.datagen.lang.HumanShopLang.add(builder, locale);
+        cc.thonly.reverie_dreams.fabric.datagen.lang.WingLang.add(builder, locale);
+        cc.thonly.reverie_dreams.fabric.datagen.lang.AdornmentLang.add(builder, locale);
         cc.thonly.reverie_dreams.fabric.datagen.lang.WorldLang.addPreset(builder, locale);
+        cc.thonly.reverie_dreams.fabric.datagen.lang.NetherworldLang.add(builder, locale);
     }
 }

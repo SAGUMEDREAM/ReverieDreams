@@ -2,6 +2,8 @@ package cc.thonly.reverie_dreams.entity.ai.goal;
 
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.entity.npc.container.NPCFoodDataContainer;
+import cc.thonly.reverie_dreams.entity.npc.NPCSimpleEntity;
+import cc.thonly.reverie_dreams.registry.content.NPCRoleTypes;
 import cc.thonly.reverie_dreams.registry.content.skin.GensokyoSkinTypes;
 import cc.thonly.reverie_dreams.restaurant.RestaurantService;
 import net.minecraft.core.component.DataComponentMap;
@@ -36,7 +38,11 @@ public class NPCInventoryEatGoal extends Goal {
         if (RestaurantService.isRestaurantShift(maid))
             return false;
         NPCFoodDataContainer foodData = this.maid.getFoodData();
-        if (GensokyoSkinTypes.YUYUKO.equals(this.maid.getSkinType())) {
+        // Legacy entities without a role can only be identified by their original skin.
+        boolean yuyuko = this.maid instanceof NPCSimpleEntity npc && !npc.getRoleType().isVirtual()
+                ? npc.getRoleType() == NPCRoleTypes.YUYUKO
+                : this.maid.getSkinType() == GensokyoSkinTypes.YUYUKO;
+        if (yuyuko) {
             return foodData.getNutrition() < 20;
         }
         return (foodData.getNutrition() < 20 && maid.getHealth() < this.maid.getMaxHealth()) || foodData.getNutrition() < 10;

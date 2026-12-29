@@ -11,6 +11,12 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 public class DanmakuEntityRenderState extends EntityRenderState {
+    public int opacity = 255;
+    public boolean threat;
+    public boolean bossEdge;
+    public boolean imminent;
+    public Vec3 streak = Vec3.ZERO;
+    public float halo;
     public boolean alignToFlight;
     public float flightRotation;
     public Quaternionf flightOrientation;

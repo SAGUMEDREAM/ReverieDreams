@@ -2,6 +2,9 @@ package cc.thonly.reverie_dreams.world.dream;
 
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.world.dream.scene.DreamIslandScenes;
+import cc.thonly.reverie_dreams.world.dream.scene.DreamInvertedShrine;
+import cc.thonly.reverie_dreams.world.dream.scene.DreamEndlessGallery;
+import cc.thonly.reverie_dreams.world.dream.scene.DreamTrainStation;
 import cc.thonly.reverie_dreams.world.dream.scene.DreamScene;
 import cc.thonly.reverie_dreams.world.dream.scene.DreamSanctuaryScene;
 import cc.thonly.reverie_dreams.world.dream.scene.DreamNightmareScene;
@@ -197,6 +200,25 @@ public final class DreamArchipelagoLayout {
         return built;
     }
 
+    private static List<IslandType> drawThemes(Random random) {
+        List<IslandType> kinds = new ArrayList<>(List.of(IslandType.CRYSTAL_REEF, IslandType.CHERRY_ISLE, IslandType.ARCHIVE_RUIN));
+        Collections.shuffle(kinds, random);
+        kinds.add(IslandType.values()[random.nextInt(IslandType.values().length)]);
+        return kinds;
+    }
+
+    private static boolean outerSanctuary(long seed, int cellX, int cellZ) {
+        return Math.floorMod(mix(seed ^ cellX * 714349L ^ cellZ * 913957L), 3) == 0;
+    }
+
+    /** Only draw the four themes during route searches, without materializing the block maps. */
+    public static boolean trainStation(long seed, int cellX, int cellZ) {
+        if (cellX == 0 && cellZ == 0 || DreamNightmareRegions.cell(seed, cellX, cellZ)
+                || outerSanctuary(seed, cellX, cellZ)) return false;
+        var random = new Random(mix(seed ^ cellX * 341873128712L ^ cellZ * 132897987541L));
+        return drawThemes(random).get(3) == IslandType.TEA_GARDEN;
+    }
+
     private static Cluster buildCluster(long seed, int cellX, int cellZ) {
         int shiftX = cellX * CLUSTER_SPACING, shiftZ = cellZ * CLUSTER_SPACING;
         List<Module> modules = new ArrayList<>();
@@ -210,9 +232,7 @@ public final class DreamArchipelagoLayout {
         }
 
         Random random = new Random(mix(seed ^ cellX * 341873128712L ^ cellZ * 132897987541L));
-        List<IslandType> kinds = new ArrayList<>(List.of(IslandType.CRYSTAL_REEF, IslandType.CHERRY_ISLE, IslandType.ARCHIVE_RUIN));
-        Collections.shuffle(kinds, random);
-        kinds.add(IslandType.values()[random.nextInt(IslandType.values().length)]);
+        List<IslandType> kinds = drawThemes(random);
         List<Integer> heights = new ArrayList<>(List.of(104, 116, 140, 152));
         Collections.shuffle(heights, random);
         int[][] sites = {{-152, -152}, {152, -152}, {152, 152}, {-152, 152}};
@@ -221,19 +241,34 @@ public final class DreamArchipelagoLayout {
             long sceneSeed = random.nextLong();
             Rotation rotation = Rotation.values()[random.nextInt(4)];
             boolean starter = cellX == 0 && cellZ == 0;
-            boolean sanctuary = starter ? i == 0 : i == 3 && Math.floorMod(mix(seed ^ cellX * 714349L ^ cellZ * 913957L), 3) == 0;
+            boolean sanctuary = starter ? i == 0 : i == 3 && outerSanctuary(seed, cellX, cellZ);
             boolean nightmare = DreamNightmareRegions.cell(seed, cellX, cellZ);
-            DreamScene original = nightmare && i == 0 ? DreamNightmareScene.create(sceneSeed)
-                    : sanctuary ? DreamSanctuaryScene.create(sceneSeed) : DreamIslandScenes.create(kind, sceneSeed);
+            // The first three ordinary sites guarantee the reef, orchard and archive.
+            // Vary only the spare site, without consuming another layout random number.
+            boolean ruin = i == 3 && !starter && !nightmare && !sanctuary;
+            DreamScene original;
+            if (nightmare && i == 0) original = DreamNightmareScene.create(sceneSeed);
+            else if (sanctuary) original = DreamSanctuaryScene.create(sceneSeed);
+            else if (ruin && kind == IslandType.CHERRY_ISLE) original = DreamInvertedShrine.create(sceneSeed);
+            else if (ruin && kind == IslandType.ARCHIVE_RUIN) original = DreamEndlessGallery.create(sceneSeed);
+            else if (ruin && kind == IslandType.TEA_GARDEN) original = DreamTrainStation.create(sceneSeed);
+            else original = DreamIslandScenes.create(kind, sceneSeed);
             if (nightmare && i != 0) {
                 Map<BlockPos, BlockState> echo = new LinkedHashMap<>();
                 original.blocks().forEach((pos, state) -> echo.put(pos, DreamNightmarePalette.apply(state)));
                 original = new DreamScene("nightmare_" + original.id(), echo, original.landing(), original.exits(), original.lootChests());
             }
+            if (starter && sanctuary) {
+                var extended = new LinkedHashMap<>(original.blocks());
+                cc.thonly.reverie_dreams.world.moon.travel.DreamCorridor.build(extended);
+                original = new DreamScene(original.id(), extended, original.landing(), original.exits(), original.lootChests());
+            }
             DreamScene scene = rotate(original, rotation);
             BlockPos origin = new BlockPos(shiftX + sites[i][0] + random.nextInt(21) - 10, heights.get(i),
                     shiftZ + sites[i][1] + random.nextInt(21) - 10);
-            Module module = new Module("wild_" + i + "_" + (nightmare ? original.id() : sanctuary ? "suspended_sanctuary" : kind.name().toLowerCase(Locale.ROOT)), origin, scene);
+            String suffix = nightmare || sanctuary || (ruin && !original.id().endsWith("_memory"))
+                    ? original.id() : kind.name().toLowerCase(Locale.ROOT);
+            Module module = new Module("wild_" + i + "_" + suffix, origin, scene);
             modules.add(module);
             scene.blocks().forEach((pos, state) -> blocks.put(origin.offset(pos), state));
             BlockPos min = origin.offset(scene.min()), max = origin.offset(scene.max());

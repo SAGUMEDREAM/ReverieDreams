@@ -15,11 +15,16 @@ import cc.thonly.reverie_dreams.world.settlement.HumanVillageShop;
 import cc.thonly.reverie_dreams.world.settlement.HumanEconomy;
 import cc.thonly.reverie_dreams.world.settlement.HumanEconomyGoal;
 import cc.thonly.reverie_dreams.world.settlement.HumanFarmGoal;
+import cc.thonly.reverie_dreams.world.settlement.HumanFishingGoal;
+import cc.thonly.reverie_dreams.world.settlement.HumanProfessionGoal;
+import cc.thonly.reverie_dreams.world.settlement.HumanShepherdGoal;
+import cc.thonly.reverie_dreams.world.settlement.HumanWaterEscapeGoal;
 import cc.thonly.reverie_dreams.world.settlement.HumanWorkSounds;
 import cc.thonly.reverie_dreams.world.settlement.HumanVillageStreet;
 import cc.thonly.reverie_dreams.world.settlement.SettlementGroundNavigation;
 import cc.thonly.reverie_dreams.world.settlement.SettlementPilotData;
 import cc.thonly.reverie_dreams.world.settlement.SettlementTradeSession;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
 import cc.thonly.reverie_dreams.util.item.ItemUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -36,6 +41,7 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -51,7 +57,7 @@ import net.minecraft.world.item.Items;
 import cc.thonly.reverie_dreams.world.settlement.HumanEconomyData;
 import org.jetbrains.annotations.Nullable;
 
-public final class HumanEntity extends BaseNPCLikeEntity {
+public final class HumanEntity extends BaseNPCLikeEntity implements SettlementTradeSession.Merchant {
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(HumanEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<ItemStack> WORK_TOOL = SynchedEntityData.defineId(HumanEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Boolean> CHILD = SynchedEntityData.defineId(HumanEntity.class, EntityDataSerializers.BOOLEAN);
@@ -270,12 +276,16 @@ public final class HumanEntity extends BaseNPCLikeEntity {
 
     @Override
     protected PathNavigation createNavigation(Level level) {
-        return new SettlementGroundNavigation(this, level);
+        var navigation = new SettlementGroundNavigation(this, level);
+        navigation.setCanFloat(true);
+        return navigation;
     }
 
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new HumanWaterEscapeGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -283,6 +293,9 @@ public final class HumanEntity extends BaseNPCLikeEntity {
         this.goalSelector.addGoal(4, new HumanStreetRestGoal(this));
         this.goalSelector.addGoal(5, new HumanFarmGoal(this));
         this.goalSelector.addGoal(6, new HumanEconomyGoal(this));
+        this.goalSelector.addGoal(6, new HumanProfessionGoal(this));
+        this.goalSelector.addGoal(6, new HumanFishingGoal(this));
+        this.goalSelector.addGoal(6, new HumanShepherdGoal(this));
         this.goalSelector.addGoal(SettlementDutyGoal.PRIORITY, new SettlementDutyGoal(this));
         this.goalSelector.addGoal(SettlementDutyGoal.PRIORITY, new HumanResidenceGoal(this));
         this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.8));
@@ -317,6 +330,7 @@ public final class HumanEntity extends BaseNPCLikeEntity {
     }
 
     @Override public void remove(RemovalReason reason) {
+        if (!this.level().isClientSide()) HumanFishingGoal.clearHook(this);
         if (!this.level().isClientSide() && reason == RemovalReason.UNLOADED_TO_CHUNK) {
             SettlementPilotData.noteCarrier(this, "carrier_unloaded_cargo_retained");
         }
@@ -326,6 +340,7 @@ public final class HumanEntity extends BaseNPCLikeEntity {
 
     @Override public boolean hurtServer(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount) {
         boolean damaged = super.hurtServer(level, source, amount);
+        if (damaged && amount > 0) cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife.hurt(this, source);
         if (damaged && source.getEntity() instanceof HumanEntity attacker) {
             var data = HumanEconomy.existing(level);
             if (data != null) data.conflict(this.getUUID(), attacker.getUUID(), level.getGameTime());
@@ -342,7 +357,8 @@ public final class HumanEntity extends BaseNPCLikeEntity {
             return InteractionResult.SUCCESS;
         }
         if (hand == InteractionHand.MAIN_HAND && !ItemUtils.shouldPass(player, hand)
-                && player instanceof ServerPlayer customer && this.settlementTradeSession.interact(this, customer)) {
+                && player instanceof ServerPlayer customer && ResidentPrototype.talk(customer, this,
+                    net.minecraft.network.chat.Component.translatable("dialog.reverie_dreams.settlement.human"))) {
             return InteractionResult.SUCCESS_SERVER;
         }
         return super.mobInteract(player, hand);

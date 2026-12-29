@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 @SuppressWarnings("SpellCheckingInspection")
 public class NPCRoleTypes {
     // 官方漫画、小说登场角色
+    public static final NPCRoleType WATATSUKI_YORIHIME = registerRole(new NPCRoleType(ReverieDreams.id("watatsuki_yorihime"), GensokyoSkinTypes.WATATSUKI_YORIHIME));
     public static final NPCRoleType MOTOORI_KOSUZU = registerRole(new NPCRoleType(ReverieDreams.id("motoori_kosuzu"), GensokyoSkinTypes.MOTOORI_KOSUZU));
     public static final NPCRoleType HIEDA_NO_AKYUU = registerRole(new NPCRoleType(ReverieDreams.id("hieda_no_akyuu"), GensokyoSkinTypes.HIEDA_NO_AKYUU));
     public static final NPCRoleType OKUNODA_MIYOI = registerRole(new NPCRoleType(ReverieDreams.id("okunoda_miyoi"), GensokyoSkinTypes.OKUNODA_MIYOI));
@@ -58,6 +59,8 @@ public class NPCRoleTypes {
     public static final NPCRoleType ONOZUKA_KOMACHI = registerRole(new NPCRoleType(ReverieDreams.id("onozuka_komachi"), GensokyoSkinTypes.ONOZUKA_KOMACHI));
 
     // 风神录
+    public static final NPCRoleType AKI_SHIZUHA = registerRole(new NPCRoleType(ReverieDreams.id("aki_shizuha"), GensokyoSkinTypes.AKI_SHIZUHA));
+    public static final NPCRoleType AKI_MINORIKO = registerRole(new NPCRoleType(ReverieDreams.id("aki_minoriko"), GensokyoSkinTypes.AKI_MINORIKO));
     public static final NPCRoleType KAGIYAMA_HINA = registerRole(new NPCRoleType(ReverieDreams.id("kagiyama_hina"), GensokyoSkinTypes.KAGIYAMA_HINA));
     public static final NPCRoleType INUBASHIRI_MOMIZI = registerRole(new NPCRoleType(ReverieDreams.id("inubashiri_momizi"), GensokyoSkinTypes.INUBASHIRI_MOMIZI));
     public static final NPCRoleType KAWASIRO_NITORI = registerRole(new NPCRoleType(ReverieDreams.id("kawasiro_nitori"), GensokyoSkinTypes.KAWASIRO_NITORI));
@@ -85,6 +88,9 @@ public class NPCRoleTypes {
     public static final NPCRoleType NAZRIN = registerRole(new NPCRoleType(ReverieDreams.id("nazrin"), GensokyoSkinTypes.NAZRIN));
     public static final NPCRoleType TATARA_KOGASA = registerRole(new NPCRoleType(ReverieDreams.id("tatara_kogasa"), GensokyoSkinTypes.TATARA_KOGASA));
     public static final NPCRoleType HOUJUU_NUE = registerRole(new NPCRoleType(ReverieDreams.id("houjuu_nue"), GensokyoSkinTypes.HOUJUU_NUE));
+
+    // 文花帖 DS
+    public static final NPCRoleType HIMEKAIDOU_HATATE = registerRole(new NPCRoleType(ReverieDreams.id("himekaidou_hatate"), GensokyoSkinTypes.HIMEKAIDOU_HATATE));
 
     // 神灵庙
     public static final NPCRoleType KASODANI_KYOUKO = registerRole(new NPCRoleType(ReverieDreams.id("kasodani_kyouko"), GensokyoSkinTypes.KASODANI_KYOUKO));
@@ -171,7 +177,97 @@ public class NPCRoleTypes {
     public static final NPCRoleType SUIKA = registerRole(new NPCRoleType(ReverieDreams.id("suika"), GensokyoSkinTypes.SUIKA));
     public static final NPCRoleType TENSHI = registerRole(new NPCRoleType(ReverieDreams.id("tenshi"), GensokyoSkinTypes.TENSHI));
 
-    // ...
+    // 灵异传
+    public static final NPCRoleType PC98_REIMU = registerRole(new NPCRoleType(ReverieDreams.id("pc98_reimu"), GensokyoSkinTypes.PC98_REIMU));
+    public static final NPCRoleType SINGYOKU = registerRole(new NPCRoleType(ReverieDreams.id("singyoku"), GensokyoSkinTypes.SINGYOKU));
+    public static final NPCRoleType MIMA = registerRole(new NPCRoleType(ReverieDreams.id("mima"), GensokyoSkinTypes.MIMA));
+    public static final NPCRoleType KIKURI = registerRole(new NPCRoleType(ReverieDreams.id("kikuri"), GensokyoSkinTypes.KIKURI));
+    public static final NPCRoleType KONNGARA = registerRole(new NPCRoleType(ReverieDreams.id("konngara"), GensokyoSkinTypes.KONNGARA));
+    public static final NPCRoleType ELIS = registerRole(new NPCRoleType(ReverieDreams.id("elis"), GensokyoSkinTypes.ELIS));
+    public static final NPCRoleType SARIEL = registerRole(new NPCRoleType(ReverieDreams.id("sariel"), GensokyoSkinTypes.SARIEL));
+
+    // 封魔录
+    public static final NPCRoleType PC98_MARISA = registerRole(new NPCRoleType(ReverieDreams.id("pc98_marisa"), GensokyoSkinTypes.PC98_MARISA));
+    public static final NPCRoleType RIKA = registerRole(new NPCRoleType(ReverieDreams.id("rika"), GensokyoSkinTypes.RIKA));
+    public static final NPCRoleType NOROIKO = registerRole(new NPCRoleType(ReverieDreams.id("noroiko"), GensokyoSkinTypes.NOROIKO));
+    public static final NPCRoleType MEIRA = registerRole(new NPCRoleType(ReverieDreams.id("meira"), GensokyoSkinTypes.MEIRA));
+    public static final NPCRoleType MATENSHI = registerRole(new NPCRoleType(ReverieDreams.id("matenshi"), GensokyoSkinTypes.MATENSHI));
+
+    // 梦时空
+    public static final NPCRoleType ELLEN = registerRole(new NPCRoleType(ReverieDreams.id("ellen"), GensokyoSkinTypes.ELLEN));
+    public static final NPCRoleType KOTOHIME = registerRole(new NPCRoleType(ReverieDreams.id("kotohime"), GensokyoSkinTypes.KOTOHIME));
+    public static final NPCRoleType KANA_ANABERAL = registerRole(new NPCRoleType(ReverieDreams.id("kana_anaberal"), GensokyoSkinTypes.KANA_ANABERAL));
+    public static final NPCRoleType ASAKURA_RIKAKO = registerRole(new NPCRoleType(ReverieDreams.id("asakura_rikako"), GensokyoSkinTypes.ASAKURA_RIKAKO));
+    public static final NPCRoleType KITASHIRAKAWA_CHIYURI = registerRole(new NPCRoleType(ReverieDreams.id("kitashirakawa_chiyuri"), GensokyoSkinTypes.KITASHIRAKAWA_CHIYURI));
+    public static final NPCRoleType OKAZAKI_YUMEMI = registerRole(new NPCRoleType(ReverieDreams.id("okazaki_yumemi"), GensokyoSkinTypes.OKAZAKI_YUMEMI));
+    public static final NPCRoleType RUUKOTO = registerRole(new NPCRoleType(ReverieDreams.id("ruukoto"), GensokyoSkinTypes.RUUKOTO));
+
+    // 幻想乡（旧作）
+    public static final NPCRoleType ORANGE = registerRole(new NPCRoleType(ReverieDreams.id("orange"), GensokyoSkinTypes.ORANGE));
+    public static final NPCRoleType KURUMI = registerRole(new NPCRoleType(ReverieDreams.id("kurumi"), GensokyoSkinTypes.KURUMI));
+    public static final NPCRoleType ELLY = registerRole(new NPCRoleType(ReverieDreams.id("elly"), GensokyoSkinTypes.ELLY));
+    public static final NPCRoleType PC98_YUUKA = registerRole(new NPCRoleType(ReverieDreams.id("pc98_yuuka"), GensokyoSkinTypes.PC98_YUUKA));
+    public static final NPCRoleType MUGETSU = registerRole(new NPCRoleType(ReverieDreams.id("mugetsu"), GensokyoSkinTypes.MUGETSU));
+    public static final NPCRoleType GENGETSU = registerRole(new NPCRoleType(ReverieDreams.id("gengetsu"), GensokyoSkinTypes.GENGETSU));
+
+    // 怪绮谈
+    public static final NPCRoleType SARA = registerRole(new NPCRoleType(ReverieDreams.id("sara"), GensokyoSkinTypes.SARA));
+    public static final NPCRoleType LOUISE = registerRole(new NPCRoleType(ReverieDreams.id("louise"), GensokyoSkinTypes.LOUISE));
+    public static final NPCRoleType PC98_ALICE = registerRole(new NPCRoleType(ReverieDreams.id("pc98_alice"), GensokyoSkinTypes.PC98_ALICE));
+    public static final NPCRoleType YUKI = registerRole(new NPCRoleType(ReverieDreams.id("yuki"), GensokyoSkinTypes.YUKI));
+    public static final NPCRoleType MAI = registerRole(new NPCRoleType(ReverieDreams.id("mai"), GensokyoSkinTypes.MAI));
+    public static final NPCRoleType YUMEKO = registerRole(new NPCRoleType(ReverieDreams.id("yumeko"), GensokyoSkinTypes.YUMEKO));
+    public static final NPCRoleType SHINKI = registerRole(new NPCRoleType(ReverieDreams.id("shinki"), GensokyoSkinTypes.SHINKI));
+    public static final NPCRoleType WA_DEMON = registerRole(new NPCRoleType(ReverieDreams.id("wa_demon"), GensokyoSkinTypes.WA_DEMON));
+    public static final NPCRoleType HIKARIKO = registerRole(new NPCRoleType(ReverieDreams.id("hikariko"), GensokyoSkinTypes.HIKARIKO));
+    public static final NPCRoleType LUCIA = registerRole(new NPCRoleType(ReverieDreams.id("lucia"), GensokyoSkinTypes.LUCIA));
+    public static final NPCRoleType AYANA = registerRole(new NPCRoleType(ReverieDreams.id("ayana"), GensokyoSkinTypes.AYANA));
+
+    // 红魔乡
+    public static final NPCRoleType DAIYOUSEI = registerRole(new NPCRoleType(ReverieDreams.id("daiyousei"), GensokyoSkinTypes.DAIYOUSEI));
+    public static final NPCRoleType KOAKUMA = registerRole(new NPCRoleType(ReverieDreams.id("koakuma"), GensokyoSkinTypes.KOAKUMA));
+    public static final NPCRoleType SATSUKI_RIN = registerRole(new NPCRoleType(ReverieDreams.id("satsuki_rin"), GensokyoSkinTypes.SATSUKI_RIN));
+
+    // 妖妖梦
+    public static final NPCRoleType LAYLA_PRISMRIVER = registerRole(new NPCRoleType(ReverieDreams.id("layla_prismriver"), GensokyoSkinTypes.LAYLA_PRISMRIVER));
+
+    // 黄昏边境
+    public static final NPCRoleType NAGAE_IKU = registerRole(new NPCRoleType(ReverieDreams.id("nagae_iku"), GensokyoSkinTypes.NAGAE_IKU));
+
+    // 星莲船
+    public static final NPCRoleType UNZAN = registerRole(new NPCRoleType(ReverieDreams.id("unzan"), GensokyoSkinTypes.UNZAN));
+    public static final NPCRoleType HIJIRI_MYOUREN = registerRole(new NPCRoleType(ReverieDreams.id("hijiri_myouren"), GensokyoSkinTypes.HIJIRI_MYOUREN));
+
+    // 黄昏边境
+    public static final NPCRoleType HATA_NO_KOKORO = registerRole(new NPCRoleType(ReverieDreams.id("hata_no_kokoro"), GensokyoSkinTypes.HATA_NO_KOKORO));
+    public static final NPCRoleType HATA_NO_KAWAKATSU = registerRole(new NPCRoleType(ReverieDreams.id("hata_no_kawakatsu"), GensokyoSkinTypes.HATA_NO_KAWAKATSU));
+    public static final NPCRoleType USAMI_SUMIREKO = registerRole(new NPCRoleType(ReverieDreams.id("usami_sumireko"), GensokyoSkinTypes.USAMI_SUMIREKO));
+    public static final NPCRoleType IBARAKI_KASEN = registerRole(new NPCRoleType(ReverieDreams.id("ibaraki_kasen"), GensokyoSkinTypes.IBARAKI_KASEN));
+    public static final NPCRoleType YORIGAMI_JOON = registerRole(new NPCRoleType(ReverieDreams.id("yorigami_joon"), GensokyoSkinTypes.YORIGAMI_JOON));
+    public static final NPCRoleType YORIGAMI_SHION = registerRole(new NPCRoleType(ReverieDreams.id("yorigami_shion"), GensokyoSkinTypes.YORIGAMI_SHION));
+    public static final NPCRoleType TOUTETSU_YUUMA = registerRole(new NPCRoleType(ReverieDreams.id("toutetsu_yuuma"), GensokyoSkinTypes.TOUTETSU_YUUMA));
+
+    // 书籍
+    public static final NPCRoleType MIYADEGUCHI_MIZUCHI = registerRole(new NPCRoleType(ReverieDreams.id("miyadeguchi_mizuchi"), GensokyoSkinTypes.MIYADEGUCHI_MIZUCHI));
+    public static final NPCRoleType REISEN_II = registerRole(new NPCRoleType(ReverieDreams.id("reisen_ii"), GensokyoSkinTypes.REISEN_II));
+    public static final NPCRoleType TOKIKO = registerRole(new NPCRoleType(ReverieDreams.id("tokiko"), GensokyoSkinTypes.TOKIKO));
+    public static final NPCRoleType BAIRIN_FAIRY = registerRole(new NPCRoleType(ReverieDreams.id("bairin_fairy"), GensokyoSkinTypes.BAIRIN_FAIRY));
+    public static final NPCRoleType FORTUNE_TELLER = registerRole(new NPCRoleType(ReverieDreams.id("fortune_teller"), GensokyoSkinTypes.FORTUNE_TELLER));
+    public static final NPCRoleType ANXIOUS_VILLAGER = registerRole(new NPCRoleType(ReverieDreams.id("anxious_villager"), GensokyoSkinTypes.ANXIOUS_VILLAGER));
+
+    // 插画与其他
+    public static final NPCRoleType JACKET_GIRL = registerRole(new NPCRoleType(ReverieDreams.id("jacket_girl"), GensokyoSkinTypes.JACKET_GIRL));
+    public static final NPCRoleType LABEL_GIRL = registerRole(new NPCRoleType(ReverieDreams.id("label_girl"), GensokyoSkinTypes.LABEL_GIRL));
+    public static final NPCRoleType GO_GIRL = registerRole(new NPCRoleType(ReverieDreams.id("go_girl"), GensokyoSkinTypes.GO_GIRL));
+    public static final NPCRoleType HERMIT_GIRL = registerRole(new NPCRoleType(ReverieDreams.id("hermit_girl"), GensokyoSkinTypes.HERMIT_GIRL));
+    public static final NPCRoleType BEERKO = registerRole(new NPCRoleType(ReverieDreams.id("beerko"), GensokyoSkinTypes.BEERKO));
+    public static final NPCRoleType FUTURE_MIKO = registerRole(new NPCRoleType(ReverieDreams.id("future_miko"), GensokyoSkinTypes.FUTURE_MIKO));
+    public static final NPCRoleType SWEEPING_MAID = registerRole(new NPCRoleType(ReverieDreams.id("sweeping_maid"), GensokyoSkinTypes.SWEEPING_MAID));
+    public static final NPCRoleType MOONLIGHT_REVIVAL = registerRole(new NPCRoleType(ReverieDreams.id("moonlight_revival"), GensokyoSkinTypes.MOONLIGHT_REVIVAL));
+    public static final NPCRoleType SHINTO_FANTASY = registerRole(new NPCRoleType(ReverieDreams.id("shinto_fantasy"), GensokyoSkinTypes.SHINTO_FANTASY));
+    public static final NPCRoleType HAKUSAN_ASCETIC = registerRole(new NPCRoleType(ReverieDreams.id("hakusan_ascetic"), GensokyoSkinTypes.HAKUSAN_ASCETIC));
+    public static final NPCRoleType FOURTH_FAIRY = registerRole(new NPCRoleType(ReverieDreams.id("fourth_fairy"), GensokyoSkinTypes.FOURTH_FAIRY));
+    public static final NPCRoleType YOUKI = registerRole(new NPCRoleType(ReverieDreams.id("youki"), GensokyoSkinTypes.YOUKI));
 
     public static void bootstrap(RegistryProvider<NPCRoleType> registry) {
         registry.addAliaName(ReverieDreams.id("nue"), ReverieDreams.id("houjuu_nue"));

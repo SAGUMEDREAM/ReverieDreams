@@ -8,6 +8,7 @@ import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.tag.RDItemTags;
 import cc.thonly.reverie_dreams.server.SessionManager;
 import cc.thonly.reverie_dreams.util.PlatformContext;
+import cc.thonly.reverie_dreams.world.settlement.tengu.ReporterCamera;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
@@ -37,6 +38,7 @@ public class ServerNetworkingHandlers {
     }
 
     public static void onReceiveScreenshotMapPacket(ServerPlayer player, ScreenshotMapPacket packet) {
+        if (ReporterCamera.receive(player, packet)) return;
         UUID clientSessionId = packet.sessionId();
         UUID sessionId = SessionManager.getSession(player.getUUID());
         if (!Objects.equals(clientSessionId, sessionId)) {
@@ -53,7 +55,11 @@ public class ServerNetworkingHandlers {
             return;
         }
 
-        ServerLevel level = player.level();
+        player.getInventory().add(photoMap(player.level(), pixels));
+    }
+
+    public static ItemStack photoMap(ServerLevel level, byte[] pixels) {
+        if (pixels.length != 128 * 128) throw new IllegalArgumentException("Expected one 128 x 128 photo");
         MapId freeMapId = level.getFreeMapId();
         MapItemSavedData mapData = MapItemSavedData.createFresh(
                 0,
@@ -68,7 +74,7 @@ public class ServerNetworkingHandlers {
         level.setMapData(freeMapId, locked);
         ItemStack mapItem = new ItemStack(Items.FILLED_MAP);
         mapItem.set(DataComponents.MAP_ID, freeMapId);
-        player.getInventory().add(mapItem);
+        return mapItem;
     }
 
     public static void onReceivePlayerMidiNotePacket(ServerPlayer player, PlayerMidiNotePacket packet) {

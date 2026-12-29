@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:chest",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "WWW",
+    "WBW",
+    " W "
+  ],
+  "result": {
+    "id": "reverie_dreams:tengu_mailbox"
+  }
+}

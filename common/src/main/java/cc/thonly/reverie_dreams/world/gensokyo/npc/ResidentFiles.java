@@ -26,6 +26,18 @@ final class ResidentFiles {
         return directory(server).resolve("prototype").resolve(player + ".json");
     }
 
+    static Path challengeHistory(MinecraftServer server, UUID player) {
+        return directory(server).resolve("challenge_history").resolve(player + ".json");
+    }
+
+    static Path fieldJournal(MinecraftServer server, UUID player) {
+        return directory(server).resolve("boss_field_test").resolve(player + ".json");
+    }
+
+    static Path bossJournal(MinecraftServer server, UUID player) {
+        return directory(server).resolve("boss_journal").resolve(player + ".json");
+    }
+
     static Path shared(MinecraftServer server) { return directory(server).resolve("shared.json"); }
 
     static Path activities(MinecraftServer server) { return directory(server).resolve("activities.json"); }

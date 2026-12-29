@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.fabric.datagen.entry.SoundDefinition;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.DuelPatterns;
 import cc.thonly.reverie_dreams.fabric.datagen.generator.AbstractSoundProvider;
 import cc.thonly.reverie_dreams.registry.content.sound.RDJukeboxSongs;
 import cc.thonly.reverie_dreams.registry.content.sound.RDSoundEvents;
@@ -14,6 +16,8 @@ public class SoundProvider extends AbstractSoundProvider {
     @Override
     public void configured() {
         SulfurAssets.read().sounds().forEach((name, sound) -> add(ReverieDreams.id(name), sound));
+        DuelPatterns.soundIds().forEach(id ->
+                add(id, SoundDefinition.file("sound.reverie_dreams.spell_card", id.toString())));
         this.addRecord(RDJukeboxSongs.HR01_01);
         this.addRecord(RDJukeboxSongs.HR02_08);
         this.addRecord(RDJukeboxSongs.HR03_01);

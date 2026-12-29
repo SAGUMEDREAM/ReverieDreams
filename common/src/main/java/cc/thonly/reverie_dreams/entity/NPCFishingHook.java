@@ -113,6 +113,11 @@ public class NPCFishingHook extends Projectile {
     }
 
     @Override
+    public boolean shouldBeSaved() {
+        return !(this.getEntityOwner() instanceof HumanEntity) && super.shouldBeSaved();
+    }
+
+    @Override
     public InterpolationHandler getInterpolation() {
         return this.interpolationHandler;
     }
@@ -256,6 +261,10 @@ public class NPCFishingHook extends Projectile {
     }
 
     private boolean shouldStopFishing(BaseNPCLikeEntity owner) {
+        if (owner instanceof HumanEntity human && human.residenceActivity().equals("job_fishing")
+                && (human.workTool().is(Items.FISHING_ROD) || human.getMainHandItem().is(Items.FISHING_ROD)
+                    || human.getOffhandItem().is(Items.FISHING_ROD)) && owner.canInteractWithLevel()
+                && this.distanceToSqr(owner) <= 1024.0) return false;
         if (owner.canInteractWithLevel() && EntityTargetUtil.isThisWorkMode(owner,
                 NPCWorkModes.FISHING)) {
             ItemStack selectedItem = owner.getMainHandItem();
@@ -474,6 +483,12 @@ public class NPCFishingHook extends Projectile {
                 LootTable lootTable = this.level().getServer().reloadableRegistries().getLootTable(BuiltInLootTables.FISHING);
                 List<ItemStack> items = lootTable.getRandomItems(params);
                 for (ItemStack itemStack : items) {
+                    if (owner instanceof HumanEntity) {
+                        // The catch, including junk/treasure, is real cargo. Cooked ledger fish
+                        // is credited separately at a stove, never by a second timed production.
+                        cc.thonly.reverie_dreams.inventory.NPCWorkInventory.insert(owner.getInventory(), itemStack);
+                        if (itemStack.isEmpty()) continue;
+                    }
                     ItemEntity entity = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), itemStack);
                     double xa = owner.getX() - this.getX();
                     double ya = owner.getY() - this.getY();

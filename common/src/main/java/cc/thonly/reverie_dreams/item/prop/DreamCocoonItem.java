@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.item.prop;
 
 import cc.thonly.reverie_dreams.entity.misc.DreamCocoonEntity;
+import cc.thonly.reverie_dreams.world.dream.DreamRewards;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -24,7 +25,7 @@ public class DreamCocoonItem extends Item {
             return InteractionResult.PASS;
         }
         if (player.level() instanceof ServerLevel level) {
-            if (!player.mayInteract(level, mob.blockPosition()) || !DreamCocoonEntity.wrap(level, mob)) {
+            if (!player.mayInteract(level, mob.blockPosition()) || !DreamCocoonEntity.wrap(level, mob, DreamRewards.enhanced(stack))) {
                 return InteractionResult.FAIL;
             }
             stack.consume(1, player);

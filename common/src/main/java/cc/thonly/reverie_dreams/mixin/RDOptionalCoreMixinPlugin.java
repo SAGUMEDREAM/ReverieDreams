@@ -10,10 +10,12 @@ import java.util.Set;
 /** Avoid touching any version of spm-core used by the classic provider. */
 public final class RDOptionalCoreMixinPlugin implements IMixinConfigPlugin {
     @Override public boolean shouldApplyMixin(String target, String mixin) {
-        if (!mixin.endsWith(".SparkleActionClockMixin")) return true;
+        boolean optionalTarget = mixin.endsWith(".HagoromoElytraMixin") || mixin.endsWith(".SparkleLunarGunMixin")
+                || mixin.endsWith(".SparkleLunarItemMixin") || mixin.endsWith(".SparkleWingMixin");
+        if (!optionalTarget && !mixin.endsWith(".SparkleActionClockMixin")) return true;
         try {
             return MixinService.getService().getBytecodeProvider()
-                    .getClassNode("com.micaftic.morpher.client.core.HostAnimatable") != null;
+                    .getClassNode(optionalTarget ? target : "com.micaftic.morpher.client.core.HostAnimatable") != null;
         } catch (Exception e) {
             return false;
         }

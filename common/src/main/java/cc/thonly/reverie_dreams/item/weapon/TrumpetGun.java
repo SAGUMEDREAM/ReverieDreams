@@ -1,6 +1,6 @@
 package cc.thonly.reverie_dreams.item.weapon;
 
-import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuAim;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.item.base.IDanmakuItem;
@@ -9,6 +9,7 @@ import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.server.DelayedTask;
 import cc.thonly.reverie_dreams.registry.content.sound.RDSoundEvents;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.DuelSound;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -37,9 +38,6 @@ public class TrumpetGun extends Item implements IDanmakuItem {
                 return InteractionResult.FAIL;
             }
             ServerLevel serverWorld = (ServerLevel) world;
-            var aim = DanmakuCombat.Aim.from(user, user.getEyePosition());
-            float pitch = aim.pitch();
-            float yaw = aim.yaw();
             boolean[] fired = {false};
             DelayedTask.repeat(world.getServer(), 3, 2, () -> {
                 if (!player.isAlive() || player.isRemoved() || player.level() != serverWorld || player.getItemInHand(hand) != stack) {
@@ -49,9 +47,11 @@ public class TrumpetGun extends Item implements IDanmakuItem {
                     ItemStack projectile = DanmakuTypes.random(DanmakuTypes.BULLET).create();
                     var component = RDDataComponentTypes.DANMAKU_PROPERTIES.value();
                     var properties = projectile.getOrDefault(component, DanmakuProperties.ofDefault());
-                    projectile.set(component, properties.withSpeed(properties.actualSpeed() * 1.15F));
+                    float speed = properties.actualSpeed() * 1.15F;
+                    projectile.set(component, properties.withSpeed(speed));
+                    var aim = DanmakuAim.projectile(user, user.getEyePosition(), speed);
                     return DanmakuTrajectory.spawnByItemStack(serverWorld, user, user.getX(), user.getEyeY(),
-                            user.getZ(), projectile, pitch, yaw, 0.0f, 1.5f) != null;
+                            user.getZ(), projectile, aim.pitch(), aim.yaw(), 0.0f, 1.5f) != null;
                 });
                 if (!shot) {
                     return;
@@ -59,10 +59,12 @@ public class TrumpetGun extends Item implements IDanmakuItem {
                 if (!fired[0]) {
                     fired[0] = true;
                     if (!player.hasInfiniteMaterials()) {
-                        stack.hurtWithoutBreaking(1, player);
+                        stack.hurtAndBreak(1, player, hand);
                     }
                 }
-                world.playSound(null, user.getOnPos(), RDSoundEvents.FIRE.value(), SoundSource.HOSTILE, 1.0f, 1.0f);
+                if (!DuelSound.playPlayerShot(player, SoundSource.HOSTILE)) {
+                    world.playSound(null, user.getOnPos(), RDSoundEvents.FIRE.value(), SoundSource.HOSTILE, 1.0f, 1.0f);
+                }
             });
             player.getCooldowns().addCooldown(stack, 10);
             return InteractionResult.SUCCESS_SERVER;

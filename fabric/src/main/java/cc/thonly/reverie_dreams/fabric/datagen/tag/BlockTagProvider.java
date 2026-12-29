@@ -210,6 +210,9 @@ public class BlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         );
         shovelMineables.add(RDBlocks.DIRT_PATH_SLAB.asBlock());
         shovelMineables.add(RDBlocks.RAKED_GRAVEL.asBlock());
+        for (var entry : cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.STATIONS) axeMineables.add(entry.asBlock());
+        pickaxeMineables.add(cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.VENT.asBlock(),
+                cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.BELL.asBlock());
         for (var entry : RDJapaneseLivingBlocks.ALL) {
             String name = entry.unwrapKey().orElseThrow().identifier().getPath();
             if (name.equals("shrine_bell") || name.equals("wind_chime") || name.equals("jizaikagi")) pickaxeMineables.add(entry.asBlock());
@@ -219,7 +222,8 @@ public class BlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         axeMineables.add(RDJapaneseShrineBlocks.SAISEN_BAKO.asBlock(),
                 RDJapaneseShrineBlocks.OMIKUJI_RACK.asBlock(), RDJapaneseShrineBlocks.HOKORA.asBlock());
         pickaxeMineables.add(RDJapaneseShrineBlocks.INCENSE_BURNER.asBlock(),
-                RDJapaneseShrineBlocks.JIZO_STATUE.asBlock(), RDJapaneseShrineBlocks.YUKIMI_LANTERN.asBlock());
+                RDJapaneseShrineBlocks.JIZO_STATUE.asBlock(),
+                RDJapaneseShrineBlocks.BOUNDARY_STATUE.asBlock(), RDJapaneseShrineBlocks.YUKIMI_LANTERN.asBlock());
         axeMineables.add(RDJapaneseHomeBlocks.KOTATSU.asBlock(), RDJapaneseHomeBlocks.KAMIDANA.asBlock(),
                 RDJapaneseHomeBlocks.SHOJI_DOOR.asBlock(), RDJapaneseHomeBlocks.BUTSUDAN.asBlock());
         pickaxeMineables.add(RDJapaneseHomeBlocks.HIBACHI.asBlock());
@@ -238,6 +242,7 @@ public class BlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
 
         pickaxeMineables.add(RDBlocks.ICE_SCALES.block().asBlock(), RDBlocks.ICE_SCALES.slab().asBlock(), RDBlocks.ICE_SCALES.stair().asBlock());
         pickaxeMineables.add(RDBlocks.DREAM_STONE.block().asBlock(), RDBlocks.DREAM_STONE.slab().asBlock(), RDBlocks.DREAM_STONE.stair().asBlock());
+        pickaxeMineables.add(RDBlocks.NIGHTMARE_KNOT.asBlock());
         pickaxeMineables.add(RDBlocks.DREAM_STONE_BRICK.block().asBlock(), RDBlocks.DREAM_STONE_BRICK.slab().asBlock(), RDBlocks.DREAM_STONE_BRICK.stair().asBlock());
         pickaxeMineables.add(RDBlocks.MOON_STONE.block().asBlock(), RDBlocks.MOON_STONE.slab().asBlock(), RDBlocks.MOON_STONE.stair().asBlock());
         pickaxeMineables.add(RDBlocks.MOON_STONE_BRICK.block().asBlock(), RDBlocks.MOON_STONE_BRICK.slab().asBlock(), RDBlocks.MOON_STONE_BRICK.stair().asBlock());

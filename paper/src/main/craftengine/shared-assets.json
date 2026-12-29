@@ -25,8 +25,20 @@
     "assets/reverie_dreams/models/block/green_orb_block.json",
     "assets/reverie_dreams/models/block/purple_orb_block.json"
   ],
+  "source_models": [
+    "assets/reverie_dreams/models/block/chair.json"
+  ],
+  "atlases": [
+    "assets/minecraft/atlases/blocks.json"
+  ],
   "textures": [
-    "assets/reverie_dreams/textures/block/table_and_chair_set.png",
+    "assets/reverie_dreams/textures/block/chair.png",
+    "assets/reverie_dreams/textures/palette/orb_ore_key.png",
+    "assets/reverie_dreams/textures/palette/orb_ore_red.png",
+    "assets/reverie_dreams/textures/palette/orb_ore_yellow.png",
+    "assets/reverie_dreams/textures/palette/orb_ore_green.png",
+    "assets/reverie_dreams/textures/palette/orb_ore_blue.png",
+    "assets/reverie_dreams/textures/palette/orb_ore_purple.png",
     "assets/reverie_dreams/textures/item/silver_ingot.png",
     "assets/reverie_dreams/textures/block/silver_block.png",
     "assets/reverie_dreams/textures/item/raw_silver.png",

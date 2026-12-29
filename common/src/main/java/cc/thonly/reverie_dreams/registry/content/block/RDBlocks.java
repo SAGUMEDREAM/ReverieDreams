@@ -17,6 +17,7 @@ import cc.thonly.reverie_dreams.block.decor.KawaraSlabBlock;
 import cc.thonly.reverie_dreams.block.decor.ShojiPaneBlock;
 import cc.thonly.reverie_dreams.block.decor.TatamiBlock;
 import cc.thonly.reverie_dreams.block.decor.ThinDecorBlock;
+import cc.thonly.reverie_dreams.world.settlement.tengu.StreetLamp;
 import cc.thonly.reverie_dreams.block.decor.ZabutonBlock;
 import cc.thonly.reverie_dreams.block.decor.TeaSetBlock;
 import cc.thonly.reverie_dreams.block.decor.RakedGravelBlock;
@@ -303,9 +304,9 @@ public class RDBlocks {
     public static final BlockDelegate NOREN_GREEN = registerNoren("noren_green");
 
     public static final BlockDelegate ANDON = registerBlock("andon",
-            settings -> new ThinDecorBlock(settings, Block.box(2.0, 0.0, 2.0, 14.0, 14.0, 14.0), true),
+            settings -> new StreetLamp(settings, Block.box(2.0, 0.0, 2.0, 14.0, 14.0, 14.0)),
             BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion()
-                    .lightLevel(state -> 14).sound(SoundType.WOOD)
+                    .lightLevel(state -> state.getValue(StreetLamp.LIT) ? 14 : 0).sound(SoundType.WOOD)
     );
 
     public static final BlockDelegate CHOCHIN = registerBlock("chochin",
@@ -405,9 +406,9 @@ public class RDBlocks {
     );
 
     public static final BlockDelegate STONE_LANTERN = registerBlock("stone_lantern",
-            settings -> new ThinDecorBlock(settings, Block.box(3.0, 0.0, 3.0, 13.0, 14.0, 13.0), true),
+            settings -> new StreetLamp(settings, Block.box(3.0, 0.0, 3.0, 13.0, 14.0, 13.0)),
             BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS).noOcclusion()
-                    .lightLevel(state -> 15).sound(SoundType.STONE)
+                    .lightLevel(state -> state.getValue(StreetLamp.LIT) ? 15 : 0).sound(SoundType.STONE)
     );
 
     public static final BlockDelegate TSUKUBAI = registerBlock("tsukubai",
@@ -513,6 +514,7 @@ public class RDBlocks {
     public static void initialize() {
         RDSulfurBlocks.initialize();
         RDJapaneseLivingBlocks.initialize();
+        RDTenguBlocks.initialize();
         RDJapaneseSet2Blocks.initialize();
         RDJapaneseShrineBlocks.initialize();
         RDJapaneseHomeBlocks.initialize();

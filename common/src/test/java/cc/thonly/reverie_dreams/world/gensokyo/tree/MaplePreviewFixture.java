@@ -6,6 +6,7 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
@@ -93,10 +94,12 @@ final class MaplePreviewFixture {
     }
 
     static void placed(BootstrapContext<PlacedFeature> context) {
+        // The litter's dry-ground predicate references the built-in empty fluid.
+        var ops = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY).createSerializationContext(JsonOps.INSTANCE);
         for (String name : List.of("iroha_maple_tree_placed", "itaya_maple_tree_placed", "hauchiwa_maple_tree_placed", "maple_leaf_litter_placed")) {
             var value = json("reverie_dreams/worldgen/placed_feature/" + name + ".json").getAsJsonObject();
             var modifiers = new ArrayList<PlacementModifier>();
-            for (var modifier : value.getAsJsonArray("placement")) modifiers.add(PlacementModifier.CODEC.parse(JsonOps.INSTANCE, modifier).getOrThrow());
+            for (var modifier : value.getAsJsonArray("placement")) modifiers.add(PlacementModifier.CODEC.parse(ops, modifier).getOrThrow());
             var feature = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.parse(value.get("feature").getAsString()));
             context.register(GensokyoForestBootstrap.placed(name), new PlacedFeature(context.lookup(Registries.CONFIGURED_FEATURE).getOrThrow(feature), modifiers));
         }

@@ -2,6 +2,9 @@
 name: build
 on: [pull_request, push]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -20,6 +23,19 @@ jobs:
 
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
+
+      - name: run Common tests and Fabric server regressions (Java 25)
+        run: ./gradlew :common:test :fabric:runGameTest :fabric:restartGameTest --continue --no-daemon
+
+      - name: upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            common/build/test-results/test/TEST-*.xml
+            fabric/build/test-results/gameTest/*.xml
+          if-no-files-found: error
 
       - name: build all modules
         run: ./gradlew :fabric:build :neoforge:build :polymer:build

@@ -34,7 +34,7 @@ public record MagicBroomImpl(MagicBroom source) implements PolymerEntity, Polyme
 
     @Override
     public void onCreated() {
-        this.source.setNoGravity(true);
+        if (ELEMENTS.containsKey(source)) return;
         var x = new ItemDisplayElement();
         var holder = new MagicBroomHolder(this.source);
         var stack = new ItemStack(RDEntityHolderItems.MAGIC_BROOM_DISPLAY.asItem());

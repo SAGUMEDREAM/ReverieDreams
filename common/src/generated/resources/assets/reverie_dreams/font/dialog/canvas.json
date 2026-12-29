@@ -1,0 +1,340 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "": 1.0,
+        "": 2.0,
+        "": 4.0,
+        "": 8.0,
+        "": 16.0,
+        "": 32.0,
+        "": 64.0,
+        "": 128.0,
+        "": 256.0,
+        "": 512.0,
+        "": 1024.0,
+        "": -1.0,
+        "": -2.0,
+        "": -4.0,
+        "": -8.0,
+        "": -16.0,
+        "": -32.0,
+        "": -64.0,
+        "": -128.0,
+        "": -256.0,
+        "": -512.0,
+        "": -1024.0
+      }
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/hit.png",
+      "height": 9
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/left.png",
+      "height": 180
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/right.png",
+      "height": 180
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/shrine.png",
+      "height": 103
+    },
+    {
+      "type": "bitmap",
+      "ascent": 2,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/tab.png",
+      "height": 16
+    },
+    {
+      "type": "bitmap",
+      "ascent": -16,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/tab.png",
+      "height": 16
+    },
+    {
+      "type": "bitmap",
+      "ascent": -5,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/start.png",
+      "height": 20
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/close.png",
+      "height": 13
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bar.png",
+      "height": 180
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bar_end.png",
+      "height": 180
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/section.png",
+      "height": 9
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/link.png",
+      "height": 9
+    },
+    {
+      "type": "bitmap",
+      "ascent": 2,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/previous.png",
+      "height": 17
+    },
+    {
+      "type": "bitmap",
+      "ascent": 2,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/next.png",
+      "height": 17
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_active.png",
+      "height": 34
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_book.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 2,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_book.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_gate.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 2,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_gate.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_star.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 2,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_star.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_heart.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 2,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_heart.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_sprout.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 2,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_sprout.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_bowl.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 2,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_bowl.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_compass.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 2,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_compass.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_bunny.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 2,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_bunny.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_scroll.png",
+      "height": 27
+    },
+    {
+      "type": "bitmap",
+      "ascent": 2,
+      "chars": [
+        ""
+      ],
+      "file": "reverie_dreams:gui/guidebook/bookmark_scroll.png",
+      "height": 27
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:include/space"
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:include/default"
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:include/unifont"
+    }
+  ]
+}

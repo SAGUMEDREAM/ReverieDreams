@@ -17,6 +17,12 @@ public abstract class LunarWeaponAvatarMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
             at = @At("TAIL"))
     private void reverieDreams$holdGun(Avatar avatar, AvatarRenderState state, float partialTick, CallbackInfo ci) {
+        // Use vanilla's translucent body pass, leaving remote players and real invisibility alone.
+        if (avatar == net.minecraft.client.Minecraft.getInstance().player && !state.isInvisible
+                && cc.thonly.reverie_dreams.client.CombatEffects.fadePlayer()) {
+            state.isInvisible = true;
+            state.isInvisibleToPlayer = false;
+        }
         InteractionHand hand = LunarWeaponPoseClient.getPoseHand(avatar);
         if (hand == null)
             return;

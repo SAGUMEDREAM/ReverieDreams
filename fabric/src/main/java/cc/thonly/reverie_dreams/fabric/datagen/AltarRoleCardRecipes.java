@@ -84,6 +84,39 @@ final class AltarRoleCardRecipes {
                 .createRecipeBuilder()
                 .itemStack(IngredientStack.of(Items.GLASS_BOTTLE, 20), IngredientStack.of(RDIngredientItems.PEACH, 15))
                 .build());
-        }
+        provider.registerRoleCard(RoleCards.REIIDEN
+                .createRecipeBuilder()
+                .itemStack(IngredientStack.of(Items.RED_DYE, 16), IngredientStack.of(Items.QUARTZ, 20))
+                .build());
+        provider.registerRoleCard(RoleCards.FUUMAROKU
+                .createRecipeBuilder()
+                .itemStack(IngredientStack.of(Items.IRON_INGOT, 24), IngredientStack.of(Items.REDSTONE, 32))
+                .build());
+        provider.registerRoleCard(RoleCards.YUMEJIKUU
+                .createRecipeBuilder()
+                .itemStack(IngredientStack.of(Items.AMETHYST_SHARD, 24), IngredientStack.of(Items.ENDER_PEARL, 10))
+                .build());
+        provider.registerRoleCard(RoleCards.GENSOUKYOU
+                .createRecipeBuilder()
+                .itemStack(IngredientStack.of(Items.SUNFLOWER, 24), IngredientStack.of(Items.LILY_PAD, 16))
+                .build());
+        provider.registerRoleCard(RoleCards.KAIKIDAN
+                .createRecipeBuilder()
+                .itemStack(IngredientStack.of(Items.CRYING_OBSIDIAN, 12), IngredientStack.of(Items.GLOWSTONE_DUST, 28))
+                .build());
+        provider.registerRoleCard(RoleCards.BUNKACHOU
+                .createRecipeBuilder()
+                .itemStack(IngredientStack.of(Items.FEATHER, 24), IngredientStack.of(Items.PAPER, 32))
+                .build());
+        provider.registerRoleCard(RoleCards.PUBLICATIONS
+                .createRecipeBuilder()
+                .itemStack(IngredientStack.of(Items.BOOK, 24), IngredientStack.of(Items.INK_SAC, 16))
+                .build());
+        provider.registerRoleCard(RoleCards.ILLUSTRATIONS
+                .createRecipeBuilder()
+                .itemStack(IngredientStack.of(Items.PAINTING, 8), IngredientStack.of(Items.LAPIS_LAZULI, 24))
+                .build());
+    }
+
     private AltarRoleCardRecipes() {}
 }

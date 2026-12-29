@@ -1,0 +1,51 @@
+{
+  "core": {
+    "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "output": {
+    "components": {
+      "minecraft:dyed_color": 13149041,
+      "minecraft:item_name": {
+        "translate": "reverie_dreams.publications_role_card"
+      },
+      "reverie_dreams:role_card_id": "reverie_dreams:publications"
+    },
+    "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "slots": [
+    {
+      "count": 14,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 15,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 24,
+      "id": "minecraft:book"
+    },
+    {
+      "count": 16,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 18,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 16,
+      "id": "minecraft:ink_sac"
+    },
+    {
+      "count": 19,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 20,
+      "id": "reverie_dreams:power"
+    }
+  ]
+}

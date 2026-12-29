@@ -11,6 +11,7 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.npc.*;
 import cc.thonly.reverie_dreams.data.skin.CustomType;
 import cc.thonly.reverie_dreams.data.skin.SkinConfig;
+import cc.thonly.reverie_dreams.data.skin.NPCSkinSet;
 import cc.thonly.reverie_dreams.data.skin.SkinType;
 import cc.thonly.reverie_dreams.engine.JavaScriptElement;
 import cc.thonly.reverie_dreams.entity.skill.Skill;
@@ -40,6 +41,7 @@ public class BuiltInRegistryProviderKeys {
     public static final ResourceKey<Registry<CustomType>> CUSTOM_SKIN_TYPE = create("custom_skin_type");
     public static final ResourceKey<Registry<NPCRoleType>> NPC_ROLE_TYPE = create("npc_role");
     public static final ResourceKey<Registry<NPCSimpleRoleType>> NPC_SIMPLE_ROLE = create("npc_simple_role");
+    public static final ResourceKey<Registry<NPCSkinSet>> NPC_SKIN_SET = create("npc_skin_set");
     public static final ResourceKey<Registry<NPCMenuType>> NPC_MENU_TYPE = create("npc_menu_type");
     public static final ResourceKey<Registry<RoleCard>> ROLE_CARD = create("role_card");
     public static final ResourceKey<Registry<Skill<?>>> SKILL = create("skill");

@@ -79,7 +79,7 @@ public class ManpozuchiItem extends PickaxeItem {
                 lePlayerImpl.reverie_dreams$setManpozuchiUsingState(1.0);
             }
             if (!user.hasInfiniteMaterials()) {
-                stackInHand.hurtWithoutBreaking(1, user);
+                stackInHand.hurtAndBreak(1, user, hand);
             }
             user.swing(hand);
             return InteractionResult.SUCCESS_SERVER;
@@ -110,7 +110,7 @@ public class ManpozuchiItem extends PickaxeItem {
                 lePlayerImpl.reverie_dreams$setManpozuchiUsingState(1.0);
             }
             if (!user.hasInfiniteMaterials()) {
-                stackInHand.hurtWithoutBreaking(1, user);
+                stackInHand.hurtAndBreak(1, user, hand);
             }
             user.swing(hand);
             return InteractionResult.SUCCESS_SERVER;

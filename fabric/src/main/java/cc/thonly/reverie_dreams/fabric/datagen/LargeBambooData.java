@@ -5,10 +5,16 @@ import cc.thonly.reverie_dreams.block.nature.LargeBambooBlock;
 import cc.thonly.reverie_dreams.block.nature.LargeBambooShootBlock;
 import cc.thonly.reverie_dreams.registry.content.block.RDBambooBlocks;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
+import net.minecraft.client.data.models.model.ModelTemplate;
+import net.minecraft.client.data.models.model.TextureMapping;
+import net.minecraft.client.data.models.model.TextureSlot;
+import net.minecraft.client.renderer.block.dispatch.Variant;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BambooLeaves;
 import net.minecraft.world.level.storage.loot.*;
@@ -16,15 +22,35 @@ import net.minecraft.world.level.storage.loot.entries.*;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.*;
 import net.minecraft.world.level.storage.loot.providers.number.*;
+import java.util.List;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import static net.minecraft.client.data.models.BlockModelGenerators.*;
 
-/** Data generation mirrors the authored resources; model geometry/paint is kept in tools/large-bamboo. */
+/** The authored large_bamboo models own the geometry, UVs and default item appearance. */
 final class LargeBambooData {
+    // Blockbench exports the stalk and node sides under the same numeric texture slot.
+    private static final TextureSlot CULM = TextureSlot.create("0");
+
+    private static MultiVariant stemVariants(BlockModelGenerators generator, BambooLeaves leaves) {
+        var parent = ReverieDreams.id("block/large_bamboo/" + leaves.getSerializedName());
+        var template = new ModelTemplate(Optional.of(parent), Optional.empty(), CULM, TextureSlot.PARTICLE);
+        var variants = WeightedList.<Variant>builder();
+        variants.add(new Variant(parent), 1);
+        for (String suffix : List.of("_2", "_3")) {
+            var culm = new Material(ReverieDreams.id("block/large_bamboo/culm" + suffix));
+            var textures = new TextureMapping().put(CULM, culm).put(TextureSlot.PARTICLE, culm);
+            var model = template.create(parent.withSuffix(suffix), textures, generator.modelOutput);
+            variants.add(new Variant(model), 1);
+        }
+        return new MultiVariant(variants.build());
+    }
+
     static void models(BlockModelGenerators generator){
         var stem=MultiPartGenerator.multiPart(RDBambooBlocks.LARGE_BAMBOO.asBlock());
-        for(var leaves:BambooLeaves.values())stem.with(condition().term(LargeBambooBlock.LEAVES,leaves),
-                plainVariant(ReverieDreams.id("block/large_bamboo/"+leaves.getSerializedName())));
+        for (var leaves : BambooLeaves.values()) {
+            stem.with(condition().term(LargeBambooBlock.LEAVES, leaves), stemVariants(generator, leaves));
+        }
         generator.blockStateOutput.accept(stem);
         var shoot=MultiPartGenerator.multiPart(RDBambooBlocks.LARGE_BAMBOO_SHOOT.asBlock());
         for(int age=0;age<=2;age++)shoot.with(condition().term(LargeBambooShootBlock.AGE,age),plainVariant(ReverieDreams.id("block/large_bamboo/shoot_"+age)));

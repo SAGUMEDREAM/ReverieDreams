@@ -18,8 +18,8 @@ public interface ItemTooltipLang {
         builder.add(ItemPropDescriptionConsts.CROSSING_CHISEL_DESCRIPTION_0, "右键方块，穿到另一侧的空位。");
         builder.add(ItemPropDescriptionConsts.CROSSING_CHISEL_DESCRIPTION_1, "最远 16 格。黑曜石和不可破坏的方块会阻断穿行。");
         builder.add(ItemPropDescriptionConsts.GAP_BALL_DESCRIPTION_0, "潜行右键记录或选择目的地。");
-        builder.add(ItemPropDescriptionConsts.GAP_BALL_DESCRIPTION_1, "对方块右键，打开通往目的地的隙间。");
-        builder.add(ItemPropDescriptionConsts.BOUNDARY_OFUDA_DESCRIPTION_0, "右键方块，打开通往幻想乡的双向隙间。");
+        builder.add(ItemPropDescriptionConsts.GAP_BALL_DESCRIPTION_1, "右键方块开门，跨维度只能前往自己去过的世界。");
+        builder.add(ItemPropDescriptionConsts.BOUNDARY_OFUDA_DESCRIPTION_0, "穿过鸟居进入幻想乡后，右键方块前往博丽神社。");
         builder.add(ItemPropDescriptionConsts.BOUNDARY_OFUDA_DESCRIPTION_1, "在幻想乡使用则返回来处。");
         builder.add(ItemPropDescriptionConsts.BOUNDARY_OFUDA_DESCRIPTION_2, "通道持续 3 分钟，消耗一张符。");
         builder.add(ItemPropDescriptionConsts.TIME_STOP_CLOCK_DESCRIPTION_0, "以施法点为中心，向各方向 64 格内时停 5 秒。");
@@ -33,7 +33,7 @@ public interface ItemTooltipLang {
         builder.add(ItemPropDescriptionConsts.VAISRAVANAS_PAGODA_DESCRIPTION_1, "潜行展开领域，消耗 10 点耐久。耐久耗尽后可修理。");
         builder.add(ItemPropDescriptionConsts.VAISRAVANAS_PAGODA_DESCRIPTION_2, "领域内友方获得幸运、力量与抗火。同次施法对每个目标只判定一次掉钱。");
         builder.add(ItemPropDescriptionConsts.DREAM_PILLOW_DESCRIPTION_0, "潜行右键床，为其装上梦枕。");
-        builder.add(ItemPropDescriptionConsts.DREAM_PILLOW_DESCRIPTION_1, "在主世界睡这张床，可进入梦境。");
+        builder.add(ItemPropDescriptionConsts.DREAM_PILLOW_DESCRIPTION_1, "在主世界或幻想乡睡这张床，醒来必定入梦。");
         builder.add(ItemPropDescriptionConsts.DREAM_MIRROR_DESCRIPTION, "站在水岸使用，朝面前的对岸架起一座临时镜桥。");
         builder.add(ItemPropDescriptionConsts.DREAM_COCOON_DESCRIPTION, "右键普通生物，将其裹在可击破的茧中，最多持续60秒。");
         builder.add(ItemPropDescriptionConsts.DREAM_SPOOL_DESCRIPTION, "普通使用召出回床梭门；潜行右键脚边梦石砖记下回访点，之后在空处潜行持用2秒回访，冷却20秒。仅限梦境。");

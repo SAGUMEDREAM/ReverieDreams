@@ -20,6 +20,7 @@
     "assets/reverie_dreams/models/block/raked_gravel_north_south_0.json"
   ],
   "source_models": [
+    "assets/reverie_dreams/models/block/noren_cloth.json",
     "assets/reverie_dreams/models/block/andon.json",
     "assets/reverie_dreams/models/block/anti_collision_barrel.json",
     "assets/reverie_dreams/models/block/byobu.json",
@@ -56,6 +57,7 @@
     "assets/reverie_dreams/models/item/decoration/black_zabuton.json"
   ],
   "textures": [
+    "assets/reverie_dreams/textures/block/andon_atlas.png",
     "assets/reverie_dreams/textures/block/andon_side.png",
     "assets/reverie_dreams/textures/block/andon_top.png",
     "assets/reverie_dreams/textures/block/anti_collsion_barrel.png",
@@ -71,10 +73,27 @@
     "assets/reverie_dreams/textures/block/raked_gravel.png",
     "assets/reverie_dreams/textures/block/stepping_stone.png",
     "assets/reverie_dreams/textures/block/stone_lantern.png",
+    "assets/reverie_dreams/textures/block/stone_lantern_light.png",
     "assets/reverie_dreams/textures/block/sudare.png",
-    "assets/reverie_dreams/textures/block/table_and_chair_set.png",
+    "assets/reverie_dreams/textures/block/table.png",
     "assets/reverie_dreams/textures/block/tatami_corner_top.png",
     "assets/reverie_dreams/textures/block/tatami_side.png",
+    "assets/reverie_dreams/textures/block/zabuton/black.png",
+    "assets/reverie_dreams/textures/block/zabuton/blue.png",
+    "assets/reverie_dreams/textures/block/zabuton/brown.png",
+    "assets/reverie_dreams/textures/block/zabuton/cyan.png",
+    "assets/reverie_dreams/textures/block/zabuton/gray.png",
+    "assets/reverie_dreams/textures/block/zabuton/green.png",
+    "assets/reverie_dreams/textures/block/zabuton/light_blue.png",
+    "assets/reverie_dreams/textures/block/zabuton/light_gray.png",
+    "assets/reverie_dreams/textures/block/zabuton/lime.png",
+    "assets/reverie_dreams/textures/block/zabuton/magenta.png",
+    "assets/reverie_dreams/textures/block/zabuton/orange.png",
+    "assets/reverie_dreams/textures/block/zabuton/pink.png",
+    "assets/reverie_dreams/textures/block/zabuton/purple.png",
+    "assets/reverie_dreams/textures/block/zabuton/red.png",
+    "assets/reverie_dreams/textures/block/zabuton/white.png",
+    "assets/reverie_dreams/textures/block/zabuton/yellow.png",
     "assets/reverie_dreams/textures/block/zabuton_side.png",
     "assets/reverie_dreams/textures/block/zabuton_top.png"
   ]

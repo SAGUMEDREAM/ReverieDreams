@@ -23,6 +23,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopStorageBlock;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseHomeBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks;
+import cc.thonly.reverie_dreams.world.settlement.tengu.TenguStationEntity;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseLivingBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseSet2Blocks;
 
@@ -106,6 +108,9 @@ public class RDBlockEntityTypes {
 
     public static final RegistrySupplier<BlockEntityType<WorkshopStationBlockEntity>> WORKSHOP_STATION = registerBlockEntity("workshop_station",WorkshopStationBlockEntity::new,
             RDJapaneseSet2Blocks.stationBlocks().toArray(BlockDelegate[]::new));
+
+    public static final RegistrySupplier<BlockEntityType<TenguStationEntity>> TENGU_STATION = registerBlockEntity(
+            "tengu_station", TenguStationEntity::new, RDTenguBlocks.STATIONS.toArray(BlockDelegate[]::new));
 
     public static void initialize() {
     }

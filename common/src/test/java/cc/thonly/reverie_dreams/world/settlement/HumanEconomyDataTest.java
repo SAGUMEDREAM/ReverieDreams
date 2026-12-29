@@ -10,6 +10,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HumanEconomyDataTest {
     private static UUID id(int n) { return new UUID(0, n); }
+
+    @Test void cancelledOrReplacedTripCannotUseAnEarlierAppointment() {
+        var quote = new HumanEconomyData.Quote(id(1), id(2), HumanCommodity.BREAD, 1, 0, 0, 600);
+        var visit = new HumanEconomy.Visit(quote, id(2), id(1));
+        var replacement = new HumanEconomy.Visit(quote, id(2), id(1));
+        assertTrue(visit.current(visit, visit, 600));
+        assertFalse(visit.current(visit, visit, 601));
+        assertFalse(visit.current(visit, null, 500));
+        assertFalse(visit.current(replacement, visit, 500));
+        assertFalse(visit.current(visit, replacement, 500));
+        assertFalse(visit.current(replacement, replacement, 500));
+    }
+
+    @Test void procurementUsesTheResidenceNavigationRangeIncludingHeight() {
+        var buyer = new BlockPos(13, 70, -62);
+        assertTrue(HumanEconomy.withinSearchRange(buyer, buyer.east(48)));
+        assertFalse(HumanEconomy.withinSearchRange(buyer, buyer.east(48).above()));
+        assertFalse(HumanEconomy.withinSearchRange(buyer, buyer.west(60)));
+    }
     private static HumanEconomyData world() {
         var data = new HumanEconomyData();
         for (int i = 0; i < 6; i++) data.enroll(id(i), new BlockPos(i * 3, 64, 0), 0);
@@ -124,6 +143,40 @@ class HumanEconomyDataTest {
         assertEquals(HumanEconomyData.MAX_RELATIONS, data.account(id(0)).relations().size());
         assertEquals(HumanEconomyData.INITIAL_MONEY, data.totalMoney());
     }
+    @Test void dailyRationsAreOncePerResidentDayAndSurviveSaves() {
+        var data = world();
+        long day = 5;
+        assertTrue(data.ration(id(0), day));
+        assertFalse(data.ration(id(0), day));
+        assertTrue(data.ration(id(0), day + 1));
+        var loaded = HumanEconomyData.CODEC.parse(JsonOps.INSTANCE,
+                HumanEconomyData.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow()).getOrThrow();
+        assertEquals(day + 1, loaded.account(id(0)).lastRationDay());
+        assertFalse(loaded.ration(id(0), day + 1), "reload cannot issue the same day ration twice");
+        assertTrue(loaded.ration(id(0), day + 2));
+        assertFalse(loaded.ration(id(999), day), "unknown resident gets nothing");
+        long foods = java.util.stream.LongStream.range(0, 6)
+                .mapToObj(d -> HumanEconomy.dailyFood(id(0), d)).distinct().count();
+        assertTrue(foods > 1, "daily ration rotates through random foods");
+        assertTrue(java.util.stream.LongStream.range(0, 6)
+                .map(d -> HumanEconomy.dailyMealTime(id(0), d)).distinct().count() > 1,
+                "daily meal time varies by day");
+    }
+
+    @Test void wagesUseConfiguredAmountAndHarvestDepositsAreBounded() {
+        var data = new HumanEconomyData();
+        var a = data.enroll(id(0), BlockPos.ZERO, 0);
+        int before = a.coins();
+        assertTrue(data.work(id(0), HumanEconomyData.WORK_INTERVAL));
+        assertEquals(before + HumanEconomyData.WAGE, a.coins());
+        assertEquals(3, a.stock(HumanCommodity.CARROT));
+        assertEquals(5, data.deposit(id(0), HumanCommodity.CARROT, 5));
+        assertEquals(HumanEconomyData.MAX_STOCK - 8, data.deposit(id(0), HumanCommodity.CARROT, 100));
+        assertEquals(0, data.deposit(id(0), HumanCommodity.CARROT, 1));
+        assertEquals(0, data.deposit(id(999), HumanCommodity.CARROT, 1));
+        assertEquals(HumanEconomyData.INITIAL_MONEY, data.totalMoney());
+    }
+
     @Test void manyDaysNeverCreateMoneyNegativeBalancesOrUnboundedStocks() {
         var data = world();
         for (int step = 1; step <= 500; step++) {

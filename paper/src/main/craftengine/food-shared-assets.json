@@ -259,7 +259,11 @@
     "assets/reverie_dreams/models/item/ingredient/white_radish.json",
     "assets/reverie_dreams/models/item/ingredient/wild_boar_meat.json"
   ],
+  "source_models": [
+    "assets/reverie_dreams/models/block/large_bamboo/shoot_2.json"
+  ],
   "textures": [
+    "assets/reverie_dreams/textures/block/large_bamboo/shoot.png",
     "assets/reverie_dreams/textures/item/beverage/affgado.png",
     "assets/reverie_dreams/textures/item/beverage/beer.png",
     "assets/reverie_dreams/textures/item/beverage/big_popsicle.png",

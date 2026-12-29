@@ -1,0 +1,95 @@
+{
+  "actors_version": 1,
+  "content_sha256": "03289acf5666f1fb11d4dea9de82763038f05840b702d7aa654ac053d7ea5152",
+  "content_version": 5,
+  "function_points": [
+    {
+      "id": "work_0",
+      "pos": [
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "id": "lamp_0",
+      "pos": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "goods_0",
+      "pos": [
+        3,
+        1,
+        3
+      ]
+    },
+    {
+      "id": "work_1",
+      "pos": [
+        5,
+        1,
+        3
+      ]
+    },
+    {
+      "id": "lamp_1",
+      "pos": [
+        5,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "goods_1",
+      "pos": [
+        7,
+        1,
+        3
+      ]
+    },
+    {
+      "id": "display_0",
+      "pos": [
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "id": "noren_0",
+      "pos": [
+        1,
+        3,
+        0
+      ]
+    },
+    {
+      "id": "display_1",
+      "pos": [
+        7,
+        2,
+        0
+      ]
+    },
+    {
+      "id": "noren_1",
+      "pos": [
+        7,
+        3,
+        0
+      ]
+    }
+  ],
+  "size": [
+    9,
+    6,
+    5
+  ],
+  "source_sha256": "53131dbd89362009623545c9aeea465ff3557be3d00f603f760218f09a6af110",
+  "template_sha256": "03289acf5666f1fb11d4dea9de82763038f05840b702d7aa654ac053d7ea5152",
+  "version": 1
+}

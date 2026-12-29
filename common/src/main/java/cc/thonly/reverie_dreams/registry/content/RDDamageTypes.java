@@ -24,7 +24,7 @@ public class RDDamageTypes {
     }
 
     public static DamageSource create(RegistryAccess registryAccess, ResourceKey<DamageType> key) {
-        return new DamageSource(registryAccess.getOrThrow(Registries.DAMAGE_TYPE).value().getOrThrow(key));
+        return new DamageSource(registryAccess.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(key));
     }
 
     public static DamageSource create(RegistryAccess registryAccess, ResourceKey<DamageType> key, @Nullable Entity attacker) {

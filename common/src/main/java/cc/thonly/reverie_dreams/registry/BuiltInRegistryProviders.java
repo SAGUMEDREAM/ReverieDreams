@@ -12,6 +12,7 @@ import cc.thonly.reverie_dreams.data.gensokyo.*;
 import cc.thonly.reverie_dreams.data.npc.*;
 import cc.thonly.reverie_dreams.data.skin.CustomType;
 import cc.thonly.reverie_dreams.data.skin.SkinConfig;
+import cc.thonly.reverie_dreams.data.skin.NPCSkinSet;
 import cc.thonly.reverie_dreams.data.skin.SkinType;
 import cc.thonly.reverie_dreams.engine.JavaScriptElement;
 import cc.thonly.reverie_dreams.engine.JavaScriptManager;
@@ -32,6 +33,7 @@ import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuPatterns;
 import cc.thonly.reverie_dreams.registry.content.skin.GensokyoSkinTypes;
 import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
+import cc.thonly.reverie_dreams.registry.content.skin.NPCSkinSets;
 import cc.thonly.reverie_dreams.registry.content.skin.SkinConfigs;
 import cc.thonly.reverie_dreams.registry.content.variant.OniVariants;
 import cc.thonly.reverie_dreams.registry.content.variant.RabbitUnitVariants;
@@ -108,7 +110,7 @@ public class BuiltInRegistryProviders {
             BuiltInRegistryProviders.<SkinType>ofEntry(BuiltInRegistryProviderKeys.SKIN_TYPE)
                     .codec(SkinType.CODEC)
                     .reloadBuilder(SkinType::onReload)
-                    .builder(GensokyoSkinTypes::bootstrap, MobSkinTypes::bootstrap);
+                    .builder(GensokyoSkinTypes::bootstrap, MobSkinTypes::bootstrap, NPCSkinSets::bootstrapSkins);
 
     public static final RegistryProvider<SkinConfig> SKIN_CONFIG =
             BuiltInRegistryProviders.<SkinConfig>ofEntry(BuiltInRegistryProviderKeys.SKIN_CONFIG)
@@ -130,6 +132,11 @@ public class BuiltInRegistryProviders {
     public static final RegistryProvider<NPCSimpleRoleType> NPC_SIMPLE_ROLE_TYPE =
             BuiltInRegistryProviders.<NPCSimpleRoleType>ofEntry(BuiltInRegistryProviderKeys.NPC_SIMPLE_ROLE)
                     .codec(NPCSimpleRoleType.BY_REGISTRY_CODEC);
+
+    public static final RegistryProvider<NPCSkinSet> NPC_SKIN_SET =
+            BuiltInRegistryProviders.<NPCSkinSet>ofEntry(BuiltInRegistryProviderKeys.NPC_SKIN_SET)
+                    .codec(NPCSkinSet.BY_REGISTRY_CODEC)
+                    .builder(NPCSkinSets::bootstrap);
 
     public static final RegistryProvider<NPCMenuType> NPC_MENU_TYPE =
             BuiltInRegistryProviders.ofEntry(BuiltInRegistryProviderKeys.NPC_MENU_TYPE)

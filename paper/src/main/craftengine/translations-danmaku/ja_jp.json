@@ -14,5 +14,21 @@
   "death.attack.danmaku.item": "%1$sは%2$sとの対戦中、%3$sを使用されて全身傷だらけにされた。",
   "death.attack.danmaku.player": "%1$s と %2$s の戦いの中で、全身に傷を負った。",
   "sound.reverie_dreams.fire": "弾幕発射",
-  "sound.reverie_dreams.graze": "擦弾"
+  "sound.reverie_dreams.graze": "擦弾",
+  "item.reverie_dreams.danmaku.leaf": "落葉弾",
+  "item.reverie_dreams.danmaku.butterfly": "蝶弾",
+  "item.reverie_dreams.danmaku.icicle": "氷柱弾",
+  "item.reverie_dreams.danmaku.sakura_petal": "桜花弁弾",
+  "item.reverie_dreams.danmaku.throwing_knife": "投げナイフ弾",
+  "item.reverie_dreams.danmaku.pellet": "点弾",
+  "item.reverie_dreams.danmaku.needle": "針弾",
+  "item.reverie_dreams.danmaku.water_drop": "水滴弾",
+  "item.reverie_dreams.danmaku.yin_yang": "陰陽玉",
+  "item.reverie_dreams.danmaku.bacillus": "杆菌弾",
+  "item.reverie_dreams.danmaku.heart": "心弾",
+  "item.reverie_dreams.danmaku.arrow": "矢弾",
+  "item.reverie_dreams.danmaku.oval": "楕円弾",
+  "item.reverie_dreams.danmaku.medium_orb": "中玉",
+  "item.reverie_dreams.danmaku.highlight_orb": "高輝度中玉",
+  "item.reverie_dreams.danmaku.light_orb": "光玉"
 }

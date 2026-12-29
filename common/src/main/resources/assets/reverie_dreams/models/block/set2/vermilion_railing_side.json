@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "atlas": "reverie_dreams:block/japanese_set2",
-    "particle": "reverie_dreams:block/japanese_particles/lacquer"
+    "atlas": "reverie_dreams:block/set2/vermilion_railing",
+    "particle": "#atlas"
   },
   "elements": [
     {
@@ -14,51 +14,60 @@
       "to": [
         9,
         9,
-        8
+        6
       ],
       "faces": {
         "north": {
           "uv": [
-            0.875,
-            4.875,
-            1.125,
-            5.25
+            11.5,
+            10,
+            12.5,
+            11.5
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            11.5,
+            10,
+            12.5,
+            11.5
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            1,
-            4.875,
-            2,
-            5.25
+            13,
+            10,
+            16,
+            11.5
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            0,
-            4.875,
-            1,
-            5.25
+            8,
+            10,
+            11,
+            11.5
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            0.875,
-            4,
-            1.125,
-            5
+            1.5,
+            0,
+            2.5,
+            3
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            0.875,
-            5,
-            1.125,
-            6
+            1.5,
+            0,
+            2.5,
+            3
           ],
           "texture": "#atlas"
         }
@@ -67,57 +76,66 @@
     {
       "from": [
         6,
-        12,
+        11,
         0
       ],
       "to": [
         10,
-        15,
-        8
+        14,
+        6
       ],
       "faces": {
         "north": {
           "uv": [
-            2.75,
-            4.125,
-            3.25,
-            4.5
+            11,
+            8,
+            13,
+            9.5
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            11,
+            8,
+            13,
+            9.5
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            3,
-            4.125,
-            4,
-            4.5
+            13,
+            8,
+            16,
+            9.5
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            2,
-            4.125,
-            3,
-            4.5
+            8,
+            8,
+            11,
+            9.5
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            2.75,
-            4,
-            3.25,
-            5
+            1,
+            0,
+            3,
+            3
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            2.75,
-            5,
-            3.25,
-            6
+            1,
+            0,
+            3,
+            3
           ],
           "texture": "#atlas"
         }

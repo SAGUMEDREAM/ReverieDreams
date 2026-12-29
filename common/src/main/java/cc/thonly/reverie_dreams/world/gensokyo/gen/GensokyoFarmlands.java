@@ -31,9 +31,13 @@ final class GensokyoFarmlands {
     private final int x0, z0, width, depth;
     private final byte[] kinds;
     private final short[] parcels, grades;
+    private final GensokyoFarmMargins margins;
+    private final BitSet surfaceGaps;
+    private final Set<Long> orchardChunks = new HashSet<>();
     private final BlockState[] crops;
     private final List<GensokyoMapData.Anchor> anchors;
     private final List<GensokyoFarmField> farmFields;
+    private final Map<Integer, List<BlockPos>> fieldWorkAreas;
     private static final String MARKER = "human-farmland-v1";
 
     record FarmBuilding(String id, String variant, int x, int y, int z, int rotation, int width, int depth) {
@@ -142,7 +146,9 @@ final class GensokyoFarmlands {
             for (int b = 0; b < buildings; b++) {
                 String id = in.readUTF(), variant = in.readUTF();
                 int x = in.readInt(), y = in.readInt() + map.seaLevel() - sourceSea, z = in.readInt(), rotation = in.readInt(), w = in.readInt(), d = in.readInt();
-                if (!List.of("F1", "F2", "F3", "F4", "W1", "W2").contains(variant) || rotation < 0 || rotation > 3 || w < 1 || d < 1 || y < map.minY() + 4 || y >= map.minY() + map.worldHeight() - 40)
+                if (!List.of("F1", "F2", "F3", "F4", "W1", "W2",
+                        "SCARECROW", "RICE_RACK", "TOOL_SHED", "WATERWHEEL").contains(variant)
+                        || rotation < 0 || rotation > 3 || w < 1 || d < 1 || y < map.minY() + 4 || y >= map.minY() + map.worldHeight() - 40)
                     throw new IOException("Invalid farm building");
                 proposed.add(new FarmBuilding(id, variant, x, y, z, rotation, w, d));
             }
@@ -192,12 +198,22 @@ final class GensokyoFarmlands {
                     if (protectedColumn(p.getX(), p.getZ()) || road(p.getX(), p.getZ()))
                         throw new IllegalStateException("Farm building " + b.id() + " overlaps authored geometry or road at " + p);
                 }
+            if (b.variant().startsWith("F")) {
+                var center = new BlockPos(b.width() / 2, 0, b.depth() / 2).rotate(rot).offset(b.x(), b.y(), b.z());
+                for (int cx = -3; cx <= 3; cx++)
+                    for (int cz = -3; cz <= 3; cz++)
+                        if (cx * cx + cz * cz <= 10)
+                            orchardChunks.add(net.minecraft.world.level.ChunkPos.pack(
+                                    (center.getX() >> 4) + cx, (center.getZ() >> 4) + cz));
+            }
             proposed.add(new GensokyoMapData.Anchor(Identifier.parse("reverie_dreams:" + b.id()), "template",
                     Identifier.parse("reverie_dreams:gensokyo/human_village_farm_" + b.variant().toLowerCase(Locale.ROOT)), null, new BlockPos(b.x(), b.y(), b.z()), rot.name(), "NONE", 1, 1));
         }
         anchors = List.copyOf(proposed);
-        int[] areas = new int[4096];
-        long[] sumX = new long[4096], sumZ = new long[4096], sumY = new long[4096];
+        int[] areas = new int[4096], allocationAreas = new int[4096];
+        long[] sumX = new long[4096], sumZ = new long[4096];
+        // One authored crop position per 8x8 tile, not a second copy of every crop.
+        var workAreas = new WorkAreas(x0, z0, width);
         for (int i = 0; i < kinds.length; i++)
             if (kinds[i] != 0) {
                 int x = x0 + i % width, z = z0 + i / width;
@@ -205,38 +221,82 @@ final class GensokyoFarmlands {
                 if (protectedColumn(x, z) || (kinds[i] != 7 && ((kinds[i] == 3 || kinds[i] == 4)
                         ? roadColumn(x, z) && !map.surfaceStateAt(x, z).is(Blocks.GRASS_BLOCK) : road(x, z))))
                     kinds[i] = 0;
+                if (allocationColumn(kinds[i], parcels[i])) allocationAreas[parcels[i]]++;
                 if (kinds[i] == 1) {
                     int parcel = parcels[i];
                     areas[parcel]++;
                     sumX[parcel] += x;
                     sumZ[parcel] += z;
-                    sumY[parcel] += grades[i] + 1;
+                    workAreas.add(parcel, x, grades[i] + 1, z);
                 }
             }
-        crops = allocate(level.getSeed(), areas);
+        // Restoring a field to meadow must not change the seeded crop identities of
+        // unrelated parcels at the global 70% / 25% / 5% allocation boundaries.
+        int[] centers = plantedCenters(kinds, parcels, width, areas, sumX, sumZ, x0, z0);
+        crops = allocate(level.getSeed(), allocationAreas, centers);
         var fields = new ArrayList<GensokyoFarmField>();
         for (int parcel = 1; parcel < areas.length; parcel++) {
-            if (areas[parcel] == 0) continue;
-            int centerX = (int) (sumX[parcel] / areas[parcel]);
-            int centerZ = (int) (sumZ[parcel] / areas[parcel]);
-            int closest = -1;
-            long closestDistance = Long.MAX_VALUE;
-            for (int dz = -8; dz <= 8; dz++)
-                for (int dx = -8; dx <= 8; dx++) {
-                    int fieldIndex = index(centerX + dx, centerZ + dz);
-                    if (fieldIndex < 0 || kinds[fieldIndex] != 1 || parcels[fieldIndex] != parcel) continue;
-                    long distance = (long) dx * dx + (long) dz * dz;
-                    if (distance < closestDistance) {
-                        closest = fieldIndex;
-                        closestDistance = distance;
-                    }
-                }
-            BlockPos center = closest >= 0
-                    ? new BlockPos(x0 + closest % width, grades[closest] + 1, z0 + closest / width)
-                    : new BlockPos(centerX, (int) (sumY[parcel] / areas[parcel]), centerZ);
+            int closest = centers[parcel];
+            if (closest < 0) continue;
+            BlockPos center = new BlockPos(x0 + closest % width, grades[closest] + 1, z0 + closest / width);
             fields.add(new GensokyoFarmField(parcel, center, areas[parcel], cropsForParcel(parcel)));
         }
         this.farmFields = List.copyOf(fields);
+        this.fieldWorkAreas = workAreas.build();
+        margins = new GensokyoFarmMargins(width, kinds, grades);
+        surfaceGaps = margins.surfaceGaps(i -> {
+            int x = x0 + i % width, z = z0 + i / width;
+            if (authoredColumns[i] || !GensokyoFarmMargins.isGapSurface(map.surfaceStateAt(x, z)) || road(x, z))
+                return GensokyoMapData.NO_SURFACE;
+            return map.heightAt(x, z);
+        });
+    }
+
+    // A crescent of working terraces can wrap around a meadow wider than sixteen blocks.
+    // Choose a planted column even when the arithmetic centre is well outside the crop.
+    static int[] plantedCenters(byte[] kinds, short[] parcels, int width, int[] areas,
+                                long[] sumX, long[] sumZ, int x0, int z0) {
+        int[] closest = new int[areas.length], distances = new int[areas.length];
+        Arrays.fill(closest, -1);
+        Arrays.fill(distances, Integer.MAX_VALUE);
+        for (int i = 0; i < kinds.length; i++) {
+            if (kinds[i] != 1) continue;
+            int parcel = parcels[i];
+            int dx = x0 + i % width - (int) (sumX[parcel] / areas[parcel]);
+            int dz = z0 + i / width - (int) (sumZ[parcel] / areas[parcel]);
+            int distance = dx * dx + dz * dz;
+            if (distance < distances[parcel]) {
+                distances[parcel] = distance;
+                closest[parcel] = i;
+            }
+        }
+        return closest;
+    }
+
+    /** Compact coverage index, also retaining narrow edge strips and separate parcels in one tile. */
+    static final class WorkAreas {
+        private final int x0, z0, tileWidth;
+        private final Map<Long, BlockPos> tiles = new LinkedHashMap<>();
+
+        WorkAreas(int x0, int z0, int width) {
+            this.x0 = x0;
+            this.z0 = z0;
+            this.tileWidth = (width + 7) >> 3;
+        }
+
+        void add(int parcel, int x, int y, int z) {
+            long tile = ((long) parcel << 32) | ((long) ((z - this.z0) >> 3) * this.tileWidth
+                    + ((x - this.x0) >> 3));
+            if (!this.tiles.containsKey(tile)) this.tiles.put(tile, new BlockPos(x, y, z));
+        }
+
+        Map<Integer, List<BlockPos>> build() {
+            var result = new HashMap<Integer, List<BlockPos>>();
+            this.tiles.forEach((tile, pos) -> result.computeIfAbsent((int) (tile >>> 32),
+                    ignored -> new ArrayList<>()).add(pos));
+            result.replaceAll((parcel, positions) -> List.copyOf(positions));
+            return Map.copyOf(result);
+        }
     }
 
     List<GensokyoMapData.Anchor> anchors() {
@@ -245,6 +305,10 @@ final class GensokyoFarmlands {
 
     List<GensokyoFarmField> farmFields() {
         return farmFields;
+    }
+
+    List<BlockPos> fieldWorkAreas(int parcel) {
+        return this.fieldWorkAreas.getOrDefault(parcel, List.of());
     }
 
     private Block cropsForParcel(int parcel) {
@@ -314,11 +378,16 @@ final class GensokyoFarmlands {
         int bx = chunk.getPos().getMinBlockX(), bz = chunk.getPos().getMinBlockZ();
         var p = new BlockPos.MutableBlockPos();
         boolean changed = false;
+        boolean hasGrass = false;
         for (int dz = 0; dz < 16; dz++)
             for (int dx = 0; dx < 16; dx++) {
                 int x = bx + dx, z = bz + dz, i = index(x, z);
-                if (i < 0 || kinds[i] == 0)
+                if (i < 0) continue;
+                if (kinds[i] == 0) {
+                    if (surfaceGaps.get(i))
+                        changed |= margins.grassOverGap(chunk, p.set(x, map.heightAt(x, z), z), i, map.surfaceStateAt(x, z));
                     continue;
+                }
                 int kind = kinds[i], y = grades[i], old = map.heightAt(x, z);
                 changed = true;
                 if (kind == 7) {
@@ -344,12 +413,14 @@ final class GensokyoFarmlands {
                     put(chunk, p, x, y, z, RDBlocks.PADDY_FIELD.asBlock().defaultBlockState());
                     put(chunk, p, x, y + 1, z, crops[parcels[i]]);
                 } else {
-                    long hash = mix(((long) (x >> 2) << 32) ^ (z >> 2));
-                    Block ground = kind == 3 ? (Math.floorMod(hash, 13) == 0 ? Blocks.COBBLESTONE : Math.floorMod(hash, 5) == 0 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH)
-                            : kind == 6 ? (Math.floorMod(hash, 7) == 0 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK) : Blocks.GRASS_BLOCK;
+                    Block ground = margins.ground(i, x, z);
                     put(chunk, p, x, y, z, ground.defaultBlockState());
+                    hasGrass |= kind == 5;
                 }
             }
+        // Finish grading before planting: later columns would otherwise erase branches.
+        if (hasGrass && index(bx, bz) >= 0 && index(bx + 15, bz + 15) >= 0)
+            margins.decorate(chunk, index(bx, bz), orchardChunks.contains(chunk.getPos().pack()));
         if (changed)
             GensokyoStructureChunkState.mark(chunk, MARKER);
     }
@@ -385,6 +456,11 @@ final class GensokyoFarmlands {
         return result;
     }
 
+    /** Former fields under meadows and farm yards keep their seed weight without adding jobs. */
+    static boolean allocationColumn(int kind, int parcel) {
+        return kind == 1 || (kind == 5 || kind == 6) && parcel > 0;
+    }
+
     private static int boundary(List<Integer> order, int[] areas, double target) {
         long sum = 0;
         double error = target;
@@ -400,7 +476,13 @@ final class GensokyoFarmlands {
         return result;
     }
 
-    private static BlockState[] allocate(long seed, int[] areas) {
+    static long sowingGroup(long seed, int x, int z) {
+        int u = Math.floorDiv(x + z / 4 + (int) (seed & 63), 116);
+        int v = Math.floorDiv(z - x / 5 + (int) (seed >>> 6 & 63), 93);
+        return mix(seed ^ mix(((long) u << 32) ^ v) ^ 0x616765L);
+    }
+
+    private BlockState[] allocate(long seed, int[] areas, int[] centers) {
         CropBlockBundle.Entry[] mod = {RDCropBlocks.CHILL, RDCropBlocks.CUCUMBER, RDCropBlocks.GRAPE, RDCropBlocks.ONION, RDCropBlocks.RED_BEANS, RDCropBlocks.TOMATO,
                 RDCropBlocks.TOON, RDCropBlocks.WHITE_RADISH, RDCropBlocks.SWEET_POTATO, RDCropBlocks.BROCCOLI, RDCropBlocks.SOY_BEANS};
         Block[] vanilla = {Blocks.WHEAT, Blocks.CARROTS, Blocks.POTATOES, Blocks.BEETROOTS};
@@ -408,7 +490,11 @@ final class GensokyoFarmlands {
         var category = categories(seed, areas);
         for (int i = 1; i < areas.length; i++)
             if (areas[i] > 0) {
-                long hash = mix(seed ^ mix(i) ^ 0x63726f70L), age = mix(seed ^ mix(i) ^ 0x616765L);
+                long hash = mix(seed ^ mix(i) ^ 0x63726f70L);
+                // Keep each saved household's crop species. Neighbouring farms mature in
+                // the same sowing season instead of rolling a different age per parcel.
+                int center = centers[i];
+                long age = center < 0 ? 0 : sowingGroup(seed, x0 + center % width, z0 + center / width);
                 Block block = switch (category[i]) {
                     case 0 -> RDCropBlocks.RICE.getCropBlock().asBlock();
                     case 1 -> mod[(int) Long.remainderUnsigned(hash, mod.length)].getCropBlock().asBlock();

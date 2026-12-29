@@ -19020,6 +19020,24 @@
         ]
       }
     },
+    "reverie_dreams:boundary_statue": {
+      "defaults": {
+        "facing": "north",
+        "lit": "false"
+      },
+      "properties": {
+        "facing": [
+          "east",
+          "north",
+          "south",
+          "west"
+        ],
+        "lit": [
+          "false",
+          "true"
+        ]
+      }
+    },
     "reverie_dreams:brewing_barrel": {
       "defaults": {
         "facing": "north"
@@ -27652,6 +27670,8 @@
     "reverie_dreams:taiko_bridge_approach": {
       "defaults": {
         "facing": "north",
+        "left_joined": "false",
+        "right_joined": "false",
         "waterlogged": "false"
       },
       "properties": {
@@ -27660,6 +27680,14 @@
           "north",
           "south",
           "west"
+        ],
+        "left_joined": [
+          "false",
+          "true"
+        ],
+        "right_joined": [
+          "false",
+          "true"
         ],
         "waterlogged": [
           "false",
@@ -27670,6 +27698,8 @@
     "reverie_dreams:taiko_bridge_crown": {
       "defaults": {
         "facing": "north",
+        "left_joined": "false",
+        "right_joined": "false",
         "waterlogged": "false"
       },
       "properties": {
@@ -27678,6 +27708,14 @@
           "north",
           "south",
           "west"
+        ],
+        "left_joined": [
+          "false",
+          "true"
+        ],
+        "right_joined": [
+          "false",
+          "true"
         ],
         "waterlogged": [
           "false",
@@ -27688,6 +27726,8 @@
     "reverie_dreams:taiko_bridge_rise": {
       "defaults": {
         "facing": "north",
+        "left_joined": "false",
+        "right_joined": "false",
         "waterlogged": "false"
       },
       "properties": {
@@ -27696,6 +27736,14 @@
           "north",
           "south",
           "west"
+        ],
+        "left_joined": [
+          "false",
+          "true"
+        ],
+        "right_joined": [
+          "false",
+          "true"
         ],
         "waterlogged": [
           "false",

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "minecraft:copper_block",
+    "F": "minecraft:blast_furnace",
+    "I": "minecraft:iron_block",
+    "P": "reverie_dreams:lander_plans"
+  },
+  "pattern": [
+    " I ",
+    "IPI",
+    "CFC"
+  ],
+  "result": {
+    "id": "reverie_dreams:lunar_lander"
+  }
+}

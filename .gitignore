@@ -80,6 +80,8 @@ artwork/
 .artwork/
 bullet/
 effect/
+# Java 的状态效果包属于工程源码
+!**/src/*/java/**/effect/
 
 # 明文皮肤归档（仅供本地重加密/参考，不进入发布与仓库）
 /common/src/main/plaintext-skins/

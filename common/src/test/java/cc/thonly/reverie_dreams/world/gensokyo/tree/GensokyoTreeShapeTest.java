@@ -25,18 +25,41 @@ class GensokyoTreeShapeTest {
     @ParameterizedTest
     @EnumSource(GensokyoTreeProfile.class)
     void allProfilesHaveConnectedWoodAndSupportedLeavesAtTheAdvertisedTotalHeight(GensokyoTreeProfile profile) {
+        checkGeometry(profile.settings(), false);
+    }
+
+    @Test
+    void naturalStandsKeepConnectedCrownsAndWalkableGround() {
+        var variants = new HashSet<GensokyoTreeShape.Settings>();
+        for (var forest : new GensokyoForestType[]{GensokyoForestType.FOREST, GensokyoForestType.MAGIC_FOREST,
+                GensokyoForestType.MAPLE_FOREST}) {
+            for (var mix : forest.mix()) {
+                var base = mix.profile().settings();
+                for (double roll : new double[]{0, 0.25, 0.9}) {
+                    var grown = GensokyoForestGrowth.grow(forest.biomeId(), base, 0.5, roll);
+                    assertEquals(base.species(), grown.species());
+                    if (!base.equals(grown)) variants.add(grown);
+                }
+            }
+        }
+        assertTrue(variants.stream().anyMatch(s -> s.maxHeight() == 40));
+        variants.forEach(settings -> checkGeometry(settings, true));
+    }
+
+    private void checkGeometry(GensokyoTreeShape.Settings settings, boolean natural) {
         Set<Integer> sampledHeights = new HashSet<>();
         for (long seed = 0; seed < 64; seed++) {
-            var tree = GensokyoTreeShape.create(profile.settings(), new Random(seed * 104729));
+            var random = new Random(seed * 104729);
+            var tree = natural ? GensokyoTreeShape.natural(settings, random) : GensokyoTreeShape.create(settings, random);
             sampledHeights.add(tree.height());
-            assertTrue(tree.height() >= profile.settings().minHeight() && tree.height() <= profile.settings().maxHeight());
+            assertTrue(tree.height() >= settings.minHeight() && tree.height() <= settings.maxHeight());
             assertEquals(tree.height(), tree.voxels().stream().mapToInt(v -> v.point().y()).max().orElseThrow() + 1);
             Map<GensokyoTreeShape.Point, GensokyoTreeShape.Voxel> voxels = new HashMap<>();
             for (var voxel : tree.voxels()) {
                 assertNull(voxels.put(voxel.point(), voxel), "No overlapping output positions");
                 assertTrue(voxel.point().y() >= 0 && voxel.point().y() < tree.height());
                 assertTrue(Math.abs(voxel.point().x()) <= 14 && Math.abs(voxel.point().z()) <= 14,
-                        () -> "Footprint exceeded: " + profile + " / " + tree.form() + " / " + voxel.point());
+                        () -> "Footprint exceeded: " + settings + " / " + tree.form() + " / " + voxel.point());
                 assertTrue(voxel.log() || voxel.point().y() >= 4, "Keep the ground walkable");
             }
             Set<GensokyoTreeShape.Point> wood = new HashSet<>();
@@ -71,7 +94,7 @@ class GensokyoTreeShapeTest {
                 }
             }
         }
-        assertTrue(sampledHeights.size() >= Math.min(4, profile.settings().maxHeight() - profile.settings().minHeight() + 1),
+        assertTrue(sampledHeights.size() >= Math.min(4, settings.maxHeight() - settings.minHeight() + 1),
                 "Individuals should visibly vary");
     }
 

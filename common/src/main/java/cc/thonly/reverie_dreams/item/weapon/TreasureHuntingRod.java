@@ -95,7 +95,7 @@ public class TreasureHuntingRod extends SwordItem {
         this.performScan(world, player);
 
         if (!player.hasInfiniteMaterials()) {
-            stack.hurtWithoutBreaking(1, player);
+            stack.hurtAndBreak(1, player, hand);
         }
         cooldown.addCooldown(stack, COOLDOWN_TICKS);
         return InteractionResult.SUCCESS_SERVER;

@@ -1,0 +1,175 @@
+{
+  "actors_version": 1,
+  "content_sha256": "610d8e5c2d5a366101177cbd441b9f9ff67ae45baac43d4d1835e02742a648ed",
+  "content_version": 5,
+  "function_points": [
+    {
+      "id": "entrance",
+      "pos": [
+        11,
+        9,
+        18
+      ]
+    },
+    {
+      "id": "switch",
+      "pos": [
+        18,
+        10,
+        17
+      ]
+    },
+    {
+      "id": "intake",
+      "pos": [
+        22,
+        2,
+        24
+      ]
+    },
+    {
+      "id": "press",
+      "pos": [
+        6,
+        9,
+        11
+      ]
+    },
+    {
+      "id": "axle",
+      "pos": [
+        23,
+        8,
+        24
+      ]
+    },
+    {
+      "id": "accumulator",
+      "pos": [
+        19,
+        37,
+        10
+      ]
+    },
+    {
+      "id": "lab_stairs",
+      "pos": [
+        10,
+        9,
+        13
+      ]
+    },
+    {
+      "id": "arm",
+      "pos": [
+        4,
+        4,
+        8
+      ]
+    },
+    {
+      "id": "range",
+      "pos": [
+        15,
+        4,
+        13
+      ]
+    },
+    {
+      "id": "cloak",
+      "pos": [
+        25,
+        4,
+        9
+      ]
+    },
+    {
+      "id": "scan",
+      "pos": [
+        22,
+        2,
+        6
+      ]
+    },
+    {
+      "id": "research",
+      "pos": [
+        15,
+        3,
+        5
+      ]
+    },
+    {
+      "id": "post/rotor",
+      "pos": [
+        21,
+        9,
+        15
+      ]
+    },
+    {
+      "id": "post/boiler",
+      "pos": [
+        18,
+        9,
+        8
+      ]
+    },
+    {
+      "id": "post/press",
+      "pos": [
+        6,
+        9,
+        10
+      ]
+    },
+    {
+      "id": "post/winder",
+      "pos": [
+        14,
+        9,
+        8
+      ]
+    },
+    {
+      "id": "post/fitter",
+      "pos": [
+        6,
+        9,
+        15
+      ]
+    },
+    {
+      "id": "post/mill_gate",
+      "pos": [
+        11,
+        9,
+        19
+      ]
+    },
+    {
+      "id": "post/inspector",
+      "pos": [
+        26,
+        9,
+        14
+      ]
+    },
+    {
+      "id": "post/spares",
+      "pos": [
+        15,
+        9,
+        16
+      ]
+    }
+  ],
+  "size": [
+    32,
+    39,
+    27
+  ],
+  "source_sha256": "e6ff9a8109501505d78b1ddea5b0e02f17d9f336b768c710ce382adce89e77da",
+  "template_sha256": "7e82b5d767d8cf38b60381692be8d32070450c61547384dd1af4c338aa51b3d2",
+  "version": 1
+}

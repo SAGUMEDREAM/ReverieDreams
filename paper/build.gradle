@@ -38,6 +38,7 @@ def sharedAssetManifests = fileTree('src/main/craftengine') {
 def sharedAssets = sharedAssetManifests.files.sort().collect { new JsonSlurper().parse(it) }
 def sharedAssetPaths = sharedAssets.collectMany { it.models ?: [] }.unique()
 def sharedSourceModelPaths = sharedAssets.collectMany { it.source_models ?: [] }.unique()
+def sharedAtlasPaths = sharedAssets.collectMany { it.atlases ?: [] }.unique()
 def sharedTexturePaths = sharedAssets.collectMany { it.textures ?: [] }.unique()
 def sharedTextureMetaPaths = sharedTexturePaths.collect { "${it}.mcmeta" }.findAll {
     rootProject.file("common/src/main/resources/${it}").isFile()
@@ -59,7 +60,7 @@ def preparePack = tasks.register('prepareCraftEnginePack', Sync) {
         into('resourcepack')
     }
     from(rootProject.file('common/src/main/resources')) {
-        include(sharedTexturePaths + sharedTextureMetaPaths + sharedSoundPaths)
+        include(sharedTexturePaths + sharedTextureMetaPaths + sharedSoundPaths + sharedAtlasPaths)
         into('resourcepack')
     }
     if (!sharedSourceModelPaths.isEmpty()) {
@@ -74,6 +75,11 @@ def preparePack = tasks.register('prepareCraftEnginePack', Sync) {
         sharedAssetPaths.each { path ->
             if (!rootProject.file("common/src/generated/resources/${path}").isFile()) {
                 throw new GradleException("Missing CraftEngine model: ${path}")
+            }
+        }
+        sharedAtlasPaths.each { path ->
+            if (!rootProject.file("common/src/main/resources/${path}").isFile()) {
+                throw new GradleException("Missing CraftEngine atlas: ${path}")
             }
         }
         sharedTexturePaths.each { path ->
@@ -114,8 +120,14 @@ tasks.named('test', Test) {
     dependsOn(preparePack)
     inputs.dir(layout.buildDirectory.dir("craftengine/${packName}"))
     systemProperty 'craftengine.packDirectory', layout.buildDirectory.dir("craftengine/${packName}").get().asFile.absolutePath
-    systemProperty 'mod.recipeDirectory', rootProject.file('common/src/generated/resources/data/reverie_dreams/recipe').absolutePath
-    inputs.files(rootProject.file('common/src/generated/resources/data/reverie_dreams/recipe').listFiles())
+    systemProperty 'mod.sourceDirectory', rootProject.file('common/src').absolutePath
+    ['main', 'generated'].each { tree ->
+        inputs.files(rootProject.fileTree("common/src/${tree}/resources/data") {
+            include '*/recipe/**/*.json', 'reverie_dreams/danmaku_recipe/**/*.json',
+                    'reverie_dreams/danmaku_shape_draw_recipe/**/*.json', 'reverie_dreams/barrel_recipe/**/*.json',
+                    'reverie_dreams/kitchen_recipe/**/*.json', 'reverie_dreams/gensokyo_altar_recipe/**/*.json'
+        })
+    }
 }
 
 def packZip = tasks.register('zipCraftEnginePack', Zip) {
@@ -133,21 +145,21 @@ tasks.named('assemble') {
     dependsOn(packZip)
 }
 
+def ceRuntime = file(providers.gradleProperty('craft_engine_runtime_jar').orElse("run/plugins/craft-engine-paper-plugin-${craft_engine_version}.jar").get())
+def ceProxy = file(providers.gradleProperty('craft_engine_proxy_jar').orElse('run/plugins/CraftEngine/libs/net/momirealms/craft-engine-bukkit-proxy/20260830_2307/craft-engine-bukkit-proxy-20260830_2307.jar').get())
+
 dependencies {
     compileOnly "io.papermc.paper:paper-api:${paper_api_version}"
     // Controllers expose shaded NBT in this exact distribution; published Maven
     // API jars use different descriptors and cannot override its persistence ABI.
-    compileOnly files(providers.gradleProperty('craft_engine_runtime_jar').orElse("run/plugins/craft-engine-paper-plugin-${craft_engine_version}.jar"))
-    compileOnly files('run/plugins/CraftEngine/libs/net/momirealms/craft-engine-bukkit-proxy/20260830_2307/craft-engine-bukkit-proxy-20260830_2307.jar')
+    compileOnly files(ceRuntime, ceProxy)
     testImplementation "io.papermc.paper:paper-api:${paper_api_version}"
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
 }
 
-def ceRuntime = file(providers.gradleProperty('craft_engine_runtime_jar').orElse("run/plugins/craft-engine-paper-plugin-${craft_engine_version}.jar").get())
 def ceRuntimeLock = new Properties()
 file('gradle.properties').withInputStream { ceRuntimeLock.load(it) }
-def ceProxy = file('run/plugins/CraftEngine/libs/net/momirealms/craft-engine-bukkit-proxy/20260830_2307/craft-engine-bukkit-proxy-20260830_2307.jar')
 tasks.withType(JavaCompile).matching { it.name in ['compileJava', 'compileIntegrationTestJava', 'compileTestJava'] }.configureEach {
     inputs.files(ceRuntime, ceProxy, file('gradle.properties'))
     doFirst {
@@ -201,6 +213,17 @@ tasks {
     }
 
     processResources {
+        // Only explicitly bundled PNGs may be bound to a mannequin profile.
+        from('src/main/craftengine/npc-shared-assets.json') { into('migration') }
+        // Share the actual datagen rows. The Paper domain selects IDs, never a second copy of the costs.
+        ['generated', 'main'].each { tree ->
+            from(rootProject.file("common/src/${tree}/resources")) {
+                include 'data/reverie_dreams/danmaku_recipe/**/*.json',
+                        'data/reverie_dreams/danmaku_shape_draw_recipe/**/*.json'
+                into 'migration'
+                duplicatesStrategy = DuplicatesStrategy.FAIL
+            }
+        }
         def props = [
                 version: project.version,
                 description: project.description

@@ -250,7 +250,7 @@ final class OldCapitalTownHouses {
             boolean alongX=z==1 || z==REAR+1;
             if (cornerPost) for (int y=1;y<8;y++) if (y!=4) b.set(x,y,z,Blocks.STRIPPED_MANGROVE_LOG);
             if (!cornerPost) rail(x,5,z,Blocks.DARK_OAK_FENCE,alongX,true,true,1);
-            b.set(x,8,z,OldCapitalRoofs.uphill(RDBlocks.KAWARA_TILES.asBlock().defaultBlockState(),
+            b.set(x,8,z,OldCapitalRoofs.uphill(Blocks.DEEPSLATE_TILES.defaultBlockState(),
                     z==1 ? Direction.SOUTH : z==REAR+1 ? Direction.NORTH : x==0 ? Direction.EAST : Direction.WEST));
         }
         lip(7);
@@ -268,7 +268,7 @@ final class OldCapitalTownHouses {
                     .setValue(BlockStateProperties.NORTH,true).setValue(BlockStateProperties.SOUTH,true));
         }
         for (int x=0;x<width;x++) for (int z=1;z<=REAR+1;z++) if (x==0 || x==width-1 || z==1 || z==REAR+1)
-            b.set(x,4,z,OldCapitalRoofs.uphill(RDBlocks.KAWARA_TILES.asBlock().defaultBlockState(),
+            b.set(x,4,z,OldCapitalRoofs.uphill(Blocks.DEEPSLATE_TILES.defaultBlockState(),
                     z==1 ? Direction.SOUTH : z==REAR+1 ? Direction.NORTH : x==0 ? Direction.EAST : Direction.WEST));
         lip(3);
         for (int x:new int[]{3,7}) lamp(x,3,1);
@@ -277,7 +277,7 @@ final class OldCapitalTownHouses {
     }
 
     private void lip(int y) {
-        for (int x=0;x<width;x++) b.set(x,y,0,OldCapitalRoofs.uphill(RDBlocks.KAWARA_TILES_SLAB.asBlock().defaultBlockState()
+        for (int x=0;x<width;x++) b.set(x,y,0,OldCapitalRoofs.uphill(Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState()
                 .setValue(SlabBlock.TYPE,SlabType.TOP),Direction.SOUTH));
     }
 
@@ -294,8 +294,8 @@ final class OldCapitalTownHouses {
     }
 
     private void tiledCanopy() {
-        for (int x=0;x<width;x++) b.set(x,4,1,RDBlocks.KAWARA_TILES_STAIRS.asBlock().defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH));
-        for (int x=0;x<width;x++) b.set(x,4,0,OldCapitalRoofs.uphill(RDBlocks.KAWARA_TILES_SLAB.asBlock().defaultBlockState(),Direction.SOUTH));
+        for (int x=0;x<width;x++) b.set(x,4,1,Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH));
+        for (int x=0;x<width;x++) b.set(x,4,0,OldCapitalRoofs.uphill(Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState(),Direction.SOUTH));
     }
 
     private void boardCanopy() {
@@ -389,7 +389,7 @@ final class OldCapitalTownHouses {
     }
 
     private void tile(int x,int y,int z,boolean full,Direction up) {
-        b.set(x,y,z,OldCapitalRoofs.uphill((full ? RDBlocks.KAWARA_TILES : RDBlocks.KAWARA_TILES_SLAB).asBlock().defaultBlockState(),up));
+        b.set(x,y,z,OldCapitalRoofs.uphill((full ? Blocks.DEEPSLATE_TILES : Blocks.DEEPSLATE_TILE_SLAB).defaultBlockState(),up));
     }
 
     private static BlockState beam(Direction.Axis axis) {

@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.world.dream;
 
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -33,7 +34,10 @@ public final class DreamChestLoot {
     public static final ResourceKey<LootTable> SANCTUARY = key("sanctuary_reward");
     public static final ResourceKey<LootTable> NIGHTMARE = key("nightmare_reward");
     public static final ResourceKey<LootTable> NIGHTMARE_ALCOVE = key("nightmare_alcove_reward");
-    public static final List<ResourceKey<LootTable>> TABLES = List.of(SUPPLY, CRYSTAL, GARDEN, ARCHIVE, ARCHIVE_ALCOVE, SANCTUARY, NIGHTMARE, NIGHTMARE_ALCOVE);
+    public static final ResourceKey<LootTable> INVERTED_SHRINE = key("inverted_shrine");
+    public static final ResourceKey<LootTable> ENDLESS_GALLERY = key("endless_gallery");
+    public static final List<ResourceKey<LootTable>> TABLES = List.of(SUPPLY, CRYSTAL, GARDEN, ARCHIVE,
+            ARCHIVE_ALCOVE, SANCTUARY, NIGHTMARE, NIGHTMARE_ALCOVE, INVERTED_SHRINE, ENDLESS_GALLERY);
 
     private static ResourceKey<LootTable> key(String name) {
         return ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("reverie_dreams", "chest/dream/" + name));
@@ -53,6 +57,12 @@ public final class DreamChestLoot {
     }
 
     public static void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output, HolderLookup.Provider registries) {
+        output.accept(INVERTED_SHRINE, reward(3, 5)
+                .withPool(once().add(LootItem.lootTableItem(RDItems.DREAM_MIRROR)))
+                .withPool(once().add(stack(Items.PHANTOM_MEMBRANE, 1, 2, 1))));
+        output.accept(ENDLESS_GALLERY, reward(3, 5)
+                .withPool(once().add(LootItem.lootTableItem(RDItems.DREAM_SPOOL)))
+                .withPool(once().add(stack(RDBlocks.DREAM_STONE_BRICK.block().asItem(), 4, 8, 1))));
         output.accept(NIGHTMARE, reward(3, 5)
                 .withPool(once().add(stack(RDItems.NIGHTMARE_CRYSTAL, 2, 2, 1)))
                 .withPool(once().add(stack(Items.AMETHYST_SHARD, 2, 2, 1))));

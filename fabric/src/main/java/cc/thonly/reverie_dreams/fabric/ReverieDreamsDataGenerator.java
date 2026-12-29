@@ -10,6 +10,7 @@ import cc.thonly.reverie_dreams.registry.content.variant.RDPigVariants;
 import cc.thonly.reverie_dreams.registry.content.villager.RDTradeSets;
 import cc.thonly.reverie_dreams.registry.content.villager.RDVillagerTrades;
 import cc.thonly.reverie_dreams.world.dimension.*;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest;
 import cc.thonly.reverie_dreams.world.gen.*;
 import lombok.extern.slf4j.Slf4j;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
@@ -41,6 +42,7 @@ public class ReverieDreamsDataGenerator implements DataGeneratorEntrypoint {
         for (String locale : java.util.List.of("en_us", "zh_tw", "ja_jp")) {
             outputs.add(pack, (output, lookup) -> new cc.thonly.reverie_dreams.fabric.datagen.LocalizedLangProvider(output, lookup, locale));
         }
+        outputs.add(pack, DialogFontProvider::new);
         outputs.add(pack, RibbonSlotProvider::new);
         outputs.add(pack, ItemTagProvider::new);
         outputs.add(pack, BlockTagProvider::new);
@@ -81,6 +83,8 @@ public class ReverieDreamsDataGenerator implements DataGeneratorEntrypoint {
         outputs.add(pack, GensokyoLandmarkProvider::new);
         outputs.add(pack, output -> new ResidentPrototypeProvider(output));
         outputs.add(pack, ResidentCharactersProvider::new);
+        for (var request : SettlementRequest.values())
+            outputs.add(pack, output -> new SettlementRequestProvider(output, request));
         outputs.add(pack, output -> new ResidentPrototypeProvider(output, ResidentPrototypeProvider.GUIDE));
         outputs.add(pack, output -> new ResidentPrototypeProvider(output, ResidentPrototypeProvider.RECORDER));
         outputs.add(pack, output -> new ResidentPrototypeProvider(output, ResidentPrototypeProvider.STORY_HOST));

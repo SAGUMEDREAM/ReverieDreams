@@ -21,6 +21,7 @@ final class JapaneseShrineModels {
                 RDJapaneseShrineBlocks.SAISEN_BAKO,
                 RDJapaneseShrineBlocks.OMIKUJI_RACK,
                 RDJapaneseShrineBlocks.JIZO_STATUE,
+                RDJapaneseShrineBlocks.BOUNDARY_STATUE,
                 RDJapaneseShrineBlocks.YUKIMI_LANTERN,
                 RDJapaneseShrineBlocks.HOKORA)) {
             var block = entry.asBlock();

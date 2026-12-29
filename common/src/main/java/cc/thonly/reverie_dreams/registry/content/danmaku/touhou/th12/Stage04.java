@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12;
 import cc.thonly.reverie_dreams.data.danmaku.spellcard.KeyframeRange;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuEmitter;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
+import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
@@ -87,28 +88,30 @@ final class Stage04 {
         return timeline(shots, 2700);
     }
 
-    // BossCard4_at creates two paired spirals every frame for 20 frames; Hard also fires a second
-    // copy at 1.5x distance. Every fifth cast aims the base angle at the player.
+    // Two opposing spirals in the plane facing the player. The red current lifts as the faster white
+    // current drops. Count in server ticks so a new wave cannot overtake its own last pair.
     private static DanmakuPattern sinkerGhost(boolean hard) {
         var shots = new ArrayList<DanmakuEmitter>();
-        var inner = shot(BULLET, 0.02f, RED, 130, MotionSegment.accelerate(ticks(100), 0.010f));
-        var outer = shot(BULLET, 0.02f, WHITE, 130, MotionSegment.accelerate(ticks(100), 0.015f));
-        int start = 150;
-        int interval = hard ? 60 : 80;
-        for (int wave = 0; start < 2500; wave++, start += interval) {
-            boolean aimed = (wave % 5) == 0;
-            var emitter = fire(EmitShape.fan(2, 18f), inner, start, 20, 3)
-                    .withRanges(KeyframeRange.empty(0f, 0f), KeyframeRange.empty(aimed ? 0f : 20f,
-                            aimed ? 1080f : 1100f));
-            shots.add(emitter);
-            var second = fire(EmitShape.fan(2, 18f), outer, start, 20, 3)
-                    .withRanges(KeyframeRange.empty(0f, 0f), KeyframeRange.empty(aimed ? 0f : 20f,
-                            aimed ? 1080f : 1100f));
-            if (hard) {
-                second = second.withOffset(new Vec3(0, 0.6, 0));
+        var red = shot(BULLET, .10f, RED, 88, MotionSegment.accelerate(8, .012f), MotionSegment.linear(34));
+        var white = shot(BULLET, .12f, WHITE, 82, MotionSegment.accelerate(8, .015f), MotionSegment.linear(34));
+        var pair = EmitShape.fan(2, 18);
+        int interval = hard ? 38 : 46;
+        for (int wave = 0, start = 50; start < 830; wave++, start += interval) {
+            double turn = (wave % 2 == 0 ? 1 : -1) * Math.PI / 4;
+            for (int i = 0; i < 8; i++) {
+                int at = start + 3 * i;
+                double x = Math.cos(i * turn) * 2.6;
+                double y = Math.sin(i * turn) * .8;
+                shots.add(DanmakuEmitter.of(pair, red).withTiming(at, 0, 1)
+                        .withAim(EmitAim.SOURCE_FACING, 0, 0).withOffset(new Vec3(x, .4 + y, 0)));
+                shots.add(DanmakuEmitter.of(pair, white).withTiming(at + 1, 0, 1)
+                        .withAim(EmitAim.SOURCE_FACING, 0, 0).withOffset(new Vec3(-x, (hard ? .9 : .4) - y, 0)));
             }
-            shots.add(second);
-            interval = Math.max(1, interval - 12);
+            if (wave % 5 == 0) {
+                shots.add(DanmakuEmitter.of(EmitShape.fan(hard ? 5 : 3, hard ? 54 : 30), white)
+                        .withTiming(start + 23, 0, 1).withAim(EmitAim.TARGET, 0, 0));
+            }
+            interval = Math.max(hard ? 25 : 30, interval - 2);
         }
         return timeline(shots, 2640);
     }

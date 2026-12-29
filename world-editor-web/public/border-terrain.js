@@ -21,6 +21,23 @@ function fbm(x, z) {
   }
   return sum / total;
 }
+// Mirror the Higan cover rules in GensokyoBorderTerrain.
+function higanGrassAt(x, z, outside) {
+  if (outside >= 32) return false;
+  const clearing = noise((.8 * x + .6 * z) / 21 + 27, (.8 * z - .6 * x) / 14 - 11);
+  const tufts = noise((x - .45 * z) / 5.5 - 7, (z + .45 * x) / 6.8 + 43);
+  const cover = .07 + .88 * smooth((.60 * clearing + .40 * tufts + .05) / .42);
+  return (hash(z + 809, x - 251) + 1) * .5 < cover * (1 - smooth(outside / 32));
+}
+function spiderLilyAt(x, z, flowerAboveSea) {
+  const u = x + 10 * noise(x / 26 + 47, z / 26 - 41);
+  const v = z + 10 * noise(x / 24 - 16, z / 24 - 76);
+  const drift = noise((u + .55 * v) / 33 + 17, (v - .55 * u) / 56 - 21);
+  const clump = noise((.8 * u - .6 * v) / 11 - 63, (.6 * u + .8 * v) / 7 + 19);
+  const fringe = noise(x / 3.1 + 8, z / 3.1 - 39);
+  const bank = smooth((28.5 - flowerAboveSea) / 5.5);
+  return .48 * drift + .34 * clump + .18 * fringe + .13 * hash(x + 83, z - 127) > .13 - .365 * bank;
+}
 function riverHash(x, z, salt) {
   let v = BigInt.asUintN(64, BigInt(x) * 341873128712n ^ BigInt(z) * 132897987541n ^ salt);
   v = BigInt.asUintN(64, (v ^ v >> 30n) * 0xbf58476d1ce4e5b9n);
@@ -172,10 +189,13 @@ export function createBorderTerrain(map, heights, surfaces, biomes, settings) {
         if (d === 0 && red) flower = edgeSurface;
         else if (d > 0 && (hash(x, z) + 1) * .5 < density * coverage)
           flower = hash(z + 71, x - 37) < -.76 ? 'minecraft:red_tulip' : 'minecraft:poppy';
-        const dirt = noise(x / 6 + 17, z / 6) * 6 + hash(z, x) * 3;
-        const top = flower && d < 9 + dirt ? 'minecraft:dirt' : 'minecraft:grass_block';
         const groundY = Math.round(terrain);
-        return { groundY, waterY: -2147483648, surface: top, biome: 'minecraft:plains',
+        const flowerAboveSea = groundY + 1 - sea;
+        if (flower && flowerAboveSea > 23) {
+          if (higanGrassAt(x, z, d)) flower = 'minecraft:short_grass';
+          else if (spiderLilyAt(x, z, flowerAboveSea)) flower = 'reverie_dreams:red_spider_lily';
+        }
+        return { groundY, waterY: -2147483648, surface: 'minecraft:grass_block', biome: 'minecraft:plains',
           flower, visibleY: groundY + (flower ? 1 : 0), water: false };
       }
     }

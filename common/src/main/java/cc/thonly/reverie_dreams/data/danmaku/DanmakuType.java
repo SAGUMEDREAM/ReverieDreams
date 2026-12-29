@@ -161,7 +161,6 @@ public class DanmakuType implements SerializableProvider<DanmakuType>, RegistryE
                             .component(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), this.createDanmakuProperties())
                             .component(DataComponents.USE_COOLDOWN, new UseCooldown(this.cooldownSeconds(), Optional.of(Identifier.parse(UUID.randomUUID().toString()))))
                             .durability(this.durability)
-                            .repairable(RDItemTags.POWER_BLOCK)
                             .component(DataComponents.DYED_COLOR, new DyedItemColor(14606046))
                             .component(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, new ReferenceLinkedOpenHashSet<>(List.of(DataComponents.DYED_COLOR))))
                             .repairable(RDItemTags.DANMAKU_REPAIR_ACCEPTABLE_ITEM));

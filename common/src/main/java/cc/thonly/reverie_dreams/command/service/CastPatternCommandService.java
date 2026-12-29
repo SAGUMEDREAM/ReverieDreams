@@ -2,7 +2,6 @@ package cc.thonly.reverie_dreams.command.service;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.command.CommandService;
-import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.runtime.DanmakuPatternRuntime;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.util.command.PermissionPredicates;
@@ -14,7 +13,6 @@ import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class CastPatternCommandService implements CommandService {
@@ -31,12 +29,10 @@ public final class CastPatternCommandService implements CommandService {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = source.getPlayerOrException();
         Identifier id = IdentifierArgument.getId(context, "id");
-        DanmakuPattern pattern = BuiltInRegistryProviders.DANMAKU_PATTERN.findValue(id).orElse(null);
-        if (pattern == null) {
+        if (DanmakuPatternRuntime.cast(player.level(), player, id) == null) {
             source.sendFailure(Component.literal("Invalid danmaku pattern id."));
             return 0;
         }
-        DanmakuPatternRuntime.startFromView((ServerLevel) player.level(), player, pattern);
         return 1;
     }
 }

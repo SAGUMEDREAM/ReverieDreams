@@ -1,19 +1,117 @@
 {
-  "variants": {
-    "facing=east": {
-      "model": "reverie_dreams:block/set2/taiko_bridge_rise",
-      "y": 90
+  "multipart": [
+    {
+      "apply": {
+        "model": "reverie_dreams:block/set2/taiko_bridge_rise_deck"
+      },
+      "when": {
+        "facing": "north"
+      }
     },
-    "facing=north": {
-      "model": "reverie_dreams:block/set2/taiko_bridge_rise"
+    {
+      "apply": {
+        "model": "reverie_dreams:block/set2/taiko_bridge_rise_left"
+      },
+      "when": {
+        "facing": "north",
+        "left_joined": "false"
+      }
     },
-    "facing=south": {
-      "model": "reverie_dreams:block/set2/taiko_bridge_rise",
-      "y": 180
+    {
+      "apply": {
+        "model": "reverie_dreams:block/set2/taiko_bridge_rise_right"
+      },
+      "when": {
+        "facing": "north",
+        "right_joined": "false"
+      }
     },
-    "facing=west": {
-      "model": "reverie_dreams:block/set2/taiko_bridge_rise",
-      "y": 270
+    {
+      "apply": {
+        "model": "reverie_dreams:block/set2/taiko_bridge_rise_deck",
+        "y": 90
+      },
+      "when": {
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "reverie_dreams:block/set2/taiko_bridge_rise_left",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "left_joined": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "reverie_dreams:block/set2/taiko_bridge_rise_right",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "right_joined": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "reverie_dreams:block/set2/taiko_bridge_rise_deck",
+        "y": 180
+      },
+      "when": {
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "reverie_dreams:block/set2/taiko_bridge_rise_left",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "left_joined": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "reverie_dreams:block/set2/taiko_bridge_rise_right",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "right_joined": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "reverie_dreams:block/set2/taiko_bridge_rise_deck",
+        "y": 270
+      },
+      "when": {
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "reverie_dreams:block/set2/taiko_bridge_rise_left",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "left_joined": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "reverie_dreams:block/set2/taiko_bridge_rise_right",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "right_joined": "false"
+      }
     }
-  }
+  ]
 }

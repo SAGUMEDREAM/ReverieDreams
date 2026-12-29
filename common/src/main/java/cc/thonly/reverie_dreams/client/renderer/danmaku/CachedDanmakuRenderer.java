@@ -19,14 +19,16 @@ public final class CachedDanmakuRenderer {
             return false;
         }
         var dye = state.itemStack.get(DataComponents.DYED_COLOR);
-        int tint = dye == null ? -1 : 0xff000000 | dye.rgb();
+        int white = (state.opacity << 24) | 0xffffff;
+        int tint = dye == null ? white : white & (0xff000000 | dye.rgb());
         int light = state.lightCoords;
         for (var part : sprite.parts()) {
-            collector.submitCustomGeometry(matrices, part.renderType(), (pose, consumer) -> {
+            var type = state.opacity < 255 ? net.minecraft.client.renderer.Sheets.translucentItemSheet() : part.renderType();
+            collector.submitCustomGeometry(matrices, type, (pose, consumer) -> {
                 Vector3f normal = new Vector3f(), vertex = new Vector3f();
                 for (var face : part.faces()) {
                     pose.transformNormal(face.normalX(), face.normalY(), face.normalZ(), normal);
-                    int color = face.dyed() ? tint : -1;
+                    int color = face.dyed() ? tint : white;
                     float[] data = face.vertices();
                     for (int i = 0; i < data.length; i += OrbSpriteCache.Face.STRIDE) {
                         pose.pose().transformPosition(data[i], data[i + 1], data[i + 2], vertex);

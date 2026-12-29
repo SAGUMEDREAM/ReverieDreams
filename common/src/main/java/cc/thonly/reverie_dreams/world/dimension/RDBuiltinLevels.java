@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 public class RDBuiltinLevels {
     public static final ResourceKey<Level> DREAM_WORLD = getOrCreateRegistryKey("dream_world");
     public static final ResourceKey<Level> THE_MOON = getOrCreateRegistryKey("the_moon");
+    public static final ResourceKey<Level> NETHERWORLD = getOrCreateRegistryKey("netherworld");
     public static final ResourceKey<Level> GENSOKYO = getOrCreateRegistryKey("gensokyo");
     public static final ResourceKey<Level> NPC_PROTOTYPE_ARENA = getOrCreateRegistryKey("npc_prototype_arena");
 

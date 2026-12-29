@@ -106,7 +106,42 @@ public final class DreamIslandScenes {
             b.fill(x, 1, -11, x, 1, -3, planks);
             b.fill(x, 2, -11, x, 4, -3, Blocks.WHITE_STAINED_GLASS.defaultBlockState());
         }
-        roof(b, -13, 13, -14, 4, 6);
+        var lodge = new DreamCarpentry(b.blocks);
+        lodge.frame(-11,11,-12,2,0,5,Blocks.STRIPPED_DARK_OAK_LOG);
+        for (int x : new int[]{-7,-3,3,7}) {
+            lodge.pillar(x,-12,0,5,Blocks.DARK_OAK_LOG);
+            lodge.pillar(x,2,0,5,Blocks.STRIPPED_MANGROVE_LOG);
+            lodge.beam(x,5,-14,x,4);
+        }
+        for (int side : new int[]{-1,1}) {
+            int x = 11*side;
+            for (int z : new int[]{-9,-6,-3}) lodge.pillar(x,z,0,5,Blocks.DARK_OAK_LOG);
+            lodge.fill(Math.min(4*side,10*side),1,2,Math.max(4*side,10*side),1,2,Blocks.DARK_OAK_PLANKS);
+            lodge.fill(Math.min(4*side,10*side),4,2,Math.max(4*side,10*side),4,2,Blocks.STRIPPED_SPRUCE_LOG);
+            lodge.pendant(9*side,5,3,Blocks.OCHRE_FROGLIGHT);
+        }
+        lodge.roof(0,6,-5,14,10,false);
+        // Projecting ticket porch shares the front beam, leaving the central medallion clear.
+        lodge.frame(-3,3,2,6,0,4,Blocks.STRIPPED_MANGROVE_LOG);
+        lodge.roof(0,5,4,5,4,true);
+        for (int side : new int[]{-1,1}) {
+            lodge.pendant(3*side,4,7,Blocks.PEARLESCENT_FROGLIGHT);
+            int x = side*14;
+            lodge.put(x,0,8,Blocks.MOSS_BLOCK);
+            lodge.blossom(x,8,10,4);
+            for (int dx=-3;dx<=3;dx++) for (int dz=-3;dz<=3;dz++) {
+                int r=dx*dx+dz*dz;
+                lodge.put(x+dx,0,8+dz,r<=10?Blocks.MOSS_BLOCK:Blocks.STONE_BRICKS);
+                if (r>=9 && r<=11) lodge.put(x+dx,1,8+dz,Blocks.PINK_PETALS);
+            }
+            for (int z=5;z<=13;z++) {
+                lodge.put(side*6,0,z,Blocks.STRIPPED_SPRUCE_LOG);
+                lodge.put(side*7,0,z,Blocks.SMOOTH_SANDSTONE);
+                lodge.put(side*8,0,z,Blocks.SMOOTH_SANDSTONE);
+                lodge.put(side*9,0,z,Blocks.STRIPPED_SPRUCE_LOG);
+            }
+            lodge.fill(side*12,-2,-14,side*12,0,-12,Blocks.POLISHED_ANDESITE);
+        }
 
         // The bed is a real vanilla two-part bed. It uses the dream dimension's existing wake exit.
         b.fill(-9, 0, -10, -3, 0, -4, RDBlocks.TATAMI_BLOCK.defaultBlockState());
@@ -151,15 +186,25 @@ public final class DreamIslandScenes {
         b.fill(-11, 0, -1, 18, 0, 1, path);
         b.fill(-9, 0, -6, -7, 0, 6, path);
         b.fill(-9, 0, 4, 5, 0, 6, path);
-        // An incomplete plaster wall and an empty gate make the grove a remembered place.
-        for (int z : new int[]{-7, 7})
-            b.fill(-12, 1, z, -12, 4, z, Blocks.STRIPPED_BAMBOO_BLOCK.defaultBlockState());
-        b.fill(-12, 4, -7, -12, 4, 7, Blocks.BAMBOO_PLANKS.defaultBlockState());
-        b.fill(-12, 1, -6, -12, 2, -4, Blocks.WHITE_TERRACOTTA.defaultBlockState());
-        b.fill(-12, 1, 4, -12, 3, 6, Blocks.WHITE_TERRACOTTA.defaultBlockState());
+        var grove = new DreamCarpentry(b.blocks);
+        // Offset double gates disappear into a grove of closely grouped, mature culms.
+        for (int x : new int[]{-12,5}) {
+            grove.frame(x-1,x+1,-3,3,0,5,Blocks.STRIPPED_BAMBOO_BLOCK);
+            grove.roof(x,6,0,3,5,false);
+            for (int z : new int[]{-3,3}) {
+                grove.beam(x,3,Math.min(z,2*z),x,Math.max(z,2*z));
+                grove.pendant(x+1,5,z*2/3,Blocks.VERDANT_FROGLIGHT);
+                int sign = Integer.signum(z);
+                for (int i=4;i<=7;i++) {
+                    grove.fill(x,1,i*sign,x,2,i*sign,i==7 ? Blocks.BAMBOO_BLOCK : Blocks.WHITE_TERRACOTTA);
+                    grove.put(x,3,i*sign,Blocks.DEEPSLATE_TILE_SLAB);
+                }
+            }
+        }
         for (int[] clump : new int[][]{{-7, -9, 7}, {-3, -8, 6}, {2, -10, 8}, {7, -8, 6}, {11, -5, 7},
                 {-4, 10, 7}, {1, 9, 6}, {7, 8, 8}, {11, 5, 5}, {-15, -3, 6}, {-15, 3, 7}}) {
-            bamboo(b, clump[0], clump[1], clump[2]);
+            bamboo(b, clump[0], clump[1], clump[2] + 7);
+            bamboo(b, clump[0]-1, clump[1], clump[2] + 3);
             if (b.surface(clump[0] + 1, clump[1] + 1))
                 bamboo(b, clump[0] + 1, clump[1] + 1, clump[2] - 2);
         }
@@ -186,10 +231,27 @@ public final class DreamIslandScenes {
         b.fill(-10, 4, -8, -3, 4, -8, Blocks.DARK_OAK_PLANKS.defaultBlockState());
         b.fill(-10, 4, 7, -3, 4, 7, Blocks.DARK_OAK_PLANKS.defaultBlockState());
         b.fill(-10, 1, -7, -10, 2, 6, Blocks.WHITE_TERRACOTTA.defaultBlockState());
-        for (int x = -11; x <= -2; x++) {
-            int roofY = 5 + (4 - Math.abs(x + 7)) / 2;
-            b.fill(x, roofY, -9, x, roofY, 8, Blocks.DEEPSLATE_TILES.defaultBlockState());
+        var house = new DreamCarpentry(b.blocks);
+        house.frame(-10,-3,-8,7,0,5,Blocks.STRIPPED_SPRUCE_LOG);
+        house.roof(-7,6,0,6,10,false);
+        for (int z : new int[]{-4,0,4}) {
+            house.pillar(-10,z,0,5,Blocks.DARK_OAK_LOG);
+            house.beam(-11,5,z,-2,z);
         }
+        for (int z : new int[]{-6,5}) house.pendant(-3,5,z,Blocks.OCHRE_FROGLIGHT);
+        house.fill(-9,1,-8,-4,4,-8,Blocks.CALCITE);
+        house.fill(-8,2,-8,-5,3,-8,Blocks.LIGHT_BLUE_STAINED_GLASS);
+        house.fill(-9,1,7,-4,1,7,Blocks.SPRUCE_PLANKS);
+        // A breezy second tea dais faces the original tatami room across a narrow rill.
+        house.frame(3,8,0,6,0,4,Blocks.STRIPPED_BIRCH_LOG);
+        house.roof(6,5,3,5,5,true);
+        for (int z=-7;z<=8;z++) {
+            if (Math.abs(z-2)<=1) continue;
+            house.put(2,-1,z,Blocks.SMOOTH_QUARTZ);
+            house.put(2,0,z,Blocks.WATER);
+            house.put(3,0,z,Blocks.STRIPPED_SPRUCE_LOG);
+        }
+        house.put(2,0,8,Blocks.CHISELED_STONE_BRICKS);
         b.fill(-8, 0, -6, -4, 0, 5, RDBlocks.TATAMI_BLOCK.defaultBlockState());
         teaTable(b, -6, -2, DyeColor.PURPLE);
         teaTable(b, 5, 3, DyeColor.PINK);
@@ -230,8 +292,22 @@ public final class DreamIslandScenes {
             for (int z : new int[]{-2, 2}) {
                 b.set(x, 1, z, connectedFence(Blocks.BAMBOO_FENCE.defaultBlockState(), Direction.EAST, Direction.WEST));
             }
-        dreamGate(b, -8, Blocks.BLUE_TERRACOTTA.defaultBlockState());
-        dreamGate(b, 12, Blocks.PURPLE_TERRACOTTA.defaultBlockState());
+        var pond = new DreamCarpentry(b.blocks);
+        pond.frame(-8,12,-3,3,0,5,Blocks.STRIPPED_MANGROVE_LOG);
+        for (int x : new int[]{-8,-3,2,7,12}) {
+            pond.beam(x,5,-4,x,4);
+            for (int z : new int[]{-3,3}) {
+                pond.fill(x,-2,z,x,0,z,Blocks.POLISHED_ANDESITE);
+                pond.pillar(x,z,0,5,Blocks.STRIPPED_MANGROVE_LOG);
+                if (x!=2) pond.pendant(x+1,5,z,Blocks.PEARLESCENT_FROGLIGHT);
+            }
+        }
+        pond.roof(2,6,0,13,5,true);
+        pond.frame(-1,5,-3,3,7,10,Blocks.STRIPPED_MANGROVE_LOG);
+        pond.fill(-1,7,-3,5,7,3,Blocks.DARK_OAK_PLANKS);
+        pond.roof(2,11,0,5,5,false);
+        pond.fill(2,8,0,2,9,0,Blocks.SEA_LANTERN);
+        pond.fill(2,10,0,2,11,0,Blocks.DARK_OAK_LOG);
         b.set(-10, 1, -9, RDBlocks.STONE_LANTERN.defaultBlockState());
         b.set(-10, 1, 9, RDBlocks.STONE_LANTERN.defaultBlockState());
         b.set(13, 1, -4, RDBlocks.ANDON.defaultBlockState());
@@ -290,8 +366,13 @@ public final class DreamIslandScenes {
         b.fill(-1, 0, -5, 1, 0, 10, paving);
         b.fill(-7, 0, 8, 13, 0, 10, paving);
         pool(b, 10, 6, 4, 3);
-        broadCherry(b, 8, -10, 5);
-        broadCherry(b, -12, 9, 4);
+        var orchard = new DreamCarpentry(b.blocks);
+        orchard.blossom(8,-10,15,6);
+        orchard.blossom(-12,9,12,5);
+        orchard.frame(-6,4,-4,4,0,5,Blocks.STRIPPED_CHERRY_LOG);
+        orchard.roof(-1,6,0,7,6,false);
+        for (int x : new int[]{-5,3}) orchard.pendant(x,5,-4,Blocks.PEARLESCENT_FROGLIGHT);
+        for (int z : new int[]{-4,4}) orchard.beam(-7,5,z,5,z);
         teaTable(b, -4, 2, DyeColor.PINK);
         b.set(-6, 1, -4, RDBlocks.ANDON.defaultBlockState());
         b.set(4, 1, -4, RDBlocks.ANDON.defaultBlockState());
@@ -343,6 +424,20 @@ public final class DreamIslandScenes {
         b.railX(-8, 4, 11);
         b.exits.put(Direction.WEST, new BlockPos(-25, 0, 0));
         b.clearApproach(Direction.WEST, 25);
+        var stacks = new DreamCarpentry(b.blocks);
+        stacks.frame(-13,12,-10,-3,1,7,Blocks.STRIPPED_DARK_OAK_LOG);
+        for (int x : new int[]{-8,-4,4,8}) {
+            stacks.pillar(x,-10,1,7,Blocks.DARK_OAK_LOG);
+            stacks.beam(x,7,-11,x,-2);
+        }
+        stacks.roof(0,8,-7,15,6,false);
+        stacks.frame(7,12,2,8,0,6,Blocks.DARK_OAK_LOG);
+        stacks.roof(10,7,5,5,5,false);
+        stacks.frame(8,12,3,7,8,13,Blocks.DARK_OAK_LOG);
+        stacks.fill(8,8,3,12,8,7,Blocks.SPRUCE_PLANKS);
+        stacks.fill(8,9,3,12,11,7,Blocks.BOOKSHELF);
+        stacks.roof(10,14,5,4,4,true);
+        for (int x : new int[]{-9,9}) stacks.pendant(x,7,-3,Blocks.OCHRE_FROGLIGHT);
         b.chest(6, 2, -9, Direction.SOUTH, DreamChestLoot.ARCHIVE);
         // A missing shelf section exposes a lit, walk-in alcove. Its floor is fully supported;
         // no blind digging or jump over the island rim is needed to discover the extra reward.

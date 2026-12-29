@@ -1,4 +1,11 @@
 items:
+  reverie_dreams:nightmare_crystal:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.nightmare_crystal>
+      components:
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/nightmare_crystal
   reverie_dreams:point:
     material: paper
     data:

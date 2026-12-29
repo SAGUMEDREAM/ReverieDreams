@@ -3,6 +3,9 @@ package cc.thonly.reverie_dreams.entity;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.mixin.accessor.LivingEntityAccessor;
 import cc.thonly.reverie_dreams.server.dialog.NPCSpeech;
+import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan;
+import cc.thonly.reverie_dreams.world.settlement.TenguResidents;
 import cc.thonly.reverie_dreams.world.settlement.SettlementDutyGoal;
 import cc.thonly.reverie_dreams.world.settlement.SettlementGroundNavigation;
 import cc.thonly.reverie_dreams.world.settlement.SettlementPilotData;
@@ -56,7 +59,6 @@ public final class WhiteWolfTengu extends Tengu {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        this.goalSelector.addGoal(SettlementDutyGoal.PRIORITY, new SettlementDutyGoal(this));
         this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.8));
     }
 
@@ -118,8 +120,12 @@ public final class WhiteWolfTengu extends Tengu {
         }
         if (this.isTame() || target != null || this.post == null)
             return;
+        // Posted guards respond to damage via TenguGuardGoal. Only wild posts challenge passers-by.
+        if (TenguResidents.slot(this) != null) return;
+        boolean gensokyo = GensokyoWorlds.isGensokyo(this.level());
+        if (gensokyo && TenguSettlementPlan.inBasin(this.post.getX(), this.post.getZ())) return;
         Player nearest = this.level().getNearestPlayer(this.post.getX() + .5, this.post.getY() + 1, this.post.getZ() + .5, 7, p -> p instanceof Player player && !player.isCreative() && !player.isSpectator() && player.isAlive() && !this.isAlliedTo(player));
-        if (nearest == null) {
+        if (nearest == null || gensokyo && TenguSettlementPlan.inBasin(nearest.getBlockX(), nearest.getBlockZ())) {
             this.intruder = null;
             this.warningTicks = 0;
             return;

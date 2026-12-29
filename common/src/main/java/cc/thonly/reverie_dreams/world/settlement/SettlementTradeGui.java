@@ -1,177 +1,170 @@
 package cc.thonly.reverie_dreams.world.settlement;
 
-import cc.thonly.reverie_dreams.entity.HumanEntity;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestEvents;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife;
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.gui.MerchantGui;
 import eu.pb4.sgui.impl.virtual.merchant.VirtualTradeOutputSlot;
-import net.minecraft.core.component.DataComponentExactPredicate;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 
-import java.util.Optional;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
-/**
- * Physical settlement offers and isolated daily catalogs share one validated merchant session.
- */
-final class SettlementTradeGui extends MerchantGui {
+/** The server accepts only the exact offer objects issued by this window. */
+final class SettlementTradeGui<E> extends MerchantGui {
     private static final int OUTPUT_SLOT = 2;
 
     private final ServerPlayer customer;
-    private final HumanEntity resident;
-    private final MerchantOffer merchantOffer;
-    private final boolean physicalStock;
-    private final Map<MerchantOffer, String> marketOffers = new IdentityHashMap<>();
+    private final SettlementTradeSource<E> source;
+    private final SettlementTradeSession session;
+    private final boolean discounted;
+    private final Map<MerchantOffer, E> entries = new IdentityHashMap<>();
     private SettlementTradeSession.Status stockStatus = SettlementTradeSession.Status.OPEN;
 
-    SettlementTradeGui(ServerPlayer customer, HumanEntity resident, SettlementTrade offer) {
+    SettlementTradeGui(ServerPlayer customer, SettlementTradeSource<E> source) {
         super(customer, false);
         this.customer = customer;
-        this.resident = resident;
-        this.physicalStock = offer.stockroom().isPresent();
-
-        ItemStack payment = offer.payment();
-        ItemCost cost = new ItemCost(payment.getItem().builtInRegistryHolder(), payment.getCount(),
-                DataComponentExactPredicate.allOf(payment.getComponents()));
-        this.merchantOffer = new MerchantOffer(cost, Optional.empty(), offer.result(), offer.stock(), 0, 0);
-        for (int i = 0; i < offer.uses(); i++) {
-            this.merchantOffer.increaseUses();
+        this.source = source;
+        this.session = SettlementTradeSession.session(source.seller);
+        this.discounted = source.market() && SettlementLife.discount(customer, source.seller);
+        setTitle(source.title());
+        for (var entry : source.entries()) {
+            var offer = source.quote(entry).offer(discounted);
+            entries.put(offer, entry);
+            addTrade(offer);
         }
-
-        this.setTitle(resident.getName());
-        this.addTrade(this.merchantOffer);
-        this.installOutputSlot();
+        installOutputSlot();
     }
 
-    SettlementTradeGui(ServerPlayer customer, HumanEntity resident, HumanMarketData.Day day) {
-        super(customer, false);
-        this.customer = customer; this.resident = resident;
-        this.physicalStock = false; this.merchantOffer = null;
-        this.setTitle(resident.getName().copy().append(" · " + day.profession().label));
-        for (var entry : day.offers()) {
-            ItemStack payment = entry.payment();
-            ItemCost cost = new ItemCost(payment.getItem().builtInRegistryHolder(), payment.getCount(),
-                    DataComponentExactPredicate.allOf(payment.getComponents()));
-            var offer = new MerchantOffer(cost, Optional.empty(), entry.result(), entry.dailyLimit(), 0, 0);
-            for (int i = 0; i < day.used(entry); i++) offer.increaseUses();
-            this.addTrade(offer); this.marketOffers.put(offer, entry.id());
-        }
+    ServerPlayer customer() { return customer; }
 
-        this.installOutputSlot();
+    boolean quoteCurrent() {
+        return source.seller.level() == source.level && !SettlementLife.refuses(customer, source.seller)
+                && (!source.market() || discounted == SettlementLife.discount(customer, source.seller))
+                && source.valid(customer);
     }
 
     private void installOutputSlot() {
-        var customer = this.customer;
-        this.setSlot(OUTPUT_SLOT, new VirtualTradeOutputSlot(customer, this.merchant, this.merchantInventory,
-                OUTPUT_SLOT, 0, 0) {
+        setSlot(OUTPUT_SLOT, new VirtualTradeOutputSlot(customer, merchant, merchantInventory, OUTPUT_SLOT, 0, 0) {
             @Override
             public boolean mayPickup(Player player) {
-                MerchantOffer active = SettlementTradeGui.this.merchantInventory.getActiveOffer();
-                return SettlementTradeGui.this.canTake(active, player) && super.mayPickup(player);
+                return player == SettlementTradeGui.this.customer
+                        && canTake(SettlementTradeGui.this.merchantInventory.getActiveOffer())
+                        && super.mayPickup(player);
             }
 
             @Override
             public void onTake(Player player, ItemStack stack) {
-                MerchantOffer active = SettlementTradeGui.this.merchantInventory.getActiveOffer();
-                int usesBefore = active == null ? -1 : active.getUses();
-                ItemStack payment = SettlementTradeGui.this.paymentBatch();
+                var active = SettlementTradeGui.this.merchantInventory.getActiveOffer();
+                int before = active == null ? -1 : active.getUses();
+                ItemStack payment = paymentBatch(active);
                 super.onTake(player, stack);
-                int usesAfter = active == null ? -1 : active.getUses();
-                if (active != null && usesAfter > usesBefore) {
-                    String marketId = SettlementTradeGui.this.marketOffers.get(active);
-                    if (marketId != null) SettlementTradeSession.completeMarket(SettlementTradeGui.this.resident,
-                            SettlementTradeGui.this.customer, SettlementTradeGui.this, marketId, usesAfter - usesBefore);
-                    else SettlementTradeSession.complete(SettlementTradeGui.this.resident, SettlementTradeGui.this.customer,
-                                SettlementTradeGui.this, usesAfter - usesBefore, payment);
-                    cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestEvents.traded(
-                            SettlementTradeGui.this.customer, active, usesAfter - usesBefore);
-                    if (SettlementTradeGui.this.physicalStock) {
-                        active.resetUses();
-                        SettlementTradeGui.this.refreshStock();
-                    }
+                if (active != null && active.getUses() > before) {
+                    settle(active, before, payment);
                 }
             }
         });
     }
 
-    private boolean canTake(MerchantOffer offer, Player player) {
-        String marketId = this.marketOffers.get(offer);
-        if (marketId != null) return player == this.customer && !offer.isOutOfStock()
-                && SettlementTradeSession.canTakeMarket(this.resident, this.customer, this, marketId, offer.getUses());
-        return offer == this.merchantOffer && player == this.customer
-                && this.merchantOffer != null
-                && !this.merchantOffer.isOutOfStock()
-                && SettlementTradeSession.canTake(this.resident, this.customer, this, this.paymentBatch());
+    private boolean canTake(MerchantOffer offer) {
+        var entry = entries.get(offer);
+        return entry != null && !offer.isOutOfStock() && session.valid(source.seller, this)
+                && source.canTake(entry, offer.getUses(), paymentBatch(offer));
     }
 
-    private ItemStack paymentBatch() {
-        if (!this.physicalStock)
+    // Vanilla consumes the input synchronously between preflight and this callback.
+    private void settle(MerchantOffer offer, int before, ItemStack payment) {
+        var entry = entries.get(offer);
+        if (entry == null || offer.getUses() != before + 1 || !session.valid(source.seller, this)
+                || !source.canTake(entry, before, payment)) {
+            throw new IllegalStateException("Settlement trade changed during payment");
+        }
+        source.complete(entry, before, payment, customer);
+        ResidentQuestEvents.traded(customer, offer, 1, source.questOffer(entry));
+        if (source.physicalStock()) {
+            refreshStock();
+        }
+    }
+
+    private ItemStack paymentBatch(MerchantOffer offer) {
+        if (!source.physicalStock() || offer == null) {
             return ItemStack.EMPTY;
-        ItemStack first = this.merchantInventory.getItem(0);
-        ItemStack second = this.merchantInventory.getItem(1);
-        if (!first.isEmpty() && !second.isEmpty())
+        }
+        ItemStack first = merchantInventory.getItem(0);
+        ItemStack second = merchantInventory.getItem(1);
+        if (!first.isEmpty() && !second.isEmpty()) {
             return ItemStack.EMPTY;
+        }
         ItemStack supplied = first.isEmpty() ? second : first;
-        var cost = this.merchantOffer.getItemCostA();
+        var cost = offer.getItemCostA();
         return supplied.getCount() >= cost.count() && cost.test(supplied)
                 ? supplied.copyWithCount(cost.count()) : ItemStack.EMPTY;
     }
 
     @Override
     public boolean onAnyClick(int index, ClickType type, ContainerInput action) {
-        if (index == OUTPUT_SLOT) {
-            if (!this.canTake(this.merchantInventory.getActiveOffer(), this.customer)) {
-                if (this.marketOffers.containsKey(this.merchantInventory.getActiveOffer())
-                        && this.merchantInventory.getActiveOffer().isOutOfStock())
-                    this.customer.sendSystemMessage(net.minecraft.network.chat.Component.translatable("shop.reverie_dreams.market_sold_out"), true);
-                else this.resident.settlementTradeSession().feedback(this.resident, this.customer);
-            }
-            return type == ClickType.MOUSE_LEFT
-                    && action == ContainerInput.PICKUP
-                    && this.customer.containerMenu.getCarried().isEmpty()
-                    && this.canTake(this.merchantInventory.getActiveOffer(), this.customer)
-                    && super.onAnyClick(index, type, action);
+        if (index != OUTPUT_SLOT) {
+            return super.onAnyClick(index, type, action);
         }
-        return super.onAnyClick(index, type, action);
+        var offer = merchantInventory.getActiveOffer();
+        if (!canTake(offer)) {
+            if (source.market() && entries.containsKey(offer) && offer.isOutOfStock()) {
+                customer.sendSystemMessage(Component.translatable("shop.reverie_dreams.market_sold_out"), true);
+            } else {
+                session.feedback(source.seller, customer);
+            }
+            return false;
+        }
+        return type == ClickType.MOUSE_LEFT && action == ContainerInput.PICKUP
+                && customer.containerMenu.getCarried().isEmpty() && super.onAnyClick(index, type, action);
     }
 
     @Override
     public boolean onTrade(MerchantOffer offer) {
-        return this.canTake(offer, this.customer) && super.onTrade(offer);
+        return canTake(offer) && super.onTrade(offer);
     }
 
     @Override
     public void onTick() {
-        if (!SettlementTradeSession.valid(this.resident, this.customer, this)) {
-            this.resident.settlementTradeSession().feedback(this.resident, this.customer);
-            this.close();
+        if (!session.valid(source.seller, this)) {
+            session.feedback(source.seller, customer);
+            close();
             return;
         }
-        if (this.physicalStock && this.resident.tickCount % 10 == 0) this.refreshStock();
+        if (source.physicalStock() && source.seller.tickCount % 10 == 0) {
+            refreshStock();
+        }
         super.onTick();
-        this.resident.getLookControl().setLookAt(this.customer, 30, 30);
+        source.seller.getLookControl().setLookAt(customer, 30, 30);
     }
 
     private void refreshStock() {
-        var status = this.resident.settlementTradeSession().status(this.resident, this.customer);
-        if (status == SettlementTradeSession.Status.OPEN) this.merchantOffer.resetUses();
-        else this.merchantOffer.setToOutOfStock();
-        this.merchantInventory.updateSellItem();
-        if (this.stockStatus != status) {
-            this.stockStatus = status;
-            this.resident.settlementTradeSession().feedback(this.resident, this.customer);
-            this.sendUpdate();
+        var status = session.status(source.seller, customer);
+        var offer = entries.keySet().iterator().next(); // Physical shops have one chest-backed line.
+        if (status == SettlementTradeSession.Status.OPEN) {
+            offer.resetUses();
+        } else {
+            offer.setToOutOfStock();
+        }
+        merchantInventory.updateSellItem();
+        if (stockStatus != status) {
+            stockStatus = status;
+            session.feedback(source.seller, customer);
+            sendUpdate();
         }
     }
 
     @Override
     public void onRemoved() {
-        super.onRemoved();
-        SettlementTradeSession.close(this.resident, this);
+        try {
+            super.onRemoved();
+        } finally {
+            session.removed(this);
+        }
     }
 }

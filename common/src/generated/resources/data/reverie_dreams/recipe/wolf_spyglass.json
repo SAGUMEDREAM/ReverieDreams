@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "C": "minecraft:copper_ingot",
+    "F": "minecraft:feather",
+    "S": "minecraft:spyglass"
+  },
+  "pattern": [
+    " A ",
+    "CSC",
+    " F "
+  ],
+  "result": {
+    "id": "reverie_dreams:wolf_spyglass"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:cauldron",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "W W",
+    "WBW",
+    "WWW"
+  ],
+  "result": {
+    "id": "reverie_dreams:washi_vat"
+  }
+}

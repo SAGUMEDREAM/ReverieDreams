@@ -13,6 +13,10 @@ public final class ResidentQuestCommands {
     private ResidentQuestCommands() {}
     public static LiteralArgumentBuilder<CommandSourceStack> playerCommand() {
         return Commands.literal("resident")
+                .then(Commands.literal("journal").executes(context -> {
+                    SettlementDialog.openJournal(context.getSource().getPlayerOrException());
+                    return 1;
+                }))
                 .then(Commands.literal("team")
                         .then(Commands.literal("join").then(Commands.argument("team", UuidArgument.uuid()).executes(context -> {
                             var player = context.getSource().getPlayerOrException();

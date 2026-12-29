@@ -24,6 +24,20 @@ class NPCPersonaResourcesTest {
     private static final Map<String, String> VARIANTS = Map.of(
             "cyan_reimu", "reimu", "white_komeiji_koishi", "komeiji_koishi");
 
+    private static final Set<String> ILLUSTRATIONS = Set.of(
+            "go_girl", "hermit_girl", "beerko", "future_miko", "sweeping_maid", "moonlight_revival",
+            "shinto_fantasy", "hakusan_ascetic", "jacket_girl", "label_girl");
+
+    private static String provenance(String role) {
+        if (VARIANTS.containsKey(role)) return "mod_visual_variant";
+        if (ILLUSTRATIONS.contains(role)) return "illustration_subject";
+        return switch (role) {
+            case "satsuki_rin" -> "unused_character";
+            case "fourth_fairy" -> "unconfirmed_summon";
+            default -> "official_character";
+        };
+    }
+
     private static Path commonDirectory() {
         Path current = Path.of("").toAbsolutePath();
         return Files.isDirectory(current.resolve("src/main/java")) ? current : current.resolve("common");
@@ -66,6 +80,7 @@ class NPCPersonaResourcesTest {
 
     @Test void runtimePromptsContainReviewedFactsGuidanceAndKnowledgeBoundaries() throws Exception {
         Set<String> officialNames = new HashSet<>();
+        Set<String> portrayals = new HashSet<>();
         for (var entry : cards().entrySet()) {
             String id = entry.getKey();
             var card = entry.getValue();
@@ -73,6 +88,13 @@ class NPCPersonaResourcesTest {
             assertEquals("reverie_dreams:" + id, card.get("role").getAsString(), id);
             String persona = card.get("persona").getAsString();
             assertTrue(!persona.isBlank() && persona.length() <= 4096, "Loader length limit: " + id);
+            var direction = card.getAsJsonPrimitive("fan_portrayal");
+            assertNotNull(direction, id);
+            assertTrue(direction.isString() && !direction.getAsString().isBlank(), id);
+            String portrayal = direction.getAsString();
+            assertFalse(persona.contains(portrayal), "Fan direction mixed into base persona: " + id);
+            if (!VARIANTS.containsKey(id))
+                assertTrue(portrayals.add(portrayal), "Repeated fan direction: " + id);
             for (String field : Set.of("character_name", "portrayal_guidance", "knowledge_boundary")) {
                 String value = card.get(field).getAsString();
                 assertFalse(value.isBlank(), id + "/" + field);
@@ -84,19 +106,28 @@ class NPCPersonaResourcesTest {
                 assertFalse(fact.getAsString().isBlank(), id);
                 assertTrue(persona.contains(fact.getAsString()), "Runtime prompt omits facts for " + id);
             }
-            assertEquals(VARIANTS.containsKey(id) ? "mod_visual_variant" : "official_character",
+            assertEquals(provenance(id),
                     card.get("canon_status").getAsString(), id);
             if (!VARIANTS.containsKey(id)) assertTrue(officialNames.add(card.get("character_name").getAsString()),
                     "Duplicate official identity: " + id);
         }
     }
 
-    @Test void everyPersonaCitesAReviewableDatedWikiRevision() throws Exception {
+    @Test void everyPersonaCitesADatedRevisionOrTheIdentifiedAssetForAnUnconfirmedSummon() throws Exception {
         for (var entry : cards().entrySet()) {
             var sources = entry.getValue().getAsJsonArray("sources");
             assertFalse(sources.isEmpty(), entry.getKey());
             for (var element : sources) {
                 var citation = element.getAsJsonObject();
+                if (entry.getKey().equals("fourth_fairy")) {
+                    assertEquals("supplied_skin", citation.get("source_kind").getAsString());
+                    assertEquals("第四个妖精？.png", citation.get("title").getAsString());
+                    assertEquals("62952361ab4a8f82336947150441dad2d24ae15e1472896e409abdd42610f16c",
+                            citation.get("sha256").getAsString());
+                    assertNotNull(LocalDate.parse(citation.get("verified_on").getAsString()));
+                    assertTrue(entry.getValue().get("persona").getAsString().contains("身份尚未确认"));
+                    continue;
+                }
                 URI uri = URI.create(citation.get("url").getAsString());
                 assertEquals("https", uri.getScheme());
                 assertEquals("thwiki.cc", uri.getHost());
@@ -104,7 +135,15 @@ class NPCPersonaResourcesTest {
                 assertTrue(citation.get("revision_id").getAsLong() > 0, entry.getKey());
                 assertFalse(citation.getAsJsonArray("sections").isEmpty(), entry.getKey());
                 assertNotNull(LocalDate.parse(citation.get("verified_on").getAsString()));
-                assertEquals("mediawiki_api", citation.get("access_method").getAsString());
+                String method = citation.get("access_method").getAsString();
+                if (method.equals("mediawiki_permalink")) {
+                    assertEquals("https://thwiki.cc/index.php?title=" + citation.get("title").getAsString()
+                            + "&oldid=" + citation.get("revision_id").getAsLong(),
+                            citation.get("permanent_url").getAsString(), entry.getKey());
+                    assertTrue(entry.getValue().getAsJsonArray("reading").size() > 0, entry.getKey());
+                } else {
+                    assertEquals("mediawiki_api", method, entry.getKey());
+                }
                 assertEquals("thbwiki_cited_official_materials", citation.get("source_kind").getAsString());
             }
         }
@@ -116,7 +155,7 @@ class NPCPersonaResourcesTest {
             var variant = all.get(entry.getKey());
             var original = all.get(entry.getValue());
             assertEquals(original.get("role"), variant.get("variant_of"));
-            for (String field : Set.of("character_name", "canon_facts", "portrayal_guidance", "knowledge_boundary", "sources")) {
+            for (String field : Set.of("character_name", "canon_facts", "portrayal_guidance", "fan_portrayal", "knowledge_boundary", "sources")) {
                 assertEquals(original.get(field), variant.get(field), entry.getKey() + "/" + field);
             }
             assertTrue(variant.get("persona").getAsString().startsWith(original.get("persona").getAsString()));

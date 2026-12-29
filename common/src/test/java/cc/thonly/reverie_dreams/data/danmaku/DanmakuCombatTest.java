@@ -12,6 +12,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DanmakuCombatTest {
     @Test
+    void dashEasesOutWithoutChangingRange() {
+        assertEquals(40, DanmakuCombat.COOLDOWN);
+        double distance = 0;
+        for (int tick = 5; tick > 0; tick--) {
+            distance += DanmakuCombat.dashSpeed(tick);
+            assertTrue(DanmakuCombat.dashSpeed(tick) >= DanmakuCombat.dashSpeed(tick - 1));
+        }
+        assertEquals(3.5, distance, 1e-6);
+        assertEquals(0, DanmakuCombat.dashSpeed(0));
+    }
+
+    @Test
     void combatTagExtendsAmmoWithoutChangingStrengtheningEligibility() throws IOException {
         var tags = "/data/reverie_dreams/tags/item/";
         for (String name : new String[]{"danmaku_shooters", "danmaku_item"}) {

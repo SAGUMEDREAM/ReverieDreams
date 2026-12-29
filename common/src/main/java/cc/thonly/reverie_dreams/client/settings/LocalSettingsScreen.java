@@ -46,12 +46,6 @@ final class LocalSettingsScreen {
                     holder.save();
                 });
 
-        page("gensokyo");
-        toggle("enableGensokyoFarLands", farLandsEnabled, d.enableGensokyoFarLands, v -> farLandsEnabled = v);
-        number("gensokyoFarLandsStart", farLandsStart, d.gensokyoFarLandsStart, 1, 29_999_983, v -> farLandsStart = v);
-        toggle("forceGensokyoBoundaryReturn", c.forceGensokyoBoundaryReturn, d.forceGensokyoBoundaryReturn,
-                v -> c.forceGensokyoBoundaryReturn = v);
-
         page("work");
         number("npcWorkRange", c.npcWorkRange, d.npcWorkRange, 1, 16, v -> c.npcWorkRange = v);
         number("npcWorkVerticalRange", c.npcWorkVerticalRange, d.npcWorkVerticalRange, 1, 8, v -> c.npcWorkVerticalRange = v);
@@ -83,7 +77,12 @@ final class LocalSettingsScreen {
         strings("npcMusicPlaylist", c.npcMusicPlaylist, d.npcMusicPlaylist,
                 ReverieDreamsConfiguration::validMusicFile, v -> c.npcMusicPlaylist = v);
 
-        page("maintenance");
+        page("advanced");
+        toggle("enableGensokyoFarLands", farLandsEnabled, d.enableGensokyoFarLands, v -> farLandsEnabled = v);
+        number("gensokyoFarLandsStart", farLandsStart, d.gensokyoFarLandsStart, 1, 29_999_983, v -> farLandsStart = v);
+        toggle("forceGensokyoBoundaryReturn", c.forceGensokyoBoundaryReturn, d.forceGensokyoBoundaryReturn,
+                v -> c.forceGensokyoBoundaryReturn = v);
+
         toggle("checkUpdate", c.checkUpdate, d.checkUpdate, v -> c.checkUpdate = v);
         toggle("reportResourceReloadError", c.reportResourceReloadError, d.reportResourceReloadError, v -> c.reportResourceReloadError = v);
         toggle("debugMode", c.debugMode, d.debugMode, v -> c.debugMode = v);

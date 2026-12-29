@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.block.entity;
 
 import cc.thonly.reverie_dreams.proxy.ByModsPlatformProxy;
 import cc.thonly.reverie_dreams.registry.content.block.entity.RDBlockEntityTypes;
+import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import com.mojang.logging.LogUtils;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
@@ -23,6 +24,34 @@ import org.jspecify.annotations.Nullable;
 
 @Getter
 public class GensokyoAltarBlockEntity extends BlockEntity {
+    public static final int WING_RITUAL = 1;
+    public static final int RITUAL_DURATION = 80;
+    // Only clients that witnessed a successful craft play it. Never save or replay on chunk load.
+    private @Nullable WingAccessory ritualWing;
+    private long ritualStart;
+
+    @Override
+    public boolean triggerEvent(int event, int data) {
+        if (event != WING_RITUAL) {
+            return super.triggerEvent(event, data);
+        }
+        var wing = WingAccessory.fromRitualId(data);
+        if (level == null || wing == null) {
+            return false;
+        }
+        if (level.isClientSide()) {
+            ritualWing = wing;
+            ritualStart = level.getGameTime();
+        }
+        return true;
+    }
+
+    public int getWingRitualTicks() {
+        if (ritualWing == null || level == null) return -1;
+        long elapsed = level.getGameTime() - ritualStart;
+        return elapsed >= 0 && elapsed < RITUAL_DURATION ? (int) elapsed : -1;
+    }
+
     private SimpleContainer inventory = new SimpleContainer(9) {
         @Override
         public void setChanged() {

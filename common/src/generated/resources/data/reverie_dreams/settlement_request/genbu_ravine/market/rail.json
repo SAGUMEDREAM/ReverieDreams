@@ -1,0 +1,22 @@
+{
+  "costs": [
+    {
+      "amount": 18,
+      "item": "reverie_dreams:copper_coin"
+    }
+  ],
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 1,
+      "item": "reverie_dreams:rail_controller_block"
+    }
+  ],
+  "title": "停车控制轨"
+}

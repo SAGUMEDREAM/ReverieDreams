@@ -2,7 +2,7 @@
   "credit": "Made with Blockbench",
   "textures": {
     "0": "reverie_dreams:block/large_bamboo/culm",
-    "1": "reverie_dreams:block/large_bamboo/pith",
+    "1": "reverie_dreams:block/bamboo_forest/bamboo_debris",
     "particle": "reverie_dreams:block/large_bamboo/culm"
   },
   "elements": [
@@ -21,10 +21,10 @@
       "faces": {
         "north": {
           "uv": [
-            8,
             0,
-            11,
-            2.5
+            0,
+            6,
+            5
           ],
           "texture": "#1"
         },
@@ -40,10 +40,10 @@
         },
         "south": {
           "uv": [
-            8,
             0,
-            11,
-            2.5
+            0,
+            6,
+            5
           ],
           "texture": "#1"
         },

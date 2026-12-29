@@ -60,6 +60,7 @@ import cc.thonly.reverie_dreams.registry.content.item.*;
 import cc.thonly.reverie_dreams.registry.content.villager.RDPointOfInterestTypes;
 import cc.thonly.reverie_dreams.registry.content.villager.RDVillagerProfessions;
 import cc.thonly.reverie_dreams.server.CustomClickActionRegistry;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaCombatRules;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
 import cc.thonly.reverie_dreams.server.BookPageManagerImpl;
 import cc.thonly.reverie_dreams.server.DelayedTask;
@@ -105,6 +106,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import cc.thonly.reverie_dreams.board.BoardGames;
 import cc.thonly.reverie_dreams.event.block.WorkshopRackEventHandlers;
 import cc.thonly.reverie_dreams.item.weapon.YoumuSwordCombat;
+import cc.thonly.reverie_dreams.world.gensokyo.gate.BoundaryGates;
 import cc.thonly.reverie_dreams.world.moon.signal.MoonSignalTowers;
 
 @Setter
@@ -232,8 +234,20 @@ public class ReverieDreams {
     }
 
     private static void registerGameplayEvents() {
+        cc.thonly.reverie_dreams.world.moon.travel.LunarRoutes.initialize();
+        cc.thonly.reverie_dreams.world.dream.DreamMemories.initialize();
+        cc.thonly.reverie_dreams.world.dream.DreamRewards.initialize();
+        cc.thonly.reverie_dreams.world.dream.DreamPhenomena.initialize();
+        cc.thonly.reverie_dreams.world.netherworld.NetherworldGate.initialize();
+        cc.thonly.reverie_dreams.world.netherworld.NetherworldVisit.initialize();
         MoonSignalTowers.initialize();
+        BoundaryGates.initialize();
+        TickEvent.SERVER_POST.register(cc.thonly.reverie_dreams.world.moon.lunarcity.LunarPopulation::tick);
+        TickEvent.SERVER_POST.register(cc.thonly.reverie_dreams.world.gensokyo.npc.KappaSettlement::tick);
+        cc.thonly.reverie_dreams.world.gensokyo.npc.GenbuStation.initialize();
         EntityEvent.LIVING_DEATH.register(CommonEventHandlers::onLivingEntityDeathByDanmaku);
+        EntityEvent.LIVING_DEATH.register(cc.thonly.reverie_dreams.world.settlement.TenguSecurity::killed);
+        DanmakuCombat.registerRules(ArenaCombatRules.INSTANCE);
         EntityEvent.LIVING_HURT.register(ResidentPrototype::hurt);
         ItemEvent.ITEM_ATTACK_HIT.register(CommonEventHandlers::onPostByFrozenEnchantment);
         ItemEvent.ITEM_ATTACK_HIT.register(CommonEventHandlers::onPostByChargeEnchantment);
@@ -243,6 +257,7 @@ public class ReverieDreams {
         PlayerEvent.ATTACK_ENTITY.register(YoumuSwordCombat::captureAttack);
         TickEvent.PLAYER_POST.register(YoumuSwordCombat::tick);
         TickEvent.PLAYER_POST.register(CommonEventHandlers::onUseYukaFlowerUmbrella);
+        TickEvent.PLAYER_POST.register(cc.thonly.reverie_dreams.world.settlement.tengu.MountainWind::tick);
         TickEvent.PLAYER_POST.register(GensokyoCompassNavigation::tick);
 
         InteractionEvent.RIGHT_CLICK_BLOCK.register(RakedGravelEventHandlers::onRightClickBlock);
@@ -261,6 +276,21 @@ public class ReverieDreams {
     }
 
     public static void registerClientboundPackets() {
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, CombatVisuals.Mobility.TYPE, CombatVisuals.Mobility.CODEC,
+                (packet, context) -> ClientNetworkingHandlers.safeHandleClient(
+                        () -> cc.thonly.reverie_dreams.client.DanmakuCombatClient.receive(packet)));
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, CombatVisuals.Impact.TYPE, CombatVisuals.Impact.CODEC,
+                (packet, context) -> ClientNetworkingHandlers.safeHandleClient(
+                        () -> cc.thonly.reverie_dreams.client.CombatEffects.impact(packet)));
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, CombatVisuals.Wave.TYPE, CombatVisuals.Wave.CODEC,
+                (packet, context) -> ClientNetworkingHandlers.safeHandleClient(
+                        () -> cc.thonly.reverie_dreams.client.CombatEffects.wave(packet)));
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, CombatVisuals.Result.TYPE, CombatVisuals.Result.CODEC,
+                (packet, context) -> ClientNetworkingHandlers.safeHandleClient(
+                        () -> cc.thonly.reverie_dreams.client.CombatEffects.result(packet)));
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, SpellcardCuePacket.TYPE, SpellcardCuePacket.CODEC,
+                (packet, context) -> ClientNetworkingHandlers.safeHandleClient(
+                        () -> cc.thonly.reverie_dreams.client.SpellcardOverlay.show(packet)));
         NetworkManager.registerReceiver(NetworkManager.Side.S2C, DanmakuCombatPacket.Cue.TYPE, DanmakuCombatPacket.Cue.CODEC,
                 (packet, context) -> ClientNetworkingHandlers.safeHandleClient(
                         () -> cc.thonly.reverie_dreams.client.DanmakuCombatClient.receive(packet)));
@@ -310,6 +340,9 @@ public class ReverieDreams {
                 SyncEntityPacket.CODEC,
                 (packet, context) -> ClientNetworkingHandlers.onReceiveSyncEntityPacket(context.getPlayer(), packet)
         );
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, ReporterPhotoPacket.TYPE, ReporterPhotoPacket.CODEC,
+                (packet, context) -> ClientNetworkingHandlers.safeHandleClient(
+                        () -> cc.thonly.reverie_dreams.client.camera.ReporterCapture.request(packet)));
         NetworkManager.registerReceiver(
                 NetworkManager.Side.S2C,
                 StartScreenshotPacket.PACKET_ID,
@@ -370,7 +403,8 @@ public class ReverieDreams {
                 NetworkManager.Side.C2S,
                 ScreenshotMapPacket.PACKET_ID,
                 ScreenshotMapPacket.CODEC,
-                (packet, context) -> ServerNetworkingHandlers.onReceiveScreenshotMapPacket((ServerPlayer) context.getPlayer(), packet)
+                (packet, context) -> context.queue(() ->
+                        ServerNetworkingHandlers.onReceiveScreenshotMapPacket((ServerPlayer) context.getPlayer(), packet))
         );
     }
 

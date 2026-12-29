@@ -19,6 +19,7 @@ import cc.thonly.reverie_dreams.ai.AIRequestContext;
 import cc.thonly.reverie_dreams.ai.AIUsageBudget;
 import cc.thonly.reverie_dreams.ai.AIUsageSavedData;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
+import cc.thonly.reverie_dreams.registry.content.skin.NPCSkinSets;
 import cc.thonly.reverie_dreams.registry.content.NPCStates;
 import cc.thonly.reverie_dreams.registry.tag.RDItemTags;
 import cc.thonly.reverie_dreams.restaurant.Settlement;
@@ -780,6 +781,21 @@ public class NPCSimpleEntity extends BaseNPCLikeEntity implements Leashable, Cha
                 this.setRoleType(list.getFirst());
             }
         }
+    }
+
+    public boolean canChangeOutfit(ServerPlayer player) {
+        return player.isAlive() && !player.hasDisconnected() && this.isAlive() && !this.isRemoved()
+                && this.level() == player.level() && this.isOwnedBy(player) && this.distanceToSqr(player) <= 1024;
+    }
+
+    /** Change appearance only. Never reassign the role or overwrite a player-supplied name. */
+    public boolean tryEquipOutfit(ServerPlayer player, SkinType skin) {
+        if (!this.canChangeOutfit(player)) return false;
+        var set = NPCSkinSets.forRole(this.getRoleType());
+        if (set == null || set.find(skin) == null) return false;
+        this.setDefaultSkinType(set.role().getSkinType());
+        this.setSkinType(skin);
+        return true;
     }
 
     public RoleType getRoleType() {

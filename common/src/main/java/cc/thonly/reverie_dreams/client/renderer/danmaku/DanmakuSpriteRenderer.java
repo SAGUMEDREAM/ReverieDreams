@@ -84,16 +84,19 @@ public final class DanmakuSpriteRenderer {
                 return false;
             }
             var dye = state.itemStack.get(DataComponents.DYED_COLOR);
-            int tint = dye == null ? -1 : 0xff000000 | dye.rgb();
+            int white = (state.opacity << 24) | 0xffffff;
+            int tint = dye == null ? white : white & (0xff000000 | dye.rgb());
+            int flags = state.imminent ? 12 : state.threat ? 4 : 0;
             for (var quad : quads) {
-                (quad.translucent() ? translucent : opaque).add(new Instance(quad, transform, tint, state.lightCoords));
+                (quad.translucent() || state.opacity < 255 ? translucent : opaque)
+                        .add(new Instance(quad, transform, quad.dyed() ? tint : white, state.lightCoords, flags));
             }
             projectiles++;
             return true;
         }
     }
 
-    private record Instance(DanmakuSpriteQuad quad, Matrix4f transform, int tint, int light) {
+    private record Instance(DanmakuSpriteQuad quad, Matrix4f transform, int tint, int light, int flags) {
         double viewZ(Matrix4f view) {
             float[] v = quad.vertices();
             float x = (v[0] + v[10]) * 0.5f, y = (v[1] + v[11]) * 0.5f, z = (v[2] + v[12]) * 0.5f;
@@ -163,7 +166,7 @@ public final class DanmakuSpriteRenderer {
                 staging = MemoryUtil.memAlloc(Integer.highestOneBit(bytes - 1) << 1);
             }
             staging.clear();
-            for (var instance : instances) instance.quad.write(staging, instance.transform, instance.tint, instance.light);
+            for (var instance : instances) instance.quad.write(staging, instance.transform, instance.tint, instance.light, instance.flags);
             staging.flip();
             glBindVertexArray(vao);
             glBindBuffer(GL_ARRAY_BUFFER, buffer);
@@ -192,7 +195,7 @@ public final class DanmakuSpriteRenderer {
                 if (normal.dot(center) > 0) normal.negate();
                 for (int i = 0; i < 4; i++) {
                     instance.transform.transformPosition(v[i * 5], v[i * 5 + 1], v[i * 5 + 2], point);
-                    builder.addVertex(point.x, point.y, point.z, instance.quad.dyed() ? instance.tint : -1,
+                    builder.addVertex(point.x, point.y, point.z, instance.tint,
                             v[i * 5 + 3], v[i * 5 + 4], OverlayTexture.NO_OVERLAY, instance.light, normal.x, normal.y, normal.z);
                 }
             }

@@ -1,0 +1,51 @@
+{
+  "core": {
+    "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "output": {
+    "components": {
+      "minecraft:dyed_color": 5663096,
+      "minecraft:item_name": {
+        "translate": "reverie_dreams.bunkachou_role_card"
+      },
+      "reverie_dreams:role_card_id": "reverie_dreams:bunkachou"
+    },
+    "count": 1,
+    "id": "reverie_dreams:role_card"
+  },
+  "slots": [
+    {
+      "count": 14,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 15,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 24,
+      "id": "minecraft:feather"
+    },
+    {
+      "count": 16,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 18,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 32,
+      "id": "minecraft:paper"
+    },
+    {
+      "count": 19,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 20,
+      "id": "reverie_dreams:power"
+    }
+  ]
+}

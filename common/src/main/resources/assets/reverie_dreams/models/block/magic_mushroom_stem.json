@@ -7,7 +7,7 @@
     32
   ],
   "textures": {
-    "atlas": "reverie_dreams:block/blue_mushroom_atlas",
+    "atlas": "reverie_dreams:block/mushroom/magic_mushroom_stem",
     "particle": "reverie_dreams:block/magic_mushroom_stem"
   },
   "elements": [
@@ -27,9 +27,9 @@
         "north": {
           "uv": [
             8,
-            8,
+            0,
             16,
-            16
+            8
           ],
           "texture": "#atlas",
           "cullface": "north"
@@ -37,9 +37,9 @@
         "east": {
           "uv": [
             8,
-            8,
+            0,
             16,
-            16
+            8
           ],
           "texture": "#atlas",
           "cullface": "east"
@@ -47,9 +47,9 @@
         "south": {
           "uv": [
             8,
-            8,
+            0,
             16,
-            16
+            8
           ],
           "texture": "#atlas",
           "cullface": "south"
@@ -57,9 +57,9 @@
         "west": {
           "uv": [
             8,
-            8,
+            0,
             16,
-            16
+            8
           ],
           "texture": "#atlas",
           "cullface": "west"
@@ -67,9 +67,9 @@
         "up": {
           "uv": [
             8,
-            8,
+            0,
             16,
-            16
+            8
           ],
           "texture": "#atlas",
           "cullface": "up"
@@ -77,9 +77,9 @@
         "down": {
           "uv": [
             8,
-            8,
+            0,
             16,
-            16
+            8
           ],
           "texture": "#atlas",
           "cullface": "down"

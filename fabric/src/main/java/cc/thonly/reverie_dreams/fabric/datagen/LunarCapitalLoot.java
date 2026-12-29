@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
+import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDWorkshopItems;
 import net.minecraft.core.HolderLookup;
@@ -13,10 +15,31 @@ import java.util.function.BiConsumer;
 import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.supplies;
 import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.*;
 import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.*;
+import static cc.thonly.reverie_dreams.fabric.datagen.VillageDailyLoot.handful;
 
-/** One chest in each hidden place of the Lunar Capital; the templates name these tables. */
+/** The city templates bind supplies and caches to barrels, and hidden rewards to chests. */
 final class LunarCapitalLoot {
     static void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output, HolderLookup.Provider registries) {
+        output.accept(key("household"), handful(Items.CARROT, RDIngredientItems.RICE, RDCuisineItems.MOCHI,
+                Items.PAPER, RDBeverageItems.GREEN_TEA));
+        output.accept(key("teahouse"), handful(RDBeverageItems.GREEN_TEA, RDCuisineItems.MOCHI,
+                RDCuisineItems.GLUTINOUS_RICE_BALLS, RDCuisineItems.MOON_CAKE));
+        output.accept(key("orchard"), handful(RDIngredientItems.PEACH, Items.SUGAR, Items.APPLE)
+                .withPool(supplies(RDIngredientItems.PEACH, 1, 2)));
+        output.accept(key("pharmacy"), handful(Items.GLASS_BOTTLE, RDWorkshopItems.DRIED_HERBS,
+                RDWorkshopItems.HERBAL_POWDER, Items.HONEY_BOTTLE));
+        output.accept(key("rations"), handful(RDCuisineItems.MOCHI, Items.CARROT, Items.PAPER, Items.TORCH)
+                .withPool(supplies(RDItems.LUNAR_BULLET_STANDARD, 2, 5)));
+
+        output.accept(key("hangar"), cache(registries, CACHE, RDItems.LUNAR_POWER_CELL)
+                .withPool(supplies(RDItems.LUNAR_SIGNAL_COIL, 1, 2))
+                .withPool(bonus(RDItems.LUNAR_SIGNAL_CRYSTAL, 0.12F)));
+        output.accept(key("gatehouse"), cache(registries, SUPPLY, RDItems.LUNAR_TYPE_2_MAGAZINE)
+                .withPool(supplies(RDItems.LUNAR_BULLET_STANDARD, 6, 10)));
+        output.accept(key("dispensary"), cache(registries, SUPPLY, RDWorkshopItems.HERBAL_POWDER)
+                .withPool(HouseOfEternityLoot.medicine())
+                .withPool(bonus(RDItems.UPGRADED_HEALTH_FRAGMENT, 0.08F)));
+
         output.accept(key("water_mirror"), cache(registries, TREASURY, RDItems.SILVER_COIN)
                 .withPool(supplies(RDItems.LUNAR_SIGNAL_CRYSTAL, 1, 2))
                 .withPool(book(registries, 22, 30))

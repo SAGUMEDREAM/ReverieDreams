@@ -7,6 +7,11 @@ import net.minecraft.world.entity.player.Player;
 public class SafeClientAccessImpl implements SafeClientAccess {
 
     @Override
+    public boolean usesChinese() {
+        return Minecraft.getInstance().getLanguageManager().getSelected().startsWith("zh");
+    }
+
+    @Override
     public boolean isClientSide() {
         return true;
     }

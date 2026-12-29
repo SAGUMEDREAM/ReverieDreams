@@ -69,6 +69,21 @@ class HumanResidenceSpawnsTest {
         assertNotEquals(bed.residentId(42, dimension), other.residentId(42, dimension));
     }
 
+    @Test void onlyMatchingResidentialLandmarksGetResidentsAndTheInnKeepsItsGuestBeds() {
+        var plots = List.of("indigo_works", "gentouza", "apothecary", "festival_square",
+                        "wagasa", "bell_tower", "tsukimi_inn").stream()
+                .map(name -> Identifier.parse("reverie_dreams:human_village_" + name)).toList();
+        var inn = Identifier.parse("reverie_dreams:human_village_tsukimi_inn");
+        for (var id : plots) {
+            for (var building : plots) {
+                var plot = new GensokyoMapData.Anchor(id, "template", building.withPrefix("gensokyo/"),
+                        null, BlockPos.ZERO, "NONE", "NONE", 1, 1);
+                int expected = !id.equals(inn) && id.equals(building) ? 1 : 0;
+                assertEquals(expected, HumanResidenceSpawns.beds(plot, pair()).size());
+            }
+        }
+    }
+
     @Test void fixedLandmarksNeverReceiveResidentsEvenWhenReusingAHouseTemplate() {
         var origin = new BlockPos(100, 640, 200);
         for (String id : List.of("human_village_lot_502", "human_village_infill_east_1", "human_village_quarter_south_1")) {

@@ -1,0 +1,22 @@
+{
+  "costs": [
+    {
+      "amount": 5,
+      "item": "reverie_dreams:copper_coin"
+    }
+  ],
+  "limits": [
+    {
+      "amount": 1,
+      "period": "today"
+    }
+  ],
+  "repeatable": true,
+  "rewards": [
+    {
+      "amount": 2,
+      "item": "reverie_dreams:cuisine/pickled_cucumbers"
+    }
+  ],
+  "title": "腌黄瓜"
+}

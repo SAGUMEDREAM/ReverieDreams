@@ -21,7 +21,7 @@ public final class GensokyoTreeShape {
 
     public enum Form {
         FORKED, SPREADING, TIERED, WINDSWEPT, UPRIGHT, CONIFER,
-        MAPLE_TAPERED, MAPLE_LAYERED, MAPLE_FORKED, ROOTED_CANOPY, JUNGLE_YOUNG
+        MAPLE_TAPERED, MAPLE_LAYERED, MAPLE_FORKED, ROOTED_CANOPY, JUNGLE_YOUNG, OLD_GROWTH
     }
 
     public enum CrownStyle {
@@ -67,6 +67,15 @@ public final class GensokyoTreeShape {
 
     public static Tree create(Settings settings, RandomGenerator random) {
         return new Builder(settings, random).build();
+    }
+
+    static Tree natural(Settings settings, RandomGenerator random) {
+        var builder = new Builder(settings, random);
+        if (settings.minHeight() >= 28 && settings.trunkWidth() == 2 && settings.crownStyle() == CrownStyle.BRANCHING) {
+            builder.oldGrowth();
+            return builder.finish(builder.height, Form.OLD_GROWTH);
+        }
+        return builder.build();
     }
 
     // Local forward is downhill. Keep the trunk face-connected even through the dipping bend.
@@ -271,6 +280,38 @@ public final class GensokyoTreeShape {
                     Point twig = polar(tip, angle + i * 2.3999632297 + 1.1, 2, Math.max(split.y() + 2, y - 2));
                     leafyLimb(halfway(split, tip), twig, Math.max(2, radius - 1), Math.max(2, depth - 1));
                 }
+            }
+        }
+
+        private void oldGrowth() {
+            int fork = height / 3 + random.nextInt(-1, 2);
+            var trunk = stem(fork, random.nextInt(-1, 2), random.nextInt(-1, 2), 2);
+            // Short flares on opposite faces of the trunk. Each outer foot needs its own soil.
+            boolean alongX = random.nextBoolean();
+            for (int sign : new int[]{-1, 1}) {
+                int dx = alongX ? sign : 0, dz = alongX ? 0 : sign;
+                int x = dx == 0 ? random.nextInt(2) : Math.max(0, dx);
+                int z = dz == 0 ? random.nextInt(2) : Math.max(0, dz);
+                Point foot = new Point(x + dx, 0, z + dz);
+                line(foot, foot.offset(0, 1 + random.nextInt(3), 0));
+            }
+
+            double angle = random.nextDouble() * Math.PI * 2;
+            int boughs = 4 + random.nextInt(2);
+            for (int i = 0; i < boughs; i++) {
+                double heading = angle + i * 2.3999632297 + random.nextDouble(-0.25, 0.25);
+                Point start = trunk.get(fork - i % 3);
+                int reach = i == 0 ? 3 : random.nextInt(5, 8);
+                int depth = i == 0 ? 5 : random.nextInt(3, 5);
+                int y = i == 0 ? height - 1 - depth : (int) (height * random.nextDouble(0.54, 0.79));
+                Point tip = polar(start, heading, reach, y);
+                Point joint = polar(start, heading, 2, start.y() + 3);
+                line(start, joint);
+                int dx = Math.abs(Math.cos(heading)) > 0.7 ? 0 : 1;
+                line(start.offset(dx, 0, 1 - dx), joint.offset(dx, 0, 1 - dx));
+                leafyLimb(joint, tip, Math.clamp(crownRadius() - 1, 3, 5), depth);
+                Point spur = polar(joint, heading + 0.9, 3, (joint.y() + y) / 2);
+                leafyLimb(joint, spur, 3, 3);
             }
         }
 

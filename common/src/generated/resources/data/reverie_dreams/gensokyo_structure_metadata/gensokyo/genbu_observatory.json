@@ -1,0 +1,103 @@
+{
+  "actors_version": 1,
+  "content_sha256": "6213f62d4c790d19895bac796704c2964d44cb78a2728ba59b3f8326618603cc",
+  "content_version": 5,
+  "function_points": [
+    {
+      "id": "entrance",
+      "pos": [
+        13,
+        9,
+        16
+      ]
+    },
+    {
+      "id": "optics",
+      "pos": [
+        6,
+        9,
+        9
+      ]
+    },
+    {
+      "id": "signal",
+      "pos": [
+        18,
+        23,
+        7
+      ]
+    },
+    {
+      "id": "sweep",
+      "pos": [
+        3,
+        22,
+        4
+      ]
+    },
+    {
+      "id": "post/prism",
+      "pos": [
+        5,
+        9,
+        7
+      ]
+    },
+    {
+      "id": "post/polisher",
+      "pos": [
+        8,
+        9,
+        12
+      ]
+    },
+    {
+      "id": "post/cartographer",
+      "pos": [
+        17,
+        9,
+        9
+      ]
+    },
+    {
+      "id": "post/antenna",
+      "pos": [
+        16,
+        9,
+        5
+      ]
+    },
+    {
+      "id": "post/rangefinder",
+      "pos": [
+        12,
+        9,
+        8
+      ]
+    },
+    {
+      "id": "post/fieldwork",
+      "pos": [
+        18,
+        9,
+        13
+      ]
+    },
+    {
+      "id": "post/instrument_trade",
+      "pos": [
+        11,
+        9,
+        14
+      ]
+    }
+  ],
+  "size": [
+    26,
+    29,
+    21
+  ],
+  "source_sha256": "c46fe4264e4c7ce0211dde02c47e8c33350dc47fc64c1a05eddaab7e26c59750",
+  "template_sha256": "d0d212abc9372beb835fb7c80c9f9a4a55f9522b87eaea8faa2a21bf4d10a2a0",
+  "version": 1
+}

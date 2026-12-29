@@ -1,6 +1,10 @@
 package cc.thonly.reverie_dreams.entity.misc;
 
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaProtection;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaOpponent;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuDamageSource;
 import cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryFlight;
 import cc.thonly.reverie_dreams.api.entity.type.FriendlyFaction;
 import cc.thonly.reverie_dreams.util.GrazeHandler;
@@ -17,7 +21,6 @@ import cc.thonly.reverie_dreams.item.weapon.LunarBulletVisuals;
 import cc.thonly.reverie_dreams.mixin.accessor.ProjectileAccessor;
 import cc.thonly.reverie_dreams.mixin.accessor.ThrowableProjectileAccessor;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
-import cc.thonly.reverie_dreams.registry.content.RDDamageTypes;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
@@ -85,6 +88,13 @@ public abstract class BaseDanmakuEntity extends ThrowableItemProjectile {
     @Setter
     @Getter
     private int ejections = 0;
+    private boolean noteRicochet = true;
+
+    /** Scripted volleys must not create extra, untracked projectiles on wall impact. */
+    public void disableNoteRicochet() {
+        this.noteRicochet = false;
+    }
+
     private boolean playerTrajectoryShot;
     private boolean trajectoryInterceptable;
     @Nullable
@@ -92,7 +102,9 @@ public abstract class BaseDanmakuEntity extends ThrowableItemProjectile {
     @Nullable
     @Setter
     protected HitCallback hitCallback = null;
-    private boolean grazed = false;
+    private java.util.UUID firstGrazer;
+    private java.util.Set<java.util.UUID> otherGrazers;
+    private int hitThisTick = -1;
 
     public BaseDanmakuEntity(EntityType<? extends ThrowableItemProjectile> entityType, Level level) {
         super(entityType, level);
@@ -172,6 +184,10 @@ public abstract class BaseDanmakuEntity extends ThrowableItemProjectile {
 
     @Override
     public void tick() {
+        if (this.level() instanceof ServerLevel && ArenaProtection.isArena(this.level()) && !ResidentPrototype.acceptsBullet(this)) {
+            this.discard();
+            return;
+        }
         if ((this.spellRuntime != null && this.spellRuntime.isCasterDefeated())
                 || (this.legacySpell != null && this.legacySpell.isCasterDefeated())) {
             this.discard();
@@ -194,12 +210,15 @@ public abstract class BaseDanmakuEntity extends ThrowableItemProjectile {
                 return;
             }
         }
+        Vec3 grazeStart = this.position();
+        this.hitThisTick = -1;
         if (!PlatformContext.hasPolymer()) {
             super.tick();
         }
         this.b$polymer_tick();
-        if (!this.level().isClientSide() && !this.isRemoved() && (this.tickCount & 1) == 0) {
-            GrazeHandler.tryGraze(this);
+        if (!this.level().isClientSide()) {
+            // The segment up to an impact can still graze a different player.
+            GrazeHandler.tryGraze(this, grazeStart, this.hitThisTick);
         }
         if (!this.level().isClientSide()) {
             float spin = this.getDanmakuMotion().spin();
@@ -298,24 +317,19 @@ public abstract class BaseDanmakuEntity extends ThrowableItemProjectile {
         }
         super.onHitEntity(result);
         Entity entity = result.getEntity();
+        this.hitThisTick = entity.getId();
         Entity owner = this.getOwner();
         if (entity == owner) {
             return;
         }
+        float damage = this.applyDamage(entity, owner);
         if (this.playerTrajectoryShot) {
-            var properties = this.getDanmakuProperties();
-            boolean damaged = (owner == null || !owner.isAlliedTo(entity))
-                    && (!(owner instanceof cc.thonly.reverie_dreams.entity.ForestYoukai youkai)
-                    || !(entity instanceof LivingEntity living) || youkai.canAttack(living))
-                    && entity.hurtServer(serverLevel,
-                    RDDamageTypes.create(this.registryAccess(), properties.damageType(), this, owner), properties.damage());
-            if (this.playerTrajectoryFlight == null || !this.playerTrajectoryFlight.continueAfterHit(this, entity, damaged)) {
+            if (this.playerTrajectoryFlight == null || !this.playerTrajectoryFlight.continueAfterHit(this, entity, damage > 0)) {
                 this.discard();
             }
             return;
         }
-        float damage = this.applyDamage(entity, owner);
-        if (this.hitCallback != null && entity instanceof LivingEntity livingEntity) {
+        if (damage > 0 && this.hitCallback != null && entity instanceof LivingEntity livingEntity) {
             this.hitCallback.handle(this, livingEntity, damage);
         }
         if (!this.getItemStack().is(DanmakuTypes.LUNATIC_MOON.getItemHolder().asItem())) {
@@ -339,11 +353,14 @@ public abstract class BaseDanmakuEntity extends ThrowableItemProjectile {
             return;
         }
 
-        if (this.getItemStack().getItem() == DanmakuTypes.NOTE.getItemHolder().asItem()) {
+        if (this.noteRicochet && this.getItemStack().getItem() == DanmakuTypes.NOTE.getItemHolder().asItem()) {
 
-            level.playSound(null, this.getOnPos(),
-                    SoundEvents.NOTE_BLOCK_BASS.value(),
-                    SoundSource.BLOCKS, 1.0F, 1.0F);
+            // Reflections keep the original owner. Only the initial duel volley has a cue.
+            if (!(getOwner() instanceof ArenaOpponent boss && boss.isDuel())) {
+                level.playSound(null, this.getOnPos(),
+                        SoundEvents.NOTE_BLOCK_BASS.value(),
+                        SoundSource.BLOCKS, 1.0F, 1.0F);
+            }
 
             this.ejections++;
 
@@ -448,8 +465,10 @@ public abstract class BaseDanmakuEntity extends ThrowableItemProjectile {
         super.onHit(result);
     }
 
-    @SuppressWarnings({"deprecation", "PointlessBooleanExpression"})
+    /** The callback receives effective damage, never the requested amount on an immune or blocked hit. */
     public float applyDamage(Entity target, Entity owner) {
+        if (!(this.level() instanceof ServerLevel level) || target.level() != level || target == owner
+                || (this.playerTrajectoryShot && owner != null && owner.isAlliedTo(target))) return 0;
         if (owner instanceof cc.thonly.reverie_dreams.entity.ForestYoukai youkai
                 && target instanceof LivingEntity living && !youkai.canAttack(living)) return 0;
         DanmakuProperties danmakuProperties = this.getDanmakuProperties();
@@ -463,15 +482,15 @@ public abstract class BaseDanmakuEntity extends ThrowableItemProjectile {
                 && this.getItemStack().is(cc.thonly.reverie_dreams.registry.content.item.RDItems.LUNAR_BULLET_SNIPER.asItem())) {
             damage *= 0.65F;
         }
+        if (!(damage > 0) || !Float.isFinite(damage)) return 0;
         var source = LunarBulletVisuals.isBullet(this.getItemStack())
-                ? new LunarBulletDamageSource(this.registryAccess(), resourceKey, owner)
-                : RDDamageTypes.create(this.registryAccess(), resourceKey, owner);
-        target.hurt(source, damage);
-        target.invulnerableTime = 2;
-        if (false && target.canFreeze()) {
-            this.applyFreeze(target);
-        }
-        return damage;
+                ? new LunarBulletDamageSource(this.registryAccess(), resourceKey, this, owner)
+                : new DanmakuDamageSource(this.registryAccess(), resourceKey, this, owner);
+        // Never shorten a victim's immunity window. Firearms declare their own per-pellet policy.
+        if (!(target instanceof LivingEntity living)) return target.hurtServer(level, source, damage) ? damage : 0;
+        float before = living.getHealth() + living.getAbsorptionAmount();
+        if (!living.hurtServer(level, source, damage)) return 0;
+        return source.effectiveOr(before - (living.getHealth() + living.getAbsorptionAmount()));
     }
 
     protected void applyFreeze(Entity target) {
@@ -657,16 +676,15 @@ public abstract class BaseDanmakuEntity extends ThrowableItemProjectile {
         return this.rollO;
     }
 
-    /**
-     * Server-side once-per-projectile graze marker, kept off the network
-     * because it only gates local sound feedback.
-     */
-    public boolean hasGrazed() {
-        return this.grazed;
-    }
-
-    public void markGrazed() {
-        this.grazed = true;
+    /** The common one-player case needs no collection and never retains a player entity. */
+    public boolean markGrazed(java.util.UUID viewer) {
+        if (this.firstGrazer == null) {
+            this.firstGrazer = viewer;
+            return true;
+        }
+        if (viewer.equals(this.firstGrazer)) return false;
+        if (this.otherGrazers == null) this.otherGrazers = new java.util.HashSet<>();
+        return this.otherGrazers.add(viewer);
     }
 
     public float get_initXRot() {

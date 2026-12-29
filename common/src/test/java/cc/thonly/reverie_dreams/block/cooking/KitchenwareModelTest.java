@@ -34,13 +34,27 @@ class KitchenwareModelTest {
         }
     }
     @Test void everyVisibleFaceKeepsOneTexelPerModelUnit() throws Exception {
-        for(String type:TYPES)for(String tier:TIERS)for(var raw:model(tier+type).getAsJsonArray("elements")){
-            var part=raw.getAsJsonObject();int[] a=vector(part,"from"),b=vector(part,"to");
-            for(var entry:part.getAsJsonObject("faces").entrySet()){
-                String face=entry.getKey();var uv=entry.getValue().getAsJsonObject().getAsJsonArray("uv");
-                int[] axes=face.equals("up")||face.equals("down")?new int[]{0,2}:face.equals("north")||face.equals("south")?new int[]{0,1}:new int[]{2,1};
-                for(int i=0;i<2;i++)assertEquals(b[axes[i]]-a[axes[i]],Math.abs(uv.get(i+2).getAsDouble()-uv.get(i).getAsDouble())*4,1e-8,tier+type+" "+face);
-                for(var n:uv)assertTrue(n.getAsDouble()>=0&&n.getAsDouble()<=16);
+        for (String type : TYPES) for (String tier : TIERS) {
+            String name = tier + type;
+            var asset = model(name);
+            var size = asset.getAsJsonArray("texture_size");
+            for (var raw : asset.getAsJsonArray("elements")) {
+                var part = raw.getAsJsonObject();
+                int[] a = vector(part, "from"), b = vector(part, "to");
+                for (var entry : part.getAsJsonObject("faces").entrySet()) {
+                    String face = entry.getKey();
+                    var uv = entry.getValue().getAsJsonObject().getAsJsonArray("uv");
+                    int[] axes = switch (face) {
+                        case "up", "down" -> new int[]{0, 2};
+                        case "north", "south" -> new int[]{0, 1};
+                        default -> new int[]{2, 1};
+                    };
+                    for (int i = 0; i < 2; i++) {
+                        double span = Math.abs(uv.get(i + 2).getAsDouble() - uv.get(i).getAsDouble());
+                        assertEquals(b[axes[i]] - a[axes[i]], span * size.get(i).getAsDouble() / 16, 1e-8, name + " " + face);
+                    }
+                    for (var n : uv) assertTrue(n.getAsDouble() >= 0 && n.getAsDouble() <= 16);
+                }
             }
         }
     }
@@ -63,10 +77,22 @@ class KitchenwareModelTest {
             assertSame(KitchenwareShapes.outline(tier+type,direction),KitchenwareShapes.outline(tier+type,direction),"outline must be cached");
         }
     }
-    @Test void sharedAtlasIsOpaqueAndUsesSmallMaterialPalettes() throws Exception {
-        try(var input=getClass().getResourceAsStream("/assets/reverie_dreams/textures/block/kitchenware_atlas.png")){
-            assertNotNull(input);var image=ImageIO.read(input);assertEquals(64,image.getWidth());assertEquals(64,image.getHeight());
-            for(int ty=0;ty<4;ty++)for(int tx=0;tx<4;tx++){
+    @Test void eachUtensilHasItsOwnOpaqueTextureWithSmallMaterialPalettes() throws Exception {
+        for (String type : TYPES) for (String tier : TIERS) {
+            String name = tier + type;
+            var asset = model(name);
+            String path = "block/kitchenware/" + name;
+            assertEquals("reverie_dreams:" + path, asset.getAsJsonObject("textures").get("atlas").getAsString());
+            java.awt.image.BufferedImage image;
+            try (var input = getClass().getResourceAsStream("/assets/reverie_dreams/textures/" + path + ".png")) {
+                assertNotNull(input, name);
+                image = ImageIO.read(input);
+            }
+            assertEquals(asset.getAsJsonArray("texture_size").get(0).getAsInt(), image.getWidth(), name);
+            assertEquals(asset.getAsJsonArray("texture_size").get(1).getAsInt(), image.getHeight(), name);
+            assertEquals(0, image.getWidth() % 16);
+            assertEquals(0, image.getHeight() % 16);
+            for(int ty=0;ty<image.getHeight()/16;ty++)for(int tx=0;tx<image.getWidth()/16;tx++){
                 var colors=new HashSet<Integer>();for(int y=0;y<16;y++)for(int x=0;x<16;x++){
                     int pixel=image.getRGB(tx*16+x,ty*16+y);assertEquals(255,pixel>>>24);colors.add(pixel);
                 }

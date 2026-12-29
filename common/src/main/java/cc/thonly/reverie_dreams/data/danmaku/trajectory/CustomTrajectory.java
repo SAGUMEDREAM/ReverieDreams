@@ -20,7 +20,7 @@ public class CustomTrajectory extends DanmakuTrajectory {
     public void run(ServerLevel world, @Nullable LivingEntity livingEntity, ItemStack stack, double x, double y, double z, float xRot, float yRot, float divergence, float offsetDist, IDanmakuItem pThis, DanmakuTrajectoryConfig config) {
         LegacySpellcardDefinition definition = stack.get(RDDataComponentTypes.SPELL_CARD_COMPONENT.value());
         if (definition != null) {
-            LegacySpellcardRuntime.start(definition, world, livingEntity, new Vec3(x, y, z));
+            LegacySpellcardRuntime.start(definition, world, livingEntity, new Vec3(x, y, z), stack.getHoverName());
         }
     }
 

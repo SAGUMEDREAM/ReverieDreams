@@ -56,9 +56,12 @@ public class ChestLootTableProvider extends SimpleFabricLootTableSubProvider {
     private void generateLoot(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output, HolderLookup.Provider registries) {
         OldHellSupplyLoot.generate(output, registries);
         DreamChestLoot.generate(output, registries);
+        NetherworldChestLoot.generate(output);
         MagicForestHomeLoot.generateLoot(output);
         HouseOfEternityLoot.generate(output, registries);
         ThreeFairiesLoot.generate(output);
+        LostHouseLoot.generate(output);
+        GhostMansionLoot.generate(output, registries);
         CastleSanctuaryLoot.generate(output, registries);
         IceAndCuriosLoot.generate(output, registries);
         ShinreibyouLoot.generate(output, registries);
@@ -67,10 +70,12 @@ public class ChestLootTableProvider extends SimpleFabricLootTableSubProvider {
         cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletChestLoot.generate(output,registries);
         ShrineSupplyLoot.generate(output, registries);
         ExplorationChestLoot.generate(output, registries);
+        TenguSettlementLoot.generate(output, registries);
         MoonSettlementLoot.generate(output, registries);
         LunarCapitalLoot.generate(output, registries);
         MoonInstituteLoot.generate(output, registries);
         VillageDailyLoot.generate(output);
+        HumanVillageLoot.generate(output, registries);
     }
 
     static LootPool.Builder supplies(net.minecraft.world.level.ItemLike item, int min, int max) {

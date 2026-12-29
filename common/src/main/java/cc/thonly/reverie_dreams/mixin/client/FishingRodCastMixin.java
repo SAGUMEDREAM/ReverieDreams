@@ -17,6 +17,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class FishingRodCastMixin {
     @Inject(method = "get", at = @At("HEAD"), cancellable = true)
     public void reverie_dreams$getNPCRodCast(ItemStack itemStack, ClientLevel level, LivingEntity owner, int seed, ItemDisplayContext displayContext, CallbackInfoReturnable<Boolean> cir) {
+        if (owner instanceof cc.thonly.reverie_dreams.entity.HumanEntity human) {
+            ItemStack held = human.workTool().is(net.minecraft.world.item.Items.FISHING_ROD)
+                    ? human.workTool() : human.getItemHeldByArm(NPCFishingHookRenderer.getHoldingArm(human));
+            cir.setReturnValue(human.fishing != null && held.is(net.minecraft.world.item.Items.FISHING_ROD)
+                    && ItemStack.isSameItemSameComponents(held, itemStack));
+            return;
+        }
         if (!(owner instanceof BaseNPCLikeEntity npc && npc.fishing == null)) {
             return;
         }

@@ -109,6 +109,7 @@ public class NPCSkinGui {
             return;
         }
         npc.setRoleType(roleType);
+        npc.setDefaultSkinType(roleType.getSkinType());
         npc.setSkinType(roleType.getSkinType());
         npc.setCustomName(Component.translatable(roleType.translateKey()));
         SessionManager.clear(player.getUUID());

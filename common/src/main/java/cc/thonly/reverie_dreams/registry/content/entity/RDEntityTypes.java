@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.registry.content.entity;
 
+import cc.thonly.reverie_dreams.world.moon.travel.LunarLander;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.entity.*;
 import cc.thonly.reverie_dreams.entity.monster.NightmareGuardian;
@@ -25,6 +26,7 @@ import cc.thonly.reverie_dreams.registry.MCBuiltInRegistries;
 import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
 import cc.thonly.reverie_dreams.registry.delegate.ItemDelegate;
 import cc.thonly.reverie_dreams.util.PlatformContext;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaOpponent;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity;
 import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.registries.RegistrySupplier;
@@ -74,10 +76,10 @@ public class RDEntityTypes {
             () -> EntityType.Builder.of(ResidentEntity::new, MobCategory.MISC)
                     .sized(0.6F, 1.95F).eyeHeight(1.62F).noSummon().noLootTable().clientTrackingRange(8),
             () -> Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.25));
-    public static final RegistrySupplier<EntityType<ArmorStand>> NPC_PROTOTYPE_TARGET = registerEntity("npc_prototype_target",
-            () -> EntityType.Builder.<ArmorStand>of(ArmorStand::new, MobCategory.MISC)
+    public static final RegistrySupplier<EntityType<ArenaOpponent>> NPC_PROTOTYPE_TARGET = registerEntity("npc_prototype_target",
+            () -> EntityType.Builder.of(ArenaOpponent::new, MobCategory.MISC)
                     .sized(0.5F, 1.975F).noSave().noSummon().noLootTable().clientTrackingRange(8),
-            LivingEntity::createLivingAttributes);
+            () -> LivingEntity.createLivingAttributes().add(Attributes.KNOCKBACK_RESISTANCE, 1));
     public static final RegistrySupplier<EntityType<DanmakuEntity>> DANMAKU = registerEntity("danmaku_bullet",
             () -> EntityType.Builder.<DanmakuEntity>of(DanmakuEntity::new, MobCategory.MISC)
                     .sized(0.5f, 0.5f)
@@ -104,6 +106,9 @@ public class RDEntityTypes {
             () -> EntityType.Builder.of(OreEspEntity::new, MobCategory.MISC)
                     .sized(0.0F, 0.0F)
                     .noSave());
+    public static final RegistrySupplier<EntityType<LunarLander>> LUNAR_LANDER = registerEntity("lunar_lander",
+            () -> EntityType.Builder.<LunarLander>of(LunarLander::new, MobCategory.MISC)
+                    .noLootTable().sized(1.5F, 3.75F).clientTrackingRange(10).updateInterval(1));
     public static final RegistrySupplier<EntityType<GapPortalEntity>> GAP_PORTAL = registerEntity("gap_portal",
             () -> EntityType.Builder.<GapPortalEntity>of(GapPortalEntity::new, MobCategory.MISC)
                     .noLootTable()
@@ -271,6 +276,19 @@ public class RDEntityTypes {
             RDEntityTypes::rabbitUnitAttributes
     );
 
+    public static final RegistrySupplier<EntityType<Kappa>> KAPPA = registerEntity("kappa",
+            () -> EntityType.Builder.of(Kappa::new, MobCategory.MISC)
+                    .sized(.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10).noLootTable(), Kappa::attributes);
+    public static final ItemDelegate KAPPA_EGG = registerSpawnEggItem("kappa_spawn_egg", KAPPA, 0x33958B);
+
+    public static final RegistrySupplier<EntityType<Lunarian>> LUNARIAN = registerEntity("lunarian",
+            () -> EntityType.Builder.of(Lunarian::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10).noLootTable(),
+            BaseNPCLikeEntity::createLivingAttributes);
+
+    public static final ItemDelegate LUNAR_RABBIT_EGG = registerSpawnEggItem("lunar_rabbit_spawn_egg", LUNAR_RABBIT, 0xCEA7D8);
+    public static final ItemDelegate LUNARIAN_EGG = registerSpawnEggItem("lunarian_spawn_egg", LUNARIAN, 0x89C8CA);
+
     private static AttributeSupplier.Builder rabbitUnitAttributes() {
         return LivingEntity.createLivingAttributes()
                 .add(Attributes.MAX_HEALTH, 30.0)
@@ -428,6 +446,9 @@ public class RDEntityTypes {
                     .clientTrackingRange(4)
                     .updateInterval(10)
     );
+    public static final RegistrySupplier<EntityType<WashiKite>> WASHI_KITE = registerEntity("washi_kite",
+            () -> EntityType.Builder.<WashiKite>of(WashiKite::new, MobCategory.MISC)
+                    .noLootTable().noSave().noSummon().sized(.65F, .75F).clientTrackingRange(5).updateInterval(1), null);
     public static final RegistrySupplier<EntityType<NPCFishingHook>> FISHING_BOBBER = registerEntity("fishing_bobber",
             () -> EntityType.Builder.<NPCFishingHook>of(NPCFishingHook::new, MobCategory.MISC)
                     .noLootTable()

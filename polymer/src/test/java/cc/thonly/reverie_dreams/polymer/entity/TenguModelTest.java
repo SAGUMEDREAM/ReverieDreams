@@ -20,18 +20,25 @@ import java.util.Arrays;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TenguModelTest {
-    private static final Path RESOURCES=Path.of("../common/src/main/resources");
+    private static final Path RESOURCES=Path.of(System.getProperty("reverie.tengu.commonResources","../common/src/main/resources"));
+    private static final Path MODEL_RESOURCES=Path.of(System.getProperty("reverie.tengu.polymerResources","src/main/resources"));
     @BeforeAll static void bootstrap(){SharedConstants.tryDetectVersion();Bootstrap.bootStrap();}
     private static JsonObject json(String path) throws Exception {
-        return JsonParser.parseString(Files.readString((path.startsWith("model/") ? Path.of("src/main/resources") : RESOURCES).resolve(path))).getAsJsonObject();
+        return JsonParser.parseString(Files.readString((path.startsWith("model/") ? MODEL_RESOURCES : RESOURCES).resolve(path))).getAsJsonObject();
     }
-    @Test void sixteenModelsBakeWithUniqueRigIdentifiersAndExactAtlasDensity() throws Exception {
+    @Test void baseAndResidentModelsBakeWithUniqueRigIdentifiersAndExactAtlasDensity() throws Exception {
         var loader=new GeckoLibGsonLoader();var modelIds=new HashSet<>();
-        assertEquals(16,TenguAppearance.values().length);
+        assertEquals(22,TenguAppearance.values().length);
+        assertEquals(16,Arrays.stream(TenguAppearance.values()).filter(a->!a.residentOutfit()).count());
         for(var appearance:TenguAppearance.values()){
             String name=appearance.modelId().getPath();assertTrue(modelIds.add(name));
-            assertEquals(appearance,TenguAppearance.of(appearance.crow(),appearance.modelId()));
-            assertEquals(appearance,TenguAppearance.of(appearance.crow(),appearance.female(),appearance.index()));
+            if(appearance.residentOutfit()){
+                assertTrue(appearance.female());
+                assertEquals(appearance,TenguAppearance.resident(appearance.crow(),name.substring(name.lastIndexOf('_')+1)));
+            }else{
+                assertEquals(appearance,TenguAppearance.of(appearance.crow(),appearance.modelId()));
+                assertEquals(appearance,TenguAppearance.of(appearance.crow(),appearance.female(),appearance.index()));
+            }
             var model=loader.bakeGeckoLibModelFile(appearance.resourceId(),json("assets/reverie_dreams/geckolib/models/entity/"+name+".geo.json"));
             for(String bone:Set.of("head","body","waist_cloth","right_hand","left_hand","right_foot","left_foot"))assertTrue(model.getBone(bone).isPresent(),name+": "+bone);
             for(String bone:appearance.crow()?Set.of("right_wing","left_wing","right_wing_tip","left_wing_tip"):Set.of("tail"))assertTrue(model.getBone(bone).isPresent());
@@ -45,7 +52,7 @@ class TenguModelTest {
                     var a=original.getAsJsonArray("groups").get(i).getAsJsonObject();var b=bb.getAsJsonArray("groups").get(i).getAsJsonObject();
                     assertEquals(a.get("name"),b.get("name"));assertEquals(a.get("origin"),b.get("origin"));
                 }
-                assertEquals(json("assets/reverie_dreams/geckolib/animations/entity/"+male+".animation.json"),json("assets/reverie_dreams/geckolib/animations/entity/"+name+".animation.json"),"Female rig must reuse the same motion tracks");
+                assertEquals(json("assets/reverie_dreams/geckolib/animations/entity/"+male+".animation.json"),json("assets/reverie_dreams/geckolib/animations/"+appearance.animationId().getPath()+".animation.json"),"Female rig must reuse the same motion tracks");
             }
             for(String array:Set.of("groups","elements"))for(var element:bb.getAsJsonArray(array))assertTrue(uuids.add(element.getAsJsonObject().get("uuid").getAsString()),name+": shared bone/cube UUID");
             byte[] atlas=Base64.getDecoder().decode(bb.getAsJsonArray("textures").get(0).getAsJsonObject().get("source").getAsString().split(",",2)[1]);
@@ -67,7 +74,7 @@ class TenguModelTest {
     @Test void everyAnimationSurvivesGeckoBakingAndDeathDoesNotDoubleRotate() throws Exception {
         var loader=new GeckoLibGsonLoader();
         for(var appearance:TenguAppearance.values()){
-            var data=json("assets/reverie_dreams/geckolib/animations/entity/"+appearance.modelId().getPath()+".animation.json");
+            var data=json("assets/reverie_dreams/geckolib/animations/"+appearance.animationId().getPath()+".animation.json");
             for(var clip:data.getAsJsonObject("animations").entrySet()){
                 var a=clip.getValue().getAsJsonObject();double end=a.get("animation_length").getAsDouble();
                 for(var bone:a.getAsJsonObject("bones").entrySet())for(var channel:bone.getValue().getAsJsonObject().entrySet()){
@@ -76,7 +83,7 @@ class TenguModelTest {
                     }
                 }
             }
-            var baked=loader.bakeGeckoLibAnimationsFile(appearance.resourceId(),data,MathParser.create());
+            var baked=loader.bakeGeckoLibAnimationsFile(appearance.animationId(),data,MathParser.create());
             var required=new HashSet<>(Set.of("idle","walk","melee","block","hurt","death"));
             if (appearance.crow()) required.addAll(Set.of("takeoff", "fly", "glide", "land", "ranged", "photo", "photo_air"));
             else required.addAll(Set.of("walk_legs", "walk_legs_neutral"));

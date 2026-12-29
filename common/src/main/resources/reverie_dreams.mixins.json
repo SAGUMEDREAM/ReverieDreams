@@ -6,6 +6,7 @@
   "refmap": "reverie_dreams.refmap.json",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "entity.WolfSpyglassMixin",
     "block.ZabutonSupportInteractionMixin",
     "entity.OfudaSealMixin",
     "entity.OfudaWardMixin",
@@ -94,7 +95,6 @@
     "block.LilyPadBlockMixin",
     "block.LunarPatrolSpawnerMixin",
     "block.StructureBlockEntityLimitMixin",
-    "client.CameraMixin",
     "command.SuggestionProvidersMixin",
     "effect.HealOrHarmMobEffectMixin",
     "enchantment.EnchantmentHelperMixin",
@@ -191,7 +191,17 @@
     ,"world.StructureTemplatePlacementGuardMixin"
   ],
   "client": [
+    "client.CameraMixin",
+    "client.ReporterTargetMixin",
+    "client.ReporterWorldMixin",
+    "client.MapleBreezeMixin",
+    "client.HagoromoPoseMixin",
+    "client.ShogiButtonMixin",
+    "client.HagoromoElytraMixin",
     "client.SparkleActionClockMixin",
+    "client.SparkleLunarGunMixin",
+    "client.SparkleLunarItemMixin",
+    "client.SparkleWingMixin",
     "client.MoonSkyRendererMixin",
     "client.MoonSkyEnvironmentMixin",
     "client.MoonSkyFogMixin",
@@ -237,6 +247,8 @@
     "client.NoDialogWarningMixin",
     "client.TradedItemMixin",
     "rrv.RecipeViewScreenMixin",
+    "client.DuelSoundManagerMixin",
+    "client.DuelSoundBufferMixin",
     "client.RadioSoundBufferMixin"
   ],
   "injectors": {

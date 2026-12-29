@@ -19,7 +19,7 @@ public class StrengthTableRecipeType implements ReliableClientRecipeType {
 
     @Override
     public int getDisplayWidth() {
-        return 116;
+        return 136;
     }
 
     @Override
@@ -34,7 +34,7 @@ public class StrengthTableRecipeType implements ReliableClientRecipeType {
 
     @Override
     public int getSlotCount() {
-        return 3;
+        return 5;
     }
 
     @Override
@@ -42,6 +42,8 @@ public class StrengthTableRecipeType implements ReliableClientRecipeType {
         definition.addItemSlot(0, 0, 0);
         definition.addItemSlot(1, 18, 0);
         definition.addItemSlot(2, 78, 0);
+        definition.addItemSlot(3, 96, 0);
+        definition.addItemSlot(4, 118, 0);
     }
 
     @Override

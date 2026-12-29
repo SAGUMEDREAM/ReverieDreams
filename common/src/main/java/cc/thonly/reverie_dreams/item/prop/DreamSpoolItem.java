@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.item.prop;
 
 import cc.thonly.reverie_dreams.entity.misc.GapPortalEntity;
+import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
+import cc.thonly.reverie_dreams.world.dream.DreamRewards;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.dream.DreamRouteTravel;
 import net.minecraft.core.BlockPos;
@@ -65,6 +67,11 @@ public class DreamSpoolItem extends Item {
         Player player = context.getPlayer();
         if(player!=null && player.isShiftKeyDown()) {
             if(context.getLevel().isClientSide())return InteractionResult.SUCCESS;
+            if (player instanceof ServerPlayer server && DreamRewards.enhanced(context.getItemInHand())
+                    && context.getLevel().getBlockState(context.getClickedPos()).is(RDBlocks.DREAM_STONE.block().asBlock())) {
+                DreamRouteTravel.selectOtherCamp(server, context.getItemInHand());
+                return InteractionResult.SUCCESS_SERVER;
+            }
             if(player instanceof ServerPlayer server && DreamRouteTravel.bind(server,context.getItemInHand(),context.getClickedPos()))return InteractionResult.SUCCESS_SERVER;
             player.sendOverlayMessage(Component.translatable("message.reverie_dreams.dream_spool.bind_floor"));
             return InteractionResult.FAIL;

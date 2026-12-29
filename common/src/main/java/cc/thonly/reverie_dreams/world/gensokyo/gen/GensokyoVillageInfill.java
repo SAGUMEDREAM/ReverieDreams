@@ -105,6 +105,7 @@ final class GensokyoVillageInfill {
             var socket = new GensokyoMapData.Anchor(id, "jigsaw", null, POOL,
                     new BlockPos(plot.minX, y + 1, plot.minZ), plot.rotation.name(), "NONE", 1, 1);
             GensokyoMapData.Anchor selected = null;
+            int bestScore = Integer.MIN_VALUE, valid = 0;
             for (int attempt = 0; attempt < 256; attempt++) {
                 var candidate = GensokyoVillageJigsaw.choose(level, socket, random.nextLong());
                 var box = bounds(level, candidate);
@@ -134,12 +135,15 @@ final class GensokyoVillageInfill {
                             || map.roads().pavementY(x, z) != GensokyoMapData.NO_SURFACE) { blocked = true; break; }
                 }
                 if (blocked || !entryMeetsRoad(level, map, moved, y)) continue;
-                selected = moved;
-                occupied.add(target);
-                break;
+                int score = GensokyoVillageRenewal.preference(moved.template(), moved.pos(), result);
+                if (score > bestScore) { selected = moved; bestScore = score; }
+                if (++valid == 4) break;
             }
             // Infill is optional: a future template/terrain change must not break chunk generation.
-            if (selected != null) result.add(selected);
+            if (selected != null) {
+                result.add(selected);
+                occupied.add(bounds(level, selected));
+            }
         }
         return List.copyOf(result);
     }

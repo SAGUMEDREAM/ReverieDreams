@@ -1,4 +1,31 @@
 {
+  "reverie_dreams:character/aki_minoriko": {
+    "anchor": "reverie_dreams:aki_sisters_residence",
+    "character": "reverie_dreams:aki_minoriko",
+    "offset": [
+      42,
+      1,
+      20
+    ],
+    "walk_extents": [
+      0,
+      0,
+      1
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/aki_shizuha": {
+    "anchor": "reverie_dreams:aki_sisters_residence",
+    "character": "reverie_dreams:aki_shizuha",
+    "offset": [
+      25,
+      1,
+      12
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/alice": {
     "anchor": "reverie_dreams:margatroid_residence",
     "character": "reverie_dreams:alice",
@@ -11,33 +38,28 @@
     "yaw": 0.0
   },
   "reverie_dreams:character/aya": {
-    "anchor": "reverie_dreams:human_village_geidontei",
+    "anchor": "reverie_dreams:tengu_press_1",
     "character": "reverie_dreams:aya",
     "offset": [
-      1,
-      1,
-      11
-    ],
-    "walk_extents": [
-      1,
-      0,
-      1
+      17,
+      8,
+      10
     ],
     "walk_radius": 1,
     "yaw": 0.0
   },
   "reverie_dreams:character/chen": {
-    "anchor": "reverie_dreams:human_village_mystia_restaurant",
+    "anchor": "reverie_dreams:lost_house",
     "character": "reverie_dreams:chen",
     "offset": [
-      17,
-      1,
-      17
+      49,
+      6,
+      18
     ],
     "walk_extents": [
+      2,
       0,
-      0,
-      2
+      0
     ],
     "walk_radius": 2,
     "yaw": 0.0
@@ -53,6 +75,17 @@
     "walk_radius": 1,
     "yaw": 0.0
   },
+  "reverie_dreams:character/daiyousei": {
+    "anchor": "reverie_dreams:cirno_house",
+    "character": "reverie_dreams:daiyousei",
+    "offset": [
+      8,
+      1,
+      5
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/erin": {
     "anchor": "reverie_dreams:house_of_eternity",
     "character": "reverie_dreams:erin",
@@ -60,6 +93,17 @@
       56,
       2,
       31
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/eternity_larva": {
+    "anchor": "reverie_dreams:eternity_larva_cave",
+    "character": "reverie_dreams:eternity_larva",
+    "offset": [
+      11,
+      1,
+      15
     ],
     "walk_radius": 1,
     "yaw": 0.0
@@ -100,6 +144,17 @@
       127
     ],
     "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/himekaidou_hatate": {
+    "anchor": "reverie_dreams:tengu_studio_1",
+    "character": "reverie_dreams:himekaidou_hatate",
+    "offset": [
+      5,
+      11,
+      9
+    ],
+    "walk_radius": 1,
     "yaw": 0.0
   },
   "reverie_dreams:character/hoshiguma_yugi": {
@@ -151,6 +206,17 @@
     "walk_radius": 3,
     "yaw": 0.0
   },
+  "reverie_dreams:character/ibaraki_kasen": {
+    "anchor": "reverie_dreams:hakurei_shrine",
+    "character": "reverie_dreams:ibaraki_kasen",
+    "offset": [
+      21,
+      1,
+      26
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/ichirin_unzan": {
     "anchor": "reverie_dreams:myouren_temple",
     "character": "reverie_dreams:ichirin_unzan",
@@ -158,6 +224,22 @@
       127,
       6,
       117
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/iizunamaru_megumu": {
+    "anchor": "reverie_dreams:tengu_hall",
+    "character": "reverie_dreams:iizunamaru_megumu",
+    "offset": [
+      21,
+      20,
+      36
+    ],
+    "walk_extents": [
+      1,
+      0,
+      0
     ],
     "walk_radius": 1,
     "yaw": 0.0
@@ -171,6 +253,22 @@
       53
     ],
     "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/inubashiri_momizi": {
+    "anchor": "reverie_dreams:tengu_gate",
+    "character": "reverie_dreams:inubashiri_momizi",
+    "offset": [
+      6,
+      1,
+      2
+    ],
+    "walk_extents": [
+      1,
+      0,
+      0
+    ],
+    "walk_radius": 1,
     "yaw": 0.0
   },
   "reverie_dreams:character/kaenbyou_rin": {
@@ -233,6 +331,29 @@
     "walk_radius": 1,
     "yaw": 0.0
   },
+  "reverie_dreams:character/kisin_sagume": {
+    "anchor": "reverie_dreams:lunar_capital/houses/one_wing",
+    "character": "reverie_dreams:kisin_sagume",
+    "dimension": "reverie_dreams:the_moon",
+    "offset": [
+      47,
+      3,
+      10
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/koakuma": {
+    "anchor": "reverie_dreams:scarlet_devil_mansion",
+    "character": "reverie_dreams:koakuma",
+    "offset": [
+      98,
+      1,
+      91
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/kochiuya_sanae": {
     "anchor": "reverie_dreams:moriya_shrine",
     "character": "reverie_dreams:kochiuya_sanae",
@@ -245,19 +366,14 @@
     "yaw": 0.0
   },
   "reverie_dreams:character/komakusa_sannyo": {
-    "anchor": "reverie_dreams:human_village_geidontei",
+    "anchor": "reverie_dreams:tengu_tavern_1",
     "character": "reverie_dreams:komakusa_sannyo",
     "offset": [
       15,
-      1,
-      16
+      8,
+      13
     ],
-    "walk_extents": [
-      2,
-      0,
-      0
-    ],
-    "walk_radius": 2,
+    "walk_radius": 1,
     "yaw": 0.0
   },
   "reverie_dreams:character/komano_aunn": {
@@ -291,6 +407,17 @@
       44
     ],
     "walk_radius": 3,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/kudamaki_tsukasa": {
+    "anchor": "reverie_dreams:tengu_hall",
+    "character": "reverie_dreams:kudamaki_tsukasa",
+    "offset": [
+      15,
+      19,
+      23
+    ],
+    "walk_radius": 1,
     "yaw": 0.0
   },
   "reverie_dreams:character/lunar": {
@@ -461,6 +588,17 @@
     "walk_radius": 2,
     "yaw": 0.0
   },
+  "reverie_dreams:character/ran": {
+    "anchor": "reverie_dreams:lost_house",
+    "character": "reverie_dreams:ran",
+    "offset": [
+      49,
+      6,
+      15
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/reimu": {
     "anchor": "reverie_dreams:hakurei_shrine",
     "character": "reverie_dreams:reimu",
@@ -479,6 +617,18 @@
       50,
       2,
       39
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/reisen_ii": {
+    "anchor": "reverie_dreams:lunar_capital/watatsuki/residence",
+    "character": "reverie_dreams:reisen_ii",
+    "dimension": "reverie_dreams:the_moon",
+    "offset": [
+      34,
+      5,
+      18
     ],
     "walk_radius": 1,
     "yaw": 0.0
@@ -693,6 +843,30 @@
     "walk_radius": 1,
     "yaw": 0.0
   },
+  "reverie_dreams:character/watatsuki_toyohime": {
+    "anchor": "reverie_dreams:lunar_capital/watatsuki/residence",
+    "character": "reverie_dreams:watatsuki_toyohime",
+    "dimension": "reverie_dreams:the_moon",
+    "offset": [
+      39,
+      5,
+      15
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/watatsuki_yorihime": {
+    "anchor": "reverie_dreams:lunar_capital/watatsuki/drill_yard",
+    "character": "reverie_dreams:watatsuki_yorihime",
+    "dimension": "reverie_dreams:the_moon",
+    "offset": [
+      12,
+      1,
+      13
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/wriggle_nightbug": {
     "anchor": "reverie_dreams:human_village_mystia_restaurant",
     "character": "reverie_dreams:wriggle_nightbug",
@@ -718,6 +892,40 @@
       15
     ],
     "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/youmu": {
+    "anchor": "reverie_dreams:netherworld/hakugyokurou",
+    "character": "reverie_dreams:youmu",
+    "dimension": "reverie_dreams:netherworld",
+    "offset": [
+      116,
+      6,
+      90
+    ],
+    "walk_extents": [
+      0,
+      0,
+      2
+    ],
+    "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/yuyuko": {
+    "anchor": "reverie_dreams:netherworld/hakugyokurou",
+    "character": "reverie_dreams:yuyuko",
+    "dimension": "reverie_dreams:netherworld",
+    "offset": [
+      94,
+      6,
+      72
+    ],
+    "walk_extents": [
+      2,
+      0,
+      0
+    ],
+    "walk_radius": 2,
     "yaw": 0.0
   }
 }

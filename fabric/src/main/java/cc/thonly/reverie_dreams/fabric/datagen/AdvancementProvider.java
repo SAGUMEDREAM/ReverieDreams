@@ -11,6 +11,7 @@ import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import cc.thonly.reverie_dreams.registry.tag.RDEntityTypeTags;
 import cc.thonly.reverie_dreams.registry.tag.RDItemTags;
 import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerFactory;
@@ -19,8 +20,18 @@ import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gen.RDBuiltinStructures;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricAdvancementProvider;
-import net.minecraft.advancements.*;
-import net.minecraft.advancements.criterion.*;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementRequirements;
+import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.DisplayInfo;
+import net.minecraft.advancements.criterion.ChangeDimensionTrigger;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.KilledTrigger;
+import net.minecraft.advancements.criterion.LocationPredicate;
+import net.minecraft.advancements.criterion.PlayerTrigger;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -34,6 +45,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -141,6 +153,13 @@ public class AdvancementProvider extends FabricAdvancementProvider {
                 .display(makeDisplayInfo(RDBlocks.GENSOKYO_ALTAR, RDBuiltInAdvancements.GENSOKYO_ALTAR_CRAFTING, AdvancementType.TASK))
                 .addCriterion("crafting_in_gensokyo_altar", SimpleTriggerFactory.create(SimpleTriggerKeys.GENSOKYO_ALTAR_CRAFTING).createCriterion())
         );
+
+        AdvancementHolder firstWings = registerWingCollection(context, craftingInGensokyoAltar, RDBuiltInAdvancements.FIRST_WINGS,
+                WingAccessory.CROW_TENGU, AdvancementType.TASK, AdvancementRequirements.Strategy.OR, WingAccessory.ALL);
+        registerWingCollection(context, firstWings, RDBuiltInAdvancements.SCARLET_SISTERS,
+                WingAccessory.REMILIA, AdvancementType.GOAL, AdvancementRequirements.Strategy.AND, List.of(WingAccessory.FLANDRE, WingAccessory.REMILIA));
+        registerWingCollection(context, firstWings, RDBuiltInAdvancements.GENSOKYO_SKY,
+                WingAccessory.FLANDRE, AdvancementType.CHALLENGE, AdvancementRequirements.Strategy.AND, WingAccessory.ALL);
 
         AdvancementHolder laylaPrismriver = registerAdvancement(context, RDBuiltInAdvancements.LAYLA_PRISMRIVER, Advancement.Builder.advancement()
                 .parent(craftingInGensokyoAltar)
@@ -270,6 +289,20 @@ public class AdvancementProvider extends FabricAdvancementProvider {
 
         this.generateHidedAdvancement(provider, context, root);
         AdvancementProvider.root = false;
+    }
+
+    private static AdvancementHolder registerWingCollection(Consumer<AdvancementHolder> context, AdvancementHolder parent,
+            ResourceKey<Advancement> key, WingAccessory icon, AdvancementType type,
+            AdvancementRequirements.Strategy requirements, List<WingAccessory> wings) {
+        Advancement.Builder builder = Advancement.Builder.advancement()
+                .parent(parent)
+                .display(makeDisplayInfo(icon.item(), key, type))
+                .requirements(requirements);
+        // Separate criteria retain progress when a previously collected pair leaves the inventory.
+        for (WingAccessory wing : wings) {
+            builder.addCriterion(wing.item().getId().getPath(), InventoryChangeTrigger.TriggerInstance.hasItems(wing.item()));
+        }
+        return registerAdvancement(context, key, builder);
     }
 
     public void generateHidedAdvancement(HolderLookup.Provider provider, Consumer<AdvancementHolder> context, AdvancementHolder root) {

@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.server.nota.player;
 
 import cc.thonly.reverie_dreams.api.nota.NotaAPI;
+import cc.thonly.reverie_dreams.server.nota.model.playmode.MonoMode;
 import cc.thonly.reverie_dreams.server.nota.model.Layer;
 import cc.thonly.reverie_dreams.server.nota.model.Note;
 import cc.thonly.reverie_dreams.server.nota.model.Playlist;
@@ -18,11 +19,13 @@ public class PositionSongPlayer extends RangeSongPlayer {
 
 	public PositionSongPlayer(Song song, Level world) {
 		super(song);
+		this.channelMode = MonoMode.LISTENER;
 		this.world = world;
 	}
 
 	public PositionSongPlayer(Playlist playlist, Level world) {
 		super(playlist);
+		this.channelMode = MonoMode.LISTENER;
 		this.world = world;
 	}
 

@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.paper.ReverieDreamsPlugin;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuModule;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuMath;
 import cc.thonly.reverie_dreams.paper.danmakucrafting.DanmakuCraftingModule;
+import cc.thonly.reverie_dreams.paper.danmakucrafting.DanmakuCraftingRules;
 import cc.thonly.reverie_dreams.paper.danmakucrafting.DanmakuTableController;
 import cc.thonly.reverie_dreams.paper.farming.FarmingModule;
 import io.papermc.paper.datacomponent.DataComponentTypes;
@@ -133,12 +134,13 @@ final class ExtensionSmokeChecks {
 
     private static void verifyTables(BiConsumer<Boolean, String> check, World world, boolean restart) {
         var rules = DanmakuCraftingModule.rules();
-        check.accept(rules.tableRecipes().size() == 176 && rules.shapeRecipes().size() == 11, "source 176 table recipes and eleven exact drawing matrices loaded");
+        check.accept(rules.tableRecipes().size() == 432 && rules.shapeRecipes().size() == 27,
+                "source 432 table recipes and 27 exact drawing matrices loaded");
         for (var row : rules.shapeRecipes()) {
             String type = row.getAsJsonObject("result").getAsJsonObject("components").getAsJsonObject("reverie_dreams:shape").get("id").getAsString();
             var shape = rules.shapeFor(type);
             ItemStack creator = rules.createCreator(type);
-            check.accept(rules.draw(creator, shape) != null, "exact six by six drawing creates source recipe: " + type);
+            check.accept(creator.isSimilar(rules.draw(creator, shape)), "exact six by six drawing creates source recipe: " + type);
             shape[0][0] = !shape[0][0];
             check.accept(rules.draw(creator, shape) == null, "changed drawing cannot silently match original shape: " + type);
         }
@@ -151,7 +153,23 @@ final class ExtensionSmokeChecks {
         var strength = DanmakuCraftingModule.controllerAt(strengthBlock);
         check.accept(table != null && table.available() && strength != null && strength.available(), "both crafting tables have independent live CE controllers");
         if (!restart) {
-            fill(table, rules.createCreator("amulet"));
+            verifyAllDanmakuOutputs(check, rules);
+            verifyMaintenance(check, strength);
+            var creator = rules.createCreator("amulet");
+            check.accept(id(creator).equals(DanmakuCraftingRules.BLUEPRINT), "newly drawn blueprints use the current ID");
+            var legacy = item("reverie_dreams:danmaku_recipe_creator");
+            var shapeData = "{\"id\":\"reverie_dreams:danmaku/amulet\",\"count\":1}";
+            legacy.editMeta(meta -> meta.getPersistentDataContainer().set(DanmakuCraftingRules.SHAPE, PersistentDataType.STRING, shapeData));
+            legacy.setData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
+            check.accept(id(rules.draw(legacy, rules.shapeFor("amulet"))).equals(DanmakuCraftingRules.BLUEPRINT),
+                    "legacy blueprints draw into the current item ID");
+            fill(table, legacy);
+            for (int slot : new int[]{2, 3}) {
+                var missing = table.take(slot, 1);
+                check.accept(table.preview() == null && table.craft().status() == DanmakuTableController.Status.NO_RECIPE
+                        && table.item(slot).getAmount() == 27, "short amulet input rejected without debit: " + slot);
+                check.accept(table.offer(slot, missing) == null, "restore missing amulet input: " + slot);
+            }
             ItemStack[] before = table.snapshot().items().stream().map(v -> v == null ? null : v.clone()).toArray(ItemStack[]::new);
             var full = Bukkit.createInventory(null, 9); for (int n = 0; n < 9; n++) full.setItem(n, new ItemStack(Material.STONE, 64));
             check.accept(table.craftTo(full).status() == DanmakuTableController.Status.INVENTORY_FULL
@@ -166,7 +184,8 @@ final class ExtensionSmokeChecks {
             bullet = DanmakuModule.service().rules().configure(bullet, p, DanmakuMath.Config.EMPTY);
             strength.offer(0, bullet); strength.offer(1, rules.createTemplate("fan"));
         } else {
-            check.accept(table.preview() != null && table.snapshot().items().get(2).getAmount() == 35, "table exact ingredient quantities survive restart");
+            check.accept(table.preview() != null && table.item(2).getAmount() == 28 && table.item(3).getAmount() == 28,
+                    "table exact ingredient quantities survive restart");
             var output = table.craft();
             check.accept(output.status() == DanmakuTableController.Status.SUCCESS && table.craft().status() == DanmakuTableController.Status.NO_RECIPE,
                     "restarted table transfers its result exactly once");
@@ -181,9 +200,79 @@ final class ExtensionSmokeChecks {
         }
     }
 
+    private static void verifyAllDanmakuOutputs(BiConsumer<Boolean, String> check, DanmakuCraftingRules rules) {
+        var combat = DanmakuModule.service().rules();
+        var colours = new java.util.HashSet<String>();
+        for (var recipe : rules.tableRecipes()) {
+            var result = recipe.getAsJsonObject("output");
+            var components = result.getAsJsonObject("components");
+            String type = result.get("id").getAsString();
+            String dye = recipe.getAsJsonObject("dye").get("id").getAsString();
+            var inputs = new ItemStack[]{new ItemStack(Material.matchMaterial(dye)), item("reverie_dreams:danmaku_core"),
+                    item("reverie_dreams:power"), item("reverie_dreams:point"), rules.createCreator(type)};
+            var keys = new String[]{"dye","core","power","point","material"};
+            for (int i = 0; i < keys.length; i++) inputs[i].setAmount(recipe.getAsJsonObject(keys[i]).get("count").getAsInt());
+            var plan = rules.table(inputs);
+            String id = recipe.get("id").getAsString();
+            if (plan == null || !id.equals(plan.recipeId()) || plan.output() == null) throw new AssertionError("Missing table output " + id);
+            var output = plan.output();
+            var actual = combat.type(output);
+            if (!type.equals(actual.id().replace(":", ":danmaku/"))
+                    || output.getDataOrDefault(DataComponentTypes.MAX_DAMAGE, 0) != actual.durability()
+                    || output.getData(DataComponentTypes.DYED_COLOR).color().asRGB() != components.get("minecraft:dyed_color").getAsInt()
+                    || output.getAmount() != result.get("count").getAsInt()
+                    || !Arrays.equals(plan.costs(), Arrays.stream(inputs).mapToInt(ItemStack::getAmount).toArray()))
+                throw new AssertionError("Wrong colour, durability or cost " + id);
+            colours.add(type + "/" + dye);
+        }
+        check.accept(colours.size() == 27 * 16, "verified all 432 coloured danmaku outputs, durability and exact costs");
+    }
+
+    private static void verifyMaintenance(BiConsumer<Boolean, String> check, DanmakuTableController strength) {
+        var combat = DanmakuModule.service().rules();
+        var base = combat.create("leaf", "green");
+        int max = base.getData(DataComponentTypes.MAX_DAMAGE);
+        base.setData(DataComponentTypes.DAMAGE, max - 1);
+        check.accept(max == 560 && combat.afterWear(base, 1) == null, "ordinary leaf breaks on last use");
+        var changed = combat.properties(base).withDamage(4).withTemplate("reverie_dreams:fan");
+        var empty = combat.afterWear(combat.configure(base, changed, DanmakuMath.Config.EMPTY), 1);
+        empty = ItemStack.deserializeBytes(empty.serializeAsBytes());
+        check.accept(combat.depleted(empty, combat.properties(empty)), "upgraded leaf remains depleted after serialization");
+        strength.offer(0, empty);
+        strength.offer(1, item("reverie_dreams:power"));
+        var plan = strength.preview();
+        check.accept(plan.levels() == 1 && !plan.canAfford(0, false) && plan.canAfford(0, true),
+                "refill requires a level except in creative");
+        var full = Bukkit.createInventory(null, 9);
+        for (int i = 0; i < 9; i++) full.setItem(i, new ItemStack(Material.STONE, 64));
+        check.accept(strength.craftTo(full).status() == DanmakuTableController.Status.INVENTORY_FULL
+                && strength.item(0).equals(empty) && strength.item(1).getAmount() == 1, "failed refill does not consume anything");
+        var partial = strength.craft().output();
+        check.accept(partial.getData(DataComponentTypes.DAMAGE) == max - 84 && combat.properties(partial).equals(changed)
+                && strength.preview() == null, "single Power restores 15 percent once without losing upgrades");
+        strength.offer(0, partial);
+        strength.offer(1, item("reverie_dreams:power_block"));
+        check.accept(strength.preview().levels() == 2 && !strength.preview().canAfford(1, false), "full refill costs two levels");
+        var loaded = strength.craft().output();
+        check.accept(loaded.getData(DataComponentTypes.DAMAGE) == 0, "Power block restores all uses");
+        strength.offer(0, loaded);
+        strength.offer(1, item("reverie_dreams:power"));
+        check.accept(strength.preview() == null && strength.take(1, 1) != null, "full ammunition rejects extra refill");
+        strength.offer(1, item("reverie_dreams:danmaku_core"));
+        var reset = strength.craft().output();
+        check.accept(combat.properties(reset).damage() == 1.75f && combat.properties(reset).templateId().equals("reverie_dreams:fan"),
+                "reset preserves the template and restores base damage");
+        strength.offer(0, reset);
+        strength.offer(1, new ItemStack(Material.MILK_BUCKET));
+        var cleared = strength.craft().output();
+        check.accept(combat.properties(cleared).equals(combat.defaults(combat.type(cleared)))
+                && strength.take(1, 1).getType() == Material.BUCKET && strength.take(1, 1) == null,
+                "milk clears the template and returns one bucket");
+    }
+
     private static void fill(DanmakuTableController table, ItemStack creator) {
         ItemStack[] inputs = {new ItemStack(Material.RED_DYE, 4), item("reverie_dreams:danmaku_core"), item("reverie_dreams:power"), item("reverie_dreams:point"), creator};
-        inputs[1].setAmount(4); inputs[2].setAmount(35); inputs[3].setAmount(35);
+        inputs[1].setAmount(4); inputs[2].setAmount(28); inputs[3].setAmount(28);
         for (int i = 0; i < inputs.length; i++) if (table.offer(i, inputs[i]) != null) throw new AssertionError("Table rejected source slot " + i);
     }
 

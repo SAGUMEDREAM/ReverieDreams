@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:bamboo",
+    "P": "minecraft:paper",
+    "R": "minecraft:red_dye",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    " P ",
+    "PBP",
+    "RSP"
+  ],
+  "result": {
+    "id": "reverie_dreams:washi_kite"
+  }
+}

@@ -9,6 +9,8 @@ import cc.thonly.reverie_dreams.world.gen.RDBuiltinBiomes;
 import cc.thonly.reverie_dreams.world.moon.MoonBiomes;
 import cc.thonly.reverie_dreams.world.moon.MoonBiomeSource;
 import cc.thonly.reverie_dreams.world.moon.MoonChunkGenerator;
+import cc.thonly.reverie_dreams.world.netherworld.NetherworldBiomeSource;
+import cc.thonly.reverie_dreams.world.netherworld.NetherworldChunkGenerator;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
@@ -34,6 +36,7 @@ import java.util.Optional;
 public class RDBuiltInDimensions {
     public static final ResourceKey<LevelStem> DREAM_WORLD = getOrCreateRegistryKey("dream_world");
     public static final ResourceKey<LevelStem> THE_MOON = getOrCreateRegistryKey("the_moon");
+    public static final ResourceKey<LevelStem> NETHERWORLD = getOrCreateRegistryKey("netherworld");
     public static final ResourceKey<LevelStem> GENSOKYO = getOrCreateRegistryKey("gensokyo");
     public static final ResourceKey<LevelStem> NPC_PROTOTYPE_ARENA = getOrCreateRegistryKey("npc_prototype_arena");
 
@@ -75,6 +78,8 @@ public class RDBuiltInDimensions {
                 )
         ));
 
+        context.register(NETHERWORLD, new LevelStem(dimensionTypeLookup.getOrThrow(RDBuiltInDimensionTypes.NETHERWORLD),
+                new NetherworldChunkGenerator(new NetherworldBiomeSource(biomeLookup))));
         context.register(GENSOKYO, gensokyo(dimensionTypeLookup, biomeLookup, RDBuiltInDimensionTypes.GENSOKYO));
     }
 

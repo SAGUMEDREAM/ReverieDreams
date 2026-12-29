@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "reverie_dreams:beverage/green_tea"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "reverie_dreams:cuisine/mochi"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "reverie_dreams:cuisine/glutinous_rice_balls"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "reverie_dreams:cuisine/moon_cake"
+        }
+      ],
+      "rolls": {
+        "type": "minecraft:uniform",
+        "max": 2.0,
+        "min": 1.0
+      }
+    }
+  ]
+}

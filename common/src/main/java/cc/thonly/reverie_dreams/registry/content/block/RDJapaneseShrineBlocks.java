@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.registry.content.block;
 
 import cc.thonly.reverie_dreams.block.decor.ThinDecorBlock;
+import cc.thonly.reverie_dreams.block.decor.shrine.BoundaryStatueBlock;
 import cc.thonly.reverie_dreams.block.decor.shrine.IncenseBurnerBlock;
 import cc.thonly.reverie_dreams.block.decor.shrine.SaisenBakoBlock;
 import cc.thonly.reverie_dreams.block.decor.shrine.ShrineBlock;
@@ -9,6 +10,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 
 import java.util.List;
 
@@ -34,6 +36,9 @@ public final class RDJapaneseShrineBlocks {
             settings -> new ShrineBlock(settings, Block.box(3.0, 0.0, 3.0, 13.0, 14.0, 13.0),
                     Block.box(3.0, 0.0, 3.0, 13.0, 14.0, 13.0)),
             stone());
+    public static final BlockDelegate BOUNDARY_STATUE = registerBlock("boundary_statue",
+            BoundaryStatueBlock::new, stone().pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> state.getValue(BoundaryStatueBlock.LIT) ? 6 : 0));
     public static final BlockDelegate YUKIMI_LANTERN = registerBlock("yukimi_lantern",
             settings -> new ShrineBlock(settings, Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0),
                     Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)),
@@ -43,7 +48,7 @@ public final class RDJapaneseShrineBlocks {
                     Block.box(0.0, 0.0, 0.0, 16.0, 14.0, 15.0)),
             wood());
     public static final List<BlockDelegate> ALL = List.of(SHIMENAWA, GOHEI, SAISEN_BAKO, OMIKUJI_RACK,
-            INCENSE_BURNER, JIZO_STATUE, YUKIMI_LANTERN, HOKORA);
+            INCENSE_BURNER, JIZO_STATUE, BOUNDARY_STATUE, YUKIMI_LANTERN, HOKORA);
 
     private static BlockBehaviour.Properties wood() {
         return BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS).noOcclusion();

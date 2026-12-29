@@ -1,4 +1,4 @@
-# CE26.8.2 native dye recipes plus source crafting/strength stations. No combat parameters changed.
+# CE26.8.2 native dye recipes plus source crafting/strength stations.
 items:
   reverie_dreams:danmaku_crafting_table:
     material: paper
@@ -23,20 +23,35 @@ items:
       components:
         minecraft:enchantment_glint_override: true
     model: reverie_dreams:item/danmaku_core
+  reverie_dreams:danmaku_shape_blueprint:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku_shape_blueprint>
+      components:
+        minecraft:max_stack_size: 4
+    model: reverie_dreams:item/danmaku_shape_blueprint
+    behavior:
+      type: reverie_dreams:danmaku_shape_creator
+  reverie_dreams:danmaku_trajectory_template:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.danmaku_trajectory_template>
+    model: reverie_dreams:item/danmaku_trajectory_template
+  # Old IDs must remain valid for stacks saved in players and tables.
   reverie_dreams:danmaku_recipe_creator:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.danmaku_recipe_creator>
       components:
         minecraft:max_stack_size: 4
-    model: reverie_dreams:item/danmaku_recipe_creator
+    model: reverie_dreams:item/danmaku_shape_blueprint
     behavior:
       type: reverie_dreams:danmaku_shape_creator
   reverie_dreams:spell_card_template:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.spell_card_template>
-    model: reverie_dreams:item/spell_card_template
+    model: reverie_dreams:item/danmaku_trajectory_template
   reverie_dreams:speed_feather:
     material: paper
     data:
@@ -150,7 +165,7 @@ recipes:
       '#': minecraft:writable_book
       R: reverie_dreams:power
     result:
-      id: reverie_dreams:danmaku_recipe_creator
+      id: reverie_dreams:danmaku_shape_blueprint
       count: 1
   reverie_dreams:speed_feather:
     type: shaped
@@ -911,4 +926,68 @@ recipes:
   reverie_dreams:danmaku_dye/note/black:
     type: dye
     target: reverie_dreams:danmaku/note/black
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/leaf:
+    type: dye
+    target: reverie_dreams:danmaku/leaf
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/butterfly:
+    type: dye
+    target: reverie_dreams:danmaku/butterfly
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/icicle:
+    type: dye
+    target: reverie_dreams:danmaku/icicle
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/sakura_petal:
+    type: dye
+    target: reverie_dreams:danmaku/sakura_petal
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/throwing_knife:
+    type: dye
+    target: reverie_dreams:danmaku/throwing_knife
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/pellet:
+    type: dye
+    target: reverie_dreams:danmaku/pellet
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/needle:
+    type: dye
+    target: reverie_dreams:danmaku/needle
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/water_drop:
+    type: dye
+    target: reverie_dreams:danmaku/water_drop
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/yin_yang:
+    type: dye
+    target: reverie_dreams:danmaku/yin_yang
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/bacillus:
+    type: dye
+    target: reverie_dreams:danmaku/bacillus
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/heart:
+    type: dye
+    target: reverie_dreams:danmaku/heart
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/arrow:
+    type: dye
+    target: reverie_dreams:danmaku/arrow
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/oval:
+    type: dye
+    target: reverie_dreams:danmaku/oval
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/medium_orb:
+    type: dye
+    target: reverie_dreams:danmaku/medium_orb
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/highlight_orb:
+    type: dye
+    target: reverie_dreams:danmaku/highlight_orb
+    dye: '#minecraft:dyes'
+  reverie_dreams:danmaku_dye/light_orb:
+    type: dye
+    target: reverie_dreams:danmaku/light_orb
     dye: '#minecraft:dyes'

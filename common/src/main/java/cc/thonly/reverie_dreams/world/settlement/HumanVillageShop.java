@@ -174,7 +174,7 @@ public final class HumanVillageShop {
         if (this.human.isTame() || !this.human.isAlive() || SettlementPilotData.hasAssignment(this.human)) return;
         if (!(level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator)) { this.finished = true; return; }
         var structures = generator.prepareAuthoredStructures(level);
-        if (!structures.isDone()) return;
+        if (!structures.isDone() || structures.isCompletedExceptionally()) return;
         if (!structures.join().humanResidenceAt(this.human.residenceBed())) { this.finished = true; return; }
         State state = level.getDataStorage().computeIfAbsent(State.TYPE);
         if (state.binding != null) { this.finished = true; return; }

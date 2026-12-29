@@ -92,11 +92,14 @@ final class GensokyoNaturalCaves {
 
     private int solidTop(long packed) {
         var cp = ChunkPos.unpack(packed); int lowest = Integer.MAX_VALUE;
+        var columns = map.columns();
         for (int x = cp.getMinBlockX(); x <= cp.getMaxBlockX(); x++)
             for (int z = cp.getMinBlockZ(); z <= cp.getMaxBlockZ(); z++) {
-                if (!map.contains(x, z)) return map.minY();
-                int top = map.heightAt(x, z); var state = map.surfaceStateAt(x, z);
-                if (top == GensokyoMapData.NO_SURFACE || state.isAir()) return map.minY();
+                var cell = columns.at(x, z);
+                int top = cell.height();
+                if (top == GensokyoMapData.NO_SURFACE) return map.minY();
+                var state = map.surfaceState(cell.surface());
+                if (state.isAir()) return map.minY();
                 if (state.is(Blocks.WATER)) top -= GensokyoChunkGenerator.waterDepthAt(map, x, z) + 1;
                 else if (state.is(Blocks.LAVA)) top -= GensokyoChunkGenerator.LAVA_DEPTH;
                 lowest = Math.min(lowest, top);
@@ -117,17 +120,19 @@ final class GensokyoNaturalCaves {
     }
 
     void apply(ChunkAccess chunk) {
-        var pos = new BlockPos.MutableBlockPos();
         var cp = chunk.getPos(); int roof = ceiling(cp.getMinBlockX(), cp.getMinBlockZ());
         int bottom = Math.max(chunk.getMinY() + 1, map.minY() + BOTTOM_COVER + 1);
         int end = Math.min(roof, chunk.getMaxY() + 1);
         if (bottom >= end) return;
-        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++)
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
+            int worldX = cp.getMinBlockX() + x, worldZ = cp.getMinBlockZ() + z;
             for (int y = bottom; y < end; y++) {
-                pos.set(cp.getMinBlockX() + x, y, cp.getMinBlockZ() + z);
-                if (cave(pos.getX(), y, pos.getZ(), roof) && chunk.getBlockState(pos).is(Blocks.STONE))
-                    chunk.getSection(chunk.getSectionIndex(y)).setBlockState(x, y & 15, z, Blocks.AIR.defaultBlockState());
+                if (!cave(worldX, y, worldZ, roof)) continue;
+                var section = chunk.getSection(chunk.getSectionIndex(y));
+                if (section.getBlockState(x, y & 15, z).is(Blocks.STONE))
+                    section.setBlockState(x, y & 15, z, Blocks.AIR.defaultBlockState());
             }
+        }
         // Covered columns keep their highest opaque blocks, so both heightmaps remain unchanged.
     }
 

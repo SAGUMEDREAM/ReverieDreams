@@ -130,13 +130,13 @@ public class NueTrident extends MiningToolItem implements ProjectileItem {
         if (f > 0.0f && !playerEntity.isInWaterOrRain()) {
             return false;
         }
-        if (stack.nextDamageWillBreak()) {
+        if (stack.isBroken()) {
             return false;
         }
         Holder<SoundEvent> registryEntry = EnchantmentHelper.pickHighestLevel(stack, EnchantmentEffectComponents.TRIDENT_SOUND).orElse(SoundEvents.TRIDENT_THROW);
         playerEntity.awardStat(Stats.ITEM_USED.get(this));
         if (world instanceof ServerLevel serverWorld) {
-            stack.hurtWithoutBreaking(1, playerEntity);
+            stack.hurtAndBreak(1, playerEntity, playerEntity.getUsedItemHand());
             if (f == 0.0f) {
                 ItemStack itemStack = stack.consumeAndReturn(1, playerEntity);
                 ThrownTouhouTrident tridentEntity = Projectile.spawnProjectileFromRotation(ThrownTouhouTrident::new, serverWorld, itemStack, playerEntity, 0.0f, 2.5f, 1.0f);
@@ -169,7 +169,7 @@ public class NueTrident extends MiningToolItem implements ProjectileItem {
     @Override
     public InteractionResult use(Level world, Player user, InteractionHand hand) {
         ItemStack itemStack = user.getItemInHand(hand);
-        if (itemStack.nextDamageWillBreak()) {
+        if (itemStack.isBroken()) {
             return InteractionResult.FAIL;
         }
         if (EnchantmentHelper.getTridentSpinAttackStrength(itemStack, user) > 0.0f && !user.isInWaterOrRain()) {

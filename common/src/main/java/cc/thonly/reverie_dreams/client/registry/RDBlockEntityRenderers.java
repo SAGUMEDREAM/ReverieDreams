@@ -13,6 +13,8 @@ import cc.thonly.reverie_dreams.client.renderer.blockentity.WorkshopBlockEntityR
 public class RDBlockEntityRenderers {
     public static void initialize() {
         ReverieDreamsClient.LATE_INIT.add(() -> {
+            BlockEntityRendererRegistry.register(RDBlockEntityTypes.TENGU_STATION.value(),
+                    cc.thonly.reverie_dreams.client.renderer.blockentity.NewsstandRenderer::new);
             BlockEntityRendererRegistry.register(RDBlockEntityTypes.WORKSHOP_STATION.value(), WorkshopBlockEntityRenderer::new);
             BlockEntityRendererRegistry.register(RDBlockEntityTypes.LIVING_STORAGE.value(), WorkshopBlockEntityRenderer::new);
             BlockEntityRendererRegistry.register(RDBlockEntityTypes.BOARD_GAME.value(), BoardGameBlockEntityRenderer::new);

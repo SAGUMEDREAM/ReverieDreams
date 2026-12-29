@@ -38,7 +38,8 @@ public final class NPCUiGameTest {
 
         var workModes = BuiltInRegistryProviders.NPC_WORK_MODE;
         var states = BuiltInRegistryProviders.NPC_STATE;
-        int firstWorkSlot = Math.toIntExact(workModes.stream().filter(NPCWorkModes::canAssign).count());
+        int firstWorkSlot = Math.toIntExact(workModes.stream()
+                .filter(mode -> NPCWorkModes.canAssign(mode, npc.level())).count());
         int firstStateSlot = states.size();
         List<Identifier> testModes = IntStream.range(0, 3)
                 .mapToObj(index -> Identifier.fromNamespaceAndPath("reverie_dreams_test", "work_mode_" + index))

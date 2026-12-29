@@ -2,9 +2,9 @@
   "credit": "Made with Blockbench",
   "textures": {
     "0": "reverie_dreams:block/large_bamboo/culm",
-    "1": "reverie_dreams:block/large_bamboo/pith",
-    "2": "reverie_dreams:block/bamboo_forest/leaves",
-    "particle": "reverie_dreams:block/bamboo_forest/leaves"
+    "1": "reverie_dreams:block/bamboo_forest/bamboo_leaf_bush",
+    "2": "reverie_dreams:block/bamboo_forest/bamboo_leaf_bush",
+    "particle": "reverie_dreams:block/bamboo_forest/bamboo_leaf_bush"
   },
   "elements": [
     {
@@ -59,18 +59,18 @@
         "up": {
           "uv": [
             0,
-            4.5,
-            1,
-            5
+            9,
+            2,
+            10
           ],
           "texture": "#1"
         },
         "down": {
           "uv": [
             0,
-            4.5,
-            1,
-            5
+            9,
+            2,
+            10
           ],
           "texture": "#1"
         }
@@ -101,18 +101,18 @@
         "north": {
           "uv": [
             0,
-            12,
-            8,
-            16
+            0,
+            16,
+            8
           ],
           "texture": "#2"
         },
         "south": {
           "uv": [
             0,
-            12,
-            8,
-            16
+            0,
+            16,
+            8
           ],
           "texture": "#2"
         }
@@ -143,18 +143,18 @@
         "north": {
           "uv": [
             0,
-            12,
-            8,
-            16
+            0,
+            16,
+            8
           ],
           "texture": "#2"
         },
         "south": {
           "uv": [
             0,
-            12,
-            8,
-            16
+            0,
+            16,
+            8
           ],
           "texture": "#2"
         }
@@ -185,18 +185,18 @@
         "north": {
           "uv": [
             0,
-            12,
-            8,
-            16
+            0,
+            16,
+            8
           ],
           "texture": "#2"
         },
         "south": {
           "uv": [
             0,
-            12,
-            8,
-            16
+            0,
+            16,
+            8
           ],
           "texture": "#2"
         }

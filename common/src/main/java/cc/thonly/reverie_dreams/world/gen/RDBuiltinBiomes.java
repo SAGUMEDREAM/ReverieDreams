@@ -8,6 +8,7 @@ import cc.thonly.reverie_dreams.world.gen.biome.MoonSeaBiomeCreator;
 import cc.thonly.reverie_dreams.world.gen.biome.TheMoonBiomeCreator;
 import cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoForestBootstrap;
 import cc.thonly.reverie_dreams.world.moon.MoonBiomes;
+import cc.thonly.reverie_dreams.world.netherworld.NetherworldBiomes;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
@@ -42,6 +43,7 @@ public class RDBuiltinBiomes {
 
     public static void bootstrap(BootstrapContext<Biome> context) {
         GensokyoForestBootstrap.biomes(context);
+        NetherworldBiomes.bootstrap(context);
         BambooForestBootstrap.biomes(context);
         GensokyoLandmarkBootstrap.biomes(context);
         HolderGetter<PlacedFeature> placedFeatureLookup = context.lookup(Registries.PLACED_FEATURE);

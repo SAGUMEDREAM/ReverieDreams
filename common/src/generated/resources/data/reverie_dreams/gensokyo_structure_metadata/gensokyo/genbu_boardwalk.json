@@ -1,0 +1,79 @@
+{
+  "actors_version": 1,
+  "content_sha256": "2a11098ba8dabd623ec0e08499b32e0f0f150fe66330b57f91c34ab7d0419d21",
+  "content_version": 5,
+  "function_points": [
+    {
+      "id": "entrance",
+      "pos": [
+        22,
+        8,
+        27
+      ]
+    },
+    {
+      "id": "east",
+      "pos": [
+        69,
+        12,
+        8
+      ]
+    },
+    {
+      "id": "west",
+      "pos": [
+        11,
+        8,
+        18
+      ]
+    },
+    {
+      "id": "freight",
+      "pos": [
+        38,
+        14,
+        16
+      ]
+    },
+    {
+      "id": "guild",
+      "pos": [
+        3,
+        8,
+        20
+      ]
+    },
+    {
+      "id": "post/bridge_watch",
+      "pos": [
+        35,
+        14,
+        17
+      ]
+    },
+    {
+      "id": "post/north_watch",
+      "pos": [
+        48,
+        18,
+        8
+      ]
+    },
+    {
+      "id": "post/sundries",
+      "pos": [
+        16,
+        8,
+        18
+      ]
+    }
+  ],
+  "size": [
+    78,
+    32,
+    28
+  ],
+  "source_sha256": "c68b9d38aa23988ca7496ca06d4e17f2949e31132232d61812160132f7e4617b",
+  "template_sha256": "d4d9e4dbe41f818cbb731bfa680f96908bd86d04bb91b0589b6e2697e83d3d92",
+  "version": 1
+}

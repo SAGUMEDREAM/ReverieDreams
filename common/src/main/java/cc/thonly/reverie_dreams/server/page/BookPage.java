@@ -15,6 +15,12 @@ import java.util.Optional;
 
 @SuppressWarnings("ALL")
 public final class BookPage {
+    @FunctionalInterface
+    public interface Sheets {
+        DialogEntry render(String language, int sheet);
+    }
+
+    private final @Nullable Sheets sheets;
     final Identifier key;
     final RegistryAccess registryAccess;
     final CommonDialogDataBuilder common;
@@ -25,19 +31,29 @@ public final class BookPage {
     protected BookPage(Identifier key,
                        RegistryAccess registryAccess,
                        CommonDialogDataBuilder common, ActionButtonBuilder actions,
-                       @Nullable Identifier prev) {
+                       @Nullable Identifier prev, @Nullable Sheets sheets) {
         this.key = key;
         this.registryAccess = registryAccess;
         this.common = common;
         this.actions = actions;
         this.prev = prev;
+        this.sheets = sheets;
     }
 
     public void open(ServerPlayer player) {
-        this.createDialog().open(player);
+        open(player, 0);
+    }
+
+    public void open(ServerPlayer player, int sheet) {
+        createDialog(player.clientInformation().language(), sheet).open(player);
     }
 
     public DialogEntry createDialog() {
+        return createDialog("en_us", 0);
+    }
+
+    public DialogEntry createDialog(String language, int sheet) {
+        if (sheets != null) return sheets.render(language, sheet);
         return DialogBuilder.builder(builder -> {
             builder.replaceCommonBuilder(this.common);
             // 复制而不是复用：返回按钮不能累积到原始页面 builder 里。

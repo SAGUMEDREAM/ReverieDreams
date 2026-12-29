@@ -124,9 +124,29 @@ final class ResidentQuestBook {
     }
 
     boolean complete(ServerPlayer player, Identifier questId, ResidentQuest quest) {
+        return complete(player, questId, quest, null);
+    }
+
+    boolean complete(ServerPlayer player, Identifier questId, ResidentQuest quest, UUID merchant) {
         player.closeContainer();
         if (!ready(player, questId, quest)) return false;
         var profile = load(player);
+        return settle(player, questId, quest, profile, merchant);
+    }
+
+    boolean purchase(ServerPlayer player, SettlementRequest request, ResidentQuest quest) {
+        player.closeContainer();
+        if (!request.sale() || !canAccept(player, request.id(), quest)
+                || quest.costs().stream().anyMatch(cost -> materials(player, cost) < cost.amount())) return false;
+        // A shop only supports an immediate exchange. Do not bypass custom objectives or stages.
+        var profile = load(player).withActive(request.id(), Map.of());
+        var context = Context.read(player, profile, Map.of());
+        if (!quest.branches().isEmpty() || quest.flow().isPresent() || profile.journal().notice().isPresent()
+                || !quest.objectives().test(context) || !quest.turnInWhen().map(rule -> rule.test(context)).orElse(true)) return false;
+        return settle(player, request.id(), quest, profile, null);
+    }
+
+    private boolean settle(ServerPlayer player, Identifier questId, ResidentQuest quest, ResidentQuestProfile profile, UUID merchant) {
         var context = Context.read(server, profile, profile.active().get(questId));
         var stamp = ResidentQuestProfile.Stamp.next(profile.completed().get(questId), context.day(), context.tick(),
                 profile.choices().get(questId));
@@ -137,6 +157,7 @@ final class ResidentQuestBook {
             quest.flow().ifPresent(flow -> flow.bonuses().stream().filter(bonus -> bonus.objectives().test(Context.read(player, profile, profile.active().get(questId))))
                     .forEach(bonus -> rewards.addAll(bonus.rewards())));
             var settlement = ResidentQuestSettlement.plan(player, questId, quest.withRewards(rewards), stamp);
+            if (merchant != null) settlement = settlement.atMerchant(merchant);
             if (!save(player.getUUID(), profile.prepare(settlement))) return false;
             return recover(player);
         } catch (IOException | RuntimeException failure) {
@@ -145,7 +166,7 @@ final class ResidentQuestBook {
         }
     }
 
-    private static int materials(ServerPlayer player, ResidentQuest.Reward cost) {
+    static int materials(ServerPlayer player, ResidentQuest.Reward cost) {
         var item = BuiltInRegistries.ITEM.getValue(cost.item());
         int total = 0;
         for (int slot = 0; slot < 36; slot++) {
@@ -164,12 +185,15 @@ final class ResidentQuestBook {
             if (!settlement.deliver(player)) return suspend(player);
             profile = load(player);
             var completed = profile.complete(settlement.quest(), settlement.stamp(), profile.trialCleared());
+            completed = SettlementLife.reward(completed, settlement.quest());
             completed = advance(completed, Context.read(player, completed, Map.of()), ResidentQuest.Event.OBTAIN, count ->
                     settlement.gains().stream().filter(gain -> count.matches(BuiltInRegistries.ITEM.getValue(gain.item()).builtInRegistryHolder()))
                             .mapToInt(ResidentQuest.Reward::amount).sum(), null);
             completed = completed.journal(completed.journal().notice(Optional.of(new ResidentQuestNotice(settlement.id(),
                     Context.read(server, completed, Map.of()).day(), settlement.gains(), ResidentQuestCheck.Snapshot.capture(player)))));
+            boolean stocked = SettlementLife.restock(server, settlement);
             if (!save(player.getUUID(), completed)) return suspend(player);
+            SettlementLife.finished(player, settlement, stocked);
             ResidentPrototype.resetInventoryObservation(player);
             var level = server.getLevel(settlement.origin().dimension());
             if (level != null) for (var drop : settlement.drops()) {
@@ -362,6 +386,22 @@ final class ResidentQuestBook {
         return save(player.getUUID(), profile.withActive(id, null).withActive(id, Map.of())
                 .journal(profile.journal().attempt(id, ResidentQuestJournal.Attempt.start(quest, server.overworld().getGameTime()))));
     }
+    boolean gift(ServerPlayer player, Identifier standing, Identifier lastGift, long day, int value) {
+        var profile = load(player);
+        if (profile == null || profile.pending().isPresent() || value <= 0) return false;
+        var journal = profile.journal();
+        try {
+            if (Long.parseLong(journal.facts().getOrDefault(lastGift, Long.toString(Long.MIN_VALUE))) >= day) return false;
+            int score = Math.clamp(Integer.parseInt(journal.facts().getOrDefault(standing, "0")), -25, 25);
+            if (score == 25) return false;
+            var next = journal.fact(lastGift, Long.toString(day))
+                    .fact(standing, Integer.toString(Math.min(25, score + value)));
+            return next.facts().size() <= 4096 && save(player.getUUID(), profile.journal(next));
+        } catch (NumberFormatException invalid) {
+            return false;
+        }
+    }
+
     boolean fact(ServerPlayer player, Identifier id, String value) {
         var profile = load(player); if (profile == null || profile.pending().isPresent() || value.length() > 160) return false;
         var journal = profile.journal().fact(id, value);

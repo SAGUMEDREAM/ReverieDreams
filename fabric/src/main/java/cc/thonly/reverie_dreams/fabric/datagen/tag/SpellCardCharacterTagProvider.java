@@ -7,11 +7,9 @@ import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpells;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -26,21 +24,19 @@ public class SpellCardCharacterTagProvider extends AbstractCustomRegistryTagProv
 
     @Override
     public void addTags(HolderLookup.Provider provider) {
-        Map<String, TagAppender<DanmakuPattern>> appenders = new HashMap<>();
-        for (var entry : BuiltInRegistryProviders.DANMAKU_PATTERN.streamIdToValue().toList()) {
-            Identifier id = entry.getKey();
-            String characterKey = TouhouSpells.characterKeyOf(id);
-            if (characterKey == null) {
-                continue;
+        var registry = BuiltInRegistryProviders.DANMAKU_PATTERN;
+        // Preserve encounter order and distinct difficulty IDs even when their timelines are equal.
+        for (var spell : TouhouSpells.catalog()) {
+            if (spell.patternFactory() == null) continue;
+            var key = ResourceKey.create(registry.key(), spell.id());
+            String characterKey = spell.characterKey();
+            if (characterKey == null || !registry.containsKey(key)) {
+                throw new IllegalStateException("Missing spell or owner in " + getName() + ": " + spell.id());
             }
             // entity.reverie_dreams.yuyuko -> yuyuko
             // item.reverie_dreams.spellcard.character.inaba_tewi -> inaba_tewi
             String characterPath = characterKey.substring(characterKey.lastIndexOf('.') + 1);
-            var appender = appenders.computeIfAbsent(characterPath, path -> {
-                TagKey<DanmakuPattern> tag = TagKey.create(BuiltInRegistryProviders.DANMAKU_PATTERN.key(), ReverieDreams.id(path));
-                return valueLookupBuilder(tag);
-            });
-            appender.add(entry.getValue());
+            valueLookupBuilder(TagKey.create(registry.key(), ReverieDreams.id(characterPath))).add(key);
         }
     }
 

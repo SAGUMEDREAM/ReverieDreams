@@ -49,6 +49,9 @@ public interface PlayerPolymerEntity extends PolymerEntity, PolymerHolderEntity 
             return;
         }
         PolymerEntityHelper.releasePlayerElement(entity);
+        if (entity instanceof BaseNPCLikeEntity npc) {
+            PolymerEntityHelper.PLAYER_SKINS.put(npc, npc.getSkinType());
+        }
         var element = new ItemDisplayElement();
         var holder = new ElementHolder();
         element.setInvisible(true);
@@ -130,12 +133,11 @@ public interface PlayerPolymerEntity extends PolymerEntity, PolymerHolderEntity 
     @Override
     default void onEntityTrackerTick(Set<ServerPlayerConnection> listeners) {
         PolymerEntity.super.onEntityTrackerTick(listeners);
-        if (!(this.getEntity() instanceof BaseNPCLikeEntity)) {
-            ReverieDreams.LOGGER.error("{} is not class BaseNPCLikeEntity.class", this.getEntity());
-            return;
+        if (!listeners.isEmpty() && getEntity() instanceof BaseNPCLikeEntity npc) {
+            // Only spawn profiles carry the skin. Re-pair once per change, not once per viewer.
+            var previous = PolymerEntityHelper.PLAYER_SKINS.put(npc, npc.getSkinType());
+            if (previous != null && previous != npc.getSkinType()) sendRefreshPacket();
         }
-        var e = (BaseNPCLikeEntity) this.getEntity();
-
     }
 
     @Override

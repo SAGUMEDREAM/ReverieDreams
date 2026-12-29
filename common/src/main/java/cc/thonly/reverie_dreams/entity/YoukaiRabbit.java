@@ -20,6 +20,8 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.util.GeckoLibUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -115,6 +117,8 @@ public final class YoukaiRabbit extends PathfinderMob implements GeoEntity, Frie
         this.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, .4F, 1.2F);
     }
     public int animationRevision() { return this.revision; }
+    /** @deprecated Use walkingLegPhase to keep the whole stride on the same clock. */
+    @Deprecated
     public double walkAnimationSpeed() { return Math.clamp(this.getDeltaMovement().horizontalDistance() / .085, .6, 1.7); }
     public boolean hasWalkingLegAnimation() { return !this.isDeadOrDying() && this.walkingLegs.active(); }
     public double walkingLegPhase(double partialTick) { return this.walkingLegs.phase(partialTick); }
@@ -163,7 +167,7 @@ public final class YoukaiRabbit extends PathfinderMob implements GeoEntity, Frie
         if (this.tickCount < this.actionUntil) return this.action;
         if (!this.onGround() && !this.isInWater() && !this.isInLava()) return this.getDeltaMovement().y > .05 ? "jump" : "fall";
         if (this.tickCount < this.landUntil) return "land";
-        if (this.getDeltaMovement().horizontalDistanceSqr() > .0001) return "walk";
+        if (this.walkingLegs.active()) return "walk";
         if (this.getTarget() == null && this.tickCount % 320 >= 240 && this.tickCount % 320 < 272) return "observe";
         if (this.getTarget() == null && this.tickCount % 640 >= 560 && this.tickCount % 640 < 584) return "gather";
         return "idle";
@@ -175,16 +179,32 @@ public final class YoukaiRabbit extends PathfinderMob implements GeoEntity, Frie
 
     @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         String[] previous = {null}; int[] previousRevision = {-1};
+        // Walk already includes both legs. Only the hurt pose needs the separate lower-body layer.
+        var legs = WalkingLegs.<YoukaiRabbit>controller(
+                () -> this.hurtTime > 0 && this.hasWalkingLegAnimation(), this::walkingLegPhase);
         controllers.add(new AnimationController<YoukaiRabbit>("rabbit", 2, state -> {
             String next = this.modelAnimation();
+            if (legs.isAnimatingBones() && (!"hurt".equals(next) || !this.hasWalkingLegAnimation())) legs.reset();
             if (next == null) return PlayState.STOP;
             if (!next.equals(previous[0]) || (!loopingAnimation(next) && previousRevision[0] != this.revision)) state.controller().reset();
             previous[0] = next; previousRevision[0] = this.revision;
-            state.controller().setAnimationSpeed("walk".equals(next) ? this.walkAnimationSpeed() : 1);
+            state.controller().setTransitionTicks("walk".equals(next) ? 0 : 2);
             var raw = RawAnimation.begin();
             return state.setAndContinue(loopingAnimation(next) ? raw.thenLoop(next) : raw.thenPlayAndHold(next));
-        }));
-        controllers.add(WalkingLegs.<YoukaiRabbit>controller(this::hasWalkingLegAnimation, this::walkingLegPhase));
+        }) {
+            @Override
+            protected boolean checkControllerState(YoukaiRabbit actor, GeoRenderState state,
+                                                    AnimatableManager<YoukaiRabbit> manager, GeoModel<YoukaiRabbit> model) {
+                boolean result = super.checkControllerState(actor, state, manager, model);
+                if (!"walk".equals(previous[0]) || this.timeline == null) return result;
+                // Use the same distance sample as the leg layer, including after an interruption.
+                this.timelineTime = actor.walkingLegPhase(state.getPartialTick());
+                this.transitionFromPoint = null;
+                this.animationPoint = this.timeline.createAnimationPoint(this.timelineTime, null, this.easingOverride);
+                return this.isAnimatingBones();
+            }
+        });
+        controllers.add(legs);
     }
     @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return this.geoCache; }
 
@@ -195,9 +215,11 @@ public final class YoukaiRabbit extends PathfinderMob implements GeoEntity, Frie
         this.previousHurt = this.hurtTime;
         if (!this.onGround() && !this.isInWater() && !this.isInLava()) this.airTicks++;
         else { if (this.airTicks >= 2) this.landUntil = this.tickCount + 6; this.airTicks = 0; }
-        this.walkingLegs.update(Math.hypot(this.getX() - x, this.getZ() - z), this.getScale(),
+        double distance = Math.hypot(this.getX() - x, this.getZ() - z);
+        this.walkingLegs.update(distance, this.getScale(),
                 this.onGround() && !this.isInWater() && !this.isInLava() && !this.isPassenger(),
-                !this.isDeadOrDying() && (this.hurtTime > 0 || "walk".equals(this.modelAnimation())));
+                !this.isDeadOrDying() && distance < 4 * this.getScale()
+                        && (this.hurtTime > 0 || (this.tickCount >= this.actionUntil && this.tickCount >= this.landUntil)), 14);
         if (!(this.level() instanceof ServerLevel level)) return;
         if (this.getType() == RDEntityTypes.LEGACY_MOON_RABBIT.value()) {
             this.convertTo(RDEntityTypes.YOUKAI_RABBIT.value(), ConversionParams.single(this, true, true), replacement -> {
@@ -241,6 +263,7 @@ public final class YoukaiRabbit extends PathfinderMob implements GeoEntity, Frie
     }
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean accepted = super.hurtServer(level, source, amount);
+        if (accepted && amount > 0 && !this.support.isReinforcement()) cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife.hurt(this, source);
         if (accepted) this.closeTrading();
         if (accepted && this.isAlive() && source.getEntity() instanceof LivingEntity attacker
                 && this.canAttack(attacker) && !this.isAlliedTo(attacker)
@@ -295,13 +318,22 @@ public final class YoukaiRabbit extends PathfinderMob implements GeoEntity, Frie
         if (this.level().isClientSide()) return InteractionResult.SUCCESS;
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;
         if (!this.canTradeWith(serverPlayer)) { this.message(player, "busy"); return InteractionResult.SUCCESS_SERVER; }
-        this.closeTrading();
-        this.getLookControl().setLookAt(player, 30, 30);
+        cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype.talk(serverPlayer, this,
+                Component.translatable("dialog.reverie_dreams.settlement.rabbit"));
+        return InteractionResult.SUCCESS_SERVER;
+    }
+
+    public void openTrade(ServerPlayer serverPlayer) {
+        if (cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife.refuses(serverPlayer, this)) {
+            serverPlayer.sendSystemMessage(Component.translatable("dialog.reverie_dreams.settlement.refused"), true);
+            return;
+        }
+        if (!canTradeWith(serverPlayer) || isTrading()) { message(serverPlayer, "busy"); return; }
+        this.getLookControl().setLookAt(serverPlayer, 30, 30);
         this.getNavigation().stop();
         this.beginAction("talk");
         this.tradeGui = new YoukaiRabbitTradeGui(serverPlayer, this);
         if (!this.tradeGui.open()) this.tradeGui = null;
-        return InteractionResult.SUCCESS_SERVER;
     }
     private void message(Player player, String key) {
         if (player instanceof ServerPlayer listener) {

@@ -21,8 +21,6 @@ final class DanmakuFeedback {
     private static final DustParticleOptions RED = new DustParticleOptions(0xe77879, .75f);
     private final DashEchoes echoes = new DashEchoes();
     private int targetTicks = 18;
-    private int targetDuration = 18;
-    private int targetColor = 0x74d6cd;
     private int bombTicks;
 
     private int lockTicks = 8;
@@ -55,6 +53,7 @@ final class DanmakuFeedback {
     void play(LocalPlayer player, Effect effect) {
         switch (effect) {
             case DASH -> {
+                CombatEffects.dash();
                 sound(player, RDSoundEvents.COMBAT_DASH.value(), .44f, 1f);
                 lastPosition = player.position();
                 dashTicks = 5;
@@ -69,8 +68,8 @@ final class DanmakuFeedback {
                 sound(player, RDSoundEvents.COMBAT_BOMB.value(), .43f, 1f);
             }
             case PHASE_ONE, PHASE_TWO, PHASE_THREE -> {
-                targetColor = effect == Effect.PHASE_ONE ? 0xbd96d2 : effect == Effect.PHASE_TWO ? 0x74d6cd : 0xe77879;
-                targetDuration = targetTicks = 25;
+                // The announcement owns the phase seal, even outside a target lock.
+                targetTicks = 0;
                 float pitch = effect == Effect.PHASE_ONE ? .89f : effect == Effect.PHASE_TWO ? 1f : 1.19f;
                 sound(player, RDSoundEvents.COMBAT_PHASE.value(), .68f, pitch);
             }
@@ -117,9 +116,9 @@ final class DanmakuFeedback {
     void submit(LocalPlayer player, LivingEntity target, Vec3 camera, PoseStack poses, SubmitNodeCollector output, float partial) {
         echoes.submit(player, camera, poses, output, partial, preciseTicks > 0);
         if (targetTicks > 0 && !target.isInvisibleTo(player) && player.hasLineOfSight(target)) {
-            float size = targetDuration == 25 ? 1.75f : Math.clamp(target.getBbWidth() * .8f, .7f, 1.4f);
+            float size = Math.clamp(target.getBbWidth() * .8f, .7f, 1.4f);
             DanmakuSeal.submit(poses, output, target.getPosition(partial).subtract(camera),
-                    1 - (targetTicks - partial) / targetDuration, size, targetColor);
+                    1 - (targetTicks - partial) / 18, size, 0x74d6cd);
         }
         if (bombTicks > 0) {
             DanmakuSeal.submit(poses, output, player.getPosition(partial).subtract(camera),

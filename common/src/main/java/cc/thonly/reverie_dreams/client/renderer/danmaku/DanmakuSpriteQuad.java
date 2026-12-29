@@ -25,6 +25,10 @@ record DanmakuSpriteQuad(float[] vertices, boolean dyed, boolean translucent, bo
     }
 
     void write(ByteBuffer buffer, Matrix4fc transform, int tint, int light) {
+        write(buffer, transform, dyed ? tint : -1, light, 0);
+    }
+
+    void write(ByteBuffer buffer, Matrix4fc transform, int color, int light, int flags) {
         float[] v = vertices;
         var origin = transform.transformPosition(v[0], v[1], v[2], new Vector3f());
         var u = transform.transformDirection(v[5] - v[0], v[6] - v[1], v[7] - v[2], new Vector3f());
@@ -33,7 +37,7 @@ record DanmakuSpriteQuad(float[] vertices, boolean dyed, boolean translucent, bo
         buffer.putFloat(u.x).putFloat(u.y).putFloat(u.z);
         buffer.putFloat(w.x).putFloat(w.y).putFloat(w.z);
         for (int i = 0; i < 4; i++) buffer.putFloat(v[i * 5 + 3]).putFloat(v[i * 5 + 4]);
-        buffer.putInt(dyed ? tint : -1).putInt(light).putInt((translucent ? 1 : 0) | (reverseNormal ? 2 : 0));
+        buffer.putInt(color).putInt(light).putInt(flags | (translucent ? 1 : 0) | (reverseNormal ? 2 : 0));
     }
 
     boolean edgeOn(Matrix4fc transform) {

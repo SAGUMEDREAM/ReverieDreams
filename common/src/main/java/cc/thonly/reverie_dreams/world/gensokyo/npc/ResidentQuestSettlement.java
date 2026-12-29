@@ -22,9 +22,11 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.Optional;
 
 record ResidentQuestSettlement(UUID id, Identifier quest, ResidentQuestProfile.Stamp stamp, List<ItemStack> slots,
-                               GlobalPos origin, Vec3 position, List<Drop> drops, List<ResidentQuest.Reward> gains) {
+                               GlobalPos origin, Vec3 position, List<Drop> drops, List<ResidentQuest.Reward> gains,
+                               Optional<UUID> merchant) {
     static final String DROP_TAG = "reverie_quest_delivery/";
     static final Codec<ResidentQuestSettlement> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             UUIDUtil.STRING_CODEC.fieldOf("id").forGetter(ResidentQuestSettlement::id),
@@ -34,7 +36,8 @@ record ResidentQuestSettlement(UUID id, Identifier quest, ResidentQuestProfile.S
             GlobalPos.CODEC.fieldOf("origin").forGetter(ResidentQuestSettlement::origin),
             Vec3.CODEC.fieldOf("position").forGetter(ResidentQuestSettlement::position),
             Drop.CODEC.listOf(0, 1024).fieldOf("drops").forGetter(ResidentQuestSettlement::drops),
-            ResidentQuest.Reward.CODEC.listOf(0, 16).fieldOf("gains").forGetter(ResidentQuestSettlement::gains)
+            ResidentQuest.Reward.CODEC.listOf(0, 16).fieldOf("gains").forGetter(ResidentQuestSettlement::gains),
+            UUIDUtil.STRING_CODEC.optionalFieldOf("merchant").forGetter(ResidentQuestSettlement::merchant)
     ).apply(instance, ResidentQuestSettlement::new));
 
     record Drop(UUID id, ItemStack stack) {
@@ -81,7 +84,11 @@ record ResidentQuestSettlement(UUID id, Identifier quest, ResidentQuestProfile.S
         }
         if (drops.size() > 1024) throw new IllegalArgumentException("Too many overflow reward stacks");
         return new ResidentQuestSettlement(UUID.randomUUID(), id, stamp, List.copyOf(slots),
-                GlobalPos.of(player.level().dimension(), player.blockPosition()), player.position(), List.copyOf(drops), List.copyOf(gains));
+                GlobalPos.of(player.level().dimension(), player.blockPosition()), player.position(), List.copyOf(drops), List.copyOf(gains), Optional.empty());
+    }
+
+    ResidentQuestSettlement atMerchant(UUID resident) {
+        return new ResidentQuestSettlement(id, quest, stamp, slots, origin, position, drops, gains, Optional.of(resident));
     }
 
     boolean deliver(ServerPlayer player) throws IOException {
@@ -144,9 +151,13 @@ record ResidentQuestSettlement(UUID id, Identifier quest, ResidentQuestProfile.S
     }
 
     static boolean savePlayer(ServerPlayer player, String expectedReceipt) throws IOException {
+        return savePlayer(player, ResidentQuestReceipt.KEY, expectedReceipt);
+    }
+
+    static boolean savePlayer(ServerPlayer player, String key, String expectedReceipt) throws IOException {
         ((PlayerListSaveInvoker) player.level().getServer().getPlayerList()).reverie_dreams$savePlayer(player);
         var path = player.level().getServer().getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(player.getStringUUID() + ".dat");
-        return NbtIo.readCompressed(path, NbtAccounter.unlimitedHeap()).getStringOr(ResidentQuestReceipt.KEY, "")
+        return NbtIo.readCompressed(path, NbtAccounter.unlimitedHeap()).getStringOr(key, "")
                 .equals(expectedReceipt);
     }
 

@@ -16,8 +16,10 @@ in vec2 texCoord;
 out vec4 fragColor;
 
 const float TAU = 6.2831853;
-const vec3 paper = vec3(1.0, .966, .88);
-const vec3 red = vec3(.89, .13, .26);
+const vec3 paper = vec3(1.0, .972, .91);
+const vec3 red = vec3(.86, .105, .205);
+const vec3 rose = vec3(1.0, .52, .53);
+const vec3 plum = vec3(.32, .09, .25);
 
 float line(float d, float width) {
     return 1.0 - smoothstep(.45 * width, width, abs(d));
@@ -27,24 +29,104 @@ mat2 spin(float a) {
     return mat2(cos(a), sin(a), -sin(a), cos(a));
 }
 
-// A double ring, eight paper talismans and a red/white yin-yang seal.
-vec3 seal(vec3 color, vec2 p, float t, float alpha) {
+// Keep thin threads visible at a distance without turning them into wide stripes.
+float stroke(float d, float width, float pixel) {
+    return (1.0 - smoothstep(width - pixel, width + pixel, abs(d))) * min(1.0, 2.0 * width / pixel);
+}
+
+// Shimenawa. The 8-block spans and staggered rows tile across the 256-block
+// coordinate wrap. Only the strands close to the player's height light up.
+vec3 cord(vec3 scene, vec2 world, float height, float t, float pixel) {
+    float row = floor((world.y + 1.35) * .25);
+    float x = world.x + 2.0 * row - 1.0;
+    float arc = TAU * x / 8.0;
+    float wind = sin(arc + t);
+    float sag = .35 * cos(arc) + .07 * wind;
+    float y = world.y - (4.0 * row + .65) - sag;
+    float presence = 1.0 - smoothstep(.55, 3.1, abs(height - y - .65));
+    if (presence <= 0.0 || y < -.88 || y > .52) return scene;
+
+    float light = .5 + .5 * sin(arc * 2.0 - 1.5 * t);
+    float trail = y + .14 * sin(arc * 2.0 + .45 * wind);
+    vec3 color = mix(scene, rose, .23 * line(y, .17));
+    color = mix(color, paper, (.23 + .42 * light) * stroke(trail, .009, pixel));
+    float braid = smoothstep(.42, .62, sin(48.0 * arc + 64.0 * y)) * (1.0 - smoothstep(.012, .042, pixel));
+    color = mix(color, mix(plum, red, .58 + .42 * braid), stroke(y, .029, pixel));
+    color = mix(color, mix(rose, paper, light), stroke(y - .019, .010, pixel));
+
+    // Small looped knots, alternating with folded paper streamers. The top
+    // stays on the cord while the free end sways in the breeze.
+    float knot = mod(x + 4.0, 8.0) - 4.0;
+    float dx = mod(x + 1.0, 2.0) - 1.0;
+    if (abs(dx) < .45) {
+        float down = -y + dx * (.275 * sin(arc) - .055 * cos(arc + t));
+        float u = dx - down * (.15 * wind + .18 * down);
+        if (abs(knot) < .45) {
+            float loop = abs(abs(dx) - .152) + 1.55 * abs(y - .38 * abs(dx)) - .149;
+            float tail = abs(u) - .058 - .42 * down;
+            float ties = stroke(tail, .033, pixel) * smoothstep(-.02, .02, down) *
+                         (1.0 - smoothstep(.29,.32,down + .48 * tail));
+            color = mix(color, red, max(stroke(loop, .027, pixel), ties));
+            color = mix(color, paper, stroke(loop - .014, .008, pixel));
+        } else {
+            float fold = (down + .27 * u) * 7.0;
+            float stepIndex = clamp(floor(fold), 0.0, 3.0);
+            float edge = abs(u - .074 * mod(stepIndex, 2.0) + .026);
+            float sheet = stroke(edge, .073, pixel) * smoothstep(-.02,.02,fold) *
+                          (1.0 - smoothstep(3.86,4.0,fold));
+            vec3 white = mix(paper, vec3(.86,.77,.85), .65 * mod(stepIndex, 2.0));
+            color = mix(color, white, sheet);
+            color = mix(color, red, sheet * stroke(fold - .48, .10, 7.0 * pixel));
+        }
+        float pin = abs(dx) + abs(y);
+        color = mix(color, red, stroke(pin, .102, pixel));
+        color = mix(color, paper, stroke(pin, .052, pixel));
+    }
+    return mix(scene, color, presence);
+}
+
+// The seal parts briefly, then reforms. The eye and the yin-yang never
+// occupy the same space at the same time.
+vec3 contact(vec3 color, vec2 p, float age, float pixel) {
     float r = length(p);
-    float a = atan(p.y, p.x) + .13 * t;
-    float arc = .5 + .5 * cos(8.0 * a);
-    color = mix(color, red, alpha * (.75 * line(r - .86, .029) + .36 * line(r - .99, .013)));
-    color = mix(color, paper, alpha * (line(r - .89, .012) + line(r - .71, .014) * smoothstep(.1,.3,arc)));
-    vec2 tile = vec2(r - .865, (fract(a * 8.0 / TAU + .5) - .5) * .68);
-    float tag = max(abs(tile.x) / .158, abs(tile.y) / .049);
-    color = mix(color, paper, alpha * (1.0 - smoothstep(.91, 1.0, tag)));
-    float mark = min(abs(tile.x) + abs(tile.y), abs(abs(tile.x) - .081) + abs(tile.y));
-    color = mix(color, red, alpha * (1.0 - smoothstep(.024, .036, mark)));
-    vec2 q = spin(.5 * t) * p / .43;
-    float lobes = length(vec2(q.x, abs(q.y) - .5));
-    float side = mix(sign(q.y), sign(q.x), smoothstep(.48,.52,lobes));
-    side *= 2.0 * smoothstep(.12,.17,lobes) - 1.0;
-    color = mix(color, mix(red, paper, .5 + .5 * side), alpha * (1.0 - smoothstep(.415,.43,r)));
-    return mix(color, paper, alpha * line(r - .465, .018));
+    vec2 q = spin(.48 - 1.8 * age) * p;
+    vec2 n = q / max(.001, r);
+    float sweep = abs(n.x);
+    float rim = r - (.76 + .16 * n.x * n.y);
+    color = mix(color, rose, .28 * line(rim, .16) * sweep);
+    color = mix(color, mix(red, paper, smoothstep(-.01,.03,rim)),
+                stroke(rim, .046 * sweep, pixel));
+    color = mix(color, paper, stroke(r - .94, .012, pixel) * (1.0 - sweep));
+    vec2 tip = abs(q) - vec2(.76, 0.0);
+    color = mix(color, paper, line(abs(tip.x) + .66 * tip.y, .115));
+
+    float part = smoothstep(.28,.58,age) * (1.0 - smoothstep(1.28,1.65,age));
+    float seal = 1.0 - smoothstep(.0,.5,part);
+    if (seal > 0.0) {
+        vec2 orb = spin(1.35 * age - .6) * p / (.49 - .19 * part);
+        float lobe = length(vec2(orb.x, abs(orb.y) - .5));
+        float side = mix(sign(orb.y), sign(orb.x), smoothstep(.47,.53,lobe));
+        side *= 2.0 * smoothstep(.125,.18,lobe) - 1.0;
+        float edge = length(orb) - 1.0;
+        vec3 disc = mix(red, paper, .5 + .5 * side);
+        color = mix(color, paper, seal * stroke(edge - .026, .044, 2.0 * pixel));
+        color = mix(color, disc, seal * (1.0 - smoothstep(-.04,.0,edge)));
+    } else {
+        float opening = smoothstep(.5,1.0,part);
+        vec2 slit = spin(-.13) * p / .58;
+        slit.y /= max(.01, opening);
+        vec2 uv = vec2(slit.y / .93, slit.x / 3.15) + .5;
+        if (all(greaterThan(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0)))) {
+            vec4 gap = texture(Gap, uv);
+            color = mix(color, gap.rgb, gap.a * opening);
+            float lid = abs(slit.y) + .34 * pow(abs(slit.x), 1.65);
+            vec3 eye = mix(red, paper, smoothstep(.127,.155,length(slit)));
+            eye = mix(eye, vec3(.14,.03,.20), line(length(slit * vec2(1.5,.65)), .105));
+            eye = mix(eye, paper, line(length(slit - vec2(-.043,.052)), .033));
+            color = mix(color, eye, opening * (1.0 - smoothstep(.152,.185,lid)));
+        }
+    }
+    return color;
 }
 
 vec3 reconstruct(vec2 uv, float depth) {
@@ -75,74 +157,86 @@ void main() {
     float reach = length(local);
     if (reach > 18.0) discard;
     float d = Edges.z;
-    float t = Edges.w;
+    float t = Edges.w * (TAU / 6.0);
     float age = EyeAge.w;
     float nearVeil = 1.0 - smoothstep(.5, 13.0, d);
     float fade = (1.0 - smoothstep(7.0, 18.0, reach)) * (1.0 - smoothstep(16.0, 48.0, d));
-    float strength = TintScale.a * fade;
-    vec3 tint = TintScale.rgb;
+    float strength = TintScale.a * fade * .72;
     vec2 world = vec2(dot(p.xz, vec2(outward.y, -outward.x)) + Phase.z, p.y + Phase.y);
     vec2 phase = world * (TAU / 256.0);
-    float wave = sin(phase.x * 24.0 + t * .65) + .48 * sin(phase.x * 59.0 - t * .86 + phase.y * 31.0);
+    float wave = sin(phase.x * 24.0 + t * .6) + .48 * sin(phase.x * 59.0 - t * .8 + phase.y * 31.0);
     float flow = sin(phase.y * 45.0 + wave + t * .4);
-    float breeze = sin(phase.y * 23.0 - phase.x * 10.0 + t * .51 + wave * .43);
-    float thread = line(flow, .05) * pow(max(0.0, breeze), 4.0);
+    float breeze = sin(phase.y * 23.0 - phase.x * 10.0 + t * .5 + wave * .43);
     float shimmer = (.5 + .5 * flow) * (.5 + .5 * breeze);
+    // Slow, broken vertical folds catch the light at different heights.
+    float strand = phase.x * 48.0 + .46 * sin(phase.y * 9.0 + t * .5) + wave * .64;
+    float gauze = .5 + .5 * sin(strand + .58 * sin(2.0 * strand - t * .5));
+    float thread = line(gauze, .045) * (.5 + .5 * breeze);
+    vec2 bend = vec2(flow, wave * .62) * (.6 + shimmer);
 
-    // Use the bisector as the seal's plane at corners. Keep the actual wall
-    // intersection above for depth, even where the seal spans both faces.
-    float blend = smoothstep(-1.0, 1.0, side);
-    vec2 normal = normalize(outward * vec2(1.0 - blend, blend));
-    vec2 anchor = walls * vec2(1.0 - max(side, 0.0), 1.0 + min(side, 0.0));
-    vec2 axis = vec2(normal.y, -normal.x);
-    float plane = dot(anchor - EyeAge.xz, normal);
-    float along = dot(dir.xz, normal);
-    float travel = plane / (abs(along) < .001 ? .001 : along);
-    vec3 point = EyeAge.xyz + dir * travel;
-    float size = clamp(abs(plane) * .30, .09, 1.24);
-    vec2 glyph = vec2(dot(point.xz - anchor, axis), point.y) / size;
-    float radius = travel > 0.0 ? length(glyph) : 100.0;
-    float pulse = age < 0.0 ? 0.0 : 1.0 - smoothstep(1.45, 2.4, age);
-    float ring = radius - (age * 2.85 + .38);
-    float ripple = pulse * line(ring, .068);
-    vec2 bend = vec2(flow, wave * .62) * (.6 + shimmer) + glyph / max(.01, radius) * ripple * 3.2;
+    float pixel = 1.6 / float(textureSize(Scene, 0).y);
+    vec2 glyph = vec2(0.0);
+    float radius = 100.0;
+    float pulse = 0.0;
+    float ripple = 0.0;
+    if (age >= 0.0) {
+        // Use the bisector for the seal at corners, the actual wall for depth.
+        float blend = smoothstep(-1.0, 1.0, side);
+        vec2 normal = normalize(outward * vec2(1.0 - blend, blend));
+        vec2 anchor = walls * vec2(1.0 - max(side, 0.0), 1.0 + min(side, 0.0));
+        vec2 axis = vec2(normal.y, -normal.x);
+        float plane = dot(anchor - EyeAge.xz, normal);
+        float along = dot(dir.xz, normal);
+        if (plane * along > .0001) {
+            vec3 point = EyeAge.xyz + dir * (plane / along);
+            float size = clamp(abs(plane) * .235, .07, 1.0);
+            glyph = vec2(dot(point.xz - anchor, axis), point.y) / size;
+            radius = length(glyph);
+            pulse = 1.0 - smoothstep(1.58, 2.4, age);
+            float ring = radius - (age * 3.45 + .55);
+            ripple = (1.0 - smoothstep(.12, 1.15, age)) * line(ring, .155);
+            bend += glyph / max(.01, radius) * ripple * 3.2;
+        }
+    }
     vec2 uv = texCoord + bend * vec2(.0018, .0026) * nearVeil * strength;
     // Do not drag foreground silhouettes into the refracted scenery.
     float other = texture(WorldDepth, uv).r;
     if (other < 1.0 && length(reconstruct(uv, other)) < dist) uv = texCoord;
     vec4 scene = texture(Scene, uv);
-    vec3 color = mix(scene.rgb, tint, .039 + nearVeil * (.035 + .115 * shimmer));
-    color = mix(color, paper, nearVeil * thread * .36);
-    color = mix(color, mix(red, paper, smoothstep(-.04,.03,ring)), .38 * ripple);
-    color = mix(color, paper, .23 * pulse * line(ring + .09, .014));
-    if (radius < 1.1) {
-        float idle = .27 * (1.0 - smoothstep(.4, 6.0, d)) * (.78 + .22 * sin(1.7 * t));
-        color = seal(color, glyph, t, max(idle, pulse * .89));
+    float glow = (.6 + .4 * nearVeil) * smoothstep(.25, 2.0, dist);
+    vec3 silk = mix(vec3(.79, .56, .96), TintScale.rgb, .32 + .58 * shimmer);
+    vec3 color = mix(scene.rgb, silk, nearVeil * .065 + glow * (.07 + .32 * gauze) * (.38 + .62 * shimmer));
+    color = mix(color, paper, glow * (.19 * thread + .12 * shimmer));
+
+    // Rise by a whole number of 16-cell cycles before the clock wraps.
+    vec2 cell = world * vec2(.5, .25) + vec2(.075 * wave, -Edges.w * (192.0 / 3600.0));
+    float seed = dot(floor(cell), vec2(2.0, 5.0)) * (TAU / 16.0);
+    vec2 mote = (fract(cell) - .5) * vec2(2.0, 4.0) - vec2(.58 * cos(seed), 1.5 * sin(seed));
+    float twinkle = .5 + .5 * sin(seed + t * 1.5);
+    float star = abs(mote.x) + abs(mote.y) * .46;
+    float flare = line(star, .065) + .3 * line(length(mote), .18);
+    color = mix(color, paper, glow * twinkle * min(1.0, flare));
+
+    // Fade the world-scale thread out before it can fill the first-person view.
+    float visible = smoothstep(.48, 1.65, dist);
+    if (visible > 0.0) {
+        float facing = abs(hit.x < hit.y ? dir.x : dir.z);
+        float footprint = pixel * dist / max(.25, facing);
+        color = mix(color, cord(color, world, p.y, t, footprint), visible);
     }
-    if (age >= 0.0 && age < 2.4) {
-        // A few small glints orbit the rim, never the center of the player's view.
-        float angle = atan(glyph.y, glyph.x) + age * .36;
-        float sector = floor(angle * 9.0 / TAU + .5);
-        float phaseOffset = cos(sector * TAU * 4.0 / 9.0);
-        float radial = radius - 1.16 - age * (.23 + .14 * phaseOffset);
-        float tangent = fract(angle * 9.0 / TAU + .5) - .5;
-        float spark = 1.0 - smoothstep(.022,.041, abs(radial) * .62 + abs(tangent));
-        color = mix(color, paper, spark * pulse * (.7 + .3 * sin(phaseOffset * 5.0 + age * 8.0)));
-        float openAmount = smoothstep(.14, .52, age) * (1.0 - smoothstep(1.52, 2.29, age));
-        vec2 slit = spin(-.13) * glyph;
-        vec2 gapUv = vec2(slit.y / (.93 * max(openAmount, .001)), slit.x / 3.15) + .5;
-        if (travel > 0.0 && all(greaterThan(gapUv, vec2(0.0))) && all(lessThan(gapUv, vec2(1.0)))) {
-            vec4 gap = texture(Gap, gapUv);
-            color = mix(color, gap.rgb, gap.a * smoothstep(0.0,.16,openAmount));
-            // A single blinking eye within the existing portal's dark center.
-            vec2 iris = vec2(slit.x, slit.y / max(.03, openAmount));
-            float blink = smoothstep(.28, .64, age) * (1.0 - smoothstep(1.44, 1.88, age));
-            float lid = abs(iris.y) + .32 * pow(abs(iris.x), 1.65);
-            float almond = 1.0 - smoothstep(.152 * blink, .165 * blink + .002, lid);
-            vec3 eye = mix(paper, vec3(.93,.29,.34), 1.0 - smoothstep(.124,.137,length(iris)));
-            eye = mix(eye, vec3(.14,.03,.20), 1.0 - smoothstep(.062,.074,length(iris * vec2(1.45,.66))));
-            eye = mix(eye, paper, 1.0 - smoothstep(.018,.028,length(iris - vec2(-.043,.052))));
-            color = mix(color, eye, almond * blink);
+    if (pulse > 0.0) {
+        vec2 n = glyph / max(.01, radius);
+        float crest = abs(dot(n, vec2(.8, .6)));
+        color = mix(color, mix(rose, paper, crest), .54 * ripple * crest);
+        if (radius < 1.2) color = mix(color, contact(color, glyph, age, pixel * 3.0), pulse);
+        if (radius > .98 && radius < 2.7) {
+            float angle = atan(glyph.y, glyph.x) + age * .36;
+            float sector = floor(angle * 9.0 / TAU + .5);
+            float offset = cos(sector * TAU * 4.0 / 9.0);
+            float radial = radius - 1.16 - age * (.30 + .23 * offset);
+            float tangent = fract(angle * 9.0 / TAU + .5) - .5;
+            float spark = line(abs(radial) * .45 + abs(tangent), .038);
+            color = mix(color, paper, spark * pulse * (.7 + .3 * sin(offset * 5.0 + age * 8.0)));
         }
     }
     fragColor = vec4(mix(scene.rgb, color, strength), scene.a);

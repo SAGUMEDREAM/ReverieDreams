@@ -162,6 +162,14 @@ class GensokyoOreGenerationTest {
         assertFalse(GensokyoOreGeneration.fitsVein(protectedMap, 47, 900, 32, 17));
     }
 
+    @Test void customVeinChecksTerrainBeyondTheNeighborCache() {
+        var map = map(1084, 0, Map.of());
+        // A size-80 vein reaches x=80 from x=63, one column beyond the cached chunks.
+        assertTrue(GensokyoOreGeneration.fitsVein(map, 63, 900, 64, 80));
+        map.heights()[map.index(80, 64)] = 1300;
+        assertFalse(GensokyoOreGeneration.fitsVein(map, 63, 900, 64, 80));
+    }
+
     @Test void waterAndLavaUseTheSolidBottomAndBiomeBonusesStayLocal() {
         var water = map(1084, 1, Map.of());
         assertTrue(GensokyoOreGeneration.solidTop(water, 64, 64) < 1084);

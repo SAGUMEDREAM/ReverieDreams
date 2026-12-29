@@ -24,7 +24,12 @@ test('Higan continues red flowers and low plains across both edges and the corne
     surface_palette: ['minecraft:poppy'], biome_palette: ['minecraft:forest']};
   const constant = value => new Proxy({}, {get: () => value});
   const t = createBorderTerrain(map, constant(667), constant(0), constant(0), settings);
-  assert.equal(t.sample(-1, 5200).flower, 'minecraft:poppy');
+  assert.equal(t.sample(-1, 5200).flower, 'minecraft:short_grass');
+  assert.equal(t.sample(-1, 5200).surface, 'minecraft:grass_block');
+  assert.equal(t.sample(1540, -1).flower, 'minecraft:poppy');
+  assert.equal(t.sample(-1, 175).flower, 'reverie_dreams:red_spider_lily');
+  assert.equal(t.sample(-128, -128).flower, 'reverie_dreams:red_spider_lily');
+  assert.equal(t.sample(1540, -128).flower, null);
   assert.equal(t.sample(-1, 5200).visibleY, 667);
   for (const [x, z] of [[-128, 5200], [1540, -128], [-128, -128]]) {
     const c = t.sample(x, z);

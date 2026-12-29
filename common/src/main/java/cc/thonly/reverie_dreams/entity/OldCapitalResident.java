@@ -1,6 +1,13 @@
 package cc.thonly.reverie_dreams.entity;
 
 import net.minecraft.core.BlockPos;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
+import cc.thonly.reverie_dreams.util.item.ItemUtils;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -44,9 +51,25 @@ public final class OldCapitalResident extends Oni {
     }
 
     @Override
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (!super.hurtServer(level, source, amount)) return false;
+        if (amount > 0) cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife.hurt(this, source);
+        return true;
+    }
+
+    @Override
     protected void registerOniTargets() {
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         goalSelector.addGoal(2, new MoveTowardsRestrictionGoal(this, 0.9));
+    }
+
+    public boolean settled() { return address != null; }
+
+    @Override public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer visitor && !ItemUtils.shouldPass(player, hand)
+                && ResidentPrototype.talk(visitor, this, Component.translatable("dialog.reverie_dreams.settlement.oni")))
+            return InteractionResult.SUCCESS_SERVER;
+        return super.mobInteract(player, hand);
     }
 
     public void settleAt(BlockPos pos) {

@@ -15,7 +15,7 @@
       "tile": false,
       "infinite": false,
       "speedVersion": 1,
-      "durability": 120,
+      "durability": 480,
       "cooldownTicks": 10,
       "hitboxScale": 1.0
     },
@@ -28,7 +28,7 @@
       "tile": false,
       "infinite": false,
       "speedVersion": 1,
-      "durability": 110,
+      "durability": 440,
       "cooldownTicks": 9,
       "hitboxScale": 1.0
     },
@@ -41,7 +41,7 @@
       "tile": true,
       "infinite": false,
       "speedVersion": 1,
-      "durability": 120,
+      "durability": 480,
       "cooldownTicks": 10,
       "hitboxScale": 1.0
     },
@@ -54,7 +54,7 @@
       "tile": true,
       "infinite": false,
       "speedVersion": 1,
-      "durability": 80,
+      "durability": 320,
       "cooldownTicks": 14,
       "hitboxScale": 2.0
     },
@@ -67,7 +67,7 @@
       "tile": false,
       "infinite": false,
       "speedVersion": 1,
-      "durability": 100,
+      "durability": 400,
       "cooldownTicks": 12,
       "hitboxScale": 1.0
     },
@@ -80,7 +80,7 @@
       "tile": true,
       "infinite": false,
       "speedVersion": 1,
-      "durability": 110,
+      "durability": 440,
       "cooldownTicks": 11,
       "hitboxScale": 1.1
     },
@@ -93,7 +93,7 @@
       "tile": true,
       "infinite": false,
       "speedVersion": 1,
-      "durability": 140,
+      "durability": 560,
       "cooldownTicks": 8,
       "hitboxScale": 0.9
     },
@@ -106,7 +106,7 @@
       "tile": false,
       "infinite": false,
       "speedVersion": 1,
-      "durability": 100,
+      "durability": 400,
       "cooldownTicks": 11,
       "hitboxScale": 0.9
     },
@@ -119,7 +119,7 @@
       "tile": false,
       "infinite": false,
       "speedVersion": 1,
-      "durability": 140,
+      "durability": 560,
       "cooldownTicks": 8,
       "hitboxScale": 0.9
     },
@@ -132,7 +132,7 @@
       "tile": true,
       "infinite": false,
       "speedVersion": 1,
-      "durability": 120,
+      "durability": 480,
       "cooldownTicks": 10,
       "hitboxScale": 1.0
     },
@@ -145,7 +145,215 @@
       "tile": false,
       "infinite": false,
       "speedVersion": 1,
-      "durability": 140,
+      "durability": 560,
+      "cooldownTicks": 8,
+      "hitboxScale": 0.8
+    },
+    {
+      "id": "reverie_dreams:leaf",
+      "damageType": "reverie_dreams:danmaku_generic",
+      "damage": 1.75,
+      "scale": 0.92,
+      "speed": 1.25,
+      "tile": true,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 560,
+      "cooldownTicks": 8,
+      "hitboxScale": 0.68
+    },
+    {
+      "id": "reverie_dreams:butterfly",
+      "damageType": "reverie_dreams:danmaku_generic",
+      "damage": 2.0,
+      "scale": 1.35,
+      "speed": 1.0,
+      "tile": true,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 440,
+      "cooldownTicks": 10,
+      "hitboxScale": 0.78
+    },
+    {
+      "id": "reverie_dreams:icicle",
+      "damageType": "reverie_dreams:danmaku_real",
+      "damage": 2.5,
+      "scale": 1.04,
+      "speed": 1.4,
+      "tile": false,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 400,
+      "cooldownTicks": 11,
+      "hitboxScale": 0.7
+    },
+    {
+      "id": "reverie_dreams:sakura_petal",
+      "damageType": "reverie_dreams:danmaku_generic",
+      "damage": 1.5,
+      "scale": 0.8,
+      "speed": 1.05,
+      "tile": true,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 600,
+      "cooldownTicks": 8,
+      "hitboxScale": 0.62
+    },
+    {
+      "id": "reverie_dreams:throwing_knife",
+      "damageType": "reverie_dreams:danmaku_real",
+      "damage": 3.0,
+      "scale": 1.12,
+      "speed": 1.5,
+      "tile": false,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 340,
+      "cooldownTicks": 13,
+      "hitboxScale": 0.72
+    },
+    {
+      "id": "reverie_dreams:pellet",
+      "damageType": "reverie_dreams:danmaku_generic",
+      "damage": 1.5,
+      "scale": 0.7,
+      "speed": 1.6,
+      "tile": false,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 560,
+      "cooldownTicks": 8,
+      "hitboxScale": 0.55
+    },
+    {
+      "id": "reverie_dreams:needle",
+      "damageType": "reverie_dreams:danmaku_real",
+      "damage": 1.75,
+      "scale": 1.0,
+      "speed": 1.5,
+      "tile": false,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 480,
+      "cooldownTicks": 9,
+      "hitboxScale": 0.55
+    },
+    {
+      "id": "reverie_dreams:water_drop",
+      "damageType": "reverie_dreams:danmaku_generic",
+      "damage": 1.75,
+      "scale": 1.0,
+      "speed": 1.3,
+      "tile": false,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 520,
+      "cooldownTicks": 9,
+      "hitboxScale": 0.8
+    },
+    {
+      "id": "reverie_dreams:yin_yang",
+      "damageType": "reverie_dreams:danmaku_generic",
+      "damage": 2.0,
+      "scale": 1.2,
+      "speed": 1.1,
+      "tile": true,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 400,
+      "cooldownTicks": 12,
+      "hitboxScale": 1.0
+    },
+    {
+      "id": "reverie_dreams:bacillus",
+      "damageType": "reverie_dreams:danmaku_generic",
+      "damage": 1.75,
+      "scale": 1.0,
+      "speed": 1.2,
+      "tile": false,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 520,
+      "cooldownTicks": 9,
+      "hitboxScale": 0.7
+    },
+    {
+      "id": "reverie_dreams:heart",
+      "damageType": "reverie_dreams:danmaku_generic",
+      "damage": 1.75,
+      "scale": 1.1,
+      "speed": 1.0,
+      "tile": false,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 480,
+      "cooldownTicks": 10,
+      "hitboxScale": 0.9
+    },
+    {
+      "id": "reverie_dreams:arrow",
+      "damageType": "reverie_dreams:danmaku_real",
+      "damage": 2.0,
+      "scale": 1.0,
+      "speed": 1.4,
+      "tile": false,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 440,
+      "cooldownTicks": 9,
+      "hitboxScale": 0.72
+    },
+    {
+      "id": "reverie_dreams:oval",
+      "damageType": "reverie_dreams:danmaku_generic",
+      "damage": 2.0,
+      "scale": 1.0,
+      "speed": 1.2,
+      "tile": false,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 520,
+      "cooldownTicks": 9,
+      "hitboxScale": 0.66
+    },
+    {
+      "id": "reverie_dreams:medium_orb",
+      "damageType": "reverie_dreams:danmaku_generic",
+      "damage": 2.0,
+      "scale": 1.0,
+      "speed": 1.2,
+      "tile": true,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 480,
+      "cooldownTicks": 10,
+      "hitboxScale": 1.0
+    },
+    {
+      "id": "reverie_dreams:highlight_orb",
+      "damageType": "reverie_dreams:danmaku_generic",
+      "damage": 2.0,
+      "scale": 1.0,
+      "speed": 1.2,
+      "tile": true,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 480,
+      "cooldownTicks": 10,
+      "hitboxScale": 1.0
+    },
+    {
+      "id": "reverie_dreams:light_orb",
+      "damageType": "reverie_dreams:danmaku_generic",
+      "damage": 1.5,
+      "scale": 0.9,
+      "speed": 1.6,
+      "tile": true,
+      "infinite": false,
+      "speedVersion": 1,
+      "durability": 560,
       "cooldownTicks": 8,
       "hitboxScale": 0.8
     }
@@ -1318,6 +1526,102 @@
       "colour": "black",
       "rgb": 2500134,
       "sourceItemId": "reverie_dreams:danmaku/note"
+    },
+    "reverie_dreams:danmaku/leaf": {
+      "type": "reverie_dreams:leaf",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/leaf"
+    },
+    "reverie_dreams:danmaku/butterfly": {
+      "type": "reverie_dreams:butterfly",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/butterfly"
+    },
+    "reverie_dreams:danmaku/icicle": {
+      "type": "reverie_dreams:icicle",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/icicle"
+    },
+    "reverie_dreams:danmaku/sakura_petal": {
+      "type": "reverie_dreams:sakura_petal",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/sakura_petal"
+    },
+    "reverie_dreams:danmaku/throwing_knife": {
+      "type": "reverie_dreams:throwing_knife",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/throwing_knife"
+    },
+    "reverie_dreams:danmaku/pellet": {
+      "type": "reverie_dreams:pellet",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/pellet"
+    },
+    "reverie_dreams:danmaku/needle": {
+      "type": "reverie_dreams:needle",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/needle"
+    },
+    "reverie_dreams:danmaku/water_drop": {
+      "type": "reverie_dreams:water_drop",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/water_drop"
+    },
+    "reverie_dreams:danmaku/yin_yang": {
+      "type": "reverie_dreams:yin_yang",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/yin_yang"
+    },
+    "reverie_dreams:danmaku/bacillus": {
+      "type": "reverie_dreams:bacillus",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/bacillus"
+    },
+    "reverie_dreams:danmaku/heart": {
+      "type": "reverie_dreams:heart",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/heart"
+    },
+    "reverie_dreams:danmaku/arrow": {
+      "type": "reverie_dreams:arrow",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/arrow"
+    },
+    "reverie_dreams:danmaku/oval": {
+      "type": "reverie_dreams:oval",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/oval"
+    },
+    "reverie_dreams:danmaku/medium_orb": {
+      "type": "reverie_dreams:medium_orb",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/medium_orb"
+    },
+    "reverie_dreams:danmaku/highlight_orb": {
+      "type": "reverie_dreams:highlight_orb",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/highlight_orb"
+    },
+    "reverie_dreams:danmaku/light_orb": {
+      "type": "reverie_dreams:light_orb",
+      "colour": "default",
+      "rgb": 14606046,
+      "sourceItemId": "reverie_dreams:danmaku/light_orb"
     }
   },
   "ordinaryTrajectoryIds": [
@@ -1351,27 +1655,40 @@
   "repairIngredients": [
     "reverie_dreams:power"
   ],
-  "durabilityRule": "source hurtWithoutBreaking clamps max-1; does not break normally; Unbreaking/creative and damage-event retained",
+  "durabilityRule": "One use per volley. Ordinary ammunition breaks on the last shot. Upgraded ammunition remains depleted until refilled.",
   "sourceIdentity": {
-    "registeredOrdinaryItems": 11,
+    "registeredOrdinaryItems": 27,
     "registeredExcludedLaserItems": 2,
     "colourComponentAdapters": 176,
-    "ceDefinitions": 187,
+    "ceDefinitions": 203,
     "helperItems": 0,
     "registrationSource": "common/src/main/java/cc/thonly/reverie_dreams/data/danmaku/DanmakuType.java#createItemEntry",
     "colourTemplateSource": "common/src/main/java/cc/thonly/reverie_dreams/data/danmaku/DanmakuType.java#getColorPairs",
-    "sourceStatement": "Each DanmakuType registers ONE Item. The sixteen colours are ItemStackTemplate component variants, not additional source registry items.",
-    "registrationLine": 146,
-    "colourTemplateLine": 165
+    "sourceStatement": "Each DanmakuType registers ONE Item. The sixteen colours are ItemStackTemplate component variants, not additional source registry items."
   },
   "notMigrated": [
-    "DanmakuCraftingTable survival acquisition and template assembly",
-    "vanilla crafting-grid dynamic dye transaction (metadata-safe dye API is supplied)",
-    "anvil repair with custom power ingredient identity",
     "STG pattern/director/scripted spellcards/custom trajectory",
-    "laser and big_laser",
+    "Unlisted types (laser, big_laser, short_laser, lunatic_moon and familiar)",
     "non-living entity hit callbacks",
     "source custom enchantment durability effects beyond Unbreaking"
   ],
-  "schemaVersion": 1
+  "schemaVersion": 1,
+  "colourNames": {
+    "black": "#2F2F2F",
+    "blue": "#0A0AFF",
+    "brown": "#C83000",
+    "cyan": "#14F7FF",
+    "gray": "#C1C1C1",
+    "green": "#41FF41",
+    "light_blue": "#26B0FF",
+    "light_gray": "#8D8D8D",
+    "lime": "#FFFF2F",
+    "magenta": "#FF2DD9",
+    "orange": "#FFB92E",
+    "pink": "#FF3DB0",
+    "purple": "#FF2FFF",
+    "red": "#FF3D3D",
+    "white": "#FFFFFF",
+    "yellow": "#FFFF2F"
+  }
 }

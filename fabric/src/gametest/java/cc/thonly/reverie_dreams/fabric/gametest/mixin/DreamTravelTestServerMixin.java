@@ -26,7 +26,9 @@ public abstract class DreamTravelTestServerMixin {
         var available = context.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
         var dimensions = new MappedRegistry<LevelStem>(Registries.LEVEL_STEM, Lifecycle.stable());
         var info = new RegistrationInfo(Optional.empty(), Lifecycle.stable());
+        dimensions.register(RDBuiltInDimensions.THE_MOON, available.getValueOrThrow(RDBuiltInDimensions.THE_MOON), info);
         dimensions.register(RDBuiltInDimensions.DREAM_WORLD, available.getValueOrThrow(RDBuiltInDimensions.DREAM_WORLD), info);
+        dimensions.register(RDBuiltInDimensions.GENSOKYO, available.getValueOrThrow(RDBuiltInDimensions.GENSOKYO), info);
         dimensions.register(RDBuiltInDimensions.NPC_PROTOTYPE_ARENA,
                 available.getValueOrThrow(RDBuiltInDimensions.NPC_PROTOTYPE_ARENA), info);
         return dimensions.freeze();

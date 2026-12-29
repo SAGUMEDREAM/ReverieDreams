@@ -11,6 +11,30 @@ public final class DanmakuRenderOptions implements ConfigData {
 
     public boolean batchedOrbRendering = true;
     public boolean spriteRendering = true;
+    public enum LockCamera { FREE, SOFT, TRACK }
+
+    public LockCamera lockCamera = LockCamera.FREE;
+    public boolean cameraMotion = true;
+    public boolean flashes = true;
+    public boolean threats = true;
+    public boolean fadePlayer = true;
+    public int friendlyVisibility = 65;
+
+    public LockCamera lockCamera() {
+        return lockCamera == null ? LockCamera.FREE : lockCamera;
+    }
+
+    public static DanmakuRenderOptions current() {
+        return options != null ? AutoConfig.getConfigHolder(DanmakuRenderOptions.class).getConfig() : Defaults.VALUE;
+    }
+
+    private static class Defaults {
+        static final DanmakuRenderOptions VALUE = new DanmakuRenderOptions();
+    }
+
+    public static void save() {
+        AutoConfig.getConfigHolder(DanmakuRenderOptions.class).save();
+    }
 
     public static void initialize() {
         if (options == null) {

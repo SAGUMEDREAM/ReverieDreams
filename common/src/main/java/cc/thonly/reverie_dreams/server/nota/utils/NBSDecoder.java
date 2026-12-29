@@ -25,10 +25,10 @@ public class NBSDecoder {
      * @see Song
      */
     public static Song parse(File songFile) throws FileNotFoundException {
-        try {
-            return parse(new FileInputStream(songFile), songFile);
-        } catch (FileNotFoundException e) {
-            log.error("Error: ", e);
+        try (var stream = new BufferedInputStream(new FileInputStream(songFile))) {
+            return parse(stream, songFile);
+        } catch (IOException e) {
+            log.error("Cannot read NBS file {}", songFile, e);
         }
         return null;
     }
@@ -263,15 +263,10 @@ public class NBSDecoder {
 
     private static String readString(DataInputStream dataInputStream) throws IOException {
         int length = readInt(dataInputStream);
-        StringBuilder builder = new StringBuilder(length);
-        for (; length > 0; --length) {
-            char c = (char) dataInputStream.readByte();
-            if (c == (char) 0x0D) {
-                c = ' ';
-            }
-            builder.append(c);
-        }
-        return builder.toString();
+        if (length < 0 || length > 1_048_576) throw new IOException("Invalid NBS string length: " + length);
+        byte[] bytes = new byte[length];
+        dataInputStream.readFully(bytes);
+        return new String(bytes, java.nio.charset.StandardCharsets.UTF_8).replace('\r', ' ');
     }
 
 }

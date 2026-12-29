@@ -1,11 +1,19 @@
 package cc.thonly.reverie_dreams.client.compat.sparklemodern;
 
+import cc.thonly.reverie_dreams.client.compat.ysm.LunarGunAnimation;
+import cc.thonly.reverie_dreams.client.compat.ysm.LunarGunPlacement;
+import cc.thonly.reverie_dreams.client.wing.SparkleWingRenderer;
 import cc.thonly.reverie_dreams.client.gui.NPCActionWheelScreen;
 import cc.thonly.reverie_dreams.compat.ysm.NPCAnimationActions;
 import cc.thonly.reverie_dreams.compat.ysm.NPCModelSelection;
 import cc.thonly.reverie_dreams.entity.npc.NPCSimpleEntity;
 import cc.thonly.reverie_dreams.client.compat.sparklemodern.NPCActionCatalog;
 import com.micaftic.morpher.client.ClientModelManager;
+import com.micaftic.morpher.client.animation.IAnimationPredicate;
+import com.micaftic.morpher.client.entity.CustomPlayerEntity;
+import com.micaftic.morpher.client.render.ModelScenePose;
+import com.micaftic.morpher.client.renderer.SpmRenderMath;
+import com.micaftic.morpher.client.core.HostActionEvent;
 import com.micaftic.morpher.client.gui.ModernPlayerModelScreen;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.client.Minecraft;
@@ -17,6 +25,20 @@ public final class ClientInvoker {
     }
 
     public static void bootstrap() {
+        SparkleWingRenderer.install(CustomPlayerEntity.class, CustomPlayerEntity::getEntity, CustomPlayerEntity::getCurrentModel,
+                ModelScenePose::elytraBones, SpmRenderMath::prepMatrixForEquipmentLocator,
+                ModelScenePose::headBones, bone -> bone.getName(), bone -> bone.getPivotY(), SpmRenderMath::prepMatrixForLocator);
+        LunarGunPlacement.install(ModelScenePose.class, ModelScenePose::rightHandBones, ModelScenePose::leftHandBones,
+                bone -> bone.getName(), SpmRenderMath::prepMatrixForLocator);
+        LunarGunAnimation.install(raw -> {
+            if (!(raw instanceof HostActionEvent<?> event) || event.isFirstPerson()
+                    || !(event.getAnimatable() instanceof CustomPlayerEntity model)) return null;
+            String name = LunarGunAnimation.select(model.getEntity(), event.getPartialTick(), key -> {
+                var clip = model.getAnimation(key);
+                return clip != null && !clip.isEmpty();
+            });
+            return name == null ? null : IAnimationPredicate.playContinuousAnimation(event, name);
+        });
 
         cc.thonly.reverie_dreams.client.renderer.entity.NPCModelRendering.install(
                 new cc.thonly.reverie_dreams.client.renderer.entity.NPCModelRendering.Backend() {

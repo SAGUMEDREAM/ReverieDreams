@@ -122,10 +122,13 @@ public final class DanmakuMotionState {
             if (active.duration() < 0 || this.segmentAge < active.duration()) {
                 this.segmentAge++;
                 if (!entity.level().isClientSide()) {
-                    LivingEntity target = this.resolveTarget(entity);
+                    var runtime = entity.getSpellRuntime();
+                    boolean spell = runtime != null && runtime.usesSpellFormation();
+                    Vec3 target = spell ? runtime.targetPosition() : this.resolveTarget(entity);
                     if (target != null) {
-                        Vec3 toTarget = target.getEyePosition().subtract(entity.position());
-                        if (toTarget.lengthSqr() > 1.0E-6D) {
+                        Vec3 toTarget = target.subtract(entity.position());
+                        // Commit to the final three blocks so a sidestep can beat a homing volley.
+                        if (toTarget.lengthSqr() > (spell ? 9 : 1.0E-6D)) {
                             this.direction = rotateTowards(this.direction, toTarget.normalize(), Math.toRadians(active.value()));
                         }
                     }
@@ -250,6 +253,9 @@ public final class DanmakuMotionState {
             return;
         }
         int count = Math.max(1, payload.count());
+        var runtime = entity.getSpellRuntime();
+        if (runtime != null) count = Math.min(count, runtime.availableShots());
+        if (count == 0) return;
         Vec3 base = this.direction;
         double horizontal = Math.sqrt(base.x * base.x + base.z * base.z);
         float basePitch = (float) Math.toDegrees(Math.atan2(-base.y, Math.max(horizontal, 1.0E-8D)));
@@ -265,17 +271,28 @@ public final class DanmakuMotionState {
         }
         Entity owner = entity.getOwner();
         for (int i = 0; i < count; i++) {
+            float pitch = basePitch;
             float yaw = count > 1 ? first + step * i : baseYaw;
-            var child = DanmakuSpawner.spawn(serverLevel, owner, position, basePitch, yaw,
-                    typeId, payload.color(), payload.scale(), speed, payload.lifetime());
-            if (entity.getSpellRuntime() != null) {
-                entity.getSpellRuntime().track(child);
+            if (runtime != null && runtime.usesSpellFormation() && count > 1) {
+                Vec3 side = DanmakuMath.direction(0, baseYaw + 90);
+                double angle = Math.toRadians(yaw - baseYaw);
+                float[] angles = DanmakuMath.pitchYaw(Vec3.ZERO, base.scale(Math.cos(angle)).add(side.scale(Math.sin(angle))));
+                pitch = angles[0];
+                yaw = angles[1];
             }
+            var child = DanmakuSpawner.spawn(serverLevel, owner, position, pitch, yaw,
+                    typeId, payload.color(), payload.scale(), speed, payload.lifetime());
+            if (runtime != null) runtime.track(child);
         }
     }
 
     private void fireBeam(BaseDanmakuEntity source, MovingLaserSpec spec, Vec3 position) {
         if (!(source.level() instanceof ServerLevel world)) {
+            return;
+        }
+        var runtime = source.getSpellRuntime();
+        if (runtime != null && !runtime.canFireBeam()) {
+            if (spec.consumeSource()) source.discard();
             return;
         }
         var beam = DanmakuSpawner.spawnMovingBeam(world, source.getOwner(), position, this.direction, spec);
@@ -385,12 +402,13 @@ public final class DanmakuMotionState {
     }
 
     @Nullable
-    private LivingEntity resolveTarget(BaseDanmakuEntity entity) {
+    private Vec3 resolveTarget(BaseDanmakuEntity entity) {
         if (entity.getOwner() instanceof Mob mob && mob.getTarget() != null && mob.getTarget().isAlive()) {
-            return mob.getTarget();
+            return mob.getTarget().getEyePosition();
         }
         if (entity.level() instanceof ServerLevel level) {
-            return level.getNearestPlayer(entity.getX(), entity.getY(), entity.getZ(), 64.0D, false);
+            LivingEntity target = level.getNearestPlayer(entity.getX(), entity.getY(), entity.getZ(), 64.0D, false);
+            return target == null ? null : target.getEyePosition();
         }
         return null;
     }

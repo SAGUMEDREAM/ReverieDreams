@@ -4,6 +4,10 @@ import cc.thonly.reverie_dreams.block.dream.DreamResonanceBlock;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
+import cc.thonly.reverie_dreams.world.dream.DreamArchipelagoLayout;
+import cc.thonly.reverie_dreams.world.dream.DreamLandmarks;
+import cc.thonly.reverie_dreams.world.dream.DreamMemories;
+import cc.thonly.reverie_dreams.world.dream.DreamNightmareRegions;
 import cc.thonly.reverie_dreams.world.dream.DreamRouteTravel;
 import cc.thonly.reverie_dreams.world.dream.DreamSleepAnchor;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -13,6 +17,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -85,9 +91,89 @@ public final class DreamExplorationGameTest {
             for(BlockPos pos:notes)saved.add(BlockState.CODEC.parse(ops,BlockState.CODEC.encodeStart(ops,dream.getBlockState(pos)).getOrThrow()).getOrThrow());
             for(int i=0;i<3;i++){dream.setBlock(notes[i],Blocks.AIR.defaultBlockState(),3);dream.setBlock(notes[i],saved.get(i),3);}
             touch(dream,b,notes[2]);h.assertTrue(rewards(dream,area,a,b)==5,"persisted completed node states remain spent");
+            b.setShiftKeyDown(true);
+            touch(dream,b,notes[2]);touch(dream,b,notes[0]);
+            h.assertTrue(!b.hasEffect(MobEffects.SPEED),"skipping the middle note resets the private encore");
+            touch(dream,b,notes[2]);touch(dream,b,notes[1]);touch(dream,b,notes[0]);
+            h.assertTrue(b.hasEffect(MobEffects.SPEED) && !a.hasEffect(MobEffects.SPEED)
+                    && rewards(dream,area,a,b)==5,"private reverse chord grants speed without duplicating materials");
             h.succeed();
         } finally {for(var player:new ServerPlayer[]{a,b})h.getLevel().getServer().getPlayerList().remove(player);}
     }
+    @GameTest(maxTicks = 600)
+    public void directionsAndIslandMemories(GameTestHelper h) {
+        for (long seed : new long[]{1, 3}) {
+            var reef = DreamLandmarks.reef(seed, BlockPos.ZERO);
+            var hall = DreamArchipelagoLayout.modules(seed, 0, 0).stream()
+                    .filter(m -> m.id().equals("wild_0_suspended_sanctuary")).findFirst().orElseThrow();
+            h.assertTrue(reef.equals(DreamLandmarks.reef(seed, hall.landing())), "hall and station agree");
+            h.assertTrue((Math.abs(reef.getZ()) <= 256) == (seed == 1), "seed 3 needs an adjacent cell");
+            checkLanding(h, seed, reef, "crystal_reef_memory");
+            checkLanding(h, seed, DreamNightmareRegions.nearest(seed, reef), "nightmare_sealed_court");
+        }
+        var dream = h.getLevel().getServer().getLevel(RDBuiltinLevels.DREAM_WORLD);
+        var player = h.makeMockServerPlayerInLevel();
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            interact(h, dream, player, new BlockPos(5, 129, -9));
+            interact(h, dream, player, new BlockPos(-120, 129, -5));
+            interact(h, dream, player, new BlockPos(-120, 129, 5));
+            h.assertTrue(player.hasEffect(MobEffects.JUMP_BOOST), "the paired bamboo lanterns answer");
+            interact(h, dream, player, new BlockPos(-6, 129, 110));
+            DreamMemories.visit(player, dream.getGameTime() + 58);
+            h.assertTrue(!player.hasEffect(MobEffects.REGENERATION), "tea needs a full three seconds");
+            DreamMemories.visit(player, dream.getGameTime() + 60);
+            h.assertTrue(player.hasEffect(MobEffects.REGENERATION), "resting at the tea table restores life");
+            for (var moss : new BlockPos[]{new BlockPos(117,129,9), new BlockPos(118,129,9), new BlockPos(118,129,10)}) {
+                dream.getChunkAt(moss);
+                travel(player, dream, moss);
+                player.setOnGround(true);
+                DreamMemories.visit(player, dream.getGameTime());
+            }
+            for (int i = 0; i < 12; i++) DreamMemories.visit(player, dream.getGameTime() + 12 + i * 6);
+            interact(h, dream, player, new BlockPos(102, 129, -9));
+            h.assertTrue(player.hasEffect(MobEffects.NIGHT_VISION), "mirror footsteps lead to the far lantern");
+            player.removeEffect(MobEffects.NIGHT_VISION);
+
+            var islands = DreamArchipelagoLayout.modules(dream.getSeed(), 0, -1);
+            var archive = islands.stream().filter(m -> m.scene().id().equals("archive_ruin_memory")).findFirst().orElseThrow();
+            interact(h, dream, player, local(archive, 3, 1, 4));
+            h.assertTrue(!player.hasEffect(MobEffects.NIGHT_VISION), "one page is only half of the clue");
+            interact(h, dream, player, local(archive, -1, 2, -11));
+            h.assertTrue(player.hasEffect(MobEffects.NIGHT_VISION), "both pages reveal a reef");
+            var cherry = islands.stream().filter(m -> m.scene().id().equals("cherry_isle_memory")).findFirst().orElseThrow();
+            for (var tree : new BlockPos[]{local(cherry, 8, 1, -10), local(cherry,-12,1,9)}) {
+                dream.getChunkAt(tree);
+                travel(player, dream, tree.east());
+                player.setOnGround(true);
+                DreamMemories.visit(player, dream.getGameTime());
+                DreamMemories.visit(player, dream.getGameTime() + 20);
+            }
+            interact(h, dream, player, local(cherry, 14, 1, 9));
+            h.assertTrue(player.hasEffect(MobEffects.SLOW_FALLING), "petals collected beneath both cherry trees");
+            h.succeed();
+        } finally {
+            dream.getServer().getPlayerList().remove(player);
+        }
+    }
+
+    private static BlockPos local(DreamArchipelagoLayout.Module island, int x, int y, int z) {
+        return island.origin().offset(new BlockPos(x, y, z).rotate(DreamLandmarks.rotation(island)));
+    }
+
+    private static void checkLanding(GameTestHelper h, long seed, BlockPos pos, String id) {
+        var actual = DreamLandmarks.at(seed, pos).orElseThrow();
+        h.assertTrue(actual.scene().id().equals(id) && actual.landing().equals(pos), "real rotated entrance for " + id);
+    }
+
+    private static void interact(GameTestHelper h, ServerLevel level, ServerPlayer player, BlockPos pos) {
+        level.getChunkAt(pos);
+        travel(player, level, pos.south());
+        h.assertTrue(DreamMemories.touch(player, InteractionHand.MAIN_HAND, pos, Direction.UP).consumesAction(),
+                "memory interaction at " + pos + " " + level.getBlockState(pos));
+    }
+
     private static int drops(ServerLevel level,AABB box){return level.getEntitiesOfClass(ItemEntity.class,box).stream().map(ItemEntity::getItem).filter(s->s.is(RDItems.DREAM_CRYSTAL_FRAGMENT.asItem())||s.is(Items.AMETHYST_SHARD)).mapToInt(ItemStack::getCount).sum();}
     private static int rewards(ServerLevel level,AABB box,ServerPlayer... players){int n=drops(level,box);for(var player:players)for(int i=0;i<player.getInventory().getContainerSize();i++){var s=player.getInventory().getItem(i);if(s.is(RDItems.DREAM_CRYSTAL_FRAGMENT.asItem())||s.is(Items.AMETHYST_SHARD))n+=s.getCount();}return n;}
     private static void touch(ServerLevel level,ServerPlayer player,BlockPos pos){level.getBlockState(pos).useWithoutItem(level,player,new BlockHitResult(Vec3.atCenterOf(pos),Direction.UP,pos,false));}

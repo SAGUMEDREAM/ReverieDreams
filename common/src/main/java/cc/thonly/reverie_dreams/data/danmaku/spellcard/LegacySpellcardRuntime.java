@@ -9,6 +9,8 @@ import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import cc.thonly.reverie_dreams.networking.payload.SpellcardCuePacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -39,6 +41,7 @@ public final class LegacySpellcardRuntime {
     private @Nullable SpellCastOrigin origin;
     private int tick;
     private boolean canceled;
+    private Runnable endCue;
 
     private LegacySpellcardRuntime(LegacySpellcardDefinition definition, ServerLevel world,
                                    @Nullable Entity source, Vec3 position) {
@@ -51,14 +54,30 @@ public final class LegacySpellcardRuntime {
 
     public static void start(LegacySpellcardDefinition definition, ServerLevel world,
                              @Nullable Entity source, Vec3 position) {
-        ACTIVE.add(new LegacySpellcardRuntime(definition, world, source, position));
+        start(definition, world, source, position, null);
+    }
+
+    public static void start(LegacySpellcardDefinition definition, ServerLevel world,
+                             @Nullable Entity source, Vec3 position, @Nullable Component title) {
+        var cast = new LegacySpellcardRuntime(definition, world, source, position);
+        cast.activate(title);
     }
 
     public static void startFromPlayer(LegacySpellcardDefinition definition, ServerLevel world, Player player) {
+        startFromPlayer(definition, world, player, null);
+    }
+
+    public static void startFromPlayer(LegacySpellcardDefinition definition, ServerLevel world, Player player, @Nullable Component title) {
         var origin = SpellCastOrigin.fromPlayer(world, player);
         var cast = new LegacySpellcardRuntime(definition, world, player, origin.position());
         cast.origin = origin;
-        ACTIVE.add(cast);
+        cast.activate(title);
+    }
+
+    private void activate(@Nullable Component title) {
+        ACTIVE.add(this);
+        if (source != null && title != null) endCue = SpellcardCuePacket.broadcast(
+                world, source, title, maxTick, 0);
     }
 
     /**
@@ -234,6 +253,10 @@ public final class LegacySpellcardRuntime {
     }
 
     private void cleanup() {
+        if (endCue != null) {
+            endCue.run();
+            endCue = null;
+        }
         this.frames.clear();
         this.stackCache.clear();
         this.source = null;

@@ -124,6 +124,7 @@ public final class ResidentStation extends SavedData {
         var definition = ResidentDefinition.get(site.role());
         var character = ResidentCharacters.get(site.role());
         if ((definition == null && character == null) || level.getEntity(instanceId(level, id)) != null) return;
+        if (character != null && !ResidentCharacters.belongsTo(level, character)) return;
         int radius = (character != null ? character.walkRadius() : definition.walkRadius()) + 1;
         var home = site.position();
         for (int x = (home.getX() - radius) >> 4; x <= (home.getX() + radius) >> 4; x++) {

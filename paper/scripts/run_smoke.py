@@ -55,19 +55,22 @@ def verify_world_inputs(root, cache, feature_mode):
 
 
 def prepare(root, run, runtime, agree, world=False, world_cache=None, feature_mode="terrain", forest=False,
-            test_root=None):
+            test_root=None, build_dir=None):
     if not agree:
         raise ValueError("Pass --accept-eula only after accepting https://aka.ms/MinecraftEULA for this test server")
-    allowed = test_root or root / "paper/build"
+    if test_root is None:
+        raise ValueError("A disposable test root is required")
+    allowed = test_root
     if not inside(run, allowed) or run.exists():
         raise ValueError("Use a new test directory below " + str(allowed) + "; existing directories are never overwritten")
     if world:
         verify_world_inputs(root, (world_cache or root / "paper/build/world-draft/source-map-cache").resolve(), feature_mode)
     server = runtime / "versions/26.1.2/paper-26.1.2.jar"
     ce_jar = runtime / "plugins/craft-engine-paper-plugin-26.8.2.jar"
-    main_jar = root / "paper/build/libs/paper-1.0-SNAPSHOT.jar"
-    probe_jar = root / "paper/build/libs/paper-1.0-SNAPSHOT-smoke-probe.jar"
-    pack = root / "paper/build/craftengine/reverie_dreams"
+    build = build_dir or root / "paper/build"
+    main_jar = build / "libs/paper-1.0-SNAPSHOT.jar"
+    probe_jar = build / "libs/paper-1.0-SNAPSHOT-smoke-probe.jar"
+    pack = build / "craftengine/reverie_dreams"
     libraries = sorted((runtime / "libraries").rglob("*.jar"))
     for path in (server, ce_jar, main_jar, probe_jar, pack, runtime / "plugins/CraftEngine/libs"):
         if not path.exists():
@@ -126,8 +129,8 @@ def prepare(root, run, runtime, agree, world=False, world_cache=None, feature_mo
         {"block": "minecraft:grass_block", "height": 1}]}, separators=(",", ":"))
     bukkit = {"settings": {"allow-end": False}}
     if world:
-        world_jar = root / "paper/build/distributions/reverie-dreams-world-bootstrap-1.0-SNAPSHOT.jar"
-        datapack = root / "paper/build/distributions/reverie-dreams-world-height-1.0-SNAPSHOT.zip"
+        world_jar = build / "distributions/reverie-dreams-world-bootstrap-1.0-SNAPSHOT.jar"
+        datapack = build / "distributions/reverie-dreams-world-height-1.0-SNAPSHOT.zip"
         if not datapack.is_file():
             raise FileNotFoundError(datapack)
         shutil.copy2(world_jar, run / "plugins" / world_jar.name)
@@ -181,6 +184,7 @@ def run_stage(run, stage, startup_timeout, probe_timeout, shutdown_timeout):
     with log.open("w", encoding="utf-8") as output:
         process = subprocess.Popen(["java", "@launch.args"], cwd=str(run), stdin=subprocess.PIPE,
                                    stdout=output, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+        report["pid"] = process.pid
         (run / "java.pid").write_text(str(process.pid), encoding="ascii")
 
         def wait_for(predicate, timeout, step):
@@ -226,6 +230,12 @@ def run_stage(run, stage, startup_timeout, probe_timeout, shutdown_timeout):
         finally:
             if process.poll() is None:
                 try:
+                    shutdown_started = time.monotonic()
+                    # A timeout can occur while Minecraft is still decoding recipes. A queued stop
+                    # then has no level attached on Paper 74. Keep the timeout failure, but wait
+                    # within the shutdown budget for a usable console before sending the command.
+                    if not report["ready"]:
+                        wait_for(lambda: "Done (" in text(), max(1, shutdown_timeout - 10), "console before stop")
                     # The probe releases its generation tickets before publishing its result.
                     # Let Paper cancel no-longer-requested neighbor work before entering stopServer.
                     settle_until = time.monotonic() + 5
@@ -235,7 +245,6 @@ def run_stage(run, stage, startup_timeout, probe_timeout, shutdown_timeout):
                     # an extra synchronous save-all first duplicates this large stress-world save.
                     process.stdin.write("stop\n")
                     process.stdin.flush()
-                    shutdown_started = time.monotonic()
                     while process.poll() is None:
                         remaining = shutdown_timeout - (time.monotonic() - shutdown_started)
                         if remaining <= 0:
@@ -270,6 +279,7 @@ def main():
     parser.add_argument("--accept-eula", action="store_true")
     parser.add_argument("--run-dir", type=Path)
     parser.add_argument("--runtime-root", type=Path)
+    parser.add_argument("--build-dir", type=Path, help="Isolated Paper Gradle build directory with libs and craftengine")
     parser.add_argument("--startup-timeout", type=int, default=600)
     parser.add_argument("--probe-timeout", type=int, default=600)
     parser.add_argument("--shutdown-timeout", type=int, default=600)
@@ -277,15 +287,16 @@ def main():
     parser.add_argument("--world-cache", type=Path)
     parser.add_argument("--world-feature-mode", choices=("terrain", "ore", "all"), default="terrain")
     parser.add_argument("--world-forest-trees", action="store_true", help="Enable the explicitly documented post-native source forest adaptation")
-    parser.add_argument("--test-root", type=Path, help="Only run directories below this disposable root are accepted")
+    parser.add_argument("--test-root", type=Path, required=True, help="Unique disposable root for this run")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    test_root = (args.test_root or root / "paper/build").resolve()
+    test_root = args.test_root.resolve()
     run = (args.run_dir or test_root / ("smoke-" + time.strftime("%Y%m%d-%H%M%S"))).resolve()
     runtime = (args.runtime_root or root / "paper/run").resolve()
     if not args.world and args.world_feature_mode != "terrain": parser.error("--world-feature-mode requires --world")
     if args.world_forest_trees and not args.world: parser.error("--world-forest-trees requires --world")
-    environment = prepare(root, run, runtime, args.accept_eula, args.world, args.world_cache, args.world_feature_mode, args.world_forest_trees, test_root)
+    environment = prepare(root, run, runtime, args.accept_eula, args.world, args.world_cache, args.world_feature_mode, args.world_forest_trees, test_root,
+                          args.build_dir.resolve() if args.build_dir else None)
     print(json.dumps(environment, ensure_ascii=True), flush=True)
     reports = [run_stage(run, "initial", args.startup_timeout, args.probe_timeout, args.shutdown_timeout)]
     if reports[0]["status"] == "PASS":
