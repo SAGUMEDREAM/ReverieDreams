@@ -3,13 +3,23 @@
   "criteria": {
     "get_danmaku_item": {
       "conditions": {
-        "items": [
+        "player": [
           {
-            "items": "#reverie_dreams:danmaku_item"
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "reverie_dreams:danmaku_table": true
+                }
+              }
+            }
           }
-        ]
+        ],
+        "trigger": "reverie_dreams:danmaku_crafted"
       },
-      "trigger": "minecraft:inventory_changed"
+      "trigger": "reverie_dreams:simple_trigger"
     }
   },
   "display": {

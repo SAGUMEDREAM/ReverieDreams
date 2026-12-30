@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
 import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,17 +30,16 @@ public class SimpleTrigger extends SimpleCriterionTrigger<SimpleTrigger.Conditio
         return Condition.CODEC;
     }
 
-    public record Condition(Identifier location) implements SimpleInstance {
+    public record Condition(Identifier location, Optional<ContextAwarePredicate> player) implements SimpleInstance {
         public static final Codec<Condition> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Identifier.CODEC.fieldOf("trigger").forGetter(Condition::identifier)).apply(instance, Condition::new);
+            return instance.group(
+                    Identifier.CODEC.fieldOf("trigger").forGetter(Condition::identifier),
+                    EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Condition::player)
+            ).apply(instance, Condition::new);
         });
 
         public Condition(Identifier location) {
-            this.location = location;
-        }
-
-        public Optional<ContextAwarePredicate> player() {
-            return Optional.empty();
+            this(location, Optional.empty());
         }
 
         public Identifier identifier() {

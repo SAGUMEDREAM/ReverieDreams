@@ -107,6 +107,8 @@ public class ReverieDreamsClient {
         ClientTickEvent.CLIENT_POST.register(RadioAudioClient::tick);
         ClientTickEvent.CLIENT_POST.register(WindCaveAmbience::tick);
         ClientTickEvent.CLIENT_POST.register(cc.thonly.reverie_dreams.client.GenbuMachinery::tick);
+        ClientTickEvent.CLIENT_POST.register(cc.thonly.reverie_dreams.client.CastleStormParticles::tick);
+        ClientTickEvent.CLIENT_POST.register(cc.thonly.reverie_dreams.client.WaterfallSpray::tick);
         ClientTickEvent.CLIENT_POST.register(HakureiVeilRenderer::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> WindCaveAmbience.reset());
         ClientLifecycleEvent.CLIENT_STOPPING.register(client -> WindCaveAmbience.reset());

@@ -35,7 +35,7 @@ public class RDBiomeTags {
     public static final TagKey<Biome> MUSHROOM_MONSTER_SPAWN_AREA = of("mushroom_monster_spawn_area");
     public static final TagKey<Biome> ICE_ELEMENTAL_SPAWN_AREA = of("ice_elemental_spawn_area");
     public static final TagKey<Biome> UFO_SPAWN_AREA = of("ufo_spawn_area");
-    public static final TagKey<Biome> GHOST_SPAWN_AREA = of("ghost_spawn_area");
+    // public static final TagKey<Biome> GHOST_SPAWN_AREA = of("ghost_spawn_area");
 
     private static TagKey<Biome> of(String id) {
         return TagKey.create(Registries.BIOME, ReverieDreams.id(id));

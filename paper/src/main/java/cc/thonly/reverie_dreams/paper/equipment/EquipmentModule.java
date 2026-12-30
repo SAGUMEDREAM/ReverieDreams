@@ -222,7 +222,7 @@ public final class EquipmentModule implements Listener {
     @EventHandler public void onJoin(PlayerJoinEvent event) { applyTick(event.getPlayer()); }
     @EventHandler public void onLoad(EntitiesLoadEvent event) { for (var entity : event.getEntities()) if (entity instanceof LivingEntity living) track(living); }
     @EventHandler public void onUnload(EntitiesUnloadEvent event) { for (var entity : event.getEntities()) tracked.remove(entity.getUniqueId()); }
-    @EventHandler public void onDeath(EntityDeathEvent event) { tracked.remove(event.getEntity().getUniqueId()); }
+    @EventHandler(ignoreCancelled = true) public void onDeath(EntityDeathEvent event) { tracked.remove(event.getEntity().getUniqueId()); }
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTarget(EntityTargetLivingEntityEvent event) {
         if (!(event.getEntity() instanceof LivingEntity mob) || event.getTarget() == null || !wearsCrown(event.getTarget())

@@ -1,0 +1,1799 @@
+templates:
+  reverie_dreams:plated/dish:
+    settings:
+      item: ${dish}
+      hardness: 0.1
+      resistance: 0.1
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      is_view_blocking: false
+      light_block: 0
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    state:
+      state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+      transparent: true
+      entity_renderer:
+        item: ${display}
+        display_transform: NONE
+        scale: 1.0
+    loot:
+      pools:
+      - rolls: 1
+        entries:
+        - type: item
+          item: ${dish}
+        conditions:
+        - type: survives_explosion
+items:
+  reverie_dreams:plated_cuisine/a_little_sweet_poison:
+    material: paper
+    model: reverie_dreams:block/cuisine/a_little_sweet_poison
+  reverie_dreams:plated_cuisine/all_meat_feast:
+    material: paper
+    model: reverie_dreams:block/cuisine/all_meat_feast
+  reverie_dreams:plated_cuisine/arctic_sweet_shrimp_and_peach_salad:
+    material: paper
+    model: reverie_dreams:block/cuisine/arctic_sweet_shrimp_and_peach_salad
+  reverie_dreams:plated_cuisine/assorted_tempura:
+    material: paper
+    model: reverie_dreams:block/cuisine/assorted_tempura
+  reverie_dreams:plated_cuisine/baked_crab_with_cream:
+    material: paper
+    model: reverie_dreams:block/cuisine/baked_crab_with_cream
+  reverie_dreams:plated_cuisine/baked_sweet_potatoes:
+    material: paper
+    model: reverie_dreams:block/cuisine/baked_sweet_potatoes
+  reverie_dreams:plated_cuisine/bamboo_shoots_fried_meat:
+    material: paper
+    model: reverie_dreams:block/cuisine/bamboo_shoots_fried_meat
+  reverie_dreams:plated_cuisine/bamboo_shoots_stewed_in_stone_pot:
+    material: paper
+    model: reverie_dreams:block/cuisine/bamboo_shoots_stewed_in_stone_pot
+  reverie_dreams:plated_cuisine/bamboo_steamed_egg:
+    material: paper
+    model: reverie_dreams:block/cuisine/bamboo_steamed_egg
+  reverie_dreams:plated_cuisine/bamboo_tube_roasted_drunken_shrimp:
+    material: paper
+    model: reverie_dreams:block/cuisine/bamboo_tube_roasted_drunken_shrimp
+  reverie_dreams:plated_cuisine/bamboo_tube_steamed_pork:
+    material: paper
+    model: reverie_dreams:block/cuisine/bamboo_tube_steamed_pork
+  reverie_dreams:plated_cuisine/bear_paw:
+    material: paper
+    model: reverie_dreams:block/cuisine/bear_paw
+  reverie_dreams:plated_cuisine/beef_hot_pot:
+    material: paper
+    model: reverie_dreams:block/cuisine/beef_hot_pot
+  reverie_dreams:plated_cuisine/beef_rice:
+    material: paper
+    model: reverie_dreams:block/cuisine/beef_rice
+  reverie_dreams:plated_cuisine/beef_wellington:
+    material: paper
+    model: reverie_dreams:block/cuisine/beef_wellington
+  reverie_dreams:plated_cuisine/beetle_steamed_cake:
+    material: paper
+    model: reverie_dreams:block/cuisine/beetle_steamed_cake
+  reverie_dreams:plated_cuisine/biscay_biscuits:
+    material: paper
+    model: reverie_dreams:block/cuisine/biscay_biscuits
+  reverie_dreams:plated_cuisine/boiled_fish:
+    material: paper
+    model: reverie_dreams:block/cuisine/boiled_fish
+  reverie_dreams:plated_cuisine/braised_eel:
+    material: paper
+    model: reverie_dreams:block/cuisine/braised_eel
+  reverie_dreams:plated_cuisine/braised_pork_with_peach:
+    material: paper
+    model: reverie_dreams:block/cuisine/braised_pork_with_peach
+  reverie_dreams:plated_cuisine/burnt_pudding:
+    material: paper
+    model: reverie_dreams:block/cuisine/burnt_pudding
+  reverie_dreams:plated_cuisine/butter_steak:
+    material: paper
+    model: reverie_dreams:block/cuisine/butter_steak
+  reverie_dreams:plated_cuisine/candied_chestnuts:
+    material: paper
+    model: reverie_dreams:block/cuisine/candied_chestnuts
+  reverie_dreams:plated_cuisine/candied_sweet_potato:
+    material: paper
+    model: reverie_dreams:block/cuisine/candied_sweet_potato
+  reverie_dreams:plated_cuisine/cat_food:
+    material: paper
+    model: reverie_dreams:block/cuisine/cat_food
+  reverie_dreams:plated_cuisine/cat_kululi:
+    material: paper
+    model: reverie_dreams:block/cuisine/cat_kululi
+  reverie_dreams:plated_cuisine/cat_pizza:
+    material: paper
+    model: reverie_dreams:block/cuisine/cat_pizza
+  reverie_dreams:plated_cuisine/cats_playing_in_water:
+    material: paper
+    model: reverie_dreams:block/cuisine/cats_playing_in_water
+  reverie_dreams:plated_cuisine/cheese_egg:
+    material: paper
+    model: reverie_dreams:block/cuisine/cheese_egg
+  reverie_dreams:plated_cuisine/cold_dish_carving:
+    material: paper
+    model: reverie_dreams:block/cuisine/cold_dish_carving
+  reverie_dreams:plated_cuisine/cold_tofu:
+    material: paper
+    model: reverie_dreams:block/cuisine/cold_tofu
+  reverie_dreams:plated_cuisine/colorful_jade_fried_buns:
+    material: paper
+    model: reverie_dreams:block/cuisine/colorful_jade_fried_buns
+  reverie_dreams:plated_cuisine/cooking_tofu:
+    material: paper
+    model: reverie_dreams:block/cuisine/cooking_tofu
+  reverie_dreams:plated_cuisine/cream_stew:
+    material: paper
+    model: reverie_dreams:block/cuisine/cream_stew
+  reverie_dreams:plated_cuisine/crisp_cyclone:
+    material: paper
+    model: reverie_dreams:block/cuisine/crisp_cyclone
+  reverie_dreams:plated_cuisine/dark_cuisine:
+    material: paper
+    model: reverie_dreams:block/cuisine/dark_cuisine
+  reverie_dreams:plated_cuisine/deep_fried_cicada_shells:
+    material: paper
+    model: reverie_dreams:block/cuisine/deep_fried_cicada_shells
+  reverie_dreams:plated_cuisine/depressed_cheese_sticks:
+    material: paper
+    model: reverie_dreams:block/cuisine/depressed_cheese_sticks
+  reverie_dreams:plated_cuisine/dew_boiled_eggs:
+    material: paper
+    model: reverie_dreams:block/cuisine/dew_boiled_eggs
+  reverie_dreams:plated_cuisine/dorayaki:
+    material: paper
+    model: reverie_dreams:block/cuisine/dorayaki
+  reverie_dreams:plated_cuisine/dumpling:
+    material: paper
+    model: reverie_dreams:block/cuisine/dumpling
+  reverie_dreams:plated_cuisine/eel_egg_donburi:
+    material: paper
+    model: reverie_dreams:block/cuisine/eel_egg_donburi
+  reverie_dreams:plated_cuisine/eggs_benedict:
+    material: paper
+    model: reverie_dreams:block/cuisine/eggs_benedict
+  reverie_dreams:plated_cuisine/energy_string:
+    material: paper
+    model: reverie_dreams:block/cuisine/energy_string
+  reverie_dreams:plated_cuisine/failing_sakura_snow:
+    material: paper
+    model: reverie_dreams:block/cuisine/failing_sakura_snow
+  reverie_dreams:plated_cuisine/fantasy_is_all_the_rage:
+    material: paper
+    model: reverie_dreams:block/cuisine/fantasy_is_all_the_rage
+  reverie_dreams:plated_cuisine/fish_leaps_over_dragon_gate:
+    material: paper
+    model: reverie_dreams:block/cuisine/fish_leaps_over_dragon_gate
+  reverie_dreams:plated_cuisine/flowers_birds_wind_and_moon:
+    material: paper
+    model: reverie_dreams:block/cuisine/flowers_birds_wind_and_moon
+  reverie_dreams:plated_cuisine/flowing_water_noodles:
+    material: paper
+    model: reverie_dreams:block/cuisine/flowing_water_noodles
+  reverie_dreams:plated_cuisine/fried_hagfish:
+    material: paper
+    model: reverie_dreams:block/cuisine/fried_hagfish
+  reverie_dreams:plated_cuisine/fried_pork_cutlet:
+    material: paper
+    model: reverie_dreams:block/cuisine/fried_pork_cutlet
+  reverie_dreams:plated_cuisine/fried_pork_shreds:
+    material: paper
+    model: reverie_dreams:block/cuisine/fried_pork_shreds
+  reverie_dreams:plated_cuisine/fried_shrimp_tempura:
+    material: paper
+    model: reverie_dreams:block/cuisine/fried_shrimp_tempura
+  reverie_dreams:plated_cuisine/fried_tofu:
+    material: paper
+    model: reverie_dreams:block/cuisine/fried_tofu
+  reverie_dreams:plated_cuisine/fried_tomato_strips:
+    material: paper
+    model: reverie_dreams:block/cuisine/fried_tomato_strips
+  reverie_dreams:plated_cuisine/fright_adventure:
+    material: paper
+    model: reverie_dreams:block/cuisine/fright_adventure
+  reverie_dreams:plated_cuisine/game_soup:
+    material: paper
+    model: reverie_dreams:block/cuisine/game_soup
+  reverie_dreams:plated_cuisine/gensokyo_buddha_jumps_over_the_wall:
+    material: paper
+    model: reverie_dreams:block/cuisine/gensokyo_buddha_jumps_over_the_wall
+  reverie_dreams:plated_cuisine/gensokyo_star_lotus_ship:
+    material: paper
+    model: reverie_dreams:block/cuisine/gensokyo_star_lotus_ship
+  reverie_dreams:plated_cuisine/giant_tamagoyaki:
+    material: paper
+    model: reverie_dreams:block/cuisine/giant_tamagoyaki
+  reverie_dreams:plated_cuisine/ginkgo_and_radish_pork_rib_soup:
+    material: paper
+    model: reverie_dreams:block/cuisine/ginkgo_and_radish_pork_rib_soup
+  reverie_dreams:plated_cuisine/gloomy_fruit_pie:
+    material: paper
+    model: reverie_dreams:block/cuisine/gloomy_fruit_pie
+  reverie_dreams:plated_cuisine/glutinous_rice_balls:
+    material: paper
+    model: reverie_dreams:block/cuisine/glutinous_rice_balls
+  reverie_dreams:plated_cuisine/golden_crispy_fish_cake:
+    material: paper
+    model: reverie_dreams:block/cuisine/golden_crispy_fish_cake
+  reverie_dreams:plated_cuisine/grand_banquet:
+    material: paper
+    model: reverie_dreams:block/cuisine/grand_banquet
+  reverie_dreams:plated_cuisine/green_bamboo_welcomes_spring:
+    material: paper
+    model: reverie_dreams:block/cuisine/green_bamboo_welcomes_spring
+  reverie_dreams:plated_cuisine/green_fairy_mushroom:
+    material: paper
+    model: reverie_dreams:block/cuisine/green_fairy_mushroom
+  reverie_dreams:plated_cuisine/grilled_hagfish:
+    material: paper
+    model: reverie_dreams:block/cuisine/grilled_hagfish
+  reverie_dreams:plated_cuisine/grilled_pork_rice_balls:
+    material: paper
+    model: reverie_dreams:block/cuisine/grilled_pork_rice_balls
+  reverie_dreams:plated_cuisine/heart_porridge_gruel:
+    material: paper
+    model: reverie_dreams:block/cuisine/heart_porridge_gruel
+  reverie_dreams:plated_cuisine/hell_thrill_warning:
+    material: paper
+    model: reverie_dreams:block/cuisine/hell_thrill_warning
+  reverie_dreams:plated_cuisine/holy_white_lotus_seed_cake:
+    material: paper
+    model: reverie_dreams:block/cuisine/holy_white_lotus_seed_cake
+  reverie_dreams:plated_cuisine/honey_bbq_pork:
+    material: paper
+    model: reverie_dreams:block/cuisine/honey_bbq_pork
+  reverie_dreams:plated_cuisine/horai-dama_no_eda:
+    material: paper
+    model: reverie_dreams:block/cuisine/horai-dama_no_eda
+  reverie_dreams:plated_cuisine/hot_waffles:
+    material: paper
+    model: reverie_dreams:block/cuisine/hot_waffles
+  reverie_dreams:plated_cuisine/hula_soup:
+    material: paper
+    model: reverie_dreams:block/cuisine/hula_soup
+  reverie_dreams:plated_cuisine/lion_head:
+    material: paper
+    model: reverie_dreams:block/cuisine/lion_head
+  reverie_dreams:plated_cuisine/longyin_peach:
+    material: paper
+    model: reverie_dreams:block/cuisine/longyin_peach
+  reverie_dreams:plated_cuisine/looking_up_at_the_ceiling_fruit_pie:
+    material: paper
+    model: reverie_dreams:block/cuisine/looking_up_at_the_ceiling_fruit_pie
+  reverie_dreams:plated_cuisine/lotus_fish_rice_bowl:
+    material: paper
+    model: reverie_dreams:block/cuisine/lotus_fish_rice_bowl
+  reverie_dreams:plated_cuisine/luohan_vegetarian:
+    material: paper
+    model: reverie_dreams:block/cuisine/luohan_vegetarian
+  reverie_dreams:plated_cuisine/mad_hatter_tea_party:
+    material: paper
+    model: reverie_dreams:block/cuisine/mad_hatter_tea_party
+  reverie_dreams:plated_cuisine/magma:
+    material: paper
+    model: reverie_dreams:block/cuisine/magma
+  reverie_dreams:plated_cuisine/maoyu_lava_tofu:
+    material: paper
+    model: reverie_dreams:block/cuisine/maoyu_lava_tofu
+  reverie_dreams:plated_cuisine/maoyu_tricolor_ice_cream:
+    material: paper
+    model: reverie_dreams:block/cuisine/maoyu_tricolor_ice_cream
+  reverie_dreams:plated_cuisine/mapo_tofu:
+    material: paper
+    model: reverie_dreams:block/cuisine/mapo_tofu
+  reverie_dreams:plated_cuisine/milky_mushroom_soup:
+    material: paper
+    model: reverie_dreams:block/cuisine/milky_mushroom_soup
+  reverie_dreams:plated_cuisine/mochi:
+    material: paper
+    model: reverie_dreams:block/cuisine/mochi
+  reverie_dreams:plated_cuisine/molecular_egg:
+    material: paper
+    model: reverie_dreams:block/cuisine/molecular_egg
+  reverie_dreams:plated_cuisine/moon_cake:
+    material: paper
+    model: reverie_dreams:block/cuisine/moon_cake
+  reverie_dreams:plated_cuisine/moon_lovers:
+    material: paper
+    model: reverie_dreams:block/cuisine/moon_lovers
+  reverie_dreams:plated_cuisine/moonlight_dumplings:
+    material: paper
+    model: reverie_dreams:block/cuisine/moonlight_dumplings
+  reverie_dreams:plated_cuisine/moonlight_over_lotus_pond:
+    material: paper
+    model: reverie_dreams:block/cuisine/moonlight_over_lotus_pond
+  reverie_dreams:plated_cuisine/mushroom_girls_dance_stew:
+    material: paper
+    model: reverie_dreams:block/cuisine/mushroom_girls_dance_stew
+  reverie_dreams:plated_cuisine/mushroom_meat_slices:
+    material: paper
+    model: reverie_dreams:block/cuisine/mushroom_meat_slices
+  reverie_dreams:plated_cuisine/nigiri_sushi:
+    material: paper
+    model: reverie_dreams:block/cuisine/nigiri_sushi
+  reverie_dreams:plated_cuisine/oedo_boat_festival:
+    material: paper
+    model: reverie_dreams:block/cuisine/oedo_boat_festival
+  reverie_dreams:plated_cuisine/okonomiyaki:
+    material: paper
+    model: reverie_dreams:block/cuisine/okonomiyaki
+  reverie_dreams:plated_cuisine/one_hit_kill:
+    material: paper
+    model: reverie_dreams:block/cuisine/one_hit_kill
+  reverie_dreams:plated_cuisine/ordinary_small_cake:
+    material: paper
+    model: reverie_dreams:block/cuisine/ordinary_small_cake
+  reverie_dreams:plated_cuisine/pan_fried_mushroom_meat_roll:
+    material: paper
+    model: reverie_dreams:block/cuisine/pan_fried_mushroom_meat_roll
+  reverie_dreams:plated_cuisine/pan_fried_salmon:
+    material: paper
+    model: reverie_dreams:block/cuisine/pan_fried_salmon
+  reverie_dreams:plated_cuisine/peach_blossom_glaze_roll:
+    material: paper
+    model: reverie_dreams:block/cuisine/peach_blossom_glaze_roll
+  reverie_dreams:plated_cuisine/peach_blossom_soup:
+    material: paper
+    model: reverie_dreams:block/cuisine/peach_blossom_soup
+  reverie_dreams:plated_cuisine/phoenix:
+    material: paper
+    model: reverie_dreams:block/cuisine/phoenix
+  reverie_dreams:plated_cuisine/pickled_cucumbers:
+    material: paper
+    model: reverie_dreams:block/cuisine/pickled_cucumbers
+  reverie_dreams:plated_cuisine/pig_deer_butterfly:
+    material: paper
+    model: reverie_dreams:block/cuisine/pig_deer_butterfly
+  reverie_dreams:plated_cuisine/pine_nut_cake:
+    material: paper
+    model: reverie_dreams:block/cuisine/pine_nut_cake
+  reverie_dreams:plated_cuisine/pirate_bacon:
+    material: paper
+    model: reverie_dreams:block/cuisine/pirate_bacon
+  reverie_dreams:plated_cuisine/plate:
+    material: paper
+    model: reverie_dreams:block/plate
+  reverie_dreams:plated_cuisine/plum_tea_rice:
+    material: paper
+    model: reverie_dreams:block/cuisine/plum_tea_rice
+  reverie_dreams:plated_cuisine/poetry_and_ginkgo:
+    material: paper
+    model: reverie_dreams:block/cuisine/poetry_and_ginkgo
+  reverie_dreams:plated_cuisine/poisonous_garden:
+    material: paper
+    model: reverie_dreams:block/cuisine/poisonous_garden
+  reverie_dreams:plated_cuisine/pork_and_trout_smoked:
+    material: paper
+    model: reverie_dreams:block/cuisine/pork_and_trout_smoked
+  reverie_dreams:plated_cuisine/pork_rice:
+    material: paper
+    model: reverie_dreams:block/cuisine/pork_rice
+  reverie_dreams:plated_cuisine/potato_croquettes:
+    material: paper
+    model: reverie_dreams:block/cuisine/potato_croquettes
+  reverie_dreams:plated_cuisine/pseudo_jiritama:
+    material: paper
+    model: reverie_dreams:block/cuisine/pseudo_jiritama
+  reverie_dreams:plated_cuisine/pumpkin_shrimp_cake:
+    material: paper
+    model: reverie_dreams:block/cuisine/pumpkin_shrimp_cake
+  reverie_dreams:plated_cuisine/rapunzel:
+    material: paper
+    model: reverie_dreams:block/cuisine/rapunzel
+  reverie_dreams:plated_cuisine/real_seafood_miso_soup:
+    material: paper
+    model: reverie_dreams:block/cuisine/real_seafood_miso_soup
+  reverie_dreams:plated_cuisine/red_bean_daifuku:
+    material: paper
+    model: reverie_dreams:block/cuisine/red_bean_daifuku
+  reverie_dreams:plated_cuisine/refreshing_pudding:
+    material: paper
+    model: reverie_dreams:block/cuisine/refreshing_pudding
+  reverie_dreams:plated_cuisine/reversing_the_world:
+    material: paper
+    model: reverie_dreams:block/cuisine/reversing_the_world
+  reverie_dreams:plated_cuisine/rice_ball:
+    material: paper
+    model: reverie_dreams:block/cuisine/rice_ball
+  reverie_dreams:plated_cuisine/risotto:
+    material: paper
+    model: reverie_dreams:block/cuisine/risotto
+  reverie_dreams:plated_cuisine/roasted_mushrooms:
+    material: paper
+    model: reverie_dreams:block/cuisine/roasted_mushrooms
+  reverie_dreams:plated_cuisine/sakura_pudding:
+    material: paper
+    model: reverie_dreams:block/cuisine/sakura_pudding
+  reverie_dreams:plated_cuisine/salmon_tempura:
+    material: paper
+    model: reverie_dreams:block/cuisine/salmon_tempura
+  reverie_dreams:plated_cuisine/sashimi_platter:
+    material: paper
+    model: reverie_dreams:block/cuisine/sashimi_platter
+  reverie_dreams:plated_cuisine/scarlet_devils_cake:
+    material: paper
+    model: reverie_dreams:block/cuisine/scarlet_devils_cake
+  reverie_dreams:plated_cuisine/scones:
+    material: paper
+    model: reverie_dreams:block/cuisine/scones
+  reverie_dreams:plated_cuisine/screaming_oden:
+    material: paper
+    model: reverie_dreams:block/cuisine/screaming_oden
+  reverie_dreams:plated_cuisine/sea_urchin_sashimi:
+    material: paper
+    model: reverie_dreams:block/cuisine/sea_urchin_sashimi
+  reverie_dreams:plated_cuisine/sea_urchin_shingen_pancake:
+    material: paper
+    model: reverie_dreams:block/cuisine/sea_urchin_shingen_pancake
+  reverie_dreams:plated_cuisine/seafood_miso_soup:
+    material: paper
+    model: reverie_dreams:block/cuisine/seafood_miso_soup
+  reverie_dreams:plated_cuisine/secret_dried_fish:
+    material: paper
+    model: reverie_dreams:block/cuisine/secret_dried_fish
+  reverie_dreams:plated_cuisine/secret_mushroom_casserole:
+    material: paper
+    model: reverie_dreams:block/cuisine/secret_mushroom_casserole
+  reverie_dreams:plated_cuisine/seven_colored_yokan:
+    material: paper
+    model: reverie_dreams:block/cuisine/seven_colored_yokan
+  reverie_dreams:plated_cuisine/shiraga_sadamatsu:
+    material: paper
+    model: reverie_dreams:block/cuisine/shiraga_sadamatsu
+  reverie_dreams:plated_cuisine/skinny_horse_dumpling:
+    material: paper
+    model: reverie_dreams:block/cuisine/skinny_horse_dumpling
+  reverie_dreams:plated_cuisine/snow_white:
+    material: paper
+    model: reverie_dreams:block/cuisine/snow_white
+  reverie_dreams:plated_cuisine/steamed_egg_with_sea_urchin:
+    material: paper
+    model: reverie_dreams:block/cuisine/steamed_egg_with_sea_urchin
+  reverie_dreams:plated_cuisine/stinky_tofu:
+    material: paper
+    model: reverie_dreams:block/cuisine/stinky_tofu
+  reverie_dreams:plated_cuisine/strength_soup:
+    material: paper
+    model: reverie_dreams:block/cuisine/strength_soup
+  reverie_dreams:plated_cuisine/superme_seafood_noodles:
+    material: paper
+    model: reverie_dreams:block/cuisine/superme_seafood_noodles
+  reverie_dreams:plated_cuisine/taichi_bagua_fish_maw:
+    material: paper
+    model: reverie_dreams:block/cuisine/taichi_bagua_fish_maw
+  reverie_dreams:plated_cuisine/taketorihime:
+    material: paper
+    model: reverie_dreams:block/cuisine/taketorihime
+  reverie_dreams:plated_cuisine/takoyaki:
+    material: paper
+    model: reverie_dreams:block/cuisine/takoyaki
+  reverie_dreams:plated_cuisine/the_beauty_of_han_palace:
+    material: paper
+    model: reverie_dreams:block/cuisine/the_beauty_of_han_palace
+  reverie_dreams:plated_cuisine/the_dream:
+    material: paper
+    model: reverie_dreams:block/cuisine/the_dream
+  reverie_dreams:plated_cuisine/the_mars:
+    material: paper
+    model: reverie_dreams:block/cuisine/the_mars
+  reverie_dreams:plated_cuisine/the_source_of_life:
+    material: paper
+    model: reverie_dreams:block/cuisine/the_source_of_life
+  reverie_dreams:plated_cuisine/tianshi_braised_chestnut_mushrooms:
+    material: paper
+    model: reverie_dreams:block/cuisine/tianshi_braised_chestnut_mushrooms
+  reverie_dreams:plated_cuisine/tofu_miso:
+    material: paper
+    model: reverie_dreams:block/cuisine/tofu_miso
+  reverie_dreams:plated_cuisine/tofu_pot:
+    material: paper
+    model: reverie_dreams:block/cuisine/tofu_pot
+  reverie_dreams:plated_cuisine/tonkotsu_ramen:
+    material: paper
+    model: reverie_dreams:block/cuisine/tonkotsu_ramen
+  reverie_dreams:plated_cuisine/toon_pancakes:
+    material: paper
+    model: reverie_dreams:block/cuisine/toon_pancakes
+  reverie_dreams:plated_cuisine/two_heavens_one_style:
+    material: paper
+    model: reverie_dreams:block/cuisine/two_heavens_one_style
+  reverie_dreams:plated_cuisine/udumbara_cake:
+    material: paper
+    model: reverie_dreams:block/cuisine/udumbara_cake
+  reverie_dreams:plated_cuisine/unconscious_monster_mousse:
+    material: paper
+    model: reverie_dreams:block/cuisine/unconscious_monster_mousse
+  reverie_dreams:plated_cuisine/vegetable_special:
+    material: paper
+    model: reverie_dreams:block/cuisine/vegetable_special
+  reverie_dreams:plated_cuisine/warm_rice_ball:
+    material: paper
+    model: reverie_dreams:block/cuisine/warm_rice_ball
+  reverie_dreams:plated_cuisine/white_peach_eight_bridge:
+    material: paper
+    model: reverie_dreams:block/cuisine/white_peach_eight_bridge
+  reverie_dreams:plated_cuisine/yunshan_cotton_candy:
+    material: paper
+    model: reverie_dreams:block/cuisine/yunshan_cotton_candy
+  reverie_dreams:plated_cuisine/zhaji:
+    material: paper
+    model: reverie_dreams:block/cuisine/zhaji
+  reverie_dreams:plated_drink/beverage/affgado:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/affgado
+  reverie_dreams:plated_drink/beverage/beer:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/beer
+  reverie_dreams:plated_drink/beverage/big_popsicle:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/big_popsicle
+  reverie_dreams:plated_drink/beverage/blessing_wind:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/blessing_wind
+  reverie_dreams:plated_drink/beverage/coffee:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/coffee
+  reverie_dreams:plated_drink/beverage/daiginjo:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/daiginjo
+  reverie_dreams:plated_drink/beverage/daughter_of_the_sea:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/daughter_of_the_sea
+  reverie_dreams:plated_drink/beverage/dawn:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/dawn
+  reverie_dreams:plated_drink/beverage/demon_slayer:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/demon_slayer
+  reverie_dreams:plated_drink/beverage/demonic_coffee:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/demonic_coffee
+  reverie_dreams:plated_drink/beverage/drunk_actor:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/drunk_actor
+  reverie_dreams:plated_drink/beverage/fairy_rain:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/fairy_rain
+  reverie_dreams:plated_drink/beverage/fire_rat_fur:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/fire_rat_fur
+  reverie_dreams:plated_drink/beverage/fourteenth_night:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/fourteenth_night
+  reverie_dreams:plated_drink/beverage/fruity_high_ball:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/fruity_high_ball
+  reverie_dreams:plated_drink/beverage/fruity_sour:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/fruity_sour
+  reverie_dreams:plated_drink/beverage/godfather:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/godfather
+  reverie_dreams:plated_drink/beverage/gods_wheat:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/gods_wheat
+  reverie_dreams:plated_drink/beverage/green_tea:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/green_tea
+  reverie_dreams:plated_drink/beverage/gyokuro_tea:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/gyokuro_tea
+  reverie_dreams:plated_drink/beverage/heaven_and_earth_are_useless:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/heaven_and_earth_are_useless
+  reverie_dreams:plated_drink/beverage/iceberg_maple_frozen_lemon:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/iceberg_maple_frozen_lemon
+  reverie_dreams:plated_drink/beverage/komeiji_ice_cream:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/komeiji_ice_cream
+  reverie_dreams:plated_drink/beverage/mango_pomelo_sago:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/mango_pomelo_sago
+  reverie_dreams:plated_drink/beverage/milk:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/milk
+  reverie_dreams:plated_drink/beverage/mojito_burst_ball:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/mojito_burst_ball
+  reverie_dreams:plated_drink/beverage/moon_rocket:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/moon_rocket
+  reverie_dreams:plated_drink/beverage/negroni:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/negroni
+  reverie_dreams:plated_drink/beverage/ordinary_fitness_tea:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/ordinary_fitness_tea
+  reverie_dreams:plated_drink/beverage/otter_festival:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/otter_festival
+  reverie_dreams:plated_drink/beverage/paleo_creamy_smoothie:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/paleo_creamy_smoothie
+  reverie_dreams:plated_drink/beverage/plum_wine:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/plum_wine
+  reverie_dreams:plated_drink/beverage/qi:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/qi
+  reverie_dreams:plated_drink/beverage/qi_health:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/qi_health
+  reverie_dreams:plated_drink/beverage/qilin:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/qilin
+  reverie_dreams:plated_drink/beverage/red_grapefruit_juice:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/red_grapefruit_juice
+  reverie_dreams:plated_drink/beverage/red_mist:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/red_mist
+  reverie_dreams:plated_drink/beverage/satellite_iced_coffee:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/satellite_iced_coffee
+  reverie_dreams:plated_drink/beverage/scarlet_devil:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/scarlet_devil
+  reverie_dreams:plated_drink/beverage/scarlet_devil_mansion_black_tea:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/scarlet_devil_mansion_black_tea
+  reverie_dreams:plated_drink/beverage/soda:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/soda
+  reverie_dreams:plated_drink/beverage/space_beer:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/space_beer
+  reverie_dreams:plated_drink/beverage/sparrow_sake:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/sparrow_sake
+  reverie_dreams:plated_drink/beverage/sun_moon_star:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/sun_moon_star
+  reverie_dreams:plated_drink/beverage/tengu_dance:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/tengu_dance
+  reverie_dreams:plated_drink/beverage/winter_brew:
+    material: paper
+    model: reverie_dreams:block/plated_drink/beverage/winter_brew
+  reverie_dreams:plated_drink/minecraft/bucket:
+    material: paper
+    model: reverie_dreams:block/plated_drink/minecraft/bucket
+  reverie_dreams:plated_drink/minecraft/glass_bottle:
+    material: paper
+    model: reverie_dreams:block/plated_drink/minecraft/glass_bottle
+  reverie_dreams:plated_drink/minecraft/milk_bucket:
+    material: paper
+    model: reverie_dreams:block/plated_drink/minecraft/milk_bucket
+  reverie_dreams:plated_drink/minecraft/potion:
+    material: paper
+    model: reverie_dreams:block/plated_drink/minecraft/potion
+  reverie_dreams:plated_food/minecraft/apple:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/apple
+  reverie_dreams:plated_food/minecraft/baked_potato:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/baked_potato
+  reverie_dreams:plated_food/minecraft/beef:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/beef
+  reverie_dreams:plated_food/minecraft/beetroot:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/beetroot
+  reverie_dreams:plated_food/minecraft/beetroot_soup:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/beetroot_soup
+  reverie_dreams:plated_food/minecraft/bread:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/bread
+  reverie_dreams:plated_food/minecraft/cake:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/cake
+  reverie_dreams:plated_food/minecraft/carrot:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/carrot
+  reverie_dreams:plated_food/minecraft/chicken:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/chicken
+  reverie_dreams:plated_food/minecraft/chorus_fruit:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/chorus_fruit
+  reverie_dreams:plated_food/minecraft/cod:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/cod
+  reverie_dreams:plated_food/minecraft/cooked_beef:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/cooked_beef
+  reverie_dreams:plated_food/minecraft/cooked_chicken:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/cooked_chicken
+  reverie_dreams:plated_food/minecraft/cooked_cod:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/cooked_cod
+  reverie_dreams:plated_food/minecraft/cooked_mutton:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/cooked_mutton
+  reverie_dreams:plated_food/minecraft/cooked_porkchop:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/cooked_porkchop
+  reverie_dreams:plated_food/minecraft/cooked_rabbit:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/cooked_rabbit
+  reverie_dreams:plated_food/minecraft/cooked_salmon:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/cooked_salmon
+  reverie_dreams:plated_food/minecraft/cookie:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/cookie
+  reverie_dreams:plated_food/minecraft/dried_kelp:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/dried_kelp
+  reverie_dreams:plated_food/minecraft/enchanted_golden_apple:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/enchanted_golden_apple
+  reverie_dreams:plated_food/minecraft/glow_berries:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/glow_berries
+  reverie_dreams:plated_food/minecraft/golden_apple:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/golden_apple
+  reverie_dreams:plated_food/minecraft/golden_carrot:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/golden_carrot
+  reverie_dreams:plated_food/minecraft/honey_bottle:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/honey_bottle
+  reverie_dreams:plated_food/minecraft/melon_slice:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/melon_slice
+  reverie_dreams:plated_food/minecraft/mushroom_stew:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/mushroom_stew
+  reverie_dreams:plated_food/minecraft/mutton:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/mutton
+  reverie_dreams:plated_food/minecraft/poisonous_potato:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/poisonous_potato
+  reverie_dreams:plated_food/minecraft/porkchop:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/porkchop
+  reverie_dreams:plated_food/minecraft/potato:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/potato
+  reverie_dreams:plated_food/minecraft/pufferfish:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/pufferfish
+  reverie_dreams:plated_food/minecraft/pumpkin_pie:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/pumpkin_pie
+  reverie_dreams:plated_food/minecraft/rabbit:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/rabbit
+  reverie_dreams:plated_food/minecraft/rabbit_stew:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/rabbit_stew
+  reverie_dreams:plated_food/minecraft/rotten_flesh:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/rotten_flesh
+  reverie_dreams:plated_food/minecraft/salmon:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/salmon
+  reverie_dreams:plated_food/minecraft/spider_eye:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/spider_eye
+  reverie_dreams:plated_food/minecraft/suspicious_stew:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/suspicious_stew
+  reverie_dreams:plated_food/minecraft/sweet_berries:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/sweet_berries
+  reverie_dreams:plated_food/minecraft/tropical_fish:
+    material: paper
+    model: reverie_dreams:block/plated_food/minecraft/tropical_fish
+  reverie_dreams:plated_food/reverie_dreams/ingredient/black_pork:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/black_pork
+  reverie_dreams:plated_food/reverie_dreams/ingredient/black_salt:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/black_salt
+  reverie_dreams:plated_food/reverie_dreams/ingredient/broccoli:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/broccoli
+  reverie_dreams:plated_food/reverie_dreams/ingredient/butter:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/butter
+  reverie_dreams:plated_food/reverie_dreams/ingredient/capsaicin:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/capsaicin
+  reverie_dreams:plated_food/reverie_dreams/ingredient/cheese:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/cheese
+  reverie_dreams:plated_food/reverie_dreams/ingredient/chestnut:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/chestnut
+  reverie_dreams:plated_food/reverie_dreams/ingredient/chili:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/chili
+  reverie_dreams:plated_food/reverie_dreams/ingredient/cicada_shell:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/cicada_shell
+  reverie_dreams:plated_food/reverie_dreams/ingredient/crab:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/crab
+  reverie_dreams:plated_food/reverie_dreams/ingredient/cream:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/cream
+  reverie_dreams:plated_food/reverie_dreams/ingredient/cucumber:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/cucumber
+  reverie_dreams:plated_food/reverie_dreams/ingredient/dew:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/dew
+  reverie_dreams:plated_food/reverie_dreams/ingredient/ficus_microcarpa:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/ficus_microcarpa
+  reverie_dreams:plated_food/reverie_dreams/ingredient/flour:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/flour
+  reverie_dreams:plated_food/reverie_dreams/ingredient/flowers:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/flowers
+  reverie_dreams:plated_food/reverie_dreams/ingredient/ginkgo:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/ginkgo
+  reverie_dreams:plated_food/reverie_dreams/ingredient/grape:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/grape
+  reverie_dreams:plated_food/reverie_dreams/ingredient/hagfish:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/hagfish
+  reverie_dreams:plated_food/reverie_dreams/ingredient/lemon:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/lemon
+  reverie_dreams:plated_food/reverie_dreams/ingredient/lotus_nuts:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/lotus_nuts
+  reverie_dreams:plated_food/reverie_dreams/ingredient/moonflower:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/moonflower
+  reverie_dreams:plated_food/reverie_dreams/ingredient/octopus:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/octopus
+  reverie_dreams:plated_food/reverie_dreams/ingredient/onion:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/onion
+  reverie_dreams:plated_food/reverie_dreams/ingredient/peach:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/peach
+  reverie_dreams:plated_food/reverie_dreams/ingredient/pine_nut:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/pine_nut
+  reverie_dreams:plated_food/reverie_dreams/ingredient/plum:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/plum
+  reverie_dreams:plated_food/reverie_dreams/ingredient/puff_yo_fruit:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/puff_yo_fruit
+  reverie_dreams:plated_food/reverie_dreams/ingredient/red_beans:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/red_beans
+  reverie_dreams:plated_food/reverie_dreams/ingredient/rice:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/rice
+  reverie_dreams:plated_food/reverie_dreams/ingredient/salmon:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/salmon
+  reverie_dreams:plated_food/reverie_dreams/ingredient/sea_urchin:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/sea_urchin
+  reverie_dreams:plated_food/reverie_dreams/ingredient/shrimp:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/shrimp
+  reverie_dreams:plated_food/reverie_dreams/ingredient/soy_milk:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/soy_milk
+  reverie_dreams:plated_food/reverie_dreams/ingredient/soybean:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/soybean
+  reverie_dreams:plated_food/reverie_dreams/ingredient/sticky_rice:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/sticky_rice
+  reverie_dreams:plated_food/reverie_dreams/ingredient/supreme_tuna:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/supreme_tuna
+  reverie_dreams:plated_food/reverie_dreams/ingredient/sweet_potato:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/sweet_potato
+  reverie_dreams:plated_food/reverie_dreams/ingredient/tofu:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/tofu
+  reverie_dreams:plated_food/reverie_dreams/ingredient/tomato:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/tomato
+  reverie_dreams:plated_food/reverie_dreams/ingredient/toon:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/toon
+  reverie_dreams:plated_food/reverie_dreams/ingredient/tremella:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/tremella
+  reverie_dreams:plated_food/reverie_dreams/ingredient/trout:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/trout
+  reverie_dreams:plated_food/reverie_dreams/ingredient/truffle:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/truffle
+  reverie_dreams:plated_food/reverie_dreams/ingredient/tuna:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/tuna
+  reverie_dreams:plated_food/reverie_dreams/ingredient/twin_lotus:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/twin_lotus
+  reverie_dreams:plated_food/reverie_dreams/ingredient/udumbara:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/udumbara
+  reverie_dreams:plated_food/reverie_dreams/ingredient/venison:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/venison
+  reverie_dreams:plated_food/reverie_dreams/ingredient/wagyu_beef:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/wagyu_beef
+  reverie_dreams:plated_food/reverie_dreams/ingredient/white_radish:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/white_radish
+  reverie_dreams:plated_food/reverie_dreams/ingredient/wild_boar_meat:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/ingredient/wild_boar_meat
+  reverie_dreams:plated_food/reverie_dreams/large_bamboo_shoot:
+    material: paper
+    model: reverie_dreams:block/plated_food/reverie_dreams/large_bamboo_shoot
+  reverie_dreams:ingredient/rice:
+    material: paper
+    model: reverie_dreams:item/ingredient/rice
+    data:
+      item_name: <!i><lang:item.reverie_dreams.ingredient.rice>
+      food:
+        nutrition: 1
+        saturation: 0.4
+        can_always_eat: false
+      components:
+        minecraft:max_stack_size: 64
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+          sound: minecraft:entity.generic.eat
+          has_consume_particles: true
+          on_consume_effects: []
+    settings:
+      tags:
+      - reverie_dreams:ingredient
+      compost_probability: 0.6
+blocks:
+  reverie_dreams:cuisine/a_little_sweet_poison:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/a_little_sweet_poison
+      display: reverie_dreams:plated_cuisine/a_little_sweet_poison
+  reverie_dreams:cuisine/all_meat_feast:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/all_meat_feast
+      display: reverie_dreams:plated_cuisine/all_meat_feast
+  reverie_dreams:cuisine/arctic_sweet_shrimp_and_peach_salad:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/arctic_sweet_shrimp_and_peach_salad
+      display: reverie_dreams:plated_cuisine/arctic_sweet_shrimp_and_peach_salad
+  reverie_dreams:cuisine/assorted_tempura:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/assorted_tempura
+      display: reverie_dreams:plated_cuisine/assorted_tempura
+  reverie_dreams:cuisine/baked_crab_with_cream:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/baked_crab_with_cream
+      display: reverie_dreams:plated_cuisine/baked_crab_with_cream
+  reverie_dreams:cuisine/baked_sweet_potatoes:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/baked_sweet_potatoes
+      display: reverie_dreams:plated_cuisine/baked_sweet_potatoes
+  reverie_dreams:cuisine/bamboo_shoots_fried_meat:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/bamboo_shoots_fried_meat
+      display: reverie_dreams:plated_cuisine/bamboo_shoots_fried_meat
+  reverie_dreams:cuisine/bamboo_shoots_stewed_in_stone_pot:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/bamboo_shoots_stewed_in_stone_pot
+      display: reverie_dreams:plated_cuisine/bamboo_shoots_stewed_in_stone_pot
+  reverie_dreams:cuisine/bamboo_steamed_egg:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/bamboo_steamed_egg
+      display: reverie_dreams:plated_cuisine/bamboo_steamed_egg
+  reverie_dreams:cuisine/bamboo_tube_roasted_drunken_shrimp:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/bamboo_tube_roasted_drunken_shrimp
+      display: reverie_dreams:plated_cuisine/bamboo_tube_roasted_drunken_shrimp
+  reverie_dreams:cuisine/bamboo_tube_steamed_pork:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/bamboo_tube_steamed_pork
+      display: reverie_dreams:plated_cuisine/bamboo_tube_steamed_pork
+  reverie_dreams:cuisine/bear_paw:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/bear_paw
+      display: reverie_dreams:plated_cuisine/bear_paw
+  reverie_dreams:cuisine/beef_hot_pot:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/beef_hot_pot
+      display: reverie_dreams:plated_cuisine/beef_hot_pot
+  reverie_dreams:cuisine/beef_rice:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/beef_rice
+      display: reverie_dreams:plated_cuisine/beef_rice
+  reverie_dreams:cuisine/beef_wellington:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/beef_wellington
+      display: reverie_dreams:plated_cuisine/beef_wellington
+  reverie_dreams:cuisine/beetle_steamed_cake:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/beetle_steamed_cake
+      display: reverie_dreams:plated_cuisine/beetle_steamed_cake
+  reverie_dreams:cuisine/biscay_biscuits:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/biscay_biscuits
+      display: reverie_dreams:plated_cuisine/biscay_biscuits
+  reverie_dreams:cuisine/boiled_fish:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/boiled_fish
+      display: reverie_dreams:plated_cuisine/boiled_fish
+  reverie_dreams:cuisine/braised_eel:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/braised_eel
+      display: reverie_dreams:plated_cuisine/braised_eel
+  reverie_dreams:cuisine/braised_pork_with_peach:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/braised_pork_with_peach
+      display: reverie_dreams:plated_cuisine/braised_pork_with_peach
+  reverie_dreams:cuisine/burnt_pudding:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/burnt_pudding
+      display: reverie_dreams:plated_cuisine/burnt_pudding
+  reverie_dreams:cuisine/butter_steak:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/butter_steak
+      display: reverie_dreams:plated_cuisine/butter_steak
+  reverie_dreams:cuisine/candied_chestnuts:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/candied_chestnuts
+      display: reverie_dreams:plated_cuisine/candied_chestnuts
+  reverie_dreams:cuisine/candied_sweet_potato:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/candied_sweet_potato
+      display: reverie_dreams:plated_cuisine/candied_sweet_potato
+  reverie_dreams:cuisine/cat_food:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/cat_food
+      display: reverie_dreams:plated_cuisine/cat_food
+  reverie_dreams:cuisine/cat_kululi:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/cat_kululi
+      display: reverie_dreams:plated_cuisine/cat_kululi
+  reverie_dreams:cuisine/cat_pizza:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/cat_pizza
+      display: reverie_dreams:plated_cuisine/cat_pizza
+  reverie_dreams:cuisine/cats_playing_in_water:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/cats_playing_in_water
+      display: reverie_dreams:plated_cuisine/cats_playing_in_water
+  reverie_dreams:cuisine/cheese_egg:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/cheese_egg
+      display: reverie_dreams:plated_cuisine/cheese_egg
+  reverie_dreams:cuisine/cold_dish_carving:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/cold_dish_carving
+      display: reverie_dreams:plated_cuisine/cold_dish_carving
+  reverie_dreams:cuisine/cold_tofu:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/cold_tofu
+      display: reverie_dreams:plated_cuisine/cold_tofu
+  reverie_dreams:cuisine/colorful_jade_fried_buns:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/colorful_jade_fried_buns
+      display: reverie_dreams:plated_cuisine/colorful_jade_fried_buns
+  reverie_dreams:cuisine/cooking_tofu:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/cooking_tofu
+      display: reverie_dreams:plated_cuisine/cooking_tofu
+  reverie_dreams:cuisine/cream_stew:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/cream_stew
+      display: reverie_dreams:plated_cuisine/cream_stew
+  reverie_dreams:cuisine/crisp_cyclone:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/crisp_cyclone
+      display: reverie_dreams:plated_cuisine/crisp_cyclone
+  reverie_dreams:cuisine/dark_cuisine:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/dark_cuisine
+      display: reverie_dreams:plated_cuisine/dark_cuisine
+  reverie_dreams:cuisine/deep_fried_cicada_shells:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/deep_fried_cicada_shells
+      display: reverie_dreams:plated_cuisine/deep_fried_cicada_shells
+  reverie_dreams:cuisine/depressed_cheese_sticks:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/depressed_cheese_sticks
+      display: reverie_dreams:plated_cuisine/depressed_cheese_sticks
+  reverie_dreams:cuisine/dew_boiled_eggs:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/dew_boiled_eggs
+      display: reverie_dreams:plated_cuisine/dew_boiled_eggs
+  reverie_dreams:cuisine/dorayaki:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/dorayaki
+      display: reverie_dreams:plated_cuisine/dorayaki
+  reverie_dreams:cuisine/dumpling:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/dumpling
+      display: reverie_dreams:plated_cuisine/dumpling
+  reverie_dreams:cuisine/eel_egg_donburi:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/eel_egg_donburi
+      display: reverie_dreams:plated_cuisine/eel_egg_donburi
+  reverie_dreams:cuisine/eggs_benedict:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/eggs_benedict
+      display: reverie_dreams:plated_cuisine/eggs_benedict
+  reverie_dreams:cuisine/energy_string:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/energy_string
+      display: reverie_dreams:plated_cuisine/energy_string
+  reverie_dreams:cuisine/failing_sakura_snow:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/failing_sakura_snow
+      display: reverie_dreams:plated_cuisine/failing_sakura_snow
+  reverie_dreams:cuisine/fantasy_is_all_the_rage:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/fantasy_is_all_the_rage
+      display: reverie_dreams:plated_cuisine/fantasy_is_all_the_rage
+  reverie_dreams:cuisine/fish_leaps_over_dragon_gate:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/fish_leaps_over_dragon_gate
+      display: reverie_dreams:plated_cuisine/fish_leaps_over_dragon_gate
+  reverie_dreams:cuisine/flowers_birds_wind_and_moon:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/flowers_birds_wind_and_moon
+      display: reverie_dreams:plated_cuisine/flowers_birds_wind_and_moon
+  reverie_dreams:cuisine/flowing_water_noodles:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/flowing_water_noodles
+      display: reverie_dreams:plated_cuisine/flowing_water_noodles
+  reverie_dreams:cuisine/fried_hagfish:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/fried_hagfish
+      display: reverie_dreams:plated_cuisine/fried_hagfish
+  reverie_dreams:cuisine/fried_pork_cutlet:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/fried_pork_cutlet
+      display: reverie_dreams:plated_cuisine/fried_pork_cutlet
+  reverie_dreams:cuisine/fried_pork_shreds:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/fried_pork_shreds
+      display: reverie_dreams:plated_cuisine/fried_pork_shreds
+  reverie_dreams:cuisine/fried_shrimp_tempura:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/fried_shrimp_tempura
+      display: reverie_dreams:plated_cuisine/fried_shrimp_tempura
+  reverie_dreams:cuisine/fried_tofu:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/fried_tofu
+      display: reverie_dreams:plated_cuisine/fried_tofu
+  reverie_dreams:cuisine/fried_tomato_strips:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/fried_tomato_strips
+      display: reverie_dreams:plated_cuisine/fried_tomato_strips
+  reverie_dreams:cuisine/fright_adventure:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/fright_adventure
+      display: reverie_dreams:plated_cuisine/fright_adventure
+  reverie_dreams:cuisine/game_soup:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/game_soup
+      display: reverie_dreams:plated_cuisine/game_soup
+  reverie_dreams:cuisine/gensokyo_buddha_jumps_over_the_wall:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/gensokyo_buddha_jumps_over_the_wall
+      display: reverie_dreams:plated_cuisine/gensokyo_buddha_jumps_over_the_wall
+  reverie_dreams:cuisine/gensokyo_star_lotus_ship:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/gensokyo_star_lotus_ship
+      display: reverie_dreams:plated_cuisine/gensokyo_star_lotus_ship
+  reverie_dreams:cuisine/giant_tamagoyaki:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/giant_tamagoyaki
+      display: reverie_dreams:plated_cuisine/giant_tamagoyaki
+  reverie_dreams:cuisine/ginkgo_and_radish_pork_rib_soup:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/ginkgo_and_radish_pork_rib_soup
+      display: reverie_dreams:plated_cuisine/ginkgo_and_radish_pork_rib_soup
+  reverie_dreams:cuisine/gloomy_fruit_pie:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/gloomy_fruit_pie
+      display: reverie_dreams:plated_cuisine/gloomy_fruit_pie
+  reverie_dreams:cuisine/glutinous_rice_balls:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/glutinous_rice_balls
+      display: reverie_dreams:plated_cuisine/glutinous_rice_balls
+  reverie_dreams:cuisine/golden_crispy_fish_cake:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/golden_crispy_fish_cake
+      display: reverie_dreams:plated_cuisine/golden_crispy_fish_cake
+  reverie_dreams:cuisine/grand_banquet:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/grand_banquet
+      display: reverie_dreams:plated_cuisine/grand_banquet
+  reverie_dreams:cuisine/green_bamboo_welcomes_spring:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/green_bamboo_welcomes_spring
+      display: reverie_dreams:plated_cuisine/green_bamboo_welcomes_spring
+  reverie_dreams:cuisine/green_fairy_mushroom:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/green_fairy_mushroom
+      display: reverie_dreams:plated_cuisine/green_fairy_mushroom
+  reverie_dreams:cuisine/grilled_hagfish:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/grilled_hagfish
+      display: reverie_dreams:plated_cuisine/grilled_hagfish
+  reverie_dreams:cuisine/grilled_pork_rice_balls:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/grilled_pork_rice_balls
+      display: reverie_dreams:plated_cuisine/grilled_pork_rice_balls
+  reverie_dreams:cuisine/heart_porridge_gruel:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/heart_porridge_gruel
+      display: reverie_dreams:plated_cuisine/heart_porridge_gruel
+  reverie_dreams:cuisine/hell_thrill_warning:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/hell_thrill_warning
+      display: reverie_dreams:plated_cuisine/hell_thrill_warning
+  reverie_dreams:cuisine/holy_white_lotus_seed_cake:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/holy_white_lotus_seed_cake
+      display: reverie_dreams:plated_cuisine/holy_white_lotus_seed_cake
+  reverie_dreams:cuisine/honey_bbq_pork:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/honey_bbq_pork
+      display: reverie_dreams:plated_cuisine/honey_bbq_pork
+  reverie_dreams:cuisine/horai-dama_no_eda:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/horai-dama_no_eda
+      display: reverie_dreams:plated_cuisine/horai-dama_no_eda
+  reverie_dreams:cuisine/hot_waffles:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/hot_waffles
+      display: reverie_dreams:plated_cuisine/hot_waffles
+  reverie_dreams:cuisine/hula_soup:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/hula_soup
+      display: reverie_dreams:plated_cuisine/hula_soup
+  reverie_dreams:cuisine/lion_head:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/lion_head
+      display: reverie_dreams:plated_cuisine/lion_head
+  reverie_dreams:cuisine/longyin_peach:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/longyin_peach
+      display: reverie_dreams:plated_cuisine/longyin_peach
+  reverie_dreams:cuisine/looking_up_at_the_ceiling_fruit_pie:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/looking_up_at_the_ceiling_fruit_pie
+      display: reverie_dreams:plated_cuisine/looking_up_at_the_ceiling_fruit_pie
+  reverie_dreams:cuisine/lotus_fish_rice_bowl:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/lotus_fish_rice_bowl
+      display: reverie_dreams:plated_cuisine/lotus_fish_rice_bowl
+  reverie_dreams:cuisine/luohan_vegetarian:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/luohan_vegetarian
+      display: reverie_dreams:plated_cuisine/luohan_vegetarian
+  reverie_dreams:cuisine/mad_hatter_tea_party:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/mad_hatter_tea_party
+      display: reverie_dreams:plated_cuisine/mad_hatter_tea_party
+  reverie_dreams:cuisine/magma:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/magma
+      display: reverie_dreams:plated_cuisine/magma
+  reverie_dreams:cuisine/maoyu_lava_tofu:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/maoyu_lava_tofu
+      display: reverie_dreams:plated_cuisine/maoyu_lava_tofu
+  reverie_dreams:cuisine/maoyu_tricolor_ice_cream:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/maoyu_tricolor_ice_cream
+      display: reverie_dreams:plated_cuisine/maoyu_tricolor_ice_cream
+  reverie_dreams:cuisine/mapo_tofu:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/mapo_tofu
+      display: reverie_dreams:plated_cuisine/mapo_tofu
+  reverie_dreams:cuisine/milky_mushroom_soup:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/milky_mushroom_soup
+      display: reverie_dreams:plated_cuisine/milky_mushroom_soup
+  reverie_dreams:cuisine/mochi:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/mochi
+      display: reverie_dreams:plated_cuisine/mochi
+  reverie_dreams:cuisine/molecular_egg:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/molecular_egg
+      display: reverie_dreams:plated_cuisine/molecular_egg
+  reverie_dreams:cuisine/moon_cake:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/moon_cake
+      display: reverie_dreams:plated_cuisine/moon_cake
+  reverie_dreams:cuisine/moon_lovers:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/moon_lovers
+      display: reverie_dreams:plated_cuisine/moon_lovers
+  reverie_dreams:cuisine/moonlight_dumplings:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/moonlight_dumplings
+      display: reverie_dreams:plated_cuisine/moonlight_dumplings
+  reverie_dreams:cuisine/moonlight_over_lotus_pond:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/moonlight_over_lotus_pond
+      display: reverie_dreams:plated_cuisine/moonlight_over_lotus_pond
+  reverie_dreams:cuisine/mushroom_girls_dance_stew:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/mushroom_girls_dance_stew
+      display: reverie_dreams:plated_cuisine/mushroom_girls_dance_stew
+  reverie_dreams:cuisine/mushroom_meat_slices:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/mushroom_meat_slices
+      display: reverie_dreams:plated_cuisine/mushroom_meat_slices
+  reverie_dreams:cuisine/nigiri_sushi:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/nigiri_sushi
+      display: reverie_dreams:plated_cuisine/nigiri_sushi
+  reverie_dreams:cuisine/oedo_boat_festival:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/oedo_boat_festival
+      display: reverie_dreams:plated_cuisine/oedo_boat_festival
+  reverie_dreams:cuisine/okonomiyaki:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/okonomiyaki
+      display: reverie_dreams:plated_cuisine/okonomiyaki
+  reverie_dreams:cuisine/one_hit_kill:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/one_hit_kill
+      display: reverie_dreams:plated_cuisine/one_hit_kill
+  reverie_dreams:cuisine/ordinary_small_cake:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/ordinary_small_cake
+      display: reverie_dreams:plated_cuisine/ordinary_small_cake
+  reverie_dreams:cuisine/pan_fried_mushroom_meat_roll:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/pan_fried_mushroom_meat_roll
+      display: reverie_dreams:plated_cuisine/pan_fried_mushroom_meat_roll
+  reverie_dreams:cuisine/pan_fried_salmon:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/pan_fried_salmon
+      display: reverie_dreams:plated_cuisine/pan_fried_salmon
+  reverie_dreams:cuisine/peach_blossom_glaze_roll:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/peach_blossom_glaze_roll
+      display: reverie_dreams:plated_cuisine/peach_blossom_glaze_roll
+  reverie_dreams:cuisine/peach_blossom_soup:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/peach_blossom_soup
+      display: reverie_dreams:plated_cuisine/peach_blossom_soup
+  reverie_dreams:cuisine/phoenix:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/phoenix
+      display: reverie_dreams:plated_cuisine/phoenix
+  reverie_dreams:cuisine/pickled_cucumbers:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/pickled_cucumbers
+      display: reverie_dreams:plated_cuisine/pickled_cucumbers
+  reverie_dreams:cuisine/pig_deer_butterfly:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/pig_deer_butterfly
+      display: reverie_dreams:plated_cuisine/pig_deer_butterfly
+  reverie_dreams:cuisine/pine_nut_cake:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/pine_nut_cake
+      display: reverie_dreams:plated_cuisine/pine_nut_cake
+  reverie_dreams:cuisine/pirate_bacon:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/pirate_bacon
+      display: reverie_dreams:plated_cuisine/pirate_bacon
+  reverie_dreams:cuisine/plum_tea_rice:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/plum_tea_rice
+      display: reverie_dreams:plated_cuisine/plum_tea_rice
+  reverie_dreams:cuisine/poetry_and_ginkgo:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/poetry_and_ginkgo
+      display: reverie_dreams:plated_cuisine/poetry_and_ginkgo
+  reverie_dreams:cuisine/poisonous_garden:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/poisonous_garden
+      display: reverie_dreams:plated_cuisine/poisonous_garden
+  reverie_dreams:cuisine/pork_and_trout_smoked:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/pork_and_trout_smoked
+      display: reverie_dreams:plated_cuisine/pork_and_trout_smoked
+  reverie_dreams:cuisine/pork_rice:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/pork_rice
+      display: reverie_dreams:plated_cuisine/pork_rice
+  reverie_dreams:cuisine/potato_croquettes:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/potato_croquettes
+      display: reverie_dreams:plated_cuisine/potato_croquettes
+  reverie_dreams:cuisine/pseudo_jiritama:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/pseudo_jiritama
+      display: reverie_dreams:plated_cuisine/pseudo_jiritama
+  reverie_dreams:cuisine/pumpkin_shrimp_cake:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/pumpkin_shrimp_cake
+      display: reverie_dreams:plated_cuisine/pumpkin_shrimp_cake
+  reverie_dreams:cuisine/rapunzel:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/rapunzel
+      display: reverie_dreams:plated_cuisine/rapunzel
+  reverie_dreams:cuisine/real_seafood_miso_soup:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/real_seafood_miso_soup
+      display: reverie_dreams:plated_cuisine/real_seafood_miso_soup
+  reverie_dreams:cuisine/red_bean_daifuku:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/red_bean_daifuku
+      display: reverie_dreams:plated_cuisine/red_bean_daifuku
+  reverie_dreams:cuisine/refreshing_pudding:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/refreshing_pudding
+      display: reverie_dreams:plated_cuisine/refreshing_pudding
+  reverie_dreams:cuisine/reversing_the_world:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/reversing_the_world
+      display: reverie_dreams:plated_cuisine/reversing_the_world
+  reverie_dreams:cuisine/rice_ball:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/rice_ball
+      display: reverie_dreams:plated_cuisine/rice_ball
+  reverie_dreams:cuisine/risotto:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/risotto
+      display: reverie_dreams:plated_cuisine/risotto
+  reverie_dreams:cuisine/roasted_mushrooms:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/roasted_mushrooms
+      display: reverie_dreams:plated_cuisine/roasted_mushrooms
+  reverie_dreams:cuisine/sakura_pudding:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/sakura_pudding
+      display: reverie_dreams:plated_cuisine/sakura_pudding
+  reverie_dreams:cuisine/salmon_tempura:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/salmon_tempura
+      display: reverie_dreams:plated_cuisine/salmon_tempura
+  reverie_dreams:cuisine/sashimi_platter:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/sashimi_platter
+      display: reverie_dreams:plated_cuisine/sashimi_platter
+  reverie_dreams:cuisine/scarlet_devils_cake:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/scarlet_devils_cake
+      display: reverie_dreams:plated_cuisine/scarlet_devils_cake
+  reverie_dreams:cuisine/scones:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/scones
+      display: reverie_dreams:plated_cuisine/scones
+  reverie_dreams:cuisine/screaming_oden:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/screaming_oden
+      display: reverie_dreams:plated_cuisine/screaming_oden
+  reverie_dreams:cuisine/sea_urchin_sashimi:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/sea_urchin_sashimi
+      display: reverie_dreams:plated_cuisine/sea_urchin_sashimi
+  reverie_dreams:cuisine/sea_urchin_shingen_pancake:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/sea_urchin_shingen_pancake
+      display: reverie_dreams:plated_cuisine/sea_urchin_shingen_pancake
+  reverie_dreams:cuisine/seafood_miso_soup:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/seafood_miso_soup
+      display: reverie_dreams:plated_cuisine/seafood_miso_soup
+  reverie_dreams:cuisine/secret_dried_fish:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/secret_dried_fish
+      display: reverie_dreams:plated_cuisine/secret_dried_fish
+  reverie_dreams:cuisine/secret_mushroom_casserole:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/secret_mushroom_casserole
+      display: reverie_dreams:plated_cuisine/secret_mushroom_casserole
+  reverie_dreams:cuisine/seven_colored_yokan:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/seven_colored_yokan
+      display: reverie_dreams:plated_cuisine/seven_colored_yokan
+  reverie_dreams:cuisine/shiraga_sadamatsu:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/shiraga_sadamatsu
+      display: reverie_dreams:plated_cuisine/shiraga_sadamatsu
+  reverie_dreams:cuisine/skinny_horse_dumpling:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/skinny_horse_dumpling
+      display: reverie_dreams:plated_cuisine/skinny_horse_dumpling
+  reverie_dreams:cuisine/snow_white:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/snow_white
+      display: reverie_dreams:plated_cuisine/snow_white
+  reverie_dreams:cuisine/steamed_egg_with_sea_urchin:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/steamed_egg_with_sea_urchin
+      display: reverie_dreams:plated_cuisine/steamed_egg_with_sea_urchin
+  reverie_dreams:cuisine/stinky_tofu:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/stinky_tofu
+      display: reverie_dreams:plated_cuisine/stinky_tofu
+  reverie_dreams:cuisine/strength_soup:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/strength_soup
+      display: reverie_dreams:plated_cuisine/strength_soup
+  reverie_dreams:cuisine/superme_seafood_noodles:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/superme_seafood_noodles
+      display: reverie_dreams:plated_cuisine/superme_seafood_noodles
+  reverie_dreams:cuisine/taichi_bagua_fish_maw:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/taichi_bagua_fish_maw
+      display: reverie_dreams:plated_cuisine/taichi_bagua_fish_maw
+  reverie_dreams:cuisine/taketorihime:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/taketorihime
+      display: reverie_dreams:plated_cuisine/taketorihime
+  reverie_dreams:cuisine/takoyaki:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/takoyaki
+      display: reverie_dreams:plated_cuisine/takoyaki
+  reverie_dreams:cuisine/the_beauty_of_han_palace:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/the_beauty_of_han_palace
+      display: reverie_dreams:plated_cuisine/the_beauty_of_han_palace
+  reverie_dreams:cuisine/the_dream:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/the_dream
+      display: reverie_dreams:plated_cuisine/the_dream
+  reverie_dreams:cuisine/the_mars:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/the_mars
+      display: reverie_dreams:plated_cuisine/the_mars
+  reverie_dreams:cuisine/the_source_of_life:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/the_source_of_life
+      display: reverie_dreams:plated_cuisine/the_source_of_life
+  reverie_dreams:cuisine/tianshi_braised_chestnut_mushrooms:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/tianshi_braised_chestnut_mushrooms
+      display: reverie_dreams:plated_cuisine/tianshi_braised_chestnut_mushrooms
+  reverie_dreams:cuisine/tofu_miso:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/tofu_miso
+      display: reverie_dreams:plated_cuisine/tofu_miso
+  reverie_dreams:cuisine/tofu_pot:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/tofu_pot
+      display: reverie_dreams:plated_cuisine/tofu_pot
+  reverie_dreams:cuisine/tonkotsu_ramen:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/tonkotsu_ramen
+      display: reverie_dreams:plated_cuisine/tonkotsu_ramen
+  reverie_dreams:cuisine/toon_pancakes:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/toon_pancakes
+      display: reverie_dreams:plated_cuisine/toon_pancakes
+  reverie_dreams:cuisine/two_heavens_one_style:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/two_heavens_one_style
+      display: reverie_dreams:plated_cuisine/two_heavens_one_style
+  reverie_dreams:cuisine/udumbara_cake:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/udumbara_cake
+      display: reverie_dreams:plated_cuisine/udumbara_cake
+  reverie_dreams:cuisine/unconscious_monster_mousse:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/unconscious_monster_mousse
+      display: reverie_dreams:plated_cuisine/unconscious_monster_mousse
+  reverie_dreams:cuisine/vegetable_special:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/vegetable_special
+      display: reverie_dreams:plated_cuisine/vegetable_special
+  reverie_dreams:cuisine/warm_rice_ball:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/warm_rice_ball
+      display: reverie_dreams:plated_cuisine/warm_rice_ball
+  reverie_dreams:cuisine/white_peach_eight_bridge:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/white_peach_eight_bridge
+      display: reverie_dreams:plated_cuisine/white_peach_eight_bridge
+  reverie_dreams:cuisine/yunshan_cotton_candy:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/yunshan_cotton_candy
+      display: reverie_dreams:plated_cuisine/yunshan_cotton_candy
+  reverie_dreams:cuisine/zhaji:
+    template: reverie_dreams:plated/dish
+    arguments:
+      dish: reverie_dreams:cuisine/zhaji
+      display: reverie_dreams:plated_cuisine/zhaji

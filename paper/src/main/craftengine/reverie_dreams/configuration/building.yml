@@ -19559,12 +19559,10 @@ blocks:
       fire_spread_chance: 20
       push_reaction: destroy
     states:
-      template: default:block_state/door
+      template: reverie_dreams:block_state/door
       arguments:
         door_base_block: oak_door
         door_model: reverie_dreams:block/spiritual_door
-        door_texture_bottom: reverie_dreams:block/spiritual_door_bottom
-        door_texture_top: reverie_dreams:block/spiritual_door_top
     behavior:
       type: door_block
       can_open_with_hand: true
@@ -19596,11 +19594,10 @@ blocks:
       burn_chance: 5
       fire_spread_chance: 20
     states:
-      template: default:block_state/trapdoor
+      template: reverie_dreams:block_state/trapdoor
       arguments:
         trapdoor_base_block: oak_trapdoor
         trapdoor_model: reverie_dreams:block/spiritual_trapdoor
-        trapdoor_texture: reverie_dreams:block/spiritual_trapdoor
     behavior:
       type: trapdoor_block
       can_open_with_hand: true
@@ -19632,11 +19629,10 @@ blocks:
       burn_chance: 5
       fire_spread_chance: 20
     states:
-      template: default:block_state/fence_gate
+      template: reverie_dreams:block_state/fence_gate
       arguments:
         fence_gate_base_block: oak_fence_gate
         fence_gate_model: reverie_dreams:block/spiritual_fence_gate
-        fence_gate_texture: reverie_dreams:block/spiritual_planks
     behavior:
       type: fence_gate_block
       can_open_with_hand: true
@@ -19742,10 +19738,9 @@ blocks:
       fire_spread_chance: 20
       push_reaction: destroy
     states:
-      template: default:block_state/pressure_plate
+      template: reverie_dreams:block_state/pressure_plate
       arguments:
         pressure_plate_model: reverie_dreams:block/spiritual_pressure_plate
-        pressure_plate_texture: reverie_dreams:block/spiritual_planks
     behavior:
       type: pressure_plate_block
       pressed_time: 20
@@ -20017,12 +20012,10 @@ blocks:
       fire_spread_chance: 20
       push_reaction: destroy
     states:
-      template: default:block_state/door
+      template: reverie_dreams:block_state/door
       arguments:
         door_base_block: spruce_door
         door_model: reverie_dreams:block/lemon_door
-        door_texture_bottom: reverie_dreams:block/lemon_door_bottom
-        door_texture_top: reverie_dreams:block/lemon_door_top
     behavior:
       type: door_block
       can_open_with_hand: true
@@ -20054,11 +20047,10 @@ blocks:
       burn_chance: 5
       fire_spread_chance: 20
     states:
-      template: default:block_state/trapdoor
+      template: reverie_dreams:block_state/trapdoor
       arguments:
         trapdoor_base_block: spruce_trapdoor
         trapdoor_model: reverie_dreams:block/lemon_trapdoor
-        trapdoor_texture: reverie_dreams:block/lemon_trapdoor
     behavior:
       type: trapdoor_block
       can_open_with_hand: true
@@ -20090,11 +20082,10 @@ blocks:
       burn_chance: 5
       fire_spread_chance: 20
     states:
-      template: default:block_state/fence_gate
+      template: reverie_dreams:block_state/fence_gate
       arguments:
         fence_gate_base_block: spruce_fence_gate
         fence_gate_model: reverie_dreams:block/lemon_fence_gate
-        fence_gate_texture: reverie_dreams:block/lemon_planks
     behavior:
       type: fence_gate_block
       can_open_with_hand: true
@@ -20200,10 +20191,9 @@ blocks:
       fire_spread_chance: 20
       push_reaction: destroy
     states:
-      template: default:block_state/pressure_plate
+      template: reverie_dreams:block_state/pressure_plate
       arguments:
         pressure_plate_model: reverie_dreams:block/lemon_pressure_plate
-        pressure_plate_texture: reverie_dreams:block/lemon_planks
     behavior:
       type: pressure_plate_block
       pressed_time: 20
@@ -20475,12 +20465,10 @@ blocks:
       fire_spread_chance: 20
       push_reaction: destroy
     states:
-      template: default:block_state/door
+      template: reverie_dreams:block_state/door
       arguments:
         door_base_block: birch_door
         door_model: reverie_dreams:block/ginkgo_door
-        door_texture_bottom: reverie_dreams:block/ginkgo_door_bottom
-        door_texture_top: reverie_dreams:block/ginkgo_door_top
     behavior:
       type: door_block
       can_open_with_hand: true
@@ -20512,11 +20500,10 @@ blocks:
       burn_chance: 5
       fire_spread_chance: 20
     states:
-      template: default:block_state/trapdoor
+      template: reverie_dreams:block_state/trapdoor
       arguments:
         trapdoor_base_block: birch_trapdoor
         trapdoor_model: reverie_dreams:block/ginkgo_trapdoor
-        trapdoor_texture: reverie_dreams:block/ginkgo_trapdoor
     behavior:
       type: trapdoor_block
       can_open_with_hand: true
@@ -20548,11 +20535,10 @@ blocks:
       burn_chance: 5
       fire_spread_chance: 20
     states:
-      template: default:block_state/fence_gate
+      template: reverie_dreams:block_state/fence_gate
       arguments:
         fence_gate_base_block: birch_fence_gate
         fence_gate_model: reverie_dreams:block/ginkgo_fence_gate
-        fence_gate_texture: reverie_dreams:block/ginkgo_planks
     behavior:
       type: fence_gate_block
       can_open_with_hand: true
@@ -20658,10 +20644,9 @@ blocks:
       fire_spread_chance: 20
       push_reaction: destroy
     states:
-      template: default:block_state/pressure_plate
+      template: reverie_dreams:block_state/pressure_plate
       arguments:
         pressure_plate_model: reverie_dreams:block/ginkgo_pressure_plate
-        pressure_plate_texture: reverie_dreams:block/ginkgo_planks
     behavior:
       type: pressure_plate_block
       pressed_time: 20
@@ -20933,12 +20918,10 @@ blocks:
       fire_spread_chance: 20
       push_reaction: destroy
     states:
-      template: default:block_state/door
+      template: reverie_dreams:block_state/door
       arguments:
         door_base_block: jungle_door
         door_model: reverie_dreams:block/peach_door
-        door_texture_bottom: reverie_dreams:block/peach_door_bottom
-        door_texture_top: reverie_dreams:block/peach_door_top
     behavior:
       type: door_block
       can_open_with_hand: true
@@ -20970,11 +20953,10 @@ blocks:
       burn_chance: 5
       fire_spread_chance: 20
     states:
-      template: default:block_state/trapdoor
+      template: reverie_dreams:block_state/trapdoor
       arguments:
         trapdoor_base_block: jungle_trapdoor
         trapdoor_model: reverie_dreams:block/peach_trapdoor
-        trapdoor_texture: reverie_dreams:block/peach_trapdoor
     behavior:
       type: trapdoor_block
       can_open_with_hand: true
@@ -21006,11 +20988,10 @@ blocks:
       burn_chance: 5
       fire_spread_chance: 20
     states:
-      template: default:block_state/fence_gate
+      template: reverie_dreams:block_state/fence_gate
       arguments:
         fence_gate_base_block: jungle_fence_gate
         fence_gate_model: reverie_dreams:block/peach_fence_gate
-        fence_gate_texture: reverie_dreams:block/peach_planks
     behavior:
       type: fence_gate_block
       can_open_with_hand: true
@@ -21116,10 +21097,9 @@ blocks:
       fire_spread_chance: 20
       push_reaction: destroy
     states:
-      template: default:block_state/pressure_plate
+      template: reverie_dreams:block_state/pressure_plate
       arguments:
         pressure_plate_model: reverie_dreams:block/peach_pressure_plate
-        pressure_plate_texture: reverie_dreams:block/peach_planks
     behavior:
       type: pressure_plate_block
       pressed_time: 20
@@ -21391,12 +21371,10 @@ blocks:
       fire_spread_chance: 20
       push_reaction: destroy
     states:
-      template: default:block_state/door
+      template: reverie_dreams:block_state/door
       arguments:
         door_base_block: acacia_door
         door_model: reverie_dreams:block/iroha_maple_door
-        door_texture_bottom: reverie_dreams:block/iroha_maple_door_bottom
-        door_texture_top: reverie_dreams:block/iroha_maple_door_top
     behavior:
       type: door_block
       can_open_with_hand: true
@@ -21428,11 +21406,10 @@ blocks:
       burn_chance: 5
       fire_spread_chance: 20
     states:
-      template: default:block_state/trapdoor
+      template: reverie_dreams:block_state/trapdoor
       arguments:
         trapdoor_base_block: acacia_trapdoor
         trapdoor_model: reverie_dreams:block/iroha_maple_trapdoor
-        trapdoor_texture: reverie_dreams:block/iroha_maple_trapdoor
     behavior:
       type: trapdoor_block
       can_open_with_hand: true
@@ -21464,11 +21441,10 @@ blocks:
       burn_chance: 5
       fire_spread_chance: 20
     states:
-      template: default:block_state/fence_gate
+      template: reverie_dreams:block_state/fence_gate
       arguments:
         fence_gate_base_block: acacia_fence_gate
         fence_gate_model: reverie_dreams:block/iroha_maple_fence_gate
-        fence_gate_texture: reverie_dreams:block/iroha_maple_planks
     behavior:
       type: fence_gate_block
       can_open_with_hand: true
@@ -21574,10 +21550,9 @@ blocks:
       fire_spread_chance: 20
       push_reaction: destroy
     states:
-      template: default:block_state/pressure_plate
+      template: reverie_dreams:block_state/pressure_plate
       arguments:
         pressure_plate_model: reverie_dreams:block/iroha_maple_pressure_plate
-        pressure_plate_texture: reverie_dreams:block/iroha_maple_planks
     behavior:
       type: pressure_plate_block
       pressed_time: 20
@@ -21849,12 +21824,10 @@ blocks:
       fire_spread_chance: 20
       push_reaction: destroy
     states:
-      template: default:block_state/door
+      template: reverie_dreams:block_state/door
       arguments:
         door_base_block: dark_oak_door
         door_model: reverie_dreams:block/itaya_maple_door
-        door_texture_bottom: reverie_dreams:block/itaya_maple_door_bottom
-        door_texture_top: reverie_dreams:block/itaya_maple_door_top
     behavior:
       type: door_block
       can_open_with_hand: true
@@ -21886,11 +21859,10 @@ blocks:
       burn_chance: 5
       fire_spread_chance: 20
     states:
-      template: default:block_state/trapdoor
+      template: reverie_dreams:block_state/trapdoor
       arguments:
         trapdoor_base_block: dark_oak_trapdoor
         trapdoor_model: reverie_dreams:block/itaya_maple_trapdoor
-        trapdoor_texture: reverie_dreams:block/itaya_maple_trapdoor
     behavior:
       type: trapdoor_block
       can_open_with_hand: true
@@ -21922,11 +21894,10 @@ blocks:
       burn_chance: 5
       fire_spread_chance: 20
     states:
-      template: default:block_state/fence_gate
+      template: reverie_dreams:block_state/fence_gate
       arguments:
         fence_gate_base_block: dark_oak_fence_gate
         fence_gate_model: reverie_dreams:block/itaya_maple_fence_gate
-        fence_gate_texture: reverie_dreams:block/itaya_maple_planks
     behavior:
       type: fence_gate_block
       can_open_with_hand: true
@@ -22032,10 +22003,9 @@ blocks:
       fire_spread_chance: 20
       push_reaction: destroy
     states:
-      template: default:block_state/pressure_plate
+      template: reverie_dreams:block_state/pressure_plate
       arguments:
         pressure_plate_model: reverie_dreams:block/itaya_maple_pressure_plate
-        pressure_plate_texture: reverie_dreams:block/itaya_maple_planks
     behavior:
       type: pressure_plate_block
       pressed_time: 20
@@ -22307,12 +22277,10 @@ blocks:
       fire_spread_chance: 20
       push_reaction: destroy
     states:
-      template: default:block_state/door
+      template: reverie_dreams:block_state/door
       arguments:
         door_base_block: mangrove_door
         door_model: reverie_dreams:block/hauchiwa_maple_door
-        door_texture_bottom: reverie_dreams:block/hauchiwa_maple_door_bottom
-        door_texture_top: reverie_dreams:block/hauchiwa_maple_door_top
     behavior:
       type: door_block
       can_open_with_hand: true
@@ -22344,11 +22312,10 @@ blocks:
       burn_chance: 5
       fire_spread_chance: 20
     states:
-      template: default:block_state/trapdoor
+      template: reverie_dreams:block_state/trapdoor
       arguments:
         trapdoor_base_block: mangrove_trapdoor
         trapdoor_model: reverie_dreams:block/hauchiwa_maple_trapdoor
-        trapdoor_texture: reverie_dreams:block/hauchiwa_maple_trapdoor
     behavior:
       type: trapdoor_block
       can_open_with_hand: true
@@ -22380,11 +22347,10 @@ blocks:
       burn_chance: 5
       fire_spread_chance: 20
     states:
-      template: default:block_state/fence_gate
+      template: reverie_dreams:block_state/fence_gate
       arguments:
         fence_gate_base_block: mangrove_fence_gate
         fence_gate_model: reverie_dreams:block/hauchiwa_maple_fence_gate
-        fence_gate_texture: reverie_dreams:block/hauchiwa_maple_planks
     behavior:
       type: fence_gate_block
       can_open_with_hand: true
@@ -22490,10 +22456,9 @@ blocks:
       fire_spread_chance: 20
       push_reaction: destroy
     states:
-      template: default:block_state/pressure_plate
+      template: reverie_dreams:block_state/pressure_plate
       arguments:
         pressure_plate_model: reverie_dreams:block/hauchiwa_maple_pressure_plate
-        pressure_plate_texture: reverie_dreams:block/hauchiwa_maple_planks
     behavior:
       type: pressure_plate_block
       pressed_time: 20
@@ -22573,12 +22538,10 @@ blocks:
         step: minecraft:block.wood.step
       push_reaction: destroy
     states:
-      template: default:block_state/door
+      template: reverie_dreams:block_state/door
       arguments:
         door_base_block: cherry_door
         door_model: reverie_dreams:block/fusuma_door
-        door_texture_bottom: reverie_dreams:block/fusuma_door_bottom
-        door_texture_top: reverie_dreams:block/fusuma_door_top
     behavior:
       type: door_block
       can_open_with_hand: true

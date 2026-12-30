@@ -2,9 +2,15 @@ package cc.thonly.reverie_dreams.paper.danmakucrafting;
 
 import cc.thonly.reverie_dreams.paper.util.Ids;
 
+import cc.thonly.reverie_dreams.paper.danmaku.BoundDanmaku;
+import cc.thonly.reverie_dreams.paper.specialweapons.WeaponMaintenance;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuMath;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuModule;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuRules;
+import cc.thonly.reverie_dreams.paper.danmaku.DanmakuUpgrades;
+import cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -35,8 +41,9 @@ public final class DanmakuCraftingRules {
     public static final String BLUEPRINT = Ids.MOD_ID + ":danmaku_shape_blueprint";
     public static final String TRAJECTORY_TEMPLATE = Ids.MOD_ID + ":danmaku_trajectory_template";
     public static final NamespacedKey SHAPE=new NamespacedKey("reverie_dreams","shape");
-    public record Plan(String recipeId, ItemStack output, int[] costs, int levels, ItemStack remainder) {
-        public Plan(String recipeId, ItemStack output, int[] costs) { this(recipeId, output, costs, 0, null); }
+    private static final NamespacedKey INSTALLED = DanmakuRules.INSTALLED;
+    public record Plan(String recipeId, ItemStack output, int[] costs, int levels, List<ItemStack> returns) {
+        public Plan(String recipeId, ItemStack output, int[] costs) { this(recipeId, output, costs, 0, List.of()); }
         public boolean canAfford(int available, boolean creative) { return creative || available >= levels; }
     }
     private record TableKey(String shape, String dye) {}
@@ -77,31 +84,22 @@ public final class DanmakuCraftingRules {
     }
     public List<JsonObject> tableRecipes(){return recipes.stream().map(JsonObject::deepCopy).toList();}
     public List<JsonObject> shapeRecipes(){return shapes.stream().map(JsonObject::deepCopy).toList();}
-    public List<String> templates(){return domain.getAsJsonObject("templateConfigs").keySet().stream().toList();}
-    private static String storedId(ItemStack item) {
+    public List<String> templates() { return PlayerTrajectoryType.IDS; }
+
+    public static String id(ItemStack item) {
         if (empty(item)) return "minecraft:air";
         var id = CraftEngineItems.getCustomItemId(item);
         return id == null ? item.getType().getKey().asString() : id.asString();
     }
-    public static String canonicalId(String id) {
-        return switch (id) {
-            case Ids.MOD_ID + ":danmaku_recipe_creator" -> BLUEPRINT;
-            case Ids.MOD_ID + ":spell_card_template" -> TRAJECTORY_TEMPLATE;
-            default -> id;
-        };
-    }
-    public static String id(ItemStack item) { return canonicalId(storedId(item)); }
     public static ItemStack create(String id){var definition=CraftEngineItems.byId(id);return definition==null?null:definition.buildBukkitItem();}
     public ItemStack createCreator(String type){
-        return createCreator(type, BLUEPRINT);
-    }
-    private ItemStack createCreator(String type, String itemId) {
+
         String outputId=type.contains(":")?type:Ids.MOD_ID + ":danmaku/"+type;
         JsonObject row=shapes.stream().filter(s->s.getAsJsonObject("result").getAsJsonObject("components").getAsJsonObject("reverie_dreams:shape").get("id").getAsString().equals(outputId)).findFirst().orElse(null);
         if(row==null)return null;
-        ItemStack result=create(itemId);if(result==null)return null;
+        ItemStack result=create(BLUEPRINT);if(result==null)return null;
         JsonObject component=row.getAsJsonObject("result").getAsJsonObject("components").getAsJsonObject("reverie_dreams:shape");
-        // Shape PDC is a string. Preserve the exact field order of pre-migration stacks for isSimilar.
+        // Use a consistent field order for ItemStack.isSimilar.
         var stored = new JsonObject();
         stored.add("id", component.get("id"));
         stored.add("count", component.get("count"));
@@ -126,14 +124,35 @@ public final class DanmakuCraftingRules {
         return null;
     }
     private static boolean[][] matrix(JsonArray rows){boolean[][] result=new boolean[rows.size()][];for(int y=0;y<rows.size();y++){var row=rows.get(y).getAsJsonArray();result[y]=new boolean[row.size()];for(int x=0;x<row.size();x++)result[y][x]=row.get(x).getAsBoolean();}return result;}
-    public ItemStack createTemplate(String name){
-        String key=name.contains(":")?name:Ids.MOD_ID + ":"+name;
-        JsonObject config=domain.getAsJsonObject("templateConfigs").getAsJsonObject(key);if(config==null)return null;
-        ItemStack result=create(TRAJECTORY_TEMPLATE);if(result==null)return null;
-        JsonObject properties=new JsonObject();properties.addProperty("templateId",key);properties.addProperty("count",1);properties.addProperty("damage",2);
-        properties.addProperty("damage_type","reverie_dreams:danmaku_generic");properties.addProperty("scale",1);properties.addProperty("speed",.5);
-        properties.addProperty("acceleration",0);properties.addProperty("tile",false);properties.addProperty("infinite",false);properties.addProperty("speed_version",1);properties.addProperty("hitbox_scale",-1);
-        result.editMeta(meta->{meta.getPersistentDataContainer().set(DanmakuRules.PROPERTIES,PersistentDataType.STRING,properties.toString());meta.getPersistentDataContainer().set(DanmakuRules.TRAJECTORY,PersistentDataType.STRING,config.toString());});return result;
+    public ItemStack createTemplate(String name) {
+        var type = PlayerTrajectoryType.fromId(name.contains(":") ? name : Ids.MOD_ID + ":" + name);
+        if (type == null) return null;
+        var properties = new JsonObject();
+        properties.addProperty("acceleration", 0f);
+        properties.addProperty("count", 1);
+        properties.addProperty("damage", 2f);
+        properties.addProperty("infinite", false);
+        properties.addProperty("scale", 1f);
+        properties.addProperty("speed", .5f);
+        properties.addProperty("speed_version", 1);
+        properties.addProperty("templateId", type.id());
+        properties.addProperty("tile", false);
+        return template(properties, new JsonObject());
+    }
+
+    /** Apply both source components to a real CE stack, including the empty config marker. */
+    public static ItemStack template(JsonObject properties, JsonObject config) {
+        if (properties == null || config == null || !properties.has("templateId")) return null;
+        var type = PlayerTrajectoryType.fromId(properties.get("templateId").getAsString());
+        if (type == null) return null;
+        ItemStack result = create(TRAJECTORY_TEMPLATE);
+        if (result == null) return null;
+        result.editPersistentDataContainer(data -> {
+            data.set(DanmakuRules.PROPERTIES, PersistentDataType.STRING, properties.toString());
+            data.set(DanmakuRules.TRAJECTORY, PersistentDataType.STRING, config.toString());
+        });
+        result.setData(DataComponentTypes.ITEM_NAME, Component.translatable(type.translationKey()).decoration(TextDecoration.ITALIC, false));
+        return result;
     }
     public Plan table(ItemStack[] input) {
         if (input.length != 5 || !id(input[4]).equals(BLUEPRINT)) return null;
@@ -154,7 +173,7 @@ public final class DanmakuCraftingRules {
                     || input[i].getAmount() < costs[i]) return null;
         }
         // Indexing selects a candidate only. Saved blueprint metadata must still match in full.
-        var expected = createCreator(shape, storedId(input[4]));
+        var expected = createCreator(shape);
         if (expected == null || !input[4].isSimilar(expected)) return null;
         var out = recipe.getAsJsonObject("output");
         String sourceId = out.get("id").getAsString();
@@ -170,53 +189,150 @@ public final class DanmakuCraftingRules {
                 .cooldownGroup(Key.key("minecraft", UUID.randomUUID().toString())).build());
         return new Plan(recipeId, result, costs);
     }
-    public Plan strengthen(ItemStack[] input){
-        if(input.length!=2||empty(input[0])||input[0].getAmount()!=1||empty(input[1]))return null;
-        var rules=DanmakuModule.service().rules();if(rules.type(input[0])==null)return null;
-        var original=rules.properties(input[0]);var properties=original;var config=rules.trajectory(input[0]);String off=id(input[1]),operation;
-        boolean clearConfig = false;
-        ItemStack remainder = null;
+    public Plan strengthen(ItemStack[] input) {
+        if (input.length != 2 || empty(input[0]) || input[0].getAmount() != 1 || empty(input[1])) return null;
+        ItemStack ammo = input[0], material = input[1];
+        var rules = DanmakuModule.service().rules();
+        var type = rules.type(ammo);
+        if (type == null) return weapon(ammo, material, rules);
+        if (BoundDanmaku.has(ammo)) return null;
+        var base = rules.defaults(type);
+        var current = rules.properties(ammo);
+        var ranks = rules.upgrades(ammo);
+        var config = rules.trajectory(ammo);
+        String off = id(material);
+        int damage = ammo.getDataOrDefault(DataComponentTypes.DAMAGE, 0);
         if (off.equals(Ids.MOD_ID + ":power") || off.equals(Ids.MOD_ID + ":power_block")) {
-            int max = input[0].getDataOrDefault(DataComponentTypes.MAX_DAMAGE, 0);
-            int damage = input[0].getDataOrDefault(DataComponentTypes.DAMAGE, 0);
-            if (original.infinite() || damage <= 0 || max <= 0) return null;
+            int max = ammo.getDataOrDefault(DataComponentTypes.MAX_DAMAGE, 0);
+            if (current.infinite() || damage <= 0 || max <= 0) return null;
             boolean full = off.equals(Ids.MOD_ID + ":power_block");
-            var result = input[0].clone();
+            var result = ammo.clone();
             result.setData(DataComponentTypes.DAMAGE, full ? 0 : Math.max(0, damage - (int) Math.ceil(max * .15)));
-            return new Plan(Ids.MOD_ID + ":strengthen/" + (full ? "refill_full" : "refill"),
-                    result, new int[]{1,1}, full ? 2 : 1, null);
-        } else if (off.equals(Ids.MOD_ID + ":danmaku_core")) {
-            var base = rules.defaults(rules.type(input[0]));
-            properties = original.withDamage(base.damage()).withCount(base.count()).withSpeed(base.speed(), base.speedVersion());
-            if (properties.equals(original) && input[0].getDataOrDefault(DataComponentTypes.DAMAGE, 0) == 0) return null;
-            operation = "reset";
-        } else if (off.equals("minecraft:milk_bucket")) {
-            String template = rules.defaults(rules.type(input[0])).templateId();
-            if (input[1].getAmount() != 1 || original.templateId().equals(template)
-                    && !input[0].getPersistentDataContainer().has(DanmakuRules.TRAJECTORY)) return null;
-            properties = original.withTemplate(template);
-            clearConfig = true;
-            remainder = new ItemStack(Material.BUCKET);
-            operation = "clear_template";
-        } else if(off.equals(TRAJECTORY_TEMPLATE)){
-            String encoded=input[1].getPersistentDataContainer().get(DanmakuRules.PROPERTIES,PersistentDataType.STRING);if(encoded==null)return null;
-            JsonObject p=JsonParser.parseString(encoded).getAsJsonObject();String template=p.get("templateId").getAsString();
-            if(!templates().contains(template))return new Plan("unsupported_template",null,new int[]{1,1});
-            properties=original.withTemplate(template);String raw=input[1].getPersistentDataContainer().get(DanmakuRules.TRAJECTORY,PersistentDataType.STRING);
-            config=raw==null?DanmakuMath.Config.EMPTY:rules.trajectory(input[1]);operation="template";
-        }else if(off.equals(Ids.MOD_ID + ":speed_feather")){
-            float speed=original.actualSpeed()+.25f;if(speed>2.5f)return null;properties=original.withSpeed(speed,1);operation="speed";
-        }else if(off.equals("minecraft:slime_block")){
-            int count=original.count()+1;if(count>=3)return null;properties=original.withCount(count);operation="count";
-        }else if(off.equals("minecraft:iron_sword")){
-            float damage=original.damage()+.25f;if(damage>=5.5f)return null;properties=original.withDamage(damage);operation="damage";
-        }else return null;
-        ItemStack result=rules.configure(input[0],properties,config);
-        var configSource = off.equals(TRAJECTORY_TEMPLATE) ? input[1] : input[0];
-        if (clearConfig || !configSource.getPersistentDataContainer().has(DanmakuRules.TRAJECTORY, PersistentDataType.STRING))
-            result.editMeta(meta -> meta.getPersistentDataContainer().remove(DanmakuRules.TRAJECTORY));
-        if (operation.equals("reset")) result.setData(DataComponentTypes.DAMAGE, 0);
-        return new Plan(Ids.MOD_ID + ":strengthen/" + operation, result, new int[]{1,1}, operation.equals("count") ? 2 : 1, remainder);
+            return maintenance(full ? "refill_full" : "refill", result, full ? 2 : 1, List.of());
+        }
+        if (off.equals(Ids.MOD_ID + ":danmaku_core")) {
+            var reset = current.withDamage(base.damage()).withCount(base.count()).withSpeed(base.speed(), base.speedVersion());
+            if (ranks.total() == 0 && reset.equals(current) && damage == 0) return null;
+            var refunds = new ArrayList<ItemStack>();
+            for (var cost : ranks.refunds()) {
+                var refund = create(cost.id());
+                if (refund == null) return null;
+                refunds.add(refund.asQuantity(cost.amount()));
+            }
+            var result = reconfigure(ammo, reset, config);
+            rules.setUpgrades(result, DanmakuUpgrades.NONE);
+            result.setData(DataComponentTypes.DAMAGE, 0);
+            return maintenance("reset", result, 1, List.copyOf(refunds));
+        }
+        if (off.equals("minecraft:milk_bucket") || off.equals(TRAJECTORY_TEMPLATE)) {
+            var previous = installed(ammo, current, base);
+            if (off.equals("minecraft:milk_bucket")) {
+                if (previous == null) return null;
+                var result = rules.configure(ammo, current.withTemplate(base.templateId()), DanmakuMath.Config.EMPTY);
+                result.editPersistentDataContainer(data -> {
+                    data.remove(DanmakuRules.TRAJECTORY);
+                    data.remove(INSTALLED);
+                });
+                return maintenance("clear_template", result, 1, List.of(previous, new ItemStack(Material.BUCKET)));
+            }
+            String next = templateId(material);
+            if (next == null) return null;
+            var settings = rules.trajectory(material);
+            boolean hasConfig = material.getPersistentDataContainer().has(DanmakuRules.TRAJECTORY, PersistentDataType.STRING);
+            if (next.equals(current.templateId()) && config.equals(settings)
+                    && hasConfig == ammo.getPersistentDataContainer().has(DanmakuRules.TRAJECTORY, PersistentDataType.STRING)) return null;
+            var result = rules.configure(ammo, current.withTemplate(next), settings);
+            byte[] encoded = material.asOne().serializeAsBytes();
+            result.editPersistentDataContainer(data -> {
+                if (!hasConfig) data.remove(DanmakuRules.TRAJECTORY);
+                data.set(INSTALLED, PersistentDataType.BYTE_ARRAY, encoded);
+            });
+            return maintenance("template", result, 1, previous == null ? List.of() : List.of(previous));
+        }
+        // Do not convert hand-edited parameters into refundable ranks.
+        if (ranks.total() == 0 && (current.damage() != base.damage() || current.count() != base.count()
+                || current.actualSpeed() != base.actualSpeed())) return null;
+        var upgrade = ranks.upgrade(off, material.getAmount());
+        if (upgrade == null) return null;
+        var next = upgrade.result();
+        var properties = current.withDamage(next.damage(base.damage())).withCount(1 + next.split())
+                .withSpeed(next.actualSpeed(base.actualSpeed()), 1);
+        var result = reconfigure(ammo, properties, config);
+        rules.setUpgrades(result, next);
+        return new Plan(Ids.MOD_ID + ":strengthen/" + upgrade.stat().name().toLowerCase(java.util.Locale.ROOT),
+                result, new int[]{1, upgrade.material().amount()}, upgrade.levels(), List.of());
+    }
+
+    private Plan weapon(ItemStack host, ItemStack material, DanmakuRules rules) {
+        boolean hasBinding = BoundDanmaku.has(host);
+        String other = id(material);
+        if (hasBinding) {
+            var ammo = BoundDanmaku.read(host, rules);
+            if (ammo == null) return null;
+            if (other.equals("minecraft:shears")) {
+                int max = material.getDataOrDefault(DataComponentTypes.MAX_DAMAGE, 0);
+                if (max <= 0 || material.getDataOrDefault(DataComponentTypes.DAMAGE, 0) >= max) return null;
+                return new Plan(Ids.MOD_ID + ":strengthen/unbind", BoundDanmaku.with(host, null, rules),
+                        new int[]{1, 0}, 2, List.of(ammo));
+            }
+            // Even on a full magazine, Power must not fall through to repair a bound weapon.
+            if (other.equals(Ids.MOD_ID + ":power") || other.equals(Ids.MOD_ID + ":power_block")) {
+                var refill = strengthen(new ItemStack[]{ammo, material});
+                if (refill == null) return null;
+                return new Plan(refill.recipeId(), BoundDanmaku.with(host, refill.output(), rules),
+                        refill.costs(), refill.levels(), List.of());
+            }
+        }
+        if (WeaponMaintenance.materials(host, hasBinding).contains(other)) {
+            int max = host.getDataOrDefault(DataComponentTypes.MAX_DAMAGE, 0);
+            int damage = host.getDataOrDefault(DataComponentTypes.DAMAGE, 0);
+            if (max <= 0 || damage <= 0) return null;
+            var repaired = host.clone();
+            repaired.setData(DataComponentTypes.DAMAGE, Math.max(0, damage - (int) Math.ceil(max * .25)));
+            return maintenance("repair", repaired, 1, List.of());
+        }
+        if (!BoundDanmaku.canBind(host, material, rules)) return null;
+        return maintenance("bind", BoundDanmaku.with(host, material, rules), 2, List.of());
+    }
+
+    private static Plan maintenance(String operation, ItemStack result, int levels, List<ItemStack> returns) {
+        return new Plan(Ids.MOD_ID + ":strengthen/" + operation, result, new int[]{1, 1}, levels, returns);
+    }
+
+    private static ItemStack reconfigure(ItemStack item, DanmakuRules.Properties properties, DanmakuMath.Config config) {
+        var result = DanmakuModule.service().rules().configure(item, properties, config);
+        if (!item.getPersistentDataContainer().has(DanmakuRules.TRAJECTORY))
+            result.editPersistentDataContainer(data -> data.remove(DanmakuRules.TRAJECTORY));
+        return result;
+    }
+
+    public static String templateId(ItemStack item) {
+        if (!id(item).equals(TRAJECTORY_TEMPLATE)) return null;
+        String raw = item.getPersistentDataContainer().get(DanmakuRules.PROPERTIES, PersistentDataType.STRING);
+        if (raw == null) return null;
+        var value = JsonParser.parseString(raw).getAsJsonObject();
+        if (!value.has("templateId")) return null;
+        String id = value.get("templateId").getAsString();
+        return PlayerTrajectoryType.fromId(id) == null ? null : id;
+    }
+
+    private ItemStack installed(ItemStack ammo, DanmakuRules.Properties current, DanmakuRules.Properties base) {
+        var data = ammo.getPersistentDataContainer();
+        byte[] bytes = data.get(INSTALLED, PersistentDataType.BYTE_ARRAY);
+        if (bytes != null) {
+            var item = ItemStack.deserializeBytes(bytes);
+            if (!current.templateId().equals(templateId(item))) throw new IllegalArgumentException("Mismatched installed template");
+            return item.asOne();
+        }
+        if (current.templateId().equals(base.templateId()) && !data.has(DanmakuRules.TRAJECTORY)) return null;
+        var item = createTemplate(current.templateId());
+        if (item == null) return null;
+        String config = data.get(DanmakuRules.TRAJECTORY, PersistentDataType.STRING);
+        item.editPersistentDataContainer(pdc -> {
+            if (config == null) pdc.remove(DanmakuRules.TRAJECTORY);
+            else pdc.set(DanmakuRules.TRAJECTORY, PersistentDataType.STRING, config);
+        });
+        return item;
     }
     public RepairPreview previewRepair(ItemStack item,ItemStack ingredient){
         if(empty(item)||empty(ingredient)||!id(ingredient).equals(Ids.MOD_ID + ":power")||DanmakuModule.service().rules().type(item)==null)return null;

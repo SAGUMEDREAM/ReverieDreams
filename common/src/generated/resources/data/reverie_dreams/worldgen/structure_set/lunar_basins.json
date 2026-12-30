@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 34192772,
+    "separation": 9,
+    "spacing": 16
+  },
+  "structures": [
+    {
+      "structure": "reverie_dreams:lunar_vault",
+      "weight": 1
+    },
+    {
+      "structure": "reverie_dreams:lunar_abyss",
+      "weight": 1
+    }
+  ]
+}

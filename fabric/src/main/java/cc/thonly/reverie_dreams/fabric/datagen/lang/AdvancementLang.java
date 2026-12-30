@@ -8,7 +8,8 @@ import net.minecraft.resources.ResourceKey;
 public interface AdvancementLang {
 
     static void add(TranslationBuilder builder) {
-        addAdvancement(builder, RDBuiltInAdvancements.ROOT, "夢見る幻想郷", "§r获得§a夢見る幻想郷§r模组指南");
+        addAdvancement(builder, RDBuiltInAdvancements.JOURNEY, "夢見る幻想郷", "进入世界，开启你的幻想乡之旅");
+        addAdvancement(builder, RDBuiltInAdvancements.ROOT, "幻想乡指南", "§r获得§a夢見る幻想郷§r模组指南");
         addAdvancement(builder, RDBuiltInAdvancements.DANMAKU_TABLE, "弹幕工作台", "获得§c弹幕工作台");
         addAdvancement(builder, RDBuiltInAdvancements.DANMAKU_WARS, "弹幕大战争！", "§r在§c弹幕工作台§r中制作你的弹幕");
         addAdvancement(builder, RDBuiltInAdvancements.DANMAKU_UPGRADE, "火力升级", "通过强化台强化你的弹幕");

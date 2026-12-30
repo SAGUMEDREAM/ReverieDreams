@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.command.service;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.command.CommandService;
 import cc.thonly.reverie_dreams.data.gensokyo.GensokyoLandmark;
+import cc.thonly.reverie_dreams.registry.content.GensokyoLandmarkKeys;
 import cc.thonly.reverie_dreams.registry.content.GensokyoLandmarks;
 import cc.thonly.reverie_dreams.util.command.PermissionPredicates;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
@@ -190,6 +191,8 @@ public final class TeleportLandmarkCommandService implements CommandService {
     /** Closest-first ring search around the landmark centre. */
     private static BlockPos findLanding(ServerLevel level, GensokyoLandmark landmark) {
         int centerX=landmark.x(),centerZ=landmark.z();
+        boolean pathCenter = GensokyoLandmarks.get(GensokyoLandmarkKeys.ROAD_OF_RETHINKING.identifier())
+                .filter(landmark::equals).isPresent();
         Integer targetY=landmark.seaLevelOffset().map(offset->Math.addExact(
                 ((GensokyoChunkGenerator)level.getChunkSource().getGenerator()).mapData().seaLevel(),offset)).orElse(null);
         for (int radius = 0; radius <= SEARCH_RADIUS; radius++) {
@@ -198,7 +201,7 @@ public final class TeleportLandmarkCommandService implements CommandService {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) {
                         continue;
                     }
-                    BlockPos landing = landingInColumn(level, centerX + dx, centerZ + dz,targetY);
+                    BlockPos landing = landingInColumn(level, centerX + dx, centerZ + dz, targetY, pathCenter && radius == 0);
                     if (landing != null) {
                         return landing;
                     }
@@ -217,21 +220,21 @@ public final class TeleportLandmarkCommandService implements CommandService {
         return new BlockPos(x, y, z);
     }
 
-    private static BlockPos landingInColumn(ServerLevel level, int x, int z,Integer targetY) {
+    private static BlockPos landingInColumn(ServerLevel level, int x, int z, Integer targetY, boolean pathCenter) {
         // All search columns were requested asynchronously and remain ticketed.
         if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) return null;
         int top = targetY==null?level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z):Math.min(level.getMaxY()-1,targetY+8);
         int bottom = Math.max(level.getMinY(), targetY==null?top-MAX_DESCENT:targetY-8);
         for (int y = top; y >= bottom; y--) {
             BlockPos candidate = new BlockPos(x, y, z);
-            if (isSafeLanding(level, candidate)) {
+            if (isSafeLanding(level, candidate, pathCenter)) {
                 return candidate;
             }
         }
         return null;
     }
 
-    private static boolean isSafeLanding(ServerLevel level, BlockPos pos) {
+    private static boolean isSafeLanding(ServerLevel level, BlockPos pos, boolean pathCenter) {
         if (!level.getFluidState(pos).isEmpty() || !level.getBlockState(pos).isAir()) {
             return false;
         }
@@ -244,7 +247,8 @@ public final class TeleportLandmarkCommandService implements CommandService {
         if (ground.isAir() || !ground.getFluidState().isEmpty()) {
             return false;
         }
-        if (!ground.isFaceSturdy(level, below, Direction.UP)) {
+        // The path has a full footprint but its top is one pixel below a sturdy block face.
+        if (!(pathCenter && ground.is(Blocks.DIRT_PATH)) && !ground.isFaceSturdy(level, below, Direction.UP)) {
             return false;
         }
         return !ground.is(Blocks.MAGMA_BLOCK)

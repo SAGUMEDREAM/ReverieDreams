@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.data.danmaku;
 
 import cc.thonly.reverie_dreams.entity.npc.AbstractNPCEntity;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaOpponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -48,6 +49,7 @@ public final class DanmakuAim {
     }
 
     private static boolean hostile(Player player, LivingEntity candidate) {
+        if (candidate instanceof ArenaOpponent opponent) return !opponent.decoy();
         return !(candidate instanceof Player) && (candidate instanceof Enemy
                 || candidate instanceof Mob mob && mob.getTarget() == player);
     }
@@ -110,14 +112,18 @@ public final class DanmakuAim {
     }
 
     public static DanmakuCombat.Aim projectile(Entity owner, Vec3 muzzle, float speed) {
-        return shot(owner, muzzle, speed, false, false);
+        return projectile(owner, muzzle, speed, 1f);
+    }
+
+    public static DanmakuCombat.Aim projectile(Entity owner, Vec3 muzzle, float speed, float spreadFactor) {
+        return shot(owner, muzzle, speed, false, false, spreadFactor);
     }
 
     public static DanmakuCombat.Aim firearm(Entity owner, Vec3 muzzle, boolean manual) {
-        return shot(owner, muzzle, 0, true, manual);
+        return shot(owner, muzzle, 0, true, manual, 1f);
     }
 
-    private static DanmakuCombat.Aim shot(Entity owner, Vec3 muzzle, float speed, boolean firearm, boolean manual) {
+    private static DanmakuCombat.Aim shot(Entity owner, Vec3 muzzle, float speed, boolean firearm, boolean manual, float spreadFactor) {
         var original = new DanmakuCombat.Aim(owner.getXRot(), owner.getYRot());
         if (manual || !(owner instanceof ServerPlayer player) || !DanmakuCombat.armed(player)) return original;
         LivingEntity target = DanmakuCombat.target(player);
@@ -125,17 +131,34 @@ public final class DanmakuAim {
         if (!locked && !DanmakuCombat.hasSelection(player)) target = preview(player);
         if (target == null) return original;
         Vec3 center = target.getBoundingBox().getCenter();
-        if (!clear(player, muzzle, center)) return original;
+        if (!clear(player, muzzle, center)) {
+            if (!locked || !clear(player, muzzle, target.getEyePosition())) return original;
+            center = target.getEyePosition();
+        }
         Vec3 delta = center.subtract(muzzle);
         if (speed > 0 && !(target instanceof Player)) {
-            Vec3 movement = target.getDeltaMovement();
-            if (target.onGround()) movement = movement.multiply(1, 0, 1);
-            var ahead = lead(delta, movement, speed);
+            // BossFlight translates the body directly and travel() clears vanilla velocity.
+            Vec3 movement = target instanceof ArenaOpponent
+                    ? target.position().subtract(target.xo, target.yo, target.zo) : target.getDeltaMovement();
+            if (target.onGround() && !(target instanceof ArenaOpponent)) movement = movement.multiply(1, 0, 1);
+            var ahead = locked ? lockedLead(delta, movement, speed) : lead(delta, movement, speed);
             if (ahead != delta && clear(player, muzzle, muzzle.add(ahead))) delta = ahead;
         }
         if (locked) return DanmakuCombat.Aim.towards(delta);
         Vec3 look = player.getLookAngle();
-        Vec3 adjusted = correct(look, delta.normalize(), firearm ? .35 : .8, firearm ? 1.5 : 5);
+        // Tighten the residual aiming error without widening target acquisition or bypassing cover.
+        Vec3 adjusted = correct(look, delta.normalize(), firearm ? .35 : 1 - .2 * spreadFactor, firearm ? 1.5 : 5);
         return DanmakuCombat.Aim.towards(adjusted);
+    }
+
+    static Vec3 lockedLead(Vec3 delta, Vec3 movement, float speed) {
+        if (!(speed > 0) || !Float.isFinite(speed) || movement.lengthSqr() > 4) return delta;
+        Vec3 axis = delta.normalize();
+        double radial = axis.dot(movement);
+        Vec3 lateral = movement.subtract(axis.scale(radial));
+        double closing = Math.sqrt(Math.max(0, speed * speed - lateral.lengthSqr())) - radial;
+        double time = Math.min(10, delta.length() / Math.max(.01, closing));
+        Vec3 correction = lateral.scale(time);
+        return delta.add(correction.lengthSqr() > 6.25 ? correction.normalize().scale(2.5) : correction);
     }
 }

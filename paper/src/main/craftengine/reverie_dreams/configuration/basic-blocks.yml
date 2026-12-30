@@ -23,7 +23,7 @@ items:
     model: reverie_dreams:block/power_block
     settings:
       anvil_repair_item:
-      - target: [reverie_dreams:sunflower]
+      - target: [reverie_dreams:sunflower, reverie_dreams:bagua_furnace, reverie_dreams:magic_broom]
         percent: 0.25
     behavior:
       type: block_item

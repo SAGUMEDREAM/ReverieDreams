@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.fabric.datagen.lang;
 
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
+import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.world.netherworld.NetherworldBiomes;
 import cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.Region;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider.TranslationBuilder;
@@ -26,7 +27,19 @@ public final class NetherworldLang {
                 case BAMBOO -> text(locale, "露竹林", "露竹林", "露の竹林", "Dewy Bamboo Grove");
             });
         }
+        builder.add(RDEntityTypes.GARDEN_WISP.value().getDescriptionId(),
+                text(locale, "庭灯幽灵", "庭燈幽靈", "庭灯の霊", "Garden Wisp"));
+        builder.add(RDEntityTypes.RETURNING_BUTTERFLY.value().getDescriptionId(),
+                text(locale, "返魂蝶", "返魂蝶", "返魂蝶", "Returning Butterfly"));
+        builder.add(RDEntityTypes.FERRY_SPIRIT.value().getDescriptionId(),
+                text(locale, "渡川幽灵", "渡川幽靈", "渡しの霊", "Ferry Spirit"));
+        builder.add(RDEntityTypes.GRAVE_LANTERN.value().getDescriptionId(),
+                text(locale, "守冢灯灵", "守塚燈靈", "墓守の灯", "Grave Lantern"));
         var message = new Messages(builder, locale);
+        message.add("guide_back", "跟着庭灯幽灵下山，到门前右键返程。", "跟著庭燈幽靈下山，到門前右鍵返程。",
+                "庭灯の霊について石段を下り、門を右クリックして帰ろう。", "Follow the wisp down the stairs, then use the gate to return.");
+        message.add("guide_hint", "空手潜行点灯，可请庭灯幽灵带路返程。", "空手潛行點燈，可請庭燈幽靈帶路返程。",
+                "空手でスニークしながら庭灯を使うと帰り道を案内してくれます。", "Sneak and use a garden lantern with an empty hand for directions back.");
         message.add("arrival", "沿长阶上山，在山门内右键冒着魂火的雪见灯笼。", "沿長階上山，在山門內右鍵冒著魂火的雪見燈籠。",
                 "石段を上り、山門の内側で魂の光を放つ雪見灯籠を右クリック。", "Climb the steps and use the snow lantern with a blue flame beyond the gate.");
         message.add("home", "幽明结界的另一侧，幻想乡。", "幽明結界的另一側，幻想鄉。", "幽明結界の向こう、幻想郷。", "Beyond the barrier lies Gensokyo.");

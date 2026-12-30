@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.registry.content.entity;
 
 import cc.thonly.reverie_dreams.world.moon.travel.LunarLander;
+import cc.thonly.reverie_dreams.world.netherworld.NetherSpirit;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.entity.*;
 import cc.thonly.reverie_dreams.entity.monster.NightmareGuardian;
@@ -190,18 +191,33 @@ public class RDEntityTypes {
             YoukaiRabbit::createAttributes);
     public static final ItemDelegate LEGACY_MOON_RABBIT_EGG = registerSpawnEggItem("moon_rabbit_spawn_egg", YOUKAI_RABBIT, YOUKAI_RABBIT_EGG_COLOR);
     static { SPAWN_EGG_ITEM_LIST.remove(LEGACY_MOON_RABBIT_EGG); }
-    public static final RegistrySupplier<EntityType<Ghost>> GHOST = registerEntityWithSpawnEgg("ghost", 0xA699BE,
-            () -> EntityType.Builder.of(Ghost::new, MobCategory.MONSTER),
-            () -> LivingEntity.createLivingAttributes()
-                    .add(Attributes.MAX_HEALTH, 20.0)
-                    .add(Attributes.MOVEMENT_SPEED, 0.18)
-                    .add(Attributes.ATTACK_DAMAGE, 3)
-                    .add(Attributes.SCALE, 0.8f)
-                    .add(Attributes.KNOCKBACK_RESISTANCE, 0.1)
-                    .add(Attributes.FOLLOW_RANGE, 16.0)
-                    .add(Attributes.TEMPT_RANGE, 10.0)
-                    .add(Attributes.ENTITY_INTERACTION_RANGE, 2.5)
-    );
+    // public static final RegistrySupplier<EntityType<Ghost>> GHOST = registerEntityWithSpawnEgg("ghost", 0xA699BE,
+            // () -> EntityType.Builder.of(Ghost::new, MobCategory.MONSTER),
+            // () -> LivingEntity.createLivingAttributes()
+                    // .add(Attributes.MAX_HEALTH, 20.0)
+                    // .add(Attributes.MOVEMENT_SPEED, 0.18)
+                    // .add(Attributes.ATTACK_DAMAGE, 3)
+                    // .add(Attributes.SCALE, 0.8f)
+                    // .add(Attributes.KNOCKBACK_RESISTANCE, 0.1)
+                    // .add(Attributes.FOLLOW_RANGE, 16.0)
+                    // .add(Attributes.TEMPT_RANGE, 10.0)
+                    // .add(Attributes.ENTITY_INTERACTION_RANGE, 2.5)
+    // );
+    public static final RegistrySupplier<EntityType<NetherSpirit>> GARDEN_WISP =
+            spirit("garden_wisp", NetherSpirit.Kind.GARDEN_WISP, .48F, .66F);
+    public static final RegistrySupplier<EntityType<NetherSpirit>> RETURNING_BUTTERFLY =
+            spirit("returning_butterfly", NetherSpirit.Kind.RETURNING_BUTTERFLY, .38F, .32F);
+    public static final RegistrySupplier<EntityType<NetherSpirit>> FERRY_SPIRIT =
+            spirit("ferry_spirit", NetherSpirit.Kind.FERRY_SPIRIT, .62F, .56F);
+    public static final RegistrySupplier<EntityType<NetherSpirit>> GRAVE_LANTERN =
+            spirit("grave_lantern", NetherSpirit.Kind.GRAVE_LANTERN, .58F, .85F);
+
+    private static RegistrySupplier<EntityType<NetherSpirit>> spirit(String name, NetherSpirit.Kind kind, float width, float height) {
+        return registerEntity(name, () -> EntityType.Builder.<NetherSpirit>of(
+                        (type, level) -> new NetherSpirit(type, level, kind), MobCategory.MISC)
+                .sized(width, height).noSave().noLootTable().fireImmune().clientTrackingRange(5).updateInterval(2));
+    }
+
     public static final RegistrySupplier<EntityType<Yousei>> YOUSEI = registerEntityWithSpawnEgg("yousei", 0x597FC4,
             () -> HumanoidModelDimensions.FAIRY.applyTo(EntityType.Builder.of(Yousei::new, MobCategory.MONSTER)),
             () -> LivingEntity.createLivingAttributes()
@@ -345,6 +361,10 @@ public class RDEntityTypes {
             () -> EntityType.Builder.of(Wagyu::new, MobCategory.CREATURE)
                     .sized(0.9F, 1.4F).eyeHeight(1.3F).clientTrackingRange(10),
             Cow::createAttributes);
+    public static final RegistrySupplier<EntityType<MoonbowMerchant>> MOONBOW_MERCHANT = registerEntity("moonbow_merchant",
+            () -> EntityType.Builder.of(MoonbowMerchant::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10).noLootTable(),
+            MoonbowMerchant::attributes);
     public static final RegistrySupplier<EntityType<HumanEntity>> HUMAN = registerEntityWithSpawnEgg("human", 0x967154,
             () -> EntityType.Builder.of(HumanEntity::new, MobCategory.MISC)
                     .sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10).noLootTable(),

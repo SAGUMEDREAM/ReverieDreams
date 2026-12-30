@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.registry.content.block;
 
 import cc.thonly.reverie_dreams.block.nature.OrbOreBlock;
+import cc.thonly.reverie_dreams.block.nature.CloudBlock;
 import cc.thonly.reverie_dreams.block.decor.RecordPlayerBlock;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
@@ -127,6 +128,10 @@ public class RDBlocks {
     public static final BlockDelegate MAGIC_ICE_BLOCK = registerBlock("magic_ice",
             MagicIceBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.BLUE_ICE).noOcclusion());
+
+    public static final BlockDelegate CLOUD_BLOCK = registerBlock("cloud_block", CloudBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).sound(SoundType.SNOW)
+                    .strength(0.4F).noOcclusion());
 
     public static final BlockDelegate POINT_BLOCK = registerBlock("point_block",
             Block::new,

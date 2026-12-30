@@ -5,6 +5,7 @@ import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.item.danmaku.DanmakuItem;
 import cc.thonly.reverie_dreams.item.weapon.WeaponMaintenance;
 import cc.thonly.reverie_dreams.recipe.entry.StrengthTableRecipe;
+import cc.thonly.reverie_dreams.recipe.type.DanmakuStrengthening;
 import cc.thonly.reverie_dreams.recipe.type.StrengthTableRecipeType;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTemplates;
@@ -37,9 +38,16 @@ public final class StrengthTableExamples {
             if (!(item instanceof DanmakuItem ammo) || ammo.type() == null || ammo.type().isDeleteFromList()) continue;
             var fresh = item.getDefaultInstance();
             examples.add(fresh, RDItems.SPEED_FEATHER.createStack());
-            examples.add(fresh, new ItemStack(Items.IRON_SWORD));
-            var upgraded = examples.add(fresh, new ItemStack(Items.SLIME_BLOCK));
-            if (!upgraded.isEmpty()) examples.add(worn(upgraded), RDItems.DANMAKU_CORE.createStack());
+            for (var path : DanmakuStrengthening.values()) {
+                var subject = fresh;
+                for (int rank = 1; rank <= path.stat.limit; rank++) {
+                    subject = examples.add(subject, path.material(rank), "rank_" + rank);
+                    if (subject.isEmpty()) break;
+                    if (path == DanmakuStrengthening.POWER && rank == 3) {
+                        examples.add(worn(subject), RDItems.DANMAKU_CORE.createStack());
+                    }
+                }
+            }
             boolean cleared = false;
             for (var template : templates.entrySet()) {
                 var applied = examples.add(fresh, template.getValue().create(), part(template.getKey()));

@@ -22,7 +22,7 @@ public class SpawnEggCreativeTab implements ItemGroupContentHelper {
                     var remaining = RDEntityTypes.getSpawnEggItemView();
                     for (var type : List.of(RDEntityTypes.YOUSEI, RDEntityTypes.MAID_YOUSEI,
                             RDEntityTypes.SUNFLOWER_YOUSEI, RDEntityTypes.ICE_FAIRY,
-                            RDEntityTypes.GHOST, RDEntityTypes.YOUKAI_RABBIT, RDEntityTypes.RABBIT_UNIT,
+                            /* RDEntityTypes.GHOST, */ RDEntityTypes.YOUKAI_RABBIT, RDEntityTypes.RABBIT_UNIT,
                             RDEntityTypes.ONI, RDEntityTypes.WHITE_WOLF_TENGU, RDEntityTypes.CROW_TENGU,
                             RDEntityTypes.UFO, RDEntityTypes.WATER_ELEMENTAL, RDEntityTypes.FIRE_ELEMENTAL,
                             RDEntityTypes.ICE_ELEMENTAL, RDEntityTypes.HAIRBALL, RDEntityTypes.GOBLIN,

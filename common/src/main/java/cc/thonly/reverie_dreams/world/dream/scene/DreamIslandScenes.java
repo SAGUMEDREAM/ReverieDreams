@@ -202,9 +202,10 @@ public final class DreamIslandScenes {
             }
         }
         for (int[] clump : new int[][]{{-7, -9, 7}, {-3, -8, 6}, {2, -10, 8}, {7, -8, 6}, {11, -5, 7},
-                {-4, 10, 7}, {1, 9, 6}, {7, 8, 8}, {11, 5, 5}, {-15, -3, 6}, {-15, 3, 7}}) {
+                {-4, 10, 7}, {1, 9, 6}, {7, 8, 8}, {11, 5, 5}, {-18, -3, 6}, {-18, 3, 7}}) {
             bamboo(b, clump[0], clump[1], clump[2] + 7);
-            bamboo(b, clump[0]-1, clump[1], clump[2] + 3);
+            if (b.surface(clump[0] - 1, clump[1]))
+                bamboo(b, clump[0] - 1, clump[1], clump[2] + 3);
             if (b.surface(clump[0] + 1, clump[1] + 1))
                 bamboo(b, clump[0] + 1, clump[1] + 1, clump[2] - 2);
         }
@@ -338,6 +339,9 @@ public final class DreamIslandScenes {
         crystalOutcrop(b, -8, -10, 10);
         crystalOutcrop(b, 12, -10, 8);
         crystalOutcrop(b, 20, 3, 6);
+        b.fill(-17,1,-2,-11,3,1,Blocks.AIR.defaultBlockState());
+        b.fill(-16,1,-6,-12,3,-2,Blocks.AIR.defaultBlockState());
+        b.fill(-14,1,-6,17,3,-4,Blocks.AIR.defaultBlockState());
         b.set(-11, 1, -5, RDBlocks.ANDON.defaultBlockState());
         b.set(10, 1, -5, RDBlocks.ANDON.defaultBlockState());
         b.railX(-25, -18, -2);
@@ -374,8 +378,8 @@ public final class DreamIslandScenes {
         for (int x : new int[]{-5,3}) orchard.pendant(x,5,-4,Blocks.PEARLESCENT_FROGLIGHT);
         for (int z : new int[]{-4,4}) orchard.beam(-7,5,z,5,z);
         teaTable(b, -4, 2, DyeColor.PINK);
-        b.set(-6, 1, -4, RDBlocks.ANDON.defaultBlockState());
-        b.set(4, 1, -4, RDBlocks.ANDON.defaultBlockState());
+        b.set(-5, 1, -4, RDBlocks.ANDON.defaultBlockState());
+        b.set(3, 1, -4, RDBlocks.ANDON.defaultBlockState());
         b.set(14, 1, 9, RDBlocks.STONE_LANTERN.defaultBlockState());
         for (int[] flower : new int[][]{{-9, -7}, {-14, 5}, {-8, 13}, {4, 13}, {13, -3}, {16, -8}}) {
             b.set(flower[0], 0, flower[1], Blocks.MOSS_BLOCK.defaultBlockState());
@@ -464,45 +468,28 @@ public final class DreamIslandScenes {
     }
 
     private static void crystalOutcrop(Builder b, int x, int z, int height) {
-        b.fill(x - 2, 0, z - 2, x + 2, 0, z + 2, Blocks.CALCITE.defaultBlockState());
-        b.fill(x - 1, 1, z - 1, x + 1, 2, z + 1, Blocks.AMETHYST_BLOCK.defaultBlockState());
-        b.fill(x, 3, z, x, height - 1, z, Blocks.SMOOTH_QUARTZ.defaultBlockState());
-        b.set(x, height, z, RDBlocks.DREAM_CRYSTAL_ORE.defaultBlockState());
-        b.fill(x + 2, 1, z, x + 2, height - 3, z, Blocks.AMETHYST_BLOCK.defaultBlockState());
-        b.set(x + 2, height - 2, z, Blocks.AMETHYST_CLUSTER.defaultBlockState());
-        b.fill(x - 1, 1, z + 2, x - 1, height - 4, z + 2, Blocks.AMETHYST_BLOCK.defaultBlockState());
-        b.set(x - 1, height - 3, z + 2, Blocks.AMETHYST_CLUSTER.defaultBlockState());
-    }
-
-    private static void broadCherry(Builder b, int x, int z, int radius) {
-        b.set(x, 0, z, Blocks.MOSS_BLOCK.defaultBlockState());
-        b.fill(x, 1, z, x, 6, z, Blocks.CHERRY_LOG.defaultBlockState());
-        b.fill(x + 1, 4, z, x + 2, 5, z, Blocks.CHERRY_LOG.defaultBlockState());
-        BlockState leaves = Blocks.CHERRY_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-        for (int dx = -radius; dx <= radius; dx++)
-            for (int dz = -radius; dz <= radius; dz++) {
-                double shape = dx * dx / (double) (radius * radius) + dz * dz / (double) ((radius - 1) * (radius - 1));
-                if (shape > 1)
-                    continue;
-                b.set(x + dx, 6, z + dz, leaves);
-                if (shape < .88)
-                    b.set(x + dx, 7, z + dz, leaves);
-                if (shape < .50)
-                    b.set(x + dx, 8, z + dz, leaves);
-            }
-        b.fill(x - 2, 9, z - 1, x + 2, 9, z + 1, leaves);
-    }
-
-    private static void roof(Builder b, int minX, int maxX, int minZ, int maxZ, int eaveY) {
-        for (int x = minX; x <= maxX; x++) {
-            int rise = (Math.min(x - minX, maxX - x)) / 2;
-            BlockState state = Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,
-                    x < 0 ? Direction.EAST : Direction.WEST);
-            if (x == 0)
-                state = Blocks.DEEPSLATE_TILES.defaultBlockState();
-            b.fill(x, eaveY + rise, minZ, x, eaveY + rise, maxZ, state);
+        int lean = x < 0 ? -1 : 1;
+        for (int u=-4; u<=4; u++) for (int v=-3; v<=3; v++) {
+            int r = Math.abs(u)+Math.abs(v);
+            if (r > 5 || z+v >= -8 && z<0 && Math.abs(x+u)<=5) continue;
+            b.fill(x+u,-2,z+v,x+u,0,z+v,(r>=4? Blocks.CALCITE : Blocks.AMETHYST_BLOCK).defaultBlockState());
         }
-        b.fill(0, eaveY + 7, minZ, 0, eaveY + 7, maxZ, Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState());
+        // Bent prism bundles frame the low playable chord. Opaque cores keep them legible through fog.
+        for (int i=0;i<3;i++) {
+            int h = (height + 5) * (4-i) / 4;
+            for (int y=1;y<=h;y++) {
+                int radius = i==0 && y < h-3 ? 2 : y < h-1 ? 1 : 0;
+                int cx = x + (i==1 ? -lean*2 : lean*(y/4)), cz = z + (i==2 ? 3 : 0);
+                for (int u=-radius;u<=radius;u++) for (int v=-radius;v<=radius;v++) {
+                    if (Math.abs(u)+Math.abs(v)>radius || Math.abs(cx+u)<=5 && cz+v>=-8) continue;
+                    var material = y==h ? RDBlocks.DREAM_CRYSTAL_ORE.defaultBlockState()
+                            : u==0 && v==0 ? (y%5==0?Blocks.SEA_LANTERN:Blocks.AMETHYST_BLOCK).defaultBlockState()
+                            : u==lean ? Blocks.PURPLE_STAINED_GLASS.defaultBlockState()
+                            : v<0 ? Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState() : Blocks.PINK_STAINED_GLASS.defaultBlockState();
+                    b.set(cx+u,y,cz+v,material);
+                }
+            }
+        }
     }
 
     private static void teaTable(Builder b, int x, int z, DyeColor cushionColor) {
@@ -541,15 +528,6 @@ public final class DreamIslandScenes {
                     b.set(x + dx, 5, z + dz, leaves);
             }
         b.fill(x - 1, 6, z - 1, x + 1, 6, z + 1, leaves);
-    }
-
-    private static void dreamGate(Builder b, int x, BlockState color) {
-        for (int z : new int[]{-3, 3}) {
-            b.fill(x, 1, z, x, 4, z, color);
-            b.set(x, 0, z, RDBlocks.DREAM_STONE_BRICK.block().defaultBlockState());
-        }
-        b.fill(x, 5, -3, x, 5, 3, color);
-        b.fill(x, 6, -2, x, 6, 2, RDBlocks.DREAM_STONE_BRICK.block().defaultBlockState());
     }
 
     private static BlockState facing(BlockState state, Direction direction) {
@@ -592,14 +570,19 @@ public final class DreamIslandScenes {
                         continue;
                     clearColumn(x, z);
                     int columnDepth = shape.depthAt(x, z, depth);
-                    for (int y = -columnDepth; y < 0; y++)
-                        set(x, y, z, stone);
+                    for (int y = -columnDepth; y < 0; y++) {
+                        boolean vein = y <= -4 && y < -columnDepth + 2 && Math.cos(.47*x+.22*z) > .56;
+                        set(x, y, z, vein ? Blocks.AMETHYST_BLOCK.defaultBlockState() : stone);
+                    }
                     // Untinted moss keeps the authored gardens consistent with natural-island
                     // vegetation and distinct from the pink dream-stone and water.
                     boolean planted = grass && shape.distanceToEdge(x, z) >= 1.3;
                     set(x, 0, z, planted ? Blocks.MOSS_BLOCK.defaultBlockState() : stone);
                     if (planted && columnDepth > 1)
                         set(x, -1, z, Blocks.DIRT.defaultBlockState());
+                    if (planted && shape.distanceToEdge(x,z) < 3.2 && Math.sin(.82*x+.4*z)>.4)
+                        set(x,1,z,Math.floorMod(x-z,5)==0 ? Blocks.AZURE_BLUET.defaultBlockState()
+                                : Blocks.SHORT_GRASS.defaultBlockState());
                 }
         }
 
@@ -734,8 +717,10 @@ public final class DreamIslandScenes {
                     continue;
                 boolean plant = state.is(Blocks.BAMBOO)
                         || state.getBlock() instanceof VegetationBlock && !state.is(Blocks.LILY_PAD);
-                if (plant)
+                if (plant && !state.is(Blocks.AZURE_BLUET) && !state.is(Blocks.SHORT_GRASS))
                     set(pos.getX(), 0, pos.getZ(), Blocks.MOSS_BLOCK.defaultBlockState());
+                else if (plant && !blocks.getOrDefault(pos.below(), Blocks.AIR.defaultBlockState()).is(Blocks.MOSS_BLOCK))
+                    set(pos.getX(), 1, pos.getZ(), Blocks.AIR.defaultBlockState());
                 else if (!surface(pos.getX(), pos.getZ()) && !state.is(Blocks.LILY_PAD)) {
                     set(pos.getX(), 0, pos.getZ(), RDBlocks.DREAM_STONE.block().defaultBlockState());
                 }

@@ -61,7 +61,7 @@ public final class GensokyoLandmarkProvider extends AbstractGensokyoLandmarkProv
         this.add(GensokyoLandmarkKeys.MARGATROID_RESIDENCE, LandmarkKind.SITE, 11685, 3401);
         this.add(GensokyoLandmarkKeys.EARTHLY_RAINBOW_CAVE, LandmarkKind.ENTRANCE, 12032, 3024);
         this.add(GensokyoLandmarkKeys.FOREST_OF_MAGIC, LandmarkKind.REGION, 12592, 3168);
-        this.add(GensokyoLandmarkKeys.ROAD_OF_RETHINKING, LandmarkKind.ROUTE_REGION, 11936, 2192);
+        this.add(GensokyoLandmarkKeys.ROAD_OF_RETHINKING, LandmarkKind.ROUTE_REGION, 12112, 1731);
         this.add(GensokyoLandmarkKeys.MUENZUKA, LandmarkKind.REGION, 12208, 1680);
         this.add(GensokyoLandmarkKeys.NETHERWORLD_BARRIER, LandmarkKind.AERIAL, 12046, 1273);
         this.add(GensokyoLandmarkKeys.PHANTOM_MEADOW, LandmarkKind.REGION, 11072, 9648);
@@ -73,6 +73,11 @@ public final class GensokyoLandmarkProvider extends AbstractGensokyoLandmarkProv
         this.add(GensokyoLandmarkKeys.AKI_SISTERS_RESIDENCE, LandmarkKind.SITE, 5900, 5692);
         // Larva's winter villa is underground in the Forest of Magic (Visionary Fairies in Shrine).
         this.add(GensokyoLandmarkKeys.ETERNITY_LARVA_CAVE, LandmarkKind.SITE, 12251, 3697);
+        this.add(GensokyoLandmarkKeys.SUNFLOWER_STAGE, LandmarkKind.SITE, 7514, 8176);
+        // The open foredeck is 123 blocks above sea level, east of the temple gate.
+        this.add(GensokyoLandmarkKeys.PALANQUIN_SHIP, LandmarkKind.AERIAL, 9312, 4148, Optional.of(123));
+        // South approach, facing the moon above the summit. Feet at Y=1120.
+        this.add(GensokyoLandmarkKeys.LUNAR_RAINBOW_MARKET, LandmarkKind.AERIAL, 4192, 5637, Optional.of(480));
     }
 }
 

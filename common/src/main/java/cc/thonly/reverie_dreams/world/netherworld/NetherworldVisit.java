@@ -54,6 +54,7 @@ public final class NetherworldVisit {
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             RUNS.clear();
             GUIDES.clear();
+            NetherworldSpirits.clear();
         });
     }
 
@@ -78,12 +79,21 @@ public final class NetherworldVisit {
         var level = (ServerLevel) player.level();
         if (!level.mayInteract(player, pos)) return InteractionResult.FAIL;
         if (lamp >= 0) {
+            if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty()) {
+                guide(level, player, pos, NetherworldGate.GATE);
+                chime(level, pos);
+                tell(player, "guide_back");
+                return InteractionResult.SUCCESS_SERVER;
+            }
             var journal = NetherworldJournal.get(level);
             var visit = journal.read(player).guide(lamp);
             journal.put(player, visit);
             int next = Integer.numberOfTrailingZeros(~visit.lamps());
             var destination = visit.served() ? SEAL : next < 3 ? LIGHTS.get(next) : SUPPER;
-            GUIDES.put(player, new Guide(pos.immutable(), destination, level.getGameTime()));
+            guide(level, player, pos, destination);
+            if (Integer.bitCount(visit.lamps()) == 1) {
+                player.sendSystemMessage(Component.translatable("netherworld.reverie_dreams.guide_hint"));
+            }
             chime(level, pos);
             tell(player, visit.served() ? "after_supper" : next == 3 ? "invitation" : "lamp_" + next,
                     Integer.bitCount(visit.lamps()));
@@ -95,6 +105,13 @@ public final class NetherworldVisit {
             seal(level, player);
         }
         return InteractionResult.SUCCESS_SERVER;
+    }
+
+    private static void guide(ServerLevel level, ServerPlayer player, BlockPos from, BlockPos to) {
+        GUIDES.remove(player);
+        if (!NetherworldSpirits.guide(level, player, from, to)) {
+            GUIDES.put(player, new Guide(from.immutable(), to, level.getGameTime()));
+        }
     }
 
     static boolean night(long time) {
@@ -131,7 +148,7 @@ public final class NetherworldVisit {
         }
         journal.put(player, visit.serve());
         player.getInventory().placeItemBackInInventory(new ItemStack(RDCuisineItems.SAKURA_PUDDING.asItem()));
-        GUIDES.put(player, new Guide(SUPPER, SEAL, level.getGameTime()));
+        guide(level, player, SUPPER, SEAL);
         chime(level, SUPPER);
         tell(player, "served");
     }
@@ -140,6 +157,7 @@ public final class NetherworldVisit {
         var journal = NetherworldJournal.get(level);
         var visit = journal.read(player);
         int count = Integer.bitCount(visit.spring());
+        if (visit.served()) NetherworldSpirits.butterflies(level);
         if (!visit.served()) {
             tell(player, "sleeping");
         } else if (count < 3) {
@@ -194,6 +212,9 @@ public final class NetherworldVisit {
 
     private static void tick(MinecraftServer server) {
         if (server.getTickCount() % 4 != 0) return;
+        if (server.getTickCount() % 100 == 0) {
+            server.getPlayerList().getPlayers().forEach(NetherworldSpirits::ambientTick);
+        }
         var level = server.getLevel(RDBuiltinLevels.NETHERWORLD);
         if (level == null) return;
         long tick = level.getGameTime();

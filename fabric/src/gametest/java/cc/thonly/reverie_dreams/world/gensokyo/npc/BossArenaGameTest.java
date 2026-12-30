@@ -14,9 +14,11 @@ import net.fabricmc.fabric.impl.networking.RegistrationPayload;
 import net.fabricmc.fabric.impl.networking.server.ServerNetworkingImpl;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetBorderCenterPacket;
 import net.minecraft.network.protocol.game.ClientboundSetBorderSizePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -32,6 +34,77 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 public final class BossArenaGameTest {
+    @GameTest(maxTicks = 180)
+    public void meleeLockContinuity(GameTestHelper test) {
+        var player = ChallengeCombatGameTest.connect(test, "MeleeLock", 0);
+        var pool = ResidentPrototype.get(test.getLevel().getServer()).arena();
+        var gun = RDItems.TRUMPET_GUN.createStack();
+        player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        test.assertTrue(pool.startDuel(player, BossRoster.entries().get("cirno"),
+                BossPlan.Difficulty.NORMAL, Optional.empty()), "training duel");
+        player.hasChangedDimension();
+        player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+        ServerNetworkingImpl.getAddon(player.connection).handle(new RegistrationPayload(
+                RegistrationPayload.REGISTER, List.of(DanmakuCombatPacket.SYNC.id())));
+        test.runAfterDelay(20, () -> {
+            var target = player.level().getEntitiesOfClass(ArenaOpponent.class, player.getBoundingBox().inflate(16),
+                    e -> pool.ownsTarget(player, e)).getFirst();
+            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+            player.setYRot(player.getYRot() + 12);
+            DanmakuCombat.handle(player, new DanmakuCombatPacket(DanmakuCombatPacket.Action.TOGGLE_LOCK, 0, 0));
+            test.assertTrue(DanmakuCombat.target(player) == target, "off-axis boss acquired");
+            var score = DanmakuCombat.score(player);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+            test.runAfterDelay(25, () -> {
+                test.assertTrue(!DanmakuCombat.armed(player) && DanmakuCombat.maintainsLock(player, target),
+                        "sword retains selection without shooter permissions");
+                player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+                test.assertTrue(DanmakuCombat.target(player) == target && DanmakuCombat.score(player) == score,
+                        "same target and attempt after returning to gun");
+                test.assertTrue(pool.leave(player), "release lease");
+                test.succeed();
+            });
+        });
+    }
+
+    @GameTest(padding = 16)
+    public void coverResponse(GameTestHelper test) {
+        var player = ChallengeCombatGameTest.connect(test, "CoverProbe", 0);
+        var level = player.level();
+        // Keep the entire lane above the GameTest structure's barrier shell.
+        var base = test.absolutePos(new BlockPos(1, 24, 1));
+        var start = net.minecraft.world.phys.Vec3.atBottomCenterOf(base);
+        player.setPos(start.add(8, 0, 0));
+        player.invulnerableTime = 0;
+        var boss = new ArenaOpponent(RDEntityTypes.NPC_PROTOTYPE_TARGET.get(), level);
+        boss.setPos(start);
+        var flight = new BossFlight(boss, boss.getBoundingBox().inflate(12), player.position());
+        var plan = BossTuning.field(BossRoster.entries().values().iterator().next(), BossPlan.Difficulty.NORMAL);
+        var field = new BossSkillField(plan, boss, flight, player.position());
+        var wall = base.east(4);
+        var old = level.getBlockState(wall.above());
+        try {
+            test.assertTrue(!BossCover.obscured(field, player), "open lane");
+            level.setBlock(wall.above(), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            test.assertTrue(BossCover.obscured(field, player), "stone blocks all four rays");
+            flight.seekSight(field, player.getBoundingBox().getCenter());
+            for (int i = 0; i < 40; i++) flight.tick(player.position(), true);
+            test.assertTrue(!BossCover.obscured(field, player), "glide recovers sight");
+            boss.setPos(start);
+            var cover = new BossCover();
+            float before = player.getHealth();
+            for (int i = 4; i <= 104; i += 4) {
+                cover.sample(field, player, false, i);
+                cover.cast(field, player, List.of(player), null, i);
+                if (i < 104) test.assertTrue(player.getHealth() == before, "no early damage");
+            }
+            test.assertTrue(player.getHealth() < before, "stationary player hit after warning");
+        } finally {
+            level.setBlock(wall.above(), old, Block.UPDATE_CLIENTS);
+        }
+        test.succeed();
+    }
+
     @GameTest
     public void phaseSoundsUseSpellCardForDeclarationsAndBreaksOnly(GameTestHelper test) {
         var client = ChallengeCombatGameTest.connectClient(test, new GameProfile(UUID.randomUUID(), "PhaseSounds"), 0);
@@ -321,6 +394,56 @@ public final class BossArenaGameTest {
         test.succeed();
     }
 
+    @GameTest(padding = 12, maxTicks = 240)
+    public void worldLoadStartsTheFullCountdownOnce(GameTestHelper test) {
+        var server = test.getLevel().getServer();
+        var arena = ResidentPrototype.get(server).arena();
+        var client = ChallengeCombatGameTest.connectClient(test, new GameProfile(UUID.randomUUID(), "SlowEntry"), 0);
+        var player = client.player();
+        test.runAfterDelay(30, () -> {
+            test.assertTrue(arena.startDuel(player, BossRoster.require("cirno")), "enter practice");
+            // The previous world's acknowledgement can still arrive before the new position is accepted.
+            player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+            int entry = lastPositionId(client);
+            player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+            player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(entry));
+            test.assertTrue(lastPositionId(client) != entry, "distinct position ids after resend");
+            test.assertTrue(player.isChangingDimension(), "first acknowledgement cannot complete a newer teleport");
+        });
+        test.runAfterDelay(130, () -> {
+            var boss = player.level().getEntitiesOfClass(ArenaOpponent.class, player.getBoundingBox().inflate(16),
+                    e -> arena.ownsTarget(player, e)).getFirst();
+            test.assertTrue(boss.isInvulnerable() && arena.blocksDamage(player, player.damageSources().generic()),
+                    "position alone cannot start combat even after the old countdown expires");
+            // One load notification between the two position acknowledgements must suffice.
+            player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+            player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(lastPositionId(client)));
+            test.runAfterDelay(58, () -> {
+                test.assertTrue(boss.isInvulnerable(), "slow client still gets the full preparation time");
+                player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+            });
+            test.runAfterDelay(64, () -> {
+                test.assertTrue(!boss.isInvulnerable(), "duplicate receipt does not restart the countdown");
+                test.assertTrue(arena.leave(player) && player.level() == test.getLevel(), "practice returns");
+                try {
+                    var result = ChallengeHistory.read(server, player.getUUID()).getFirst();
+                    double duration = BossJournal.metric(result, "duration");
+                    test.assertTrue(duration >= 60 && duration <= 65, "exclude loading from duration: " + duration);
+                } catch (IOException ex) {
+                    throw new IllegalStateException(ex);
+                }
+                test.succeed();
+            });
+        });
+    }
+
+    private static int lastPositionId(ChallengeCombatGameTest.Client client) {
+        // The server batches writes until the end of the tick. Expose this teleport before the next one.
+        client.channel().flushOutbound();
+        return client.channel().outboundMessages().stream().filter(ClientboundPlayerPositionPacket.class::isInstance)
+                .map(ClientboundPlayerPositionPacket.class::cast).toList().getLast().id();
+    }
+
     @GameTest(padding = 12, maxTicks = 150)
     public void unarmedDuelStartsAndRetainsScoreAcrossWeapons(GameTestHelper test) {
         var player = ChallengeCombatGameTest.connect(test, "FreeWeapons", 0);
@@ -579,6 +702,57 @@ public final class BossArenaGameTest {
                 throw new IllegalStateException(ex);
             }
             test.succeed();
+        });
+    }
+
+    @GameTest(padding = 20, maxTicks = 10000)
+    public void worldLoadWaitsForThePartyAndReleasesMissingMembers(GameTestHelper test) {
+        test.runAfterDelay(800, () -> startLoadingParty(test));
+    }
+
+    private static void startLoadingParty(GameTestHelper test) {
+        var server = test.getLevel().getServer();
+        var arena = ResidentPrototype.get(server).arena();
+        if (arena.occupied() > 0) {
+            test.runAfterDelay(10, () -> startLoadingParty(test));
+            return;
+        }
+        var client = ChallengeCombatGameTest.connectClient(test, new GameProfile(UUID.randomUUID(), "Ready"), 0);
+        var leader = client.player();
+        var missing = ChallengeCombatGameTest.connect(test, "MissingLoad", 2);
+        var offline = ChallengeCombatGameTest.connect(test, "Offline", 4);
+        var role = BossRoster.require("marisa");
+        var tier = BossPlan.Difficulty.NORMAL;
+        test.assertTrue(arena.startParty(List.of(leader, missing, offline), role, tier), "party queued");
+        loadFieldChunks(server.getLevel(ArenaProtection.field(0)), role);
+        // Only the leader acknowledges loading. One other member disconnects and one never replies.
+        awaitField(test, arena, List.of(client), role, boss -> {
+            // This belongs to the previous world and must not satisfy the new transfer.
+            missing.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+            missing.hasChangedDimension();
+            server.getPlayerList().remove(offline);
+            test.runAfterDelay(SpellChallenge.LOAD_TIMEOUT - 10, () -> {
+                test.assertTrue(boss.isInvulnerable() && arena.ownsTarget(missing, boss)
+                        && arena.blocksDamage(leader, leader.damageSources().generic()), "wait for the slow member");
+            });
+            test.runAfterDelay(SpellChallenge.LOAD_TIMEOUT + 10, () -> {
+                test.assertTrue(missing.level() == test.getLevel() && !arena.busy(missing)
+                        && boss.isInvulnerable(), "only the missing member returns, then countdown");
+                try {
+                    var result = BossCollection.read(server, missing.getUUID()).recent().getFirst();
+                    test.assertTrue(result.outcome() == ResidentChallengeResult.Outcome.INTERRUPTED,
+                            "loading timeout is not a combat loss");
+                } catch (IOException ex) {
+                    throw new IllegalStateException(ex);
+                }
+            });
+            test.runAfterDelay(SpellChallenge.LOAD_TIMEOUT + 70, () -> {
+                test.assertTrue(!boss.isInvulnerable() && arena.ownsTarget(leader, boss)
+                        && boss.barMaximum() == BossTuning.field(role, tier).bars().getFirst().hp(),
+                        "remaining member opens with solo health");
+                test.assertTrue(arena.leave(leader) && arena.occupied() == 0, "last return releases the arena");
+                test.succeed();
+            });
         });
     }
 

@@ -123,6 +123,7 @@ public interface BlockLang {
         builder.add(RDBlocks.STRENGTH_TABLE.asBlock(), "强化台");
         builder.add(RDBlocks.MUSIC_BLOCK.asBlock(), "音乐盒");
         builder.add(RDBlocks.MAGIC_ICE_BLOCK.asBlock(), "魔法冰");
+        builder.add(RDBlocks.CLOUD_BLOCK.asBlock(), "云方块");
         builder.add(RDBlocks.POINT_BLOCK.asBlock(), "Point方块");
         builder.add(RDBlocks.POWER_BLOCK.asBlock(), "Power方块");
         builder.add(RDBlocks.MOON_IRON_ORE.asBlock(), "月面铁矿石");

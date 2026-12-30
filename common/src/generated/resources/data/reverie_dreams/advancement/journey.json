@@ -1,0 +1,37 @@
+{
+  "criteria": {
+    "enter_world": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:gui/advancements/backgrounds/stone",
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.journey"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "reverie_dreams:icon"
+    },
+    "show_toast": false,
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.journey"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "enter_world"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

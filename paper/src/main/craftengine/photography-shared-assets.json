@@ -1,0 +1,17 @@
+{
+  "models": [
+    "assets/reverie_dreams/models/item/photo_album.json"
+  ],
+  "source_models": [
+    "assets/reverie_dreams/models/item/tengu_camera.json",
+    "assets/reverie_dreams/models/item/himekaidou_hatates_phone.json"
+  ],
+  "textures": [
+    "assets/reverie_dreams/textures/item/tengu_camera.png",
+    "assets/reverie_dreams/textures/item/texturehimekaidou_hatates_phone.png",
+    "assets/reverie_dreams/textures/item/photo_album.png"
+  ],
+  "sounds": [
+    "assets/reverie_dreams/sounds/photo.ogg"
+  ]
+}

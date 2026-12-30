@@ -1,0 +1,49 @@
+{
+  "albums": {
+    "reverie_dreams:hr01_01": "reverie_dreams:records/hr01_01",
+    "reverie_dreams:hr02_08": "reverie_dreams:records/hr02_08",
+    "reverie_dreams:hr03_01": "reverie_dreams:records/hr03_01",
+    "reverie_dreams:melodic-taste-nightmare-before-crossroads": "reverie_dreams:records/melodic-taste-nightmare-before-crossroads",
+    "reverie_dreams:yv_flower_clock_and_dreams": "reverie_dreams:records/yv_flower_clock_and_dreams",
+    "reverie_dreams:glowing_needles_little_people": "reverie_dreams:records/glowing_needles_little_people",
+    "reverie_dreams:cookie": "reverie_dreams:records/cookie",
+    "reverie_dreams:bad-apple": "reverie_dreams:records/badapple",
+    "reverie_dreams:a_melody_blooming_on_the_earth": "reverie_dreams:records/a_melody_blooming_on_the_earth",
+    "reverie_dreams:sprawling_earth": "reverie_dreams:records/sprawling_earth"
+  },
+  "models": [
+    "assets/reverie_dreams/models/item/hr01_01.json",
+    "assets/reverie_dreams/models/item/hr02_08.json",
+    "assets/reverie_dreams/models/item/hr03_01.json",
+    "assets/reverie_dreams/models/item/melodic-taste-nightmare-before-crossroads.json",
+    "assets/reverie_dreams/models/item/yv_flower_clock_and_dreams.json",
+    "assets/reverie_dreams/models/item/glowing_needles_little_people.json",
+    "assets/reverie_dreams/models/item/cookie.json",
+    "assets/reverie_dreams/models/item/bad-apple.json",
+    "assets/reverie_dreams/models/item/a_melody_blooming_on_the_earth.json",
+    "assets/reverie_dreams/models/item/sprawling_earth.json"
+  ],
+  "textures": [
+    "assets/reverie_dreams/textures/item/hr01_01.png",
+    "assets/reverie_dreams/textures/item/hr02_08.png",
+    "assets/reverie_dreams/textures/item/hr03_01.png",
+    "assets/reverie_dreams/textures/item/melodic-taste-nightmare-before-crossroads.png",
+    "assets/reverie_dreams/textures/item/yv_flower_clock_and_dreams.png",
+    "assets/reverie_dreams/textures/item/glowing_needles_little_people.png",
+    "assets/reverie_dreams/textures/item/cookie.png",
+    "assets/reverie_dreams/textures/item/bad-apple.png",
+    "assets/reverie_dreams/textures/item/a_melody_blooming_on_the_earth.png",
+    "assets/reverie_dreams/textures/item/sprawling_earth.png"
+  ],
+  "sounds": [
+    "assets/reverie_dreams/sounds/records/hr01_01.ogg",
+    "assets/reverie_dreams/sounds/records/hr02_08.ogg",
+    "assets/reverie_dreams/sounds/records/hr03_01.ogg",
+    "assets/reverie_dreams/sounds/records/melodic-taste-nightmare-before-crossroads.ogg",
+    "assets/reverie_dreams/sounds/records/yv_flower_clock_and_dreams.ogg",
+    "assets/reverie_dreams/sounds/records/glowing_needles_little_people.ogg",
+    "assets/reverie_dreams/sounds/records/cookie.ogg",
+    "assets/reverie_dreams/sounds/records/a_melody_blooming_on_the_earth.ogg",
+    "assets/reverie_dreams/sounds/records/sprawling_earth.ogg"
+  ]
+}

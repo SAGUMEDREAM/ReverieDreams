@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.api.item.callback.ItemEvent;
 import cc.thonly.reverie_dreams.api.proxy.SafeClientAccess;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
+import cc.thonly.reverie_dreams.component.DanmakuUpgrades;
 import cc.thonly.reverie_dreams.data.BeverageProperty;
 import cc.thonly.reverie_dreams.data.FoodProperty;
 import cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType;
@@ -218,6 +219,7 @@ public class InitTooltips {
                     lines.accept(Component.literal(zh ? "弹幕耗尽，无法发射" : "Depleted, cannot fire").withStyle(ChatFormatting.RED));
                 }
             }
+            StrengthTablePreview.ranks(lines, ammo, zh);
             if (bound != null) appendDanmakuTooltip(ammo, context, display, player, lines, flag);
         }
         if (urgent || client.isShiftDown()) {
@@ -241,9 +243,14 @@ public class InitTooltips {
         }
         DanmakuProperties properties = itemStack.get(RDDataComponentTypes.DANMAKU_PROPERTIES.value());
         if (properties != null) {
-            consumer.accept(Component.empty().append(Component.translatable("item.tooltip.damage")).append(String.valueOf(properties.damage())));
-            consumer.accept(Component.empty().append(Component.translatable("item.tooltip.speed")).append(String.valueOf(properties.actualSpeed())));
-            if (PlayerTrajectoryType.isPlayerTrajectory(properties.templateId())) {
+            consumer.accept(Component.empty().append(Component.translatable("item.tooltip.damage")).append(String.format(Locale.ROOT, "%.2f", properties.damage())));
+            consumer.accept(Component.empty().append(Component.translatable("item.tooltip.speed")).append(String.format(Locale.ROOT, "%.2f", properties.actualSpeed())));
+            if (DanmakuUpgrades.of(itemStack).split() > 0) {
+                boolean zh = SafeClientAccess.safeClientAccess().usesChinese();
+                consumer.accept(Component.literal((zh ? "弹束 " : "Lanes ") + properties.count()
+                        + (zh ? " · 齐射基础威力 " : " · Base volley damage ")
+                        + String.format(Locale.ROOT, "%.2f", properties.damage() * properties.count())));
+            } else if (PlayerTrajectoryType.isPlayerTrajectory(properties.templateId())) {
                 consumer.accept(Component.translatableWithFallback("item.tooltip.danmaku_volley_multiplier",
                         "Volley damage multiplier: ×%s", Math.min(2, properties.count())));
             } else {

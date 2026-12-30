@@ -1,0 +1,26 @@
+import groovy.json.JsonOutput
+import java.nio.file.Files
+
+// GapPortalRenderer draws the original 32x64 sprite as two double-sided billboards.
+// Use one flat, tintable item model for both layers. The display controls rotation and scale.
+def sprite = rootProject.file('common/src/main/resources/assets/reverie_dreams/textures/entity/gap_portal.png')
+tasks.named('prepareCraftEnginePack', Sync) {
+    inputs.files(sprite, project.file('gradle/gap-portal.gradle'))
+    doLast {
+        def assets = new File(destinationDir, 'resourcepack/assets/reverie_dreams')
+        def output = { String path ->
+            def file = new File(assets, path)
+            if (file.exists()) throw new GradleException("Duplicate gap portal resource: $path")
+            file.parentFile.mkdirs()
+            file
+        }
+        Files.copy(sprite.toPath(), output('textures/item/gap_portal.png').toPath())
+        def face = [texture: '#portal', uv: [0, 0, 16, 16], tintindex: 0]
+        def model = [ambientocclusion: false, textures: [portal: 'reverie_dreams:item/gap_portal', particle: '#portal'],
+                     elements: [[from: [0, 0, 8], to: [16, 16, 8], shade: false, faces: [north: face, south: face]]]]
+        def item = [model: [type: 'minecraft:model', model: 'reverie_dreams:item/gap_portal',
+                            tints: [[type: 'minecraft:dye', default: 16777215]]]]
+        output('models/item/gap_portal.json').setText(JsonOutput.toJson(model) + '\n', 'UTF-8')
+        output('items/gap_portal.json').setText(JsonOutput.toJson(item) + '\n', 'UTF-8')
+    }
+}

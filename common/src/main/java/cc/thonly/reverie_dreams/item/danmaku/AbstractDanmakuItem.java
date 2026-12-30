@@ -68,7 +68,7 @@ public abstract class AbstractDanmakuItem extends Item implements IDanmakuItem {
                 return InteractionResult.FAIL;
             }
             int cooldownTicks = this instanceof DanmakuItem danmakuItem && danmakuItem.type() != null
-                    ? Math.max(1, danmakuItem.type().getCooldownTicks())
+                    ? danmakuItem.cooldownTicks(itemStack)
                     : 10;
             cooldownManager.addCooldown(itemStack, cooldownTicks);
             DanmakuVolleyBudget.begin(DanmakuVolleyBudget.MAX_BULLETS_PER_USE);

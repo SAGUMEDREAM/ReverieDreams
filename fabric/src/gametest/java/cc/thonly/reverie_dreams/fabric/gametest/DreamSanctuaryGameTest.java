@@ -15,6 +15,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Relative;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -66,8 +68,9 @@ public final class DreamSanctuaryGameTest {
         h.assertTrue(DreamChestLoot.SANCTUARY.equals(chest.getLootTable()),"generated main chest carries the correct table marker");
         var first = h.makeMockServerPlayerInLevel();
         var later = h.makeMockServerPlayerInLevel();
+        var quick = h.makeMockServerPlayerInLevel();
         try {
-            for (var player : new ServerPlayer[]{first, later}) {
+            for (var player : new ServerPlayer[]{first, later, quick}) {
                 var stand = pos.relative(dream.getBlockState(pos).getValue(net.minecraft.world.level.block.ChestBlock.FACING));
                 player.teleportTo(dream, stand.getX() + .5, stand.getY(), stand.getZ() + .5,
                         EnumSet.noneOf(Relative.class), 0, 0, true);
@@ -83,21 +86,41 @@ public final class DreamSanctuaryGameTest {
             h.assertTrue(restored!=null && restored.getLootTable()==null && count(restored)==1,"real container serialization preserves contents and spent loot marker");
             later.setShiftKeyDown(true);
             h.assertTrue(!claim(later, pos), "no personal copy while the shared knot is still there");
-            for (int slot = 0; slot < chest.getContainerSize(); slot++) {
-                if (chest.getItem(slot).is(RDItems.DREAM_STEP.asItem())) chest.removeItem(slot, 1);
-            }
-            first.setShiftKeyDown(true);
-            h.assertTrue(!claim(first, pos), "first opener cannot claim an extra knot after moving the original");
             later.setShiftKeyDown(false);
-            h.assertTrue(!claim(later, pos), "ordinary interaction leaves the shared chest accessible");
+            int slot = 0;
+            while (slot < chest.getContainerSize() && !chest.getItem(slot).is(RDItems.DREAM_STEP.asItem())) slot++;
+            var normal = ChestMenu.threeRows(1, later.getInventory(), chest);
+            try {
+                normal.clicked(slot, 0, ContainerInput.PICKUP, later);
+                h.assertTrue(normal.getCarried().is(RDItems.DREAM_STEP.asItem()) && count(chest) == 0,
+                        "a different visitor takes the first knot with a normal click");
+                normal.clicked(slot, 0, ContainerInput.PICKUP, later);
+                h.assertTrue(normal.getCarried().isEmpty() && count(chest) == 1, "the visitor leaves it for a friend");
+            } finally {
+                normal.removed(later);
+            }
+            var fast = ChestMenu.threeRows(2, quick.getInventory(), chest);
+            try {
+                fast.clicked(slot, 0, ContainerInput.QUICK_MOVE, quick);
+                h.assertTrue(count(chest) == 0 && quick.getInventory().contains(s -> s.is(RDItems.DREAM_STEP.asItem())),
+                        "shift-click moves the actual shared item into the friend's inventory");
+            } finally {
+                fast.removed(quick);
+            }
+            quick.getInventory().clearContent();
+            quick.setShiftKeyDown(true);
             later.setShiftKeyDown(true);
-            h.assertTrue(claim(later, pos) && later.getInventory().contains(s -> s.is(RDItems.DREAM_STEP.asItem()))
-                    && count(chest) == 0, "a later player can claim one personal knot without refilling the chest");
-            later.getInventory().clearContent();
-            h.assertTrue(!claim(later, pos), "discarding a personal knot cannot reset the claim");
+            h.assertTrue(!claim(later, pos) && !claim(quick, pos), "neither actual taker gets a replacement after giving it away");
+            h.assertTrue(!claim(first, pos), "ordinary interaction leaves the shared chest accessible");
+            first.setShiftKeyDown(true);
+            h.assertTrue(claim(first, pos) && first.getInventory().contains(s -> s.is(RDItems.DREAM_STEP.asItem()))
+                    && count(chest) == 0, "merely opening the chest never spends the personal claim");
+            first.getInventory().clearContent();
+            h.assertTrue(!claim(first, pos), "discarding a personal knot cannot reset the claim");
         } finally {
             dream.getServer().getPlayerList().remove(first);
             dream.getServer().getPlayerList().remove(later);
+            dream.getServer().getPlayerList().remove(quick);
         }
         h.succeed();
     }

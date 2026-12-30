@@ -196,8 +196,8 @@ public interface ConfigLang {
         builder.add("text.autoconfig.reverie_dreams.option.enableYouseiSpawn.@Tooltip", "启用后，允许妖精自然生成。");
         builder.add("text.autoconfig.reverie_dreams.option.enableGensokyoNpcs", "显示幻想乡固定 NPC");
         builder.add("text.autoconfig.reverie_dreams.option.enableGensokyoNpcs.@Tooltip", "由服务端控制固定驻点 NPC 的出现。关闭后移除实体，保留驻点和玩家数据；重新开启后恢复。");
-        builder.add("text.autoconfig.reverie_dreams.option.enableGhostSpawn", "启用缺觉幽灵");
-        builder.add("text.autoconfig.reverie_dreams.option.enableGhostSpawn.@Tooltip", "允许主世界长时间不睡觉的玩家遇到幽灵。");
+        // builder.add("text.autoconfig.reverie_dreams.option.enableGhostSpawn", "启用缺觉幽灵");
+        // builder.add("text.autoconfig.reverie_dreams.option.enableGhostSpawn.@Tooltip", "允许主世界长时间不睡觉的玩家遇到幽灵。");
         builder.add("text.autoconfig.reverie_dreams.option.enableAIReplacesGeneralChat", "使用 AI 对话替代普通对话");
         builder.add("text.autoconfig.reverie_dreams.option.enableAIReplacesGeneralChat.@Tooltip", "启用后，NPC 的普通对话将由 AI 对话替代。");
         builder.add("text.autoconfig.reverie_dreams.option.apiUrl", "AI 对话 API 地址");

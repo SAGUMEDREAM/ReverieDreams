@@ -1,0 +1,18 @@
+{
+  "models": [
+    "assets/reverie_dreams/models/item/herbal_salve.json",
+    "assets/reverie_dreams/models/item/antidote_powder.json",
+    "assets/reverie_dreams/models/item/clarity_pill.json",
+    "assets/reverie_dreams/models/item/warming_medicine.json",
+    "assets/reverie_dreams/models/item/cooling_salve.json",
+    "assets/reverie_dreams/models/item/diving_pill.json"
+  ],
+  "textures": [
+    "assets/reverie_dreams/textures/item/herbal_salve.png",
+    "assets/reverie_dreams/textures/item/antidote_powder.png",
+    "assets/reverie_dreams/textures/item/clarity_pill.png",
+    "assets/reverie_dreams/textures/item/warming_medicine.png",
+    "assets/reverie_dreams/textures/item/cooling_salve.png",
+    "assets/reverie_dreams/textures/item/diving_pill.png"
+  ]
+}

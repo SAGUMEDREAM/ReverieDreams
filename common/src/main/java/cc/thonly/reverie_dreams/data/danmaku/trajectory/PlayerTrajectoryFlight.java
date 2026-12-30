@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.data.danmaku.trajectory;
 
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuMath;
+import cc.thonly.reverie_dreams.component.DanmakuUpgrades;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.DanmakuMotion;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.entity.misc.BaseDanmakuEntity;
@@ -176,7 +177,7 @@ public final class PlayerTrajectoryFlight {
                 if (projectile.tickCount >= SPLIT_TICK) {
                     // Both children continue with the parent's reduced damage and have no split state.
                     for (int yaw : new int[]{-18, 18}) {
-                        Vec3 heading = this.aim.direction(yaw);
+                        Vec3 heading = this.aim.direction(yaw * DanmakuUpgrades.of(projectile.getItemStack()).spreadFactor());
                         launchChild(projectile, level, heading);
                     }
                     projectile.discard();
@@ -270,9 +271,13 @@ public final class PlayerTrajectoryFlight {
         level.sendParticles(ParticleTypes.END_ROD, source.x, source.y + 0.16, source.z, 2, 0.25, 0.1, 0.25, 0.01);
         LivingEntity target = selectEnemy(level, owner, source, this.aim.forward(), 2.75, 180, false);
         if (target != null) {
-            var childFlight = new PlayerTrajectoryFlight(PlayerTrajectoryType.PROXIMITY_SEED, this.aim);
-            childFlight.seedChild = true;
-            launchChild(projectile, level, target.getBoundingBox().getCenter().subtract(source).normalize(), childFlight);
+            var ranks = DanmakuUpgrades.of(projectile.getItemStack());
+            Vec3 direction = target.getBoundingBox().getCenter().subtract(source).normalize();
+            for (int lane = 0; lane <= ranks.split(); lane++) {
+                var childFlight = new PlayerTrajectoryFlight(PlayerTrajectoryType.PROXIMITY_SEED, this.aim);
+                childFlight.seedChild = true;
+                launchChild(projectile, level, direction.yRot((float) -Math.toRadians(ranks.yawOffset(lane))), childFlight);
+            }
             projectile.discard();
         }
     }

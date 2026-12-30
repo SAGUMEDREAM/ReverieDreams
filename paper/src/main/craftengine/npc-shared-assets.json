@@ -1,10 +1,12 @@
 {
   "models": [
+    "assets/reverie_dreams/models/item/custom_skin_selector.json",
     "assets/reverie_dreams/models/item/role_archive.json",
     "assets/reverie_dreams/models/item/role_card.json",
     "assets/reverie_dreams/models/item/soul_card.json"
   ],
   "textures": [
+    "assets/reverie_dreams/textures/item/custom_skin_selector.png",
     "assets/reverie_dreams/textures/item/role_archive.png",
     "assets/reverie_dreams/textures/item/role_card.png",
     "assets/reverie_dreams/textures/item/soul_card.png"

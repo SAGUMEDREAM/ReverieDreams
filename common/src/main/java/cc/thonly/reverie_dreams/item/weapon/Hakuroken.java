@@ -60,6 +60,7 @@ public class Hakuroken extends SwordItem implements YoumuSwordUsing {
     public float getAttackDamageBonus(Entity target, float damage, DamageSource source) {
         if (!(target instanceof LivingEntity living))
             return 0;
-        return YoumuSwordCombat.ordinaryGhost(living) ? 40 : YoumuSwordCombat.spirit(living) ? 2 : 0;
+        // return YoumuSwordCombat.ordinaryGhost(living) ? 40 : YoumuSwordCombat.spirit(living) ? 2 : 0;
+        return YoumuSwordCombat.spirit(living) ? 2 : 0;
     }
 }

@@ -66,6 +66,7 @@ public class ChestLootTableProvider extends SimpleFabricLootTableSubProvider {
         IceAndCuriosLoot.generate(output, registries);
         ShinreibyouLoot.generate(output, registries);
         MyourenTempleLoot.generate(output, registries);
+        PalanquinShipLoot.generate(output, registries);
         MoriyaShrineLoot.generateLoot(output, registries);
         cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletChestLoot.generate(output,registries);
         ShrineSupplyLoot.generate(output, registries);
@@ -74,6 +75,7 @@ public class ChestLootTableProvider extends SimpleFabricLootTableSubProvider {
         MoonSettlementLoot.generate(output, registries);
         LunarCapitalLoot.generate(output, registries);
         MoonInstituteLoot.generate(output, registries);
+        LunarFieldLoot.generate(output);
         VillageDailyLoot.generate(output);
         HumanVillageLoot.generate(output, registries);
     }

@@ -1,4 +1,5 @@
 {
+  "block.reverie_dreams.paddy_field": "水田",
   "item.reverie_dreams.chill_seeds": "辣椒種子",
   "item.reverie_dreams.cucumber_seeds": "黃瓜種子",
   "item.reverie_dreams.grape_seeds": "葡萄種子",
@@ -10,6 +11,7 @@
   "item.reverie_dreams.sweet_potato_seeds": "紅薯種子",
   "item.reverie_dreams.broccoli_seeds": "西蘭花種子",
   "item.reverie_dreams.soy_beans_seeds": "黃豆種子",
+  "item.reverie_dreams.rice_seeds": "水稻種子",
   "block.reverie_dreams.chill": "辣椒種子",
   "block.reverie_dreams.cucumber": "黃瓜種子",
   "block.reverie_dreams.grape": "葡萄種子",
@@ -21,5 +23,5 @@
   "block.reverie_dreams.sweet_potato": "紅薯種子",
   "block.reverie_dreams.broccoli": "西蘭花種子",
   "block.reverie_dreams.soy_beans": "黃豆種子",
-  "block.reverie_dreams.paddy_field": "水田"
+  "block.reverie_dreams.rice": "水稻"
 }

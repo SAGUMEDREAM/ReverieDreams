@@ -1,0 +1,39 @@
+{
+  "actors_version": 1,
+  "content_sha256": "fc4b9439486418859fa3c28f1eb1e71c14b7e26303a66986666cb5419781d564",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "entrance",
+      "pos": [
+        8,
+        1,
+        12
+      ]
+    },
+    {
+      "id": "appraisal",
+      "pos": [
+        8,
+        1,
+        6
+      ]
+    },
+    {
+      "id": "buyer",
+      "pos": [
+        15,
+        1,
+        10
+      ]
+    }
+  ],
+  "size": [
+    17,
+    14,
+    13
+  ],
+  "source_sha256": "90201c0de6c810f8d75a2007423344d1711b121c88f03f6edbac3e3e2f2f6e3a",
+  "template_sha256": "fc4b9439486418859fa3c28f1eb1e71c14b7e26303a66986666cb5419781d564",
+  "version": 1
+}

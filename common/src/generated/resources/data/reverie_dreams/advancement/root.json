@@ -1,4 +1,5 @@
 {
+  "parent": "reverie_dreams:journey",
   "criteria": {
     "get_item": {
       "conditions": {
@@ -12,7 +13,6 @@
     }
   },
   "display": {
-    "background": "minecraft:gui/advancements/backgrounds/stone",
     "description": {
       "extra": [
         {
@@ -22,7 +22,7 @@
       "text": ""
     },
     "icon": {
-      "id": "reverie_dreams:icon"
+      "id": "reverie_dreams:guidebook"
     },
     "title": {
       "extra": [

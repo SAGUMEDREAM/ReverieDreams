@@ -37,7 +37,8 @@ jobs:
             fabric/build/test-results/gameTest/*.xml
           if-no-files-found: error
 
-      - name: build all modules
+      # Root and standalone settings exclude Paper on GitHub Actions.
+      - name: build Fabric, NeoForge and Polymer
         run: ./gradlew :fabric:build :neoforge:build :polymer:build
 
       - name: upload artifacts

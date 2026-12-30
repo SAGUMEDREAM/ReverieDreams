@@ -1,0 +1,47 @@
+{
+  "actors_version": 1,
+  "content_sha256": "6b4e5c0cd4c21ccdbde01b5aefa343373d1733259cc3096ecb104e3faa74656f",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "entrance",
+      "pos": [
+        15,
+        1,
+        22
+      ]
+    },
+    {
+      "id": "reward_0",
+      "pos": [
+        4,
+        1,
+        6
+      ]
+    },
+    {
+      "id": "drum",
+      "pos": [
+        11,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "bonfire",
+      "pos": [
+        11,
+        2,
+        11
+      ]
+    }
+  ],
+  "size": [
+    23,
+    16,
+    26
+  ],
+  "source_sha256": "5fe62f657d36aabfe27f74cf0b9daf232726631043e3f634a55632014d38cf21",
+  "template_sha256": "6b4e5c0cd4c21ccdbde01b5aefa343373d1733259cc3096ecb104e3faa74656f",
+  "version": 1
+}

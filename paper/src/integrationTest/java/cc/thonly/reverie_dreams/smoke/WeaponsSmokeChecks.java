@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.smoke;
 
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuModule;
+import cc.thonly.reverie_dreams.paper.danmaku.ShotEffect;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuRules;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuService;
 import cc.thonly.reverie_dreams.paper.specialweapons.LunarWeaponType;
@@ -31,12 +32,13 @@ import java.util.function.BiConsumer;
 
 final class WeaponsSmokeChecks {
     private static UUID caster;
+    private static Sheep knifeTarget;
     private WeaponsSmokeChecks() { }
     static void verify(BiConsumer<Boolean,String> check, World world, boolean restart) {
         var module=SpecialWeaponsModule.service();var magazines=module.magazines();var guns=module.guns();
-        var inventory=Bukkit.createInventory(null,9);var weapon=module.create("weapon_of_the_moon");
-        magazines.setRounds(weapon,7);var magazine=module.create("magazine");
-        check.accept(magazines.rounds(magazine)==30,"legacy magazine is created at full type-one capacity");
+        var inventory=Bukkit.createInventory(null,9);var weapon=module.create("lunar_type_1_rifle");
+        magazines.setRounds(weapon,7);var magazine=module.create("lunar_type_1_magazine");
+        check.accept(magazines.rounds(magazine)==30,"numbered magazine is created at full type-one capacity");
         magazines.setRounds(magazine,11);
         inventory.setItem(0,weapon);inventory.setItem(1,magazine);
         var load=magazines.reload(inventory,0,1,false);
@@ -47,7 +49,7 @@ final class WeaponsSmokeChecks {
                 "real inventory magazine reload loads new rounds and returns the old rounds as one fresh magazine");
         var roundTrip=ItemStack.deserializeBytes(inventory.getItem(0).serializeAsBytes());
         check.accept(magazines.rounds(roundTrip)==11,"weapon rounds survive native item serialization");
-        inventory.setItem(1,module.create("magazine"));magazines.setRounds(roundTrip,30);inventory.setItem(0,roundTrip);
+        inventory.setItem(1,module.create("lunar_type_1_magazine"));magazines.setRounds(roundTrip,30);inventory.setItem(0,roundTrip);
         check.accept(magazines.reload(inventory,0,1,false).status()==MagazineService.Status.FULL && inventory.getItem(1)!=null,
                 "full weapon cannot consume a spare magazine");
         var pistol=module.create("lunar_type_2_pistol");magazines.setRounds(pistol,0);inventory.setItem(0,pistol);
@@ -57,8 +59,8 @@ final class WeaponsSmokeChecks {
         inventory.setItem(1,module.create("lunar_type_2_magazine"));
         var creative=magazines.reload(inventory,0,1,true);
         check.accept(creative.status()==MagazineService.Status.RELOADED && creative.consumed()==0 && creative.returnedRounds()==0
-                        && magazines.rounds(inventory.getItem(0))==12 && inventory.getItem(1)!=null
-                        && magazines.rounds(inventory.getItem(1))==12,
+                        && magazines.rounds(inventory.getItem(0))==15 && inventory.getItem(1)!=null
+                        && magazines.rounds(inventory.getItem(1))==15,
                 "creative reload keeps the source magazine and returns no old-round magazine");
         for(var type:LunarWeaponType.values()) {
             var preparedType=guns.prepare(module.create(type.itemPath()));
@@ -77,7 +79,7 @@ final class WeaponsSmokeChecks {
         var prepared=guns.prepare(rifle);
         var group=prepared.getData(DataComponentTypes.USE_COOLDOWN);
         check.accept(group!=null&&group.cooldownGroup()!=null&&group.cooldownGroup().value().startsWith("lunar_weapon/")
-                        && Math.abs(group.seconds()-.1f)<.0001f,
+                        && Math.abs(group.seconds()-.15f)<.0001f,
                 "first preparation replaces the static CE group with a per-stack source cooldown group");
         var damaged=module.create("sunflower");damaged.setData(DataComponentTypes.DAMAGE,64);
         var repair=module.repairs().preview(damaged,CraftEngineItems.byId("reverie_dreams:power_block").buildBukkitItem().asQuantity(3));
@@ -119,7 +121,7 @@ final class WeaponsSmokeChecks {
                     "type uses source damage, speed, hitbox, lifetime and bullet visual: "+type.itemPath());
             for(var extra:fired)bullets.cancel(extra.bullet());
         }
-        guns.trumpet(actor,new Random(23));guns.sunflower(actor,null,new Random(24));
+        guns.sunflower(actor,null,new Random(24));
         if(restart) {
             var saved=YamlConfiguration.loadConfiguration(Path.of("probe-fixture.yml").toFile());
             UUID id=UUID.fromString(saved.getString("explicit_resume"));
@@ -143,6 +145,15 @@ final class WeaponsSmokeChecks {
                             && lunarData.getAsJsonObject("launch_spec").get("velocity_facing").getAsBoolean(),
                     "lunar projectile lifetime, velocity facing and registered visual survive restart");
             bullets.cancel(lunarId);
+            knifeTarget = (Sheep) Bukkit.getEntity(UUID.fromString(saved.getString("knife_target")));
+            var knifeIds = saved.getStringList("knife_volley").stream().map(UUID::fromString).toList();
+            var restoredKnives = bullets.snapshots().stream().filter(s -> knifeIds.contains(s.id())).toList();
+            check.accept(knifeTarget != null && restoredKnives.size() == 2 && knifeTarget.getHealth() == 8,
+                    "Knife volley and its target restored from the same unloaded chunk");
+            knifeTarget.setMaximumNoDamageTicks(0);
+            knifeTarget.setNoDamageTicks(0);
+            check.accept(knifeTarget.teleport(restoredKnives.getFirst().position().clone().subtract(0, .5, 0)),
+                    "Knife volley target moved into the two remaining shots");
         }
     }
     private static boolean loreHas(ItemStack item,String key,String firstArgument){
@@ -155,15 +166,18 @@ final class WeaponsSmokeChecks {
     static void complete(BiConsumer<Boolean,String> check) {
         var guns=SpecialWeaponsModule.service().guns();
         var shots=guns.recentShots().stream().filter(shot->shot.caster().equals(caster)).toList();
-        var trumpet=shots.stream().filter(shot->shot.weapon().equals("trumpet_gun")).toList();
         var flower=shots.stream().filter(shot->shot.weapon().equals("sunflower")).toList();
-        check.accept(trumpet.size()==3 && flower.size()==15 && guns.bursts().stream().noneMatch(burst->burst.caster().equals(caster)),
-                "trumpet completes three delayed shots and sunflower completes three five-shot fans");
-        check.accept(trumpet.stream().allMatch(shot->Math.abs(shot.spec().initialSpeed()-1.1f)<.0001
-                        && shot.spec().properties().speed()==2.3f && shot.spec().forwardOffset()==1.5f)
-                        && flower.stream().allMatch(shot->shot.spec().initialSpeed()==1 && shot.spec().properties().speed()==1.8f
+        check.accept(flower.size()==15 && guns.bursts().stream().noneMatch(burst->burst.caster().equals(caster)),
+                "sunflower completes three five-shot fans");
+        check.accept(flower.stream().allMatch(shot->shot.spec().initialSpeed()==1 && shot.spec().properties().speed()==1.8f
                         && shot.spec().properties().damage()==3.5f && shot.spec().properties().collisionScale()==2.5f),
-                "source post-spawn speed metadata does not replace actual trumpet/sunflower initial velocity");
+                "source post-spawn speed metadata does not replace actual sunflower initial velocity");
+        if (knifeTarget != null) {
+            check.accept(knifeTarget.getHealth() == 6, "Knife volley preserves the first hit and shares its cap after restart, hp="
+                    + knifeTarget.getHealth());
+            knifeTarget.remove();
+            knifeTarget = null;
+        }
         var entity=Bukkit.getEntity(caster);if(entity!=null)entity.remove();
     }
     static void prepareResume(World world,YamlConfiguration saved) {
@@ -176,5 +190,22 @@ final class WeaponsSmokeChecks {
         var visual=CraftEngineItems.byId("reverie_dreams:lunar_bullet_standard").buildBukkitItem();
         var lunarId=DanmakuModule.service().launchOne(null,visual,new Location(world,514.5,220,14.5),0,0,lunarSpec);
         saved.set("lunar_resume",Objects.requireNonNull(lunarId).toString());
+        var subject = world.spawn(new Location(world, 519.5, 224, 6.5), Sheep.class, sheep -> {
+            sheep.setAI(false);
+            sheep.setGravity(false);
+            sheep.setRemoveWhenFarAway(false);
+        });
+        saved.set("knife_target", subject.getUniqueId().toString());
+        var group = ShotEffect.knives();
+        group.hit(subject); // Model a prior successful hit without changing the saved target's baseline health.
+        var blade = CraftEngineItems.byId("reverie_dreams:holder/knife_display").buildBukkitItem();
+        var slow = new DanmakuService.LaunchSpec(properties.withDamage(2), .01f, 0, 0, false);
+        var pair = new java.util.ArrayList<String>();
+        for (int i = 0; i < 2; i++) {
+            var knifeId = DanmakuModule.service().launchOne(null, blade, new Location(world, 519.5, 224.5, 10.5),
+                    0, 0, slow, group);
+            pair.add(Objects.requireNonNull(knifeId).toString());
+        }
+        saved.set("knife_volley", pair);
     }
 }

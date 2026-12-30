@@ -1,0 +1,9 @@
+{
+  "trinkets.slot.chest.cape": "マント",
+  "item.reverie_dreams.hakurei_ribbon": "博麗のリボン",
+  "item.reverie_dreams.hakurei_ribbon.description": "ロック中に空中でジャンプ長押しで飛行、スニークで緩降下。霊力を毎秒15消費、着地まで計3秒。落下に注意。",
+  "item.reverie_dreams.tengu_charm": "天狗の羽結び",
+  "item.reverie_dreams.tengu_charm.description": "空中で2回ダッシュ可能。クールタイムは1.5秒。",
+  "item.reverie_dreams.graze_bell": "グレイズの鈴",
+  "item.reverie_dreams.graze_bell.description": "ロック中のグレイズで霊力4、精密ダッシュでさらに15回復。"
+}

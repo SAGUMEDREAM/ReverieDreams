@@ -186,6 +186,14 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
         return false;
     }
 
+    /** Query a single transformed footprint without rebuilding the entire catalogue's bounds. */
+    public Optional<BoundingBox> boundsInColumn(Identifier anchorId, int x, int z) {
+        for (Plan plan : chunkPlans.at(x >> 4, z >> 4))
+            if (plan.anchor.id().equals(anchorId) && plan.bounds.intersects(x, z, x, z))
+                return Optional.of(plan.bounds);
+        return Optional.empty();
+    }
+
     public boolean humanResidenceAt(BlockPos pos) {
         return humanResidence(pos).isPresent();
     }

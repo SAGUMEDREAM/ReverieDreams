@@ -87,6 +87,21 @@ final class NPCAiSmokeChecks {
         planting[23] = item("reverie_dreams:chill_seeds"); planting[23].setAmount(2); service.storeInventory(id, owner, planting);
         check.accept(ai.farmOnce(id, owner, crop) && FarmingModule.age(crop) == 0 && service.getInventory(id, owner)[23].getAmount() == 1,
                 "NPC planting spends exactly one held custom seed");
+        CraftEngineBlocks.remove(crop, null, false, false, true);
+        planting[22] = item("reverie_dreams:rice_seeds");
+        planting[23] = new ItemStack(Material.SHIELD);
+        service.storeInventory(id, owner, planting);
+        check.accept(ai.farmOnce(id, owner, crop) && "reverie_dreams:rice".equals(FarmingModule.inspect(crop).id())
+                        && FarmingModule.age(crop) == 0 && service.getInventory(id, owner)[22].isEmpty(),
+                "NPC plants one rice seed from the main hand on paddy");
+        FarmingModule.advance(crop, 4);
+        check.accept(ai.farmOnce(id, owner, crop) && FarmingModule.age(crop) == 0,
+                "NPC harvests a ripe rice crop and replants");
+        var rice = service.getInventory(id, owner);
+        int yield = count(rice, "reverie_dreams:ingredient/rice");
+        int remaining = count(rice, "reverie_dreams:rice_seeds");
+        check.accept(yield >= 1 && yield <= 3 && remaining >= 1 && remaining <= 2 && rice[23].getType() == Material.SHIELD,
+                "NPC collects rice and only leftover seeds after replanting");
         CraftEngineBlocks.remove(crop, null, false, false, true); CraftEngineBlocks.remove(soil, null, false, false, true);
         soil.setType(Material.STONE, false); service.storeInventory(id, owner, original); service.stay(id, owner);
         var carrier = Bukkit.getEntity(id);

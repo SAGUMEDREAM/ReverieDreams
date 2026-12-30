@@ -1,0 +1,102 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import javax.imageio.ImageIO
+import java.nio.file.Files
+
+// Project the Mod's original geometry for Paper. Keep one editable source.
+def manifest = file('src/main/craftengine/wearables-shared-assets.json')
+def drawings = rootProject.file('common/src/main/resources/assets/reverie_dreams')
+def sources = new JsonSlurper().parse(manifest).wearables.collect { id, entry ->
+    if (!(id ==~ /[a-z0-9_]+/) || !(entry.slot in ['wings', 'horns', 'tails'])) {
+        throw new GradleException("Invalid wardrobe reference $id")
+    }
+    def type = entry.slot == 'wings' ? 'wing' : 'adornment'
+    [id: id, geometry: new File(drawings, "${type}_models/${id}.geo.json"),
+     png: new File(drawings, "textures/entity/$type/${id}.png")]
+}
+
+tasks.named('processResources') {
+    from(manifest) { into 'migration' }
+    from(sources.collect { it.geometry }) {
+        into 'migration/wearables'
+        duplicatesStrategy = DuplicatesStrategy.FAIL
+    }
+}
+
+// Match WearableGeometry.addCubes and ModelPart.Cube in 26.1.2. Each bone
+// occupies one display. Its pivot is the item centre with Y pointing down.
+// The renderer applies the player's body frame and bone animation at runtime.
+def element = { cube, bone, width, height ->
+    if (cube.keySet() - ['origin', 'size', 'rotation', 'uv', 'pivot'] ||
+            !(cube.uv instanceof List) || cube.uv.size() != 2 || cube.size.size() != 3 ||
+            cube.size.any { it <= 0 || it.intValue() != it }) {
+        throw new GradleException("Unsupported wearable box in $bone.name")
+    }
+    def local = { p -> [8 + p[0] - bone.pivot[0], 8 - p[1] + bone.pivot[1], 8 + p[2] - bone.pivot[2]] }
+    def (x, y, z) = cube.size
+    def (u, v) = cube.uv
+    def from = local(cube.origin)
+    from[1] -= y
+    def to = [from[0] + x, from[1] + y, from[2] + z]
+    if ((from + to).any { it < -16 || it > 32 }) throw new GradleException("Out of range: $bone.name")
+    def face = { u0, v0, u1, v1 ->
+        if ([u0, u1].any { it < 0 || it > width } || [v0, v1].any { it < 0 || it > height }) {
+            throw new GradleException("Invalid UV in $bone.name")
+        }
+        [texture: '#body', uv: [u0 * 16 / width, v0 * 16 / height, u1 * 16 / width, v1 * 16 / height]]
+    }
+    def a = u + z, b = a + x, c = b + z, d = c + x
+    def top = v + z, bottom = top + y
+    // Side faces traverse both U and V in reverse in the item face vertex order.
+    def result = [from: from, to: to, faces: [
+            down: face(a, v, b, top), up: face(b, top, b + x, v),
+            west: face(a, bottom, u, top), north: face(b, bottom, a, top),
+            east: face(c, bottom, b, top), south: face(d, bottom, c, top)]]
+    if (cube.rotation) {
+        def axes = (0..2).findAll { cube.rotation[it] != 0 }
+        if (axes.size() != 1) throw new GradleException("Unexpected rotation on $bone.name")
+        int axis = axes.first()
+        result.rotation = [origin: local(cube.pivot ?: bone.pivot), axis: ['x', 'y', 'z'][axis],
+                           angle: cube.rotation[axis], rescale: false]
+    }
+    return result
+}
+
+tasks.named('prepareCraftEnginePack', Sync) {
+    inputs.files(sources.collectMany { [it.geometry, it.png] })
+    inputs.file(project.file('gradle/wearable-models.gradle'))
+    doLast {
+        def assets = new File(destinationDir, 'resourcepack/assets/reverie_dreams')
+        def output = { String name ->
+            def target = new File(assets, name)
+            if (target.exists()) throw new GradleException("Duplicate wearable projection: $name")
+            target.parentFile.mkdirs()
+            target
+        }
+        sources.each { input ->
+            def definitions = new JsonSlurper().parse(input.geometry)['minecraft:geometry']
+            if (definitions.size() != 1) throw new GradleException("Expected one geometry for $input.id")
+            def shape = definitions.first(), desc = shape.description
+            def image = ImageIO.read(input.png)
+            if (!image || image.width != desc.texture_width || image.height != desc.texture_height) {
+                throw new GradleException("Mismatched wardrobe texture for $input.id")
+            }
+            String sprite = "item/worn/$input.id"
+            Files.copy(input.png.toPath(), output("textures/${sprite}.png").toPath())
+            def seen = new LinkedHashSet()
+            shape.bones.each { bone ->
+                if (!(bone.name ==~ /[a-z0-9_]+/) || bone.parent && !seen.contains(bone.parent)
+                        || !seen.add(bone.name) || !bone.cubes || bone.rotation || bone.mirror) {
+                    throw new GradleException("Invalid $input.id skeleton at $bone.name")
+                }
+                def label = "worn/$input.id/$bone.name"
+                def model = [ambientocclusion: false,
+                             textures: [body: "reverie_dreams:$sprite", particle: '#body'],
+                             elements: bone.cubes.collect { element(it, bone, image.width, image.height) }]
+                output("models/item/${label}.json").setText(JsonOutput.toJson(model) + '\n', 'UTF-8')
+                def definition = [model: [type: 'minecraft:model', model: "reverie_dreams:item/$label"]]
+                output("items/${label}.json").setText(JsonOutput.toJson(definition) + '\n', 'UTF-8')
+            }
+        }
+    }
+}

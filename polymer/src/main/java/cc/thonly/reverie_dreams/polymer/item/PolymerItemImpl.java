@@ -4,8 +4,10 @@ import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.item.base.IDanmakuItem;
 import cc.thonly.reverie_dreams.item.danmaku.SpellcardArt;
 import cc.thonly.reverie_dreams.item.danmaku.SpellcardItem;
+import cc.thonly.reverie_dreams.item.prop.DreamSpoolItem;
 import cc.thonly.reverie_dreams.item.prop.GensokyoCompassItem;
 import cc.thonly.reverie_dreams.item.prop.Knife;
+import cc.thonly.reverie_dreams.item.prop.WashiKiteItem;
 import cc.thonly.reverie_dreams.item.weapon.TrumpetGun;
 import cc.thonly.reverie_dreams.item.weapon.WeaponOfTheMoon;
 import cc.thonly.reverie_dreams.item.weapon.YoumuSwordUsing;
@@ -101,7 +103,8 @@ public class PolymerItemImpl implements PolymerItem, PolymerClientDecoded {
             out.set(DataComponents.CONSUMABLE, new Consumable(3600, weapon.getUseAnimation(stack),
                     Holder.direct(SoundEvents.EMPTY), false, List.of()));
         }
-        if (this.item instanceof YoumuSwordUsing) {
+        // Keep the use key held until the server finishes the action or the player releases it.
+        if (this.item instanceof YoumuSwordUsing || this.item instanceof WashiKiteItem || this.item instanceof DreamSpoolItem) {
             out.set(DataComponents.CONSUMABLE, new Consumable(3600, this.item.getUseAnimation(stack),
                     Holder.direct(SoundEvents.EMPTY), false, List.of()));
         }

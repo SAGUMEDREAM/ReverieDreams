@@ -1,0 +1,17 @@
+{
+  "item.reverie_dreams.herbal_salve": "Herbal Salve",
+  "tooltip.reverie_dreams.herbal_salve": "Apply for 2s to recover 2 hearts over 8s at any hunger level. Does not stack.",
+  "item.reverie_dreams.antidote_powder": "Antidote Powder",
+  "tooltip.reverie_dreams.antidote_powder": "Use for 2s to cure poison and block it for 15s. Other effects remain.",
+  "item.reverie_dreams.clarity_pill": "Clarity Pill",
+  "tooltip.reverie_dreams.clarity_pill": "Use for 2s to clear blindness, darkness and nausea. Other effects remain.",
+  "item.reverie_dreams.warming_medicine": "Warming Medicine",
+  "tooltip.reverie_dreams.warming_medicine": "Use for 2s to thaw and prevent freezing for 3 minutes.",
+  "item.reverie_dreams.cooling_salve": "Cooling Salve",
+  "tooltip.reverie_dreams.cooling_salve": "Apply for 2s to extinguish. Limits burning to 2s for 1 minute. Fire and lava still hurt.",
+  "item.reverie_dreams.diving_pill": "Diving Pill",
+  "tooltip.reverie_dreams.diving_pill": "Use for 2s to halve air consumption for 2 minutes. You can still drown.",
+  "message.reverie_dreams.medicine.full_health": "Already at full health.",
+  "message.reverie_dreams.medicine.already_healing": "Already recovering from the salve.",
+  "message.reverie_dreams.medicine.clear_senses": "Your senses are clear."
+}

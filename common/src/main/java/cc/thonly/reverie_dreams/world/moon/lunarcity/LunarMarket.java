@@ -113,6 +113,7 @@ public final class LunarMarket {
         if (pos != null && seller.level() instanceof ServerLevel level
                 && level.getChunkSource().getGenerator() instanceof MoonChunkGenerator moon && moon.lunarCoast() != null) {
             var site = moon.lunarCoast();
+            if (!LunarWatch.contains(site, pos.getX(), pos.getZ())) return Stall.WORKSHOP;
             return shopAt(site.localX(pos.getX(), pos.getZ()), site.localZ(pos.getX(), pos.getZ()));
         }
         return Stall.SWEETS;

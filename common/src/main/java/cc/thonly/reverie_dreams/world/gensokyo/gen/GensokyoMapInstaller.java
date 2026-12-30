@@ -309,6 +309,7 @@ public final class GensokyoMapInstaller {
                 generator.authoredStructures(level).tickAdventure();
                 generator.authoredStructures(level).tickLivestock();
                 generator.authoredStructures(level).tickTenguSettlementResidents();
+                MoonbowMarket.tick(level);
             } catch (Exception error) {
                 LOGGER.error("Could not finalize fixed structure decoration", error);
             }

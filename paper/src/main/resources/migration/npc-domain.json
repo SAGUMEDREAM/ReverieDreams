@@ -10,15 +10,133 @@
     "carrier": "minecraft:wolf",
     "carrierVisible": false,
     "avatar": "minecraft:mannequin",
-    "skinBinding": "ResolvableProfile.SkinPatch.body resource-pack texture key; no skin upload/network lookup",
+    "skinBinding": "Server-side PAK2, on-demand unlisted MineSkin v2 signed textures, sealed local cache and static fallback",
     "prototypeBoundary": "Humanoid appearance uses original textures; mounted pose, raised foot position, AI carrier collision, and animation differ from original custom renderer",
-    "missingOriginalSkin": [
-      "reverie_dreams:michigami_nareko"
-    ],
     "profileDynamic": false,
     "profileName": "ReverieNPC"
   },
   "roles": {
+    "reverie_dreams:watatsuki_yorihime": {
+      "id": "reverie_dreams:watatsuki_yorihime",
+      "sourceConstant": "WATATSUKI_YORIHIME",
+      "translationKey": "entity.reverie_dreams.watatsuki_yorihime",
+      "names": {
+        "en_us": "Watatsuki Yorihime",
+        "zh_cn": "绵月依姬",
+        "zh_tw": "綿月依姬",
+        "ja_jp": "綿月依姫"
+      },
+      "skin": {
+        "id": "reverie_dreams:watatsuki_yorihime",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:watatsuki_yorihime"
+        }
+      }
+    },
+    "reverie_dreams:motoori_kosuzu": {
+      "id": "reverie_dreams:motoori_kosuzu",
+      "sourceConstant": "MOTOORI_KOSUZU",
+      "translationKey": "entity.reverie_dreams.motoori_kosuzu",
+      "names": {
+        "en_us": "Kosuzu Motoori",
+        "zh_cn": "本居小铃",
+        "zh_tw": "本居小鈴",
+        "ja_jp": "本居小鈴"
+      },
+      "skin": {
+        "id": "reverie_dreams:motoori_kosuzu",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:motoori_kosuzu"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:motoori_kosuzu_variant_no_apron",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.no_apron",
+          "fallback": "无围裙"
+        }
+      ]
+    },
+    "reverie_dreams:hieda_no_akyuu": {
+      "id": "reverie_dreams:hieda_no_akyuu",
+      "sourceConstant": "HIEDA_NO_AKYUU",
+      "translationKey": "entity.reverie_dreams.hieda_no_akyuu",
+      "names": {
+        "en_us": "Hieda no Akyuu",
+        "zh_cn": "稗田阿求",
+        "zh_tw": "稗田阿求",
+        "ja_jp": "稗田阿求"
+      },
+      "skin": {
+        "id": "reverie_dreams:hieda_no_akyuu",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:hieda_no_akyuu"
+        }
+      }
+    },
+    "reverie_dreams:okunoda_miyoi": {
+      "id": "reverie_dreams:okunoda_miyoi",
+      "sourceConstant": "OKUNODA_MIYOI",
+      "translationKey": "entity.reverie_dreams.okunoda_miyoi",
+      "names": {
+        "en_us": "Miyoi Okunoda",
+        "zh_cn": "奥野田美宵",
+        "zh_tw": "奧野田美宵",
+        "ja_jp": "奥野田美宵"
+      },
+      "skin": {
+        "id": "reverie_dreams:okunoda_miyoi",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:okunoda_miyoi"
+        }
+      }
+    },
+    "reverie_dreams:morichika_rinnosuke": {
+      "id": "reverie_dreams:morichika_rinnosuke",
+      "sourceConstant": "MORICHIKA_RINNOSUKE",
+      "translationKey": "entity.reverie_dreams.morichika_rinnosuke",
+      "names": {
+        "en_us": "Rinnosuke Morichika",
+        "zh_cn": "森近霖之助",
+        "zh_tw": "森近霖之助",
+        "ja_jp": "森近霖之助"
+      },
+      "skin": {
+        "id": "reverie_dreams:morichika_rinnosuke",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:morichika_rinnosuke"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:morichika_rinnosuke_variant_box",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.box",
+          "fallback": "带箱子"
+        }
+      ]
+    },
     "reverie_dreams:reimu": {
       "id": "reverie_dreams:reimu",
       "sourceConstant": "REIMU",
@@ -31,15 +149,28 @@
       },
       "skin": {
         "id": "reverie_dreams:reimu",
-        "textureKey": "reverie_dreams:entity/player/skin/reimu",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/reimu.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:reimu",
-          "type": "slim"
+          "type": "slim",
+          "registry_key": "reverie_dreams:reimu"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:reimu_variant_tea_party",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.tea_party",
+          "fallback": "灵梦的茶会"
         },
-        "profileUuid": "72cb0621e510407c9de00594f601522d"
-      }
+        {
+          "id": "reverie_dreams:reimu_variant_reading",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.reading",
+          "fallback": "读书与妖怪之秋"
+        }
+      ]
     },
     "reverie_dreams:cyan_reimu": {
       "id": "reverie_dreams:cyan_reimu",
@@ -53,14 +184,13 @@
       },
       "skin": {
         "id": "reverie_dreams:cyan_reimu",
-        "textureKey": "reverie_dreams:entity/player/skin/cyan_reimu",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/cyan_reimu.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:cyan_reimu",
-          "type": "slim"
-        },
-        "profileUuid": "57b3dfb5f8a649e28b544e4ffc63256f"
+          "type": "slim",
+          "registry_key": "reverie_dreams:cyan_reimu"
+        }
       }
     },
     "reverie_dreams:marisa": {
@@ -75,15 +205,82 @@
       },
       "skin": {
         "id": "reverie_dreams:marisa",
-        "textureKey": "reverie_dreams:entity/player/skin/marisa",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/marisa.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:marisa",
-          "type": "slim"
+          "type": "slim",
+          "registry_key": "reverie_dreams:marisa"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:marisa_variant_th07",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th07",
+          "fallback": "妖妖梦"
         },
-        "profileUuid": "398bdc75eac44f33aa200b16254f08e9"
-      }
+        {
+          "id": "reverie_dreams:marisa_variant_th08",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th08",
+          "fallback": "永夜抄"
+        },
+        {
+          "id": "reverie_dreams:marisa_variant_th09",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th09",
+          "fallback": "花映冢"
+        },
+        {
+          "id": "reverie_dreams:marisa_variant_th10",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th10",
+          "fallback": "风神录"
+        },
+        {
+          "id": "reverie_dreams:marisa_variant_th105",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th105",
+          "fallback": "绯想天"
+        },
+        {
+          "id": "reverie_dreams:marisa_variant_th11",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th11",
+          "fallback": "地灵殿"
+        },
+        {
+          "id": "reverie_dreams:marisa_variant_th12",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th12",
+          "fallback": "星莲船"
+        },
+        {
+          "id": "reverie_dreams:marisa_variant_th128",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th128",
+          "fallback": "妖精大战争"
+        },
+        {
+          "id": "reverie_dreams:marisa_variant_th135",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th135",
+          "fallback": "心绮楼"
+        },
+        {
+          "id": "reverie_dreams:marisa_variant_th14",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th14",
+          "fallback": "辉针城"
+        },
+        {
+          "id": "reverie_dreams:marisa_variant_scarlet_mansion",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.scarlet_mansion",
+          "fallback": "普通的魔法使在红魔馆"
+        }
+      ]
     },
     "reverie_dreams:rumia": {
       "id": "reverie_dreams:rumia",
@@ -97,14 +294,13 @@
       },
       "skin": {
         "id": "reverie_dreams:rumia",
-        "textureKey": "reverie_dreams:entity/player/skin/rumia",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/rumia.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:rumia",
-          "type": "slim"
-        },
-        "profileUuid": "df352703c1324260b454d7827259b5a9"
+          "type": "slim",
+          "registry_key": "reverie_dreams:rumia"
+        }
       }
     },
     "reverie_dreams:cirno": {
@@ -119,15 +315,28 @@
       },
       "skin": {
         "id": "reverie_dreams:cirno",
-        "textureKey": "reverie_dreams:entity/player/skin/cirno",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/cirno.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:cirno",
-          "type": "slim"
+          "type": "slim",
+          "registry_key": "reverie_dreams:cirno"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:cirno_variant_th09",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th09",
+          "fallback": "花映冢"
         },
-        "profileUuid": "4ed823371a2e4bb7a5eabfcffda84957"
-      }
+        {
+          "id": "reverie_dreams:cirno_variant_th16",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th16",
+          "fallback": "天空璋"
+        }
+      ]
     },
     "reverie_dreams:meirin": {
       "id": "reverie_dreams:meirin",
@@ -141,14 +350,13 @@
       },
       "skin": {
         "id": "reverie_dreams:hoan_meirin",
-        "textureKey": "reverie_dreams:entity/player/skin/hoan_meirin",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/hoan_meirin.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:hoan_meirin",
-          "type": "slim"
-        },
-        "profileUuid": "9f2bcc53e8c34968a79c74511ad66d2c"
+          "type": "slim",
+          "registry_key": "reverie_dreams:hoan_meirin"
+        }
       }
     },
     "reverie_dreams:patchouli": {
@@ -163,14 +371,13 @@
       },
       "skin": {
         "id": "reverie_dreams:patchouli",
-        "textureKey": "reverie_dreams:entity/player/skin/patchouli",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/patchouli.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:patchouli",
-          "type": "slim"
-        },
-        "profileUuid": "c5ef8d54209f497eaf3c0560726aa305"
+          "type": "slim",
+          "registry_key": "reverie_dreams:patchouli"
+        }
       }
     },
     "reverie_dreams:sakuya": {
@@ -185,15 +392,40 @@
       },
       "skin": {
         "id": "reverie_dreams:sakuya",
-        "textureKey": "reverie_dreams:entity/player/skin/sakuya",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/sakuya.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:sakuya",
-          "type": "slim"
+          "type": "slim",
+          "registry_key": "reverie_dreams:sakuya"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:sakuya_variant_th07",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th07",
+          "fallback": "妖妖梦"
         },
-        "profileUuid": "bd3a5dfcfdf8447395bd2bfe04f4c032"
-      }
+        {
+          "id": "reverie_dreams:sakuya_variant_th08",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th08",
+          "fallback": "永夜抄"
+        },
+        {
+          "id": "reverie_dreams:sakuya_variant_th075",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th075",
+          "fallback": "萃梦想"
+        },
+        {
+          "id": "reverie_dreams:sakuya_variant_th14",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th14",
+          "fallback": "辉针城"
+        }
+      ]
     },
     "reverie_dreams:remilia": {
       "id": "reverie_dreams:remilia",
@@ -207,15 +439,22 @@
       },
       "skin": {
         "id": "reverie_dreams:remila",
-        "textureKey": "reverie_dreams:entity/player/skin/remila",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/remila.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:remila",
-          "type": "slim"
-        },
-        "profileUuid": "64f40ab71f3a44fbb847b9eaa9fc44e5"
-      }
+          "type": "slim",
+          "registry_key": "reverie_dreams:remila"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:remila_variant_fan_design",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.fan_design",
+          "fallback": "常见二设"
+        }
+      ]
     },
     "reverie_dreams:flandre": {
       "id": "reverie_dreams:flandre",
@@ -229,14 +468,13 @@
       },
       "skin": {
         "id": "reverie_dreams:flandre",
-        "textureKey": "reverie_dreams:entity/player/skin/flandre",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/flandre.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:flandre",
-          "type": "slim"
-        },
-        "profileUuid": "b6369d43305544b39a990a8625f92a05"
+          "type": "slim",
+          "registry_key": "reverie_dreams:flandre"
+        }
       }
     },
     "reverie_dreams:letty_whiterock": {
@@ -251,14 +489,13 @@
       },
       "skin": {
         "id": "reverie_dreams:letty_whiterock",
-        "textureKey": "reverie_dreams:entity/player/skin/letty_whiterock",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/letty_whiterock.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:letty_whiterock",
-          "type": "slim"
-        },
-        "profileUuid": "b9b3cdefb2fd4af58410ebefccffa0ab"
+          "type": "slim",
+          "registry_key": "reverie_dreams:letty_whiterock"
+        }
       }
     },
     "reverie_dreams:chen": {
@@ -267,20 +504,19 @@
       "translationKey": "entity.reverie_dreams.chen",
       "names": {
         "en_us": "Chen",
-        "zh_cn": "八云橙",
-        "zh_tw": "八雲橙",
-        "ja_jp": "八雲橙"
+        "zh_cn": "橙",
+        "zh_tw": "橙",
+        "ja_jp": "橙"
       },
       "skin": {
         "id": "reverie_dreams:chen",
-        "textureKey": "reverie_dreams:entity/player/skin/chen",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/chen.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:chen",
-          "type": "slim"
-        },
-        "profileUuid": "f104731f9ca546b499363859def97cc6"
+          "type": "slim",
+          "registry_key": "reverie_dreams:chen"
+        }
       }
     },
     "reverie_dreams:alice": {
@@ -295,15 +531,22 @@
       },
       "skin": {
         "id": "reverie_dreams:alice",
-        "textureKey": "reverie_dreams:entity/player/skin/alice",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/alice.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:alice",
-          "type": "slim"
-        },
-        "profileUuid": "ed53dd814f9d4a3cb4eb651dcba77e66"
-      }
+          "type": "slim",
+          "registry_key": "reverie_dreams:alice"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:alice_variant_th105",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th105",
+          "fallback": "绯想天"
+        }
+      ]
     },
     "reverie_dreams:lily_white": {
       "id": "reverie_dreams:lily_white",
@@ -317,15 +560,22 @@
       },
       "skin": {
         "id": "reverie_dreams:lily_white",
-        "textureKey": "reverie_dreams:entity/player/skin/lily_white",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/lily_white.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:lily_white",
-          "type": "slim"
-        },
-        "profileUuid": "206e1fdb29c944f19499887005410d67"
-      }
+          "type": "slim",
+          "registry_key": "reverie_dreams:lily_white"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:lily_white_variant_th09",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th09",
+          "fallback": "花映冢"
+        }
+      ]
     },
     "reverie_dreams:lunasa_prismriver": {
       "id": "reverie_dreams:lunasa_prismriver",
@@ -339,14 +589,13 @@
       },
       "skin": {
         "id": "reverie_dreams:lunasa_prismriver",
-        "textureKey": "reverie_dreams:entity/player/skin/lunasa_prismriver",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/lunasa_prismriver.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:lunasa_prismriver",
-          "type": "slim"
-        },
-        "profileUuid": "e75ce951759b42eebf8fecd8ab34b363"
+          "type": "slim",
+          "registry_key": "reverie_dreams:lunasa_prismriver"
+        }
       }
     },
     "reverie_dreams:merlin_prismriver": {
@@ -361,14 +610,13 @@
       },
       "skin": {
         "id": "reverie_dreams:merlin_prismriver",
-        "textureKey": "reverie_dreams:entity/player/skin/merlin_prismriver",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/merlin_prismriver.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:merlin_prismriver",
-          "type": "slim"
-        },
-        "profileUuid": "fd1ab7c560134c45a06afcef58ebd5d4"
+          "type": "slim",
+          "registry_key": "reverie_dreams:merlin_prismriver"
+        }
       }
     },
     "reverie_dreams:lyrica_prismriver": {
@@ -383,14 +631,13 @@
       },
       "skin": {
         "id": "reverie_dreams:lyrica_prismriver",
-        "textureKey": "reverie_dreams:entity/player/skin/lyrica_prismriver",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/lyrica_prismriver.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:lyrica_prismriver",
-          "type": "slim"
-        },
-        "profileUuid": "17b9d0f9f1c1491984dcf9dc6c73d63c"
+          "type": "slim",
+          "registry_key": "reverie_dreams:lyrica_prismriver"
+        }
       }
     },
     "reverie_dreams:ran": {
@@ -405,14 +652,13 @@
       },
       "skin": {
         "id": "reverie_dreams:ran",
-        "textureKey": "reverie_dreams:entity/player/skin/ran",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/ran.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:ran",
-          "type": "slim"
-        },
-        "profileUuid": "8f1962fc187640578612b133c818bf99"
+          "type": "slim",
+          "registry_key": "reverie_dreams:ran"
+        }
       }
     },
     "reverie_dreams:youmu": {
@@ -427,15 +673,22 @@
       },
       "skin": {
         "id": "reverie_dreams:youmu",
-        "textureKey": "reverie_dreams:entity/player/skin/youmu",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/youmu.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:youmu",
-          "type": "slim"
-        },
-        "profileUuid": "77fa5faa2e1f4242bbba0b0a67774bfa"
-      }
+          "type": "slim",
+          "registry_key": "reverie_dreams:youmu"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:youmu_variant_alternate",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.alternate",
+          "fallback": "另一款"
+        }
+      ]
     },
     "reverie_dreams:yuyuko": {
       "id": "reverie_dreams:yuyuko",
@@ -449,15 +702,28 @@
       },
       "skin": {
         "id": "reverie_dreams:yuyuko",
-        "textureKey": "reverie_dreams:entity/player/skin/yuyuko",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/yuyuko.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:yuyuko",
-          "type": "slim"
+          "type": "slim",
+          "registry_key": "reverie_dreams:yuyuko"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:yuyuko_variant_th105",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th105",
+          "fallback": "绯想天"
         },
-        "profileUuid": "bc4edfb5f36c48a7ac9f1a39dc23f4f8"
-      }
+        {
+          "id": "reverie_dreams:yuyuko_variant_th13",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th13",
+          "fallback": "神灵庙"
+        }
+      ]
     },
     "reverie_dreams:yakumo_yukai": {
       "id": "reverie_dreams:yakumo_yukai",
@@ -471,14 +737,48 @@
       },
       "skin": {
         "id": "reverie_dreams:yakumo_yukai",
-        "textureKey": "reverie_dreams:entity/player/skin/yakumo_yukai",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/yakumo_yukai.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:yakumo_yukai",
-          "type": "slim"
+          "type": "slim",
+          "registry_key": "reverie_dreams:yakumo_yukai"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:yakumo_yukai_variant_th075",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th075",
+          "fallback": "萃梦想"
         },
-        "profileUuid": "49b385247a1f4537b0f7c0e1f15c1764"
+        {
+          "id": "reverie_dreams:yakumo_yukai_variant_th155",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th155",
+          "fallback": "凭依华"
+        }
+      ]
+    },
+    "reverie_dreams:inaba_tewi": {
+      "id": "reverie_dreams:inaba_tewi",
+      "sourceConstant": "INABA_TEWI",
+      "translationKey": "entity.reverie_dreams.inaba_tewi",
+      "names": {
+        "en_us": "Inaba Tewi",
+        "zh_cn": "因幡帝",
+        "zh_tw": "因幡帝",
+        "ja_jp": "因幡てゐ"
+      },
+      "skin": {
+        "id": "reverie_dreams:inaba_tewi",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:inaba_tewi"
+        }
       }
     },
     "reverie_dreams:mystia_lorelei": {
@@ -493,15 +793,22 @@
       },
       "skin": {
         "id": "reverie_dreams:mystia_lorelei",
-        "textureKey": "reverie_dreams:entity/player/skin/mystia_lorelei",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/mystia_lorelei.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:mystia_lorelei",
-          "type": "slim"
-        },
-        "profileUuid": "6488cec2788d41269995c22f897f3089"
-      }
+          "type": "slim",
+          "registry_key": "reverie_dreams:mystia_lorelei"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:mystia_lorelei_variant_proprietress",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.proprietress",
+          "fallback": "老板娘"
+        }
+      ]
     },
     "reverie_dreams:wriggle_nightbug": {
       "id": "reverie_dreams:wriggle_nightbug",
@@ -515,15 +822,22 @@
       },
       "skin": {
         "id": "reverie_dreams:wriggle_nightbug",
-        "textureKey": "reverie_dreams:entity/player/skin/wriggle_nightbug",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/wriggle_nightbug.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:wriggle_nightbug",
-          "type": "slim"
-        },
-        "profileUuid": "063a176cdd15484bb5524a6420c5b7a4"
-      }
+          "type": "slim",
+          "registry_key": "reverie_dreams:wriggle_nightbug"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:wriggle_nightbug_variant_no_cape",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.no_cape",
+          "fallback": "无披风"
+        }
+      ]
     },
     "reverie_dreams:kamishirasawa_keine": {
       "id": "reverie_dreams:kamishirasawa_keine",
@@ -537,15 +851,22 @@
       },
       "skin": {
         "id": "reverie_dreams:kamishirasawa_keine",
-        "textureKey": "reverie_dreams:entity/player/skin/kamishirasawa_keine",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kamishirasawa_keine.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kamishirasawa_keine",
-          "type": "slim"
-        },
-        "profileUuid": "bb7cca71043444128d3089e13bdfab59"
-      }
+          "type": "slim",
+          "registry_key": "reverie_dreams:kamishirasawa_keine"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:kamishirasawa_keine_variant_hakutaku",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.hakutaku",
+          "fallback": "白泽形态"
+        }
+      ]
     },
     "reverie_dreams:reisen": {
       "id": "reverie_dreams:reisen",
@@ -559,15 +880,46 @@
       },
       "skin": {
         "id": "reverie_dreams:reisen",
-        "textureKey": "reverie_dreams:entity/player/skin/reisen",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/reisen.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:reisen",
-          "type": "slim"
+          "type": "slim",
+          "registry_key": "reverie_dreams:reisen"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:reisen_variant_th08_short",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th08_short",
+          "fallback": "永夜抄 · 短发"
         },
-        "profileUuid": "4ed823371a2e4bb7a5eabfcffda84957"
-      }
+        {
+          "id": "reverie_dreams:reisen_variant_th09",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th09",
+          "fallback": "花映冢"
+        },
+        {
+          "id": "reverie_dreams:reisen_variant_th09_short",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th09_short",
+          "fallback": "花映冢 · 短发"
+        },
+        {
+          "id": "reverie_dreams:reisen_variant_th105",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th105",
+          "fallback": "绯想天"
+        },
+        {
+          "id": "reverie_dreams:reisen_variant_th105_short",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th105_short",
+          "fallback": "绯想天 · 短发"
+        }
+      ]
     },
     "reverie_dreams:erin": {
       "id": "reverie_dreams:erin",
@@ -581,14 +933,13 @@
       },
       "skin": {
         "id": "reverie_dreams:erin",
-        "textureKey": "reverie_dreams:entity/player/skin/erin",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/erin.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:erin",
-          "type": "slim"
-        },
-        "profileUuid": "c527eb5e4501454dad028f3d43fddeb6"
+          "type": "slim",
+          "registry_key": "reverie_dreams:erin"
+        }
       }
     },
     "reverie_dreams:houraisan_kaguya": {
@@ -603,14 +954,13 @@
       },
       "skin": {
         "id": "reverie_dreams:houraisan_kaguya",
-        "textureKey": "reverie_dreams:entity/player/skin/houraisan_kaguya",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/houraisan_kaguya.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:houraisan_kaguya",
-          "type": "slim"
-        },
-        "profileUuid": "b66ba49eabec4bf99ea9f940c171a933"
+          "type": "slim",
+          "registry_key": "reverie_dreams:houraisan_kaguya"
+        }
       }
     },
     "reverie_dreams:huziwara_no_mokou": {
@@ -625,15 +975,22 @@
       },
       "skin": {
         "id": "reverie_dreams:huziwara_no_mokou",
-        "textureKey": "reverie_dreams:entity/player/skin/huziwara_no_mokou",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/huziwara_no_mokou.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:huziwara_no_mokou",
-          "type": "slim"
-        },
-        "profileUuid": "7727d35669f941518023d62c68175918"
-      }
+          "type": "slim",
+          "registry_key": "reverie_dreams:huziwara_no_mokou"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:huziwara_no_mokou_variant_th145",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th145",
+          "fallback": "深秘录"
+        }
+      ]
     },
     "reverie_dreams:shikieiki_yamaxanadu": {
       "id": "reverie_dreams:shikieiki_yamaxanadu",
@@ -647,14 +1004,13 @@
       },
       "skin": {
         "id": "reverie_dreams:shikieiki_yamaxanadu",
-        "textureKey": "reverie_dreams:entity/player/skin/shikieiki_yamaxanadu",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/shikieiki_yamaxanadu.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:shikieiki_yamaxanadu",
-          "type": "slim"
-        },
-        "profileUuid": "6d70f348ac8041c9b68d081e015275c5"
+          "type": "slim",
+          "registry_key": "reverie_dreams:shikieiki_yamaxanadu"
+        }
       }
     },
     "reverie_dreams:kazami_yuka": {
@@ -669,14 +1025,97 @@
       },
       "skin": {
         "id": "reverie_dreams:kazami_yuka",
-        "textureKey": "reverie_dreams:entity/player/skin/kazami_yuka",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kazami_yuka.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kazami_yuka",
-          "type": "slim"
-        },
-        "profileUuid": "91f04fe90f3643b58f20e3375f86d39e"
+          "type": "slim",
+          "registry_key": "reverie_dreams:kazami_yuka"
+        }
+      }
+    },
+    "reverie_dreams:medicine_melancholy": {
+      "id": "reverie_dreams:medicine_melancholy",
+      "sourceConstant": "MEDICINE_MELANCHOLY",
+      "translationKey": "entity.reverie_dreams.medicine_melancholy",
+      "names": {
+        "en_us": "Medicine Melancholy",
+        "zh_cn": "梅蒂欣·梅兰可莉",
+        "zh_tw": "梅蒂欣·梅蘭可莉",
+        "ja_jp": "メディスン・メランコリー"
+      },
+      "skin": {
+        "id": "reverie_dreams:medicine_melancholy",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:medicine_melancholy"
+        }
+      }
+    },
+    "reverie_dreams:onozuka_komachi": {
+      "id": "reverie_dreams:onozuka_komachi",
+      "sourceConstant": "ONOZUKA_KOMACHI",
+      "translationKey": "entity.reverie_dreams.onozuka_komachi",
+      "names": {
+        "en_us": "Onozuka Komachi",
+        "zh_cn": "小野塚小町",
+        "zh_tw": "小野塚小町",
+        "ja_jp": "小野塚小町"
+      },
+      "skin": {
+        "id": "reverie_dreams:onozuka_komachi",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:onozuka_komachi"
+        }
+      }
+    },
+    "reverie_dreams:aki_shizuha": {
+      "id": "reverie_dreams:aki_shizuha",
+      "sourceConstant": "AKI_SHIZUHA",
+      "translationKey": "entity.reverie_dreams.aki_shizuha",
+      "names": {
+        "en_us": "Aki Shizuha",
+        "zh_cn": "秋静叶",
+        "zh_tw": "秋靜葉",
+        "ja_jp": "秋静葉"
+      },
+      "skin": {
+        "id": "reverie_dreams:aki_shizuha",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:aki_shizuha"
+        }
+      }
+    },
+    "reverie_dreams:aki_minoriko": {
+      "id": "reverie_dreams:aki_minoriko",
+      "sourceConstant": "AKI_MINORIKO",
+      "translationKey": "entity.reverie_dreams.aki_minoriko",
+      "names": {
+        "en_us": "Aki Minoriko",
+        "zh_cn": "秋穰子",
+        "zh_tw": "秋穰子",
+        "ja_jp": "秋穣子"
+      },
+      "skin": {
+        "id": "reverie_dreams:aki_minoriko",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:aki_minoriko"
+        }
       }
     },
     "reverie_dreams:kagiyama_hina": {
@@ -691,14 +1130,13 @@
       },
       "skin": {
         "id": "reverie_dreams:kagiyama_hina",
-        "textureKey": "reverie_dreams:entity/player/skin/kagiyama_hina",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kagiyama_hina.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kagiyama_hina",
-          "type": "slim"
-        },
-        "profileUuid": "ea7b2dfd6c4e4454ad6ac0d1ceccb3a1"
+          "type": "slim",
+          "registry_key": "reverie_dreams:kagiyama_hina"
+        }
       }
     },
     "reverie_dreams:inubashiri_momizi": {
@@ -713,15 +1151,22 @@
       },
       "skin": {
         "id": "reverie_dreams:inubashiri_momizi",
-        "textureKey": "reverie_dreams:entity/player/skin/inubashiri_momizi",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/inubashiri_momizi.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:inubashiri_momizi",
-          "type": "slim"
-        },
-        "profileUuid": "b330ea89a71649fca30fb9f59149f3c0"
-      }
+          "type": "slim",
+          "registry_key": "reverie_dreams:inubashiri_momizi"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:inubashiri_momizi_variant_tengu",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.tengu",
+          "fallback": "天狗服"
+        }
+      ]
     },
     "reverie_dreams:kawasiro_nitori": {
       "id": "reverie_dreams:kawasiro_nitori",
@@ -735,14 +1180,13 @@
       },
       "skin": {
         "id": "reverie_dreams:kawasiro_nitori",
-        "textureKey": "reverie_dreams:entity/player/skin/kawasiro_nitori",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kawasiro_nitori.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kawasiro_nitori",
-          "type": "slim"
-        },
-        "profileUuid": "d80e0f26563e4727acbd3e2de491c1be"
+          "type": "slim",
+          "registry_key": "reverie_dreams:kawasiro_nitori"
+        }
       }
     },
     "reverie_dreams:aya": {
@@ -757,15 +1201,46 @@
       },
       "skin": {
         "id": "reverie_dreams:aya",
-        "textureKey": "reverie_dreams:entity/player/skin/aya",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/aya.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:aya",
-          "type": "slim"
+          "type": "slim",
+          "registry_key": "reverie_dreams:aya"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:aya_variant_th095",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th095",
+          "fallback": "文花帖"
         },
-        "profileUuid": "f3eefeea9555438a89e5d2630f5a4524"
-      }
+        {
+          "id": "reverie_dreams:aya_variant_th10",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th10",
+          "fallback": "风神录"
+        },
+        {
+          "id": "reverie_dreams:aya_variant_th16",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th16",
+          "fallback": "天空璋"
+        },
+        {
+          "id": "reverie_dreams:aya_variant_forbidden_scrollery",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.forbidden_scrollery",
+          "fallback": "铃奈庵"
+        },
+        {
+          "id": "reverie_dreams:aya_variant_tengu",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.tengu",
+          "fallback": "天狗服"
+        }
+      ]
     },
     "reverie_dreams:kochiuya_sanae": {
       "id": "reverie_dreams:kochiuya_sanae",
@@ -779,14 +1254,13 @@
       },
       "skin": {
         "id": "reverie_dreams:kochiya_sanae",
-        "textureKey": "reverie_dreams:entity/player/skin/kochiya_sanae",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kochiya_sanae.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kochiya_sanae",
-          "type": "slim"
-        },
-        "profileUuid": "77fa5faa2e1f4242bbba0b0a67774bfa"
+          "type": "slim",
+          "registry_key": "reverie_dreams:kochiya_sanae"
+        }
       }
     },
     "reverie_dreams:yasaka_kanako": {
@@ -801,15 +1275,22 @@
       },
       "skin": {
         "id": "reverie_dreams:yasaka_kanako",
-        "textureKey": "reverie_dreams:entity/player/skin/yasaka_kanako",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/yasaka_kanako.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:yasaka_kanako",
-          "type": "slim"
-        },
-        "profileUuid": "a7445b397d1f4f0b93da304fccc69352"
-      }
+          "type": "slim",
+          "registry_key": "reverie_dreams:yasaka_kanako"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:yasaka_kanako_variant_lotus_eaters",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.lotus_eaters",
+          "fallback": "醉蝶华 · 推测配色"
+        }
+      ]
     },
     "reverie_dreams:moriya_suwako": {
       "id": "reverie_dreams:moriya_suwako",
@@ -823,14 +1304,13 @@
       },
       "skin": {
         "id": "reverie_dreams:moriya_suwako",
-        "textureKey": "reverie_dreams:entity/player/skin/moriya_suwako",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/moriya_suwako.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:moriya_suwako",
-          "type": "slim"
-        },
-        "profileUuid": "c50afa8abeb94e4594bf1b425a980f02"
+          "type": "slim",
+          "registry_key": "reverie_dreams:moriya_suwako"
+        }
       }
     },
     "reverie_dreams:kisume": {
@@ -845,14 +1325,13 @@
       },
       "skin": {
         "id": "reverie_dreams:kisume",
-        "textureKey": "reverie_dreams:entity/player/skin/kisume",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kisume.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kisume",
-          "type": "slim"
-        },
-        "profileUuid": "202beeeaf85942d48274bc7603eaafae"
+          "type": "slim",
+          "registry_key": "reverie_dreams:kisume"
+        }
       }
     },
     "reverie_dreams:kurodani_yamame": {
@@ -867,14 +1346,13 @@
       },
       "skin": {
         "id": "reverie_dreams:kurodani_yamame",
-        "textureKey": "reverie_dreams:entity/player/skin/kurodani_yamame",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kurodani_yamame.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kurodani_yamame",
-          "type": "slim"
-        },
-        "profileUuid": "5ed892b7e2de4f62b226ac640d04bbb9"
+          "type": "slim",
+          "registry_key": "reverie_dreams:kurodani_yamame"
+        }
       }
     },
     "reverie_dreams:mizuhashi_parsee": {
@@ -889,14 +1367,13 @@
       },
       "skin": {
         "id": "reverie_dreams:mizuhashi_parsee",
-        "textureKey": "reverie_dreams:entity/player/skin/mizuhashi_parsee",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/mizuhashi_parsee.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:mizuhashi_parsee",
-          "type": "slim"
-        },
-        "profileUuid": "76c8cfeb157e40a0bce648580da06d05"
+          "type": "slim",
+          "registry_key": "reverie_dreams:mizuhashi_parsee"
+        }
       }
     },
     "reverie_dreams:hoshiguma_yugi": {
@@ -911,15 +1388,34 @@
       },
       "skin": {
         "id": "reverie_dreams:hoshiguma_yugi",
-        "textureKey": "reverie_dreams:entity/player/skin/hoshiguma_yugi",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/hoshiguma_yugi.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:hoshiguma_yugi",
-          "type": "slim"
+          "type": "slim",
+          "registry_key": "reverie_dreams:hoshiguma_yugi"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:hoshiguma_yugi_variant_mmd",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.mmd",
+          "fallback": "常见 MMD 造型"
         },
-        "profileUuid": "24658265ec284568a8702d95ec7ea783"
-      }
+        {
+          "id": "reverie_dreams:hoshiguma_yugi_variant_poster",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.poster",
+          "fallback": "宣传海报"
+        },
+        {
+          "id": "reverie_dreams:hoshiguma_yugi_variant_th175",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th175",
+          "fallback": "刚欲异闻"
+        }
+      ]
     },
     "reverie_dreams:kaenbyou_rin": {
       "id": "reverie_dreams:kaenbyou_rin",
@@ -933,14 +1429,13 @@
       },
       "skin": {
         "id": "reverie_dreams:kaenbyou_rin",
-        "textureKey": "reverie_dreams:entity/player/skin/kaenbyou_rin",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kaenbyou_rin.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kaenbyou_rin",
-          "type": "slim"
-        },
-        "profileUuid": "b8545c109af14ddcbf8f8ff88e567289"
+          "type": "slim",
+          "registry_key": "reverie_dreams:kaenbyou_rin"
+        }
       }
     },
     "reverie_dreams:komeiji_satori": {
@@ -955,14 +1450,13 @@
       },
       "skin": {
         "id": "reverie_dreams:komeiji_satori",
-        "textureKey": "reverie_dreams:entity/player/skin/komeiji_satori",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/komeiji_satori.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:komeiji_satori",
-          "type": "slim"
-        },
-        "profileUuid": "bb7cca71043444128d3089e13bdfab59"
+          "type": "slim",
+          "registry_key": "reverie_dreams:komeiji_satori"
+        }
       }
     },
     "reverie_dreams:reiuji_utsuh": {
@@ -977,14 +1471,13 @@
       },
       "skin": {
         "id": "reverie_dreams:reiuji_utsuh",
-        "textureKey": "reverie_dreams:entity/player/skin/reiuji_utsuh",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/reiuji_utsuh.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:reiuji_utsuh",
-          "type": "slim"
-        },
-        "profileUuid": "ae8731260f364ea6b57a4db29295a058"
+          "type": "slim",
+          "registry_key": "reverie_dreams:reiuji_utsuh"
+        }
       }
     },
     "reverie_dreams:komeiji_koishi": {
@@ -999,14 +1492,13 @@
       },
       "skin": {
         "id": "reverie_dreams:komeiji_koishi",
-        "textureKey": "reverie_dreams:entity/player/skin/komeiji_koishi",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/komeiji_koishi.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:komeiji_koishi",
-          "type": "slim"
-        },
-        "profileUuid": "4ed823371a2e4bb7a5eabfcffda84957"
+          "type": "slim",
+          "registry_key": "reverie_dreams:komeiji_koishi"
+        }
       }
     },
     "reverie_dreams:white_komeiji_koishi": {
@@ -1021,14 +1513,105 @@
       },
       "skin": {
         "id": "reverie_dreams:white_komeiji_koishi",
-        "textureKey": "reverie_dreams:entity/player/skin/white_komeiji_koishi",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/white_komeiji_koishi.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:white_komeiji_koishi",
-          "type": "slim"
-        },
-        "profileUuid": "a57fd190ff3e4b0da132f68e3957f5b1"
+          "type": "slim",
+          "registry_key": "reverie_dreams:white_komeiji_koishi"
+        }
+      }
+    },
+    "reverie_dreams:hijiri_byakuren": {
+      "id": "reverie_dreams:hijiri_byakuren",
+      "sourceConstant": "HIJIRI_BYAKUREN",
+      "translationKey": "entity.reverie_dreams.hijiri_byakuren",
+      "names": {
+        "en_us": "Hijiri Byakuren",
+        "zh_cn": "圣白莲",
+        "zh_tw": "聖白蓮",
+        "ja_jp": "聖白蓮"
+      },
+      "skin": {
+        "id": "reverie_dreams:hijiri_byakuren",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:hijiri_byakuren"
+        }
+      }
+    },
+    "reverie_dreams:ichirin_unzan": {
+      "id": "reverie_dreams:ichirin_unzan",
+      "sourceConstant": "ICHIRIN_UNZAN",
+      "translationKey": "entity.reverie_dreams.ichirin_unzan",
+      "names": {
+        "en_us": "Ichirin & Unzan",
+        "zh_cn": "云居一轮",
+        "zh_tw": "雲居一輪與雲山",
+        "ja_jp": "雲居一輪と雲山"
+      },
+      "skin": {
+        "id": "reverie_dreams:ichirin_unzan",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:ichirin_unzan"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:ichirin_unzan_variant_th145",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th145",
+          "fallback": "深秘录"
+        }
+      ]
+    },
+    "reverie_dreams:mizuhashi_murasa": {
+      "id": "reverie_dreams:mizuhashi_murasa",
+      "sourceConstant": "MIZUHASHI_MURASA",
+      "translationKey": "entity.reverie_dreams.mizuhashi_murasa",
+      "names": {
+        "en_us": "Mizuhashi Murasa",
+        "zh_cn": "村纱水蜜",
+        "zh_tw": "村紗水蜜",
+        "ja_jp": "村紗水蜜"
+      },
+      "skin": {
+        "id": "reverie_dreams:mizuhashi_murasa",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:mizuhashi_murasa"
+        }
+      }
+    },
+    "reverie_dreams:toramaru_shou": {
+      "id": "reverie_dreams:toramaru_shou",
+      "sourceConstant": "TORAMARU_SHOU",
+      "translationKey": "entity.reverie_dreams.toramaru_shou",
+      "names": {
+        "en_us": "Toramaru Shou",
+        "zh_cn": "寅丸星",
+        "zh_tw": "寅丸星",
+        "ja_jp": "寅丸星"
+      },
+      "skin": {
+        "id": "reverie_dreams:toramaru_shou",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:toramaru_shou"
+        }
       }
     },
     "reverie_dreams:nazrin": {
@@ -1043,14 +1626,13 @@
       },
       "skin": {
         "id": "reverie_dreams:nazrin",
-        "textureKey": "reverie_dreams:entity/player/skin/nazrin",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/nazrin.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:nazrin",
-          "type": "slim"
-        },
-        "profileUuid": "fd60f36f58614f12b3cd47c2d855299a"
+          "type": "slim",
+          "registry_key": "reverie_dreams:nazrin"
+        }
       }
     },
     "reverie_dreams:tatara_kogasa": {
@@ -1065,14 +1647,13 @@
       },
       "skin": {
         "id": "reverie_dreams:tatara_kogasa",
-        "textureKey": "reverie_dreams:entity/player/skin/tatara_kogasa",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/tatara_kogasa.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:tatara_kogasa",
-          "type": "slim"
-        },
-        "profileUuid": "0486ae01b8cb49e3832d7093f1be7277"
+          "type": "slim",
+          "registry_key": "reverie_dreams:tatara_kogasa"
+        }
       }
     },
     "reverie_dreams:houjuu_nue": {
@@ -1087,15 +1668,43 @@
       },
       "skin": {
         "id": "reverie_dreams:houjuu_nue",
-        "textureKey": "reverie_dreams:entity/player/skin/houjuu_nue",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/houjuu_nue.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:houjuu_nue",
-          "type": "slim"
-        },
-        "profileUuid": "5100dffd244243b48d12ede5d281396e"
+          "type": "slim",
+          "registry_key": "reverie_dreams:houjuu_nue"
+        }
       }
+    },
+    "reverie_dreams:himekaidou_hatate": {
+      "id": "reverie_dreams:himekaidou_hatate",
+      "sourceConstant": "HIMEKAIDOU_HATATE",
+      "translationKey": "entity.reverie_dreams.himekaidou_hatate",
+      "names": {
+        "en_us": "Himekaidou Hatate",
+        "zh_cn": "姬海棠果",
+        "zh_tw": "姬海棠果",
+        "ja_jp": "姫海棠はたて"
+      },
+      "skin": {
+        "id": "reverie_dreams:himekaidou_hatate",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:himekaidou_hatate"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:himekaidou_hatate_variant_tengu",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.tengu",
+          "fallback": "天狗服"
+        }
+      ]
     },
     "reverie_dreams:kasodani_kyouko": {
       "id": "reverie_dreams:kasodani_kyouko",
@@ -1109,14 +1718,13 @@
       },
       "skin": {
         "id": "reverie_dreams:kasodani_kyouko",
-        "textureKey": "reverie_dreams:entity/player/skin/kasodani_kyouko",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kasodani_kyouko.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kasodani_kyouko",
-          "type": "slim"
-        },
-        "profileUuid": "b98c4ad8c62644f19e3c8ae14e8a0259"
+          "type": "slim",
+          "registry_key": "reverie_dreams:kasodani_kyouko"
+        }
       }
     },
     "reverie_dreams:miyako_yoshika": {
@@ -1131,14 +1739,13 @@
       },
       "skin": {
         "id": "reverie_dreams:miyako_yoshika",
-        "textureKey": "reverie_dreams:entity/player/skin/miyako_yoshika",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/miyako_yoshika.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:miyako_yoshika",
-          "type": "slim"
-        },
-        "profileUuid": "398bdc75eac44f33aa200b16254f08e9"
+          "type": "slim",
+          "registry_key": "reverie_dreams:miyako_yoshika"
+        }
       }
     },
     "reverie_dreams:kaku_seiga": {
@@ -1153,14 +1760,13 @@
       },
       "skin": {
         "id": "reverie_dreams:kaku_seiga",
-        "textureKey": "reverie_dreams:entity/player/skin/kaku_seiga",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kaku_seiga.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kaku_seiga",
-          "type": "slim"
-        },
-        "profileUuid": "91fe19687c904656aa1fc05986dd3fe7"
+          "type": "slim",
+          "registry_key": "reverie_dreams:kaku_seiga"
+        }
       }
     },
     "reverie_dreams:soga_no_toziko": {
@@ -1175,14 +1781,13 @@
       },
       "skin": {
         "id": "reverie_dreams:soga_no_toziko",
-        "textureKey": "reverie_dreams:entity/player/skin/soga_no_toziko",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/soga_no_toziko.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:soga_no_toziko",
-          "type": "slim"
-        },
-        "profileUuid": "6f8eab515f5742da9f1d63365801058c"
+          "type": "slim",
+          "registry_key": "reverie_dreams:soga_no_toziko"
+        }
       }
     },
     "reverie_dreams:mononobe_no_futo": {
@@ -1197,14 +1802,13 @@
       },
       "skin": {
         "id": "reverie_dreams:mononobe_no_futo",
-        "textureKey": "reverie_dreams:entity/player/skin/mononobe_no_futo",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/mononobe_no_futo.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:mononobe_no_futo",
-          "type": "slim"
-        },
-        "profileUuid": "65b9555ad20e45c9b1d6e724065450d4"
+          "type": "slim",
+          "registry_key": "reverie_dreams:mononobe_no_futo"
+        }
       }
     },
     "reverie_dreams:toyosatomimi_no_miko": {
@@ -1219,15 +1823,22 @@
       },
       "skin": {
         "id": "reverie_dreams:toyosatomimi_no_miko",
-        "textureKey": "reverie_dreams:entity/player/skin/toyosatomimi_no_miko",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/toyosatomimi_no_miko.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:toyosatomimi_no_miko",
-          "type": "slim"
-        },
-        "profileUuid": "a77d6d6bac9a4767a1a75566199ebf92"
-      }
+          "type": "slim",
+          "registry_key": "reverie_dreams:toyosatomimi_no_miko"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:toyosatomimi_no_miko_variant_no_cape",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.no_cape",
+          "fallback": "无披风"
+        }
+      ]
     },
     "reverie_dreams:hutatsuiwa_mamizou": {
       "id": "reverie_dreams:hutatsuiwa_mamizou",
@@ -1241,15 +1852,28 @@
       },
       "skin": {
         "id": "reverie_dreams:hutatsuiwa_mamizou",
-        "textureKey": "reverie_dreams:entity/player/skin/hutatsuiwa_mamizou",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/hutatsuiwa_mamizou.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:hutatsuiwa_mamizou",
-          "type": "slim"
+          "type": "slim",
+          "registry_key": "reverie_dreams:hutatsuiwa_mamizou"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:hutatsuiwa_mamizou_variant_th145",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th145",
+          "fallback": "深秘录"
         },
-        "profileUuid": "d5dfd93608184a7ea8293e31ed682b99"
-      }
+        {
+          "id": "reverie_dreams:hutatsuiwa_mamizou_variant_forbidden_scrollery",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.forbidden_scrollery",
+          "fallback": "铃奈庵"
+        }
+      ]
     },
     "reverie_dreams:wakasagihime": {
       "id": "reverie_dreams:wakasagihime",
@@ -1257,20 +1881,19 @@
       "translationKey": "entity.reverie_dreams.wakasagihime",
       "names": {
         "en_us": "Wakasagihime",
-        "zh_cn": "若狭姬",
+        "zh_cn": "若鹭姬",
         "zh_tw": "若狹姬",
         "ja_jp": "わかさぎ姫"
       },
       "skin": {
         "id": "reverie_dreams:wakasagihime",
-        "textureKey": "reverie_dreams:entity/player/skin/wakasagihime",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/wakasagihime.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:wakasagihime",
-          "type": "slim"
-        },
-        "profileUuid": "e98ae0e129084d099941887d6a94e264"
+          "type": "slim",
+          "registry_key": "reverie_dreams:wakasagihime"
+        }
       }
     },
     "reverie_dreams:sekibanki": {
@@ -1285,14 +1908,13 @@
       },
       "skin": {
         "id": "reverie_dreams:sekibanki",
-        "textureKey": "reverie_dreams:entity/player/skin/sekibanki",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/sekibanki.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:sekibanki",
-          "type": "slim"
-        },
-        "profileUuid": "3fc7fdf939634c4191199ba3f7cc3fed"
+          "type": "slim",
+          "registry_key": "reverie_dreams:sekibanki"
+        }
       }
     },
     "reverie_dreams:imaizumi_kagerou": {
@@ -1307,14 +1929,13 @@
       },
       "skin": {
         "id": "reverie_dreams:imaizumi_kagerou",
-        "textureKey": "reverie_dreams:entity/player/skin/imaizumi_kagerou",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/imaizumi_kagerou.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:imaizumi_kagerou",
-          "type": "slim"
-        },
-        "profileUuid": "dbcef32f29d74ce39539c0b0a115b6bd"
+          "type": "slim",
+          "registry_key": "reverie_dreams:imaizumi_kagerou"
+        }
       }
     },
     "reverie_dreams:kijin_seijia": {
@@ -1329,14 +1950,55 @@
       },
       "skin": {
         "id": "reverie_dreams:kijin_seijia",
-        "textureKey": "reverie_dreams:entity/player/skin/kijin_seijia",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kijin_seijia.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kijin_seijia",
-          "type": "slim"
-        },
-        "profileUuid": "b977850ac10a4298bdb5cab0a8046c8a"
+          "type": "slim",
+          "registry_key": "reverie_dreams:kijin_seijia"
+        }
+      }
+    },
+    "reverie_dreams:tsukumo_benben": {
+      "id": "reverie_dreams:tsukumo_benben",
+      "sourceConstant": "TSUKUMO_BENBEN",
+      "translationKey": "entity.reverie_dreams.tsukumo_benben",
+      "names": {
+        "en_us": "Tsukumo Benben",
+        "zh_cn": "九十九弁弁",
+        "zh_tw": "九十九弁弁",
+        "ja_jp": "九十九弁弁"
+      },
+      "skin": {
+        "id": "reverie_dreams:tsukumo_benben",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:tsukumo_benben"
+        }
+      }
+    },
+    "reverie_dreams:tsukumo_yatsuhashi": {
+      "id": "reverie_dreams:tsukumo_yatsuhashi",
+      "sourceConstant": "TSUKUMO_YATSUHASHI",
+      "translationKey": "entity.reverie_dreams.tsukumo_yatsuhashi",
+      "names": {
+        "en_us": "Tsukumo Yatsuhashi",
+        "zh_cn": "九十九八桥",
+        "zh_tw": "九十九八橋",
+        "ja_jp": "九十九八橋"
+      },
+      "skin": {
+        "id": "reverie_dreams:tsukumo_yatsuhashi",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:tsukumo_yatsuhashi"
+        }
       }
     },
     "reverie_dreams:sukuna_shinmyoumaru": {
@@ -1351,14 +2013,13 @@
       },
       "skin": {
         "id": "reverie_dreams:sukuna_shinmyoumaru",
-        "textureKey": "reverie_dreams:entity/player/skin/sukuna_shinmyoumaru",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/sukuna_shinmyoumaru.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:sukuna_shinmyoumaru",
-          "type": "wide"
-        },
-        "profileUuid": "1b40c710fc1646d692195fc67c6e114d"
+          "type": "slim",
+          "registry_key": "reverie_dreams:sukuna_shinmyoumaru"
+        }
       }
     },
     "reverie_dreams:horikawa_raiko": {
@@ -1373,14 +2034,13 @@
       },
       "skin": {
         "id": "reverie_dreams:horikawa_raiko",
-        "textureKey": "reverie_dreams:entity/player/skin/horikawa_raiko",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/horikawa_raiko.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:horikawa_raiko",
-          "type": "slim"
-        },
-        "profileUuid": "98d1a426de2e460db7c5a12f90ca8849"
+          "type": "slim",
+          "registry_key": "reverie_dreams:horikawa_raiko"
+        }
       }
     },
     "reverie_dreams:seiran": {
@@ -1395,14 +2055,13 @@
       },
       "skin": {
         "id": "reverie_dreams:seiran",
-        "textureKey": "reverie_dreams:entity/player/skin/seiran",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/seiran.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:seiran",
-          "type": "slim"
-        },
-        "profileUuid": "90d54648a35a4ba1a26b85a885588be9"
+          "type": "slim",
+          "registry_key": "reverie_dreams:seiran"
+        }
       }
     },
     "reverie_dreams:ringo": {
@@ -1417,14 +2076,13 @@
       },
       "skin": {
         "id": "reverie_dreams:ringo",
-        "textureKey": "reverie_dreams:entity/player/skin/ringo",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/ringo.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:ringo",
-          "type": "slim"
-        },
-        "profileUuid": "6e22661fce1240a4aa890440451bb0b5"
+          "type": "slim",
+          "registry_key": "reverie_dreams:ringo"
+        }
       }
     },
     "reverie_dreams:doremy_sweet": {
@@ -1439,14 +2097,13 @@
       },
       "skin": {
         "id": "reverie_dreams:doremy_sweet",
-        "textureKey": "reverie_dreams:entity/player/skin/doremy_sweet",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/doremy_sweet.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:doremy_sweet",
-          "type": "slim"
-        },
-        "profileUuid": "4403dc5475bc4b15a548cfda6b0eb7d9"
+          "type": "slim",
+          "registry_key": "reverie_dreams:doremy_sweet"
+        }
       }
     },
     "reverie_dreams:kisin_sagume": {
@@ -1461,14 +2118,13 @@
       },
       "skin": {
         "id": "reverie_dreams:kisin_sagume",
-        "textureKey": "reverie_dreams:entity/player/skin/kisin_sagume",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kisin_sagume.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kisin_sagume",
-          "type": "slim"
-        },
-        "profileUuid": "bc4edfb5f36c48a7ac9f1a39dc23f4f8"
+          "type": "slim",
+          "registry_key": "reverie_dreams:kisin_sagume"
+        }
       }
     },
     "reverie_dreams:clownpiece": {
@@ -1483,14 +2139,13 @@
       },
       "skin": {
         "id": "reverie_dreams:clownpiece",
-        "textureKey": "reverie_dreams:entity/player/skin/clownpiece",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/clownpiece.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:clownpiece",
-          "type": "slim"
-        },
-        "profileUuid": "c7f6797fa8dc457ba915545b00e73e31"
+          "type": "slim",
+          "registry_key": "reverie_dreams:clownpiece"
+        }
       }
     },
     "reverie_dreams:junko": {
@@ -1505,14 +2160,13 @@
       },
       "skin": {
         "id": "reverie_dreams:junko",
-        "textureKey": "reverie_dreams:entity/player/skin/junko",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/junko.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:junko",
-          "type": "wide"
-        },
-        "profileUuid": "61555329669c4d09bab8be43dae0a4c3"
+          "type": "slim",
+          "registry_key": "reverie_dreams:junko"
+        }
       }
     },
     "reverie_dreams:hecatia_lapislazuli": {
@@ -1527,15 +2181,28 @@
       },
       "skin": {
         "id": "reverie_dreams:hecatia_lapislazuli",
-        "textureKey": "reverie_dreams:entity/player/skin/hecatia_lapislazuli",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/hecatia_lapislazuli.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:hecatia_lapislazuli",
-          "type": "slim"
+          "type": "slim",
+          "registry_key": "reverie_dreams:hecatia_lapislazuli"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:hecatia_lapislazuli_variant_earth",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.earth",
+          "fallback": "地球"
         },
-        "profileUuid": "6d70f348ac8041c9b68d081e015275c5"
-      }
+        {
+          "id": "reverie_dreams:hecatia_lapislazuli_variant_moon",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.moon",
+          "fallback": "月球"
+        }
+      ]
     },
     "reverie_dreams:eternity_larva": {
       "id": "reverie_dreams:eternity_larva",
@@ -1549,14 +2216,13 @@
       },
       "skin": {
         "id": "reverie_dreams:eternity_larva",
-        "textureKey": "reverie_dreams:entity/player/skin/eternity_larva",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/eternity_larva.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:eternity_larva",
-          "type": "slim"
-        },
-        "profileUuid": "b700d36b4dba444395367845e5ebe091"
+          "type": "slim",
+          "registry_key": "reverie_dreams:eternity_larva"
+        }
       }
     },
     "reverie_dreams:sakata_nemuno": {
@@ -1571,14 +2237,13 @@
       },
       "skin": {
         "id": "reverie_dreams:sakata_nemuno",
-        "textureKey": "reverie_dreams:entity/player/skin/sakata_nemuno",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/sakata_nemuno.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:sakata_nemuno",
-          "type": "wide"
-        },
-        "profileUuid": "0ed601e08ce34b4dae1fb809cfa05396"
+          "type": "slim",
+          "registry_key": "reverie_dreams:sakata_nemuno"
+        }
       }
     },
     "reverie_dreams:komano_aunn": {
@@ -1593,14 +2258,13 @@
       },
       "skin": {
         "id": "reverie_dreams:komano_aunn",
-        "textureKey": "reverie_dreams:entity/player/skin/komano_aunn",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/komano_aunn.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:komano_aunn",
-          "type": "slim"
-        },
-        "profileUuid": "d4e051cdda454551b95edbf7d535e07e"
+          "type": "slim",
+          "registry_key": "reverie_dreams:komano_aunn"
+        }
       }
     },
     "reverie_dreams:yatadera_narumi": {
@@ -1615,14 +2279,13 @@
       },
       "skin": {
         "id": "reverie_dreams:yatadera_narumi",
-        "textureKey": "reverie_dreams:entity/player/skin/yatadera_narumi",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/yatadera_narumi.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:yatadera_narumi",
-          "type": "wide"
-        },
-        "profileUuid": "05d453bea47f418b9b6d538841d10660"
+          "type": "slim",
+          "registry_key": "reverie_dreams:yatadera_narumi"
+        }
       }
     },
     "reverie_dreams:nishida_satono": {
@@ -1631,20 +2294,19 @@
       "translationKey": "entity.reverie_dreams.nishida_satono",
       "names": {
         "en_us": "Nishida Satono",
-        "zh_cn": "丁礼田舞",
-        "zh_tw": "丁禮田舞",
-        "ja_jp": "丁礼田舞"
+        "zh_cn": "尔子田里乃",
+        "zh_tw": "爾子田裡乃",
+        "ja_jp": "爾子田里乃"
       },
       "skin": {
         "id": "reverie_dreams:nishida_satono",
-        "textureKey": "reverie_dreams:entity/player/skin/nishida_satono",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/nishida_satono.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:nishida_satono",
-          "type": "wide"
-        },
-        "profileUuid": "063a176cdd15484bb5524a6420c5b7a4"
+          "type": "slim",
+          "registry_key": "reverie_dreams:nishida_satono"
+        }
       }
     },
     "reverie_dreams:teireida_mai": {
@@ -1653,20 +2315,19 @@
       "translationKey": "entity.reverie_dreams.teireida_mai",
       "names": {
         "en_us": "Teireida Mai",
-        "zh_cn": "尔子田里乃",
-        "zh_tw": "爾子田裡乃",
-        "ja_jp": "爾子田里乃"
+        "zh_cn": "丁礼田舞",
+        "zh_tw": "丁禮田舞",
+        "ja_jp": "丁礼田舞"
       },
       "skin": {
         "id": "reverie_dreams:teireida_mai",
-        "textureKey": "reverie_dreams:entity/player/skin/teireida_mai",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/teireida_mai.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:teireida_mai",
-          "type": "slim"
-        },
-        "profileUuid": "f7342a1831d04d09878ceb95f951a9e1"
+          "type": "slim",
+          "registry_key": "reverie_dreams:teireida_mai"
+        }
       }
     },
     "reverie_dreams:matara_okina": {
@@ -1681,14 +2342,13 @@
       },
       "skin": {
         "id": "reverie_dreams:matara_okina",
-        "textureKey": "reverie_dreams:entity/player/skin/matara_okina",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/matara_okina.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:matara_okina",
-          "type": "slim"
-        },
-        "profileUuid": "8773edb86fad41738ababa5511c7070e"
+          "type": "slim",
+          "registry_key": "reverie_dreams:matara_okina"
+        }
       }
     },
     "reverie_dreams:ebisu_eika": {
@@ -1703,14 +2363,13 @@
       },
       "skin": {
         "id": "reverie_dreams:ebisu_eika",
-        "textureKey": "reverie_dreams:entity/player/skin/ebisu_eika",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/ebisu_eika.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:ebisu_eika",
-          "type": "slim"
-        },
-        "profileUuid": "fae9763caf0549b6b9fe342cc3a7c3e0"
+          "type": "slim",
+          "registry_key": "reverie_dreams:ebisu_eika"
+        }
       }
     },
     "reverie_dreams:ushizaki_urumi": {
@@ -1725,14 +2384,13 @@
       },
       "skin": {
         "id": "reverie_dreams:ushizaki_urumi",
-        "textureKey": "reverie_dreams:entity/player/skin/ushizaki_urumi",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/ushizaki_urumi.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:ushizaki_urumi",
-          "type": "slim"
-        },
-        "profileUuid": "7276e8fc5d61483cbc07b1b23627008e"
+          "type": "slim",
+          "registry_key": "reverie_dreams:ushizaki_urumi"
+        }
       }
     },
     "reverie_dreams:niwatari_kutaka": {
@@ -1747,14 +2405,13 @@
       },
       "skin": {
         "id": "reverie_dreams:niwatari_kutaka",
-        "textureKey": "reverie_dreams:entity/player/skin/niwatari_kutaka",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/niwatari_kutaka.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:niwatari_kutaka",
-          "type": "slim"
-        },
-        "profileUuid": "7a5dbde4945e4a18b869f50f552c69db"
+          "type": "slim",
+          "registry_key": "reverie_dreams:niwatari_kutaka"
+        }
       }
     },
     "reverie_dreams:kitcho_yachie": {
@@ -1769,14 +2426,13 @@
       },
       "skin": {
         "id": "reverie_dreams:kitcho_yachie",
-        "textureKey": "reverie_dreams:entity/player/skin/kitcho_yachie",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kitcho_yachie.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kitcho_yachie",
-          "type": "slim"
-        },
-        "profileUuid": "3d21e62196744cd0b3763d5571ce4bee"
+          "type": "slim",
+          "registry_key": "reverie_dreams:kitcho_yachie"
+        }
       }
     },
     "reverie_dreams:joutougu_mayumi": {
@@ -1791,14 +2447,13 @@
       },
       "skin": {
         "id": "reverie_dreams:joutougu_mayumi",
-        "textureKey": "reverie_dreams:entity/player/skin/joutougu_mayumi",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/joutougu_mayumi.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:joutougu_mayumi",
-          "type": "wide"
-        },
-        "profileUuid": "98d1a426de2e460db7c5a12f90ca8849"
+          "type": "slim",
+          "registry_key": "reverie_dreams:joutougu_mayumi"
+        }
       }
     },
     "reverie_dreams:haniyasushin_keiki": {
@@ -1813,14 +2468,13 @@
       },
       "skin": {
         "id": "reverie_dreams:haniyasushin_keiki",
-        "textureKey": "reverie_dreams:entity/player/skin/haniyasushin_keiki",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/haniyasushin_keiki.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:haniyasushin_keiki",
-          "type": "wide"
-        },
-        "profileUuid": "56675b2232f04ee089179e9c9206cfe8"
+          "type": "slim",
+          "registry_key": "reverie_dreams:haniyasushin_keiki"
+        }
       }
     },
     "reverie_dreams:kurokoma_saki": {
@@ -1835,14 +2489,13 @@
       },
       "skin": {
         "id": "reverie_dreams:kurokoma_saki",
-        "textureKey": "reverie_dreams:entity/player/skin/kurokoma_saki",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kurokoma_saki.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kurokoma_saki",
-          "type": "slim"
-        },
-        "profileUuid": "3da6d8192916413e88e786247708b93e"
+          "type": "slim",
+          "registry_key": "reverie_dreams:kurokoma_saki"
+        }
       }
     },
     "reverie_dreams:goutokuzi_mike": {
@@ -1857,14 +2510,13 @@
       },
       "skin": {
         "id": "reverie_dreams:goutokuzi_mike",
-        "textureKey": "reverie_dreams:entity/player/skin/goutokuzi_mike",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/goutokuzi_mike.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:goutokuzi_mike",
-          "type": "slim"
-        },
-        "profileUuid": "ac654609edf3488f934eca04f69d4b00"
+          "type": "slim",
+          "registry_key": "reverie_dreams:goutokuzi_mike"
+        }
       }
     },
     "reverie_dreams:yamashiro_takane": {
@@ -1879,14 +2531,13 @@
       },
       "skin": {
         "id": "reverie_dreams:yamashiro_takane",
-        "textureKey": "reverie_dreams:entity/player/skin/yamashiro_takane",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/yamashiro_takane.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:yamashiro_takane",
-          "type": "wide"
-        },
-        "profileUuid": "ea08f8ee7b984baeac77bac97eedc185"
+          "type": "slim",
+          "registry_key": "reverie_dreams:yamashiro_takane"
+        }
       }
     },
     "reverie_dreams:komakusa_sannyo": {
@@ -1901,14 +2552,13 @@
       },
       "skin": {
         "id": "reverie_dreams:komakusa_sannyo",
-        "textureKey": "reverie_dreams:entity/player/skin/komakusa_sannyo",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/komakusa_sannyo.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:komakusa_sannyo",
-          "type": "slim"
-        },
-        "profileUuid": "f797f89ded234a18b018d6ffa0460bf2"
+          "type": "slim",
+          "registry_key": "reverie_dreams:komakusa_sannyo"
+        }
       }
     },
     "reverie_dreams:tamatsukuri_misumaru": {
@@ -1923,14 +2573,13 @@
       },
       "skin": {
         "id": "reverie_dreams:tamatsukuri_misumaru",
-        "textureKey": "reverie_dreams:entity/player/skin/tamatsukuri_misumaru",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/tamatsukuri_misumaru.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:tamatsukuri_misumaru",
-          "type": "slim"
-        },
-        "profileUuid": "5611ba521f4349f09a4129e346430359"
+          "type": "slim",
+          "registry_key": "reverie_dreams:tamatsukuri_misumaru"
+        }
       }
     },
     "reverie_dreams:kudamaki_tsukasa": {
@@ -1945,14 +2594,13 @@
       },
       "skin": {
         "id": "reverie_dreams:kudamaki_tsukasa",
-        "textureKey": "reverie_dreams:entity/player/skin/kudamaki_tsukasa",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/kudamaki_tsukasa.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:kudamaki_tsukasa",
-          "type": "slim"
-        },
-        "profileUuid": "cf78c1df17e24cd9a21be85d4499ea8f"
+          "type": "slim",
+          "registry_key": "reverie_dreams:kudamaki_tsukasa"
+        }
       }
     },
     "reverie_dreams:iizunamaru_megumu": {
@@ -1967,14 +2615,13 @@
       },
       "skin": {
         "id": "reverie_dreams:iizunamaru_megumu",
-        "textureKey": "reverie_dreams:entity/player/skin/iizunamaru_megumu",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/iizunamaru_megumu.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:iizunamaru_megumu",
-          "type": "slim"
-        },
-        "profileUuid": "587923e491334d33aa8f47ebde9c9772"
+          "type": "slim",
+          "registry_key": "reverie_dreams:iizunamaru_megumu"
+        }
       }
     },
     "reverie_dreams:tenkyu_chimata": {
@@ -1989,14 +2636,13 @@
       },
       "skin": {
         "id": "reverie_dreams:tenkyu_chimata",
-        "textureKey": "reverie_dreams:entity/player/skin/tenkyu_chimata",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/tenkyu_chimata.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:tenkyu_chimata",
-          "type": "slim"
-        },
-        "profileUuid": "4ed823371a2e4bb7a5eabfcffda84957"
+          "type": "slim",
+          "registry_key": "reverie_dreams:tenkyu_chimata"
+        }
       }
     },
     "reverie_dreams:himemushi_momoyo": {
@@ -2011,14 +2657,13 @@
       },
       "skin": {
         "id": "reverie_dreams:himemushi_momoyo",
-        "textureKey": "reverie_dreams:entity/player/skin/himemushi_momoyo",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/himemushi_momoyo.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:himemushi_momoyo",
-          "type": "slim"
-        },
-        "profileUuid": "72cb0621e510407c9de00594f601522d"
+          "type": "slim",
+          "registry_key": "reverie_dreams:himemushi_momoyo"
+        }
       }
     },
     "reverie_dreams:son_biten": {
@@ -2033,14 +2678,13 @@
       },
       "skin": {
         "id": "reverie_dreams:son_biten",
-        "textureKey": "reverie_dreams:entity/player/skin/son_biten",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/son_biten.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:son_biten",
-          "type": "slim"
-        },
-        "profileUuid": null
+          "type": "slim",
+          "registry_key": "reverie_dreams:son_biten"
+        }
       }
     },
     "reverie_dreams:mitsugashira_enoko": {
@@ -2055,14 +2699,13 @@
       },
       "skin": {
         "id": "reverie_dreams:mitsugashira_enoko",
-        "textureKey": "reverie_dreams:entity/player/skin/mitsugashira_enoko",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/mitsugashira_enoko.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:mitsugashira_enoko",
-          "type": "slim"
-        },
-        "profileUuid": null
+          "type": "slim",
+          "registry_key": "reverie_dreams:mitsugashira_enoko"
+        }
       }
     },
     "reverie_dreams:tenkajin_chiyari": {
@@ -2077,14 +2720,13 @@
       },
       "skin": {
         "id": "reverie_dreams:tenkajin_chiyari",
-        "textureKey": "reverie_dreams:entity/player/skin/tenkajin_chiyari",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/tenkajin_chiyari.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:tenkajin_chiyari",
-          "type": "slim"
-        },
-        "profileUuid": null
+          "type": "slim",
+          "registry_key": "reverie_dreams:tenkajin_chiyari"
+        }
       }
     },
     "reverie_dreams:yomotsu_hisami": {
@@ -2099,14 +2741,13 @@
       },
       "skin": {
         "id": "reverie_dreams:yomotsu_hisami",
-        "textureKey": "reverie_dreams:entity/player/skin/yomotsu_hisami",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/yomotsu_hisami.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:yomotsu_hisami",
-          "type": "slim"
-        },
-        "profileUuid": null
+          "type": "slim",
+          "registry_key": "reverie_dreams:yomotsu_hisami"
+        }
       }
     },
     "reverie_dreams:nippaku_zanmu": {
@@ -2121,14 +2762,13 @@
       },
       "skin": {
         "id": "reverie_dreams:nippaku_zanmu",
-        "textureKey": "reverie_dreams:entity/player/skin/nippaku_zanmu",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/nippaku_zanmu.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:nippaku_zanmu",
-          "type": "slim"
-        },
-        "profileUuid": null
+          "type": "slim",
+          "registry_key": "reverie_dreams:nippaku_zanmu"
+        }
       }
     },
     "reverie_dreams:chirizuka_ubame": {
@@ -2143,14 +2783,13 @@
       },
       "skin": {
         "id": "reverie_dreams:chirizuka_ubame",
-        "textureKey": "reverie_dreams:entity/player/skin/chirizuka_ubame",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/chirizuka_ubame.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:chirizuka_ubame",
-          "type": "slim"
-        },
-        "profileUuid": null
+          "type": "slim",
+          "registry_key": "reverie_dreams:chirizuka_ubame"
+        }
       }
     },
     "reverie_dreams:houju_chimi": {
@@ -2165,14 +2804,13 @@
       },
       "skin": {
         "id": "reverie_dreams:houju_chimi",
-        "textureKey": "reverie_dreams:entity/player/skin/houju_chimi",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/houju_chimi.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:houju_chimi",
-          "type": "slim"
-        },
-        "profileUuid": null
+          "type": "slim",
+          "registry_key": "reverie_dreams:houju_chimi"
+        }
       }
     },
     "reverie_dreams:michigami_nareko": {
@@ -2189,12 +2827,11 @@
         "id": "reverie_dreams:michigami_nareko",
         "textureKey": null,
         "texturePath": null,
-        "missingTexture": true,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:michigami_nareko",
-          "type": "slim"
-        },
-        "profileUuid": null
+          "type": "slim",
+          "registry_key": "reverie_dreams:michigami_nareko"
+        }
       }
     },
     "reverie_dreams:yuiman_asama": {
@@ -2209,14 +2846,13 @@
       },
       "skin": {
         "id": "reverie_dreams:yuiman_asama",
-        "textureKey": "reverie_dreams:entity/player/skin/yuiman_asama",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/yuiman_asama.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:yuiman_asama",
-          "type": "slim"
-        },
-        "profileUuid": null
+          "type": "slim",
+          "registry_key": "reverie_dreams:yuiman_asama"
+        }
       }
     },
     "reverie_dreams:watatsuki_toyohime": {
@@ -2231,15 +2867,22 @@
       },
       "skin": {
         "id": "reverie_dreams:watatsuki_toyohime",
-        "textureKey": "reverie_dreams:entity/player/skin/watatsuki_toyohime",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/watatsuki_toyohime.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:watatsuki_toyohime",
-          "type": "slim"
-        },
-        "profileUuid": null
-      }
+          "type": "slim",
+          "registry_key": "reverie_dreams:watatsuki_toyohime"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:watatsuki_toyohime_variant_th20",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th20",
+          "fallback": "锦上京"
+        }
+      ]
     },
     "reverie_dreams:iwanaga_ariya": {
       "id": "reverie_dreams:iwanaga_ariya",
@@ -2253,14 +2896,13 @@
       },
       "skin": {
         "id": "reverie_dreams:iwanaga_ariya",
-        "textureKey": "reverie_dreams:entity/player/skin/iwanaga_ariya",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/iwanaga_ariya.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:iwanaga_ariya",
-          "type": "slim"
-        },
-        "profileUuid": null
+          "type": "slim",
+          "registry_key": "reverie_dreams:iwanaga_ariya"
+        }
       }
     },
     "reverie_dreams:watari_nina": {
@@ -2275,14 +2917,13 @@
       },
       "skin": {
         "id": "reverie_dreams:watari_nina",
-        "textureKey": "reverie_dreams:entity/player/skin/watari_nina",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/watari_nina.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:watari_nina",
-          "type": "slim"
-        },
-        "profileUuid": null
+          "type": "slim",
+          "registry_key": "reverie_dreams:watari_nina"
+        }
       }
     },
     "reverie_dreams:star": {
@@ -2297,14 +2938,13 @@
       },
       "skin": {
         "id": "reverie_dreams:star",
-        "textureKey": "reverie_dreams:entity/player/skin/star",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/star.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:star",
-          "type": "slim"
-        },
-        "profileUuid": "0dc9df8f9f5a45d888489262a4357ae0"
+          "type": "slim",
+          "registry_key": "reverie_dreams:star"
+        }
       }
     },
     "reverie_dreams:lunar": {
@@ -2319,14 +2959,13 @@
       },
       "skin": {
         "id": "reverie_dreams:lunar",
-        "textureKey": "reverie_dreams:entity/player/skin/lunar",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/lunar.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:lunar",
-          "type": "slim"
-        },
-        "profileUuid": "66dfc1f54e554e6f82c509f3552ba90d"
+          "type": "slim",
+          "registry_key": "reverie_dreams:lunar"
+        }
       }
     },
     "reverie_dreams:sunny": {
@@ -2341,14 +2980,13 @@
       },
       "skin": {
         "id": "reverie_dreams:sunny",
-        "textureKey": "reverie_dreams:entity/player/skin/sunny",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/sunny.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:sunny",
-          "type": "slim"
-        },
-        "profileUuid": "bfc2817edaec49f9a5f1ed57c86a0ac9"
+          "type": "slim",
+          "registry_key": "reverie_dreams:sunny"
+        }
       }
     },
     "reverie_dreams:usami_renko": {
@@ -2363,15 +3001,82 @@
       },
       "skin": {
         "id": "reverie_dreams:usami_renko",
-        "textureKey": "reverie_dreams:entity/player/skin/usami_renko",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/usami_renko.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:usami_renko",
-          "type": "slim"
+          "type": "slim",
+          "registry_key": "reverie_dreams:usami_renko"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:usami_renko_variant_ghostly_field_club",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.ghostly_field_club",
+          "fallback": "莲台野夜行"
         },
-        "profileUuid": "cc56603bfbf848bf9373657ecc524b87"
-      }
+        {
+          "id": "reverie_dreams:usami_renko_variant_changeability",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.changeability",
+          "fallback": "梦违科学世纪"
+        },
+        {
+          "id": "reverie_dreams:usami_renko_variant_retrospective_53",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.retrospective_53",
+          "fallback": "卯酉东海道"
+        },
+        {
+          "id": "reverie_dreams:usami_renko_variant_magical_astronomy",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.magical_astronomy",
+          "fallback": "大空魔术"
+        },
+        {
+          "id": "reverie_dreams:usami_renko_variant_unknown_flower",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.unknown_flower",
+          "fallback": "未知之花 魅知之旅"
+        },
+        {
+          "id": "reverie_dreams:usami_renko_variant_trojan_green",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.trojan_green",
+          "fallback": "鸟船遗迹"
+        },
+        {
+          "id": "reverie_dreams:usami_renko_variant_izanagi",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.izanagi",
+          "fallback": "伊奘诺物质"
+        },
+        {
+          "id": "reverie_dreams:usami_renko_variant_dr_latencys",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.dr_latencys",
+          "fallback": "燕石博物志"
+        },
+        {
+          "id": "reverie_dreams:usami_renko_variant_old_adam",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.old_adam",
+          "fallback": "旧约酒场"
+        },
+        {
+          "id": "reverie_dreams:usami_renko_variant_rainbow",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.rainbow",
+          "fallback": "虹色的北斗七星"
+        },
+        {
+          "id": "reverie_dreams:usami_renko_variant_tanabata",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.tanabata",
+          "fallback": "七夕坂梦幻能"
+        }
+      ]
     },
     "reverie_dreams:maribel_hearn": {
       "id": "reverie_dreams:maribel_hearn",
@@ -2385,15 +3090,82 @@
       },
       "skin": {
         "id": "reverie_dreams:maribel_hearn",
-        "textureKey": "reverie_dreams:entity/player/skin/maribel_hearn",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/maribel_hearn.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:maribel_hearn",
-          "type": "slim"
+          "type": "slim",
+          "registry_key": "reverie_dreams:maribel_hearn"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:maribel_hearn_variant_ghostly_field_club",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.ghostly_field_club",
+          "fallback": "莲台野夜行"
         },
-        "profileUuid": "cf78c1df17e24cd9a21be85d4499ea8f"
-      }
+        {
+          "id": "reverie_dreams:maribel_hearn_variant_changeability",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.changeability",
+          "fallback": "梦违科学世纪"
+        },
+        {
+          "id": "reverie_dreams:maribel_hearn_variant_retrospective_53",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.retrospective_53",
+          "fallback": "卯酉东海道"
+        },
+        {
+          "id": "reverie_dreams:maribel_hearn_variant_magical_astronomy",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.magical_astronomy",
+          "fallback": "大空魔术"
+        },
+        {
+          "id": "reverie_dreams:maribel_hearn_variant_unknown_flower",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.unknown_flower",
+          "fallback": "未知之花 魅知之旅"
+        },
+        {
+          "id": "reverie_dreams:maribel_hearn_variant_trojan_green",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.trojan_green",
+          "fallback": "鸟船遗迹"
+        },
+        {
+          "id": "reverie_dreams:maribel_hearn_variant_izanagi",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.izanagi",
+          "fallback": "伊奘诺物质"
+        },
+        {
+          "id": "reverie_dreams:maribel_hearn_variant_dr_latencys",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.dr_latencys",
+          "fallback": "燕石博物志"
+        },
+        {
+          "id": "reverie_dreams:maribel_hearn_variant_old_adam",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.old_adam",
+          "fallback": "旧约酒场"
+        },
+        {
+          "id": "reverie_dreams:maribel_hearn_variant_rainbow",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.rainbow",
+          "fallback": "虹色的北斗七星"
+        },
+        {
+          "id": "reverie_dreams:maribel_hearn_variant_tanabata",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.tanabata",
+          "fallback": "七夕坂梦幻能"
+        }
+      ]
     },
     "reverie_dreams:suika": {
       "id": "reverie_dreams:suika",
@@ -2407,14 +3179,13 @@
       },
       "skin": {
         "id": "reverie_dreams:suika",
-        "textureKey": "reverie_dreams:entity/player/skin/suika",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/suika.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:suika",
-          "type": "slim"
-        },
-        "profileUuid": "997cf1e2f54d4c129f6f59e5e655b6f7"
+          "type": "slim",
+          "registry_key": "reverie_dreams:suika"
+        }
       }
     },
     "reverie_dreams:tenshi": {
@@ -2429,14 +3200,1497 @@
       },
       "skin": {
         "id": "reverie_dreams:tenshi",
-        "textureKey": "reverie_dreams:entity/player/skin/tenshi",
-        "texturePath": "assets/reverie_dreams/textures/entity/player/skin/tenshi.png",
-        "missingTexture": false,
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
         "sourceConfig": {
-          "registry_key": "reverie_dreams:tenshi",
-          "type": "slim"
-        },
-        "profileUuid": "03467a4c79de4dc9a487590f96a081f2"
+          "type": "slim",
+          "registry_key": "reverie_dreams:tenshi"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:tenshi_variant_th155",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.th155",
+          "fallback": "凭依华"
+        }
+      ]
+    },
+    "reverie_dreams:pc98_reimu": {
+      "id": "reverie_dreams:pc98_reimu",
+      "sourceConstant": "PC98_REIMU",
+      "translationKey": "entity.reverie_dreams.pc98_reimu",
+      "names": {
+        "en_us": "Hakurei Reimu (PC-98)",
+        "zh_cn": "博丽灵梦（旧作）",
+        "zh_tw": "博麗靈夢（舊作）",
+        "ja_jp": "博麗靈夢（旧作）"
+      },
+      "skin": {
+        "id": "reverie_dreams:pc98_reimu",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:pc98_reimu"
+        }
+      }
+    },
+    "reverie_dreams:singyoku": {
+      "id": "reverie_dreams:singyoku",
+      "sourceConstant": "SINGYOKU",
+      "translationKey": "entity.reverie_dreams.singyoku",
+      "names": {
+        "en_us": "SinGyoku",
+        "zh_cn": "神玉",
+        "zh_tw": "神玉",
+        "ja_jp": "シンギョク"
+      },
+      "skin": {
+        "id": "reverie_dreams:singyoku",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:singyoku"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:singyoku_variant_third_form",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.third_form",
+          "fallback": "第三形态"
+        }
+      ]
+    },
+    "reverie_dreams:mima": {
+      "id": "reverie_dreams:mima",
+      "sourceConstant": "MIMA",
+      "translationKey": "entity.reverie_dreams.mima",
+      "names": {
+        "en_us": "Mima",
+        "zh_cn": "魅魔",
+        "zh_tw": "魅魔",
+        "ja_jp": "魅魔"
+      },
+      "skin": {
+        "id": "reverie_dreams:mima",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:mima"
+        }
+      }
+    },
+    "reverie_dreams:kikuri": {
+      "id": "reverie_dreams:kikuri",
+      "sourceConstant": "KIKURI",
+      "translationKey": "entity.reverie_dreams.kikuri",
+      "names": {
+        "en_us": "Kikuri",
+        "zh_cn": "菊理",
+        "zh_tw": "菊理",
+        "ja_jp": "キクリ"
+      },
+      "skin": {
+        "id": "reverie_dreams:kikuri",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:kikuri"
+        }
+      }
+    },
+    "reverie_dreams:konngara": {
+      "id": "reverie_dreams:konngara",
+      "sourceConstant": "KONNGARA",
+      "translationKey": "entity.reverie_dreams.konngara",
+      "names": {
+        "en_us": "Konngara",
+        "zh_cn": "矜羯罗",
+        "zh_tw": "矜羯羅",
+        "ja_jp": "コンガラ"
+      },
+      "skin": {
+        "id": "reverie_dreams:konngara",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:konngara"
+        }
+      }
+    },
+    "reverie_dreams:elis": {
+      "id": "reverie_dreams:elis",
+      "sourceConstant": "ELIS",
+      "translationKey": "entity.reverie_dreams.elis",
+      "names": {
+        "en_us": "Elis",
+        "zh_cn": "依莉斯",
+        "zh_tw": "依莉斯",
+        "ja_jp": "エリス"
+      },
+      "skin": {
+        "id": "reverie_dreams:elis",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:elis"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:elis_variant_no_wings",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.no_wings",
+          "fallback": "无翅膀"
+        }
+      ]
+    },
+    "reverie_dreams:sariel": {
+      "id": "reverie_dreams:sariel",
+      "sourceConstant": "SARIEL",
+      "translationKey": "entity.reverie_dreams.sariel",
+      "names": {
+        "en_us": "Sariel",
+        "zh_cn": "萨丽爱尔",
+        "zh_tw": "薩麗愛爾",
+        "ja_jp": "サリエル"
+      },
+      "skin": {
+        "id": "reverie_dreams:sariel",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:sariel"
+        }
+      }
+    },
+    "reverie_dreams:pc98_marisa": {
+      "id": "reverie_dreams:pc98_marisa",
+      "sourceConstant": "PC98_MARISA",
+      "translationKey": "entity.reverie_dreams.pc98_marisa",
+      "names": {
+        "en_us": "Kirisame Marisa (PC-98)",
+        "zh_cn": "雾雨魔理沙（旧作）",
+        "zh_tw": "霧雨魔理沙（舊作）",
+        "ja_jp": "霧雨魔理沙（旧作）"
+      },
+      "skin": {
+        "id": "reverie_dreams:pc98_marisa",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:pc98_marisa"
+        }
+      }
+    },
+    "reverie_dreams:rika": {
+      "id": "reverie_dreams:rika",
+      "sourceConstant": "RIKA",
+      "translationKey": "entity.reverie_dreams.rika",
+      "names": {
+        "en_us": "Rika",
+        "zh_cn": "里香",
+        "zh_tw": "里香",
+        "ja_jp": "里香"
+      },
+      "skin": {
+        "id": "reverie_dreams:rika",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:rika"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:rika_variant_extra",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.extra",
+          "fallback": "Extra 关"
+        }
+      ]
+    },
+    "reverie_dreams:noroiko": {
+      "id": "reverie_dreams:noroiko",
+      "sourceConstant": "NOROIKO",
+      "translationKey": "entity.reverie_dreams.noroiko",
+      "names": {
+        "en_us": "Noroiko",
+        "zh_cn": "诅咒子",
+        "zh_tw": "詛咒子",
+        "ja_jp": "呪い子"
+      },
+      "skin": {
+        "id": "reverie_dreams:noroiko",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:noroiko"
+        }
+      }
+    },
+    "reverie_dreams:meira": {
+      "id": "reverie_dreams:meira",
+      "sourceConstant": "MEIRA",
+      "translationKey": "entity.reverie_dreams.meira",
+      "names": {
+        "en_us": "Meira",
+        "zh_cn": "明罗",
+        "zh_tw": "明羅",
+        "ja_jp": "明羅"
+      },
+      "skin": {
+        "id": "reverie_dreams:meira",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:meira"
+        }
+      }
+    },
+    "reverie_dreams:matenshi": {
+      "id": "reverie_dreams:matenshi",
+      "sourceConstant": "MATENSHI",
+      "translationKey": "entity.reverie_dreams.matenshi",
+      "names": {
+        "en_us": "Matenshi",
+        "zh_cn": "魔天使",
+        "zh_tw": "魔天使",
+        "ja_jp": "魔天使"
+      },
+      "skin": {
+        "id": "reverie_dreams:matenshi",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:matenshi"
+        }
+      }
+    },
+    "reverie_dreams:ellen": {
+      "id": "reverie_dreams:ellen",
+      "sourceConstant": "ELLEN",
+      "translationKey": "entity.reverie_dreams.ellen",
+      "names": {
+        "en_us": "Ellen",
+        "zh_cn": "爱莲",
+        "zh_tw": "愛蓮",
+        "ja_jp": "エレン"
+      },
+      "skin": {
+        "id": "reverie_dreams:ellen",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:ellen"
+        }
+      }
+    },
+    "reverie_dreams:kotohime": {
+      "id": "reverie_dreams:kotohime",
+      "sourceConstant": "KOTOHIME",
+      "translationKey": "entity.reverie_dreams.kotohime",
+      "names": {
+        "en_us": "Kotohime",
+        "zh_cn": "小兔姬",
+        "zh_tw": "小兔姬",
+        "ja_jp": "小兎姫"
+      },
+      "skin": {
+        "id": "reverie_dreams:kotohime",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:kotohime"
+        }
+      }
+    },
+    "reverie_dreams:kana_anaberal": {
+      "id": "reverie_dreams:kana_anaberal",
+      "sourceConstant": "KANA_ANABERAL",
+      "translationKey": "entity.reverie_dreams.kana_anaberal",
+      "names": {
+        "en_us": "Kana Anaberal",
+        "zh_cn": "卡娜·安娜贝拉尔",
+        "zh_tw": "卡娜·安娜貝拉爾",
+        "ja_jp": "カナ・アナベラル"
+      },
+      "skin": {
+        "id": "reverie_dreams:kana_anaberal",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:kana_anaberal"
+        }
+      }
+    },
+    "reverie_dreams:asakura_rikako": {
+      "id": "reverie_dreams:asakura_rikako",
+      "sourceConstant": "ASAKURA_RIKAKO",
+      "translationKey": "entity.reverie_dreams.asakura_rikako",
+      "names": {
+        "en_us": "Asakura Rikako",
+        "zh_cn": "朝仓理香子",
+        "zh_tw": "朝倉理香子",
+        "ja_jp": "朝倉理香子"
+      },
+      "skin": {
+        "id": "reverie_dreams:asakura_rikako",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:asakura_rikako"
+        }
+      }
+    },
+    "reverie_dreams:kitashirakawa_chiyuri": {
+      "id": "reverie_dreams:kitashirakawa_chiyuri",
+      "sourceConstant": "KITASHIRAKAWA_CHIYURI",
+      "translationKey": "entity.reverie_dreams.kitashirakawa_chiyuri",
+      "names": {
+        "en_us": "Kitashirakawa Chiyuri",
+        "zh_cn": "北白河千百合",
+        "zh_tw": "北白河千百合",
+        "ja_jp": "北白河ちゆり"
+      },
+      "skin": {
+        "id": "reverie_dreams:kitashirakawa_chiyuri",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:kitashirakawa_chiyuri"
+        }
+      }
+    },
+    "reverie_dreams:okazaki_yumemi": {
+      "id": "reverie_dreams:okazaki_yumemi",
+      "sourceConstant": "OKAZAKI_YUMEMI",
+      "translationKey": "entity.reverie_dreams.okazaki_yumemi",
+      "names": {
+        "en_us": "Okazaki Yumemi",
+        "zh_cn": "冈崎梦美",
+        "zh_tw": "岡崎夢美",
+        "ja_jp": "岡崎夢美"
+      },
+      "skin": {
+        "id": "reverie_dreams:okazaki_yumemi",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:okazaki_yumemi"
+        }
+      }
+    },
+    "reverie_dreams:ruukoto": {
+      "id": "reverie_dreams:ruukoto",
+      "sourceConstant": "RUUKOTO",
+      "translationKey": "entity.reverie_dreams.ruukoto",
+      "names": {
+        "en_us": "Ruukoto",
+        "zh_cn": "留琴",
+        "zh_tw": "留琴",
+        "ja_jp": "る～こと"
+      },
+      "skin": {
+        "id": "reverie_dreams:ruukoto",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:ruukoto"
+        }
+      }
+    },
+    "reverie_dreams:orange": {
+      "id": "reverie_dreams:orange",
+      "sourceConstant": "ORANGE",
+      "translationKey": "entity.reverie_dreams.orange",
+      "names": {
+        "en_us": "Orange",
+        "zh_cn": "奥莲姬",
+        "zh_tw": "奧蓮姬",
+        "ja_jp": "オレンジ"
+      },
+      "skin": {
+        "id": "reverie_dreams:orange",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:orange"
+        }
+      }
+    },
+    "reverie_dreams:kurumi": {
+      "id": "reverie_dreams:kurumi",
+      "sourceConstant": "KURUMI",
+      "translationKey": "entity.reverie_dreams.kurumi",
+      "names": {
+        "en_us": "Kurumi",
+        "zh_cn": "胡桃",
+        "zh_tw": "胡桃",
+        "ja_jp": "くるみ"
+      },
+      "skin": {
+        "id": "reverie_dreams:kurumi",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:kurumi"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:kurumi_variant_no_wings",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.no_wings",
+          "fallback": "无翅膀"
+        }
+      ]
+    },
+    "reverie_dreams:elly": {
+      "id": "reverie_dreams:elly",
+      "sourceConstant": "ELLY",
+      "translationKey": "entity.reverie_dreams.elly",
+      "names": {
+        "en_us": "Elly",
+        "zh_cn": "艾丽",
+        "zh_tw": "艾麗",
+        "ja_jp": "エリー"
+      },
+      "skin": {
+        "id": "reverie_dreams:elly",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:elly"
+        }
+      }
+    },
+    "reverie_dreams:pc98_yuuka": {
+      "id": "reverie_dreams:pc98_yuuka",
+      "sourceConstant": "PC98_YUUKA",
+      "translationKey": "entity.reverie_dreams.pc98_yuuka",
+      "names": {
+        "en_us": "Yuuka (PC-98)",
+        "zh_cn": "幽香（旧作）",
+        "zh_tw": "幽香（舊作）",
+        "ja_jp": "幽香（旧作）"
+      },
+      "skin": {
+        "id": "reverie_dreams:pc98_yuuka",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:pc98_yuuka"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:pc98_yuuka_variant_stage_six",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.stage_six",
+          "fallback": "六面"
+        }
+      ]
+    },
+    "reverie_dreams:mugetsu": {
+      "id": "reverie_dreams:mugetsu",
+      "sourceConstant": "MUGETSU",
+      "translationKey": "entity.reverie_dreams.mugetsu",
+      "names": {
+        "en_us": "Mugetsu",
+        "zh_cn": "梦月",
+        "zh_tw": "夢月",
+        "ja_jp": "夢月"
+      },
+      "skin": {
+        "id": "reverie_dreams:mugetsu",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:mugetsu"
+        }
+      }
+    },
+    "reverie_dreams:gengetsu": {
+      "id": "reverie_dreams:gengetsu",
+      "sourceConstant": "GENGETSU",
+      "translationKey": "entity.reverie_dreams.gengetsu",
+      "names": {
+        "en_us": "Gengetsu",
+        "zh_cn": "幻月",
+        "zh_tw": "幻月",
+        "ja_jp": "幻月"
+      },
+      "skin": {
+        "id": "reverie_dreams:gengetsu",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:gengetsu"
+        }
+      }
+    },
+    "reverie_dreams:sara": {
+      "id": "reverie_dreams:sara",
+      "sourceConstant": "SARA",
+      "translationKey": "entity.reverie_dreams.sara",
+      "names": {
+        "en_us": "Sara",
+        "zh_cn": "萨拉",
+        "zh_tw": "薩拉",
+        "ja_jp": "サラ"
+      },
+      "skin": {
+        "id": "reverie_dreams:sara",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:sara"
+        }
+      }
+    },
+    "reverie_dreams:louise": {
+      "id": "reverie_dreams:louise",
+      "sourceConstant": "LOUISE",
+      "translationKey": "entity.reverie_dreams.louise",
+      "names": {
+        "en_us": "Louise",
+        "zh_cn": "露易兹",
+        "zh_tw": "露易茲",
+        "ja_jp": "ルイズ"
+      },
+      "skin": {
+        "id": "reverie_dreams:louise",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:louise"
+        }
+      }
+    },
+    "reverie_dreams:pc98_alice": {
+      "id": "reverie_dreams:pc98_alice",
+      "sourceConstant": "PC98_ALICE",
+      "translationKey": "entity.reverie_dreams.pc98_alice",
+      "names": {
+        "en_us": "Alice (PC-98)",
+        "zh_cn": "爱丽丝（旧作）",
+        "zh_tw": "愛麗絲（舊作）",
+        "ja_jp": "アリス（旧作）"
+      },
+      "skin": {
+        "id": "reverie_dreams:pc98_alice",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:pc98_alice"
+        }
+      }
+    },
+    "reverie_dreams:yuki": {
+      "id": "reverie_dreams:yuki",
+      "sourceConstant": "YUKI",
+      "translationKey": "entity.reverie_dreams.yuki",
+      "names": {
+        "en_us": "Yuki",
+        "zh_cn": "雪",
+        "zh_tw": "雪",
+        "ja_jp": "ユキ"
+      },
+      "skin": {
+        "id": "reverie_dreams:yuki",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:yuki"
+        }
+      }
+    },
+    "reverie_dreams:mai": {
+      "id": "reverie_dreams:mai",
+      "sourceConstant": "MAI",
+      "translationKey": "entity.reverie_dreams.mai",
+      "names": {
+        "en_us": "Mai",
+        "zh_cn": "舞",
+        "zh_tw": "舞",
+        "ja_jp": "マイ"
+      },
+      "skin": {
+        "id": "reverie_dreams:mai",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:mai"
+        }
+      }
+    },
+    "reverie_dreams:yumeko": {
+      "id": "reverie_dreams:yumeko",
+      "sourceConstant": "YUMEKO",
+      "translationKey": "entity.reverie_dreams.yumeko",
+      "names": {
+        "en_us": "Yumeko",
+        "zh_cn": "梦子",
+        "zh_tw": "夢子",
+        "ja_jp": "夢子"
+      },
+      "skin": {
+        "id": "reverie_dreams:yumeko",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:yumeko"
+        }
+      }
+    },
+    "reverie_dreams:shinki": {
+      "id": "reverie_dreams:shinki",
+      "sourceConstant": "SHINKI",
+      "translationKey": "entity.reverie_dreams.shinki",
+      "names": {
+        "en_us": "Shinki",
+        "zh_cn": "神绮",
+        "zh_tw": "神綺",
+        "ja_jp": "神綺"
+      },
+      "skin": {
+        "id": "reverie_dreams:shinki",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:shinki"
+        }
+      }
+    },
+    "reverie_dreams:wa_demon": {
+      "id": "reverie_dreams:wa_demon",
+      "sourceConstant": "WA_DEMON",
+      "translationKey": "entity.reverie_dreams.wa_demon",
+      "names": {
+        "en_us": "Wheel Demon",
+        "zh_cn": "轮恶魔",
+        "zh_tw": "輪惡魔",
+        "ja_jp": "輪悪魔"
+      },
+      "skin": {
+        "id": "reverie_dreams:wa_demon",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:wa_demon"
+        }
+      }
+    },
+    "reverie_dreams:hikariko": {
+      "id": "reverie_dreams:hikariko",
+      "sourceConstant": "HIKARIKO",
+      "translationKey": "entity.reverie_dreams.hikariko",
+      "names": {
+        "en_us": "Hikariko",
+        "zh_cn": "光子",
+        "zh_tw": "光子",
+        "ja_jp": "光子"
+      },
+      "skin": {
+        "id": "reverie_dreams:hikariko",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:hikariko"
+        }
+      }
+    },
+    "reverie_dreams:lucia": {
+      "id": "reverie_dreams:lucia",
+      "sourceConstant": "LUCIA",
+      "translationKey": "entity.reverie_dreams.lucia",
+      "names": {
+        "en_us": "Lucia",
+        "zh_cn": "露西亚",
+        "zh_tw": "露西亞",
+        "ja_jp": "ルシア"
+      },
+      "skin": {
+        "id": "reverie_dreams:lucia",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:lucia"
+        }
+      }
+    },
+    "reverie_dreams:ayana": {
+      "id": "reverie_dreams:ayana",
+      "sourceConstant": "AYANA",
+      "translationKey": "entity.reverie_dreams.ayana",
+      "names": {
+        "en_us": "Ayana",
+        "zh_cn": "妖奈",
+        "zh_tw": "妖奈",
+        "ja_jp": "妖奈"
+      },
+      "skin": {
+        "id": "reverie_dreams:ayana",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:ayana"
+        }
+      }
+    },
+    "reverie_dreams:daiyousei": {
+      "id": "reverie_dreams:daiyousei",
+      "sourceConstant": "DAIYOUSEI",
+      "translationKey": "entity.reverie_dreams.daiyousei",
+      "names": {
+        "en_us": "Daiyousei",
+        "zh_cn": "大妖精",
+        "zh_tw": "大妖精",
+        "ja_jp": "大妖精"
+      },
+      "skin": {
+        "id": "reverie_dreams:daiyousei",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:daiyousei"
+        }
+      }
+    },
+    "reverie_dreams:koakuma": {
+      "id": "reverie_dreams:koakuma",
+      "sourceConstant": "KOAKUMA",
+      "translationKey": "entity.reverie_dreams.koakuma",
+      "names": {
+        "en_us": "Koakuma",
+        "zh_cn": "小恶魔",
+        "zh_tw": "小惡魔",
+        "ja_jp": "小悪魔"
+      },
+      "skin": {
+        "id": "reverie_dreams:koakuma",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:koakuma"
+        }
+      },
+      "outfits": [
+        {
+          "id": "reverie_dreams:koakuma_variant_fan_design",
+          "model": "slim",
+          "translationKey": "skin_variant.reverie_dreams.fan_design",
+          "fallback": "常见二设"
+        }
+      ]
+    },
+    "reverie_dreams:satsuki_rin": {
+      "id": "reverie_dreams:satsuki_rin",
+      "sourceConstant": "SATSUKI_RIN",
+      "translationKey": "entity.reverie_dreams.satsuki_rin",
+      "names": {
+        "en_us": "Satsuki Rin",
+        "zh_cn": "冴月麟",
+        "zh_tw": "冴月麟",
+        "ja_jp": "冴月麟"
+      },
+      "skin": {
+        "id": "reverie_dreams:satsuki_rin",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:satsuki_rin"
+        }
+      }
+    },
+    "reverie_dreams:layla_prismriver": {
+      "id": "reverie_dreams:layla_prismriver",
+      "sourceConstant": "LAYLA_PRISMRIVER",
+      "translationKey": "entity.reverie_dreams.layla_prismriver",
+      "names": {
+        "en_us": "Layla Prismriver",
+        "zh_cn": "蕾拉·普莉兹姆利巴",
+        "zh_tw": "蕾拉·普莉茲姆利巴",
+        "ja_jp": "レイラ・プリズムリバー"
+      },
+      "skin": {
+        "id": "reverie_dreams:layla_prismriver",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:layla_prismriver"
+        }
+      }
+    },
+    "reverie_dreams:nagae_iku": {
+      "id": "reverie_dreams:nagae_iku",
+      "sourceConstant": "NAGAE_IKU",
+      "translationKey": "entity.reverie_dreams.nagae_iku",
+      "names": {
+        "en_us": "Nagae Iku",
+        "zh_cn": "永江衣玖",
+        "zh_tw": "永江衣玖",
+        "ja_jp": "永江衣玖"
+      },
+      "skin": {
+        "id": "reverie_dreams:nagae_iku",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:nagae_iku"
+        }
+      }
+    },
+    "reverie_dreams:unzan": {
+      "id": "reverie_dreams:unzan",
+      "sourceConstant": "UNZAN",
+      "translationKey": "entity.reverie_dreams.unzan",
+      "names": {
+        "en_us": "Unzan",
+        "zh_cn": "云山",
+        "zh_tw": "雲山",
+        "ja_jp": "雲山"
+      },
+      "skin": {
+        "id": "reverie_dreams:unzan",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "wide",
+          "registry_key": "reverie_dreams:unzan"
+        }
+      }
+    },
+    "reverie_dreams:hijiri_myouren": {
+      "id": "reverie_dreams:hijiri_myouren",
+      "sourceConstant": "HIJIRI_MYOUREN",
+      "translationKey": "entity.reverie_dreams.hijiri_myouren",
+      "names": {
+        "en_us": "Hijiri Myouren",
+        "zh_cn": "圣命莲",
+        "zh_tw": "聖命蓮",
+        "ja_jp": "命蓮"
+      },
+      "skin": {
+        "id": "reverie_dreams:hijiri_myouren",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:hijiri_myouren"
+        }
+      }
+    },
+    "reverie_dreams:hata_no_kokoro": {
+      "id": "reverie_dreams:hata_no_kokoro",
+      "sourceConstant": "HATA_NO_KOKORO",
+      "translationKey": "entity.reverie_dreams.hata_no_kokoro",
+      "names": {
+        "en_us": "Hata no Kokoro",
+        "zh_cn": "秦心",
+        "zh_tw": "秦心",
+        "ja_jp": "秦こころ"
+      },
+      "skin": {
+        "id": "reverie_dreams:hata_no_kokoro",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:hata_no_kokoro"
+        }
+      }
+    },
+    "reverie_dreams:hata_no_kawakatsu": {
+      "id": "reverie_dreams:hata_no_kawakatsu",
+      "sourceConstant": "HATA_NO_KAWAKATSU",
+      "translationKey": "entity.reverie_dreams.hata_no_kawakatsu",
+      "names": {
+        "en_us": "Hata no Kawakatsu",
+        "zh_cn": "秦河胜",
+        "zh_tw": "秦河勝",
+        "ja_jp": "秦河勝"
+      },
+      "skin": {
+        "id": "reverie_dreams:hata_no_kawakatsu",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:hata_no_kawakatsu"
+        }
+      }
+    },
+    "reverie_dreams:usami_sumireko": {
+      "id": "reverie_dreams:usami_sumireko",
+      "sourceConstant": "USAMI_SUMIREKO",
+      "translationKey": "entity.reverie_dreams.usami_sumireko",
+      "names": {
+        "en_us": "Usami Sumireko",
+        "zh_cn": "宇佐见堇子",
+        "zh_tw": "宇佐見堇子",
+        "ja_jp": "宇佐見菫子"
+      },
+      "skin": {
+        "id": "reverie_dreams:usami_sumireko",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:usami_sumireko"
+        }
+      }
+    },
+    "reverie_dreams:ibaraki_kasen": {
+      "id": "reverie_dreams:ibaraki_kasen",
+      "sourceConstant": "IBARAKI_KASEN",
+      "translationKey": "entity.reverie_dreams.ibaraki_kasen",
+      "names": {
+        "en_us": "Ibaraki Kasen",
+        "zh_cn": "茨木华扇",
+        "zh_tw": "茨木華扇",
+        "ja_jp": "茨木華扇"
+      },
+      "skin": {
+        "id": "reverie_dreams:ibaraki_kasen",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:ibaraki_kasen"
+        }
+      }
+    },
+    "reverie_dreams:yorigami_joon": {
+      "id": "reverie_dreams:yorigami_joon",
+      "sourceConstant": "YORIGAMI_JOON",
+      "translationKey": "entity.reverie_dreams.yorigami_joon",
+      "names": {
+        "en_us": "Yorigami Joon",
+        "zh_cn": "依神女苑",
+        "zh_tw": "依神女苑",
+        "ja_jp": "依神女苑"
+      },
+      "skin": {
+        "id": "reverie_dreams:yorigami_joon",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:yorigami_joon"
+        }
+      }
+    },
+    "reverie_dreams:yorigami_shion": {
+      "id": "reverie_dreams:yorigami_shion",
+      "sourceConstant": "YORIGAMI_SHION",
+      "translationKey": "entity.reverie_dreams.yorigami_shion",
+      "names": {
+        "en_us": "Yorigami Shion",
+        "zh_cn": "依神紫苑",
+        "zh_tw": "依神紫苑",
+        "ja_jp": "依神紫苑"
+      },
+      "skin": {
+        "id": "reverie_dreams:yorigami_shion",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:yorigami_shion"
+        }
+      }
+    },
+    "reverie_dreams:toutetsu_yuuma": {
+      "id": "reverie_dreams:toutetsu_yuuma",
+      "sourceConstant": "TOUTETSU_YUUMA",
+      "translationKey": "entity.reverie_dreams.toutetsu_yuuma",
+      "names": {
+        "en_us": "Toutetsu Yuuma",
+        "zh_cn": "饕餮尤魔",
+        "zh_tw": "饕餮尤魔",
+        "ja_jp": "饕餮尤魔"
+      },
+      "skin": {
+        "id": "reverie_dreams:toutetsu_yuuma",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:toutetsu_yuuma"
+        }
+      }
+    },
+    "reverie_dreams:miyadeguchi_mizuchi": {
+      "id": "reverie_dreams:miyadeguchi_mizuchi",
+      "sourceConstant": "MIYADEGUCHI_MIZUCHI",
+      "translationKey": "entity.reverie_dreams.miyadeguchi_mizuchi",
+      "names": {
+        "en_us": "Miyadeguchi Mizuchi",
+        "zh_cn": "宫出口瑞灵",
+        "zh_tw": "宮出口瑞靈",
+        "ja_jp": "宮出口瑞霊"
+      },
+      "skin": {
+        "id": "reverie_dreams:miyadeguchi_mizuchi",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:miyadeguchi_mizuchi"
+        }
+      }
+    },
+    "reverie_dreams:reisen_ii": {
+      "id": "reverie_dreams:reisen_ii",
+      "sourceConstant": "REISEN_II",
+      "translationKey": "entity.reverie_dreams.reisen_ii",
+      "names": {
+        "en_us": "Reisen (Watatsuki household)",
+        "zh_cn": "铃仙（绵月家）",
+        "zh_tw": "鈴仙（綿月家）",
+        "ja_jp": "レイセン（綿月家）"
+      },
+      "skin": {
+        "id": "reverie_dreams:reisen_ii",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:reisen_ii"
+        }
+      }
+    },
+    "reverie_dreams:tokiko": {
+      "id": "reverie_dreams:tokiko",
+      "sourceConstant": "TOKIKO",
+      "translationKey": "entity.reverie_dreams.tokiko",
+      "names": {
+        "en_us": "Tokiko",
+        "zh_cn": "朱鹭子",
+        "zh_tw": "朱鷺子",
+        "ja_jp": "朱鷺子"
+      },
+      "skin": {
+        "id": "reverie_dreams:tokiko",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:tokiko"
+        }
+      }
+    },
+    "reverie_dreams:bairin_fairy": {
+      "id": "reverie_dreams:bairin_fairy",
+      "sourceConstant": "BAIRIN_FAIRY",
+      "translationKey": "entity.reverie_dreams.bairin_fairy",
+      "names": {
+        "en_us": "Rainy Season Fairy",
+        "zh_cn": "梅霖的妖精",
+        "zh_tw": "梅霖的妖精",
+        "ja_jp": "梅霖の妖精"
+      },
+      "skin": {
+        "id": "reverie_dreams:bairin_fairy",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:bairin_fairy"
+        }
+      }
+    },
+    "reverie_dreams:fortune_teller": {
+      "id": "reverie_dreams:fortune_teller",
+      "sourceConstant": "FORTUNE_TELLER",
+      "translationKey": "entity.reverie_dreams.fortune_teller",
+      "names": {
+        "en_us": "Fortune Teller",
+        "zh_cn": "易者",
+        "zh_tw": "易者",
+        "ja_jp": "易者"
+      },
+      "skin": {
+        "id": "reverie_dreams:fortune_teller",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:fortune_teller"
+        }
+      }
+    },
+    "reverie_dreams:anxious_villager": {
+      "id": "reverie_dreams:anxious_villager",
+      "sourceConstant": "ANXIOUS_VILLAGER",
+      "translationKey": "entity.reverie_dreams.anxious_villager",
+      "names": {
+        "en_us": "Anxious Moustached Villager",
+        "zh_cn": "抗抑郁药大叔",
+        "zh_tw": "抗憂鬱藥大叔",
+        "ja_jp": "抗鬱薬おじさん"
+      },
+      "skin": {
+        "id": "reverie_dreams:anxious_villager",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:anxious_villager"
+        }
+      }
+    },
+    "reverie_dreams:jacket_girl": {
+      "id": "reverie_dreams:jacket_girl",
+      "sourceConstant": "JACKET_GIRL",
+      "translationKey": "entity.reverie_dreams.jacket_girl",
+      "names": {
+        "en_us": "Jacket Girl",
+        "zh_cn": "夹克子",
+        "zh_tw": "夾克子",
+        "ja_jp": "ジャケットの娘"
+      },
+      "skin": {
+        "id": "reverie_dreams:jacket_girl",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:jacket_girl"
+        }
+      }
+    },
+    "reverie_dreams:label_girl": {
+      "id": "reverie_dreams:label_girl",
+      "sourceConstant": "LABEL_GIRL",
+      "translationKey": "entity.reverie_dreams.label_girl",
+      "names": {
+        "en_us": "Label Girl",
+        "zh_cn": "标签子",
+        "zh_tw": "標籤子",
+        "ja_jp": "レーベルの娘"
+      },
+      "skin": {
+        "id": "reverie_dreams:label_girl",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:label_girl"
+        }
+      }
+    },
+    "reverie_dreams:go_girl": {
+      "id": "reverie_dreams:go_girl",
+      "sourceConstant": "GO_GIRL",
+      "translationKey": "entity.reverie_dreams.go_girl",
+      "names": {
+        "en_us": "Go Girl",
+        "zh_cn": "围棋少女",
+        "zh_tw": "圍棋少女",
+        "ja_jp": "囲碁少女"
+      },
+      "skin": {
+        "id": "reverie_dreams:go_girl",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:go_girl"
+        }
+      }
+    },
+    "reverie_dreams:hermit_girl": {
+      "id": "reverie_dreams:hermit_girl",
+      "sourceConstant": "HERMIT_GIRL",
+      "translationKey": "entity.reverie_dreams.hermit_girl",
+      "names": {
+        "en_us": "Hermit Girl",
+        "zh_cn": "仙人少女",
+        "zh_tw": "仙人少女",
+        "ja_jp": "仙人少女"
+      },
+      "skin": {
+        "id": "reverie_dreams:hermit_girl",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:hermit_girl"
+        }
+      }
+    },
+    "reverie_dreams:beerko": {
+      "id": "reverie_dreams:beerko",
+      "sourceConstant": "BEERKO",
+      "translationKey": "entity.reverie_dreams.beerko",
+      "names": {
+        "en_us": "Beerko",
+        "zh_cn": "啤酒子",
+        "zh_tw": "啤酒子",
+        "ja_jp": "ビール子"
+      },
+      "skin": {
+        "id": "reverie_dreams:beerko",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:beerko"
+        }
+      }
+    },
+    "reverie_dreams:future_miko": {
+      "id": "reverie_dreams:future_miko",
+      "sourceConstant": "FUTURE_MIKO",
+      "translationKey": "entity.reverie_dreams.future_miko",
+      "names": {
+        "en_us": "Blonde Shrine Maiden of the Future",
+        "zh_cn": "未来世纪的金发巫女",
+        "zh_tw": "未來世紀的金髮巫女",
+        "ja_jp": "未来世紀の金髪巫女"
+      },
+      "skin": {
+        "id": "reverie_dreams:future_miko",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:future_miko"
+        }
+      }
+    },
+    "reverie_dreams:sweeping_maid": {
+      "id": "reverie_dreams:sweeping_maid",
+      "sourceConstant": "SWEEPING_MAID",
+      "translationKey": "entity.reverie_dreams.sweeping_maid",
+      "names": {
+        "en_us": "Sweeping Maid",
+        "zh_cn": "扫除的女仆",
+        "zh_tw": "掃除的女僕",
+        "ja_jp": "掃除のメイド"
+      },
+      "skin": {
+        "id": "reverie_dreams:sweeping_maid",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:sweeping_maid"
+        }
+      }
+    },
+    "reverie_dreams:moonlight_revival": {
+      "id": "reverie_dreams:moonlight_revival",
+      "sourceConstant": "MOONLIGHT_REVIVAL",
+      "translationKey": "entity.reverie_dreams.moonlight_revival",
+      "names": {
+        "en_us": "Resurrection in Moonlight",
+        "zh_cn": "月光的反魂",
+        "zh_tw": "月光的反魂",
+        "ja_jp": "月光の反魂"
+      },
+      "skin": {
+        "id": "reverie_dreams:moonlight_revival",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:moonlight_revival"
+        }
+      }
+    },
+    "reverie_dreams:shinto_fantasy": {
+      "id": "reverie_dreams:shinto_fantasy",
+      "sourceConstant": "SHINTO_FANTASY",
+      "translationKey": "entity.reverie_dreams.shinto_fantasy",
+      "names": {
+        "en_us": "Fantasy of a Shinto Land",
+        "zh_cn": "神道国幻想",
+        "zh_tw": "神道國幻想",
+        "ja_jp": "神道国幻想"
+      },
+      "skin": {
+        "id": "reverie_dreams:shinto_fantasy",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:shinto_fantasy"
+        }
+      }
+    },
+    "reverie_dreams:hakusan_ascetic": {
+      "id": "reverie_dreams:hakusan_ascetic",
+      "sourceConstant": "HAKUSAN_ASCETIC",
+      "translationKey": "entity.reverie_dreams.hakusan_ascetic",
+      "names": {
+        "en_us": "Hakusan Ascetic",
+        "zh_cn": "白山修验",
+        "zh_tw": "白山修驗",
+        "ja_jp": "白山修験"
+      },
+      "skin": {
+        "id": "reverie_dreams:hakusan_ascetic",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:hakusan_ascetic"
+        }
+      }
+    },
+    "reverie_dreams:fourth_fairy": {
+      "id": "reverie_dreams:fourth_fairy",
+      "sourceConstant": "FOURTH_FAIRY",
+      "translationKey": "entity.reverie_dreams.fourth_fairy",
+      "names": {
+        "en_us": "Fourth Fairy?",
+        "zh_cn": "第四个妖精？",
+        "zh_tw": "第四個妖精？",
+        "ja_jp": "四人目の妖精？"
+      },
+      "skin": {
+        "id": "reverie_dreams:fourth_fairy",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:fourth_fairy"
+        }
+      }
+    },
+    "reverie_dreams:youki": {
+      "id": "reverie_dreams:youki",
+      "sourceConstant": "YOUKI",
+      "translationKey": "entity.reverie_dreams.youki",
+      "names": {
+        "en_us": "Youki Konpaku",
+        "zh_cn": "魂魄妖忌",
+        "zh_tw": "魂魄妖忌",
+        "ja_jp": "魂魄妖忌"
+      },
+      "skin": {
+        "id": "reverie_dreams:youki",
+        "textureKey": null,
+        "texturePath": null,
+        "publicTexture": false,
+        "sourceConfig": {
+          "type": "slim",
+          "registry_key": "reverie_dreams:youki"
+        }
       }
     }
   },
@@ -2463,7 +4717,10 @@
         "reverie_dreams:patchouli",
         "reverie_dreams:sakuya",
         "reverie_dreams:remilia",
-        "reverie_dreams:flandre"
+        "reverie_dreams:flandre",
+        "reverie_dreams:daiyousei",
+        "reverie_dreams:koakuma",
+        "reverie_dreams:satsuki_rin"
       ]
     },
     "reverie_dreams:youyoumu": {
@@ -2480,7 +4737,9 @@
         "reverie_dreams:ran",
         "reverie_dreams:youmu",
         "reverie_dreams:yuyuko",
-        "reverie_dreams:yakumo_yukai"
+        "reverie_dreams:yakumo_yukai",
+        "reverie_dreams:layla_prismriver",
+        "reverie_dreams:youki"
       ]
     },
     "reverie_dreams:eiyashou": {
@@ -2493,7 +4752,8 @@
         "reverie_dreams:reisen",
         "reverie_dreams:erin",
         "reverie_dreams:houraisan_kaguya",
-        "reverie_dreams:huziwara_no_mokou"
+        "reverie_dreams:huziwara_no_mokou",
+        "reverie_dreams:inaba_tewi"
       ]
     },
     "reverie_dreams:kaeizuka": {
@@ -2501,7 +4761,9 @@
       "color": 53595,
       "roles": [
         "reverie_dreams:shikieiki_yamaxanadu",
-        "reverie_dreams:kazami_yuka"
+        "reverie_dreams:kazami_yuka",
+        "reverie_dreams:medicine_melancholy",
+        "reverie_dreams:onozuka_komachi"
       ]
     },
     "reverie_dreams:fuujinroku": {
@@ -2514,7 +4776,9 @@
         "reverie_dreams:aya",
         "reverie_dreams:kochiuya_sanae",
         "reverie_dreams:yasaka_kanako",
-        "reverie_dreams:moriya_suwako"
+        "reverie_dreams:moriya_suwako",
+        "reverie_dreams:aki_shizuha",
+        "reverie_dreams:aki_minoriko"
       ]
     },
     "reverie_dreams:chireiden": {
@@ -2538,7 +4802,13 @@
       "roles": [
         "reverie_dreams:nazrin",
         "reverie_dreams:tatara_kogasa",
-        "reverie_dreams:houjuu_nue"
+        "reverie_dreams:houjuu_nue",
+        "reverie_dreams:ichirin_unzan",
+        "reverie_dreams:mizuhashi_murasa",
+        "reverie_dreams:toramaru_shou",
+        "reverie_dreams:hijiri_byakuren",
+        "reverie_dreams:unzan",
+        "reverie_dreams:hijiri_myouren"
       ]
     },
     "reverie_dreams:shinreibyou": {
@@ -2564,7 +4834,9 @@
         "reverie_dreams:imaizumi_kagerou",
         "reverie_dreams:kijin_seijia",
         "reverie_dreams:sukuna_shinmyoumaru",
-        "reverie_dreams:horikawa_raiko"
+        "reverie_dreams:horikawa_raiko",
+        "reverie_dreams:tsukumo_benben",
+        "reverie_dreams:tsukumo_yatsuhashi"
       ]
     },
     "reverie_dreams:kanjuden": {
@@ -2666,7 +4938,124 @@
       "color": 16683336,
       "roles": [
         "reverie_dreams:suika",
-        "reverie_dreams:tenshi"
+        "reverie_dreams:tenshi",
+        "reverie_dreams:nagae_iku",
+        "reverie_dreams:hata_no_kokoro",
+        "reverie_dreams:hata_no_kawakatsu",
+        "reverie_dreams:usami_sumireko",
+        "reverie_dreams:ibaraki_kasen",
+        "reverie_dreams:yorigami_joon",
+        "reverie_dreams:yorigami_shion",
+        "reverie_dreams:toutetsu_yuuma"
+      ]
+    },
+    "reverie_dreams:reiiden": {
+      "sourceConstant": "REIIDEN",
+      "color": 11748948,
+      "roles": [
+        "reverie_dreams:pc98_reimu",
+        "reverie_dreams:singyoku",
+        "reverie_dreams:mima",
+        "reverie_dreams:kikuri",
+        "reverie_dreams:konngara",
+        "reverie_dreams:elis",
+        "reverie_dreams:sariel"
+      ]
+    },
+    "reverie_dreams:fuumaroku": {
+      "sourceConstant": "FUUMAROKU",
+      "color": 8866233,
+      "roles": [
+        "reverie_dreams:pc98_marisa",
+        "reverie_dreams:rika",
+        "reverie_dreams:noroiko",
+        "reverie_dreams:meira",
+        "reverie_dreams:matenshi"
+      ]
+    },
+    "reverie_dreams:yumejikuu": {
+      "sourceConstant": "YUMEJIKUU",
+      "color": 4313055,
+      "roles": [
+        "reverie_dreams:ellen",
+        "reverie_dreams:kotohime",
+        "reverie_dreams:kana_anaberal",
+        "reverie_dreams:asakura_rikako",
+        "reverie_dreams:kitashirakawa_chiyuri",
+        "reverie_dreams:okazaki_yumemi",
+        "reverie_dreams:ruukoto"
+      ]
+    },
+    "reverie_dreams:gensoukyou": {
+      "sourceConstant": "GENSOUKYOU",
+      "color": 2520926,
+      "roles": [
+        "reverie_dreams:orange",
+        "reverie_dreams:kurumi",
+        "reverie_dreams:elly",
+        "reverie_dreams:pc98_yuuka",
+        "reverie_dreams:mugetsu",
+        "reverie_dreams:gengetsu"
+      ]
+    },
+    "reverie_dreams:kaikidan": {
+      "sourceConstant": "KAIKIDAN",
+      "color": 14586283,
+      "roles": [
+        "reverie_dreams:sara",
+        "reverie_dreams:louise",
+        "reverie_dreams:pc98_alice",
+        "reverie_dreams:yuki",
+        "reverie_dreams:mai",
+        "reverie_dreams:yumeko",
+        "reverie_dreams:shinki",
+        "reverie_dreams:wa_demon",
+        "reverie_dreams:hikariko",
+        "reverie_dreams:lucia",
+        "reverie_dreams:ayana"
+      ]
+    },
+    "reverie_dreams:bunkachou": {
+      "sourceConstant": "BUNKACHOU",
+      "color": 5663096,
+      "roles": [
+        "reverie_dreams:aya",
+        "reverie_dreams:himekaidou_hatate"
+      ]
+    },
+    "reverie_dreams:publications": {
+      "sourceConstant": "PUBLICATIONS",
+      "color": 13149041,
+      "roles": [
+        "reverie_dreams:morichika_rinnosuke",
+        "reverie_dreams:hieda_no_akyuu",
+        "reverie_dreams:motoori_kosuzu",
+        "reverie_dreams:okunoda_miyoi",
+        "reverie_dreams:watatsuki_toyohime",
+        "reverie_dreams:watatsuki_yorihime",
+        "reverie_dreams:miyadeguchi_mizuchi",
+        "reverie_dreams:reisen_ii",
+        "reverie_dreams:tokiko",
+        "reverie_dreams:bairin_fairy",
+        "reverie_dreams:fortune_teller",
+        "reverie_dreams:anxious_villager"
+      ]
+    },
+    "reverie_dreams:illustrations": {
+      "sourceConstant": "ILLUSTRATIONS",
+      "color": 10780884,
+      "roles": [
+        "reverie_dreams:jacket_girl",
+        "reverie_dreams:label_girl",
+        "reverie_dreams:go_girl",
+        "reverie_dreams:hermit_girl",
+        "reverie_dreams:beerko",
+        "reverie_dreams:future_miko",
+        "reverie_dreams:sweeping_maid",
+        "reverie_dreams:moonlight_revival",
+        "reverie_dreams:shinto_fantasy",
+        "reverie_dreams:hakusan_ascetic",
+        "reverie_dreams:fourth_fairy"
       ]
     }
   },
@@ -5244,7 +7633,8 @@
     "role identity",
     "owner UUID without overwrite",
     "24-slot inventory persistence with native ItemStack byte serialization",
-    "original skin texture binding except known missing source PNG",
+    "server PAK2 images, signed textures on viewer demand and sealed image/model cache",
+    "owner outfit menu, per-role choice, carrier and death archive retain the skin ID",
     "health/max-health through carrier native attributes",
     "owner-only follow/stay",
     "bounded Paper pathfinding",
@@ -5253,7 +7643,7 @@
     "40% source-food recruitment with +5HP and one-food cost",
     "sneak-empty-hand owner inventory UI with immediate atomic cursor transactions",
     "FOLLOW/STAY buttons",
-    "19 grouped role-card adapter items and selection/random menus with item/distance checks",
+    "one role card item with group, name and tint components and selection/random menus with item/distance checks",
     "visible avatar direct-death equipment-copy suppression and reconstruction"
   ],
   "notImplemented": [
@@ -5317,27 +7707,6 @@
     "healPerAttempt": 5,
     "sourceFreeChoiceDefault": false,
     "freeChoiceConfigPath": "npc.free-choice-of-role",
-    "roleCardItems": {
-      "reverie_dreams:protagonist_group_role_card": "reverie_dreams:protagonist_group",
-      "reverie_dreams:koumakyou_role_card": "reverie_dreams:koumakyou",
-      "reverie_dreams:youyoumu_role_card": "reverie_dreams:youyoumu",
-      "reverie_dreams:eiyashou_role_card": "reverie_dreams:eiyashou",
-      "reverie_dreams:kaeizuka_role_card": "reverie_dreams:kaeizuka",
-      "reverie_dreams:fuujinroku_role_card": "reverie_dreams:fuujinroku",
-      "reverie_dreams:chireiden_role_card": "reverie_dreams:chireiden",
-      "reverie_dreams:seirensen_role_card": "reverie_dreams:seirensen",
-      "reverie_dreams:shinreibyou_role_card": "reverie_dreams:shinreibyou",
-      "reverie_dreams:kishinjou_role_card": "reverie_dreams:kishinjou",
-      "reverie_dreams:kanjuden_role_card": "reverie_dreams:kanjuden",
-      "reverie_dreams:tenkuushou_role_card": "reverie_dreams:tenkuushou",
-      "reverie_dreams:kikeijuu_role_card": "reverie_dreams:kikeijuu",
-      "reverie_dreams:kouryuudou_role_card": "reverie_dreams:kouryuudou",
-      "reverie_dreams:juuouen_role_card": "reverie_dreams:juuouen",
-      "reverie_dreams:kinjoukyou_role_card": "reverie_dreams:kinjoukyou",
-      "reverie_dreams:sangetsusei_role_card": "reverie_dreams:sangetsusei",
-      "reverie_dreams:hifuu_role_card": "reverie_dreams:hifuu",
-      "reverie_dreams:tasogare_furontia_role_card": "reverie_dreams:tasogare_furontia"
-    },
     "roleCardBaseItem": "reverie_dreams:role_card",
     "archiveItem": "reverie_dreams:role_archive",
     "soulCardItem": "reverie_dreams:soul_card",
@@ -5347,7 +7716,8 @@
       "followButton": 24,
       "stayButton": 25,
       "closeButton": 26,
-      "transactions": "cancel native top clicks; transfer cursor atomically with service storage; no shift/number/drag automation"
+      "transactions": "cancel native top clicks; transfer cursor atomically with service storage; no shift/number/drag automation",
+      "outfitButton": "right-click slot 25 for roles with alternate outfits"
     },
     "advancementTrigger": "reverie_dreams:making_friend",
     "advancementImplemented": false

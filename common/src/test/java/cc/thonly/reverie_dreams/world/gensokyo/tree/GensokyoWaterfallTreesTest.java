@@ -111,6 +111,39 @@ class GensokyoWaterfallTreesTest {
                 "Trees should occupy multiple heights on the real gorge terrain");
         System.out.println("AUTHORED_WATERFALL_TREES=" + count + "; elevations="
                 + roots.stream().map(BlockPos::getY).distinct().sorted().toList());
+        compareCliffGroves(map, 1L);
+        compareCliffGroves(map, 20261105L);
+    }
+
+    private static void compareCliffGroves(GensokyoMapData map, long seed) {
+        var before = world();
+        var after = world();
+        before.terrain = after.terrain = map::heightAt;
+        before.seed = after.seed = seed;
+        int[] original = new int[2], revised = new int[2];
+        for (int x = 331; x <= 344; x++) {
+            for (int z = 312; z <= 319; z++) {
+                var chunk = new ChunkPos(x, z);
+                int side = chunk.getMiddleBlockX() < 5400 ? 0 : 1;
+                original[side] += Integer.bitCount(GensokyoWaterfallTrees.plantShelves(before.level, chunk, map));
+                revised[side] += GensokyoWaterfallTrees.place(after.level, chunk, map);
+            }
+        }
+        System.out.printf("WATERFALL_GROVES seed=%d west=%d->%d east=%d->%d%n",
+                seed, original[0], revised[0], original[1], revised[1]);
+        for (int side = 0; side < 2; side++)
+            assertTrue(revised[side] > original[side], "No additional cliff trees on bank " + side);
+    }
+
+    @Test
+    void supplementalGrovesLeavePlungePoolAndOpenRockBetweenGroups() {
+        assertTrue(GensokyoWaterfallTrees.inGrove(5323, 5012));
+        assertTrue(GensokyoWaterfallTrees.inGrove(5481, 5053));
+        assertFalse(GensokyoWaterfallTrees.inGrove(5328, 5030));
+        assertFalse(GensokyoWaterfallTrees.inGrove(5488, 5077));
+        assertFalse(GensokyoWaterfallTrees.inGrove(5394, 5055));
+        for (int x = 5340; x <= 5420; x++)
+            for (int z = 4965; z <= 4995; z++) assertFalse(GensokyoWaterfallTrees.inGrove(x, z));
     }
 
     @Test

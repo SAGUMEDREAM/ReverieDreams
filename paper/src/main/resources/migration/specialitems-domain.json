@@ -34,13 +34,18 @@
     "reverie_dreams:papilio_pattern_fan": {
       "className": "PapilioPatternFan",
       "durability": 370,
-      "cooldown": 35,
+      "cooldown": 60,
       "attackDamageModifier": 2,
       "attackSpeedModifier": -1.4000000953674316,
       "enchantability": 10,
       "repair": "minecraft:wool",
       "sword": true,
-      "effect": "push_xz1.4_y.35_no_use_durability"
+      "effect": "seven converging butterflies",
+      "shots": 7,
+      "shotDamage": 4,
+      "range": 32,
+      "durationTicks": [6, 23],
+      "durabilityPerUse": 0
     },
     "reverie_dreams:maple_leaf_fan": {
       "className": "MapleLeafFan",
@@ -52,7 +57,7 @@
       "enchantability": 5,
       "repair": "minecraft:gold_tool_materials",
       "sword": true,
-      "effect": "native_wind_charge_speed1.5_div1_breakable_use_cost1"
+      "effect": "native_wind_charge_speed1.5_div1_retain_broken_use_cost1"
     },
     "reverie_dreams:hakuroken": {
       "className": "Hakuroken",
@@ -63,7 +68,7 @@
       "enchantability": 12,
       "repair": "reverie_dreams:silver_block",
       "sword": true,
-      "effect": "undead_glow300_cube16_nonbreak_cost1_only_when_found"
+      "effect": "undead_glow300_cube16_retain_broken_cost1_only_when_found"
     },
     "reverie_dreams:rokanken": {
       "className": "Rokanken",
@@ -720,6 +725,6 @@
     "custom source criteria/stats not implemented",
     "CrossingChisel does not force-load new chunks",
     "No invented reach attributes: actual ToolMaterial.applySwordProperties overwrites the earlier constructor range modifiers",
-    "Custom enchantment durability effect processing beyond Unbreaking for nonbreaking right-use remains unported"
+    "Use costs pass through native durability processing. Special weapons are retained at maximum damage."
   ]
 }

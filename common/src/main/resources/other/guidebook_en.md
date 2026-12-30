@@ -111,15 +111,25 @@ The blueprint sets the shape. A Danmaku Trajectory Template changes the flight p
 
 #### Upgrades & Binding
 
-##### One level
+##### Strengthening Table · 10 levels total
 
-Put danmaku in the main slot of the Strengthening Table and a material in the second. Preview the change. Taking the result spends your levels.
+Put ammo on the left. Use 4 materials for rank 1, then 1, 2, 4 and 6 matching Jewels for ranks 2–5. Taking the result costs the new rank in XP levels.
 
-A Speed Feather adds 0.25 speed up to 2.5. The cooldown stays the same. An iron sword adds 0.25 damage if the result stays below 5.5. Use a filled Danmaku Trajectory Template to change the pattern.
+Gunpowder → red for power (5 ranks, +20% base damage each).
 
-##### Two levels
+Feather → green for speed (4, +0.25 each). One Speed Feather also buys rank 1.
 
-A slime block adds a shot, up to two. Or put an unbound iron pickaxe in the main slot and a Small Orb in the second. Take the pickaxe and sneak-right-click into the air to fire. The bound orb still wears down.
+Fairy Dust → purple for split (2, +1 lane and +30% total volley damage per rank, shared across lanes).
+
+Redstone dust → yellow for rapid fire (3, −1 tick each).
+
+Amethyst shard → blue for precision (3, −15% spread each).
+
+##### Maintenance and binding
+
+A Danmaku Core resets ranks and refills ammo, keeping the pattern and refunding half the Jewels rounded down. Old upgrades still work. Reset to start the new ranks.
+
+Swapping patterns returns the old template. Use milk to remove it. Put a weapon or tool on the left and ammo on the right to bind. Sneak and use to fire. Shears detach. Power restores 15%, a Power Block refills all.
 
 ##### In a tight spot
 

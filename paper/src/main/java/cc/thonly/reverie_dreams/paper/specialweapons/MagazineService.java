@@ -32,13 +32,17 @@ public final class MagazineService {
     }
 
     public void setRounds(ItemStack item,int rounds) {
+        setRounds(item, rounds, 0);
+    }
+
+    void setRounds(ItemStack item, int rounds, int experienceLevel) {
         SpecialWeaponsModule.thread();
         LunarWeaponType type = LunarWeaponType.weapon(item);
         if (type == null) type = LunarWeaponType.magazine(item);
         if (type == null) return;
         int count = Math.clamp(rounds, 0, type.capacity());
         item.editPersistentDataContainer(data -> data.set(KEY, PersistentDataType.INTEGER, count));
-        refreshTooltip(item, 0);
+        refreshTooltip(item, experienceLevel);
     }
 
     public void refreshTooltip(ItemStack item) {
@@ -111,17 +115,16 @@ public final class MagazineService {
         int loadedRounds = Math.min(rounds(magazine), type.capacity());
         int returnedRounds = creative ? 0 : Math.max(0, previous);
         var updated = weapon.clone();
-        setRounds(updated, loadedRounds);
-        refreshTooltip(updated, experienceLevel);
+        setRounds(updated, loadedRounds, experienceLevel);
         if (!creative) {
+            // Build the ejected magazine before consuming anything. Only the old rounds transfer.
+            var returned = returnedRounds > 0 ? SpecialWeaponsModule.service().create(type.magazineId()) : null;
+            if (returnedRounds > 0 && returned == null) return new Result(Status.NO_MAGAZINE, previous, previous, 0, -1, 0);
+            if (returned != null) setRounds(returned, returnedRounds, experienceLevel);
             var remainder = magazine.clone();
             remainder.subtract(1);
             inventory.setItem(slot, remainder.isEmpty() ? null : remainder);
-            if (returnedRounds > 0) {
-                var returned = magazine.clone();
-                returned.setAmount(1);
-                setRounds(returned, returnedRounds);
-                refreshTooltip(returned, experienceLevel);
+            if (returned != null) {
                 var leftovers = inventory.addItem(returned);
                 for (var leftover : leftovers.values()) overflow.accept(leftover);
             }

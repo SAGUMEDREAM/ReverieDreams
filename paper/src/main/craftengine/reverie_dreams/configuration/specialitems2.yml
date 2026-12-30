@@ -20,8 +20,6 @@ items:
     model:
       type: minecraft:model
       model: reverie_dreams:item/bomb
-    behavior:
-      type: reverie_dreams:special_item_expansion
   reverie_dreams:cheque:
     material: paper
     data:

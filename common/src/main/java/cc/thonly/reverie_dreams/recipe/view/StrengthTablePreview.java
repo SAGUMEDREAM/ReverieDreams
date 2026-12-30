@@ -2,10 +2,12 @@ package cc.thonly.reverie_dreams.recipe.view;
 
 import cc.thonly.reverie_dreams.api.proxy.SafeClientAccess;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
+import cc.thonly.reverie_dreams.component.DanmakuUpgrades;
 import cc.thonly.reverie_dreams.item.danmaku.DanmakuItem;
 import cc.thonly.reverie_dreams.item.danmaku.BoundDanmaku;
 import cc.thonly.reverie_dreams.item.weapon.WeaponMaintenance;
 import cc.thonly.reverie_dreams.recipe.entry.StrengthTableRecipe;
+import cc.thonly.reverie_dreams.recipe.type.DanmakuStrengthening;
 import cc.thonly.reverie_dreams.recipe.type.StrengthTableRecipeType;
 import cc.thonly.reverie_dreams.recipe.type.StrengthTableRecipeType.Fee;
 import cc.thonly.reverie_dreams.recipe.type.StrengthTableRecipeType.Upgrade;
@@ -30,8 +32,8 @@ public record StrengthTablePreview(ItemStack costIcon, ItemStack returned) {
 
     public static StrengthTablePreview of(StrengthTableRecipe recipe, boolean zh) {
         var upgrade = StrengthTableRecipeType.getInstance().evaluateUpgrade(recipe.getMainItem(), recipe.getOffItem());
-        if (upgrade.fee() == Fee.NONE) return new StrengthTablePreview(ItemStack.EMPTY, ItemStack.EMPTY);
-        int cost = upgrade.fee().cost(false);
+        if (upgrade.status() != StrengthTableRecipeType.UpgradeStatus.READY) return new StrengthTablePreview(ItemStack.EMPTY, ItemStack.EMPTY);
+        int cost = upgrade.cost(false);
         var icon = new ItemStack(Items.EXPERIENCE_BOTTLE, cost);
         icon.set(DataComponents.CUSTOM_NAME, Component.literal(label(upgrade.fee(), zh)).withStyle(ChatFormatting.GOLD));
         var lore = new ArrayList<Component>();
@@ -48,15 +50,39 @@ public record StrengthTablePreview(ItemStack costIcon, ItemStack returned) {
             case REFILL -> zh ? "补充弹幕 15%" : "Refill 15%";
             case REFILL_FULL -> zh ? "补满弹幕" : "Full refill";
             case RESET -> zh ? "重置强化并补满" : "Reset stats and refill";
-            case CLEAR_TEMPLATE -> zh ? "清除轨迹模板和参数" : "Clear trajectory template and settings";
+            case CLEAR_TEMPLATE -> zh ? "拆回轨迹模板" : "Recover template";
             case UNBIND -> zh ? "解绑弹幕" : "Detach ammo";
             case BIND -> zh ? "绑定弹幕" : "Bind danmaku";
             case SPEED -> zh ? "强化速度" : "Increase speed";
-            case COUNT -> zh ? "强化数量" : "Increase count";
+            case COUNT -> zh ? "分裂" : "Split";
+            case RAPID -> zh ? "速射" : "Rapid fire";
+            case PRECISION -> zh ? "精准" : "Precision";
             case DAMAGE -> zh ? "强化伤害" : "Increase damage";
             case TEMPLATE -> zh ? "应用轨迹模板" : "Apply trajectory";
             case NONE -> zh ? "强化台" : "Strength table";
         };
+    }
+
+    public static void ranks(Consumer<Component> lines, ItemStack ammo, boolean zh) {
+        var ranks = DanmakuUpgrades.of(ammo);
+        var current = ammo.get(RDDataComponentTypes.DANMAKU_PROPERTIES.value());
+        if (current == null || !(ammo.getItem() instanceof DanmakuItem item)) return;
+        if (DanmakuStrengthening.legacy(ammo, current, item.baseProperties())) {
+            lines.accept(Component.literal(zh ? "旧版强化 · 核心重置后可升级" : "Legacy stats · reset with a core to upgrade")
+                    .withStyle(ChatFormatting.YELLOW));
+            return;
+        }
+        var summary = Component.literal((zh ? "强化 " : "Upgrades ") + ranks.total() + "/" + DanmakuUpgrades.CAPACITY);
+        for (var path : DanmakuStrengthening.values()) {
+            int rank = ranks.rank(path.stat);
+            if (rank > 0) summary.append("  " + label(path.fee, zh) + " " + rank + "/" + path.stat.limit);
+        }
+        lines.accept(summary.withStyle(ChatFormatting.AQUA));
+        if (ranks.rapid() > 0 && item.type() != null) {
+            lines.accept(Component.literal((zh ? "射击间隔 " : "Cooldown ")
+                    + ranks.cooldown(item.type().getCooldownTicks()) + (zh ? " 刻" : " ticks")));
+        }
+        if (ranks.precision() > 0) lines.accept(Component.literal((zh ? "散布 −" : "Spread −") + ranks.precision() * 15 + "%"));
     }
 
     public static void hints(Consumer<Component> lines, ItemStack subject, boolean zh) {
@@ -70,7 +96,18 @@ public record StrengthTablePreview(ItemStack costIcon, ItemStack returned) {
             if (bound) {
                 lines.accept(Component.literal(zh ? "剪刀解绑并返还弹幕" : "Shears detach and return the ammo"));
             } else {
-                lines.accept(Component.literal(zh ? "弹幕核心重置强化并补满，牛奶桶清除轨迹" : "Core resets stats and refills, milk clears the trajectory"));
+                lines.accept(Component.literal(zh ? "核心重置并补满，返还一半宝玉。牛奶桶拆回模板" : "Core resets and refills, refunds half the orbs. Milk recovers the template."));
+                var ranks = DanmakuUpgrades.of(ammo);
+                if (properties != null && ammo.getItem() instanceof DanmakuItem item
+                        && !DanmakuStrengthening.legacy(ammo, properties, item.baseProperties())) {
+                    for (var path : DanmakuStrengthening.values()) {
+                        if (!ranks.canRaise(path.stat)) continue;
+                        int target = ranks.rank(path.stat) + 1;
+                        var material = path.material(target);
+                        lines.accept(Component.literal(label(path.fee, zh) + " " + target + "/" + path.stat.limit + "  ")
+                                .append(material.getHoverName()).append(" ×" + material.getCount()));
+                    }
+                }
             }
         }
         if (!bound && !(subject.getItem() instanceof DanmakuItem) && subject.getMaxStackSize() == 1 && BoundDanmaku.isWeaponOrTool(subject)) {
@@ -87,13 +124,23 @@ public record StrengthTablePreview(ItemStack costIcon, ItemStack returned) {
 
     public static List<Component> details(Upgrade upgrade, ItemStack before, ItemStack after, boolean zh) {
         var lines = new ArrayList<Component>();
+        if (upgrade.fee() != Fee.UNBIND) {
+            lines.add(Component.literal((zh ? "材料消耗 ×" : "Materials ×") + upgrade.materialCount()));
+        }
         if (upgrade.fee() == Fee.UNBIND) {
             lines.add(Component.literal(zh ? "剪刀消耗 1 点耐久" : "Uses 1 shears durability"));
         } else if (upgrade.fee() == Fee.RESET) {
-            lines.add(Component.literal(zh ? "重置伤害、速度和数量，保留轨迹" : "Reset damage, speed and count. Keep trajectory."));
+            lines.add(Component.literal(zh ? "重置全部强化，保留轨迹" : "Reset all upgrades. Keep trajectory."));
         }
-        if (!upgrade.returned().isEmpty()) {
-            lines.add(Component.literal(zh ? "返还 " : "Returns ").append(upgrade.returned().getHoverName()));
+        for (var returned : upgrade.returns()) {
+            lines.add(Component.literal(zh ? "返还 " : "Returns ").append(returned.getHoverName()).append(" ×" + returned.getCount()));
+        }
+        var ranks = DanmakuUpgrades.of(after);
+        if (!ranks.equals(DanmakuUpgrades.of(before))) {
+            ranks(lines::add, after, zh);
+            if (upgrade.fee() == Fee.COUNT) {
+                lines.add(Component.literal(zh ? "每级增加一束，齐射总威力 +30%，由各束分摊" : "One extra lane per rank, sharing +30% total volley damage per rank."));
+            }
         }
         var binding = RDDataComponentTypes.BOUND_DANMAKU.value();
         if ((upgrade.fee() == Fee.REFILL || upgrade.fee() == Fee.REFILL_FULL) && before.has(binding)) {

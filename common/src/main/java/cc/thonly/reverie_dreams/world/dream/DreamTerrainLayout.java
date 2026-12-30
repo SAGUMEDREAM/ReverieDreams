@@ -314,9 +314,21 @@ public final class DreamTerrainLayout {
                         continue;
                     int top = surfaceY(x, z);
                     boolean green = moss(x, z, i);
-                    for (int y = bottoms[i]; y < top; y++)
-                        sink.accept(new BlockPos(x, y, z), green && y == top - 1 ? Blocks.DIRT.defaultBlockState() : stone);
+                    for (int y = bottoms[i]; y < top; y++) {
+                        boolean seam = y < top-3 && y <= bottoms[i]+1 && Math.sin(phase+x*.28+z*.4)>.68;
+                        sink.accept(new BlockPos(x, y, z), green && y == top - 1 ? Blocks.DIRT.defaultBlockState()
+                                : seam ? Blocks.AMETHYST_BLOCK.defaultBlockState() : stone);
+                    }
                     sink.accept(new BlockPos(x, top, z), floorHalf[i] % 2 != 0 ? slab : green ? Blocks.MOSS_BLOCK.defaultBlockState() : stone);
+                    if (green && !path[i] && !planted[i] && floorHalf[i] % 2 == 0 && top < maxY
+                            && Math.cos(phase+x*.5)+Math.sin(phase-z*.44)>1.45) {
+                        var bloom = switch (kind) {
+                            case LOW_HILL -> Blocks.PINK_PETALS;
+                            case RIDGE -> Blocks.LILY_OF_THE_VALLEY;
+                            case LONE_PEAK -> Blocks.TORCHFLOWER;
+                        };
+                        sink.accept(new BlockPos(x,top+1,z),bloom.defaultBlockState());
+                    }
                 }
             for (Decoration d : decorations) {
                 if (d.type == 0) {

@@ -7,8 +7,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.venison>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 1.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -28,8 +28,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.wild_boar_meat>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 1.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -49,8 +49,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.tofu>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 2.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -70,8 +70,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.onion>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 1
+        saturation: 0.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -93,7 +93,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.white_radish>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 1.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -115,7 +115,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.trout>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 0.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -136,7 +136,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.hagfish>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 1.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -157,7 +157,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.salmon>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 0.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -178,7 +178,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.tuna>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 1.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -198,8 +198,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.black_pork>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 2.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -219,8 +219,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.wagyu_beef>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 2.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -240,8 +240,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.truffle>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 1
+        saturation: 0.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -261,8 +261,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.supreme_tuna>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 2.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -282,8 +282,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.peach>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 2.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -295,6 +295,9 @@ items:
           on_consume_effects: []
     model: reverie_dreams:item/ingredient/peach
     settings:
+      anvil_repair_item:
+        - target: ["reverie_dreams:sword_of_hisou"]
+          percent: 0.25
       tags:
         - reverie_dreams:ingredient
         - reverie_dreams:peach
@@ -304,8 +307,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.ginkgo>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 1
+        saturation: 0.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -326,7 +329,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.shrimp>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 0.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -346,8 +349,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.cicada_shell>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 0
+        saturation: 0.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -367,8 +370,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.udumbara>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 0
+        saturation: 0.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -388,8 +391,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.dew>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 0
+        saturation: 0.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -425,34 +428,13 @@ items:
       tags:
         - reverie_dreams:ingredient
         - reverie_dreams:touhou-mystia-izakaya_dlc_0
-  reverie_dreams:ingredient/bamboo_shoots:
-    material: paper
-    data:
-      item_name: <!i><lang:item.reverie_dreams.ingredient.bamboo_shoots>
-      food:
-        nutrition: 2
-        saturation: 8.0
-        can_always_eat: false
-      components:
-        minecraft:max_stack_size: 64
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: eat
-          sound: minecraft:entity.generic.eat
-          has_consume_particles: true
-          on_consume_effects: []
-    model: reverie_dreams:item/ingredient/bamboo_shoots
-    settings:
-      tags:
-        - reverie_dreams:ingredient
-        - reverie_dreams:touhou-mystia-izakaya_dlc_0
   reverie_dreams:ingredient/butter:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.butter>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 1
+        saturation: 1.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -475,8 +457,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.flour>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 0
+        saturation: 0.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -496,8 +478,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.sticky_rice>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 1
+        saturation: 0.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -517,8 +499,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.moonflower>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 0
+        saturation: 0.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -538,8 +520,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.chili>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 1
+        saturation: 0.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -560,8 +542,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.grape>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 1.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -583,7 +565,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.cucumber>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 0.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -605,7 +587,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.octopus>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 1.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -626,7 +608,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.sea_urchin>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 1.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -646,8 +628,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.black_salt>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 0
+        saturation: 0.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -667,8 +649,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.cream>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 1
+        saturation: 1.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -689,7 +671,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.crab>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 1.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -709,8 +691,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.twin_lotus>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 0
+        saturation: 0.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -730,8 +712,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.lemon>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 1
+        saturation: 0.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -751,8 +733,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.cheese>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 3.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -773,7 +755,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.lotus_nuts>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 1.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -793,8 +775,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.sweet_potato>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 2.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -816,7 +798,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.pine_nut>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 2.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -836,8 +818,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.chestnut>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 2.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -858,7 +840,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.plum>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 0.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -878,8 +860,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.red_beans>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 1
+        saturation: 0.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -900,8 +882,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.flowers>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 0
+        saturation: 0.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -921,8 +903,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.toon>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 1
+        saturation: 0.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -944,7 +926,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.tomato>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 1.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -966,7 +948,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.broccoli>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 1.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -988,7 +970,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.ingredient.puff_yo_fruit>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 1.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1008,8 +990,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.ficus_microcarpa>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 0
+        saturation: 0.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1029,8 +1011,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.tremella>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 1
+        saturation: 0.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1050,8 +1032,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.ingredient.capsaicin>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 0
+        saturation: 0.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1072,7 +1054,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.cuisine.seafood_miso_soup>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 1.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1082,6 +1064,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/seafood_miso_soup
     settings:
       tags:
@@ -1093,8 +1077,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.tofu_miso>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1104,6 +1088,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/tofu_miso
     settings:
       tags:
@@ -1115,8 +1101,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.strength_soup>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 7.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1126,6 +1112,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/strength_soup
     settings:
       tags:
@@ -1137,8 +1125,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.pork_and_trout_smoked>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 10.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1148,6 +1136,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/pork_and_trout_smoked
     settings:
       tags:
@@ -1159,8 +1149,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.grilled_hagfish>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 6.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1170,6 +1160,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/grilled_hagfish
     settings:
       tags:
@@ -1181,8 +1173,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.energy_string>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 8.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1192,6 +1184,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/energy_string
     settings:
       tags:
@@ -1203,8 +1197,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.two_heavens_one_style>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 11.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1214,6 +1208,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/two_heavens_one_style
     settings:
       tags:
@@ -1225,8 +1221,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.rice_ball>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 2.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1236,6 +1232,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/rice_ball
     settings:
       tags:
@@ -1247,8 +1245,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.grilled_pork_rice_balls>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 6.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1258,6 +1256,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/grilled_pork_rice_balls
     settings:
       tags:
@@ -1269,8 +1269,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.warm_rice_ball>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 6.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1280,6 +1280,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/warm_rice_ball
     settings:
       tags:
@@ -1291,8 +1293,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.failing_sakura_snow>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 5.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1302,6 +1304,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/failing_sakura_snow
     settings:
       tags:
@@ -1313,8 +1317,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.fried_pork_shreds>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 7.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1324,6 +1328,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/fried_pork_shreds
     settings:
       tags:
@@ -1335,8 +1341,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.cold_tofu>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 3.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1346,6 +1352,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/cold_tofu
     settings:
       tags:
@@ -1357,8 +1365,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.braised_eel>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 8.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1368,6 +1376,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/braised_eel
     settings:
       tags:
@@ -1379,8 +1389,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.potato_croquettes>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 4.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1390,6 +1400,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/potato_croquettes
     settings:
       tags:
@@ -1401,8 +1413,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.game_soup>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 11.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1412,6 +1424,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/game_soup
     settings:
       tags:
@@ -1423,7 +1437,7 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.pork_rice>
       food:
-        nutrition: 2
+        nutrition: 7
         saturation: 8.0
         can_always_eat: false
       components:
@@ -1434,6 +1448,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/pork_rice
     settings:
       tags:
@@ -1445,8 +1461,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.beef_rice>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 9.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1456,6 +1472,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/beef_rice
     settings:
       tags:
@@ -1467,8 +1485,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.fried_hagfish>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 7.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1478,6 +1496,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/fried_hagfish
     settings:
       tags:
@@ -1489,8 +1509,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.vegetable_special>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1500,6 +1520,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/vegetable_special
     settings:
       tags:
@@ -1511,7 +1533,7 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.snow_white>
       food:
-        nutrition: 2
+        nutrition: 7
         saturation: 8.0
         can_always_eat: false
       components:
@@ -1522,6 +1544,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/snow_white
     settings:
       tags:
@@ -1533,8 +1557,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.tofu_pot>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 4.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1544,6 +1568,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/tofu_pot
     settings:
       tags:
@@ -1555,8 +1581,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.zhaji>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 7.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1566,6 +1592,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/zhaji
     settings:
       tags:
@@ -1577,7 +1605,7 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.sashimi_platter>
       food:
-        nutrition: 2
+        nutrition: 7
         saturation: 8.0
         can_always_eat: false
       components:
@@ -1588,6 +1616,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/sashimi_platter
     settings:
       tags:
@@ -1599,8 +1629,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.grand_banquet>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 11
+        saturation: 15.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1610,6 +1640,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/grand_banquet
     settings:
       tags:
@@ -1621,8 +1653,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.tonkotsu_ramen>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 11.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1632,6 +1664,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/tonkotsu_ramen
     settings:
       tags:
@@ -1643,8 +1677,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.magma>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 11
+        saturation: 14.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1654,6 +1688,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/magma
     settings:
       tags:
@@ -1665,8 +1701,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.deep_fried_cicada_shells>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 3.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1676,6 +1712,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/deep_fried_cicada_shells
     settings:
       tags:
@@ -1687,8 +1725,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.dew_boiled_eggs>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 3.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1698,6 +1736,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/dew_boiled_eggs
     settings:
       tags:
@@ -1709,8 +1749,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.udumbara_cake>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 2.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1720,6 +1760,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/udumbara_cake
     settings:
       tags:
@@ -1731,8 +1773,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.bear_paw>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 10.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1742,6 +1784,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/bear_paw
     settings:
       tags:
@@ -1753,8 +1797,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.secret_dried_fish>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 5.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1764,6 +1808,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/secret_dried_fish
     settings:
       tags:
@@ -1776,7 +1822,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.cuisine.cold_dish_carving>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 1.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1786,6 +1832,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/cold_dish_carving
     settings:
       tags:
@@ -1797,8 +1845,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.peach_blossom_soup>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 2.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1808,6 +1856,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/peach_blossom_soup
     settings:
       tags:
@@ -1819,8 +1869,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.arctic_sweet_shrimp_and_peach_salad>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 4.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1830,6 +1880,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/arctic_sweet_shrimp_and_peach_salad
     settings:
       tags:
@@ -1841,8 +1893,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.fried_tofu>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 6.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1852,6 +1904,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/fried_tofu
     settings:
       tags:
@@ -1863,8 +1917,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.poetry_and_ginkgo>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 4.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1874,6 +1928,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/poetry_and_ginkgo
     settings:
       tags:
@@ -1885,8 +1941,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.real_seafood_miso_soup>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 6.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1896,6 +1952,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/real_seafood_miso_soup
     settings:
       tags:
@@ -1907,8 +1965,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.roasted_mushrooms>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 2.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1918,6 +1976,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/roasted_mushrooms
     settings:
       tags:
@@ -1929,8 +1989,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.cooking_tofu>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 4.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1940,6 +2000,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/cooking_tofu
     settings:
       tags:
@@ -1951,8 +2013,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.fried_pork_cutlet>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 9.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1962,6 +2024,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/fried_pork_cutlet
     settings:
       tags:
@@ -1973,8 +2037,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.butter_steak>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 12.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -1984,6 +2048,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/butter_steak
     settings:
       tags:
@@ -1995,8 +2061,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.risotto>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 9.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2006,6 +2072,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/risotto
     settings:
       tags:
@@ -2017,8 +2085,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.beef_wellington>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 12
+        saturation: 16.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2028,6 +2096,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/beef_wellington
     settings:
       tags:
@@ -2039,8 +2109,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.eggs_benedict>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 8.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2050,6 +2120,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/eggs_benedict
     settings:
       tags:
@@ -2061,8 +2133,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.hot_waffles>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 5.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2072,6 +2144,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/hot_waffles
     settings:
       tags:
@@ -2083,8 +2157,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.scones>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2094,6 +2168,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/scones
     settings:
       tags:
@@ -2105,8 +2181,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.pan_fried_salmon>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 9.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2116,6 +2192,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/pan_fried_salmon
     settings:
       tags:
@@ -2127,8 +2205,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.cream_stew>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 7.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2138,6 +2216,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/cream_stew
     settings:
       tags:
@@ -2149,8 +2229,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.honey_bbq_pork>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 9.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2160,6 +2240,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/honey_bbq_pork
     settings:
       tags:
@@ -2171,8 +2253,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.ginkgo_and_radish_pork_rib_soup>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 8.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2182,6 +2264,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/ginkgo_and_radish_pork_rib_soup
     settings:
       tags:
@@ -2193,8 +2277,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.taketorihime>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 11
+        saturation: 14.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2204,6 +2288,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/taketorihime
     settings:
       tags:
@@ -2215,8 +2301,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.phoenix>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 10
+        saturation: 11.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2226,6 +2312,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/phoenix
     settings:
       tags:
@@ -2237,8 +2325,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.moonlight_dumplings>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2248,6 +2336,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/moonlight_dumplings
     settings:
       tags:
@@ -2259,8 +2349,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.mochi>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 2.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2270,6 +2360,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/mochi
     settings:
       tags:
@@ -2281,8 +2373,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.white_peach_eight_bridge>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2292,6 +2384,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/white_peach_eight_bridge
     settings:
       tags:
@@ -2303,8 +2397,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.moon_lovers>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2314,6 +2408,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/moon_lovers
     settings:
       tags:
@@ -2325,8 +2421,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.pig_deer_butterfly>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 11.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2336,6 +2432,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/pig_deer_butterfly
     settings:
       tags:
@@ -2347,8 +2445,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.flowing_water_noodles>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2358,6 +2456,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/flowing_water_noodles
     settings:
       tags:
@@ -2369,8 +2469,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.bamboo_shoots_fried_meat>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 8.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2380,6 +2480,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/bamboo_shoots_fried_meat
     settings:
       tags:
@@ -2391,8 +2493,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.bamboo_steamed_egg>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 5.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2402,6 +2504,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/bamboo_steamed_egg
     settings:
       tags:
@@ -2413,8 +2517,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.horai-dama_no_eda>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 11
+        saturation: 14.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2424,6 +2528,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/horai-dama_no_eda
     settings:
       tags:
@@ -2435,8 +2541,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.stinky_tofu>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 4.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2446,6 +2552,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/stinky_tofu
     settings:
       tags:
@@ -2457,8 +2565,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.colorful_jade_fried_buns>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 8.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2468,6 +2576,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/colorful_jade_fried_buns
     settings:
       tags:
@@ -2479,8 +2589,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.mapo_tofu>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 8.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2490,6 +2600,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/mapo_tofu
     settings:
       tags:
@@ -2501,8 +2613,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.boiled_fish>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 7.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2512,6 +2624,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/boiled_fish
     settings:
       tags:
@@ -2523,8 +2637,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.moon_cake>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 5.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2534,6 +2648,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/moon_cake
     settings:
       tags:
@@ -2545,8 +2661,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.maoyu_tricolor_ice_cream>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2556,6 +2672,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/maoyu_tricolor_ice_cream
     settings:
       tags:
@@ -2567,8 +2685,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.maoyu_lava_tofu>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 9.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2578,6 +2696,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/maoyu_lava_tofu
     settings:
       tags:
@@ -2589,8 +2709,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.scarlet_devils_cake>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 5.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2600,6 +2720,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/scarlet_devils_cake
     settings:
       tags:
@@ -2612,8 +2734,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.unconscious_monster_mousse>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 4.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2623,6 +2745,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/unconscious_monster_mousse
     settings:
       tags:
@@ -2634,8 +2758,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.dumpling>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 4.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2645,6 +2769,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/dumpling
     settings:
       tags:
@@ -2656,8 +2782,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.glutinous_rice_balls>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2667,6 +2793,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/glutinous_rice_balls
     settings:
       tags:
@@ -2678,8 +2806,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.fried_shrimp_tempura>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 6.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2689,6 +2817,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/fried_shrimp_tempura
     settings:
       tags:
@@ -2700,8 +2830,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.golden_crispy_fish_cake>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 7.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2711,6 +2841,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/golden_crispy_fish_cake
     settings:
       tags:
@@ -2722,8 +2854,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.all_meat_feast>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 12
+        saturation: 16.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2733,6 +2865,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/all_meat_feast
     settings:
       tags:
@@ -2745,7 +2879,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.cuisine.pickled_cucumbers>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 1.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2755,6 +2889,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/pickled_cucumbers
     settings:
       tags:
@@ -2766,8 +2902,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.baked_crab_with_cream>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 9.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2777,6 +2913,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/baked_crab_with_cream
     settings:
       tags:
@@ -2788,8 +2926,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.pseudo_jiritama>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 5.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2799,6 +2937,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/pseudo_jiritama
     settings:
       tags:
@@ -2810,8 +2950,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.okonomiyaki>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 6.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2821,6 +2961,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/okonomiyaki
     settings:
       tags:
@@ -2832,8 +2974,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.takoyaki>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 6.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2843,6 +2985,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/takoyaki
     settings:
       tags:
@@ -2854,8 +2998,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.sea_urchin_sashimi>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 3.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2865,6 +3009,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/sea_urchin_sashimi
     settings:
       tags:
@@ -2876,8 +3022,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.mushroom_meat_slices>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 8.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2887,6 +3033,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/mushroom_meat_slices
     settings:
       tags:
@@ -2898,8 +3046,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.secret_mushroom_casserole>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 6.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2909,6 +3057,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/secret_mushroom_casserole
     settings:
       tags:
@@ -2920,8 +3070,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.mushroom_girls_dance_stew>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 10.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2931,6 +3081,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/mushroom_girls_dance_stew
     settings:
       tags:
@@ -2942,8 +3094,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.milky_mushroom_soup>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 7.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2953,6 +3105,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/milky_mushroom_soup
     settings:
       tags:
@@ -2964,8 +3118,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.ordinary_small_cake>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 4.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2975,6 +3129,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/ordinary_small_cake
     settings:
       tags:
@@ -2987,8 +3143,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.seven_colored_yokan>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -2998,6 +3154,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/seven_colored_yokan
     settings:
       tags:
@@ -3009,8 +3167,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.nigiri_sushi>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 8.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3020,6 +3178,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/nigiri_sushi
     settings:
       tags:
@@ -3031,8 +3191,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.pumpkin_shrimp_cake>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 8.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3042,6 +3202,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/pumpkin_shrimp_cake
     settings:
       tags:
@@ -3053,8 +3215,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.gensokyo_buddha_jumps_over_the_wall>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 12
+        saturation: 16.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3064,6 +3226,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/gensokyo_buddha_jumps_over_the_wall
     settings:
       tags:
@@ -3075,8 +3239,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.depressed_cheese_sticks>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 4.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3086,6 +3250,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/depressed_cheese_sticks
     settings:
       tags:
@@ -3097,8 +3263,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.gloomy_fruit_pie>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 4.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3108,6 +3274,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/gloomy_fruit_pie
     settings:
       tags:
@@ -3119,8 +3287,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.screaming_oden>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 10.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3130,6 +3298,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/screaming_oden
     settings:
       tags:
@@ -3141,8 +3311,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.crisp_cyclone>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3152,6 +3322,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/crisp_cyclone
     settings:
       tags:
@@ -3163,8 +3335,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.looking_up_at_the_ceiling_fruit_pie>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 6.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3174,6 +3346,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/looking_up_at_the_ceiling_fruit_pie
     settings:
       tags:
@@ -3185,8 +3359,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.beetle_steamed_cake>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 7.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3196,6 +3370,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/beetle_steamed_cake
     settings:
       tags:
@@ -3207,8 +3383,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.lion_head>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 7.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3218,6 +3394,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/lion_head
     settings:
       tags:
@@ -3229,8 +3407,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.giant_tamagoyaki>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 8.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3240,6 +3418,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/giant_tamagoyaki
     settings:
       tags:
@@ -3251,8 +3431,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.oedo_boat_festival>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 11
+        saturation: 13.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3262,6 +3442,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/oedo_boat_festival
     settings:
       tags:
@@ -3273,8 +3455,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.sakura_pudding>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 2.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3284,6 +3466,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/sakura_pudding
     settings:
       tags:
@@ -3296,7 +3480,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.cuisine.refreshing_pudding>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 1.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3306,6 +3490,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/refreshing_pudding
     settings:
       tags:
@@ -3317,8 +3503,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.burnt_pudding>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 2.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3328,6 +3514,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/burnt_pudding
     settings:
       tags:
@@ -3339,8 +3527,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.cat_food>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 5.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3350,6 +3538,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/cat_food
     settings:
       tags:
@@ -3361,8 +3551,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.salmon_tempura>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 8.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3372,6 +3562,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/salmon_tempura
     settings:
       tags:
@@ -3383,8 +3575,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.fish_leaps_over_dragon_gate>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 11
+        saturation: 14.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3394,6 +3586,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/fish_leaps_over_dragon_gate
     settings:
       tags:
@@ -3405,8 +3599,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.cheese_egg>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 6
+        saturation: 7.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3416,6 +3610,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/cheese_egg
     settings:
       tags:
@@ -3427,8 +3623,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.one_hit_kill>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 11.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3438,6 +3634,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/one_hit_kill
     settings:
       tags:
@@ -3449,8 +3647,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.hell_thrill_warning>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 10.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3460,6 +3658,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/hell_thrill_warning
     settings:
       tags:
@@ -3471,8 +3671,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.baked_sweet_potatoes>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 6.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3482,6 +3682,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/baked_sweet_potatoes
     settings:
       tags:
@@ -3493,8 +3695,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.skinny_horse_dumpling>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 4.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3504,6 +3706,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/skinny_horse_dumpling
     settings:
       tags:
@@ -3515,8 +3719,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.fright_adventure>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 5.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3526,6 +3730,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/fright_adventure
     settings:
       tags:
@@ -3537,8 +3743,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.biscay_biscuits>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 5.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3548,6 +3754,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/biscay_biscuits
     settings:
       tags:
@@ -3559,8 +3767,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.pirate_bacon>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 10.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3570,6 +3778,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/pirate_bacon
     settings:
       tags:
@@ -3581,8 +3791,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.luohan_vegetarian>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 10.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3592,6 +3802,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/luohan_vegetarian
     settings:
       tags:
@@ -3604,7 +3816,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.cuisine.yunshan_cotton_candy>
       food:
         nutrition: 2
-        saturation: 8.0
+        saturation: 0.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3614,6 +3826,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/yunshan_cotton_candy
     settings:
       tags:
@@ -3625,8 +3839,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.holy_white_lotus_seed_cake>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 5.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3636,6 +3850,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/holy_white_lotus_seed_cake
     settings:
       tags:
@@ -3647,8 +3863,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.gensokyo_star_lotus_ship>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 10
+        saturation: 11.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3658,6 +3874,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/gensokyo_star_lotus_ship
     settings:
       tags:
@@ -3669,8 +3887,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.pine_nut_cake>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 5.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3680,6 +3898,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/pine_nut_cake
     settings:
       tags:
@@ -3691,8 +3911,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.shiraga_sadamatsu>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 10.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3702,6 +3922,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/shiraga_sadamatsu
     settings:
       tags:
@@ -3713,8 +3935,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.taichi_bagua_fish_maw>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 10.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3724,6 +3946,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/taichi_bagua_fish_maw
     settings:
       tags:
@@ -3735,8 +3959,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.candied_chestnuts>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3746,6 +3970,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/candied_chestnuts
     settings:
       tags:
@@ -3757,8 +3983,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.tianshi_braised_chestnut_mushrooms>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 7.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3768,6 +3994,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/tianshi_braised_chestnut_mushrooms
     settings:
       tags:
@@ -3779,8 +4007,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.lotus_fish_rice_bowl>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 9.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3790,6 +4018,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/lotus_fish_rice_bowl
     settings:
       tags:
@@ -3801,8 +4031,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.candied_sweet_potato>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 5.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3812,6 +4042,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/candied_sweet_potato
     settings:
       tags:
@@ -3823,8 +4055,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.pan_fried_mushroom_meat_roll>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 10.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3834,6 +4066,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/pan_fried_mushroom_meat_roll
     settings:
       tags:
@@ -3845,8 +4079,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.assorted_tempura>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 11.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3856,6 +4090,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/assorted_tempura
     settings:
       tags:
@@ -3867,8 +4103,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.fried_tomato_strips>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 4.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3878,6 +4114,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/fried_tomato_strips
     settings:
       tags:
@@ -3889,8 +4127,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.braised_pork_with_peach>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 10.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3900,6 +4138,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/braised_pork_with_peach
     settings:
       tags:
@@ -3911,8 +4151,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.reversing_the_world>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 10.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3922,6 +4162,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/reversing_the_world
     settings:
       tags:
@@ -3933,8 +4175,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.red_bean_daifuku>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 4.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3944,6 +4186,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/red_bean_daifuku
     settings:
       tags:
@@ -3955,8 +4199,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.dorayaki>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 4.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3966,6 +4210,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/dorayaki
     settings:
       tags:
@@ -3977,8 +4223,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.the_beauty_of_han_palace>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 10.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -3988,6 +4234,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/the_beauty_of_han_palace
     settings:
       tags:
@@ -3999,8 +4247,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.bamboo_shoots_stewed_in_stone_pot>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 9.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4010,6 +4258,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/bamboo_shoots_stewed_in_stone_pot
     settings:
       tags:
@@ -4021,8 +4271,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.bamboo_tube_steamed_pork>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 10.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4032,6 +4282,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/bamboo_tube_steamed_pork
     settings:
       tags:
@@ -4043,8 +4295,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.green_bamboo_welcomes_spring>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 10.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4054,6 +4306,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/green_bamboo_welcomes_spring
     settings:
       tags:
@@ -4065,8 +4319,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.plum_tea_rice>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 4.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4076,6 +4330,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/plum_tea_rice
     settings:
       tags:
@@ -4087,8 +4343,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.steamed_egg_with_sea_urchin>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 6.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4098,6 +4354,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/steamed_egg_with_sea_urchin
     settings:
       tags:
@@ -4109,8 +4367,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.fantasy_is_all_the_rage>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 11
+        saturation: 14.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4120,6 +4378,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/fantasy_is_all_the_rage
     settings:
       tags:
@@ -4131,8 +4391,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.green_fairy_mushroom>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 3
+        saturation: 2.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4142,6 +4402,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/green_fairy_mushroom
     settings:
       tags:
@@ -4153,8 +4415,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.flowers_birds_wind_and_moon>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 4.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4164,6 +4426,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/flowers_birds_wind_and_moon
     settings:
       tags:
@@ -4175,8 +4439,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.the_dream>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 6.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4186,6 +4450,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/the_dream
     settings:
       tags:
@@ -4197,8 +4463,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.toon_pancakes>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 5.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4208,6 +4474,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/toon_pancakes
     settings:
       tags:
@@ -4219,8 +4487,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.poisonous_garden>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 4.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4230,6 +4498,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/poisonous_garden
     settings:
       tags:
@@ -4241,8 +4511,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.a_little_sweet_poison>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4252,6 +4522,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/a_little_sweet_poison
     settings:
       tags:
@@ -4263,8 +4535,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.eel_egg_donburi>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 9.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4274,6 +4546,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/eel_egg_donburi
     settings:
       tags:
@@ -4285,8 +4559,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.bamboo_tube_roasted_drunken_shrimp>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 5.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4296,6 +4570,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/bamboo_tube_roasted_drunken_shrimp
     settings:
       tags:
@@ -4307,8 +4583,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.beef_hot_pot>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 12
+        saturation: 15.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4318,6 +4594,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/beef_hot_pot
     settings:
       tags:
@@ -4329,8 +4607,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.cat_kululi>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 4.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4340,6 +4618,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/cat_kululi
     settings:
       tags:
@@ -4351,8 +4631,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.cat_pizza>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 9
+        saturation: 11.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4362,6 +4642,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/cat_pizza
     settings:
       tags:
@@ -4373,8 +4655,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.cats_playing_in_water>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 8
+        saturation: 8.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4384,6 +4666,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/cats_playing_in_water
     settings:
       tags:
@@ -4395,8 +4679,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.rapunzel>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 7.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4406,6 +4690,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/rapunzel
     settings:
       tags:
@@ -4417,8 +4703,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.sea_urchin_shingen_pancake>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 4.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4428,6 +4714,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/sea_urchin_shingen_pancake
     settings:
       tags:
@@ -4439,7 +4727,7 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.mad_hatter_tea_party>
       food:
-        nutrition: 2
+        nutrition: 8
         saturation: 8.0
         can_always_eat: false
       components:
@@ -4450,6 +4738,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/mad_hatter_tea_party
     settings:
       tags:
@@ -4461,8 +4751,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.peach_blossom_glaze_roll>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4472,6 +4762,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/peach_blossom_glaze_roll
     settings:
       tags:
@@ -4483,8 +4775,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.moonlight_over_lotus_pond>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.4
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4494,6 +4786,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/moonlight_over_lotus_pond
     settings:
       tags:
@@ -4505,8 +4799,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.longyin_peach>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4516,6 +4810,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/longyin_peach
     settings:
       tags:
@@ -4527,8 +4823,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.molecular_egg>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4538,6 +4834,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/molecular_egg
     settings:
       tags:
@@ -4549,8 +4847,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.the_source_of_life>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 4
+        saturation: 3.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4560,6 +4858,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/the_source_of_life
     settings:
       tags:
@@ -4571,8 +4871,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.the_mars>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 5.2
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4582,6 +4882,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/the_mars
     settings:
       tags:
@@ -4593,8 +4895,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.heart_porridge_gruel>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 5
+        saturation: 5.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4604,6 +4906,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/heart_porridge_gruel
     settings:
       tags:
@@ -4615,8 +4919,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.hula_soup>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 7
+        saturation: 7.8
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4626,6 +4930,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/hula_soup
     settings:
       tags:
@@ -4637,8 +4943,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.superme_seafood_noodles>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 12
+        saturation: 15.6
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4648,6 +4954,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/superme_seafood_noodles
     settings:
       tags:
@@ -4659,8 +4967,8 @@ items:
     data:
       item_name: <!i><lang:item.reverie_dreams.cuisine.dark_cuisine>
       food:
-        nutrition: 2
-        saturation: 8.0
+        nutrition: 1
+        saturation: 0.0
         can_always_eat: false
       components:
         minecraft:max_stack_size: 64
@@ -4670,6 +4978,8 @@ items:
           sound: minecraft:entity.generic.eat
           has_consume_particles: true
           on_consume_effects: []
+    behavior:
+      type: reverie_dreams:cuisine
     model: reverie_dreams:item/cuisine/dark_cuisine
     settings:
       tags:
@@ -4679,9 +4989,15 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.green_tea>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.green_tea>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.0
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -4705,9 +5021,21 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.fruity_high_ball>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.low_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.cocktail>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.western_wine>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.fruit>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bitter>
+        - <!i><lang:item.tooltip.beverage.alcohol.low>
+        - <!i><lang:item.tooltip.beverage.effect.fruity_high_ball>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.6
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -4731,9 +5059,21 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.fruity_sour>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.low_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.cocktail>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.fruit>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bitter>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.soju>
+        - <!i><lang:item.tooltip.beverage.alcohol.low>
+        - <!i><lang:item.tooltip.beverage.effect.fruity_sour>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.4
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -4757,9 +5097,22 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.qi>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.low_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.cocktail>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bitter>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sake>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.pungent>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bubble>
+        - <!i><lang:item.tooltip.beverage.alcohol.low>
+        - <!i><lang:item.tooltip.beverage.effect.qi>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.4
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -4783,9 +5136,18 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.beer>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.low_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bitter>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.beer>
+        - <!i><lang:item.tooltip.beverage.alcohol.low>
+        - <!i><lang:item.tooltip.beverage.effect.beer>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.6
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -4809,9 +5171,18 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.sun_moon_star>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.mid_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sake>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.direct_drinking>
+        - <!i><lang:item.tooltip.beverage.alcohol.mid>
+        - <!i><lang:item.tooltip.beverage.effect.sun_moon_star>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.4
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -4835,9 +5206,19 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.plum_wine>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.mid_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_heated>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.fruit>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.liqueur>
+        - <!i><lang:item.tooltip.beverage.alcohol.mid>
+        - <!i><lang:item.tooltip.beverage.effect.plum_wine>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.8
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -4861,9 +5242,19 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.tengu_dance>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.high_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_heated>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sake>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.direct_drinking>
+        - <!i><lang:item.tooltip.beverage.alcohol.high>
+        - <!i><lang:item.tooltip.beverage.effect.tengu_dance>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.2
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -4887,9 +5278,18 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.scarlet_devil>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.low_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.cocktail>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.western_wine>
+        - <!i><lang:item.tooltip.beverage.alcohol.low>
+        - <!i><lang:item.tooltip.beverage.effect.scarlet_devil>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.6
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -4913,9 +5313,19 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.gods_wheat>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.mid_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_heated>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.soju>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.direct_drinking>
+        - <!i><lang:item.tooltip.beverage.alcohol.mid>
+        - <!i><lang:item.tooltip.beverage.effect.gods_wheat>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.0
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -4939,9 +5349,19 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.otter_festival>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.mid_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_heated>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sake>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.direct_drinking>
+        - <!i><lang:item.tooltip.beverage.alcohol.mid>
+        - <!i><lang:item.tooltip.beverage.effect.otter_festival>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.4
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -4965,9 +5385,19 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.dawn>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.high_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.western_wine>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bitter>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.direct_drinking>
+        - <!i><lang:item.tooltip.beverage.alcohol.high>
+        - <!i><lang:item.tooltip.beverage.effect.dawn>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.0
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -4991,9 +5421,19 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.sparrow_sake>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.mid_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_heated>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sake>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.pungent>
+        - <!i><lang:item.tooltip.beverage.alcohol.mid>
+        - <!i><lang:item.tooltip.beverage.effect.sparrow_sake>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.4
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5017,9 +5457,18 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.scarlet_devil_mansion_black_tea>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_heated>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.fruit>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.refreshing>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.scarlet_devil_mansion_black_tea>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.0
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5043,9 +5492,19 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.affgado>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bitter>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.refreshing>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.affgado>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 3
+        saturation: 2.0
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5069,9 +5528,17 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.red_mist>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.mid_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_heated>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.western_wine>
+        - <!i><lang:item.tooltip.beverage.alcohol.mid>
+        - <!i><lang:item.tooltip.beverage.effect.red_mist>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.4
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5095,9 +5562,20 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.negroni>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.mid_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.cocktail>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.western_wine>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.fruit>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bitter>
+        - <!i><lang:item.tooltip.beverage.alcohol.mid>
+        - <!i><lang:item.tooltip.beverage.effect.negroni>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.2
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5121,9 +5599,19 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.godfather>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.high_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.cocktail>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.western_wine>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.classical>
+        - <!i><lang:item.tooltip.beverage.alcohol.high>
+        - <!i><lang:item.tooltip.beverage.effect.godfather>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.2
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5147,9 +5635,19 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.blessing_wind>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.mid_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.cocktail>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.modern>
+        - <!i><lang:item.tooltip.beverage.alcohol.mid>
+        - <!i><lang:item.tooltip.beverage.effect.blessing_wind>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 2
+        saturation: 1.2
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5173,9 +5671,19 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.winter_brew>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.low_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_heated>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.classical>
+        - <!i><lang:item.tooltip.beverage.alcohol.low>
+        - <!i><lang:item.tooltip.beverage.effect.winter_brew>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.6
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5199,9 +5707,20 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.fourteenth_night>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.mid_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_heated>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sake>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.classical>
+        - <!i><lang:item.tooltip.beverage.alcohol.mid>
+        - <!i><lang:item.tooltip.beverage.effect.fourteenth_night>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.4
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5225,9 +5744,18 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.fire_rat_fur>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.high_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_heated>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.soju>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.pungent>
+        - <!i><lang:item.tooltip.beverage.alcohol.high>
+        - <!i><lang:item.tooltip.beverage.effect.fire_rat_fur>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.0
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5251,9 +5779,17 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.gyokuro_tea>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_heated>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.classical>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.gyokuro_tea>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.0
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5277,9 +5813,19 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.moon_rocket>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_heated>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bubble>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.modern>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.moon_rocket>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.0
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5303,9 +5849,16 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.milk>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.direct_drinking>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.milk>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 2
+        saturation: 1.6
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5314,8 +5867,7 @@ items:
           animation: drink
           sound: minecraft:entity.generic.eat
           has_consume_particles: false
-          on_consume_effects:
-            - type: minecraft:clear_all_effects
+          on_consume_effects: []
       use_remainder:
         id: minecraft:glass_bottle
         count: 1
@@ -5330,9 +5882,16 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.red_grapefruit_juice>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.fruit>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.red_grapefruit_juice>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 2
+        saturation: 0.8
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5356,9 +5915,17 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.soda>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bubble>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.modern>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.soda>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.2
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5382,9 +5949,21 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.iceberg_maple_frozen_lemon>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.fruit>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bubble>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.direct_drinking>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.refreshing>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.iceberg_maple_frozen_lemon>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 2
+        saturation: 0.6
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5408,9 +5987,19 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.big_popsicle>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sake>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.refreshing>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.modern>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.big_popsicle>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 2
+        saturation: 0.6
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5434,9 +6023,20 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.daiginjo>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.mid_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.fruit>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.direct_drinking>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.classical>
+        - <!i><lang:item.tooltip.beverage.alcohol.mid>
+        - <!i><lang:item.tooltip.beverage.effect.daiginjo>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.4
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5460,9 +6060,20 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.coffee>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_heated>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bitter>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.refreshing>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.modern>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.coffee>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.0
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5486,9 +6097,17 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.fairy_rain>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.fairy_rain>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.4
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5512,8 +6131,17 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.paleo_creamy_smoothie>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.classical>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.paleo_creamy_smoothie>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
+        nutrition: 4
         saturation: 3.0
         can_always_eat: true
       components:
@@ -5538,9 +6166,18 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.ordinary_fitness_tea>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.mid_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bitter>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bubble>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.liqueur>
+        - <!i><lang:item.tooltip.beverage.alcohol.mid>
+        - <!i><lang:item.tooltip.beverage.effect.ordinary_fitness_tea>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.0
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5564,9 +6201,19 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.demon_slayer>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.high_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.soju>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.pungent>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.classical>
+        - <!i><lang:item.tooltip.beverage.alcohol.high>
+        - <!i><lang:item.tooltip.beverage.effect.demon_slayer>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.0
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5590,9 +6237,18 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.qi_health>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.direct_drinking>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.refreshing>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.qi_health>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.4
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5616,9 +6272,18 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.komeiji_ice_cream>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.fruit>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.modern>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.komeiji_ice_cream>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 4
+        saturation: 2.8
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5642,9 +6307,17 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.mango_pomelo_sago>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_add_ice>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.fruit>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.mango_pomelo_sago>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 4
+        saturation: 3.2
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5668,9 +6341,16 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.qilin>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.mid_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.beer>
+        - <!i><lang:item.tooltip.beverage.alcohol.mid>
+        - <!i><lang:item.tooltip.beverage.effect.qilin>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.8
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5694,9 +6374,16 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.heaven_and_earth_are_useless>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.high_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.soju>
+        - <!i><lang:item.tooltip.beverage.alcohol.high>
+        - <!i><lang:item.tooltip.beverage.effect.heaven_and_earth_are_useless>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.0
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5720,9 +6407,19 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.drunk_actor>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.low_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.fruit>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.sweet>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.direct_drinking>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.classical>
+        - <!i><lang:item.tooltip.beverage.alcohol.low>
+        - <!i><lang:item.tooltip.beverage.effect.drunk_actor>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.4
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5746,9 +6443,18 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.daughter_of_the_sea>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.low_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.pungent>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bubble>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.classical>
+        - <!i><lang:item.tooltip.beverage.alcohol.low>
+        - <!i><lang:item.tooltip.beverage.effect.daughter_of_the_sea>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.2
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5772,9 +6478,18 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.demonic_coffee>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.high_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.can_heated>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.western_wine>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.refreshing>
+        - <!i><lang:item.tooltip.beverage.alcohol.high>
+        - <!i><lang:item.tooltip.beverage.effect.demonic_coffee>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 2
+        saturation: 1.4
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5798,9 +6513,18 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.mojito_burst_ball>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.low_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.cocktail>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bubble>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.modern>
+        - <!i><lang:item.tooltip.beverage.alcohol.low>
+        - <!i><lang:item.tooltip.beverage.effect.mojito_burst_ball>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.2
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5824,9 +6548,18 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.space_beer>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.mid_alcohol>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.fruit>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.beer>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.modern>
+        - <!i><lang:item.tooltip.beverage.alcohol.mid>
+        - <!i><lang:item.tooltip.beverage.effect.space_beer>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
-        nutrition: 0
-        saturation: 3.0
+        nutrition: 1
+        saturation: 0.8
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64
@@ -5850,9 +6583,18 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.beverage.satellite_iced_coffee>
+      lore:
+        - <!i><lang:item.tooltip.food_properties>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.alcohol-free>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.bitter>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.refreshing>
+        - <!i><aqua>+<lang:beverage_property.reverie_dreams.modern>
+        - <!i><lang:item.tooltip.beverage.alcohol.free>
+        - <!i><lang:item.tooltip.beverage.effect.satellite_iced_coffee>
+        - <!i><gray><lang:item.tooltip.beverage.stack_hint>
       food:
         nutrition: 0
-        saturation: 3.0
+        saturation: 0.0
         can_always_eat: true
       components:
         minecraft:max_stack_size: 64

@@ -193,7 +193,9 @@ final class ArenaRecovery {
     private Map<Identifier, Double> metrics(ChallengeStats stats, SpellChallenge boss, Session session,
                                             UUID id, ServerPlayer player, ResidentChallengeResult.Outcome outcome) {
         Map<Identifier, Double> metrics = new HashMap<>();
-        metrics.put(Identifier.parse("reverie_dreams:duration"), (double) Math.max(0, server.overworld().getGameTime() - session.started()));
+        long duration = server.overworld().getGameTime() - session.started();
+        if (boss != null) duration -= boss.loadingTicks(server.getTickCount());
+        metrics.put(Identifier.parse("reverie_dreams:duration"), (double) Math.max(0, duration));
         metrics.put(Identifier.parse("reverie_dreams:health"), player == null ? 0.0 : (double) player.getHealth());
         if (session.field()) metrics.put(Identifier.parse("reverie_dreams:field_trial"), 1.0);
         stats.write(metrics, server.getTickCount());

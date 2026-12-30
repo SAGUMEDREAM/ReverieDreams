@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.api.registry.AliasManager;
 import cc.thonly.reverie_dreams.component.BattleStickRecorder;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
+import cc.thonly.reverie_dreams.component.DanmakuUpgrades;
 import cc.thonly.reverie_dreams.component.GapRecorder;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectoryConfig;
 import cc.thonly.reverie_dreams.component.RoleFollowerArchive;
@@ -45,9 +46,18 @@ public class RDDataComponentTypes {
                     () -> DataComponentType.<ItemStackTemplate>builder()
                             .persistent(ItemStackTemplate.CODEC)
                             .networkSynchronized(ItemStackTemplate.STREAM_CODEC).build());
+    public static final RegistrySupplier<DataComponentType<ItemStackTemplate>> INSTALLED_TRAJECTORY =
+            MCBuiltInRegistries.DATA_COMPONENT_TYPE.register("installed_trajectory",
+                    () -> DataComponentType.<ItemStackTemplate>builder()
+                            .persistent(ItemStackTemplate.CODEC)
+                            .networkSynchronized(ItemStackTemplate.STREAM_CODEC).build());
     static {
         COMPONENTS.add((Holder) BOUND_DANMAKU);
+        COMPONENTS.add((Holder) INSTALLED_TRAJECTORY);
     }
+
+    public static final RegistrySupplier<DataComponentType<DanmakuUpgrades>> DANMAKU_UPGRADES =
+            registerDataComponentType("danmaku_upgrades", DanmakuUpgrades.CODEC);
 
     public static final RegistrySupplier<DataComponentType<DanmakuProperties>> DANMAKU_PROPERTIES =
             registerDataComponentType("danmaku_properties", DanmakuProperties.CODEC);

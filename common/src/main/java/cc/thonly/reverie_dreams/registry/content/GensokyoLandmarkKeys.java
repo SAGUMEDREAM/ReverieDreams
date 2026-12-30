@@ -13,6 +13,7 @@ public final class GensokyoLandmarkKeys {
     public static final ResourceKey<GensokyoLandmark> SANZU_RIVER = key("sanzu_river");
     public static final ResourceKey<GensokyoLandmark> SAI_NO_KAWARA = key("sai_no_kawara");
     public static final ResourceKey<GensokyoLandmark> YOUKAI_MOUNTAIN_PEAK = key("youkai_mountain_peak");
+    public static final ResourceKey<GensokyoLandmark> LUNAR_RAINBOW_MARKET = key("lunar_rainbow_market");
     public static final ResourceKey<GensokyoLandmark> TENGU_SETTLEMENT = key("tengu_settlement");
     public static final ResourceKey<GensokyoLandmark> LAKE_SUWAKO = key("lake_suwako");
     public static final ResourceKey<GensokyoLandmark> MORIYA_SHRINE = key("moriya_shrine");
@@ -30,12 +31,14 @@ public final class GensokyoLandmarkKeys {
     public static final ResourceKey<GensokyoLandmark> NAMELESS_HILL = key("nameless_hill");
     public static final ResourceKey<GensokyoLandmark> LILY_OF_THE_VALLEY_FIELD = key("lily_of_the_valley_field");
     public static final ResourceKey<GensokyoLandmark> SUNFLOWER_FIELD = key("sunflower_field");
+    public static final ResourceKey<GensokyoLandmark> SUNFLOWER_STAGE = key("sunflower_stage");
     public static final ResourceKey<GensokyoLandmark> SENKAI_ENTRANCE_IBARA = key("senkai_entrance_ibara");
     public static final ResourceKey<GensokyoLandmark> SACRED_ASANAGI_MOUNTAIN = key("sacred_asanagi_mountain");
     public static final ResourceKey<GensokyoLandmark> YOUKAI_TREE_SEA = key("youkai_tree_sea");
     public static final ResourceKey<GensokyoLandmark> LOST_HOUSE = key("lost_house");
     public static final ResourceKey<GensokyoLandmark> HUMAN_VILLAGE = key("human_village");
     public static final ResourceKey<GensokyoLandmark> MYOUREN_TEMPLE = key("myouren_temple");
+    public static final ResourceKey<GensokyoLandmark> PALANQUIN_SHIP = key("palanquin_ship");
     public static final ResourceKey<GensokyoLandmark> SENKAI_ENTRANCE_SHINREIBYOU = key("senkai_entrance_shinreibyou");
     public static final ResourceKey<GensokyoLandmark> YOUKAI_TANUKI_FOREST = key("youkai_tanuki_forest");
     public static final ResourceKey<GensokyoLandmark> HUMAN_VILLAGE_PLAINS = key("human_village_plains");

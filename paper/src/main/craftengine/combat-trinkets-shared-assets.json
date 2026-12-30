@@ -1,0 +1,12 @@
+{
+  "models": [
+    "assets/reverie_dreams/models/item/hakurei_ribbon.json",
+    "assets/reverie_dreams/models/item/tengu_charm.json",
+    "assets/reverie_dreams/models/item/graze_bell.json"
+  ],
+  "textures": [
+    "assets/reverie_dreams/textures/item/hakurei_ribbon.png",
+    "assets/reverie_dreams/textures/item/tengu_charm.png",
+    "assets/reverie_dreams/textures/item/graze_bell.png"
+  ]
+}

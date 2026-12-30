@@ -92,7 +92,7 @@ public final class DreamTrainStation extends DreamRuinBuilder {
         for (int d = -7; d <= 6; d++) {
             int y = 11 - (d >= 0 ? d : -1 - d) / 2;
             fill(-28, y, -7 + d, 24, y, -7 + d, Blocks.DEEPSLATE_TILES);
-            if (d == 6 || d == -7) beamX(-28, 24, y - 1, -7 + d, LIVERY);
+            if (d == 6 || d == -7) beamX(-28, 24, y - 1, -7 + d, Blocks.STRIPPED_MANGROVE_LOG);
         }
         fill(-29, 12, -8, 25, 12, -7, Blocks.DEEPSLATE_TILE_SLAB);
         // Ticket office with a window looking down the platform and a recessed supply case.

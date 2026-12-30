@@ -26,8 +26,8 @@ public class EntityTagProvider extends FabricTagsProvider.EntityTypeTagsProvider
 
         BuiltInRegistryProviders.NPC_ROLE_TYPE.values().forEach(role -> roleBuilder.add(role.getEntityType().value()));
 
-        TagAppender<EntityType<?>, EntityType<?>> undead = valueLookupBuilder(EntityTypeTags.UNDEAD);
-        undead.add(RDEntityTypes.GHOST.value());
+        // TagAppender<EntityType<?>, EntityType<?>> undead = valueLookupBuilder(EntityTypeTags.UNDEAD);
+        // undead.add(RDEntityTypes.GHOST.value());
 
         TagAppender<EntityType<?>, EntityType<?>> yousei = valueLookupBuilder(RDEntityTypeTags.YOUSEI);
         yousei.add(RDEntityTypes.MAID_YOUSEI.value());
@@ -43,7 +43,7 @@ public class EntityTagProvider extends FabricTagsProvider.EntityTypeTagsProvider
         yokai.add(RDEntityTypes.YOUSEI.value());
         yokai.add(RDEntityTypes.ICE_FAIRY.value());
         yokai.add(RDEntityTypes.HAIRBALL.value());
-        yokai.add(RDEntityTypes.GHOST.value());
+        // yokai.add(RDEntityTypes.GHOST.value());
         yokai.add(RDEntityTypes.MUSHROOM_MONSTER.value());
         yokai.add(RDEntityTypes.MAID_YOUSEI.value());
         yokai.add(RDEntityTypes.GOBLIN.value());

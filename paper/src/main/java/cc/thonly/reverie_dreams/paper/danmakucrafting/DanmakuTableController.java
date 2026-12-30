@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.paper.danmakucrafting;
 
 import cc.thonly.reverie_dreams.paper.util.Ids;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.block.entity.BlockEntityController;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
@@ -9,28 +10,33 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 import org.slf4j.LoggerFactory;
 
 /** Source five-slot crafting table or two-slot strength table, with independent CE chunk persistence. */
 public final class DanmakuTableController extends BlockEntityController {
     public enum Kind { CRAFTING, STRENGTH }
     public enum Status { SUCCESS, UNAVAILABLE, NO_RECIPE, UNSUPPORTED_OUTPUT, INVENTORY_FULL, INSUFFICIENT_LEVELS }
-    public record Result(Status status,String recipeId,ItemStack output) {}
+    public record Result(Status status, String recipeId, ItemStack output, List<ItemStack> returns) {
+        Result(Status status, String recipeId, ItemStack output) { this(status, recipeId, output, List.of()); }
+    }
     public record Snapshot(Kind kind,List<ItemStack> items,boolean quarantined) {}
     private static final String DATA=Ids.MOD_ID + ":danmaku_table";
     private final Kind kind;
     private ItemStack[] items;
     private boolean loaded,removed;
+    private boolean consumingTool;
     private CompoundTag unreadable;
     DanmakuTableController(BlockEntity entity,Kind kind){super(entity);this.kind=kind;items=new ItemStack[kind==Kind.CRAFTING?5:2];}
     public Kind kind(){return kind;}
-    public boolean available(){return loaded&&!removed&&unreadable==null&&DanmakuCraftingModule.enabled();}
+    public boolean available(){return loaded&&!removed&&!consumingTool&&unreadable==null&&DanmakuCraftingModule.enabled();}
     public Snapshot snapshot(){thread();return new Snapshot(kind,Arrays.asList(copies(items)),unreadable!=null);}
     public Location location(){return new Location((World)blockEntity.world.world().platformWorld(),blockEntity.pos.x()+.5,blockEntity.pos.y()+.5,blockEntity.pos.z()+.5);}
     public ItemStack item(int slot){thread();slot(slot);return empty(items[slot])?null:items[slot].clone();}
@@ -55,21 +61,79 @@ public final class DanmakuTableController extends BlockEntityController {
         boolean creative = player != null && player.getGameMode() == GameMode.CREATIVE;
         if (player != null && !plan.canAfford(player.getLevel(), creative))
             return new Result(Status.INSUFFICIENT_LEVELS, plan.recipeId(), null);
-        if(destination!=null&&!fits(destination,plan.output()))return new Result(Status.INVENTORY_FULL,plan.recipeId(),null);
-        ItemStack[] next=copies(items);for(int i=0;i<next.length;i++){next[i].subtract(plan.costs()[i]);if(next[i].isEmpty())next[i]=null;}
-        if (plan.remainder() != null) {
-            if (next[1] != null) return new Result(Status.INVENTORY_FULL, plan.recipeId(), null);
-            next[1] = plan.remainder().clone();
+        // Work only on deep copies until *all* stacks fit. Inventory.addItem can partially succeed.
+        ItemStack[] storage = destination == null ? null : copies(destination.getStorageContents());
+        if (storage != null) {
+            int limit = destination.getMaxStackSize();
+            if (!insert(storage, plan.output(), limit)) return new Result(Status.INVENTORY_FULL, plan.recipeId(), null);
+            for (var returned : plan.returns()) {
+                if (!insert(storage, returned, limit)) return new Result(Status.INVENTORY_FULL, plan.recipeId(), null);
+            }
         }
-        ItemStack output = plan.output().clone();
-        if (destination != null && !destination.addItem(output).isEmpty())
-            return new Result(Status.INVENTORY_FULL, plan.recipeId(), null);
+
+        ItemStack[] next = copies(items);
+        for (int i = 0; i < next.length; i++) {
+            if (empty(next[i]) || next[i].getAmount() < plan.costs()[i])
+                return new Result(Status.NO_RECIPE, plan.recipeId(), null);
+            if (plan.costs()[i] == 0) continue;
+            next[i].subtract(plan.costs()[i]);
+            if (next[i].isEmpty()) next[i] = null;
+        }
+        if (plan.recipeId().equals(Ids.MOD_ID + ":strengthen/unbind") && !creative) {
+            // The source GUI damages the shears only when both outputs can be delivered.
+            var before = destination == null ? null : copies(destination.getStorageContents());
+            consumingTool = true;
+            try {
+                next[1] = spendShears(next[1], player);
+            } finally {
+                consumingTool = false;
+            }
+            // Item damage events may re-enter the table or change the destination.
+            if (!available() || destination != null && !Arrays.equals(before, destination.getStorageContents()))
+                return new Result(Status.UNAVAILABLE, plan.recipeId(), null);
+            if (player != null && !plan.canAfford(player.getLevel(), false))
+                return new Result(Status.INSUFFICIENT_LEVELS, plan.recipeId(), null);
+        }
+        if (destination != null) destination.setStorageContents(storage);
         items = next;
-        changed();
         if (player != null && !creative && plan.levels() > 0) player.giveExpLevels(-plan.levels());
-        return new Result(Status.SUCCESS, plan.recipeId(), destination == null ? output : null);
+        changed();
+        return destination != null
+                ? new Result(Status.SUCCESS, plan.recipeId(), null)
+                : new Result(Status.SUCCESS, plan.recipeId(), plan.output().clone(),
+                        plan.returns().stream().map(ItemStack::clone).toList());
     }
-    private static boolean fits(Inventory inventory,ItemStack output){int remaining=output.getAmount();for(ItemStack stored:inventory.getStorageContents()){remaining-=empty(stored)?Math.min(output.getMaxStackSize(),inventory.getMaxStackSize()):stored.isSimilar(output)?Math.max(0,Math.min(stored.getMaxStackSize(),inventory.getMaxStackSize())-stored.getAmount()):0;if(remaining<=0)return true;}return false;}
+
+    private static ItemStack spendShears(ItemStack tool, Player player) {
+        if (player != null) {
+            var remaining = tool.damage(1, player);
+            return empty(remaining) ? null : remaining;
+        }
+        // A server-side craft with no player has no equipment slot or damage event.
+        if (tool.hasData(DataComponentTypes.UNBREAKABLE)
+                || ThreadLocalRandom.current().nextInt(tool.getEnchantmentLevel(Enchantment.UNBREAKING) + 1) > 0) return tool;
+        int next = tool.getDataOrDefault(DataComponentTypes.DAMAGE, 0) + 1;
+        if (next >= tool.getDataOrDefault(DataComponentTypes.MAX_DAMAGE, 0)) return null;
+        tool.setData(DataComponentTypes.DAMAGE, next);
+        return tool;
+    }
+
+    private static boolean insert(ItemStack[] storage, ItemStack stack, int limit) {
+        int left = stack.getAmount(), max = Math.min(limit, stack.getMaxStackSize());
+        for (ItemStack stored : storage) {
+            if (empty(stored) || !stored.isSimilar(stack)) continue;
+            int moved = Math.min(left, Math.max(0, max - stored.getAmount()));
+            stored.setAmount(stored.getAmount() + moved);
+            left -= moved;
+            if (left == 0) return true;
+        }
+        for (int i = 0; i < storage.length && left > 0; i++) {
+            if (!empty(storage[i])) continue;
+            storage[i] = stack.asQuantity(Math.min(left, max));
+            left -= storage[i].getAmount();
+        }
+        return left == 0;
+    }
     @Override public void onLoad(){loaded=true;removed=false;DanmakuCraftingModule.loaded(this);}
     @Override public void onUnload(){loaded=false;DanmakuCraftingModule.closeViews(this);DanmakuCraftingModule.unloaded(this);}
     @Override public void onRemove(){if(removed)return;removed=true;loaded=false;DanmakuCraftingModule.closeViews(this);DanmakuCraftingModule.unloaded(this);var drops=items;items=new ItemStack[items.length];for(var item:drops)if(!empty(item))location().getWorld().dropItemNaturally(location(),item);}

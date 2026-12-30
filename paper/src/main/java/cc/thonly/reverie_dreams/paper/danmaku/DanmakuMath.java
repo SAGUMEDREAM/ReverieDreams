@@ -95,7 +95,10 @@ public final class DanmakuMath {
     }
     /** Actual26.1.2 Projectile#getMovementToShoot triangular divergence, not a guessed Gaussian. */
     public static V velocity(Shot shot,double speed,RandomGenerator random) {
-        double spread=.0172275*.05;
+        return velocity(shot, speed, random, 1);
+    }
+    public static V velocity(Shot shot, double speed, RandomGenerator random, float spreadFactor) {
+        double spread = .0172275 * .05 * spreadFactor;
         return shot.direction.normal().add(new V((random.nextDouble()-random.nextDouble())*spread,
                 (random.nextDouble()-random.nextDouble())*spread,(random.nextDouble()-random.nextDouble())*spread)).scale(speed);
     }

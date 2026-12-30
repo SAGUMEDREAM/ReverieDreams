@@ -11,6 +11,7 @@ import dev.architectury.event.events.common.InteractionEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,6 +30,7 @@ import java.util.Optional;
 
 /** Only a deliberate use of one of the two architectural portals transports a player. */
 public final class NetherworldGate {
+    static final Identifier LANDMARK = ReverieDreams.id("netherworld_barrier");
     public static final BlockPos GATE = new BlockPos(0, 80, 268);
     public static final BlockPos ARRIVAL = GATE.north(6);
 
@@ -37,7 +40,11 @@ public final class NetherworldGate {
         InteractionEvent.RIGHT_CLICK_BLOCK.register(NetherworldGate::use);
     }
 
-    record Entrance(BlockPos threshold, Direction outward) {
+    record Entrance(BlockPos threshold, Direction outward, BoundingBox bounds) {
+        BlockPos landing() {
+            return threshold.relative(outward, 9).above(3);
+        }
+
         boolean contains(BlockPos pos) {
             var delta = pos.subtract(threshold);
             int along = outward.getAxis() == Direction.Axis.X ? delta.getZ() : delta.getX();
@@ -51,15 +58,19 @@ public final class NetherworldGate {
             return Optional.empty();
         }
         for (var anchor : generator.mapData().anchors()) {
-            if (!anchor.id().equals(ReverieDreams.id("netherworld_barrier")) || anchor.template() == null
+            if (!anchor.id().equals(LANDMARK) || anchor.template() == null
                     || anchor.scale() != 1) continue;
             var mirror = Mirror.valueOf(anchor.mirror().toUpperCase(Locale.ROOT));
             var rotation = Rotation.valueOf(anchor.rotation().toUpperCase(Locale.ROOT));
-            for (var point : StructureRevision.load(level, anchor.template()).metadata().functionPoints()) {
+            var metadata = StructureRevision.load(level, anchor.template()).metadata();
+            for (var point : metadata.functionPoints()) {
                 if (!point.id().equals("barrier")) continue;
                 var local = StructureTemplate.transform(point.pos(), mirror, rotation, BlockPos.ZERO);
+                var last = new BlockPos(metadata.size()).offset(-1, -1, -1);
+                var opposite = StructureTemplate.transform(last, mirror, rotation, BlockPos.ZERO);
+                var bounds = BoundingBox.fromCorners(anchor.pos(), anchor.pos().offset(opposite));
                 return Optional.of(new Entrance(anchor.pos().offset(local),
-                        rotation.rotate(mirror.mirror(Direction.WEST))));
+                        rotation.rotate(mirror.mirror(Direction.WEST)), bounds));
             }
         }
         return Optional.empty();
@@ -95,7 +106,7 @@ public final class NetherworldGate {
             var home = GensokyoWorlds.getLevel(server);
             if (home != null && GensokyoWorlds.isGensokyo(home)) {
                 var exit = entrance(home).orElse(null);
-                if (exit != null && move(player, home, exit.threshold.relative(exit.outward, 9).above(3),
+                if (exit != null && move(player, home, exit.landing(),
                         4, exit.outward.toYRot())) {
                     tell(player, "home");
                     return InteractionResult.SUCCESS_SERVER;

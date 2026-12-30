@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.placement.*;
 
 import java.util.List;
@@ -42,7 +43,8 @@ public final class GensokyoLandmarkBootstrap {
     }
 
     public static void configured(BootstrapContext<ConfiguredFeature<?, ?>> context, Feature<LandmarkVegetationConfiguration> vegetation,
-                                  Feature<GensokyoTreeConfiguration> trees, Feature<MuenzukaGraveConfiguration> graves) {
+                                  Feature<GensokyoTreeConfiguration> trees, Feature<MuenzukaGraveConfiguration> graves,
+                                  Feature<NoneFeatureConfiguration> finds) {
         for (var theme : LandmarkVegetationConfiguration.Theme.values())
             context.register(GensokyoForestBootstrap.configured(path(theme)),
                     new ConfiguredFeature<>(vegetation, new LandmarkVegetationConfiguration(theme)));
@@ -50,12 +52,17 @@ public final class GensokyoLandmarkBootstrap {
             context.register(GensokyoForestBootstrap.configured(
                     MuenzukaGraveFeature.PATH + (kind == MuenzukaGraveConfiguration.Kind.RANDOM ? "" : "_" + kind.getSerializedName())), new ConfiguredFeature<>(graves, new MuenzukaGraveConfiguration(kind)));
         context.register(PURPLE_CHERRY, new ConfiguredFeature<>(trees, purpleCherry()));
+        context.register(GensokyoForestBootstrap.configured(MuenzukaFindFeature.PATH),
+                new ConfiguredFeature<>(finds, NoneFeatureConfiguration.INSTANCE));
         context.register(MEADOW_OAK, new ConfiguredFeature<>(trees, new GensokyoTreeConfiguration(Blocks.OAK_LOG.defaultBlockState(),
                 Blocks.OAK_LEAVES.defaultBlockState(), GensokyoTreeShape.Species.OAK, 10, 16, 1, 3)));
     }
 
     public static void placed(BootstrapContext<PlacedFeature> context) {
         var lookup = context.lookup(Registries.CONFIGURED_FEATURE);
+        context.register(GensokyoForestBootstrap.placed(MuenzukaFindFeature.PATH), new PlacedFeature(
+                lookup.getOrThrow(GensokyoForestBootstrap.configured(MuenzukaFindFeature.PATH)),
+                List.of(RarityFilter.onAverageOnceEvery(12), InSquarePlacement.spread(), BiomeFilter.biome())));
         context.register(GensokyoForestBootstrap.placed(MuenzukaGraveFeature.PATH), new PlacedFeature(
                 lookup.getOrThrow(GensokyoForestBootstrap.configured(MuenzukaGraveFeature.PATH)), List.of(InSquarePlacement.spread(), BiomeFilter.biome())));
         for (var theme : LandmarkVegetationConfiguration.Theme.values())
@@ -86,6 +93,9 @@ public final class GensokyoLandmarkBootstrap {
                 generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION.ordinal(),
                         features.getOrThrow(GensokyoForestBootstrap.placed(MuenzukaGraveFeature.PATH)));
             generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION.ordinal(), features.getOrThrow(GensokyoForestBootstrap.placed(path(theme))));
+            if (theme == LandmarkVegetationConfiguration.Theme.MUENZUKA)
+                generation.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION.ordinal(),
+                        features.getOrThrow(GensokyoForestBootstrap.placed(MuenzukaFindFeature.PATH)));
             int grass = switch (theme) {
                 case PHANTOM_MEADOW -> 0x86AA58;
                 case MUENZUKA -> 0x68765D;

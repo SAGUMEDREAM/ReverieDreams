@@ -1,0 +1,5 @@
+{
+  "block.reverie_dreams.plate": "盘子",
+  "item.reverie_dreams.decoration.plate_place": "手持物品右键空盘放入一件；再右键取下。",
+  "item.reverie_dreams.decoration.plate_eat": "潜行右键吃盘中食物，需满足进食条件。"
+}

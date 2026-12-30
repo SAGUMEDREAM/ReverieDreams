@@ -77,18 +77,26 @@ tasks.register("runServerFabric") {
     description = "Run NeoForge Minecraft Client"
     dependsOn(":fabric:runServer")
 }
-tasks.register('runServerPaper', Copy) {
-    group = 'dev'
-    description = 'Build Paper and copy the jar to paper/run/plugins'
+if (findProject(':paper') != null) {
+    tasks.register('runServerPaper', Copy) {
+        group = 'dev'
+        description = 'Build Paper and copy the jar to paper/run/plugins'
 
-    dependsOn(':paper:jar')
+        dependsOn(':paper:jar')
 
-    from(project(':paper').tasks.jar)
-    into(file("${rootProject.projectDir}/paper/run/plugins"))
-    dependsOn(':paper:runServer')
+        from(project(':paper').tasks.jar)
+        into(file("${rootProject.projectDir}/paper/run/plugins"))
+        dependsOn(':paper:runServer')
+    }
 }
 
 subprojects {
+    // Some tests also inspect files in the checkout or an external runtime.
+    // Never satisfy an explicit verification request from another workspace.
+    tasks.withType(Test).configureEach {
+        outputs.doNotCacheIf('Tests can read workspace-specific inputs') { true }
+    }
+
     if (name in ['world-editor-web', 'document', 'pak-core', 'pak-cli']) {
         return
     }
@@ -117,11 +125,14 @@ subprojects {
                 compileOnly 'org.projectlombok:lombok:1.18.40'
                 annotationProcessor 'org.projectlombok:lombok:1.18.40'
 
-                compileOnly 'com.google.auto.value:auto-value:1.10.4'
-                annotationProcessor 'com.google.auto.value:auto-value:1.10.4'
-
-                compileOnly 'io.soabase.record-builder:record-builder-core:39'
-                annotationProcessor 'io.soabase.record-builder:record-builder-processor:39'
+                // The native modules use Lombok only. RecordBuilder 39 marks the
+                // entire compilation non-incremental even with no annotated types.
+                if (project.name in ['paper', 'polymer']) {
+                    compileOnly 'com.google.auto.value:auto-value:1.10.4'
+                    annotationProcessor 'com.google.auto.value:auto-value:1.10.4'
+                    compileOnly 'io.soabase.record-builder:record-builder-core:39'
+                    annotationProcessor 'io.soabase.record-builder:record-builder-processor:39'
+                }
             }
         }
         java {

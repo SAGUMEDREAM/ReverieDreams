@@ -5,14 +5,11 @@ import org.bukkit.inventory.ItemStack;
 
 /** Game balance mirror of the source Lunar Capital numbered weapon series, including legacy alias lookups. */
 public enum LunarWeaponType {
-    RIFLE(1, "rifle", 30, 2, 40, 4.0f, 1, 3.2f, .6f, 1.3f, 30, true),
-    PISTOL(2, "pistol", 12, 7, 26, 6.0f, 1, 3.5f, .5f, 2.0f, 24, false),
+    RIFLE(1, "rifle", 30, 3, 40, 4.0f, 1, 3.2f, .6f, 1.3f, 30, true),
+    PISTOL(2, "pistol", 15, 7, 26, 6.0f, 1, 3.5f, .5f, 2.0f, 24, false),
     SHOTGUN(3, "shotgun", 8, 16, 56, 2.5f, 8, 3.0f, 6.5f, 4.0f, 7, false),
     SMG(4, "smg", 40, 1, 36, 1.75f, 1, 3.0f, 1.8f, .8f, 18, true),
     SNIPER(5, "sniper", 5, 24, 60, 28.0f, 1, 10.0f, 1.3f, 5.0f, 24, false);
-
-    public static final String LEGACY_WEAPON = "weapon_of_the_moon";
-    public static final String LEGACY_MAGAZINE = "magazine";
 
     private final int number, capacity, shotInterval, reloadTicks, pellets, lifetime;
     private final String kind;
@@ -70,28 +67,24 @@ public enum LunarWeaponType {
 
     public static LunarWeaponType weapon(ItemStack item) {
         String local = localId(item);
-        if (local.equals(LEGACY_WEAPON)) return RIFLE;
         for (LunarWeaponType type : values()) if (local.equals(type.itemPath())) return type;
         return null;
     }
 
     public static LunarWeaponType weapon(String id) {
         String local = localName(id);
-        if (local.equals(LEGACY_WEAPON)) return RIFLE;
         for (LunarWeaponType type : values()) if (local.equals(type.itemPath())) return type;
         return null;
     }
 
     public static LunarWeaponType magazine(ItemStack item) {
         String local = localId(item);
-        if (local.equals(LEGACY_MAGAZINE)) return RIFLE;
         for (LunarWeaponType type : values()) if (local.equals(type.magazinePath())) return type;
         return null;
     }
 
     public static LunarWeaponType magazine(String id) {
         String local = localName(id);
-        if (local.equals(LEGACY_MAGAZINE)) return RIFLE;
         for (LunarWeaponType type : values()) if (local.equals(type.magazinePath())) return type;
         return null;
     }
@@ -103,6 +96,7 @@ public enum LunarWeaponType {
 
     private static String localName(String id) {
         int colon = id.indexOf(':');
-        return colon < 0 ? id : id.substring(colon + 1);
+        if (colon < 0) return id;
+        return id.substring(0, colon).equals(Ids.MOD_ID) ? id.substring(colon + 1) : "";
     }
 }

@@ -1,0 +1,70 @@
+{
+  "models": [
+    "assets/reverie_dreams/models/item/dried_herbs.json",
+    "assets/reverie_dreams/models/item/herbal_powder.json",
+    "assets/reverie_dreams/models/item/ingredient/soybean.json",
+    "assets/reverie_dreams/models/item/ingredient/soy_milk.json"
+  ],
+  "source_models": [
+    "assets/reverie_dreams/models/item/decoration/yagen.json",
+    "assets/reverie_dreams/models/block/set2/yagen_inventory.json",
+    "assets/reverie_dreams/models/block/set2/yagen.json",
+    "assets/reverie_dreams/models/item/decoration/stone_mill.json",
+    "assets/reverie_dreams/models/block/set2/stone_mill.json",
+    "assets/reverie_dreams/models/item/decoration/herb_drying_tray.json",
+    "assets/reverie_dreams/models/block/set2/herb_drying_tray.json",
+    "assets/reverie_dreams/models/block/set2/yagen_wheel.json",
+    "assets/reverie_dreams/models/item/sgui/elements/prev.json",
+    "assets/reverie_dreams/models/item/custom_slot.json",
+    "assets/reverie_dreams/models/item/sgui/elements/next.json"
+  ],
+  "textures": [
+    "assets/reverie_dreams/textures/block/japanese_particles/rope.png",
+    "assets/reverie_dreams/textures/block/japanese_particles/stone.png",
+    "assets/reverie_dreams/textures/block/set2/herb_drying_tray.png",
+    "assets/reverie_dreams/textures/block/set2/yagen.png",
+    "assets/reverie_dreams/textures/block/stone_mill_handle.png",
+    "assets/reverie_dreams/textures/block/stone_mill_side.png",
+    "assets/reverie_dreams/textures/block/stone_mill_top.png",
+    "assets/reverie_dreams/textures/gui/workshop_herb_drying_tray.png",
+    "assets/reverie_dreams/textures/gui/workshop_stone_mill.png",
+    "assets/reverie_dreams/textures/gui/workshop_yagen.png",
+    "assets/reverie_dreams/textures/item/dried_herbs.png",
+    "assets/reverie_dreams/textures/item/herbal_powder.png",
+    "assets/reverie_dreams/textures/item/ingredient/soy_milk.png",
+    "assets/reverie_dreams/textures/item/ingredient/soybean.png",
+    "assets/reverie_dreams/textures/item/missing.png",
+    "assets/reverie_dreams/textures/item/sgui/elements/next.png",
+    "assets/reverie_dreams/textures/item/sgui/elements/prev.png"
+  ],
+  "grindingRecipeIds": [
+    "reverie_dreams:allium",
+    "reverie_dreams:azure_bluet",
+    "reverie_dreams:blaze_rod",
+    "reverie_dreams:blue_orchid",
+    "reverie_dreams:bone",
+    "reverie_dreams:cornflower",
+    "reverie_dreams:dandelion",
+    "reverie_dreams:dried_herbs",
+    "reverie_dreams:lilac",
+    "reverie_dreams:lily_of_the_valley",
+    "reverie_dreams:orange_tulip",
+    "reverie_dreams:oxeye_daisy",
+    "reverie_dreams:peony",
+    "reverie_dreams:pink_tulip",
+    "reverie_dreams:poppy",
+    "reverie_dreams:red_tulip",
+    "reverie_dreams:rose_bush",
+    "reverie_dreams:sunflower",
+    "reverie_dreams:torchflower",
+    "reverie_dreams:white_tulip",
+    "reverie_dreams:wither_rose"
+  ],
+  "millingRecipeIds": [
+    "reverie_dreams:soybean",
+    "reverie_dreams:wheat"
+  ],
+  "herb_dryingRecipeIds": [
+    "reverie_dreams:herbs"
+  ]
+}

@@ -8,56 +8,43 @@
   "sourceRegistrationCount": 18,
   "componentAdapters": 0,
   "implemented": {
-    "reverie_dreams:weapon_of_the_moon": {
-      "legacyAliasOf": "reverie_dreams:lunar_type_1_rifle",
-      "maxStackSize": 1,
-      "defaultRounds": 0,
-      "capacity": 30,
-      "shotIntervalTicks": 2,
-      "reloadCooldownTicks": 40,
-      "bullet": "reverie_dreams:lunar_bullet_standard",
-      "naturalSource": "RabbitUnit equipment; no source recipe/altar entry found; entity/equipment-drop migration remains required"
-    },
-    "reverie_dreams:magazine": {
-      "legacyAliasOf": "reverie_dreams:lunar_type_1_magazine",
-      "maxStackSize": 16,
-      "defaultRounds": 30,
-      "capacity": 30,
-      "pdc": "reverie_dreams:magazine_rounds INTEGER",
-      "reload": "offhand then inventory index order, first loaded same-type magazine; old rounds return as a new magazine except creative"
-    },
     "reverie_dreams:lunar_type_1_rifle": {
-      "capacity": 30, "shotIntervalTicks": 2, "reloadCooldownTicks": 40,
+      "durability": 1200, "durabilityPerShot": 1, "repair": "#reverie_dreams:silver_tool_materials",
+      "capacity": 30, "shotIntervalTicks": 3, "reloadCooldownTicks": 40,
       "damage": 4.0, "pellets": 1, "speed": 3.2, "spread": 0.6, "recoil": 1.3,
       "lifetimeTicks": 30, "automatic": true, "bulletHitboxScale": 0.7,
       "bullet": "reverie_dreams:lunar_bullet_standard"
     },
     "reverie_dreams:lunar_type_2_pistol": {
-      "capacity": 12, "shotIntervalTicks": 7, "reloadCooldownTicks": 26,
+      "durability": 1200, "durabilityPerShot": 1, "repair": "#reverie_dreams:silver_tool_materials",
+      "capacity": 15, "shotIntervalTicks": 7, "reloadCooldownTicks": 26,
       "damage": 6.0, "pellets": 1, "speed": 3.5, "spread": 0.5, "recoil": 2.0,
       "lifetimeTicks": 24, "automatic": false, "bulletHitboxScale": 0.8,
       "bullet": "reverie_dreams:lunar_bullet_standard"
     },
     "reverie_dreams:lunar_type_3_shotgun": {
+      "durability": 1200, "durabilityPerShot": 1, "repair": "#reverie_dreams:silver_tool_materials",
       "capacity": 8, "shotIntervalTicks": 16, "reloadCooldownTicks": 56,
       "damage": 2.5, "pellets": 8, "speed": 3.0, "spread": 6.5, "recoil": 4.0,
       "lifetimeTicks": 7, "automatic": false, "bulletHitboxScale": 0.7,
       "bullet": "reverie_dreams:lunar_bullet_pellet"
     },
     "reverie_dreams:lunar_type_4_smg": {
+      "durability": 1200, "durabilityPerShot": 1, "repair": "#reverie_dreams:silver_tool_materials",
       "capacity": 40, "shotIntervalTicks": 1, "reloadCooldownTicks": 36,
       "damage": 1.75, "pellets": 1, "speed": 3.0, "spread": 1.8, "recoil": 0.8,
       "lifetimeTicks": 18, "automatic": true, "bulletHitboxScale": 0.6,
       "bullet": "reverie_dreams:lunar_bullet_standard"
     },
     "reverie_dreams:lunar_type_5_sniper": {
+      "durability": 1200, "durabilityPerShot": 1, "repair": "#reverie_dreams:silver_tool_materials",
       "capacity": 5, "shotIntervalTicks": 24, "reloadCooldownTicks": 60,
       "damage": 28.0, "pellets": 1, "speed": 10.0, "spread": 1.3, "recoil": 5.0,
       "lifetimeTicks": 24, "automatic": false, "bulletHitboxScale": 0.8,
       "bullet": "reverie_dreams:lunar_bullet_sniper"
     },
     "reverie_dreams:lunar_type_1_magazine": { "capacity": 30, "maxStackSize": 16 },
-    "reverie_dreams:lunar_type_2_magazine": { "capacity": 12, "maxStackSize": 16 },
+    "reverie_dreams:lunar_type_2_magazine": { "capacity": 15, "maxStackSize": 16 },
     "reverie_dreams:lunar_type_3_magazine": { "capacity": 8, "maxStackSize": 16 },
     "reverie_dreams:lunar_type_4_magazine": { "capacity": 40, "maxStackSize": 16 },
     "reverie_dreams:lunar_type_5_magazine": { "capacity": 5, "maxStackSize": 16 },
@@ -69,15 +56,17 @@
     "reverie_dreams:lunar_signal_crystal": { "plainItem": true },
     "reverie_dreams:trumpet_gun": {
       "durability": 150,
-      "repair": "minecraft:gold_block",
+      "repair": "minecraft:gold_ingot",
       "volleyTicks": [2, 4, 6],
       "shotsPerVolley": 1,
       "cooldownTicks": 10,
       "durabilityPerUse": 1,
-      "damageBreakMode": "hurtWithoutBreaking max-1",
-      "aim": "cast pitch/yaw captured, position recomputed per shot",
-      "initialSpeed": 1.1,
-      "propertiesSpeedAfterSpawn": 2.3,
+      "damageBreakMode": "retain broken item at maximum damage",
+      "aim": "current eye and projectile aim on each pulse, same live weapon and level",
+      "ammunition": "reverie_dreams:power",
+      "ammoPerSuccessfulShot": 1,
+      "durabilityOnFirstSuccessfulShot": true,
+      "initialSpeedMultiplier": 1.15,
       "forwardOffset": 1.5,
       "divergence": 0
     },
@@ -88,7 +77,7 @@
       "shotsPerVolley": 5,
       "cooldownTicks": 50,
       "durabilityPerUse": 1,
-      "damageBreakMode": "native hurtAndBreak",
+      "damageBreakMode": "retain broken item at maximum damage",
       "aim": "recompute current aim or target center every volley; target alive/current captured world/distance<=32",
       "freeYawOffsets": [-10, -5, 0, 5, 10],
       "aimedYawOffsets": [-6, -3, 0, 3, 6],
@@ -99,7 +88,8 @@
       "hitboxScale": 2.5,
       "divergence": 1,
       "effectiveForwardOffset": 0,
-      "unusedSourceOffsetArgument": 0.15
+      "unusedSourceOffsetArgument": 0.15,
+      "maxHitsPerTargetPerVolley": 3
     }
   },
   "lunarProjectile": {
@@ -132,18 +122,18 @@
     "motionAcceleration": 0,
     "propertyAccelerationDoesNotDriveDefaultMotion": true,
     "save": "existing schema1 plus optional launch_spec.schema1; complete visual bytes, properties, resolved base vector, owner, age, roll, bounces, graze and ownerDeadTicks saved",
-    "oldPath": "launch/fire/tick/render/hit methods unchanged; existing11types/187definitions and default schemas unchanged"
+    "rotation": "Firearms use the 5 degree assist search with 35 percent correction capped at 1.5 degrees and no lead. Aimed sniper rounds stay manual."
   },
   "controlModel": {
     "clientUseState": "minecraft:consumable 3600s / bow animation / intentionally_empty sound supplies a 72000-tick use duration to vanilla clients",
     "start": "CE behavior cancels the interact event (SUCCESS_AND_CANCEL) then calls Paper startUsingItem; cancelled interact packets do not stop the manually started use state",
-    "triggerPdc": "reverie_dreams:lunar_trigger_held",
+    "hold": "Transient player, hand, slot and weapon cooldown group. Never serialized on the item.",
     "onUseTickTicker": "server ticker mirrors source onUseTick: trigger held stops on sneak/empty, automatic types fire each tick subject to cooldown; aim stops when not sneaking and applies SLOWNESS after 6 used ticks",
-    "release": "io.papermc.paper.event.player.PlayerStopUsingItemEvent: trigger marker clears without firing; sneaking release at >=6 ticks fires one aimed shot, otherwise reloads (empty click when dry)",
+    "release": "Short sneak use reloads. After six ticks release fires unless the swap key was used to fire. Releasing sneak aborts.",
     "cooldownGroup": "first use replaces the static CE group with reverie_dreams:lunar_weapon/<uuid>; later copies of the same stack keep their own source cooldown",
     "consumeGuard": "PlayerItemConsumeEvent cancelled for lunar weapons so the 72000-tick use can never eat the gun",
     "entityInteraction": "vanilla clients do not enter a using state on interact-entity, so a right-click on a living entity performs one immediate source action (shot or sneak reload) without hold-to-aim",
-    "aimAttack": "source fires an aimed shot from its own C2S LunarAimFirePacket while the client holds attack during aim; a vanilla client cannot send that packet, so the Paper port fires the aimed shot on release and does not synthesize an approximation"
+    "aimAttack": "While aiming, swap hands fires once on semi-automatic weapons and starts or stops fire on automatic weapons. Release ends the session."
   },
   "recoil": {
     "nativeTurnScale": 0.15,
@@ -188,7 +178,7 @@
     "common/src/main/java/cc/thonly/reverie_dreams/registry/content/item/RDItems.java": "8d4e3e9e121e1ed8fae5cc10dc3505c0ba70891c44a3b5e636b15107314d9a15"
   },
   "recipes": {
-    "legacyMagazine": {
+    "typeOneMagazine": {
       "type": "minecraft:crafting_shaped",
       "pattern": ["III", "NMN", "III"],
       "key": { "I": "minecraft:iron_nugget", "M": "minecraft:copper_ingot", "N": "minecraft:copper_nugget" },
@@ -246,7 +236,7 @@
       "percent": 0.25
     }
   ],
-  "remainingFromOriginalAudit": [
+  "historicalRemainingFromOriginalAudit": [
     "reverie_dreams:gap_ball",
     "reverie_dreams:boundary_ofuda",
     "reverie_dreams:fumo_license",
@@ -275,7 +265,7 @@
     "reverie_dreams:trumpet",
     "reverie_dreams:knife"
   ],
-  "pendingAuditedWeaponBoundaries": {
+  "historicalAuditedWeaponBoundaries": {
     "manpozuchi": "Source actual attributes3.5/-2.5,59durability,resizePDCpersisted. Paper26native Mace copied fall math matches, but native grants impulse fall safety to allLiving while source onlyServerPlayer; not registered on an unproven equivalence.",
     "nue_trident": "Requires source held-in-water grace,guardian melee+4,10tick charge,450durability,nextDamageWillBreak guard,native loyalty/riptide/channeling/pickup and source projectile/item renderer.",
     "gungnir": "Source also requires sprint+jump at release,not just a vanilla trident. Native spear jab/kinetic fields,source red trail and custom renderer remain.",
@@ -284,15 +274,14 @@
   "knownDifferences": [
     "The source 13-pixel ammo bar is rendered from item data every frame; a Paper item bar cannot be exposed independently, so the remaining rounds live in the PDC and the three-line lore instead.",
     "XP-dependent tooltip lines are refreshed on item creation, shot, reload, level change and a 20-tick safety interval, not recomputed at render time.",
-    "A fresh CE gun still carries the static type cooldown group until its first server-side use, when it is replaced by a per-stack source-equivalent group.",
+    "A fresh CE gun still carries the static type cooldown group until its first held-item refresh or use, when it is replaced by a per-stack source-equivalent group.",
     "BOW use animation is used while the trigger is held because vanilla clients need a consumable-backed use state; the source shows NONE after the first shot.",
     "Vanilla clients do not send a release for interact-entity use, so entity targeting performs one immediate source action instead of hold-to-aim.",
-    "The source client's aim-attack C2S packet has no vanilla-client equivalent; firing while holding attack during aim is unavailable, and only the release shot is implemented.",
+    "Vanilla aiming uses the swap key or release. Source clients fire with an attack packet and lower with a separate packet.",
     "Source advancement/stat triggers are not fired by the Paper port.",
     "Recoil uses Paper setRotation; the exact client rotation packet timing is not reproduced.",
-    "Ammo visible tooltip preserves real rounds, but custom13pixel native item bar cannot be exposed as an independent Paper component; no false durability added to the non-damageable gun.",
+    "The vanilla bar shows weapon durability. Remaining rounds are shown independently in the item tooltip.",
     "Bursts are transient and cleared on stop as source DelayedTask; active projectiles persist through the shared backend.",
-    "Player death freezes pending frame at death to avoid Bukkit CraftPlayer rebind moving an old source reference to respawn; corpse drift/internals differ.",
-    "Source custom advancement/stat triggers remain to be handled centrally."
+    "Player death freezes pending frame at death to avoid Bukkit CraftPlayer rebind moving an old source reference to respawn; corpse drift/internals differ."
   ]
 }

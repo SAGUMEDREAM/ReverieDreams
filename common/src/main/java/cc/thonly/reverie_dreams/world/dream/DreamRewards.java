@@ -17,10 +17,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
@@ -44,12 +47,38 @@ public final class DreamRewards {
     public static void unpack(ServerLevel level, Player opener, ResourceKey<LootTable> table) {
         if (!(opener instanceof ServerPlayer player) || player.isSpectator()
                 || !level.dimension().equals(RDBuiltinLevels.DREAM_WORLD)) return;
-        if (DreamChestLoot.SANCTUARY.equals(table)) {
-            // The first opener gets the physical knot. Dropping it later must not allow a second claim.
-            DreamRewardData.get(level).claimStep(player.getUUID());
-        } else if (DreamChestLoot.NIGHTMARE.equals(table)) {
+        if (DreamChestLoot.NIGHTMARE.equals(table)) {
             learn(level, player);
         }
+    }
+
+    /** Observe the server slot across the click. Shift-click bypasses Slot.onTake in ChestMenu. */
+    public static Runnable trackStep(Player user, AbstractContainerMenu menu, int slot) {
+        if (!(user instanceof ServerPlayer player) || player.isSpectator()
+                || !player.level().dimension().equals(RDBuiltinLevels.DREAM_WORLD)
+                || !(menu instanceof ChestMenu chest) || slot < 0 || slot >= chest.getContainer().getContainerSize())
+            return null;
+        Container storage = chest.getContainer();
+        if (!(storage instanceof ChestBlockEntity || storage instanceof CompoundContainer)) return null;
+        ItemStack stack = storage.getItem(slot);
+        if (!stack.is(RDItems.DREAM_STEP.asItem())) return null;
+        var level = (ServerLevel) player.level();
+        var hall = DreamLandmarks.at(level.getSeed(), player.blockPosition()).orElse(null);
+        if (hall == null) return null;
+        for (var site : hall.scene().lootChests().entrySet()) {
+            if (!site.getValue().equals(DreamChestLoot.SANCTUARY)) continue;
+            var pos = hall.origin().offset(site.getKey());
+            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof ChestBlockEntity main)) continue;
+            if (storage != main && !(storage instanceof CompoundContainer pair && pair.contains(main)
+                    && main.getItem(slot % main.getContainerSize()) == stack)) continue;
+            int before = stack.getCount();
+            return () -> {
+                ItemStack after = storage.getItem(slot);
+                if (!after.is(RDItems.DREAM_STEP.asItem()) || after.getCount() < before)
+                    DreamRewardData.get(level).claimStep(player.getUUID());
+            };
+        }
+        return null;
     }
 
     public static InteractionResult interact(Player user, InteractionHand hand, BlockPos pos, Direction side) {

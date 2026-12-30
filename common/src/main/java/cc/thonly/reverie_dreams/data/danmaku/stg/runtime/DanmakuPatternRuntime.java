@@ -258,16 +258,19 @@ public final class DanmakuPatternRuntime {
         runtime.prepareSpell(patternId);
         // Extend this built-in cast only. Keep its intro and loop, or replay the full
         // score for a finite card. Player casts and data pack replacements keep their own clocks.
-        var original = pattern.timing();
-        if (runtime.usesSpellFormation() && original.isTimed() && phaseTicks > original.duration()) {
-            runtime.budget.extendedPhase = true;
-            runtime.timing = original.loopLength() > 0
-                    ? new SpellTiming(phaseTicks, original.loopStart(), original.loopLength())
-                    : new SpellTiming(phaseTicks, 0, original.duration());
-        }
+        runtime.extendPhaseTo(phaseTicks);
         DanmakuDirector.add(runtime);
         runtime.announceSpell(source, patternId, phase, phaseTicks);
         return runtime;
+    }
+
+    /** Extend an owned built-in cast without restarting its emitters or replaying the cue. */
+    public void extendPhaseTo(int ticks) {
+        if (!usesSpellFormation() || !timing.isTimed() || ticks <= timing.duration()) return;
+        budget.extendedPhase = true;
+        timing = timing.loopLength() > 0
+                ? new SpellTiming(ticks, timing.loopStart(), timing.loopLength())
+                : new SpellTiming(ticks, 0, timing.duration());
     }
 
     /** Keep the phase timeline and familiar emitters when the focused participant leaves. */

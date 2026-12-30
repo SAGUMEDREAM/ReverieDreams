@@ -1,0 +1,4096 @@
+items:
+  reverie_dreams:redirecting/reimu_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.reimu_spawn_egg>
+      components:
+        minecraft:dyed_color: 16727357
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/cyan_reimu_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.cyan_reimu_spawn_egg>
+      components:
+        minecraft:dyed_color: 16727357
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/marisa_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.marisa_spawn_egg>
+      components:
+        minecraft:dyed_color: 16727357
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/pc98_marisa_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.pc98_marisa_spawn_egg>
+      components:
+        minecraft:dyed_color: 16727357
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/pc98_reimu_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.pc98_reimu_spawn_egg>
+      components:
+        minecraft:dyed_color: 11748948
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/singyoku_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.singyoku_spawn_egg>
+      components:
+        minecraft:dyed_color: 11748948
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/mima_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.mima_spawn_egg>
+      components:
+        minecraft:dyed_color: 11748948
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kikuri_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kikuri_spawn_egg>
+      components:
+        minecraft:dyed_color: 11748948
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/konngara_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.konngara_spawn_egg>
+      components:
+        minecraft:dyed_color: 11748948
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/elis_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.elis_spawn_egg>
+      components:
+        minecraft:dyed_color: 11748948
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/sariel_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.sariel_spawn_egg>
+      components:
+        minecraft:dyed_color: 11748948
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/rika_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.rika_spawn_egg>
+      components:
+        minecraft:dyed_color: 8866233
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/noroiko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.noroiko_spawn_egg>
+      components:
+        minecraft:dyed_color: 8866233
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/meira_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.meira_spawn_egg>
+      components:
+        minecraft:dyed_color: 8866233
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/matenshi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.matenshi_spawn_egg>
+      components:
+        minecraft:dyed_color: 8866233
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/ellen_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.ellen_spawn_egg>
+      components:
+        minecraft:dyed_color: 4313055
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kotohime_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kotohime_spawn_egg>
+      components:
+        minecraft:dyed_color: 4313055
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kana_anaberal_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kana_anaberal_spawn_egg>
+      components:
+        minecraft:dyed_color: 4313055
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/asakura_rikako_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.asakura_rikako_spawn_egg>
+      components:
+        minecraft:dyed_color: 4313055
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kitashirakawa_chiyuri_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kitashirakawa_chiyuri_spawn_egg>
+      components:
+        minecraft:dyed_color: 4313055
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/okazaki_yumemi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.okazaki_yumemi_spawn_egg>
+      components:
+        minecraft:dyed_color: 4313055
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/ruukoto_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.ruukoto_spawn_egg>
+      components:
+        minecraft:dyed_color: 4313055
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kazami_yuka_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kazami_yuka_spawn_egg>
+      components:
+        minecraft:dyed_color: 2520926
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/orange_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.orange_spawn_egg>
+      components:
+        minecraft:dyed_color: 2520926
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kurumi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kurumi_spawn_egg>
+      components:
+        minecraft:dyed_color: 2520926
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/elly_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.elly_spawn_egg>
+      components:
+        minecraft:dyed_color: 2520926
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/pc98_yuuka_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.pc98_yuuka_spawn_egg>
+      components:
+        minecraft:dyed_color: 2520926
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/mugetsu_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.mugetsu_spawn_egg>
+      components:
+        minecraft:dyed_color: 2520926
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/gengetsu_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.gengetsu_spawn_egg>
+      components:
+        minecraft:dyed_color: 2520926
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/alice_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.alice_spawn_egg>
+      components:
+        minecraft:dyed_color: 14586283
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/sara_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.sara_spawn_egg>
+      components:
+        minecraft:dyed_color: 14586283
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/louise_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.louise_spawn_egg>
+      components:
+        minecraft:dyed_color: 14586283
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/pc98_alice_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.pc98_alice_spawn_egg>
+      components:
+        minecraft:dyed_color: 14586283
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/yuki_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.yuki_spawn_egg>
+      components:
+        minecraft:dyed_color: 14586283
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/mai_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.mai_spawn_egg>
+      components:
+        minecraft:dyed_color: 14586283
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/yumeko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.yumeko_spawn_egg>
+      components:
+        minecraft:dyed_color: 14586283
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/shinki_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.shinki_spawn_egg>
+      components:
+        minecraft:dyed_color: 14586283
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/wa_demon_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.wa_demon_spawn_egg>
+      components:
+        minecraft:dyed_color: 14586283
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/hikariko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.hikariko_spawn_egg>
+      components:
+        minecraft:dyed_color: 14586283
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/lucia_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.lucia_spawn_egg>
+      components:
+        minecraft:dyed_color: 14586283
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/ayana_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.ayana_spawn_egg>
+      components:
+        minecraft:dyed_color: 14586283
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/rumia_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.rumia_spawn_egg>
+      components:
+        minecraft:dyed_color: 16716820
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/daiyousei_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.daiyousei_spawn_egg>
+      components:
+        minecraft:dyed_color: 16716820
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/cirno_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.cirno_spawn_egg>
+      components:
+        minecraft:dyed_color: 16716820
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/meirin_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.meirin_spawn_egg>
+      components:
+        minecraft:dyed_color: 16716820
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/koakuma_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.koakuma_spawn_egg>
+      components:
+        minecraft:dyed_color: 16716820
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/patchouli_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.patchouli_spawn_egg>
+      components:
+        minecraft:dyed_color: 16716820
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/sakuya_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.sakuya_spawn_egg>
+      components:
+        minecraft:dyed_color: 16716820
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/remilia_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.remilia_spawn_egg>
+      components:
+        minecraft:dyed_color: 16716820
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/flandre_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.flandre_spawn_egg>
+      components:
+        minecraft:dyed_color: 16716820
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/satsuki_rin_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.satsuki_rin_spawn_egg>
+      components:
+        minecraft:dyed_color: 16716820
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/letty_whiterock_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.letty_whiterock_spawn_egg>
+      components:
+        minecraft:dyed_color: 16717035
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/chen_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.chen_spawn_egg>
+      components:
+        minecraft:dyed_color: 16717035
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/lily_white_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.lily_white_spawn_egg>
+      components:
+        minecraft:dyed_color: 16717035
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/lunasa_prismriver_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.lunasa_prismriver_spawn_egg>
+      components:
+        minecraft:dyed_color: 16717035
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/merlin_prismriver_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.merlin_prismriver_spawn_egg>
+      components:
+        minecraft:dyed_color: 16717035
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/lyrica_prismriver_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.lyrica_prismriver_spawn_egg>
+      components:
+        minecraft:dyed_color: 16717035
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/layla_prismriver_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.layla_prismriver_spawn_egg>
+      components:
+        minecraft:dyed_color: 16717035
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/youmu_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.youmu_spawn_egg>
+      components:
+        minecraft:dyed_color: 16717035
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/youki_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.youki_spawn_egg>
+      components:
+        minecraft:dyed_color: 16717035
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/yuyuko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.yuyuko_spawn_egg>
+      components:
+        minecraft:dyed_color: 16717035
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/ran_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.ran_spawn_egg>
+      components:
+        minecraft:dyed_color: 16717035
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/yakumo_yukai_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.yakumo_yukai_spawn_egg>
+      components:
+        minecraft:dyed_color: 16717035
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/usami_renko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.usami_renko_spawn_egg>
+      components:
+        minecraft:dyed_color: 8931582
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/maribel_hearn_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.maribel_hearn_spawn_egg>
+      components:
+        minecraft:dyed_color: 8931582
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/morichika_rinnosuke_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.morichika_rinnosuke_spawn_egg>
+      components:
+        minecraft:dyed_color: 13149041
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/tokiko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.tokiko_spawn_egg>
+      components:
+        minecraft:dyed_color: 13149041
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/bairin_fairy_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.bairin_fairy_spawn_egg>
+      components:
+        minecraft:dyed_color: 13149041
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/wriggle_nightbug_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.wriggle_nightbug_spawn_egg>
+      components:
+        minecraft:dyed_color: 6160593
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/mystia_lorelei_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.mystia_lorelei_spawn_egg>
+      components:
+        minecraft:dyed_color: 6160593
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kamishirasawa_keine_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kamishirasawa_keine_spawn_egg>
+      components:
+        minecraft:dyed_color: 6160593
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/inaba_tewi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.inaba_tewi_spawn_egg>
+      components:
+        minecraft:dyed_color: 6160593
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/reisen_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.reisen_spawn_egg>
+      components:
+        minecraft:dyed_color: 6160593
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/erin_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.erin_spawn_egg>
+      components:
+        minecraft:dyed_color: 6160593
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/houraisan_kaguya_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.houraisan_kaguya_spawn_egg>
+      components:
+        minecraft:dyed_color: 6160593
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/huziwara_no_mokou_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.huziwara_no_mokou_spawn_egg>
+      components:
+        minecraft:dyed_color: 6160593
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/suika_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.suika_spawn_egg>
+      components:
+        minecraft:dyed_color: 16683336
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/sunny_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.sunny_spawn_egg>
+      components:
+        minecraft:dyed_color: 16770140
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/lunar_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.lunar_spawn_egg>
+      components:
+        minecraft:dyed_color: 16770140
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/star_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.star_spawn_egg>
+      components:
+        minecraft:dyed_color: 16770140
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/aya_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.aya_spawn_egg>
+      components:
+        minecraft:dyed_color: 13190738
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/medicine_melancholy_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.medicine_melancholy_spawn_egg>
+      components:
+        minecraft:dyed_color: 53595
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/onozuka_komachi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.onozuka_komachi_spawn_egg>
+      components:
+        minecraft:dyed_color: 53595
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/shikieiki_yamaxanadu_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.shikieiki_yamaxanadu_spawn_egg>
+      components:
+        minecraft:dyed_color: 53595
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/hieda_no_akyuu_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.hieda_no_akyuu_spawn_egg>
+      components:
+        minecraft:dyed_color: 13149041
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/watatsuki_toyohime_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.watatsuki_toyohime_spawn_egg>
+      components:
+        minecraft:dyed_color: 11520742
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/watatsuki_yorihime_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.watatsuki_yorihime_spawn_egg>
+      components:
+        minecraft:dyed_color: 11520742
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/reisen_ii_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.reisen_ii_spawn_egg>
+      components:
+        minecraft:dyed_color: 11520742
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/aki_shizuha_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.aki_shizuha_spawn_egg>
+      components:
+        minecraft:dyed_color: 6934784
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/aki_minoriko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.aki_minoriko_spawn_egg>
+      components:
+        minecraft:dyed_color: 6934784
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kagiyama_hina_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kagiyama_hina_spawn_egg>
+      components:
+        minecraft:dyed_color: 6934784
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kawasiro_nitori_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kawasiro_nitori_spawn_egg>
+      components:
+        minecraft:dyed_color: 6934784
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/inubashiri_momizi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.inubashiri_momizi_spawn_egg>
+      components:
+        minecraft:dyed_color: 6934784
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kochiuya_sanae_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kochiuya_sanae_spawn_egg>
+      components:
+        minecraft:dyed_color: 6934784
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/yasaka_kanako_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.yasaka_kanako_spawn_egg>
+      components:
+        minecraft:dyed_color: 6934784
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/moriya_suwako_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.moriya_suwako_spawn_egg>
+      components:
+        minecraft:dyed_color: 6934784
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/nagae_iku_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.nagae_iku_spawn_egg>
+      components:
+        minecraft:dyed_color: 4218789
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/tenshi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.tenshi_spawn_egg>
+      components:
+        minecraft:dyed_color: 4218789
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kisume_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kisume_spawn_egg>
+      components:
+        minecraft:dyed_color: 41777
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kurodani_yamame_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kurodani_yamame_spawn_egg>
+      components:
+        minecraft:dyed_color: 41777
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/mizuhashi_parsee_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.mizuhashi_parsee_spawn_egg>
+      components:
+        minecraft:dyed_color: 41777
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/hoshiguma_yugi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.hoshiguma_yugi_spawn_egg>
+      components:
+        minecraft:dyed_color: 41777
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/komeiji_satori_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.komeiji_satori_spawn_egg>
+      components:
+        minecraft:dyed_color: 41777
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kaenbyou_rin_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kaenbyou_rin_spawn_egg>
+      components:
+        minecraft:dyed_color: 41777
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/reiuji_utsuh_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.reiuji_utsuh_spawn_egg>
+      components:
+        minecraft:dyed_color: 41777
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/komeiji_koishi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.komeiji_koishi_spawn_egg>
+      components:
+        minecraft:dyed_color: 41777
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/white_komeiji_koishi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.white_komeiji_koishi_spawn_egg>
+      components:
+        minecraft:dyed_color: 41777
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/nazrin_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.nazrin_spawn_egg>
+      components:
+        minecraft:dyed_color: 1506915
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/tatara_kogasa_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.tatara_kogasa_spawn_egg>
+      components:
+        minecraft:dyed_color: 1506915
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/ichirin_unzan_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.ichirin_unzan_spawn_egg>
+      components:
+        minecraft:dyed_color: 1506915
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/unzan_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.unzan_spawn_egg>
+      components:
+        minecraft:dyed_color: 1506915
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/hijiri_myouren_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.hijiri_myouren_spawn_egg>
+      components:
+        minecraft:dyed_color: 1506915
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/mizuhashi_murasa_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.mizuhashi_murasa_spawn_egg>
+      components:
+        minecraft:dyed_color: 1506915
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/toramaru_shou_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.toramaru_shou_spawn_egg>
+      components:
+        minecraft:dyed_color: 1506915
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/hijiri_byakuren_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.hijiri_byakuren_spawn_egg>
+      components:
+        minecraft:dyed_color: 1506915
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/houjuu_nue_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.houjuu_nue_spawn_egg>
+      components:
+        minecraft:dyed_color: 1506915
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/himekaidou_hatate_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.himekaidou_hatate_spawn_egg>
+      components:
+        minecraft:dyed_color: 5663096
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/ibaraki_kasen_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.ibaraki_kasen_spawn_egg>
+      components:
+        minecraft:dyed_color: 12280961
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kasodani_kyouko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kasodani_kyouko_spawn_egg>
+      components:
+        minecraft:dyed_color: 16775603
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/miyako_yoshika_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.miyako_yoshika_spawn_egg>
+      components:
+        minecraft:dyed_color: 16775603
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kaku_seiga_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kaku_seiga_spawn_egg>
+      components:
+        minecraft:dyed_color: 16775603
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/soga_no_toziko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.soga_no_toziko_spawn_egg>
+      components:
+        minecraft:dyed_color: 16775603
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/mononobe_no_futo_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.mononobe_no_futo_spawn_egg>
+      components:
+        minecraft:dyed_color: 16775603
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/toyosatomimi_no_miko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.toyosatomimi_no_miko_spawn_egg>
+      components:
+        minecraft:dyed_color: 16775603
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/hutatsuiwa_mamizou_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.hutatsuiwa_mamizou_spawn_egg>
+      components:
+        minecraft:dyed_color: 16775603
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/motoori_kosuzu_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.motoori_kosuzu_spawn_egg>
+      components:
+        minecraft:dyed_color: 10192743
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/fortune_teller_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.fortune_teller_spawn_egg>
+      components:
+        minecraft:dyed_color: 10192743
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/anxious_villager_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.anxious_villager_spawn_egg>
+      components:
+        minecraft:dyed_color: 10192743
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/hata_no_kokoro_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.hata_no_kokoro_spawn_egg>
+      components:
+        minecraft:dyed_color: 15776203
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/hata_no_kawakatsu_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.hata_no_kawakatsu_spawn_egg>
+      components:
+        minecraft:dyed_color: 15776203
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/wakasagihime_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.wakasagihime_spawn_egg>
+      components:
+        minecraft:dyed_color: 16761692
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/sekibanki_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.sekibanki_spawn_egg>
+      components:
+        minecraft:dyed_color: 16761692
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/imaizumi_kagerou_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.imaizumi_kagerou_spawn_egg>
+      components:
+        minecraft:dyed_color: 16761692
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/tsukumo_benben_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.tsukumo_benben_spawn_egg>
+      components:
+        minecraft:dyed_color: 16761692
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/tsukumo_yatsuhashi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.tsukumo_yatsuhashi_spawn_egg>
+      components:
+        minecraft:dyed_color: 16761692
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kijin_seijia_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kijin_seijia_spawn_egg>
+      components:
+        minecraft:dyed_color: 16761692
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/sukuna_shinmyoumaru_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.sukuna_shinmyoumaru_spawn_egg>
+      components:
+        minecraft:dyed_color: 16761692
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/horikawa_raiko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.horikawa_raiko_spawn_egg>
+      components:
+        minecraft:dyed_color: 16761692
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/usami_sumireko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.usami_sumireko_spawn_egg>
+      components:
+        minecraft:dyed_color: 9591226
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/seiran_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.seiran_spawn_egg>
+      components:
+        minecraft:dyed_color: 14024704
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/ringo_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.ringo_spawn_egg>
+      components:
+        minecraft:dyed_color: 14024704
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/doremy_sweet_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.doremy_sweet_spawn_egg>
+      components:
+        minecraft:dyed_color: 14024704
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kisin_sagume_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kisin_sagume_spawn_egg>
+      components:
+        minecraft:dyed_color: 14024704
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/clownpiece_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.clownpiece_spawn_egg>
+      components:
+        minecraft:dyed_color: 14024704
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/junko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.junko_spawn_egg>
+      components:
+        minecraft:dyed_color: 14024704
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/hecatia_lapislazuli_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.hecatia_lapislazuli_spawn_egg>
+      components:
+        minecraft:dyed_color: 14024704
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/eternity_larva_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.eternity_larva_spawn_egg>
+      components:
+        minecraft:dyed_color: 6750023
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/sakata_nemuno_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.sakata_nemuno_spawn_egg>
+      components:
+        minecraft:dyed_color: 6750023
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/komano_aunn_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.komano_aunn_spawn_egg>
+      components:
+        minecraft:dyed_color: 6750023
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/yatadera_narumi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.yatadera_narumi_spawn_egg>
+      components:
+        minecraft:dyed_color: 6750023
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/nishida_satono_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.nishida_satono_spawn_egg>
+      components:
+        minecraft:dyed_color: 6750023
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/teireida_mai_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.teireida_mai_spawn_egg>
+      components:
+        minecraft:dyed_color: 6750023
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/matara_okina_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.matara_okina_spawn_egg>
+      components:
+        minecraft:dyed_color: 6750023
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/yorigami_joon_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.yorigami_joon_spawn_egg>
+      components:
+        minecraft:dyed_color: 10860219
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/yorigami_shion_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.yorigami_shion_spawn_egg>
+      components:
+        minecraft:dyed_color: 10860219
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/ebisu_eika_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.ebisu_eika_spawn_egg>
+      components:
+        minecraft:dyed_color: 12386304
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/ushizaki_urumi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.ushizaki_urumi_spawn_egg>
+      components:
+        minecraft:dyed_color: 12386304
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/niwatari_kutaka_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.niwatari_kutaka_spawn_egg>
+      components:
+        minecraft:dyed_color: 12386304
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kitcho_yachie_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kitcho_yachie_spawn_egg>
+      components:
+        minecraft:dyed_color: 12386304
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/joutougu_mayumi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.joutougu_mayumi_spawn_egg>
+      components:
+        minecraft:dyed_color: 12386304
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/haniyasushin_keiki_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.haniyasushin_keiki_spawn_egg>
+      components:
+        minecraft:dyed_color: 12386304
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kurokoma_saki_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kurokoma_saki_spawn_egg>
+      components:
+        minecraft:dyed_color: 12386304
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/miyadeguchi_mizuchi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.miyadeguchi_mizuchi_spawn_egg>
+      components:
+        minecraft:dyed_color: 13149041
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/okunoda_miyoi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.okunoda_miyoi_spawn_egg>
+      components:
+        minecraft:dyed_color: 13149041
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/goutokuzi_mike_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.goutokuzi_mike_spawn_egg>
+      components:
+        minecraft:dyed_color: 15853109
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/yamashiro_takane_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.yamashiro_takane_spawn_egg>
+      components:
+        minecraft:dyed_color: 15853109
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/komakusa_sannyo_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.komakusa_sannyo_spawn_egg>
+      components:
+        minecraft:dyed_color: 15853109
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/tamatsukuri_misumaru_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.tamatsukuri_misumaru_spawn_egg>
+      components:
+        minecraft:dyed_color: 15853109
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/kudamaki_tsukasa_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.kudamaki_tsukasa_spawn_egg>
+      components:
+        minecraft:dyed_color: 15853109
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/iizunamaru_megumu_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.iizunamaru_megumu_spawn_egg>
+      components:
+        minecraft:dyed_color: 15853109
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/tenkyu_chimata_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.tenkyu_chimata_spawn_egg>
+      components:
+        minecraft:dyed_color: 15853109
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/himemushi_momoyo_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.himemushi_momoyo_spawn_egg>
+      components:
+        minecraft:dyed_color: 15853109
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/toutetsu_yuuma_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.toutetsu_yuuma_spawn_egg>
+      components:
+        minecraft:dyed_color: 10043707
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/son_biten_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.son_biten_spawn_egg>
+      components:
+        minecraft:dyed_color: 7252587
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/mitsugashira_enoko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.mitsugashira_enoko_spawn_egg>
+      components:
+        minecraft:dyed_color: 7252587
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/tenkajin_chiyari_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.tenkajin_chiyari_spawn_egg>
+      components:
+        minecraft:dyed_color: 7252587
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/yomotsu_hisami_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.yomotsu_hisami_spawn_egg>
+      components:
+        minecraft:dyed_color: 7252587
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/nippaku_zanmu_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.nippaku_zanmu_spawn_egg>
+      components:
+        minecraft:dyed_color: 7252587
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/chirizuka_ubame_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.chirizuka_ubame_spawn_egg>
+      components:
+        minecraft:dyed_color: 12969971
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/houju_chimi_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.houju_chimi_spawn_egg>
+      components:
+        minecraft:dyed_color: 12969971
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/michigami_nareko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.michigami_nareko_spawn_egg>
+      components:
+        minecraft:dyed_color: 12969971
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/yuiman_asama_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.yuiman_asama_spawn_egg>
+      components:
+        minecraft:dyed_color: 12969971
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/iwanaga_ariya_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.iwanaga_ariya_spawn_egg>
+      components:
+        minecraft:dyed_color: 12969971
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/watari_nina_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.watari_nina_spawn_egg>
+      components:
+        minecraft:dyed_color: 12969971
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/jacket_girl_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.jacket_girl_spawn_egg>
+      components:
+        minecraft:dyed_color: 10780884
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/label_girl_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.label_girl_spawn_egg>
+      components:
+        minecraft:dyed_color: 10780884
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/go_girl_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.go_girl_spawn_egg>
+      components:
+        minecraft:dyed_color: 10780884
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/hermit_girl_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.hermit_girl_spawn_egg>
+      components:
+        minecraft:dyed_color: 10780884
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/beerko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.beerko_spawn_egg>
+      components:
+        minecraft:dyed_color: 10780884
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/future_miko_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.future_miko_spawn_egg>
+      components:
+        minecraft:dyed_color: 10780884
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/sweeping_maid_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.sweeping_maid_spawn_egg>
+      components:
+        minecraft:dyed_color: 10780884
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/moonlight_revival_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.moonlight_revival_spawn_egg>
+      components:
+        minecraft:dyed_color: 10780884
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/shinto_fantasy_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.shinto_fantasy_spawn_egg>
+      components:
+        minecraft:dyed_color: 10780884
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/hakusan_ascetic_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.hakusan_ascetic_spawn_egg>
+      components:
+        minecraft:dyed_color: 10780884
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:redirecting/fourth_fairy_spawn_egg:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.redirecting.fourth_fairy_spawn_egg>
+      components:
+        minecraft:dyed_color: 10780884
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spawn_egg_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component

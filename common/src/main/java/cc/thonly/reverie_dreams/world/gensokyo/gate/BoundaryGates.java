@@ -5,6 +5,7 @@ import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseShrineBlocks;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoFeature;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
+import cc.thonly.reverie_dreams.world.netherworld.NetherSpirit;
 import dev.architectury.event.events.common.InteractionEvent;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.TickEvent;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -35,7 +37,11 @@ public final class BoundaryGates {
     private static final int DURATION = 30 * 20;
     private static final Map<ServerLevel, Map<Torii, Opening>> OPEN = new HashMap<>();
 
-    private record Opening(BlockPos source, long expires, Map<UUID, Vec3> previous) {}
+    private record Opening(BlockPos source, long expires, Map<UUID, Vec3> previous, @Nullable NetherSpirit light) {
+        void extinguish() {
+            if (light != null && !light.isRemoved()) light.discard();
+        }
+    }
 
     private BoundaryGates() {}
 
@@ -93,8 +99,11 @@ public final class BoundaryGates {
                 stack.consume(1, player);
             }
         }
-        var opening = new Opening(clicked.immutable(), level.getGameTime() + DURATION, new HashMap<>());
-        OPEN.computeIfAbsent(level, ignored -> new HashMap<>()).put(gate, opening);
+        var gates = OPEN.computeIfAbsent(level, ignored -> new HashMap<>());
+        var previous = gates.get(gate);
+        if (previous != null) previous.extinguish();
+        gates.put(gate, new Opening(clicked.immutable(), level.getGameTime() + DURATION, new HashMap<>(),
+                NetherSpirit.lightTorii(level, gate.center(), DURATION)));
         level.playSound(null, gate.center(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1, 1.35f);
         shimmer(level, gate);
         return message(player, "open");
@@ -110,7 +119,11 @@ public final class BoundaryGates {
         for (var entry : OPEN.entrySet()) {
             ServerLevel level = entry.getKey();
             if (level.getServer() != server) continue;
-            entry.getValue().entrySet().removeIf(e -> !update(server, level, e.getKey(), e.getValue()));
+            entry.getValue().entrySet().removeIf(e -> {
+                if (update(server, level, e.getKey(), e.getValue())) return false;
+                e.getValue().extinguish();
+                return true;
+            });
         }
         OPEN.values().removeIf(Map::isEmpty);
     }

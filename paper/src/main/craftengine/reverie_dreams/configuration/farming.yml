@@ -1,4 +1,3 @@
-# CE26.8.2; all source crop stages and seed tags.
 items:
   reverie_dreams:paddy_field:
     material: paper
@@ -151,6 +150,19 @@ items:
     behavior:
       type: block_item
       block: reverie_dreams:soy_beans
+  reverie_dreams:rice_seeds:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.rice_seeds>
+    model: reverie_dreams:item/rice_seeds
+    settings:
+      compost_probability: 0.3
+      tags:
+      - minecraft:villager_plantable_seeds
+      - c:seeds
+    behavior:
+      type: block_item
+      block: reverie_dreams:rice
 blocks:
   reverie_dreams:paddy_field:
     settings:
@@ -1196,7 +1208,7 @@ blocks:
       type: reverie_dreams:crop
       max_age: 4
       seed: reverie_dreams:soy_beans_seeds
-      product: reverie_dreams:soy_beans_seeds
+      product: reverie_dreams:ingredient/soybean
     state:
       properties:
         age:
@@ -1256,7 +1268,7 @@ blocks:
             age: '4'
         entries:
         - type: item
-          item: reverie_dreams:soy_beans_seeds
+          item: reverie_dreams:ingredient/soybean
           functions:
           - type: set_count
             count:
@@ -1271,6 +1283,106 @@ blocks:
         entries:
         - type: item
           item: reverie_dreams:soy_beans_seeds
+          functions:
+          - type: set_count
+            count:
+              type: uniform
+              min: 1
+              max: 2
+  reverie_dreams:rice:
+    settings:
+      item: reverie_dreams:rice_seeds
+      hardness: 0
+      resistance: 0
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      is_randomly_ticking: true
+      sounds:
+        break: minecraft:block.crop.break
+        fall: minecraft:block.grass.fall
+        hit: minecraft:block.grass.hit
+        place: minecraft:block.grass.place
+        step: minecraft:block.grass.step
+    behavior:
+      type: reverie_dreams:crop
+      max_age: 4
+      seed: reverie_dreams:rice_seeds
+      product: reverie_dreams:ingredient/rice
+    state:
+      properties:
+        age:
+          type: int
+          min: 0
+          max: 4
+          default: 0
+      appearances:
+        age_0:
+          auto_state: tripwire
+          model:
+            path: reverie_dreams:block/rice_stage0
+        age_1:
+          auto_state: higher_tripwire
+          model:
+            path: reverie_dreams:block/rice_stage1
+        age_2:
+          auto_state: sugar_cane
+          model:
+            path: reverie_dreams:block/rice_stage2
+        age_3:
+          auto_state: sugar_cane
+          model:
+            path: reverie_dreams:block/rice_stage3
+        age_4:
+          auto_state: sugar_cane
+          model:
+            path: reverie_dreams:block/rice_stage4
+      variants:
+        age=0:
+          appearance: age_0
+        age=1:
+          appearance: age_1
+        age=2:
+          appearance: age_2
+        age=3:
+          appearance: age_3
+        age=4:
+          appearance: age_4
+    loot:
+      pools:
+      - rolls: 1
+        conditions:
+        - type: match_block_property
+          properties:
+            age: '4'
+        entries:
+        - type: item
+          item: reverie_dreams:rice_seeds
+          functions:
+          - type: set_count
+            count: 1
+      - rolls: 1
+        conditions:
+        - type: match_block_property
+          properties:
+            age: '4'
+        entries:
+        - type: item
+          item: reverie_dreams:ingredient/rice
+          functions:
+          - type: set_count
+            count:
+              type: uniform
+              min: 1
+              max: 3
+      - rolls: 1
+        conditions:
+        - type: match_block_property
+          properties:
+            age: '4'
+        entries:
+        - type: item
+          item: reverie_dreams:rice_seeds
           functions:
           - type: set_count
             count:

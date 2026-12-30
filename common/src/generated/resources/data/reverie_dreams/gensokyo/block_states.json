@@ -18637,14 +18637,24 @@
     },
     "reverie_dreams:andon": {
       "defaults": {
-        "facing": "north"
+        "automatic": "false",
+        "facing": "north",
+        "lit": "true"
       },
       "properties": {
+        "automatic": [
+          "false",
+          "true"
+        ],
         "facing": [
           "east",
           "north",
           "south",
           "west"
+        ],
+        "lit": [
+          "false",
+          "true"
         ]
       }
     },
@@ -19319,6 +19329,10 @@
           "true"
         ]
       }
+    },
+    "reverie_dreams:cloud_block": {
+      "defaults": {},
+      "properties": {}
     },
     "reverie_dreams:clover_patch": {
       "defaults": {},
@@ -25120,6 +25134,24 @@
         ]
       }
     },
+    "reverie_dreams:newsstand": {
+      "defaults": {
+        "facing": "north",
+        "open": "false"
+      },
+      "properties": {
+        "facing": [
+          "east",
+          "north",
+          "south",
+          "west"
+        ],
+        "open": [
+          "false",
+          "true"
+        ]
+      }
+    },
     "reverie_dreams:nightmare_knot": {
       "defaults": {},
       "properties": {}
@@ -26536,6 +26568,17 @@
         ]
       }
     },
+    "reverie_dreams:sentry_bell": {
+      "defaults": {
+        "powered": "false"
+      },
+      "properties": {
+        "powered": [
+          "false",
+          "true"
+        ]
+      }
+    },
     "reverie_dreams:shikkui_block": {
       "defaults": {},
       "properties": {}
@@ -27335,14 +27378,24 @@
     },
     "reverie_dreams:stone_lantern": {
       "defaults": {
-        "facing": "north"
+        "automatic": "false",
+        "facing": "north",
+        "lit": "true"
       },
       "properties": {
+        "automatic": [
+          "false",
+          "true"
+        ],
         "facing": [
           "east",
           "north",
           "south",
           "west"
+        ],
+        "lit": [
+          "false",
+          "true"
         ]
       }
     },
@@ -27897,6 +27950,75 @@
         ]
       }
     },
+    "reverie_dreams:tengu_mailbox": {
+      "defaults": {
+        "facing": "north",
+        "open": "false"
+      },
+      "properties": {
+        "facing": [
+          "east",
+          "north",
+          "south",
+          "west"
+        ],
+        "open": [
+          "false",
+          "true"
+        ]
+      }
+    },
+    "reverie_dreams:tengu_press": {
+      "defaults": {
+        "facing": "north",
+        "open": "false"
+      },
+      "properties": {
+        "facing": [
+          "east",
+          "north",
+          "south",
+          "west"
+        ],
+        "open": [
+          "false",
+          "true"
+        ]
+      }
+    },
+    "reverie_dreams:tengu_shogi": {
+      "defaults": {
+        "facing": "north",
+        "open": "false"
+      },
+      "properties": {
+        "facing": [
+          "east",
+          "north",
+          "south",
+          "west"
+        ],
+        "open": [
+          "false",
+          "true"
+        ]
+      }
+    },
+    "reverie_dreams:tengu_vent": {
+      "defaults": {
+        "facing": "north"
+      },
+      "properties": {
+        "facing": [
+          "down",
+          "east",
+          "north",
+          "south",
+          "up",
+          "west"
+        ]
+      }
+    },
     "reverie_dreams:timber_white_wall": {
       "defaults": {
         "facing": "north"
@@ -28027,6 +28149,42 @@
           "west"
         ],
         "powered": [
+          "false",
+          "true"
+        ]
+      }
+    },
+    "reverie_dreams:washi_rack": {
+      "defaults": {
+        "facing": "north",
+        "open": "false"
+      },
+      "properties": {
+        "facing": [
+          "east",
+          "north",
+          "south",
+          "west"
+        ],
+        "open": [
+          "false",
+          "true"
+        ]
+      }
+    },
+    "reverie_dreams:washi_vat": {
+      "defaults": {
+        "facing": "north",
+        "open": "false"
+      },
+      "properties": {
+        "facing": [
+          "east",
+          "north",
+          "south",
+          "west"
+        ],
+        "open": [
           "false",
           "true"
         ]

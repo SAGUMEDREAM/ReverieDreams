@@ -409,7 +409,7 @@ class GensokyoOldHellTerrainTest {
     @Test void generatedCavesBaseColumnsAndHeightmapsAgreeIncludingOpenMouth() throws Exception {
         var map=map(1024);var generator=GensokyoBorderGenerationTest.generator(map);
         var accessor=LevelHeightAccessor.create(0,1536);var factory=PalettedContainerFactory.create(GensokyoOreGenerationTest.registries);
-        for(var at:List.of(new ChunkPos(214,541),new ChunkPos(214,536),new ChunkPos(206,525),new ChunkPos(245,482),new ChunkPos(235,499),new ChunkPos(211,520),new ChunkPos(235,491),new ChunkPos(239,491))) {
+        for(var at:List.of(new ChunkPos(214,541),new ChunkPos(214,539),new ChunkPos(214,536),new ChunkPos(206,525),new ChunkPos(245,482),new ChunkPos(235,499),new ChunkPos(211,520),new ChunkPos(235,491),new ChunkPos(239,491))) {
             var sections=new LevelChunkSection[96];
             for(int i=0;i<96;i++)sections[i]=new LevelChunkSection(new PalettedContainer<>(Blocks.AIR.defaultBlockState(),factory.blockStatesStrategy()),factory.createForBiomes());
             var chunk=new ProtoChunk(at,UpgradeData.EMPTY,sections,new ProtoChunkTicks<>(),new ProtoChunkTicks<>(),accessor,factory,null);
@@ -435,14 +435,50 @@ class GensokyoOldHellTerrainTest {
         return surface;
     }
     @Test void mouthCrestAndBothJoinsHaveAtMostHalfBlockCollisionStepsAcrossWalkingWidth() {
-        var map=map(1024);
-        for(int x=3422;x<=3426;x++) {
-            double previous=walkingSurface(map,x,8619.75);
-            for(double z=8620.0;z<=8704.75;z+=.25) {
-                double next=walkingSurface(map,x,z);
-                assertTrue(Math.abs(next-previous)<=.500001,"unwalkable seam x="+x+" z="+z+" surfaces="+previous+","+next);
-                previous=next;
+        for (int sea : new int[]{640, 1024}) {
+            var map = map(sea);
+            for (int x = 3422; x <= 3426; x++) {
+                // Sample at walking height. The vault and lintel also have solid upper surfaces.
+                double previous = routeSurface(map, GensokyoOldHellTerrain.MAIN, x + .5, 8619.75);
+                for (double sample = 8620; sample < 8714; sample += .25) {
+                    double next = routeSurface(map, GensokyoOldHellTerrain.MAIN, x + .5, sample);
+                    assertTrue(Math.abs(next - previous) <= .5, "unwalkable seam " + x + "," + sample);
+                    previous = next;
+                    int z = (int) sample;
+                    if (sample != z + .5) continue;
+                    var column = GensokyoOldHellTerrain.column(map, x, z);
+                    int floor = (int) Math.ceil(next) - 1;
+                    assertFalse(at(column, floor - 1).isAir(), "unsupported paving " + x + "," + z);
+                    for (int y = floor + 1; y <= floor + 3; y++)
+                        assertTrue(at(column, y).isAir(), "headroom " + x + "," + y + "," + z);
+                    if (z == 8656) assertEquals(sea + 44, next);
+                    if (z >= 8704) assertEquals(sea + 35, next);
+                    if (z >= 8712) assertTrue(at(column, floor).is(Blocks.GRASS_BLOCK));
+                }
             }
+        }
+    }
+
+    @Test void entranceVaultAndFrameMeetTheHillsideAndCarryBothHangingLights() {
+        var map = map(640);
+        for (int x = 3421; x <= 3427; x++) {
+            for (int z = 8620; z < 8628; z++) {
+                var column = GensokyoOldHellTerrain.column(map, x, z);
+                assertTrue(at(column, 676).isAir(), "open arch " + x + "," + z);
+                assertFalse(at(column, 688).isAir(), "unbroken rock cover " + x + "," + z);
+            }
+        }
+        for (int side : new int[]{-1, 1}) {
+            for (int z : new int[]{8628, 8630}) {
+                var post = GensokyoOldHellTerrain.column(map, 3424 + 4 * side, z);
+                for (int y = 670; y <= 679; y++) assertFalse(at(post, y).isAir(), "post gap " + side + "," + y + "," + z);
+                assertTrue(at(post, 675).is(Blocks.STRIPPED_MANGROVE_LOG));
+            }
+            var light = GensokyoOldHellTerrain.column(map, 3424 + 3 * side, 8631);
+            assertTrue(at(light, 676).is(Blocks.LANTERN));
+            assertTrue(at(light, 676).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HANGING));
+            assertTrue(at(light, 677).is(Blocks.IRON_CHAIN));
+            assertTrue(at(light, 678).is(Blocks.DARK_OAK_LOG));
         }
     }
     @Test void bridgeHasARealVoidGuardedEdgesAndFlatFullWidthJoins() {

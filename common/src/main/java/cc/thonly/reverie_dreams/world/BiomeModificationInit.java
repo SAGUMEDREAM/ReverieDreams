@@ -54,8 +54,8 @@ public class BiomeModificationInit {
                 SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, LandEntitySpawnRules::forestYoukai);
         SpawnPlacementsRegistry.register(RDEntityTypes.YOUKAI_FOX,
                 SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, LandEntitySpawnRules::forestYoukai);
-        SpawnPlacementsRegistry.register(RDEntityTypes.GHOST,
-                SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, LandEntitySpawnRules::ghost);
+        // SpawnPlacementsRegistry.register(RDEntityTypes.GHOST,
+                // SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, LandEntitySpawnRules::ghost);
         SpawnPlacementsRegistry.register(RDEntityTypes.WHITE_WOLF_TENGU,
                 SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, LandEntitySpawnRules::tengu);
         SpawnPlacementsRegistry.register(RDEntityTypes.CROW_TENGU,

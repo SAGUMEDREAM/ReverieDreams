@@ -42,7 +42,7 @@ public final class HealthUpgradeService implements Listener {
         // Source LivingEntityMixin.damage HEAD tests raw incoming damage before armour/absorption; not final damage.
         var attribute=player.getAttribute(Attribute.MAX_HEALTH);if(attribute!=null&&player.getHealth()-event.getDamage()<=0&&attribute.getValue()>20)attribute.setBaseValue(Math.abs(attribute.getValue()-2));
     }
-    @EventHandler(priority=EventPriority.MONITOR)public void death(PlayerDeathEvent event){recordDeath(event.getEntity());}
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)public void death(PlayerDeathEvent event){recordDeath(event.getEntity());}
     @EventHandler public void join(PlayerJoinEvent event){var p=event.getPlayer();float value=snapshot(p).modifier;if(!Float.isFinite(value))plugin.getSLF4JLogger().error("Non-finite health modifier for {} preserved without activation",p.getUniqueId());}
     @EventHandler public void respawn(PlayerRespawnEvent event){var player=event.getPlayer();
         // The source has no restoreFrom copy for its unique field. A new ServerPlayer starts at0;

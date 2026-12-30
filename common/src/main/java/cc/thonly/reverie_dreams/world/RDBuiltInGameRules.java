@@ -12,6 +12,8 @@ import net.minecraft.world.level.gamerules.GameRuleType;
 import net.minecraft.world.level.gamerules.GameRuleTypeVisitor;
 
 public class RDBuiltInGameRules {
+    /** Legacy save key used by RuleMigration to recognize worlds predating the other rules. */
+    @Deprecated(forRemoval = false)
     public static final Holder<GameRule<Boolean>> DO_GHOST = flag("do_ghost", GameRuleCategory.SPAWNING, false);
     public static final Holder<GameRule<Boolean>> FREE_CHOICE_OF_ROLE = flag("free_choice_of_role", GameRuleCategory.MISC, false);
     public static final Holder<GameRule<Boolean>> PROTECT_GENSOKYO_FROM_CREEPERS =

@@ -1,5 +1,5 @@
 {
-  "parent": "reverie_dreams:root",
+  "parent": "reverie_dreams:journey",
   "criteria": {
     "enter_dream": {
       "conditions": {

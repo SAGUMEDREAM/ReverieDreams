@@ -7,6 +7,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.phys.AABB;
 
 import java.util.UUID;
+import java.util.List;
 import java.util.LinkedHashMap;
 import cc.thonly.reverie_dreams.data.danmaku.stg.runtime.DanmakuPatternRuntime;
 import cc.thonly.reverie_dreams.networking.payload.DanmakuCombatPacket.Effect;
@@ -32,18 +33,21 @@ final class BossDuel {
     private DanmakuPatternRuntime pattern;
     private DanmakuPatternRuntime.Tally tally;
     private Runnable endCue;
-    private record Fighter(ServerPlayer player, SpellScore score, ChallengeStats stats) {}
+    private record Fighter(ServerPlayer player, SpellScore score, ChallengeStats stats, BossCover cover) {}
+    private BossSkillField coverField;
+    private List<ServerPlayer> party = List.of();
     private final LinkedHashMap<UUID, Fighter> fighters = new LinkedHashMap<>();
     private Fighter focus;
     private boolean opened;
 
     void join(ServerPlayer player, ChallengeStats stats) {
-        fighters.put(player.getUUID(), new Fighter(player, new SpellScore(), stats));
+        fighters.put(player.getUUID(), new Fighter(player, new SpellScore(), stats, new BossCover()));
         updateTargets();
     }
 
     private void updateTargets() {
-        if (attacks != null) attacks.participants(fighters.values().stream().map(Fighter::player).toList());
+        party = fighters.values().stream().map(Fighter::player).toList();
+        if (attacks != null) attacks.participants(party);
     }
 
     SpellScore score(UUID id) {
@@ -110,7 +114,20 @@ final class BossDuel {
     @Nullable Outcome tick(int now, ServerBossEvent bar) {
         if (fighters.isEmpty() || clock.state() == State.CLOSED) return Outcome.INTERRUPTED;
         State prior = clock.state();
-        State state = clock.tick(now, boss.broken());
+        boolean held = false;
+        if (plan.stage() && clock.active() && !boss.broken()) {
+            int elapsed = clock.age(now);
+            held = prior == State.SPELL;
+            for (var member : fighters.values()) {
+                if (elapsed % BossCover.SAMPLE == 0)
+                    member.cover.sample(coverField, member.player, member == focus, elapsed);
+                held &= member.cover.sheltered();
+                if (member.cover.prolonged()) member.score.disqualify();
+            }
+        }
+        State state = clock.tick(now, boss.broken(), held);
+        if (held && state == State.SPELL && pattern != null)
+            pattern.extendPhaseTo(plan.bars().get(clock.index()).ticks() + clock.age(now) - clock.progress(now));
         if (state == State.VICTORY) return Outcome.WIN;
         if (state == State.FAILED) return Outcome.TIMEOUT;
         if (clock.active() && attacks == null) {
@@ -126,7 +143,9 @@ final class BossDuel {
             sample();
             for (var member : fighters.values()) {
                 member.stats.endPhase(now, cleared);
-                if (cleared) member.score.phaseCleared();
+                if (cleared) {
+                    if (!member.cover.prolonged()) member.score.phaseCleared();
+                }
                 else if (spell) member.score.spellExpired();
                 else member.score.normalExpired();
             }
@@ -168,6 +187,10 @@ final class BossDuel {
         var phase = plan.bars().get(clock.index());
         var card = phase.card();
         if (attacks == null) {
+            if (plan.stage()) {
+                coverField = new BossSkillField(plan, boss, flight, player.position());
+                for (var member : fighters.values()) member.cover.reset();
+            }
             title = phase.spell() ? BossDeck.title(card) : Component.literal(normalTitle());
             int maximum = BossTuning.partyHealth(phase.hp(), fighters.size());
             boss.openBar(entry.skin(clock.index()), maximum);
@@ -217,6 +240,8 @@ final class BossDuel {
         int age = clock.age(now);
         if (age % 12 == 0) BossEffects.aura(player, boss, entry, age, phase.spell(), clock.index());
         attacks.tick(age);
+        if (plan.stage()) for (var member : fighters.values())
+            member.cover.cast(coverField, member.player, party, attacks, age);
         sample();
         float fraction = boss.barFraction();
         if (age % (phase.spell() ? 20 : 5) == 0 || fraction != bar.getProgress() || displayedMaximum != boss.barMaximum()) {
@@ -224,7 +249,8 @@ final class BossDuel {
             bar.setProgress(fraction);
             bar.setName(Component.empty().append(entry.name()).append("  " + (clock.index() + 1) + "/" + plan.bars().size() + "  ")
                     .append(title).append("  " + (int) Math.ceil(boss.barHealth()) + "/" + displayedMaximum
-                            + "  " + Math.ceilDiv(phase.ticks() - age, 20) + "s" + attacks.status()));
+                            + "  " + Math.ceilDiv(phase.ticks() - clock.progress(now), 20) + "s"
+                            + (held ? " · 掩体暂停" : "") + attacks.status()));
         }
         return null;
     }

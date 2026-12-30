@@ -416,6 +416,7 @@ final class ResidentArena {
         UUID id = player.getUUID();
         Round round = active.get(id);
         if (round == null || round.preview() || round.lost()) return true;
+        if (round.boss() != null && round.boss().loading()) return true;
         var box = round.lease().bounds().inflate(2);
         Entity attacker = source.getEntity();
         if (attacker != null && attacker != player && attacker != round.opponent()
@@ -531,6 +532,11 @@ final class ResidentArena {
                     && player.level().dimension().equals(round.lease().dimension())) {
                 var arena = player.level();
                 var lease = round.lease();
+                if (round.boss() != null && round.boss().tickLoadTimeout(id, server.getTickCount())) {
+                    finishRound(id, player, ResidentChallengeResult.Outcome.INTERRUPTED);
+                    recovery.returnPlayer(player);
+                    continue;
+                }
                 if (lease.scene() != null && lease.scene().site() != null) {
                     if (round.boss() == null ? !BossMenu.canManage(player) : player.isSpectator()) {
                         finishRound(id, player, ResidentChallengeResult.Outcome.EXIT);

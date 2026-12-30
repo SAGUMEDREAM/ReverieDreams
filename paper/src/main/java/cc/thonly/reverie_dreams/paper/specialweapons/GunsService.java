@@ -6,10 +6,13 @@ import cc.thonly.reverie_dreams.paper.ReverieDreamsPlugin;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuModule;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuRules;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuService;
+import cc.thonly.reverie_dreams.paper.danmaku.ShotEffect;
+import net.minecraft.world.InteractionHand;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
+import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import com.google.gson.JsonObject;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.UseCooldown;
-import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import net.kyori.adventure.key.Key;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Bukkit;
@@ -26,13 +29,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
-import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -46,7 +46,7 @@ import java.util.random.RandomGenerator;
 import java.util.stream.StreamSupport;
 import org.bukkit.event.HandlerList;
 
-/** Real source magazine guns and deferred ordinary-bullet weapons; source initial delta is NOT post-spawn properties.speed. */
+/** Magazine guns and deferred waves share one server tick and one shot history. */
 public final class GunsService implements Listener {
     public enum Status { FIRED, RELOADED, DRY, REFUSED, CAST, PASS, COOLDOWN, AIMING }
     public record UseResult(Status status,int emitted,boolean sourceReturnsFail){}
@@ -55,23 +55,49 @@ public final class GunsService implements Listener {
     private record Frame(Location eye,Location feet){}
     private record InteractionMark(UUID target,EquipmentSlot hand,int tick){}
     private record SoundLayer(Sound sound,float volume,float pitch){}
-    private static final class Pending {
-        final UUID id=UUID.randomUUID();final LivingEntity owner;final LivingEntity target;final World world;final String weapon;final float pitch,yaw;final RandomGenerator random;
-        int next,executed,remaining;Frame deadFrame;
-        Pending(LivingEntity owner,LivingEntity target,String weapon,int delay,int remaining,RandomGenerator random){this.owner=owner;this.target=target;world=owner.getWorld();this.weapon=weapon;pitch=owner.getPitch();yaw=owner.getYaw();next=Bukkit.getCurrentTick()+delay;this.remaining=remaining;this.random=random;}
+    private record Trigger(CraftPlayer player, EquipmentSlot slot, InteractionHand hand,
+                           net.minecraft.world.item.ItemStack original) {
+        boolean active(World world) {
+            return player.isOnline() && player.isValid() && !player.isDead() && player.getWorld() == world
+                    && player.getGameMode() != GameMode.SPECTATOR && player.getHandle().getItemInHand(hand) == original
+                    && !original.isEmpty() && SpecialWeaponsModule.TRUMPET.equals(SpecialWeaponsModule.id(player.getInventory().getItem(slot)));
+        }
     }
-    private static final int AIM_HOLD_TICKS = 6;
-    private static final int AIM_EFFECT_TICKS = 4;
+
+    private static final class Pending {
+        final UUID id = UUID.randomUUID();
+        final LivingEntity owner, target;
+        final World world;
+        final String weapon;
+        final RandomGenerator random;
+        final Trigger trigger;
+        final int interval;
+        int next, executed, remaining;
+        boolean fired;
+        Frame deadFrame;
+
+        Pending(LivingEntity owner, LivingEntity target, RandomGenerator random, Trigger trigger) {
+            this.owner = owner;
+            this.target = target;
+            this.world = owner.getWorld();
+            this.random = random;
+            this.trigger = trigger;
+            weapon = trigger == null ? "sunflower" : "trumpet_gun";
+            interval = trigger == null ? 15 : 2;
+            remaining = trigger == null ? 2 : 3;
+            next = Bukkit.getCurrentTick() + interval;
+        }
+    }
     private static final int MAX_RECOIL_REDUCTION_LEVEL = 32;
     private static final float MIN_RECOIL_MULTIPLIER = .02f;
     private static final float NAUSEA_RECOIL_MULTIPLIER = 1.3f;
     private static final String GROUP_PREFIX = "lunar_weapon/";
-    private static final org.bukkit.NamespacedKey TRIGGER = new org.bukkit.NamespacedKey(Ids.MOD_ID,"lunar_trigger_held");
     private static final java.util.List<SoundLayer> RIFLE_SOUNDS=List.of(new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_BLAST,.72f,1.65f),new SoundLayer(Sound.ITEM_CROSSBOW_SHOOT,.38f,1.45f));
     private static final java.util.List<SoundLayer> PISTOL_SOUNDS=List.of(new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_BLAST,.50f,1.95f),new SoundLayer(Sound.ITEM_CROSSBOW_SHOOT,.25f,1.7f));
     private static final java.util.List<SoundLayer> SHOTGUN_SOUNDS=List.of(new SoundLayer(Sound.ENTITY_GENERIC_EXPLODE,.75f,1.6f),new SoundLayer(Sound.ITEM_CROSSBOW_SHOOT,.5f,.75f));
     private static final java.util.List<SoundLayer> SMG_SOUNDS=List.of(new SoundLayer(Sound.BLOCK_NOTE_BLOCK_HAT,.32f,1.15f),new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_BLAST,.18f,1.9f));
     private static final java.util.List<SoundLayer> SNIPER_SOUNDS=List.of(new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST,1.2f,.85f),new SoundLayer(Sound.ITEM_TRIDENT_THROW,.3f,.65f),new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST_FAR,.4f,.8f));
+    private final LunarInput input = new LunarInput(this);
     private final JavaPlugin plugin;
     private final MagazineService magazines;
     private final String[] colours;
@@ -82,8 +108,8 @@ public final class GunsService implements Listener {
     private long totalLaunched;
     private BukkitTask ticker;
     GunsService(JavaPlugin plugin,MagazineService magazines,JsonObject domain){this.plugin=plugin;this.magazines=magazines;colours=StreamSupport.stream(domain.getAsJsonArray("colours").spliterator(),false).map(x->x.getAsString()).toArray(String[]::new);}
-    void enable(){Bukkit.getPluginManager().registerEvents(this,plugin);ticker=Bukkit.getScheduler().runTaskTimer(plugin,this::tick,1,1);}
-    void disable(){if(ticker!=null)ticker.cancel();pending.clear();recent.clear();npcInteractions.clear();experienceLevels.clear();HandlerList.unregisterAll(this);}
+    void enable(){Bukkit.getPluginManager().registerEvents(this,plugin);Bukkit.getPluginManager().registerEvents(input,plugin);ticker=Bukkit.getScheduler().runTaskTimer(plugin,this::tick,1,1);}
+    void disable(){if(ticker!=null)ticker.cancel();input.disable();pending.clear();recent.clear();npcInteractions.clear();experienceLevels.clear();HandlerList.unregisterAll(this);}
     public List<Burst> bursts(){SpecialWeaponsModule.thread();return pending.values().stream().map(x->new Burst(x.id,x.owner.getUniqueId(),x.weapon,x.executed,x.remaining,x.next,x.world.getUID())).toList();}
     public List<Shot> recentShots(){SpecialWeaponsModule.thread();return List.copyOf(recent);}
     public long launchedCount(){SpecialWeaponsModule.thread();return totalLaunched;}
@@ -94,60 +120,71 @@ public final class GunsService implements Listener {
     private static void empty(LivingEntity entity){entity.getWorld().playSound(entity.getLocation(),Sound.UI_BUTTON_CLICK,SoundCategory.PLAYERS,.5f,1.6f);}
     private static void turn(LivingEntity entity,float yawInput,float pitchInput){var value=WeaponMath.turn(entity.getYaw(),entity.getPitch(),yawInput,pitchInput);entity.setRotation(value.yaw(),value.pitch());}
 
-    /** Source interactLivingEntity path: vanilla clients never enter a using state here, so perform one immediate action. */
-    public UseResult useLunar(Player player,EquipmentSlot hand,LunarWeaponType type,boolean entityInteraction){
+    public UseResult useLunar(Player player, EquipmentSlot hand, LunarWeaponType type, boolean entityInteraction) {
         SpecialWeaponsModule.thread();
-        ItemStack weapon=player.getInventory().getItem(hand);
-        if(LunarWeaponType.weapon(weapon)!=type)return new UseResult(Status.PASS,0,false);
-        weapon=ensureCooldownGroup(player,hand,weapon,type);
-        if(player.hasCooldown(weapon))return new UseResult(Status.COOLDOWN,0,true);
-        if(player.isSneaking()){
-            boolean loaded=reload(player,hand,type);
-            if(!loaded&&magazines.rounds(player.getInventory().getItem(hand))<=0)empty(player);
-            return new UseResult(loaded?Status.RELOADED:Status.REFUSED,0,!loaded);
+        ItemStack weapon = player.getInventory().getItem(hand);
+        if (LunarWeaponType.weapon(weapon) != type) return new UseResult(Status.PASS, 0, false);
+        if (player.isDead() || player.getGameMode() == GameMode.SPECTATOR || WeaponMaintenance.disabled(weapon))
+            return new UseResult(Status.REFUSED, 0, true);
+        weapon = ensureCooldownGroup(player, hand, weapon);
+        if (player.hasCooldown(weapon)) return new UseResult(Status.COOLDOWN, 0, true);
+        if (player.hasActiveItem()) return new UseResult(Status.REFUSED, 0, true);
+        if (player.isSneaking()) {
+            // A vanilla interaction with a living entity lacks a predictable hold/release pair.
+            if (entityInteraction) {
+                boolean loaded = tryReload(player, hand, type);
+                return new UseResult(loaded ? Status.RELOADED : Status.REFUSED, 0, !loaded);
+            }
+            boolean started = input.begin(player, hand, type, true);
+            return new UseResult(started ? Status.AIMING : Status.REFUSED, 0, !started);
         }
-        if(magazines.rounds(weapon)<=0){
-            if(reload(player,hand,type))return new UseResult(Status.RELOADED,0,false);
-            if(entityInteraction)return new UseResult(Status.DRY,0,true);
-            empty(player);
-            return new UseResult(Status.DRY,0,true);
+        if (magazines.rounds(weapon) <= 0) {
+            if (!tryReload(player, hand, type)) return new UseResult(Status.DRY, 0, true);
+            if (!entityInteraction) input.begin(player, hand, type, false);
+            return new UseResult(Status.RELOADED, 0, false);
         }
-        if(entityInteraction){
-            boolean fired=fireShot(type,player,hand,false,ThreadLocalRandom.current());
-            return new UseResult(fired?Status.FIRED:Status.REFUSED,fired?1:0,!fired);
-        }
-        if(!fireShot(type,player,hand,false,ThreadLocalRandom.current()))return new UseResult(Status.REFUSED,0,true);
-        setTrigger(player,hand,true);
-        startUsing(player,hand);
-        return new UseResult(Status.FIRED,1,false);
+        if (!fireShot(type, player, hand, false, ThreadLocalRandom.current()))
+            return new UseResult(Status.REFUSED, 0, true);
+        if (!entityInteraction && !WeaponMaintenance.disabled(player.getInventory().getItem(hand)))
+            input.begin(player, hand, type, false);
+        return new UseResult(Status.FIRED, 1, false);
     }
 
-    /** Server half of the source use/onUseTick/releaseUsing flow; the CE consumable supplies the client use state. */
+    boolean tryReload(Player player, EquipmentSlot hand, LunarWeaponType type) {
+        if (reload(player, hand, type)) return true;
+        if (magazines.rounds(player.getInventory().getItem(hand)) <= 0) empty(player);
+        return false;
+    }
+
+    int rounds(ItemStack weapon) {
+        return magazines.rounds(weapon);
+    }
+
     public boolean fireShot(LunarWeaponType type,LivingEntity owner,EquipmentSlot hand,boolean aimed,RandomGenerator random){
         SpecialWeaponsModule.thread();
         if(owner.isDead()||!owner.isValid())return false;
+        ItemStack visual=bulletVisual(type);
+        if(visual==null){empty(owner);return false;}
         if(owner instanceof Player player&&hand!=null){
             if(player.getGameMode()==GameMode.SPECTATOR)return false;
             ItemStack weapon=player.getInventory().getItem(hand);
-            if(LunarWeaponType.weapon(weapon)!=type)return false;
-            weapon=ensureCooldownGroup(player,hand,weapon,type);
+            if(LunarWeaponType.weapon(weapon)!=type || WeaponMaintenance.disabled(weapon))return false;
+            weapon=ensureCooldownGroup(player,hand,weapon);
             if(player.hasCooldown(weapon))return false;
             int rounds=magazines.rounds(weapon);
             if(rounds<=0){empty(player);return false;}
-            var updated=weapon.clone();
-            magazines.setRounds(updated,rounds-1);
-            magazines.refreshTooltip(updated,player.getLevel());
-            player.getInventory().setItem(hand,updated);
-            player.setCooldown(updated,type.shotInterval());
+            // Inventory#getItem(hand) is a live mirror on Paper. Replacing it can interrupt an active use.
+            magazines.setRounds(weapon, rounds - 1, player.getLevel());
+            WeaponMaintenance.hurt(player, hand, 1);
+            player.setCooldown(weapon, type.shotInterval());
         }
-        ItemStack visual=bulletVisual(type);
-        if(visual==null){empty(owner);return false;}
         float damage=type.damageAtLevel(owner instanceof Player player?player.getLevel():0);
         var properties=new DanmakuRules.Properties(Ids.MOD_ID + ":single",1,damage,Ids.MOD_ID + ":danmaku_generic",1f,type.speed(),0,false,false,1,type.bulletHitboxScale());
         var spec=new DanmakuService.LaunchSpec(properties,type.speed(),type.spread(aimed),0,true,type.lifetime(),true);
-        Location origin=owner.getEyeLocation();int fired=0;
+        Location origin = DanmakuModule.service().firearmAim(owner, aimed && type == LunarWeaponType.SNIPER);
+        int fired = 0;
         for(int pellet=0;pellet<type.pellets();pellet++){
-            UUID id=DanmakuModule.service().launchOne(owner,visual,origin,owner.getPitch(),owner.getYaw(),spec);
+            UUID id=DanmakuModule.service().launchOne(owner,visual,origin,origin.getPitch(),origin.getYaw(),spec);
             if(id!=null){fired++;record(owner,type.itemPath(),id,origin,spec);}
         }
         if(fired==0)return false;
@@ -170,17 +207,18 @@ public final class GunsService implements Listener {
         return definition==null?null:definition.buildBukkitItem();
     }
 
-    private ItemStack ensureCooldownGroup(Player player,EquipmentSlot hand,ItemStack weapon,LunarWeaponType type){
+    private ItemStack ensureCooldownGroup(Player player,EquipmentSlot hand,ItemStack weapon){
         ItemStack prepared=prepare(weapon);
-        if(prepared!=weapon)player.getInventory().setItem(hand,prepared);
-        return prepared;
+        if (prepared == weapon) return weapon;
+        player.getInventory().setItem(hand, prepared);
+        return player.getInventory().getItem(hand);
     }
 
     /** Source inventoryTick lazy group: install a unique cooldown key on first contact with the stack. */
     public ItemStack prepare(ItemStack weapon){
         var current=weapon.getData(DataComponentTypes.USE_COOLDOWN);
         Key group=current==null?null:current.cooldownGroup();
-        if(group!=null&&group.value().startsWith(GROUP_PREFIX))return weapon;
+        if(group!=null&&group.namespace().equals(Ids.MOD_ID)&&group.value().startsWith(GROUP_PREFIX))return weapon;
         LunarWeaponType type=LunarWeaponType.weapon(weapon);
         if(type==null)return weapon;
         var updated=weapon.clone();
@@ -189,14 +227,6 @@ public final class GunsService implements Listener {
         return updated;
     }
 
-    private static void startUsing(Player player,EquipmentSlot hand){if(!player.hasActiveItem())player.startUsingItem(hand);}
-    private static boolean hasTrigger(ItemStack item){return item!=null&&!item.isEmpty()&&item.getPersistentDataContainer().has(TRIGGER,PersistentDataType.BYTE);}
-    private void setTrigger(Player player,EquipmentSlot hand,boolean enabled){
-        ItemStack item=player.getInventory().getItem(hand);
-        if(item==null||item.isEmpty())return;
-        item.editPersistentDataContainer(data->{if(enabled)data.set(TRIGGER,PersistentDataType.BYTE,(byte)1);else data.remove(TRIGGER);});
-        player.getInventory().setItem(hand,item);
-    }
     private void playLunarSound(LivingEntity owner,LunarWeaponType type,RandomGenerator random){
         float variation=.98f+random.nextFloat()*.04f;
         for(SoundLayer layer:sounds(type))owner.getWorld().playSound(owner.getLocation(),layer.sound(),SoundCategory.PLAYERS,layer.volume(),Math.min(2,layer.pitch()*variation));
@@ -205,8 +235,8 @@ public final class GunsService implements Listener {
 
     private boolean reload(Player player,EquipmentSlot hand,LunarWeaponType type){
         ItemStack weapon=player.getInventory().getItem(hand);
-        if(LunarWeaponType.weapon(weapon)!=type)return false;
-        ensureCooldownGroup(player,hand,weapon,type);
+        if(LunarWeaponType.weapon(weapon)!=type || WeaponMaintenance.disabled(weapon))return false;
+        ensureCooldownGroup(player,hand,weapon);
         if(player.hasCooldown(player.getInventory().getItem(hand)))return false;
         int slot=hand==EquipmentSlot.OFF_HAND?40:player.getInventory().getHeldItemSlot();
         var result=magazines.reload(player.getInventory(),slot,40,player.getGameMode()==GameMode.CREATIVE,player.getLevel(),
@@ -217,66 +247,130 @@ public final class GunsService implements Listener {
         return true;
     }
 
-    private static void applyAimSlowness(Player player,LunarWeaponType type){
-        PotionEffect current=player.getPotionEffect(PotionEffectType.SLOWNESS);
-        int amplifier=type.aimSlowness();
-        if(current!=null&&current.getAmplifier()>=amplifier&&(current.isInfinite()||current.getDuration()>=AIM_EFFECT_TICKS))return;
-        // Let the effect expire naturally; removing SLOWNESS would also erase potion effects.
-        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS,AIM_EFFECT_TICKS,amplifier,false,false,false));
+    @EventHandler public void quit(PlayerQuitEvent event) {
+        var player = event.getPlayer();
+        experienceLevels.remove(player.getUniqueId());
+        npcInteractions.remove(player.getUniqueId());
+        pending.values().removeIf(job -> job.trigger != null && job.owner == player);
     }
 
-    @EventHandler(priority=EventPriority.NORMAL)public void stopUsing(PlayerStopUsingItemEvent event){
-        Player player=event.getPlayer();
-        EquipmentSlot hand=player.hasActiveItem()?player.getActiveItemHand():(LunarWeaponType.weapon(player.getInventory().getItemInMainHand())!=null?EquipmentSlot.HAND:EquipmentSlot.OFF_HAND);
-        ItemStack weapon=player.getInventory().getItem(hand);
-        LunarWeaponType type=LunarWeaponType.weapon(weapon);
-        if(type==null)return;
-        if(hasTrigger(weapon)){setTrigger(player,hand,false);return;}
-        if(!player.isSneaking())return;
-        int held=event.getTicksHeldFor();
-        if(held<0)return;
-        if(held>=AIM_HOLD_TICKS){fireShot(type,player,hand,true,ThreadLocalRandom.current());return;}
-        if(reload(player,hand,type))return;
-        if(magazines.rounds(player.getInventory().getItem(hand))<=0)empty(player);
+    private static int powerSlot(CraftPlayer player) {
+        var inventory = player.getHandle().getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            var item = inventory.getItem(slot);
+            if (!item.isEmpty() && (Ids.MOD_ID + ":power").equals(SpecialWeaponsModule.id(CraftItemStack.asCraftMirror(item))))
+                return slot;
+        }
+        return -1;
     }
 
-    @EventHandler public void consume(PlayerItemConsumeEvent event){if(LunarWeaponType.weapon(event.getItem())!=null)event.setCancelled(true);}
-    @EventHandler public void quit(PlayerQuitEvent event){experienceLevels.remove(event.getPlayer().getUniqueId());npcInteractions.remove(event.getPlayer().getUniqueId());}
+    UseResult trumpet(Player user, EquipmentSlot slot) {
+        var player = (CraftPlayer) user;
+        var hand = slot == EquipmentSlot.HAND ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+        if (!player.getHandle().hasInfiniteMaterials() && powerSlot(player) < 0)
+            return new UseResult(Status.DRY, 0, true);
+        var trigger = new Trigger(player, slot, hand, player.getHandle().getItemInHand(hand));
+        var job = new Pending(player, null, ThreadLocalRandom.current(), trigger);
+        pending.put(job.id, job);
+        player.setCooldown(player.getInventory().getItem(slot), 10);
+        return new UseResult(Status.CAST, 0, false);
+    }
 
-    /** Initial trumpet volley is delayed2ticks, followed by2 and2; all three retain cast pitch/yaw. */
-    public UUID trumpet(LivingEntity owner,RandomGenerator random){SpecialWeaponsModule.thread();var job=new Pending(owner,null,"trumpet_gun",2,3,random);pending.put(job.id,job);return job.id;}
-    /** Sunflower fires now, then15 and30ticks; aim and target center are recomputed every volley. */
-    public UUID sunflower(LivingEntity owner,LivingEntity target,RandomGenerator random){SpecialWeaponsModule.thread();target=target==null?null:canonical(target);var job=new Pending(owner,target,"sunflower",15,2,random);emitSunflower(job);job.executed=1;pending.put(job.id,job);return job.id;}
-    public UUID trumpet(LivingEntity owner){return trumpet(owner,ThreadLocalRandom.current());}
-    public UUID sunflower(LivingEntity owner,LivingEntity target){return sunflower(owner,target,ThreadLocalRandom.current());}
-    private void tick(){int now=Bukkit.getCurrentTick();npcInteractions.values().removeIf(mark->now-mark.tick>2);for(var job:List.copyOf(pending.values()))if(now>=job.next){if(job.weapon.equals("trumpet_gun"))emitTrumpet(job);else emitSunflower(job);job.executed++;job.remaining--;if(job.remaining<=0)pending.remove(job.id);else job.next=now+(job.weapon.equals("trumpet_gun")?2:15);}tickLunar(now);}
+    /** Sunflower fires immediately, then at 15 and 30 ticks. */
+    public UUID sunflower(LivingEntity owner, LivingEntity target, RandomGenerator random) {
+        SpecialWeaponsModule.thread();
+        var job = new Pending(owner, target == null ? null : canonical(target), random, null);
+        emitSunflower(job);
+        job.executed = 1;
+        pending.put(job.id, job);
+        return job.id;
+    }
+
+    public UUID sunflower(LivingEntity owner, LivingEntity target) {
+        return sunflower(owner, target, ThreadLocalRandom.current());
+    }
+
+    private void tick() {
+        int now = Bukkit.getCurrentTick();
+        npcInteractions.values().removeIf(mark -> now - mark.tick > 2);
+        for (var job : List.copyOf(pending.values())) {
+            if (now < job.next) continue;
+            if (job.trigger != null) emitTrumpet(job);
+            else emitSunflower(job);
+            job.executed++;
+            if (--job.remaining <= 0) pending.remove(job.id);
+            else job.next = now + job.interval;
+        }
+        tickLunar(now);
+    }
+
     private void tickLunar(int now){
         for(Player player:Bukkit.getOnlinePlayers()){
-            if(player.hasActiveItem()){
-                EquipmentSlot hand=player.getActiveItemHand();ItemStack active=player.getInventory().getItem(hand);
-                LunarWeaponType type=LunarWeaponType.weapon(active);
-                if(type!=null){
-                    if(hasTrigger(active)){
-                        if(player.isSneaking()||magazines.rounds(active)<=0){setTrigger(player,hand,false);player.clearActiveItem();}
-                        else if(type.automatic())fireShot(type,player,hand,false,ThreadLocalRandom.current());
-                    }else if(!player.isSneaking())player.clearActiveItem();
-                    else if(player.getActiveItemUsedTime()>=AIM_HOLD_TICKS&&active!=null&&!active.isEmpty())applyAimSlowness(player,type);
-                }
-            }
             Integer last=experienceLevels.get(player.getUniqueId());
             if(last==null||last!=player.getLevel()||now%20==0){experienceLevels.put(player.getUniqueId(),player.getLevel());refreshHeld(player,EquipmentSlot.HAND);refreshHeld(player,EquipmentSlot.OFF_HAND);}
         }
     }
-    private void refreshHeld(Player player,EquipmentSlot hand){ItemStack item=player.getInventory().getItem(hand);if(LunarWeaponType.weapon(item)!=null&&magazines.refreshTooltip(item,player.getLevel()))player.getInventory().setItem(hand,item);}
-    private void emitTrumpet(Pending job){var frame=frame(job);var item=colour("bullet",job.random);var rules=DanmakuModule.service().rules();var base=rules.properties(item);var properties=base.withSpeed(2.3f,base.speedVersion());var spec=new DanmakuService.LaunchSpec(properties,base.actualSpeed(),0,1.5f,false);var origin=inWorld(frame.eye,job.world);var id=DanmakuModule.service().launchOne(job.owner,item,origin,job.pitch,job.yaw,spec);record(job.owner,job.weapon,id,origin,spec);job.world.playSound(inWorld(frame.feet,job.world), Ids.MOD_ID + ":fire",SoundCategory.HOSTILE,1,1);}
+    private void refreshHeld(Player player, EquipmentSlot hand) {
+        ItemStack item = player.getInventory().getItem(hand);
+        if (LunarWeaponType.weapon(item) == null) return;
+        item = ensureCooldownGroup(player, hand, item);
+        magazines.refreshTooltip(item, player.getLevel());
+    }
+    /** A skipped pulse leaves the next one live. Only a successful spawn spends a Power. */
+    private void emitTrumpet(Pending job) {
+        var trigger = job.trigger;
+        if (!trigger.active(job.world)) return;
+        var player = trigger.player();
+        var inventory = player.getHandle().getInventory();
+        boolean creative = player.getHandle().hasInfiniteMaterials();
+        int slot = creative ? -1 : powerSlot(player);
+        if (!creative && slot < 0) return;
+        var ammo = creative ? null : inventory.getItem(slot);
+        var service = DanmakuModule.service();
+        var item = colour("bullet", job.random);
+        var base = service.rules().properties(item);
+        float speed = base.actualSpeed() * 1.15f;
+        var properties = base.withSpeed(speed, base.speedVersion());
+        var spec = new DanmakuService.LaunchSpec(properties, properties.actualSpeed(), 0, 1.5f, false);
+        var eye = service.projectileAim(player, speed);
+        var id = service.launchOne(player, item, eye, eye.getPitch(), eye.getYaw(), spec);
+        if (id == null) return;
+        // A synchronous spawn listener may have swapped inventory slots or removed the weapon.
+        if (!trigger.active(job.world) || !creative && (inventory.getItem(slot) != ammo || ammo.isEmpty())) {
+            service.cancel(id);
+            return;
+        }
+        if (!creative) {
+            ammo.shrink(1);
+            inventory.setChanged();
+        }
+        record(player, job.weapon, id, eye, spec);
+        if (!job.fired) {
+            job.fired = true;
+            if (!creative) WeaponMaintenance.hurt(player, trigger.slot(), 1);
+        }
+        job.world.playSound(player.getLocation(), Ids.MOD_ID + ":fire", SoundCategory.HOSTILE, 1, 1);
+    }
+
     private void emitSunflower(Pending job){var frame=frame(job);var target=job.target;boolean aimed=target!=null;
         if(aimed){if(target.isDead()||!target.isValid()||!target.getWorld().equals(job.world))return;var t=target.getLocation();double dx=t.getX()-frame.feet.getX(),dy=t.getY()-frame.feet.getY(),dz=t.getZ()-frame.feet.getZ();if(dx*dx+dy*dy+dz*dz>1024)return;}
         float pitch=frame.eye.getPitch(),yaw=frame.eye.getYaw();if(aimed){var targetPos=target.getLocation();double dx=targetPos.getX()-frame.eye.getX(),dy=targetPos.getY()+target.getHeight()*.5-frame.eye.getY(),dz=targetPos.getZ()-frame.eye.getZ();pitch=(float)-Math.toDegrees(Math.atan2(dy,Math.sqrt(dx*dx+dz*dz)));yaw=(float)Math.toDegrees(Math.atan2(dz,dx))-90;}
-        for(float offset:WeaponMath.fan(aimed)){var item=colour("bubble",job.random);var base=DanmakuModule.service().rules().properties(item);var properties=new DanmakuRules.Properties(base.templateId(),base.count(),3.5f,base.damageType(),2.5f,1.8f,base.acceleration(),base.tile(),base.infinite(),base.speedVersion(),2.5f);var spec=new DanmakuService.LaunchSpec(properties,base.actualSpeed(),1,0,false);var origin=inWorld(frame.eye,job.world);var id=DanmakuModule.service().launchOne(job.owner,item,origin,pitch,yaw+offset,spec);record(job.owner,job.weapon,id,origin,spec);}
+        var volley = ShotEffect.sunflower();
+        for (float offset : WeaponMath.fan(aimed)) {
+            var item = colour("bubble", job.random);
+            var base = DanmakuModule.service().rules().properties(item);
+            var properties = new DanmakuRules.Properties(base.templateId(), base.count(), 3.5f, base.damageType(),
+                    2.5f, 1.8f, base.acceleration(), base.tile(), base.infinite(), base.speedVersion(), 2.5f);
+            // DanmakuShooter creates the entity before replacing its speed component.
+            var spec = new DanmakuService.LaunchSpec(properties, base.actualSpeed(), 1, 0, false);
+            var origin = inWorld(frame.eye, job.world);
+            var id = DanmakuModule.service().launchOne(job.owner, item, origin, pitch, yaw + offset, spec, volley);
+            if (id != null) record(job.owner, job.weapon, id, origin, spec);
+        }
         // DanmakuShooter.soundDefault uses the shooter's CURRENT world, independent of captured spawn world.
         job.owner.getWorld().playSound(job.owner.getLocation(),Ids.MOD_ID + ":fire",SoundCategory.NEUTRAL,1,1);
     }
-    @EventHandler public void death(PlayerDeathEvent event){for(var job:pending.values())if(job.owner.getUniqueId().equals(event.getEntity().getUniqueId())&&job.deadFrame==null)job.deadFrame=new Frame(event.getEntity().getEyeLocation(),event.getEntity().getLocation());}
+    @EventHandler(ignoreCancelled = true) public void death(PlayerDeathEvent event){for(var job:pending.values())if(job.trigger == null && job.owner.getUniqueId().equals(event.getEntity().getUniqueId())&&job.deadFrame==null)job.deadFrame=new Frame(event.getEntity().getEyeLocation(),event.getEntity().getLocation());}
     /** Owned-NPC entity events are normally cancelled at HIGHEST. Resolve the two source weapon overrides first. */
     @EventHandler(priority=EventPriority.NORMAL,ignoreCancelled=true)public void npcInteract(PlayerInteractEntityEvent event){
         String held=SpecialWeaponsModule.id(event.getPlayer().getInventory().getItem(event.getHand()));if(LunarWeaponType.weapon(held)==null&&!held.equals(Ids.MOD_ID + ":sunflower"))return;

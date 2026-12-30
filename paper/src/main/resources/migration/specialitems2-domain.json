@@ -53,7 +53,7 @@
       "enchantability": 5,
       "attackDamageBonus": 6.5,
       "attackSpeed": -2.799999952316284,
-      "use": "sneak;35ticks;1hurtWithoutBreaking durability",
+      "use": "sneak;35ticks;1 durability, retains broken item",
       "repairable": "#minecraft:diamond_tool_materials",
       "acquisition": "existing gensokyo_altar_recipe/treasure_hunting_rod"
     }

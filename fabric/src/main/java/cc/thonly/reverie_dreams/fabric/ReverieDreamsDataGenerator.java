@@ -59,6 +59,7 @@ public class ReverieDreamsDataGenerator implements DataGeneratorEntrypoint {
         outputs.add(pack, RecipeProvider::new);
         outputs.add(pack, BlockLootTableProvider::new);
         outputs.add(pack, ChestLootTableProvider::new);
+        outputs.add(pack, ArchaeologyLootTableProvider::new);
         outputs.add(pack, EntityLootTableProvider::new);
         outputs.add(pack, EquipmentAssetProvider::new);
         outputs.add(pack, JukeboxProvider::new);
@@ -89,6 +90,7 @@ public class ReverieDreamsDataGenerator implements DataGeneratorEntrypoint {
         outputs.add(pack, output -> new ResidentPrototypeProvider(output, ResidentPrototypeProvider.RECORDER));
         outputs.add(pack, output -> new ResidentPrototypeProvider(output, ResidentPrototypeProvider.STORY_HOST));
         outputs.add(pack, GensokyoStructureTemplateProvider::new);
+        outputs.add(pack, LunarTemplateProvider::new);
         outputs.add(pack, GensokyoFarmlandProvider::new);
         outputs.add(pack, GensokyoRegionProvider::new);
     }

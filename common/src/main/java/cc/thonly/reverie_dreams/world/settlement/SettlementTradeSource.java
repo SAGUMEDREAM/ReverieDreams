@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.world.settlement;
 
 import cc.thonly.reverie_dreams.entity.HumanEntity;
+import cc.thonly.reverie_dreams.entity.MoonbowMerchant;
 import cc.thonly.reverie_dreams.entity.Tengu;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest;
@@ -13,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import org.jspecify.annotations.Nullable;
@@ -187,6 +189,43 @@ sealed abstract class SettlementTradeSource<E> {
             }
             day = market.current(seller.getUUID());
             TenguSecurity.helped(customer);
+        }
+    }
+
+    static final class Moonbow extends SettlementTradeSource<MoonbowShop.Offer> {
+        private final MoonbowMerchant merchant;
+        private final MoonbowShop.Stall stall;
+        private final boolean bookseller;
+
+        Moonbow(ServerLevel level, MoonbowMerchant merchant) {
+            super(level, merchant);
+            this.merchant = merchant;
+            this.stall = merchant.stall();
+            this.bookseller = merchant.isBookseller();
+        }
+
+        @Override Component title() {
+            var title = Component.translatable(stall.key());
+            return bookseller ? title.append(" · ").append(Items.ENCHANTED_BOOK.getDefaultInstance().getHoverName()) : title;
+        }
+
+        @Override List<MoonbowShop.Offer> entries() { return merchant.shop().offers(level, stall, bookseller); }
+
+        @Override Quote quote(MoonbowShop.Offer entry) {
+            return new Quote(entry.cost(), entry.result(), entry.limit(), merchant.shop().used(entry), Price.FIXED);
+        }
+
+        @Override boolean valid(ServerPlayer customer) {
+            return merchant.stall() == stall && merchant.isBookseller() == bookseller
+                    && merchant.atCounter(customer) && merchant.shop().current(merchant.day());
+        }
+
+        @Override boolean canTake(MoonbowShop.Offer entry, int uses, ItemStack payment) {
+            return merchant.shop().used(entry) == uses && uses < entry.limit();
+        }
+
+        @Override void complete(MoonbowShop.Offer entry, int previousUses, ItemStack payment, ServerPlayer customer) {
+            merchant.shop().take(entry, previousUses);
         }
     }
 

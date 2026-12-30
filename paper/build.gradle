@@ -12,6 +12,21 @@ plugins {
 apply from: rootProject.file('repositories.gradle')
 apply from: 'bettermodel.gradle'
 apply from: 'embedded-libraries.gradle'
+apply from: rootProject.file('pak/core/gradle/native-resources.gradle')
+
+// Use the same runtime-only public PAK sources as the loaders. Never ship the author codec.
+tasks.named('compileJava', JavaCompile) {
+    source({ rootProject.project(':pak-core').sourceSets.clientRuntime.allJava })
+    source(rootProject.file("common/src/main/java/cc/thonly/reverie_dreams/server/dialog/video/BadAppleVideo.java"))
+    ['DanmakuResources', 'SpellScore'].each { component ->
+        source(rootProject.file("common/src/main/java/cc/thonly/reverie_dreams/data/danmaku/${component}.java"))
+    }
+    // Keep the actual beam geometry, aim and state machine in sync with the current Common sources.
+    // These three classes only need vanilla math and the JDK. No loader or Common mod JAR is bundled.
+    ['MasterSparkCycle', 'MasterSparkAim', 'MasterSparkBeam'].each { component ->
+        source(rootProject.file("common/src/main/java/cc/thonly/reverie_dreams/entity/misc/spark/${component}.java"))
+    }
+}
 
 repositories {
     mavenCentral()
@@ -48,12 +63,19 @@ def translationFragments = fileTree('src/main/craftengine') {
     include('translations-*/*.json')
 }
 
+def spellLanguages = rootProject.fileTree('common/src/generated/resources/assets/reverie_dreams/lang') {
+    include 'zh_cn.json', 'en_us.json', 'zh_tw.json', 'ja_jp.json'
+}
+def workshopFont = rootProject.file('common/src/main/resources/assets/reverie_dreams/font/reverie_dreams.json')
+def spaceFont = rootProject.file('common/src/main/resources/assets/space/font/default.json')
+def spaceKeys = rootProject.file('common/src/main/resources/assets/space/lang/en_us.json')
+
 def preparePack = tasks.register('prepareCraftEnginePack', Sync) {
     group = 'build'
     description = 'Assemble the CraftEngine pack from versioned config and selected Mod assets'
     into(layout.buildDirectory.dir("craftengine/${packName}"))
     duplicatesStrategy = DuplicatesStrategy.FAIL
-    inputs.files(sharedAssetManifests, translationFragments)
+    inputs.files(sharedAssetManifests, translationFragments, spellLanguages, workshopFont, spaceFont, spaceKeys)
     from("src/main/craftengine/${packName}")
     from(rootProject.file('common/src/generated/resources')) {
         include(sharedAssetPaths)
@@ -99,9 +121,40 @@ def preparePack = tasks.register('prepareCraftEnginePack', Sync) {
         }
     }
     doLast {
+        // Keep only the three original station backgrounds and their two offsets in a private font.
+        def bitmaps = new JsonSlurper().parse(workshopFont).providers.findAll {
+            it.type == 'bitmap' && it.file in ['reverie_dreams:gui/workshop_yagen.png',
+                    'reverie_dreams:gui/workshop_stone_mill.png', 'reverie_dreams:gui/workshop_herb_drying_tray.png']
+        }
+        if (bitmaps.size() != 3 || bitmaps*.file.unique().size() != 3) {
+            throw new GradleException('Missing or duplicated workshop font providers')
+        }
+        def spaces = new JsonSlurper().parse(spaceFont).providers.findAll { it.type == 'space' }
+        def keys = new JsonSlurper().parse(spaceKeys)
+        def offsets = [-8, -168].collectEntries { width ->
+            def glyph = keys["space.$width"]
+            if (glyph != Character.toString(0xd0000 + width) || !spaces.any { it.advances[glyph] == width }) {
+                throw new GradleException("Invalid space glyph for $width")
+            }
+            [(glyph): width]
+        }
+        def font = new File(destinationDir, 'resourcepack/assets/reverie_dreams/font/workshop.json')
+        font.parentFile.mkdirs()
+        font.setText(JsonOutput.toJson([providers: [[type: 'space', advances: offsets]] + bitmaps]) + '\n', 'UTF-8')
+
         ['en_us', 'zh_cn', 'zh_tw', 'ja_jp'].each { locale ->
             def target = new File(destinationDir, "resourcepack/assets/reverie_dreams/lang/${locale}.json")
             def values = target.exists() ? new JsonSlurper().parse(target) : [:]
+            def originalNames = spellLanguages.files.find { it.name == "${locale}.json" }
+            if (originalNames == null) throw new GradleException("Missing spell card language: ${locale}")
+            new JsonSlurper().parse(originalNames).each { key, value ->
+                if (key.startsWith('danmaku_pattern.reverie_dreams.touhou.')) {
+                    if (values.containsKey(key) && values[key] != value) {
+                        throw new GradleException("Conflicting spell translation ${locale}:${key}")
+                    }
+                    values[key] = value
+                }
+            }
             translationFragments.files.findAll { it.name == "${locale}.json" }.sort().each { fragment ->
                 new JsonSlurper().parse(fragment).each { key, value ->
                     if (values.containsKey(key) && values[key] != value) {
@@ -125,7 +178,12 @@ tasks.named('test', Test) {
         inputs.files(rootProject.fileTree("common/src/${tree}/resources/data") {
             include '*/recipe/**/*.json', 'reverie_dreams/danmaku_recipe/**/*.json',
                     'reverie_dreams/danmaku_shape_draw_recipe/**/*.json', 'reverie_dreams/barrel_recipe/**/*.json',
-                    'reverie_dreams/kitchen_recipe/**/*.json', 'reverie_dreams/gensokyo_altar_recipe/**/*.json'
+                    'reverie_dreams/kitchen_recipe/**/*.json', 'reverie_dreams/gensokyo_altar_recipe/**/*.json',
+                    'reverie_dreams/tags/item/silver_tool_materials.json', 'reverie_dreams/tags/item/silver_block.json',
+                    'reverie_dreams/tags/item/power_block.json', 'reverie_dreams/tags/item/iron_bar_materials.json',
+                    'reverie_dreams/tags/item/orb.json', 'reverie_dreams/tags/item/workshop_fresh_herbs.json',
+                    'reverie_dreams/grinding_recipe/**/*.json', 'reverie_dreams/milling_recipe/**/*.json',
+                    'reverie_dreams/herb_drying_recipe/**/*.json'
         })
     }
 }
@@ -148,7 +206,19 @@ tasks.named('assemble') {
 def ceRuntime = file(providers.gradleProperty('craft_engine_runtime_jar').orElse("run/plugins/craft-engine-paper-plugin-${craft_engine_version}.jar").get())
 def ceProxy = file(providers.gradleProperty('craft_engine_proxy_jar').orElse('run/plugins/CraftEngine/libs/net/momirealms/craft-engine-bukkit-proxy/20260830_2307/craft-engine-bukkit-proxy-20260830_2307.jar').get())
 
+// Resolve the same mapped server used by the smoke runner, even when the CE cache lives outside paper/run.
+def runtimeRoot = file(providers.gradleProperty('paper_runtime_root')
+        .orElse(providers.environmentVariable('RD_PAPER_RUNTIME')).getOrElse(ceRuntime.parentFile.parentFile.absolutePath))
+def mappedPaper = new File(runtimeRoot, 'versions/26.1.2/paper-26.1.2.jar')
+// Required for ServerLevel and DataComponentType signatures in the mapped server.
+def dataFixer = new File(runtimeRoot, 'libraries/com/mojang/datafixerupper/9.0.19/datafixerupper-9.0.19.jar')
+// Common's DanmakuMotion uses vanilla ByteBuf codecs. Compile against the runtime's exact pair.
+def netty = ['buffer', 'common'].collectEntries { part ->
+    [(part): new File(runtimeRoot, "libraries/io/netty/netty-${part}/4.2.7.Final/netty-${part}-4.2.7.Final.jar")]
+}
+
 dependencies {
+    compileOnly files(mappedPaper, dataFixer, netty.values())
     compileOnly "io.papermc.paper:paper-api:${paper_api_version}"
     // Controllers expose shaded NBT in this exact distribution; published Maven
     // API jars use different descriptors and cannot override its persistence ABI.
@@ -161,8 +231,19 @@ dependencies {
 def ceRuntimeLock = new Properties()
 file('gradle.properties').withInputStream { ceRuntimeLock.load(it) }
 tasks.withType(JavaCompile).matching { it.name in ['compileJava', 'compileIntegrationTestJava', 'compileTestJava'] }.configureEach {
-    inputs.files(ceRuntime, ceProxy, file('gradle.properties'))
+    inputs.files(ceRuntime, ceProxy, mappedPaper, dataFixer, netty.values(), file('gradle.properties'))
     doFirst {
+        if (!mappedPaper.isFile() || MessageDigest.getInstance('SHA-256').digest(mappedPaper.bytes).encodeHex().toString() != ceRuntimeLock.getProperty('paper_server_sha256')) {
+            throw new GradleException("Missing or mismatched Paper 26.1.2 build 74 server: ${mappedPaper}")
+        }
+        if (!dataFixer.isFile() || MessageDigest.getInstance('SHA-256').digest(dataFixer.bytes).encodeHex().toString() != ceRuntimeLock.getProperty('paper_datafixer_sha256')) {
+            throw new GradleException("Missing or mismatched DataFixerUpper 9.0.19: ${dataFixer}")
+        }
+        netty.each { part, jarFile ->
+            if (!jarFile.isFile() || MessageDigest.getInstance('SHA-256').digest(jarFile.bytes).encodeHex().toString() != ceRuntimeLock.getProperty("paper_netty_${part}_sha256")) {
+                throw new GradleException("Missing or mismatched Paper Netty dependency: ${jarFile}")
+            }
+        }
         if (!ceRuntime.isFile()) throw new GradleException("Missing pinned CraftEngine runtime: ${ceRuntime}")
         def digest = MessageDigest.getInstance('SHA-256').digest(ceRuntime.bytes).encodeHex().toString()
         if (digest != ceRuntimeLock.getProperty('craft_engine_runtime_sha256')) {
@@ -176,6 +257,8 @@ tasks.withType(JavaCompile).matching { it.name in ['compileJava', 'compileIntegr
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+    systemProperty 'java.io.tmpdir', temporaryDir.absolutePath
 }
 
 sourceSets {
@@ -188,6 +271,8 @@ configurations {
     integrationTestImplementation.extendsFrom(implementation)
     integrationTestCompileOnly.extendsFrom(compileOnly)
 }
+
+apply from: 'gradle/spellcards.gradle'
 
 tasks.register('smokeProbeJar', Jar) {
     group = 'verification'
@@ -213,13 +298,42 @@ tasks {
     }
 
     processResources {
-        // Only explicitly bundled PNGs may be bound to a mannequin profile.
-        from('src/main/craftengine/npc-shared-assets.json') { into('migration') }
+        // The video stays server-side. Only the existing sound belongs in the client pack.
+        from(rootProject.file('common/src/main/resources')) {
+            include 'other/reverie_dreams/badapple.bav'
+            duplicatesStrategy = DuplicatesStrategy.FAIL
+        }
+        // Server-only ciphertext and verified JNI runtime. Neither belongs in the CE pack.
+        from(rootProject.file('common/src/main/resources')) {
+            include 'META-INF/runtime/*.pak'
+            if (!providers.gradleProperty('pakNativeResources').present) {
+                include 'META-INF/native/*/library.properties', 'META-INF/native/*/key-slots.list',
+                        'META-INF/native/*/pak_native.dll', 'META-INF/native/*/libpak_native.so',
+                        'META-INF/native/*/libpak_native.dylib'
+            }
+            duplicatesStrategy = DuplicatesStrategy.FAIL
+        }
+        from('src/main/craftengine') {
+            include 'npc-shared-assets.json', 'ofuda-shared-assets.json', 'workshop-shared-assets.json', 'albums-shared-assets.json'
+            into 'migration'
+            duplicatesStrategy = DuplicatesStrategy.FAIL
+        }
         // Share the actual datagen rows. The Paper domain selects IDs, never a second copy of the costs.
         ['generated', 'main'].each { tree ->
             from(rootProject.file("common/src/${tree}/resources")) {
                 include 'data/reverie_dreams/danmaku_recipe/**/*.json',
-                        'data/reverie_dreams/danmaku_shape_draw_recipe/**/*.json'
+                        'data/reverie_dreams/jukebox_song/records/*.json',
+                        'data/reverie_dreams/danmaku_shape_draw_recipe/**/*.json',
+                        'data/reverie_dreams/gensokyo_altar_recipe/**/*.json',
+                        'data/reverie_dreams/grinding_recipe/**/*.json',
+                        'data/reverie_dreams/milling_recipe/**/*.json',
+                        'data/reverie_dreams/herb_drying_recipe/**/*.json',
+                        'data/reverie_dreams/tags/item/workshop_fresh_herbs.json',
+                        'data/trinkets/tags/item/chest/cape.json',
+                        'data/reverie_dreams/tags/item/danmaku_item.json',
+                        'data/reverie_dreams/tags/item/danmaku_shooters.json',
+                        'data/reverie_dreams/tags/entity_type/yokai.json',
+                        'data/reverie_dreams/tags/entity_type/yousei.json'
                 into 'migration'
                 duplicatesStrategy = DuplicatesStrategy.FAIL
             }
@@ -235,4 +349,6 @@ tasks {
     }
 }
 
+apply from: 'gradle/wearable-models.gradle'
+apply from: 'gradle/gap-portal.gradle'
 apply from: 'world.gradle'

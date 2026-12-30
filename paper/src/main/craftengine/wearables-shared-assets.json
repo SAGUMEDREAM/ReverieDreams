@@ -1,0 +1,182 @@
+{
+  "models": [
+    "assets/reverie_dreams/models/item/black_horse_tail.json",
+    "assets/reverie_dreams/models/item/cirno_wings.json",
+    "assets/reverie_dreams/models/item/clownpiece_wings.json",
+    "assets/reverie_dreams/models/item/crow_tengu_wings.json",
+    "assets/reverie_dreams/models/item/daiyousei_wings.json",
+    "assets/reverie_dreams/models/item/flandre_wings.json",
+    "assets/reverie_dreams/models/item/golden_fox_tail.json",
+    "assets/reverie_dreams/models/item/hakutaku_horns.json",
+    "assets/reverie_dreams/models/item/hatate_wings.json",
+    "assets/reverie_dreams/models/item/jade_dragon_horns.json",
+    "assets/reverie_dreams/models/item/jade_dragon_tail.json",
+    "assets/reverie_dreams/models/item/knotted_oni_horns.json",
+    "assets/reverie_dreams/models/item/larva_wings.json",
+    "assets/reverie_dreams/models/item/lily_white_wings.json",
+    "assets/reverie_dreams/models/item/moon_rabbit_tail.json",
+    "assets/reverie_dreams/models/item/mystia_wings.json",
+    "assets/reverie_dreams/models/item/nekomata_tails.json",
+    "assets/reverie_dreams/models/item/nine_fox_tails.json",
+    "assets/reverie_dreams/models/item/nue_wings.json",
+    "assets/reverie_dreams/models/item/ofuda.json",
+    "assets/reverie_dreams/models/item/omamori.json",
+    "assets/reverie_dreams/models/item/remilia_wings.json",
+    "assets/reverie_dreams/models/item/star_oni_horn.json",
+    "assets/reverie_dreams/models/item/tanuki_tail.json",
+    "assets/reverie_dreams/models/item/utsuho_wings.json",
+    "assets/reverie_dreams/models/item/white_wolf_tail.json",
+    "assets/reverie_dreams/models/item/wing_blank.json"
+  ],
+  "textures": [
+    "assets/reverie_dreams/textures/item/black_horse_tail.png",
+    "assets/reverie_dreams/textures/item/cirno_wings.png",
+    "assets/reverie_dreams/textures/item/clownpiece_wings.png",
+    "assets/reverie_dreams/textures/item/crow_tengu_wings.png",
+    "assets/reverie_dreams/textures/item/daiyousei_wings.png",
+    "assets/reverie_dreams/textures/item/flandre_wings.png",
+    "assets/reverie_dreams/textures/item/golden_fox_tail.png",
+    "assets/reverie_dreams/textures/item/hakutaku_horns.png",
+    "assets/reverie_dreams/textures/item/hatate_wings.png",
+    "assets/reverie_dreams/textures/item/jade_dragon_horns.png",
+    "assets/reverie_dreams/textures/item/jade_dragon_tail.png",
+    "assets/reverie_dreams/textures/item/knotted_oni_horns.png",
+    "assets/reverie_dreams/textures/item/larva_wings.png",
+    "assets/reverie_dreams/textures/item/lily_white_wings.png",
+    "assets/reverie_dreams/textures/item/moon_rabbit_tail.png",
+    "assets/reverie_dreams/textures/item/mystia_wings.png",
+    "assets/reverie_dreams/textures/item/nekomata_tails.png",
+    "assets/reverie_dreams/textures/item/nine_fox_tails.png",
+    "assets/reverie_dreams/textures/item/nue_wings.png",
+    "assets/reverie_dreams/textures/item/ofuda.png",
+    "assets/reverie_dreams/textures/item/omamori.png",
+    "assets/reverie_dreams/textures/item/remilia_wings.png",
+    "assets/reverie_dreams/textures/item/star_oni_horn.png",
+    "assets/reverie_dreams/textures/item/tanuki_tail.png",
+    "assets/reverie_dreams/textures/item/utsuho_wings.png",
+    "assets/reverie_dreams/textures/item/white_wolf_tail.png",
+    "assets/reverie_dreams/textures/item/wing_blank.png"
+  ],
+  "wearables": {
+    "flandre_wings": {
+      "slot": "wings",
+      "kind": "FLANDRE",
+      "ritual": 0,
+      "rarity": "epic"
+    },
+    "remilia_wings": {
+      "slot": "wings",
+      "kind": "REMILIA",
+      "ritual": 1,
+      "rarity": "rare"
+    },
+    "nue_wings": {
+      "slot": "wings",
+      "kind": "NUE",
+      "ritual": 2,
+      "rarity": "epic"
+    },
+    "crow_tengu_wings": {
+      "slot": "wings",
+      "kind": "CROW_TENGU",
+      "ritual": 3,
+      "rarity": "uncommon"
+    },
+    "cirno_wings": {
+      "slot": "wings",
+      "kind": "CIRNO",
+      "ritual": 4,
+      "rarity": "rare"
+    },
+    "daiyousei_wings": {
+      "slot": "wings",
+      "kind": "DAIYOUSEI",
+      "ritual": 5,
+      "rarity": "common"
+    },
+    "lily_white_wings": {
+      "slot": "wings",
+      "kind": "LILY_WHITE",
+      "ritual": 6,
+      "rarity": "common"
+    },
+    "mystia_wings": {
+      "slot": "wings",
+      "kind": "MYSTIA",
+      "ritual": 7,
+      "rarity": "uncommon"
+    },
+    "utsuho_wings": {
+      "slot": "wings",
+      "kind": "UTSUHO",
+      "ritual": 8,
+      "rarity": "epic"
+    },
+    "clownpiece_wings": {
+      "slot": "wings",
+      "kind": "CLOWNPIECE",
+      "ritual": 9,
+      "rarity": "rare"
+    },
+    "hatate_wings": {
+      "slot": "wings",
+      "kind": "HATATE",
+      "ritual": 10,
+      "rarity": "uncommon"
+    },
+    "larva_wings": {
+      "slot": "wings",
+      "kind": "LARVA",
+      "ritual": 11,
+      "rarity": "uncommon"
+    },
+    "star_oni_horn": {
+      "slot": "horns",
+      "kind": "STAR"
+    },
+    "knotted_oni_horns": {
+      "slot": "horns",
+      "kind": "KNOTTED"
+    },
+    "hakutaku_horns": {
+      "slot": "horns",
+      "kind": "HAKUTAKU"
+    },
+    "jade_dragon_horns": {
+      "slot": "horns",
+      "kind": "JADE_HORNS"
+    },
+    "white_wolf_tail": {
+      "slot": "tails",
+      "kind": "WOLF"
+    },
+    "golden_fox_tail": {
+      "slot": "tails",
+      "kind": "FOX"
+    },
+    "nekomata_tails": {
+      "slot": "tails",
+      "kind": "CAT"
+    },
+    "tanuki_tail": {
+      "slot": "tails",
+      "kind": "TANUKI"
+    },
+    "moon_rabbit_tail": {
+      "slot": "tails",
+      "kind": "RABBIT"
+    },
+    "black_horse_tail": {
+      "slot": "tails",
+      "kind": "HORSE"
+    },
+    "jade_dragon_tail": {
+      "slot": "tails",
+      "kind": "DRAGON"
+    },
+    "nine_fox_tails": {
+      "slot": "tails",
+      "kind": "NINE"
+    }
+  }
+}

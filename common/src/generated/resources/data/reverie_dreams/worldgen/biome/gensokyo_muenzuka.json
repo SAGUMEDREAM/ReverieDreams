@@ -70,7 +70,8 @@
       "reverie_dreams:gensokyo/landmarks/muenzuka/vegetation"
     ],
     [
-      "minecraft:freeze_top_layer"
+      "minecraft:freeze_top_layer",
+      "reverie_dreams:gensokyo/landmarks/muenzuka/outside_find"
     ]
   ],
   "has_precipitation": true,

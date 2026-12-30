@@ -3,7 +3,29 @@
     {
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "reverie_dreams:copper_tree",
+        "location": "reverie_dreams:lunar_field/copper_tree",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "reverie_dreams:lunar_field/copper_tree_broken",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "reverie_dreams:lunar_field/copper_tree_oxidized",
         "processors": {
           "processors": []
         },

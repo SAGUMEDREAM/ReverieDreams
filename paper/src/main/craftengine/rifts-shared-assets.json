@@ -1,0 +1,8 @@
+{
+  "models": [
+    "assets/reverie_dreams/models/item/gap_ball.json"
+  ],
+  "textures": [
+    "assets/reverie_dreams/textures/item/gap_ball.png"
+  ]
+}

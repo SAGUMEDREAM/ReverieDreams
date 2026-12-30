@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.world.gen;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.world.moon.field.LunarSite;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -12,6 +13,8 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.function.Function;
 
 public class RDBuiltinTemplatePools {
 
@@ -78,30 +81,11 @@ public class RDBuiltinTemplatePools {
                 emptyPool,
                 List.of(Pair.of(StructurePoolElement.single(RDBuiltinStructures.SMALL_SHRINE.identifier().toString()), 1)), StructureTemplatePool.Projection.RIGID
         ));
-        context.register(COPPER_TREE, new StructureTemplatePool(
-                emptyPool,
-                List.of(Pair.of(StructurePoolElement.single(RDBuiltinStructures.COPPER_TREE.identifier().toString()), 1)), StructureTemplatePool.Projection.RIGID
-        ));
-        context.register(MOON_EMPTY_BUILDING, new StructureTemplatePool(
-                emptyPool,
-                List.of(Pair.of(StructurePoolElement.single(RDBuiltinStructures.MOON_EMPTY_BUILDING.identifier().toString()), 1)), StructureTemplatePool.Projection.RIGID
-        ));
-        context.register(MOON_INSTITUTE, new StructureTemplatePool(
-                emptyPool,
-                List.of(Pair.of(StructurePoolElement.single(RDBuiltinStructures.MOON_INSTITUTE.identifier().toString()), 1)), StructureTemplatePool.Projection.RIGID
-        ));
-        context.register(PATIO, new StructureTemplatePool(
-                emptyPool,
-                List.of(Pair.of(StructurePoolElement.single(RDBuiltinStructures.PATIO.identifier().toString()), 1)), StructureTemplatePool.Projection.RIGID
-        ));
-        context.register(QUARANTINE_POOL, new StructureTemplatePool(
-                emptyPool,
-                List.of(Pair.of(StructurePoolElement.single(RDBuiltinStructures.QUARANTINE_POOL.identifier().toString()), 1)), StructureTemplatePool.Projection.RIGID
-        ));
-        context.register(SIGNAL_TOWER, new StructureTemplatePool(
-                emptyPool,
-                List.of(Pair.of(StructurePoolElement.single(RDBuiltinStructures.SIGNAL_TOWER.identifier().toString()), 1)), StructureTemplatePool.Projection.RIGID
-        ));
+        for (var site : LunarSite.values()) {
+            var entries = new ArrayList<Pair<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>, Integer>>();
+            for (var template : site.templates()) entries.add(Pair.of(StructurePoolElement.single(template.toString()), 1));
+            context.register(site.pool, new StructureTemplatePool(emptyPool, entries, StructureTemplatePool.Projection.RIGID));
+        }
         context.register(ABANDONED_SMALL_SPACESHIP, new StructureTemplatePool(
                 emptyPool,
                 List.of(Pair.of(StructurePoolElement.single(RDBuiltinStructures.ABANDONED_SMALL_SPACESHIP.identifier().toString()), 1)), StructureTemplatePool.Projection.RIGID

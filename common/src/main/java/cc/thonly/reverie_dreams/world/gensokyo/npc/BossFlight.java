@@ -75,6 +75,28 @@ final class BossFlight {
                 && actor.level().noCollision(actor, box);
     }
 
+    void seekSight(BossSkillField field, Vec3 target) {
+        if (glide != null || rest > 0 || chasing) return;
+        Vec3 from = actor.position();
+        Vec3 side = target.subtract(from).cross(new Vec3(0, 1, 0)).normalize();
+        Vec3 best = null;
+        double cost = Double.MAX_VALUE;
+        for (int lateral : new int[]{0, 2, -2, 4, -4}) {
+            for (int rise : new int[]{0, 2, 4}) {
+                Vec3 delta = side.scale(lateral).add(0, rise, 0);
+                Vec3 point = from.add(delta);
+                double distance = point.distanceTo(target);
+                double rank = delta.length() + Math.abs(distance - 8) * .4;
+                if (rank >= cost || distance < 3 || delta.lengthSqr() < 1
+                        || !clear(actor.getBoundingBox().expandTowards(delta))
+                        || !field.clear(actor.getEyePosition().add(delta), target)) continue;
+                best = point;
+                cost = rank;
+            }
+        }
+        if (best != null) reposition(best, MAX_STEP, target, 3, 36, field.plan.entry().color());
+    }
+
     void approach(Vec3 destination, double speed) {
         actor.setDeltaMovement(Vec3.ZERO);
         Vec3 delta = destination.subtract(actor.position());

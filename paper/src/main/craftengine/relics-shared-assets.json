@@ -1,0 +1,52 @@
+{
+  "models": [
+    "assets/reverie_dreams/models/item/hakurei_cane.json",
+    "assets/reverie_dreams/models/item/horai-dama_no_eda.json",
+    "assets/reverie_dreams/models/item/knife.json",
+    "assets/reverie_dreams/models/item/ibukiho.json",
+    "assets/reverie_dreams/models/item/wind_blessing_cane.json",
+    "assets/reverie_dreams/models/item/sword_of_hisou.json",
+    "assets/reverie_dreams/models/item/vaisravanas_pagoda.json"
+  ],
+  "source_models": [
+    "assets/reverie_dreams/models/item/bagua_furnace.json",
+    "assets/reverie_dreams/models/item/manpozuchi.json",
+    "assets/reverie_dreams/models/item/cursed_decoy_doll.json",
+    "assets/reverie_dreams/models/item/holder/cursed_decoy_display.json",
+    "assets/reverie_dreams/models/item/holder/magic_broom_display.json",
+    "assets/reverie_dreams/models/item/magic_broom.json",
+    "assets/reverie_dreams/models/item/yuka_flower_umbrella.json",
+    "assets/reverie_dreams/models/item/gungnir.json",
+    "assets/reverie_dreams/models/item/gungnir_in_hand.json",
+    "assets/reverie_dreams/models/item/nue_trident.json",
+    "assets/reverie_dreams/models/item/nue_trident_in_hand.json",
+    "assets/reverie_dreams/models/item/nue_trident_throwing.json",
+    "assets/reverie_dreams/models/item/tengu_shield.json",
+    "assets/reverie_dreams/models/item/tengu_shield_blocking.json",
+    "assets/reverie_dreams/models/item/danmaku/laser.json",
+    "assets/reverie_dreams/models/item/holder/knife_display.json"
+  ],
+  "textures": [
+    "assets/reverie_dreams/textures/item/bagua_furnace_body.png",
+    "assets/reverie_dreams/textures/item/manpozuchi.png",
+    "assets/reverie_dreams/textures/item/cursed_decoy_doll.png",
+    "assets/reverie_dreams/textures/item/magic_broom_atlas.png",
+    "assets/reverie_dreams/textures/item/hakurei_cane.png",
+    "assets/reverie_dreams/textures/item/horai-dama_no_eda.png",
+    "assets/reverie_dreams/textures/item/knife.png",
+    "assets/reverie_dreams/textures/item/yuka_flower_umbrella.png",
+    "assets/reverie_dreams/textures/item/ibukiho.png",
+    "assets/reverie_dreams/textures/item/wind_blessing_cane.png",
+    "assets/reverie_dreams/textures/item/sword_of_hisou.png",
+    "assets/reverie_dreams/textures/item/gungnir.png",
+    "assets/reverie_dreams/textures/item/gungnir_in_hand.png",
+    "assets/reverie_dreams/textures/item/nue_trident.png",
+    "assets/reverie_dreams/textures/item/tengu_shield.png",
+    "assets/reverie_dreams/textures/item/vaisravanas_pagoda.png",
+    "assets/reverie_dreams/textures/item/danmaku/laser.png"
+  ],
+  "sounds": [
+    "assets/reverie_dreams/sounds/tick_wave.ogg",
+    "assets/reverie_dreams/sounds/bagua.ogg"
+  ]
+}

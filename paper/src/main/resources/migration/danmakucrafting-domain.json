@@ -6,107 +6,6 @@
     "craftEngine": "26.8.2",
     "java": 25
   },
-  "templateConfigs": {
-    "reverie_dreams:single": {
-      "count": -1,
-      "spread": -1,
-      "radius": -1,
-      "layers": -1,
-      "spacing": -1,
-      "forward": -1,
-      "face_outward": -1
-    },
-    "reverie_dreams:triple": {
-      "count": 3,
-      "spread": 30,
-      "radius": -1,
-      "layers": -1,
-      "spacing": -1,
-      "forward": -1,
-      "face_outward": -1
-    },
-    "reverie_dreams:fan": {
-      "count": 5,
-      "spread": 40,
-      "radius": -1,
-      "layers": -1,
-      "spacing": -1,
-      "forward": -1,
-      "face_outward": -1
-    },
-    "reverie_dreams:bullet": {
-      "count": -1,
-      "spread": -1,
-      "radius": -1,
-      "layers": 2,
-      "spacing": 0.4,
-      "forward": -1,
-      "face_outward": -1
-    },
-    "reverie_dreams:star": {
-      "count": -1,
-      "spread": -1,
-      "radius": -1,
-      "layers": -1,
-      "spacing": 1,
-      "forward": 2,
-      "face_outward": -1
-    },
-    "reverie_dreams:heart": {
-      "count": -1,
-      "spread": -1,
-      "radius": -1,
-      "layers": -1,
-      "spacing": 1,
-      "forward": 2,
-      "face_outward": -1
-    },
-    "reverie_dreams:x": {
-      "count": -1,
-      "spread": -1,
-      "radius": -1,
-      "layers": -1,
-      "spacing": 1,
-      "forward": 2,
-      "face_outward": -1
-    },
-    "reverie_dreams:round": {
-      "count": 12,
-      "spread": -1,
-      "radius": 1,
-      "layers": -1,
-      "spacing": -1,
-      "forward": -1,
-      "face_outward": -1
-    },
-    "reverie_dreams:ring": {
-      "count": 24,
-      "spread": -1,
-      "radius": 1,
-      "layers": -1,
-      "spacing": -1,
-      "forward": -1,
-      "face_outward": 1
-    },
-    "reverie_dreams:ring_view": {
-      "count": 16,
-      "spread": -1,
-      "radius": 1,
-      "layers": -1,
-      "spacing": -1,
-      "forward": -1,
-      "face_outward": -1
-    },
-    "reverie_dreams:ring_horizontal": {
-      "count": 16,
-      "spread": -1,
-      "radius": 1.5,
-      "layers": -1,
-      "spacing": -1,
-      "forward": -1,
-      "face_outward": 1
-    }
-  },
   "tableSlots": [
     "dye",
     "core",
@@ -114,28 +13,6 @@
     "point",
     "material"
   ],
-  "strength": {
-    "speedIncrement": 0.25,
-    "speedInclusiveMax": 2.5,
-    "countIncrement": 1,
-    "countExclusiveMax": 3,
-    "damageIncrement": 0.25,
-    "damageExclusiveMax": 5.5,
-    "templateCopiesOnly": [
-      "templateId",
-      "trajectory_config"
-    ]
-  },
-  "templateLoot": {
-    "chance": 0.4,
-    "tables": [
-      "minecraft:chests/abandoned_mineshaft",
-      "minecraft:chests/village/village_weaponsmith",
-      "minecraft:chests/end_city_treasure"
-    ],
-    "allTemplateWeights": 6,
-    "rolls": 1
-  },
   "monsterPowerPointLoot": {
     "jointChance": 0.45,
     "independentAmounts": [
@@ -150,11 +27,11 @@
   },
   "sourceIdentity": {
     "registeredItems": 6,
-    "componentVariants": 11,
+    "componentVariants": 16,
     "extraCeVariantItems": 0,
     "tableSourceRecipes": 432,
     "drawingSourceRecipes": 27,
-    "nativeDyeAdapters": 203
+    "nativeDyeAdapters": 27
   },
   "sourceFiles": [
     "common/src/main/java/cc/thonly/reverie_dreams/gui/block/DanmakuCraftingTableGui.java",
@@ -162,7 +39,10 @@
     "common/src/main/java/cc/thonly/reverie_dreams/gui/item/DanmakuShapeEditGui.java",
     "common/src/main/java/cc/thonly/reverie_dreams/recipe/type/DanmakuRecipeType.java",
     "common/src/main/java/cc/thonly/reverie_dreams/recipe/type/StrengthTableRecipeType.java",
-    "common/src/main/java/cc/thonly/reverie_dreams/loot/RDLootModifies.java"
+    "common/src/main/java/cc/thonly/reverie_dreams/loot/RDLootModifies.java",
+    "common/src/main/java/cc/thonly/reverie_dreams/component/DanmakuUpgrades.java",
+    "common/src/main/java/cc/thonly/reverie_dreams/recipe/type/DanmakuStrengthening.java",
+    "common/src/main/java/cc/thonly/reverie_dreams/data/danmaku/trajectory/PlayerTrajectoryType.java"
   ],
   "excluded": [
     "laser and big_laser",

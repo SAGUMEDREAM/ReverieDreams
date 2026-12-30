@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.mixin.world;
 
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoBoundary;
+import cc.thonly.reverie_dreams.world.netherworld.NetherworldGateProtection;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.MoonbowMarket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -87,6 +89,7 @@ public abstract class PistonBoundaryMixin {
 
     @Unique
     private static boolean reverie_dream$isOutside(ServerLevel level, BlockPos pos) {
-        return GensokyoBoundary.isOutsideMap(level, pos);
+        return GensokyoBoundary.isOutsideMap(level, pos) || NetherworldGateProtection.blockedPlacement(level, pos)
+                || MoonbowMarket.blockedPlacement(level, pos);
     }
 }

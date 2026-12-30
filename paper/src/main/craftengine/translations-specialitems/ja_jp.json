@@ -4,6 +4,7 @@
   "item.reverie_dreams.crossing_chisel": "壁穿しの鑿",
   "item.reverie_dreams.time_stop_clock": "時を止める時計",
   "item.reverie_dreams.papilio_pattern_fan": "鳳蝶の紋様が施された扇子",
+  "item.reverie_dreams.papilio_pattern_fan.description.0": "七色の蝶弾が扇状に広がり、照準の位置で合流する。視認できる敵への照準補助あり。射程32ブロック、クールダウン3秒。",
   "item.reverie_dreams.maple_leaf_fan": "楓の団扇",
   "item.reverie_dreams.hakuroken": "白楼剣",
   "item.reverie_dreams.rokanken": "楼観剣",

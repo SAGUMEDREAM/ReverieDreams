@@ -57,8 +57,8 @@ public final class RuleMigration extends SavedData {
                 && map.has(MAX_NPC_UPGRADED_HEALTH.value()) && map.has(NPC_AUTO_LOGISTICS.value())
                 && map.has(NPC_CLAIM_EMPTY_CHESTS.value()));
         if (legacy) {
-            map.set(DO_GHOST.value(), map.get(DO_GHOST.value()) && old.enableGhostSpawn);
-            imported.add(DO_GHOST.value().getIdentifier().toString());
+            // map.set(DO_GHOST.value(), map.get(DO_GHOST.value()) && old.enableGhostSpawn);
+            // imported.add(DO_GHOST.value().getIdentifier().toString());
             supply(map, DO_FAIRY_SPAWNING, old.enableYouseiSpawn);
             supply(map, DO_AQUATIC_SPAWNING, old.enableAquaticSpawn);
             supply(map, DO_GENSOKYO_NPCS, old.enableGensokyoNpcs);

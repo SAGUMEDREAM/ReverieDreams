@@ -1,0 +1,697 @@
+# CE bindings from sync_building_states.py. Models belong to the Mod.
+templates:
+  reverie_dreams:block_state/door:
+    properties:
+      facing:
+        type: horizontal_direction
+      half:
+        type: double_block_half
+      hinge:
+        type: hinge
+      open:
+        type: boolean
+        default: false
+      powered:
+        type: boolean
+        default: false
+    appearances:
+      facing=east,half=lower,hinge=left,open=false:
+        state: ${door_base_block}[facing=east,half=lower,hinge=left,open=false,powered=true]
+        model:
+          path: ${door_model}_bottom_left
+      facing=east,half=lower,hinge=left,open=true:
+        state: ${door_base_block}[facing=east,half=lower,hinge=left,open=true,powered=true]
+        model:
+          path: ${door_model}_bottom_left_open
+          y: 90
+      facing=east,half=lower,hinge=right,open=false:
+        state: ${door_base_block}[facing=east,half=lower,hinge=right,open=false,powered=true]
+        model:
+          path: ${door_model}_bottom_right
+      facing=east,half=lower,hinge=right,open=true:
+        state: ${door_base_block}[facing=east,half=lower,hinge=right,open=true,powered=true]
+        model:
+          path: ${door_model}_bottom_right_open
+          y: 270
+      facing=east,half=upper,hinge=left,open=false:
+        state: ${door_base_block}[facing=east,half=upper,hinge=left,open=false,powered=true]
+        model:
+          path: ${door_model}_top_left
+      facing=east,half=upper,hinge=left,open=true:
+        state: ${door_base_block}[facing=east,half=upper,hinge=left,open=true,powered=true]
+        model:
+          path: ${door_model}_top_left_open
+          y: 90
+      facing=east,half=upper,hinge=right,open=false:
+        state: ${door_base_block}[facing=east,half=upper,hinge=right,open=false,powered=true]
+        model:
+          path: ${door_model}_top_right
+      facing=east,half=upper,hinge=right,open=true:
+        state: ${door_base_block}[facing=east,half=upper,hinge=right,open=true,powered=true]
+        model:
+          path: ${door_model}_top_right_open
+          y: 270
+      facing=north,half=lower,hinge=left,open=false:
+        state: ${door_base_block}[facing=north,half=lower,hinge=left,open=false,powered=true]
+        model:
+          path: ${door_model}_bottom_left
+          y: 270
+      facing=north,half=lower,hinge=left,open=true:
+        state: ${door_base_block}[facing=north,half=lower,hinge=left,open=true,powered=true]
+        model:
+          path: ${door_model}_bottom_left_open
+      facing=north,half=lower,hinge=right,open=false:
+        state: ${door_base_block}[facing=north,half=lower,hinge=right,open=false,powered=true]
+        model:
+          path: ${door_model}_bottom_right
+          y: 270
+      facing=north,half=lower,hinge=right,open=true:
+        state: ${door_base_block}[facing=north,half=lower,hinge=right,open=true,powered=true]
+        model:
+          path: ${door_model}_bottom_right_open
+          y: 180
+      facing=north,half=upper,hinge=left,open=false:
+        state: ${door_base_block}[facing=north,half=upper,hinge=left,open=false,powered=true]
+        model:
+          path: ${door_model}_top_left
+          y: 270
+      facing=north,half=upper,hinge=left,open=true:
+        state: ${door_base_block}[facing=north,half=upper,hinge=left,open=true,powered=true]
+        model:
+          path: ${door_model}_top_left_open
+      facing=north,half=upper,hinge=right,open=false:
+        state: ${door_base_block}[facing=north,half=upper,hinge=right,open=false,powered=true]
+        model:
+          path: ${door_model}_top_right
+          y: 270
+      facing=north,half=upper,hinge=right,open=true:
+        state: ${door_base_block}[facing=north,half=upper,hinge=right,open=true,powered=true]
+        model:
+          path: ${door_model}_top_right_open
+          y: 180
+      facing=south,half=lower,hinge=left,open=false:
+        state: ${door_base_block}[facing=south,half=lower,hinge=left,open=false,powered=true]
+        model:
+          path: ${door_model}_bottom_left
+          y: 90
+      facing=south,half=lower,hinge=left,open=true:
+        state: ${door_base_block}[facing=south,half=lower,hinge=left,open=true,powered=true]
+        model:
+          path: ${door_model}_bottom_left_open
+          y: 180
+      facing=south,half=lower,hinge=right,open=false:
+        state: ${door_base_block}[facing=south,half=lower,hinge=right,open=false,powered=true]
+        model:
+          path: ${door_model}_bottom_right
+          y: 90
+      facing=south,half=lower,hinge=right,open=true:
+        state: ${door_base_block}[facing=south,half=lower,hinge=right,open=true,powered=true]
+        model:
+          path: ${door_model}_bottom_right_open
+      facing=south,half=upper,hinge=left,open=false:
+        state: ${door_base_block}[facing=south,half=upper,hinge=left,open=false,powered=true]
+        model:
+          path: ${door_model}_top_left
+          y: 90
+      facing=south,half=upper,hinge=left,open=true:
+        state: ${door_base_block}[facing=south,half=upper,hinge=left,open=true,powered=true]
+        model:
+          path: ${door_model}_top_left_open
+          y: 180
+      facing=south,half=upper,hinge=right,open=false:
+        state: ${door_base_block}[facing=south,half=upper,hinge=right,open=false,powered=true]
+        model:
+          path: ${door_model}_top_right
+          y: 90
+      facing=south,half=upper,hinge=right,open=true:
+        state: ${door_base_block}[facing=south,half=upper,hinge=right,open=true,powered=true]
+        model:
+          path: ${door_model}_top_right_open
+      facing=west,half=lower,hinge=left,open=false:
+        state: ${door_base_block}[facing=west,half=lower,hinge=left,open=false,powered=true]
+        model:
+          path: ${door_model}_bottom_left
+          y: 180
+      facing=west,half=lower,hinge=left,open=true:
+        state: ${door_base_block}[facing=west,half=lower,hinge=left,open=true,powered=true]
+        model:
+          path: ${door_model}_bottom_left_open
+          y: 270
+      facing=west,half=lower,hinge=right,open=false:
+        state: ${door_base_block}[facing=west,half=lower,hinge=right,open=false,powered=true]
+        model:
+          path: ${door_model}_bottom_right
+          y: 180
+      facing=west,half=lower,hinge=right,open=true:
+        state: ${door_base_block}[facing=west,half=lower,hinge=right,open=true,powered=true]
+        model:
+          path: ${door_model}_bottom_right_open
+          y: 90
+      facing=west,half=upper,hinge=left,open=false:
+        state: ${door_base_block}[facing=west,half=upper,hinge=left,open=false,powered=true]
+        model:
+          path: ${door_model}_top_left
+          y: 180
+      facing=west,half=upper,hinge=left,open=true:
+        state: ${door_base_block}[facing=west,half=upper,hinge=left,open=true,powered=true]
+        model:
+          path: ${door_model}_top_left_open
+          y: 270
+      facing=west,half=upper,hinge=right,open=false:
+        state: ${door_base_block}[facing=west,half=upper,hinge=right,open=false,powered=true]
+        model:
+          path: ${door_model}_top_right
+          y: 180
+      facing=west,half=upper,hinge=right,open=true:
+        state: ${door_base_block}[facing=west,half=upper,hinge=right,open=true,powered=true]
+        model:
+          path: ${door_model}_top_right_open
+          y: 90
+    variants:
+      facing=east,half=lower,hinge=left,open=false:
+        appearance: facing=east,half=lower,hinge=left,open=false
+      facing=east,half=lower,hinge=left,open=true:
+        appearance: facing=east,half=lower,hinge=left,open=true
+      facing=east,half=lower,hinge=right,open=false:
+        appearance: facing=east,half=lower,hinge=right,open=false
+      facing=east,half=lower,hinge=right,open=true:
+        appearance: facing=east,half=lower,hinge=right,open=true
+      facing=east,half=upper,hinge=left,open=false:
+        appearance: facing=east,half=upper,hinge=left,open=false
+      facing=east,half=upper,hinge=left,open=true:
+        appearance: facing=east,half=upper,hinge=left,open=true
+      facing=east,half=upper,hinge=right,open=false:
+        appearance: facing=east,half=upper,hinge=right,open=false
+      facing=east,half=upper,hinge=right,open=true:
+        appearance: facing=east,half=upper,hinge=right,open=true
+      facing=north,half=lower,hinge=left,open=false:
+        appearance: facing=north,half=lower,hinge=left,open=false
+      facing=north,half=lower,hinge=left,open=true:
+        appearance: facing=north,half=lower,hinge=left,open=true
+      facing=north,half=lower,hinge=right,open=false:
+        appearance: facing=north,half=lower,hinge=right,open=false
+      facing=north,half=lower,hinge=right,open=true:
+        appearance: facing=north,half=lower,hinge=right,open=true
+      facing=north,half=upper,hinge=left,open=false:
+        appearance: facing=north,half=upper,hinge=left,open=false
+      facing=north,half=upper,hinge=left,open=true:
+        appearance: facing=north,half=upper,hinge=left,open=true
+      facing=north,half=upper,hinge=right,open=false:
+        appearance: facing=north,half=upper,hinge=right,open=false
+      facing=north,half=upper,hinge=right,open=true:
+        appearance: facing=north,half=upper,hinge=right,open=true
+      facing=south,half=lower,hinge=left,open=false:
+        appearance: facing=south,half=lower,hinge=left,open=false
+      facing=south,half=lower,hinge=left,open=true:
+        appearance: facing=south,half=lower,hinge=left,open=true
+      facing=south,half=lower,hinge=right,open=false:
+        appearance: facing=south,half=lower,hinge=right,open=false
+      facing=south,half=lower,hinge=right,open=true:
+        appearance: facing=south,half=lower,hinge=right,open=true
+      facing=south,half=upper,hinge=left,open=false:
+        appearance: facing=south,half=upper,hinge=left,open=false
+      facing=south,half=upper,hinge=left,open=true:
+        appearance: facing=south,half=upper,hinge=left,open=true
+      facing=south,half=upper,hinge=right,open=false:
+        appearance: facing=south,half=upper,hinge=right,open=false
+      facing=south,half=upper,hinge=right,open=true:
+        appearance: facing=south,half=upper,hinge=right,open=true
+      facing=west,half=lower,hinge=left,open=false:
+        appearance: facing=west,half=lower,hinge=left,open=false
+      facing=west,half=lower,hinge=left,open=true:
+        appearance: facing=west,half=lower,hinge=left,open=true
+      facing=west,half=lower,hinge=right,open=false:
+        appearance: facing=west,half=lower,hinge=right,open=false
+      facing=west,half=lower,hinge=right,open=true:
+        appearance: facing=west,half=lower,hinge=right,open=true
+      facing=west,half=upper,hinge=left,open=false:
+        appearance: facing=west,half=upper,hinge=left,open=false
+      facing=west,half=upper,hinge=left,open=true:
+        appearance: facing=west,half=upper,hinge=left,open=true
+      facing=west,half=upper,hinge=right,open=false:
+        appearance: facing=west,half=upper,hinge=right,open=false
+      facing=west,half=upper,hinge=right,open=true:
+        appearance: facing=west,half=upper,hinge=right,open=true
+  reverie_dreams:block_state/trapdoor:
+    properties:
+      waterlogged:
+        type: boolean
+        default: false
+      open:
+        type: boolean
+        default: false
+      powered:
+        type: boolean
+        default: false
+      facing:
+        type: horizontal_direction
+      half:
+        type: single_block_half
+    appearances:
+      facing=east,half=bottom,open=false,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=east,half=bottom,open=false,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_bottom
+          y: 90
+      facing=east,half=bottom,open=false,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=east,half=bottom,open=false,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_bottom
+          y: 90
+      facing=east,half=bottom,open=true,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=east,half=bottom,open=true,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_open
+          y: 90
+      facing=east,half=bottom,open=true,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=east,half=bottom,open=true,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_open
+          y: 90
+      facing=east,half=top,open=false,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=east,half=top,open=false,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_top
+          y: 90
+      facing=east,half=top,open=false,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=east,half=top,open=false,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_top
+          y: 90
+      facing=east,half=top,open=true,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=east,half=top,open=true,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_open
+          x: 180
+          y: 270
+      facing=east,half=top,open=true,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=east,half=top,open=true,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_open
+          x: 180
+          y: 270
+      facing=north,half=bottom,open=false,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=north,half=bottom,open=false,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_bottom
+      facing=north,half=bottom,open=false,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=north,half=bottom,open=false,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_bottom
+      facing=north,half=bottom,open=true,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=north,half=bottom,open=true,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_open
+      facing=north,half=bottom,open=true,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=north,half=bottom,open=true,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_open
+      facing=north,half=top,open=false,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=north,half=top,open=false,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_top
+      facing=north,half=top,open=false,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=north,half=top,open=false,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_top
+      facing=north,half=top,open=true,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=north,half=top,open=true,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_open
+          x: 180
+          y: 180
+      facing=north,half=top,open=true,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=north,half=top,open=true,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_open
+          x: 180
+          y: 180
+      facing=south,half=bottom,open=false,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=south,half=bottom,open=false,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_bottom
+          y: 180
+      facing=south,half=bottom,open=false,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=south,half=bottom,open=false,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_bottom
+          y: 180
+      facing=south,half=bottom,open=true,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=south,half=bottom,open=true,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_open
+          y: 180
+      facing=south,half=bottom,open=true,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=south,half=bottom,open=true,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_open
+          y: 180
+      facing=south,half=top,open=false,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=south,half=top,open=false,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_top
+          y: 180
+      facing=south,half=top,open=false,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=south,half=top,open=false,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_top
+          y: 180
+      facing=south,half=top,open=true,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=south,half=top,open=true,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_open
+          x: 180
+      facing=south,half=top,open=true,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=south,half=top,open=true,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_open
+          x: 180
+      facing=west,half=bottom,open=false,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=west,half=bottom,open=false,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_bottom
+          y: 270
+      facing=west,half=bottom,open=false,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=west,half=bottom,open=false,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_bottom
+          y: 270
+      facing=west,half=bottom,open=true,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=west,half=bottom,open=true,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_open
+          y: 270
+      facing=west,half=bottom,open=true,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=west,half=bottom,open=true,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_open
+          y: 270
+      facing=west,half=top,open=false,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=west,half=top,open=false,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_top
+          y: 270
+      facing=west,half=top,open=false,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=west,half=top,open=false,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_top
+          y: 270
+      facing=west,half=top,open=true,waterlogged=false:
+        state: ${trapdoor_base_block}[facing=west,half=top,open=true,powered=true,waterlogged=false]
+        model:
+          path: ${trapdoor_model}_open
+          x: 180
+          y: 90
+      facing=west,half=top,open=true,waterlogged=true:
+        state: ${trapdoor_base_block}[facing=west,half=top,open=true,powered=true,waterlogged=true]
+        model:
+          path: ${trapdoor_model}_open
+          x: 180
+          y: 90
+    variants:
+      facing=east,half=bottom,open=false,waterlogged=false:
+        appearance: facing=east,half=bottom,open=false,waterlogged=false
+      facing=east,half=bottom,open=false,waterlogged=true:
+        appearance: facing=east,half=bottom,open=false,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=east,half=bottom,open=true,waterlogged=false:
+        appearance: facing=east,half=bottom,open=true,waterlogged=false
+      facing=east,half=bottom,open=true,waterlogged=true:
+        appearance: facing=east,half=bottom,open=true,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=east,half=top,open=false,waterlogged=false:
+        appearance: facing=east,half=top,open=false,waterlogged=false
+      facing=east,half=top,open=false,waterlogged=true:
+        appearance: facing=east,half=top,open=false,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=east,half=top,open=true,waterlogged=false:
+        appearance: facing=east,half=top,open=true,waterlogged=false
+      facing=east,half=top,open=true,waterlogged=true:
+        appearance: facing=east,half=top,open=true,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=north,half=bottom,open=false,waterlogged=false:
+        appearance: facing=north,half=bottom,open=false,waterlogged=false
+      facing=north,half=bottom,open=false,waterlogged=true:
+        appearance: facing=north,half=bottom,open=false,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=north,half=bottom,open=true,waterlogged=false:
+        appearance: facing=north,half=bottom,open=true,waterlogged=false
+      facing=north,half=bottom,open=true,waterlogged=true:
+        appearance: facing=north,half=bottom,open=true,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=north,half=top,open=false,waterlogged=false:
+        appearance: facing=north,half=top,open=false,waterlogged=false
+      facing=north,half=top,open=false,waterlogged=true:
+        appearance: facing=north,half=top,open=false,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=north,half=top,open=true,waterlogged=false:
+        appearance: facing=north,half=top,open=true,waterlogged=false
+      facing=north,half=top,open=true,waterlogged=true:
+        appearance: facing=north,half=top,open=true,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=south,half=bottom,open=false,waterlogged=false:
+        appearance: facing=south,half=bottom,open=false,waterlogged=false
+      facing=south,half=bottom,open=false,waterlogged=true:
+        appearance: facing=south,half=bottom,open=false,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=south,half=bottom,open=true,waterlogged=false:
+        appearance: facing=south,half=bottom,open=true,waterlogged=false
+      facing=south,half=bottom,open=true,waterlogged=true:
+        appearance: facing=south,half=bottom,open=true,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=south,half=top,open=false,waterlogged=false:
+        appearance: facing=south,half=top,open=false,waterlogged=false
+      facing=south,half=top,open=false,waterlogged=true:
+        appearance: facing=south,half=top,open=false,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=south,half=top,open=true,waterlogged=false:
+        appearance: facing=south,half=top,open=true,waterlogged=false
+      facing=south,half=top,open=true,waterlogged=true:
+        appearance: facing=south,half=top,open=true,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=west,half=bottom,open=false,waterlogged=false:
+        appearance: facing=west,half=bottom,open=false,waterlogged=false
+      facing=west,half=bottom,open=false,waterlogged=true:
+        appearance: facing=west,half=bottom,open=false,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=west,half=bottom,open=true,waterlogged=false:
+        appearance: facing=west,half=bottom,open=true,waterlogged=false
+      facing=west,half=bottom,open=true,waterlogged=true:
+        appearance: facing=west,half=bottom,open=true,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=west,half=top,open=false,waterlogged=false:
+        appearance: facing=west,half=top,open=false,waterlogged=false
+      facing=west,half=top,open=false,waterlogged=true:
+        appearance: facing=west,half=top,open=false,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+      facing=west,half=top,open=true,waterlogged=false:
+        appearance: facing=west,half=top,open=true,waterlogged=false
+      facing=west,half=top,open=true,waterlogged=true:
+        appearance: facing=west,half=top,open=true,waterlogged=true
+        settings:
+          fluid_state: water
+          resistance: 1200.0
+          burnable: false
+  reverie_dreams:block_state/fence_gate:
+    properties:
+      facing:
+        type: horizontal_direction
+      in_wall:
+        type: boolean
+        default: false
+      open:
+        type: boolean
+        default: false
+      powered:
+        type: boolean
+        default: false
+    appearances:
+      facing=east,in_wall=false,open=false:
+        state: ${fence_gate_base_block}[facing=east,in_wall=false,open=false,powered=true]
+        model:
+          path: ${fence_gate_model}
+          uvlock: true
+          y: 270
+      facing=east,in_wall=false,open=true:
+        state: ${fence_gate_base_block}[facing=east,in_wall=false,open=true,powered=true]
+        model:
+          path: ${fence_gate_model}_open
+          uvlock: true
+          y: 270
+      facing=east,in_wall=true,open=false:
+        state: ${fence_gate_base_block}[facing=east,in_wall=true,open=false,powered=true]
+        model:
+          path: ${fence_gate_model}_wall
+          uvlock: true
+          y: 270
+      facing=east,in_wall=true,open=true:
+        state: ${fence_gate_base_block}[facing=east,in_wall=true,open=true,powered=true]
+        model:
+          path: ${fence_gate_model}_wall_open
+          uvlock: true
+          y: 270
+      facing=north,in_wall=false,open=false:
+        state: ${fence_gate_base_block}[facing=north,in_wall=false,open=false,powered=true]
+        model:
+          path: ${fence_gate_model}
+          uvlock: true
+          y: 180
+      facing=north,in_wall=false,open=true:
+        state: ${fence_gate_base_block}[facing=north,in_wall=false,open=true,powered=true]
+        model:
+          path: ${fence_gate_model}_open
+          uvlock: true
+          y: 180
+      facing=north,in_wall=true,open=false:
+        state: ${fence_gate_base_block}[facing=north,in_wall=true,open=false,powered=true]
+        model:
+          path: ${fence_gate_model}_wall
+          uvlock: true
+          y: 180
+      facing=north,in_wall=true,open=true:
+        state: ${fence_gate_base_block}[facing=north,in_wall=true,open=true,powered=true]
+        model:
+          path: ${fence_gate_model}_wall_open
+          uvlock: true
+          y: 180
+      facing=south,in_wall=false,open=false:
+        state: ${fence_gate_base_block}[facing=south,in_wall=false,open=false,powered=true]
+        model:
+          path: ${fence_gate_model}
+          uvlock: true
+      facing=south,in_wall=false,open=true:
+        state: ${fence_gate_base_block}[facing=south,in_wall=false,open=true,powered=true]
+        model:
+          path: ${fence_gate_model}_open
+          uvlock: true
+      facing=south,in_wall=true,open=false:
+        state: ${fence_gate_base_block}[facing=south,in_wall=true,open=false,powered=true]
+        model:
+          path: ${fence_gate_model}_wall
+          uvlock: true
+      facing=south,in_wall=true,open=true:
+        state: ${fence_gate_base_block}[facing=south,in_wall=true,open=true,powered=true]
+        model:
+          path: ${fence_gate_model}_wall_open
+          uvlock: true
+      facing=west,in_wall=false,open=false:
+        state: ${fence_gate_base_block}[facing=west,in_wall=false,open=false,powered=true]
+        model:
+          path: ${fence_gate_model}
+          uvlock: true
+          y: 90
+      facing=west,in_wall=false,open=true:
+        state: ${fence_gate_base_block}[facing=west,in_wall=false,open=true,powered=true]
+        model:
+          path: ${fence_gate_model}_open
+          uvlock: true
+          y: 90
+      facing=west,in_wall=true,open=false:
+        state: ${fence_gate_base_block}[facing=west,in_wall=true,open=false,powered=true]
+        model:
+          path: ${fence_gate_model}_wall
+          uvlock: true
+          y: 90
+      facing=west,in_wall=true,open=true:
+        state: ${fence_gate_base_block}[facing=west,in_wall=true,open=true,powered=true]
+        model:
+          path: ${fence_gate_model}_wall_open
+          uvlock: true
+          y: 90
+    variants:
+      facing=east,in_wall=false,open=false:
+        appearance: facing=east,in_wall=false,open=false
+      facing=east,in_wall=false,open=true:
+        appearance: facing=east,in_wall=false,open=true
+      facing=east,in_wall=true,open=false:
+        appearance: facing=east,in_wall=true,open=false
+      facing=east,in_wall=true,open=true:
+        appearance: facing=east,in_wall=true,open=true
+      facing=north,in_wall=false,open=false:
+        appearance: facing=north,in_wall=false,open=false
+      facing=north,in_wall=false,open=true:
+        appearance: facing=north,in_wall=false,open=true
+      facing=north,in_wall=true,open=false:
+        appearance: facing=north,in_wall=true,open=false
+      facing=north,in_wall=true,open=true:
+        appearance: facing=north,in_wall=true,open=true
+      facing=south,in_wall=false,open=false:
+        appearance: facing=south,in_wall=false,open=false
+      facing=south,in_wall=false,open=true:
+        appearance: facing=south,in_wall=false,open=true
+      facing=south,in_wall=true,open=false:
+        appearance: facing=south,in_wall=true,open=false
+      facing=south,in_wall=true,open=true:
+        appearance: facing=south,in_wall=true,open=true
+      facing=west,in_wall=false,open=false:
+        appearance: facing=west,in_wall=false,open=false
+      facing=west,in_wall=false,open=true:
+        appearance: facing=west,in_wall=false,open=true
+      facing=west,in_wall=true,open=false:
+        appearance: facing=west,in_wall=true,open=false
+      facing=west,in_wall=true,open=true:
+        appearance: facing=west,in_wall=true,open=true
+  reverie_dreams:block_state/pressure_plate:
+    properties:
+      powered:
+        type: boolean
+        default: false
+    appearances:
+      powered=false:
+        auto_state: pressure_plate
+        model:
+          path: ${pressure_plate_model}
+      powered=true:
+        auto_state: pressure_plate
+        model:
+          path: ${pressure_plate_model}_down
+    variants:
+      powered=false:
+        appearance: powered=false
+      powered=true:
+        appearance: powered=true

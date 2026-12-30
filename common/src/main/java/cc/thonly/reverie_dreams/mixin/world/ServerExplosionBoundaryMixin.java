@@ -4,6 +4,8 @@ import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoBoundary;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaProtection;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.MoonbowMarket;
+import cc.thonly.reverie_dreams.world.netherworld.NetherworldGateProtection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.ServerExplosion;
@@ -43,7 +45,9 @@ public abstract class ServerExplosionBoundaryMixin {
         List<BlockPos> kept = new ArrayList<>(positions.size());
         boolean removed = false;
         for (BlockPos pos : positions) {
-            if (GensokyoBoundary.isOutsideMap(explosion.level(), pos)) {
+            if (GensokyoBoundary.isOutsideMap(explosion.level(), pos)
+                    || MoonbowMarket.protectedBlock(explosion.level(), pos)
+                    || NetherworldGateProtection.protectedBlock(explosion.level(), pos)) {
                 removed = true;
             } else {
                 kept.add(pos);

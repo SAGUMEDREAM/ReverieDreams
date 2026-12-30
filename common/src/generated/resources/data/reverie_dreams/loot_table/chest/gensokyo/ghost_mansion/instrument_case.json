@@ -1,0 +1,47 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "reverie_dreams:trumpet",
+          "weight": 97
+        },
+        {
+          "type": "minecraft:item",
+          "name": "reverie_dreams:keyboard",
+          "weight": 97
+        },
+        {
+          "type": "minecraft:item",
+          "name": "reverie_dreams:violin",
+          "weight": 6
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 2.0,
+                "min": 1.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "reverie_dreams:power"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

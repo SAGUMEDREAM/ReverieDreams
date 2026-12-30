@@ -1,8 +1,8 @@
 package cc.thonly.reverie_dreams.mixin.entity;
 
 import cc.thonly.reverie_dreams.api.entity.PlayerEntityDataModifier;
-import cc.thonly.reverie_dreams.entity.Ghost;
-import cc.thonly.reverie_dreams.entity.ai.goal.GhostStatusEffectTargetGoal;
+// import cc.thonly.reverie_dreams.entity.Ghost;
+// import cc.thonly.reverie_dreams.entity.ai.goal.GhostStatusEffectTargetGoal;
 import cc.thonly.reverie_dreams.item.WingType;
 import cc.thonly.reverie_dreams.item.weapon.WeaponMaintenance;
 import net.minecraft.world.item.ItemStack;
@@ -53,8 +53,8 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
     private static final long MAX_NON_SLEEPING_TIME = 10 * 60 * 20;
     @Unique
     private long reverie_dreams$nonSleepingTime = 0L;
-    @Unique
-    private long reverie_dreams$nextHauntAttempt;
+    // @Unique
+    // private long reverie_dreams$nextHauntAttempt;
     @Unique
     private WingType reverie_dreams$wingType = WingType.NONE;
     @Unique
@@ -115,18 +115,18 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
         if (this.hasInfiniteMaterials() || this.isSpectator() || !this.isAlive()) {
             return;
         }
-        if (GhostStatusEffectTargetGoal.hasSilverArmor(this)) {
-            this.reverie_dreams$nonSleepingTime = 0;
-            return;
-        }
-        if (this.reverie_dreams$nonSleepingTime < MAX_NON_SLEEPING_TIME) {
-            this.reverie_dreams$nonSleepingTime++;
-        } else if (Ghost.canStartHaunt(level) && level.getGameTime() >= this.reverie_dreams$nextHauntAttempt) {
-            this.reverie_dreams$nextHauntAttempt = level.getGameTime() + 100;
-            if (Ghost.tryHaunt(level, player)) {
-                this.reverie_dreams$nonSleepingTime = 0;
-            }
-        }
+        // if (GhostStatusEffectTargetGoal.hasSilverArmor(this)) {
+            // this.reverie_dreams$nonSleepingTime = 0;
+            // return;
+        // }
+        // if (this.reverie_dreams$nonSleepingTime < MAX_NON_SLEEPING_TIME) {
+            // this.reverie_dreams$nonSleepingTime++;
+        // } else if (Ghost.canStartHaunt(level) && level.getGameTime() >= this.reverie_dreams$nextHauntAttempt) {
+            // this.reverie_dreams$nextHauntAttempt = level.getGameTime() + 100;
+            // if (Ghost.tryHaunt(level, player)) {
+                // this.reverie_dreams$nonSleepingTime = 0;
+            // }
+        // }
     }
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))

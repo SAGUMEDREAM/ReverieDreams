@@ -92,7 +92,7 @@ public final class MoonSignalTowers {
         if (!level.hasChunkAt(pos))
             return null;
         var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(RDBuiltinStructures.SIGNAL_TOWER).value();
-        var start = level.structureManager().getStructureAt(pos, structure);
+        var start = level.structureManager().getStructureWithPieceAt(pos, structure);
         return start.isValid() ? ((long) start.getChunkPos().z() << 32) | (start.getChunkPos().x() & 0xffffffffL) : null;
     }
 
@@ -155,7 +155,9 @@ public final class MoonSignalTowers {
                         common.addTextBody(text("coordinates", text("target." + target.kind()),
                                 target.pos().getX(), target.pos().getZ(), (int) Math.sqrt(MoonSignalScan.horizontalDistanceSquared(session.pos, target.pos()))), 320);
                     if (tower.scannedAt() >= 0)
-                        for (String kind : List.of("institute", "supply", "anomaly")) {
+                        for (var site : cc.thonly.reverie_dreams.world.moon.field.LunarSite.values()) {
+                            String kind = site.signal;
+                            if (kind == null) continue;
                             if (tower.targets().stream().noneMatch(target -> target.kind().equals(kind)))
                                 common.addTextBody(text("not_found", text("target." + kind)), 320);
                         }

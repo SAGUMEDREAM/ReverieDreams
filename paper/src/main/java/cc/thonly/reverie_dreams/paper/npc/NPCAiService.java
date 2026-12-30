@@ -72,6 +72,7 @@ public final class NPCAiService implements Listener {
         boolean attacking, hit; long nextGuard; UUID ownerThreat;
         boolean requireSmoke=true;String honeyProduct="auto";
         NPCStorageSettings storageSettings=NPCStorageSettings.defaults();
+        NPCMeals meals;
         State(UUID id, NPCWorkSite site) { this.id = id; this.site = site; }
     }
     record Resource(UUID world, int x, int y, int z) { }
@@ -90,6 +91,7 @@ public final class NPCAiService implements Listener {
     final NPCStorageWork storage;
     final NPCHusbandry husbandry=new NPCHusbandry(this);
     private boolean enabled;
+    private org.bukkit.scheduler.BukkitTask nutritionTicker;
     public NPCAiService(JavaPlugin plugin, NPCService service, Consumer<UUID> refresh) {
         this.plugin = plugin; this.service = service; this.refresh = refresh;storage=new NPCStorageWork(plugin,this);
         settingsKey = new NamespacedKey(plugin, "npc/work_settings"); actionsKey = new NamespacedKey(plugin, "npc/work_actions");
@@ -102,12 +104,23 @@ public final class NPCAiService implements Listener {
     public void enable() {
         thread(); if (enabled) throw new IllegalStateException("NPC AI already enabled"); enabled = true;
         service.setGoalInstaller(this::install); service.setTargetPermission(this::mayAttack); service.setArchiveDataHandler(this::copyArchiveData);
+        service.setInventoryChanged(wolf -> {
+            var state = states.get(wolf.getUniqueId());
+            if (state != null && state.meals != null) state.meals.inventoryChanged();
+            refresh(wolf);
+        });
         Bukkit.getPluginManager().registerEvents(this, plugin);
         armorWear=new NPCArmorWearBridge(this);Bukkit.getPluginManager().registerEvents(armorWear,plugin);
         for (var id : service.loadedIds()) install(service.carrier(id));
+        nutritionTicker = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            for (var state : List.copyOf(states.values())) if (state.meals != null) state.meals.tick();
+        }, 1, 1);
     }
     public void disable() {
         thread(); enabled = false; service.setGoalInstaller(null); service.setTargetPermission((wolf, target) -> false); service.setArchiveDataHandler(null);
+        service.setInventoryChanged(null);
+        if (nutritionTicker != null) nutritionTicker.cancel();
+        for (var state : states.values()) if (state.meals != null) state.meals.disable();
         for (var id : List.copyOf(states.keySet())) if (Bukkit.getEntity(id) instanceof Wolf wolf) {
             var goals = Bukkit.getMobGoals(); goals.removeGoal(wolf, farmKey); goals.removeGoal(wolf, combatKey); goals.removeGoal(wolf, guardKey);goals.removeGoal(wolf,husbandryKey);goals.removeGoal(wolf,collectKey);goals.removeGoal(wolf,storageKey);
             restoreTools(wolf);storage.forget(wolf);wolf.setTarget(null); wolf.getPathfinder().stopPathfinding();
@@ -117,11 +130,22 @@ public final class NPCAiService implements Listener {
     }
     static void thread() { if (!Bukkit.isPrimaryThread()) throw new IllegalStateException("NPC AI requires Paper server thread"); }
     private void install(Wolf wolf) {
+        var state = state(wolf);
+        if (state.meals != null) state.meals.disable();
         tools(wolf).restore(); state(wolf); var goals = Bukkit.getMobGoals(); goals.removeGoal(wolf, farmKey); goals.removeGoal(wolf, combatKey); goals.removeGoal(wolf, guardKey);goals.removeGoal(wolf,husbandryKey);goals.removeGoal(wolf,collectKey);goals.removeGoal(wolf,storageKey);
         goals.addGoal(wolf, 4, new NPCCombatGoal(this, wolf)); goals.addGoal(wolf, 6, new NPCFarmGoal(this, wolf));
         goals.addGoal(wolf, 6, new NPCGuardGoal(this, wolf));
         goals.addGoal(wolf,5,new NPCWorkCollectGoal(this,wolf));goals.addGoal(wolf,6,new NPCHusbandryGoal(this,wolf));goals.addGoal(wolf,6,new NPCStorageGoal(this,wolf));
+        state.meals = new NPCMeals(this, wolf);
+        state.meals.enable();
     }
+
+    public NPCNutrition.Snapshot inspectNutrition(UUID npc) {
+        thread();
+        return NPCMeals.saved(service.carrier(npc));
+    }
+
+    void refresh(Wolf wolf) { refresh.accept(wolf.getUniqueId()); }
     State state(Wolf wolf) {
         return states.computeIfAbsent(wolf.getUniqueId(), id -> {
             var loc = wolf.getLocation(); var state = new State(id, new NPCWorkSite(wolf.getWorld().getUID(), loc.getBlockX(), (int) Math.round(loc.getY()), loc.getBlockZ(), 8, 8));
@@ -146,6 +170,7 @@ public final class NPCAiService implements Listener {
         wolf.getPersistentDataContainer().set(actionsKey, PersistentDataType.LONG, state.actions);
     }
     private void copyArchiveData(PersistentDataContainer source, PersistentDataContainer target) {
+        NPCMeals.copy(source, target);
         var settings = source.get(settingsKey, PersistentDataType.STRING); if (settings != null) target.set(settingsKey, PersistentDataType.STRING, settings);
         var actions = source.get(actionsKey, PersistentDataType.LONG); if (actions != null) target.set(actionsKey, PersistentDataType.LONG, actions);
         var slot=source.get(toolSlotKey,PersistentDataType.INTEGER);var stacks=source.get(toolDataKey,PersistentDataType.BYTE_ARRAY);if(slot!=null&&stacks!=null){target.set(toolSlotKey,PersistentDataType.INTEGER,slot);target.set(toolDataKey,PersistentDataType.BYTE_ARRAY,stacks);}
@@ -191,7 +216,7 @@ public final class NPCAiService implements Listener {
     }
     void action(Wolf wolf) { var state = state(wolf); state.actions++; state.status = "ready"; persist(wolf); refresh.accept(wolf.getUniqueId()); }
     ItemStack[] inventory(Wolf wolf) { return service.runtimeInventory(wolf); }
-    void inventory(Wolf wolf, ItemStack[] items) { service.storeRuntimeInventory(wolf, items); refresh.accept(wolf.getUniqueId()); }
+    void inventory(Wolf wolf, ItemStack[] items) { service.storeRuntimeInventory(wolf, items); }
     NPCWorkToolLease tools(Wolf wolf) { return tools.computeIfAbsent(wolf.getUniqueId(),id->new NPCWorkToolLease(this,wolf)); }
     void syncNativeEquipment(Wolf wolf) {
         var items=inventory(wolf);var equipment=wolf.getEquipment();
@@ -360,7 +385,10 @@ public final class NPCAiService implements Listener {
         if(player.getUniqueId().equals(service.ownerId(wolf))) {event.setCancelled(true);wolf.setTarget(null);wolf.getPathfinder().stopPathfinding();}
     }
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void damage(EntityDamageByEntityEvent event) {
-        if(event.getFinalDamage()<=0)return; var attacker=source(event.getDamager()); if(attacker==null)return;
+        if (event.getFinalDamage() <= 0) return;
+        var attacker = event.getDamageSource().getCausingEntity() instanceof LivingEntity owner
+                ? owner : source(event.getDamager());
+        if (attacker == null) return;
         if(event.getDamager() instanceof Wolf wolf && states.containsKey(wolf.getUniqueId()) && state(wolf).attacking) state(wolf).hit=true;
         if(event.getEntity() instanceof Wolf wolf && states.containsKey(wolf.getUniqueId()) && mayAttack(wolf,attacker)) wolf.setTarget(canonical(attacker));
         if(event.getEntity() instanceof Player owner) for(var id:List.copyOf(states.keySet())) if(Bukkit.getEntity(id) instanceof Wolf wolf&&owner.getUniqueId().equals(service.ownerId(wolf))) {
@@ -368,6 +396,31 @@ public final class NPCAiService implements Listener {
         }
         if(attacker instanceof Player owner && event.getEntity() instanceof LivingEntity target) for(var id:List.copyOf(states.keySet())) if(Bukkit.getEntity(id) instanceof Wolf wolf&&owner.getUniqueId().equals(service.ownerId(wolf))&&mayAttack(wolf,target))wolf.setTarget(canonical(target));
     }
-    @EventHandler(priority=EventPriority.LOWEST) public void unload(EntitiesUnloadEvent event) { for(var entity:event.getEntities()) if(entity instanceof Wolf wolf&&states.containsKey(wolf.getUniqueId())) {restoreTools(wolf);states.remove(wolf.getUniqueId());tools.remove(wolf.getUniqueId());storage.forget(wolf);release(wolf);} }
-    @EventHandler(priority=EventPriority.MONITOR)public void died(EntityDeathEvent event){if(event.getEntity() instanceof Wolf wolf&&states.remove(wolf.getUniqueId())!=null){tools.remove(wolf.getUniqueId());storage.forget(wolf);release(wolf);}}
+    private void forget(Wolf wolf) {
+        var old = states.remove(wolf.getUniqueId());
+        if (old == null) return;
+        if (old.meals != null) old.meals.disable();
+        tools.remove(wolf.getUniqueId());
+        storage.forget(wolf);
+        release(wolf);
+    }
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void unload(EntitiesUnloadEvent event) {
+        for (var entity : event.getEntities()) if (entity instanceof Wolf wolf && states.containsKey(wolf.getUniqueId())) {
+            restoreTools(wolf);
+            forget(wolf);
+        }
+    }
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void died(EntityDeathEvent event) {
+        if (event.getEntity() instanceof Wolf wolf) forget(wolf);
+    }
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void removed(org.bukkit.event.entity.EntityRemoveEvent event) {
+        if (!(event.getEntity() instanceof Wolf wolf)) return;
+        switch (event.getCause()) {
+            case PLUGIN, DISCARD, DESPAWN, OUT_OF_WORLD, TRANSFORMATION -> forget(wolf);
+            default -> { }
+        }
+    }
 }

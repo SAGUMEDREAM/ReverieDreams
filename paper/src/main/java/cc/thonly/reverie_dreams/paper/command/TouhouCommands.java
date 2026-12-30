@@ -1,5 +1,8 @@
 package cc.thonly.reverie_dreams.paper.command;
 
+import cc.thonly.reverie_dreams.paper.ReverieDreamsPlugin;
+import cc.thonly.reverie_dreams.paper.danmaku.DanmakuModule;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.kyori.adventure.text.Component;
@@ -27,7 +30,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import org.bukkit.command.CommandSender;
 
 /** Paper command entry and read-only browser for the currently registered native recipes. */
 @SuppressWarnings("UnstableApiUsage")
@@ -38,12 +40,27 @@ public final class TouhouCommands implements Listener {
         Bukkit.getPluginManager().registerEvents(this, plugin);
         plugin.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
                 event.registrar().register(Commands.literal("touhou")
-                        .executes(context -> help(context.getSource().getSender()))
-                        .then(Commands.literal("help").executes(context -> help(context.getSource().getSender())))
+                        .executes(context -> help(context.getSource()))
+                        .then(Commands.literal("help").executes(context -> help(context.getSource())))
                         .then(Commands.literal("about").executes(context -> {
                             context.getSource().getSender().sendMessage(Component.text("ReverieDreams — Paper + CraftEngine " + plugin.getPluginMeta().getVersion(), NamedTextColor.AQUA));
                             return 1;
                         }))
+                        .then(DanmakuModule.service().controls().command())
+                        .then(PatternCommand.command())
+                        .then(Commands.literal("wardrobe").executes(context -> {
+                            if (context.getSource().getSender() instanceof Player player)
+                                ReverieDreamsPlugin.getMod().getWardrobe().open(player);
+                            else context.getSource().getSender().sendMessage(Component.text("请在游戏中打开饰品栏。"));
+                            return 1;
+                        }))
+                        .then(Commands.literal("skins")
+                                .requires(source -> source.getSender().hasPermission("reverie_dreams.admin.skins"))
+                                .executes(context -> {
+                                    var npc = ReverieDreamsPlugin.getMod().getNPC().service();
+                                    context.getSource().getSender().sendMessage(Component.text("NPC skins " + npc.skinStatus()));
+                                    return 1;
+                                }))
                         .then(Commands.literal("recipe").executes(context -> {
                             if (context.getSource().getSender() instanceof Player player) openList(player, 0);
                             else context.getSource().getSender().sendMessage(Component.text("请在游戏中打开配方浏览器。"));
@@ -58,8 +75,10 @@ public final class TouhouCommands implements Listener {
         HandlerList.unregisterAll(this);
     }
 
-    private int help(CommandSender sender) {
-        sender.sendMessage(Component.text("/touhou help · /touhou about · /touhou recipe", NamedTextColor.AQUA));
+    private int help(CommandSourceStack source) {
+        var sender = source.getSender();
+        sender.sendMessage(Component.text("/touhou help · /touhou about · /touhou recipe · /touhou wardrobe · /touhou combat", NamedTextColor.AQUA));
+        if (PatternCommand.allowed(source)) sender.sendMessage(Component.text("/touhou pattern <id>", NamedTextColor.AQUA));
         return 1;
     }
 

@@ -1,0 +1,23 @@
+{
+  "actors_version": 1,
+  "content_sha256": "0e163561dc213853688f2235f142c0b18a4f1e86da577eec64292bc6265a5efb",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "root",
+      "pos": [
+        12,
+        1,
+        12
+      ]
+    }
+  ],
+  "size": [
+    25,
+    19,
+    25
+  ],
+  "source_sha256": "71b89d3fb71f82b6ae5b0969707b913df0bfc2328b7e19cfba7572170aeb9c4f",
+  "template_sha256": "0e163561dc213853688f2235f142c0b18a4f1e86da577eec64292bc6265a5efb",
+  "version": 1
+}

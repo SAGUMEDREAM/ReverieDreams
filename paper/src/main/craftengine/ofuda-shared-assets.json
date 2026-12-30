@@ -1,0 +1,40 @@
+{
+  "models": [
+    "assets/reverie_dreams/models/block/alarm_ofuda.json",
+    "assets/reverie_dreams/models/block/boundary_statue.json",
+    "assets/reverie_dreams/models/block/guidance_ofuda.json",
+    "assets/reverie_dreams/models/block/ward_ofuda.json",
+    "assets/reverie_dreams/models/item/alarm_ofuda.json",
+    "assets/reverie_dreams/models/item/boundary_ofuda.json",
+    "assets/reverie_dreams/models/item/boundary_statue.json",
+    "assets/reverie_dreams/models/item/exorcism_paper.json",
+    "assets/reverie_dreams/models/item/guidance_ofuda.json",
+    "assets/reverie_dreams/models/item/purifying_ofuda.json",
+    "assets/reverie_dreams/models/item/revealing_ofuda.json",
+    "assets/reverie_dreams/models/item/sealing_ofuda.json",
+    "assets/reverie_dreams/models/item/ward_ofuda.json"
+  ],
+  "textures": [
+    "assets/reverie_dreams/textures/block/alarm_ofuda.png",
+    "assets/reverie_dreams/textures/block/guidance_ofuda.png",
+    "assets/reverie_dreams/textures/block/japanese_shrine/boundary_statue.png",
+    "assets/reverie_dreams/textures/block/ward_ofuda.png",
+    "assets/reverie_dreams/textures/item/alarm_ofuda.png",
+    "assets/reverie_dreams/textures/item/boundary_ofuda.png",
+    "assets/reverie_dreams/textures/item/exorcism_paper.png",
+    "assets/reverie_dreams/textures/item/guidance_ofuda.png",
+    "assets/reverie_dreams/textures/item/purifying_ofuda.png",
+    "assets/reverie_dreams/textures/item/revealing_ofuda.png",
+    "assets/reverie_dreams/textures/item/sealing_ofuda.png",
+    "assets/reverie_dreams/textures/item/ward_ofuda.png"
+  ],
+  "shrine": {
+    "pos": [
+      11360,
+      767,
+      5022
+    ],
+    "rotation": "COUNTERCLOCKWISE_90",
+    "mirror": "NONE"
+  }
+}

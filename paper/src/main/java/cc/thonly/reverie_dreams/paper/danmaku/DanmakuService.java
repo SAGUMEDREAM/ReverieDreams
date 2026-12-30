@@ -1,6 +1,13 @@
 package cc.thonly.reverie_dreams.paper.danmaku;
 
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuType;
+import cc.thonly.reverie_dreams.data.danmaku.stg.runtime.DanmakuDirector;
+import cc.thonly.reverie_dreams.entity.misc.BaseDanmakuEntity;
 import cc.thonly.reverie_dreams.paper.util.Ids;
+import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
+import net.minecraft.resources.Identifier;
+import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.event.world.WorldUnloadEvent;
 
 import cc.thonly.reverie_dreams.paper.ReverieDreamsPlugin;
 import com.google.gson.JsonObject;
@@ -26,7 +33,9 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemBreakEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
@@ -74,10 +83,16 @@ public final class DanmakuService implements Listener {
     private static final NamespacedKey ITEM=new NamespacedKey("reverie_dreams","danmaku_projectile_item");
     private final JavaPlugin plugin;
     private final DanmakuRules rules=new DanmakuRules();
+    private final Map<Identifier, DanmakuType> spellTypes = DanmakuTypes.index(rules);
+    private final PlayerCasts casts = new PlayerCasts(this);
+    private final BoundDanmaku bindings = new BoundDanmaku(this);
     private final Map<UUID,Bullet> bullets=new LinkedHashMap<>();
-    private final Map<UUID,Integer> lastGraze=new LinkedHashMap<>();
+    private final DanmakuCombat combat = new DanmakuCombat(this);
+    private final CombatControls controls = new CombatControls(combat);
+    private final GrazeTracker grazes = new GrazeTracker(combat);
     private final ArrayDeque<Impact> impacts=new ArrayDeque<>();
-    private final DamageType generic,real;
+    private final DamageType generic,real,lunar;
+    private PendingHit pending;
     private BiPredicate<Entity,Entity> friendly=(owner,target)->false;
     private BukkitTask ticker;
 
@@ -86,59 +101,178 @@ public final class DanmakuService implements Listener {
         var registry=RegistryAccess.registryAccess().getRegistry(RegistryKey.DAMAGE_TYPE);
         generic=registry.get(NamespacedKey.fromString(Ids.MOD_ID + ":danmaku_generic"));
         real=registry.get(NamespacedKey.fromString(Ids.MOD_ID + ":danmaku_real"));
-        if(generic==null||real==null) throw new IllegalStateException("Call DanmakuBootstrap.configure from the plugin bootstrap before enabling danmaku");
+        lunar=registry.get(Ids.namespacedKey("lunar_bullet"));
+        if(generic==null||real==null||lunar==null) throw new IllegalStateException("Call DanmakuBootstrap.configure from the plugin bootstrap before enabling danmaku");
     }
     void enable() {
         Bukkit.getPluginManager().registerEvents(this,plugin);
+        Bukkit.getPluginManager().registerEvents(bindings, plugin);
+        Bukkit.getPluginManager().registerEvents(combat, plugin);
+        Bukkit.getPluginManager().registerEvents(controls, plugin);
         for(World world:Bukkit.getWorlds()) for(Entity entity:world.getEntities()) if(entity instanceof ItemDisplay display) restore(display);
         ticker=Bukkit.getScheduler().runTaskTimer(plugin,this::tick,1,1);
     }
     void disable() {
         if(ticker!=null) ticker.cancel();
         HandlerList.unregisterAll(this);
-        for(Bullet bullet:bullets.values()) persist(bullet);
-        bullets.clear();lastGraze.clear();impacts.clear();
+        HandlerList.unregisterAll(bindings);
+        HandlerList.unregisterAll(controls);
+        HandlerList.unregisterAll(combat);
+        combat.clear();
+        casts.clear();
+        DanmakuDirector.cancelAll();
+        for (Bullet bullet : bullets.values()) {
+            if (bullet.flight == null) persist(bullet);
+            else bullet.display.remove();
+        }
+        bullets.clear();grazes.clear();impacts.clear();
     }
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void unloadWorld(WorldUnloadEvent event) {
+        DanmakuDirector.unload(((CraftWorld) event.getWorld()).getHandle());
+    }
+
+    public DanmakuType spellType(Identifier id) { return spellTypes.get(id); }
+
+    public void trackSpell(BaseDanmakuEntity shot, boolean interceptable, int lifetime) {
+        thread();
+        var owner = shot.getOwner();
+        var display = shot.display();
+        var velocity = shot.getDanmakuMotion().velocity();
+        var bullet = new Bullet(display, owner == null ? null : canonical(owner.getBukkitEntity()).getUniqueId(),
+                display.getItemStack(), shot.properties(), new Vector(velocity.x, velocity.y, velocity.z),
+                shot.bulletType().id().toString(), 0, 0);
+        bullet.flight = new SpellFlight(shot, lifetime);
+        bullet.interceptable = interceptable;
+        faceVelocity(bullet);
+        render(bullet);
+        if (bullets.putIfAbsent(display.getUniqueId(), bullet) != null)
+            throw new IllegalStateException("Duplicate STG display " + display.getUniqueId());
+    }
+
+    public int butterflies(Player caster) {
+        thread();
+        return PapilioFlight.cast(this, caster);
+    }
+
+    public DanmakuCombat combat() { return combat; }
+    public CombatControls controls() { return controls; }
     public DanmakuRules rules() { return rules; }
     /** Hook for the future source NPC faction/direct-target implementation; owner exclusion always applies. */
     public void setFriendlyPredicate(BiPredicate<Entity,Entity> predicate) { thread();friendly=Objects.requireNonNull(predicate); }
     public int activeCount() { return bullets.size(); }
     public List<Impact> recentImpacts() { return List.copyOf(impacts); }
-    public List<BulletSnapshot> snapshots() { thread();return bullets.values().stream().map(b->new BulletSnapshot(b.display.getUniqueId(),b.owner,b.age,b.lifetime(),b.bounces,b.display.getLocation(),b.base.clone(),b.properties)).toList(); }
+    public List<BulletSnapshot> snapshots() {
+        thread();
+        return bullets.values().stream().map(b -> snapshot(b, b.display.getLocation())).toList();
+    }
 
-    public FireResult fire(Player player,EquipmentSlot hand) {
-        thread();ItemStack held=player.getInventory().getItem(hand);DanmakuRules.Type type=rules.type(held);
-        if(type==null) return new FireResult(FireStatus.NOT_DANMAKU,List.of(),0);
-        if(player.hasCooldown(held)) return new FireResult(FireStatus.COOLDOWN,List.of(),type.cooldownTicks());
-        DanmakuRules.Properties p;
-        List<UUID> spawned;
-        try {
-            p = rules.properties(held);
-            if (rules.depleted(held, p)) return new FireResult(FireStatus.DEPLETED, List.of(), 0);
-            spawned=launch(player,held,player.getEyeLocation(),player.getEyeLocation().getPitch(),player.getEyeLocation().getYaw());
+    private static BulletSnapshot snapshot(Bullet b, Location at) {
+        return new BulletSnapshot(b.display.getUniqueId(), b.owner, b.age, b.lifetime(), b.bounces, at, b.base.clone(), b.properties);
+    }
+
+    /** Displays have no physical bounds. Use the projectile's scaled collision dimensions from Common. */
+    public List<BulletSnapshot> nearby(World world, BoundingBox area) {
+        thread();
+        var result = new ArrayList<BulletSnapshot>();
+        for (var b : bullets.values()) {
+            if (b.display.getWorld() != world || !b.display.isValid()) continue;
+            var at = b.display.getLocation();
+            double radius = .25 * b.properties.collisionScale();
+            if (area.overlaps(new BoundingBox(at.getX() - radius, at.getY(), at.getZ() - radius,
+                    at.getX() + radius, at.getY() + 2 * radius, at.getZ() + radius)))
+                result.add(snapshot(b, at));
         }
-        catch(IllegalArgumentException malformed) { return new FireResult(malformed.getMessage()!=null&&malformed.getMessage().startsWith("Trajectory")?FireStatus.UNSUPPORTED_TRAJECTORY:FireStatus.INVALID_PROPERTIES,List.of(),0); }
-        player.setCooldown(held,Math.max(1,type.cooldownTicks()));
-        if(!p.infinite()) wear(player, hand, held);
-        player.getWorld().playSound(player.getLocation(),Ids.MOD_ID + ":fire",SoundCategory.NEUTRAL,1,1);
-        if(hand==EquipmentSlot.HAND) player.swingMainHand();else player.swingOffHand();
-        return new FireResult(FireStatus.FIRED,spawned,Math.max(1,type.cooldownTicks()));
+        return List.copyOf(result);
+    }
+
+    /** Recompute lead at every wave, including the player's current eye height and line of sight. */
+    public Location projectileAim(Player player, float speed) {
+        return projectileAim(player, player.getEyeLocation(), speed);
+    }
+
+    public Location projectileAim(Player player, Location muzzle, float speed) {
+        thread();
+        return muzzle.clone().setDirection(TrajectoryAim.resolve(this, player, muzzle, null, speed, 1));
+    }
+
+    /** The scoped sniper ignores even a direct target. Other firearms use no movement prediction. */
+    public Location firearmAim(LivingEntity owner, boolean manual) {
+        thread();
+        var eye = owner.getEyeLocation();
+        if (manual || !(owner instanceof Player player)) return eye;
+        return eye.setDirection(TrajectoryAim.firearm(this, player, eye));
+    }
+
+    public FireResult fire(Player player, EquipmentSlot hand) {
+        thread();
+        return fireStack(player, hand, player.getInventory().getItem(hand), null);
+    }
+
+    FireResult fireBound(Player player, EquipmentSlot hand, ItemStack host, ItemStack ammo) {
+        thread();
+        return fireStack(player, hand, ammo, host.clone());
+    }
+
+    private FireResult fireStack(Player player, EquipmentSlot hand, ItemStack held, ItemStack host) {
+        var type = rules.type(held);
+        if (type == null) return new FireResult(FireStatus.NOT_DANMAKU, List.of(), 0);
+        DanmakuRules.Properties properties;
+        List<UUID> spawned;
+        int cooldown;
+        try {
+            var ranks = rules.upgrades(held);
+            cooldown = ranks.cooldown(type.cooldownTicks());
+            if (player.hasCooldown(held)) return new FireResult(FireStatus.COOLDOWN, List.of(), cooldown);
+            properties = rules.properties(held);
+            if (rules.depleted(held, properties)) return new FireResult(FireStatus.DEPLETED, List.of(), 0);
+            var trajectory = PlayerTrajectoryType.fromId(properties.templateId());
+            var source = trajectory == null ? player.getEyeLocation() : TrajectoryAim.body(player);
+            var direction = TrajectoryAim.resolve(this, player, source, trajectory, properties.actualSpeed(), ranks.spreadFactor());
+            source.setDirection(direction);
+            spawned = launch(player, hand, held, source, source.getPitch(), source.getYaw());
+        } catch (RuntimeException malformed) {
+            if (!(malformed instanceof IllegalArgumentException || malformed instanceof com.google.gson.JsonParseException
+                    || malformed instanceof IllegalStateException)) throw malformed;
+            return new FireResult(malformed.getMessage() != null && malformed.getMessage().startsWith("Trajectory")
+                    ? FireStatus.UNSUPPORTED_TRAJECTORY : FireStatus.INVALID_PROPERTIES, List.of(), 0);
+        }
+        player.setCooldown(held, cooldown);
+        if (!properties.infinite()) wear(player, hand, held, host);
+        casts.afterWear(player, hand);
+        player.getWorld().playSound(player.getLocation(), Ids.MOD_ID + ":fire", SoundCategory.NEUTRAL, 1, 1);
+        if (hand == EquipmentSlot.HAND) player.swingMainHand(); else player.swingOffHand();
+        return new FireResult(FireStatus.FIRED, spawned, cooldown);
     }
 
     /** Trusted launcher for NPC/source integrations and server QA. It does not debit a player's inventory/cooldown. */
     public List<UUID> launch(LivingEntity owner,ItemStack item,Location origin,float pitch,float yaw) {
+        return launch(owner, null, item, origin, pitch, yaw);
+    }
+
+    private List<UUID> launch(LivingEntity owner, EquipmentSlot hand, ItemStack item, Location origin, float pitch, float yaw) {
         thread();DanmakuRules.Type type=rules.type(item);if(type==null) throw new IllegalArgumentException("Not an ordinary danmaku");
         DanmakuRules.Properties p=rules.properties(item);
         if(!Float.isFinite(p.actualSpeed())||!Float.isFinite(p.damage())||!Float.isFinite(p.scale())||p.damage()<0
                 ||damageType(p.damageType())==null) throw new IllegalArgumentException("Invalid danmaku properties");
-        List<DanmakuMath.Shot> shots=DanmakuMath.volley(p.templateId(),pitch,yaw,rules.trajectory(item),p.count());
+        var ranks = rules.upgrades(item);
+        var trajectory = PlayerTrajectoryType.fromId(p.templateId());
+        if (trajectory != null)
+            return casts.launch(owner, hand, item, origin, pitch, yaw, trajectory, p, ranks.cooldown(type.cooldownTicks()));
+        var config = rules.trajectory(item);
+        List<DanmakuMath.Shot> shots = new ArrayList<>();
+        for (int i = 0; i < Math.min(64, p.count()) && shots.size() < 64; i++) {
+            float angle = yaw + (ranks.split() > 0 && p.count() > 1 ? ranks.yawOffset(i) : 0);
+            var lane = DanmakuMath.volley(p.templateId(), pitch, angle, config, 1);
+            shots.addAll(lane.subList(0, Math.min(64 - shots.size(), lane.size())));
+        }
         List<UUID> ids=new ArrayList<>();List<Bullet> created=new ArrayList<>();
         try {
             for(var shot:shots) {
                 Vector offset=new Vector(shot.offset().x(),shot.offset().y(),shot.offset().z());
                 Location position=origin.clone().add(offset);World world=position.getWorld();
                 if(!world.isChunkLoaded(position.getBlockX()>>4,position.getBlockZ()>>4)) continue;
-                var v=DanmakuMath.velocity(shot,p.actualSpeed(),ThreadLocalRandom.current());
+                var v=DanmakuMath.velocity(shot,p.actualSpeed(),ThreadLocalRandom.current(),ranks.spreadFactor());
                 // Preserve default DanmakuMotionState's zero/near-zero velocity fallback to the projectile look vector.
                 if(v.length()<.0001) {double n=v.length();v=n<1e-8?new DanmakuMath.V(0,0,1):new DanmakuMath.V(-v.x()/n,-v.y()/n,v.z()/n);}
                 ItemDisplay display=world.spawn(position,ItemDisplay.class,entity->{entity.setPersistent(true);entity.setGravity(false);entity.setInvulnerable(true);entity.setItemStack(item.asOne());entity.setTeleportDuration(1);entity.setInterpolationDuration(1);entity.setViewRange(2);entity.setBrightness(new Display.Brightness(15,15));});
@@ -156,10 +290,34 @@ public final class DanmakuService implements Listener {
      * Does not use an item template, debit inventory, set cooldown or invent acceleration from property metadata.
      */
     public UUID launchOne(LivingEntity owner,ItemStack item,Location origin,float pitch,float yaw,LaunchSpec spec) {
-        thread();Objects.requireNonNull(spec);Objects.requireNonNull(item);var p=spec.properties();
+        return launchOne(owner, item, origin, pitch, yaw, spec, ShotEffect.Basic.ORDINARY);
+    }
+
+    public UUID launchOne(LivingEntity owner, ItemStack item, Location origin, float pitch, float yaw,
+                          LaunchSpec spec, ShotEffect effect) {
+        thread();Objects.requireNonNull(spec);Objects.requireNonNull(item);Objects.requireNonNull(effect);var p=spec.properties();
         validateSpec(spec);if(!Float.isFinite(pitch)||!Float.isFinite(yaw))throw new IllegalArgumentException("Invalid source angles");
-        var direction=DanmakuMath.direction(pitch,yaw);Location position=origin.clone().add(direction.x()*spec.forwardOffset(),direction.y()*spec.forwardOffset(),direction.z()*spec.forwardOffset());var world=position.getWorld();
-        if(!world.isChunkLoaded(position.getBlockX()>>4,position.getBlockZ()>>4))return null;
+        var direction = DanmakuMath.direction(pitch, yaw);
+        var world = origin.getWorld();
+        if (!TrajectoryAim.loaded(origin)) return null;
+        var position = origin.clone().add(direction.x() * spec.forwardOffset(), direction.y() * spec.forwardOffset(),
+                direction.z() * spec.forwardOffset());
+        if (spec.forwardOffset() != 0 && owner instanceof Player) {
+            // SpellCover.muzzle clips the forward offset to 0.2 blocks in front of the first solid face.
+            if (!TrajectoryAim.loaded(origin, position.toVector())) position = origin.clone();
+            else {
+                Vector ray = position.toVector().subtract(origin.toVector());
+                double length = ray.length();
+                if (length > 1e-4) {
+                    var wall = world.rayTraceBlocks(origin, ray.normalize(), length, FluidCollisionMode.NEVER, true);
+                    if (wall != null) {
+                        double distance = wall.getHitPosition().distance(origin.toVector());
+                        if (distance < length) position = origin.clone().add(ray.multiply(Math.max(0, distance - .2)));
+                    }
+                }
+            }
+        }
+        if (!TrajectoryAim.loaded(position)) return null;
         var random=ThreadLocalRandom.current();double spread=.0172275*spec.divergence();var v=direction.normal().add(new DanmakuMath.V((random.nextDouble()-random.nextDouble())*spread,(random.nextDouble()-random.nextDouble())*spread,(random.nextDouble()-random.nextDouble())*spread)).scale(spec.initialSpeed());
         Vector velocity=new Vector(v.x(),v.y(),v.z());if(spec.addOwnerMovement()&&owner!=null){var moving=owner.getVelocity();velocity.add(new Vector(moving.getX(),owner.isOnGround()?0:moving.getY(),moving.getZ()));}
         // Default MotionState clamps displacement to16 per tick; retain this without changing the old11-type path.
@@ -174,34 +332,105 @@ public final class DanmakuService implements Listener {
         if(!display.isValid())return null;
         var type=rules.type(item);var custom=CraftEngineItems.getCustomItemId(item);String identity=type!=null?type.id():custom==null?item.getType().getKey().asString():custom.asString();
         var bullet=new Bullet(display,owner==null?null:canonical(owner).getUniqueId(),item.asOne(),p,velocity,identity,facingPitch,facingYaw,spec);
+        bullet.effect = effect;
         try{render(bullet);persist(bullet);bullets.put(display.getUniqueId(),bullet);return display.getUniqueId();}catch(RuntimeException failure){display.remove();throw failure;}
     }
+    /** Explicit opt-in for the source spawner's interceptable flag. Gun rounds and other shots stay protected. */
+    public UUID launchInterceptable(LivingEntity owner, ItemStack item, Location origin, float pitch, float yaw,
+                                    LaunchSpec spec) {
+        if (rules.type(item) == null) throw new IllegalArgumentException("Expected ordinary danmaku");
+        UUID id = launchOne(owner, item, origin, pitch, yaw, spec);
+        if (id != null) {
+            var bullet = bullets.get(id);
+            bullet.interceptable = true;
+            persist(bullet);
+        }
+        return id;
+    }
+
+    UUID spawnPlayerShot(Entity owner, ItemStack item, Location start, DanmakuRules.Properties properties,
+                         DanmakuMath.V velocity, ShotFlight flight) {
+        if (!TrajectoryAim.loaded(start)) return null;
+        var type = Objects.requireNonNull(rules.type(item));
+        var vector = PlayerFlight.vector(velocity);
+        vector.checkFinite();
+        if (!Float.isFinite(properties.damage()) || properties.damage() < 0)
+            throw new IllegalArgumentException("Invalid trajectory damage");
+        var display = start.getWorld().spawn(start, ItemDisplay.class, entity -> {
+            entity.setPersistent(false);
+            entity.setGravity(false);
+            entity.setInvulnerable(true);
+            entity.setItemStack(item.asOne());
+            entity.setTeleportDuration(1);
+            entity.setInterpolationDuration(1);
+            entity.setViewRange(2);
+            entity.setBrightness(new Display.Brightness(15, 15));
+        });
+        if (!display.isValid()) return null;
+        var bullet = new Bullet(display, owner == null ? null : canonical(owner).getUniqueId(), item.asOne(),
+                properties, vector, type.id(), 0, 0);
+        bullet.flight = flight;
+        try {
+            faceVelocity(bullet);
+            render(bullet);
+            bullets.put(display.getUniqueId(), bullet);
+            return display.getUniqueId();
+        } catch (RuntimeException failure) {
+            display.remove();
+            throw failure;
+        }
+    }
+
+    private static void faceVelocity(Bullet bullet) {
+        var velocity = bullet.base;
+        if (velocity.lengthSquared() < 1e-8) return;
+        double horizontal = Math.hypot(velocity.getX(), velocity.getZ());
+        if (horizontal > 1e-8) bullet.yaw = (float) Math.toDegrees(Math.atan2(-velocity.getX(), velocity.getZ()));
+        bullet.pitch = (float) Math.toDegrees(Math.atan2(-velocity.getY(), horizontal));
+    }
+
     private void validateSpec(LaunchSpec spec){var p=Objects.requireNonNull(spec.properties());if(!Float.isFinite(spec.initialSpeed())||spec.initialSpeed()<0||spec.initialSpeed()>16||!Float.isFinite(spec.divergence())||spec.divergence()<0||spec.divergence()>180||!Float.isFinite(spec.forwardOffset())||Math.abs(spec.forwardOffset())>16||spec.lifetimeTicks()<1||spec.lifetimeTicks()>72000
             ||!Float.isFinite(p.actualSpeed())||!Float.isFinite(p.damage())||p.damage()<0||!Float.isFinite(p.scale())||!Float.isFinite(p.acceleration())||!Float.isFinite(p.hitboxScale())||damageType(p.damageType())==null)throw new IllegalArgumentException("Invalid explicit source launch properties");}
 
-    private void wear(Player player, EquipmentSlot hand, ItemStack item) {
+    private void wear(Player player, EquipmentSlot hand, ItemStack item, ItemStack host) {
         if (player.getGameMode() == GameMode.CREATIVE || item.getItemMeta().isUnbreakable()) return;
         if (ThreadLocalRandom.current().nextInt(item.getEnchantmentLevel(Enchantment.UNBREAKING) + 1) != 0) return;
         var before = item.clone();
         var event = new PlayerItemDamageEvent(player, item.clone(), 1, 1);
         Bukkit.getPluginManager().callEvent(event);
-        if (event.isCancelled() || event.getDamage() == 0 || !before.equals(player.getInventory().getItem(hand))) return;
+        var expected = host == null ? before : host;
+        if (event.isCancelled() || event.getDamage() <= 0 || !expected.equals(player.getInventory().getItem(hand))) return;
         ItemStack result = rules.afterWear(before, event.getDamage());
-        player.getInventory().setItem(hand, result);
+        player.getInventory().setItem(hand, host == null ? result : BoundDanmaku.with(host, result, rules));
         if (result == null) Bukkit.getPluginManager().callEvent(new PlayerItemBreakEvent(player, before));
     }
 
     private void tick() {
-        for(Bullet bullet:List.copyOf(bullets.values())) {
-            if(!bullet.display.isValid()||bullet.display.isDead()) { bullets.remove(bullet.display.getUniqueId());continue; }
+        var active = List.copyOf(bullets.values());
+        casts.tick();
+        DanmakuDirector.tick();
+        for (Bullet bullet : active) {
+            if (!bullet.display.isValid() || bullet.display.isDead()) {
+                bullets.remove(bullet.display.getUniqueId());
+                casts.forget(bullet.owner, bullet.display.getUniqueId());
+                continue;
+            }
             if(Bukkit.getServer().getServerTickManager().isFrozen(bullet.display)) continue;
             Location start=bullet.display.getLocation();
+            Entity owner = bullet.owner == null ? null : Bukkit.getEntity(bullet.owner);
+            if (bullet.flight != null) {
+                if (!bullet.flight.advance(this, bullet, owner, start)) { remove(bullet, false); continue; }
+                faceVelocity(bullet);
+            }
             boolean water=start.getBlock().getType()==Material.WATER||start.getBlock().getType()==Material.BUBBLE_COLUMN
                     ||start.getBlock().getBlockData() instanceof Waterlogged wet&&wet.isWaterlogged();
             Vector delta=bullet.base.clone().multiply(water?.8f:.99f);
             Location end=start.clone().add(delta);
-            if(!start.getWorld().isChunkLoaded(end.getBlockX()>>4,end.getBlockZ()>>4)) { persist(bullet);continue; }
-            Entity owner=bullet.owner==null?null:Bukkit.getEntity(bullet.owner);
+            if (!TrajectoryAim.loaded(start, end.toVector())) {
+                if (bullet.flight != null) remove(bullet, false);
+                else persist(bullet);
+                continue;
+            }
             if(owner instanceof LivingEntity living&&living.isDead()) { if(++bullet.ownerDeadTicks>=20) {remove(bullet,true);continue;} }
             else bullet.ownerDeadTicks=0;
             double length=delta.length();RayTraceResult block=null,entity=null;
@@ -210,24 +439,50 @@ public final class DanmakuService implements Listener {
                 block=start.getWorld().rayTraceBlocks(start,direction,length,FluidCollisionMode.NEVER,true);
                 double bound=block==null?length:block.getHitPosition().distance(start.toVector());
                 // Entity.baseTick increments tickCount before vanilla ProjectileUtil performs this scan.
-                entity=start.getWorld().rayTraceEntities(start,direction,bound,DanmakuMath.hitMargin(bullet.age+1,bullet.properties.collisionScale()),target->canHit(bullet,owner,target));
+                entity=start.getWorld().rayTraceEntities(start,direction,bound,DanmakuMath.hitMargin(bullet.age+1,bullet.properties.collisionScale()),target->canHit(bullet,owner,target,start,delta));
             }
-            if(entity!=null&&entity.getHitEntity()!=null) { hitEntity(bullet,owner,entity);continue; }
+            if (bullet.flight != null && length > 1e-8) {
+                var obstruction = entity != null ? entity : block;
+                double bound = obstruction == null ? length : obstruction.getHitPosition().distance(start.toVector());
+                var intercepted = bullet.flight.intercept(this, bullets.values(), owner, start, delta.clone().normalize(), bound);
+                if (intercepted != null) {
+                    cancel(intercepted);
+                    remove(bullet, false);
+                    continue;
+                }
+            }
+            var obstruction = entity != null ? entity : block;
+            var stop = obstruction == null ? end : obstruction.getHitPosition().toLocation(start.getWorld());
+            grazes.scan(bullet, owner, start, stop, entity == null ? null : entity.getHitEntity());
+            if(entity!=null&&entity.getHitEntity()!=null) { hitEntity(bullet,owner,entity,delta);continue; }
             if(block!=null&&block.getHitBlock()!=null) { hitBlock(bullet,block,delta);continue; }
             bullet.display.teleport(end);bullet.age++;
-            bullet.roll-=Math.toRadians(15)*delta.lengthSquared();
+            bullet.roll += bullet.flight == null ? -Math.toRadians(15) * delta.lengthSquared() : bullet.flight.rollChange(delta);
             if(bullet.age>=bullet.lifetime()) {remove(bullet,true);continue;}
-            if((bullet.age&1)==0) graze(bullet,owner);
-            if(bullet.age%3==0) start.getWorld().spawnParticle(Particle.SNOWFLAKE,end.clone().subtract(delta.clone().multiply(2)),1,0,0,0,0);
+            if (bullet.flight != null) bullet.flight.trail(bullet, end, delta);
+            else if (bullet.age % 3 == 0) ShotFlight.snow(end, delta);
             render(bullet);persist(bullet);
         }
+        combat.tick();
     }
-    private boolean canHit(Bullet bullet,Entity owner,Entity target) {
+    private boolean canHit(Bullet bullet,Entity owner,Entity target,Location start,Vector delta) {
         if(!(target instanceof LivingEntity)||target.isDead()||!target.isValid()||target instanceof Player player&&player.getGameMode()==GameMode.SPECTATOR) return false;
         Entity normalized=canonical(target);
-        return normalized!=null&&!normalized.getUniqueId().equals(bullet.owner)&&(owner==null||!friendly.test(owner,normalized));
+        if (!(normalized instanceof LivingEntity living) || normalized.getUniqueId().equals(bullet.owner)) return false;
+        if (!bullet.effect.accepts(living)) return false;
+        if (living instanceof Player player && !combat.canHit(player, start, delta, .25 * bullet.properties.collisionScale()))
+            return false;
+        return bullet.flight != null ? bullet.flight.canHit(this, owner, living) : owner == null || !friendly.test(owner, normalized);
     }
-    private static Entity canonical(Entity entity) {
+
+    public boolean allied(Entity owner, Entity target) {
+        if (owner == null) return false;
+        if (owner == target || friendly.test(owner, target)) return true;
+        var scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
+        var team = scoreboard.getEntryTeam(owner instanceof Player player ? player.getName() : owner.getUniqueId().toString());
+        return team != null && team.hasEntry(target instanceof Player player ? player.getName() : target.getUniqueId().toString());
+    }
+    static Entity canonical(Entity entity) {
         var mod=ReverieDreamsPlugin.getMod();
         if(mod!=null) {
             try { var id=mod.getNPC().service().canonicalId(entity);if(id.isPresent()) {Entity carrier=Bukkit.getEntity(id.get());if(carrier!=null)return carrier;} }
@@ -235,29 +490,77 @@ public final class DanmakuService implements Listener {
         }
         return entity;
     }
-    private void hitEntity(Bullet bullet,Entity owner,RayTraceResult result) {
-        Entity target=canonical(result.getHitEntity());Location at=result.getHitPosition().toLocation(bullet.display.getWorld());
-        // Remove before dispatching damage events, so re-entrant listeners cannot apply the same bullet twice.
-        remove(bullet,false);
-        if(target instanceof LivingEntity living) {
-            DamageType type=damageType(bullet.properties.damageType());
-            if(type==null)return; // Registry reload removed a custom override after launch; never substitute another damage type.
-            DamageSource.Builder builder=DamageSource.builder(type);
-            // Preserve the actual source overload: owner is both direct/causing; ownerless has neither nor a location.
-            if(owner!=null) builder.withCausingEntity(owner).withDirectEntity(owner);
-            living.damage(bullet.properties.damage(),builder.build());living.setNoDamageTicks(2);
-            record(new Impact(bullet.display.getUniqueId(),target.getUniqueId(),false,at,bullet.properties.damage()));
+    private void hitEntity(Bullet bullet, Entity owner, RayTraceResult result, Vector delta) {
+        var target = canonical(result.getHitEntity());
+        var at = result.getHitPosition().toLocation(bullet.display.getWorld());
+        if (!(target instanceof LivingEntity living)) { remove(bullet, false); return; }
+        var damageType = switch (bullet.type) {
+            case Ids.MOD_ID + ":lunar_bullet_standard", Ids.MOD_ID + ":lunar_bullet_sniper",
+                    Ids.MOD_ID + ":lunar_bullet_pellet" -> lunar;
+            default -> damageType(bullet.properties.damageType());
+        };
+        if (damageType == null) { remove(bullet, false); return; }
+        boolean pierce = bullet.flight != null && bullet.flight.mayPierce(this, owner, living);
+        float amount = bullet.effect.damage(bullet.properties.damage(), living, owner instanceof Player, bullet.type);
+        var source = DamageSource.builder(damageType).withDirectEntity(bullet.display);
+        if (owner != null) source.withCausingEntity(owner);
+        double dealt = damage(living, bullet, source.build(), amount);
+        record(new Impact(bullet.display.getUniqueId(), target.getUniqueId(), false, at, dealt));
+        if (dealt > 0) bullet.effect.hit(living);
+        if (pierce && bullet.display.isValid() && (dealt > 0 || bullet.flight instanceof SpellFlight) && ++bullet.age < bullet.lifetime()) {
+            bullet.flight.pierce(bullet, living, at, delta);
+        } else remove(bullet, false);
+    }
+
+    // Observe only the synchronous native hit for this projectile. Damage handlers may cause nested hits.
+    private static final class PendingHit {
+        final LivingEntity victim;
+        final Entity projectile;
+        EntityDamageEvent event;
+
+        PendingHit(LivingEntity victim, Entity projectile) {
+            this.victim = victim;
+            this.projectile = projectile;
         }
     }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void observeDamage(EntityDamageEvent event) {
+        if (pending != null && pending.victim.equals(event.getEntity())
+                && pending.projectile.equals(event.getDamageSource().getDirectEntity())) pending.event = event;
+    }
+
+    private double damage(LivingEntity target, Bullet bullet, DamageSource source, float amount) {
+        if (!(amount > 0) || !Float.isFinite(amount)) return 0;
+        double health = target.getHealth(), absorption = target.getAbsorptionAmount();
+        var outer = pending;
+        pending = new PendingHit(target, bullet.display);
+        try {
+            target.damage(amount, source);
+            var hit = pending.event;
+            if (hit != null && hit.isCancelled()) return 0;
+            // A totem or death protection may already have restored health before damage() returns.
+            double lost = hit != null && hit.getFinalDamage() >= health ? health : Math.max(0, health - target.getHealth());
+            return lost + Math.max(0, absorption - target.getAbsorptionAmount());
+        } finally {
+            pending = outer;
+        }
+    }
+
     private void hitBlock(Bullet bullet,RayTraceResult result,Vector velocity) {
         Location at=result.getHitPosition().toLocation(bullet.display.getWorld());
         record(new Impact(bullet.display.getUniqueId(),null,true,at,0));
+        if (bullet.flight != null) {
+            if (!bullet.flight.hitBlock(bullet, result, velocity) || ++bullet.age >= bullet.lifetime()) remove(bullet, false);
+            else { faceVelocity(bullet); render(bullet); }
+            return;
+        }
         boolean note=bullet.type.equals(Ids.MOD_ID + ":note");
         if(note)at.getWorld().playSound(at,Sound.BLOCK_NOTE_BLOCK_BASS,SoundCategory.BLOCKS,1,1);
         if(note&&++bullet.bounces<=5&&result.getHitBlockFace()!=null) {
             Vector normal=result.getHitBlockFace().getDirection();Vector reflection=velocity.clone().subtract(normal.clone().multiply(2*velocity.dot(normal))).multiply(.8);
             // The source constructs a fresh reflected entity: its per-entity graze/death-observation state resets too.
-            bullet.base=reflection;bullet.age=0;bullet.roll=0;bullet.grazed=false;bullet.ownerDeadTicks=0;
+            bullet.base=reflection;bullet.age=0;bullet.roll=0;bullet.grazers=null;bullet.ownerDeadTicks=0;
             bullet.yaw=(float)Math.toDegrees(Math.atan2(reflection.getX(),reflection.getZ()));
             bullet.pitch=(float)Math.toDegrees(Math.atan2(reflection.getY(),Math.hypot(reflection.getX(),reflection.getZ())));
             bullet.display.teleport(at.clone().add(normal.multiply(.35)));
@@ -273,9 +576,19 @@ public final class DanmakuService implements Listener {
         NamespacedKey key=NamespacedKey.fromString(id);
         return key==null?null:RegistryAccess.registryAccess().getRegistry(RegistryKey.DAMAGE_TYPE).get(key);
     }
+    /** Item displays carry no native velocity. Resolve one tracked round without scanning every world. */
+    public boolean dispel(UUID id, UUID defender, java.util.function.Predicate<Vector> incoming) {
+        thread();
+        Bullet bullet = bullets.get(id);
+        if (bullet == null || defender.equals(bullet.owner) || !incoming.test(bullet.base.clone())) return false;
+        remove(bullet, false);
+        return true;
+    }
+
     public boolean cancel(UUID id) { thread();Bullet bullet=bullets.get(id);if(bullet==null)return false;remove(bullet,true);return true; }
     private void remove(Bullet bullet,boolean particle) {
         if(bullets.remove(bullet.display.getUniqueId())==null)return;
+        casts.forget(bullet.owner, bullet.display.getUniqueId());
         if(particle)bullet.display.getWorld().spawnParticle(Particle.SNOWFLAKE,bullet.display.getLocation(),1,0,0,0,0);
         bullet.display.remove();
     }
@@ -291,24 +604,15 @@ public final class DanmakuService implements Listener {
         }
         bullet.display.setTransformation(new Transformation(new Vector3f(0,bullet.properties.tile()?.25f*scale:0,0),rotation,new Vector3f(scale),new Quaternionf()));
     }
-    private void graze(Bullet bullet,Entity owner) {
-        if(bullet.grazed||owner instanceof Player)return;
-        Location pos=bullet.display.getLocation();Player nearest=null;double min=9;
-        for(Player player:pos.getWorld().getNearbyPlayers(pos,3)) if(!player.isDead()&&player.getGameMode()!=GameMode.CREATIVE&&player.getGameMode()!=GameMode.SPECTATOR) {
-            double distance=player.getLocation().distanceSquared(pos);if(distance<min){nearest=player;min=distance;}
-        }
-        if(nearest==null||owner!=null&&friendly.test(owner,nearest))return;
-        double size=.5*bullet.properties.collisionScale();BoundingBox box=new BoundingBox(pos.getX()-size/2,pos.getY(),pos.getZ()-size/2,pos.getX()+size/2,pos.getY()+size,pos.getZ()+size/2);
-        if(nearest.getBoundingBox().clone().expand(.05).overlaps(box))return;
-        double dx=pos.getX()-nearest.getX(),dy=pos.getY()+size/2-(nearest.getY()+nearest.getHeight()/2),dz=pos.getZ()-nearest.getZ();
-        if(dx*dx+dy*dy+dz*dz>2.25)return;
-        int now=Bukkit.getCurrentTick();if(now-lastGraze.getOrDefault(nearest.getUniqueId(),Integer.MIN_VALUE/2)<3)return;
-        bullet.grazed=true;lastGraze.put(nearest.getUniqueId(),now);nearest.getWorld().playSound(nearest.getLocation(),Ids.MOD_ID + ":graze",SoundCategory.PLAYERS,.45f,1.3f+ThreadLocalRandom.current().nextFloat()*.15f);
-    }
+    public record Graze(UUID projectile, UUID viewer, int tick, double x, double y, double z, boolean audible) {}
+    public List<Graze> recentGrazes() { thread(); return grazes.recent(); }
     private void persist(Bullet bullet) {
+        if (bullet.flight != null) return;
         JsonObject data=new JsonObject();data.addProperty("schema",1);if(bullet.owner!=null)data.addProperty("owner",bullet.owner.toString());
         data.add("properties",DanmakuRules.encode(bullet.properties));data.addProperty("type",bullet.type);data.addProperty("x",bullet.base.getX());data.addProperty("y",bullet.base.getY());data.addProperty("z",bullet.base.getZ());
-        data.addProperty("age",bullet.age);data.addProperty("bounces",bullet.bounces);data.addProperty("roll",bullet.roll);data.addProperty("pitch",bullet.pitch);data.addProperty("yaw",bullet.yaw);data.addProperty("grazed",bullet.grazed);data.addProperty("ownerDeadTicks",bullet.ownerDeadTicks);
+        data.addProperty("age",bullet.age);data.addProperty("bounces",bullet.bounces);data.addProperty("roll",bullet.roll);data.addProperty("pitch",bullet.pitch);data.addProperty("yaw",bullet.yaw);data.addProperty("ownerDeadTicks",bullet.ownerDeadTicks);
+        bullet.effect.save(data);
+        if (bullet.interceptable) data.addProperty("interceptable", true);
         if(bullet.explicit!=null){var extra=new JsonObject();extra.addProperty("schema",1);extra.addProperty("initial_speed",bullet.explicit.initialSpeed());extra.addProperty("divergence",bullet.explicit.divergence());extra.addProperty("forward_offset",bullet.explicit.forwardOffset());extra.addProperty("owner_movement",bullet.explicit.addOwnerMovement());extra.addProperty("lifetime",bullet.explicit.lifetimeTicks());extra.addProperty("velocity_facing",bullet.explicit.velocityFacing());data.add("launch_spec",extra);}
         bullet.display.getPersistentDataContainer().set(STATE,PersistentDataType.STRING,data.toString());
         if(!bullet.display.getPersistentDataContainer().has(ITEM,PersistentDataType.BYTE_ARRAY))bullet.display.getPersistentDataContainer().set(ITEM,PersistentDataType.BYTE_ARRAY,bullet.item.serializeAsBytes());
@@ -325,24 +629,55 @@ public final class DanmakuService implements Listener {
                 var type=rules.type(item);var custom=CraftEngineItems.getCustomItemId(item);String identity=type!=null?type.id():custom==null?item.getType().getKey().asString():custom.asString();if(!identity.equals(data.get("type").getAsString()))throw new IllegalArgumentException("Saved visual identity mismatch");
             }else{item.editMeta(meta->meta.getPersistentDataContainer().set(DanmakuRules.PROPERTIES,PersistentDataType.STRING,data.getAsJsonObject("properties").toString()));properties=rules.properties(item);}
             Bullet bullet=new Bullet(display,data.has("owner")?UUID.fromString(data.get("owner").getAsString()):null,item,properties,new Vector(data.get("x").getAsDouble(),data.get("y").getAsDouble(),data.get("z").getAsDouble()),data.get("type").getAsString(),data.get("pitch").getAsFloat(),data.get("yaw").getAsFloat(),explicit);
-            bullet.age=data.get("age").getAsInt();bullet.bounces=data.get("bounces").getAsInt();bullet.roll=data.get("roll").getAsDouble();bullet.grazed=data.get("grazed").getAsBoolean();
+            bullet.interceptable = data.has("interceptable") && data.get("interceptable").getAsBoolean();
+            bullet.age=data.get("age").getAsInt();bullet.bounces=data.get("bounces").getAsInt();bullet.roll=data.get("roll").getAsDouble();
             bullet.ownerDeadTicks=data.has("ownerDeadTicks")?data.get("ownerDeadTicks").getAsInt():0;
             if(bullet.age<0||bullet.age>=bullet.lifetime()||bullet.bounces<0||bullet.bounces>5||!Double.isFinite(bullet.base.lengthSquared())
                     ||!Float.isFinite(bullet.properties.actualSpeed())||!Float.isFinite(bullet.properties.damage())||bullet.properties.damage()<0
                     ||!Float.isFinite(bullet.properties.scale())||!Double.isFinite(bullet.roll)||!Float.isFinite(bullet.pitch)||!Float.isFinite(bullet.yaw)
                     ||damageType(bullet.properties.damageType())==null)throw new IllegalArgumentException("Invalid saved projectile state");
+            bullet.effect = ShotEffect.restore(data, bullets.values());
             render(bullet);bullets.put(display.getUniqueId(),bullet);
         } catch(RuntimeException bad) {plugin.getSLF4JLogger().error("Danmaku projectile {} preserved without activation",display.getUniqueId(),bad);}
     }
     @EventHandler public void load(EntitiesLoadEvent event) {for(Entity entity:event.getEntities())if(entity instanceof ItemDisplay display)restore(display);}
-    @EventHandler public void unload(EntitiesUnloadEvent event) {for(Entity entity:event.getEntities()){Bullet bullet=bullets.remove(entity.getUniqueId());if(bullet!=null)persist(bullet);}}
-    @EventHandler public void quit(PlayerQuitEvent event) {lastGraze.remove(event.getPlayer().getUniqueId());}
+    @EventHandler public void unload(EntitiesUnloadEvent event) {
+        for (var entity : event.getEntities()) {
+            var bullet = bullets.remove(entity.getUniqueId());
+            if (bullet == null) continue;
+            casts.forget(bullet.owner, entity.getUniqueId());
+            if (bullet.flight == null) persist(bullet);
+            else bullet.display.remove();
+        }
+    }
+    @EventHandler public void quit(PlayerQuitEvent event) {
+        casts.cancel(event.getPlayer().getUniqueId());
+        grazes.quit(event.getPlayer().getUniqueId());
+        combat.quit(event.getPlayer());
+    }
+    @EventHandler(ignoreCancelled = true) public void switchSlot(org.bukkit.event.player.PlayerItemHeldEvent event) {
+        casts.cancel(event.getPlayer().getUniqueId());
+    }
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void swap(org.bukkit.event.player.PlayerSwapHandItemsEvent event) {
+        casts.cancel(event.getPlayer().getUniqueId());
+    }
     private static void thread() {if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Danmaku requires the Paper main thread");}
-    private static final class Bullet {
-        final ItemDisplay display;final UUID owner;final ItemStack item;final DanmakuRules.Properties properties;final String type;
+    static final class Bullet {
+        final ItemDisplay display;final UUID owner;final ItemStack item;DanmakuRules.Properties properties;String type;
+        ShotFlight flight;
+        ShotEffect effect = ShotEffect.Basic.ORDINARY;
+        boolean interceptable;
         final LaunchSpec explicit;
-        Vector base;int age,bounces,ownerDeadTicks;double roll;float pitch,yaw;boolean grazed;
-        int lifetime(){return explicit==null?200:explicit.lifetimeTicks();}
+        Vector base;int age,bounces,ownerDeadTicks;double roll;float pitch,yaw;
+        // Common stores graze marks on the living projectile only, never in its serialized state.
+        java.util.Set<UUID> grazers;
+
+        boolean markGrazed(UUID viewer) {
+            if (grazers == null) grazers = new java.util.HashSet<>();
+            return grazers.add(viewer);
+        }
+
+        int lifetime(){return flight != null ? flight.lifetime() : explicit==null?200:explicit.lifetimeTicks();}
         Bullet(ItemDisplay display,UUID owner,ItemStack item,DanmakuRules.Properties properties,Vector base,String type,float pitch,float yaw){this(display,owner,item,properties,base,type,pitch,yaw,null);}
         Bullet(ItemDisplay display,UUID owner,ItemStack item,DanmakuRules.Properties properties,Vector base,String type,float pitch,float yaw,LaunchSpec explicit){this.display=display;this.owner=owner;this.item=item;this.properties=properties;this.base=base;this.type=type;this.pitch=pitch;this.yaw=yaw;this.explicit=explicit;}
     }

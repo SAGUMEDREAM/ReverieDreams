@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.paper.danmaku;
 
+import cc.thonly.reverie_dreams.paper.item.danmaku.SpellcardItem;
 import cc.thonly.reverie_dreams.paper.util.Ids;
 
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
@@ -21,7 +22,9 @@ public final class DanmakuModule {
     private DanmakuModule() {}
     public static void registerTypes() {
         if(registered)return;
-        ItemBehaviors.register(Key.of(Ids.MOD_ID + ":ordinary_danmaku"),(pack,path,id,section)->new Behavior());registered=true;
+        ItemBehaviors.register(Key.of(Ids.MOD_ID + ":ordinary_danmaku"),(pack,path,id,section)->new Behavior());
+        ItemBehaviors.register(Key.of(Ids.MOD_ID + ":pattern"), SpellcardItem.FACTORY);
+        registered=true;
     }
     public static void enable(JavaPlugin plugin) {if(service!=null)return;service=new DanmakuService(plugin);service.enable();}
     public static void disable() {if(service!=null){service.disable();service=null;}}

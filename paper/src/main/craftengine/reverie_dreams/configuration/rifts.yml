@@ -1,0 +1,16 @@
+items:
+  reverie_dreams:gap_ball:
+    material: paper
+    model: reverie_dreams:item/gap_ball
+    data:
+      item_name: <!i><lang:item.reverie_dreams.gap_ball>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.gap_ball.description.0>
+      - <!i><gray><lang:item.reverie_dreams.gap_ball.description.1>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:use_cooldown:
+          seconds: 5
+          cooldown_group: reverie_dreams:gap_ball
+    behavior:
+      type: reverie_dreams:gap_ball

@@ -1,0 +1,25 @@
+{
+  "models": [
+    "assets/reverie_dreams/models/item/spellcard.json",
+    "assets/reverie_dreams/models/item/spellcard_dyed.json",
+    "assets/reverie_dreams/models/item/combat_technique.json",
+    "assets/reverie_dreams/models/item/danmaku/short_laser.json",
+    "assets/reverie_dreams/models/item/danmaku/short_laser_dyed.json",
+    "assets/reverie_dreams/models/item/danmaku/lunatic_moon.json"
+  ],
+  "textures": [
+    "assets/reverie_dreams/textures/item/spellcard.png",
+    "assets/reverie_dreams/textures/item/spellcard_overlay.png",
+    "assets/reverie_dreams/textures/item/spellcard/difficulty_corner.png",
+    "assets/reverie_dreams/textures/item/danmaku/short_laser.png",
+    "assets/reverie_dreams/textures/item/danmaku/short_laser_overlay.png",
+    "assets/reverie_dreams/textures/item/danmaku/lunatic_moon.png",
+    "assets/reverie_dreams/textures/item/danmaku/familiar.png",
+    "assets/reverie_dreams/textures/item/danmaku/familiar_overlay.png"
+  ],
+  "source_models": [
+    "assets/reverie_dreams/models/item/danmaku/big_laser.json",
+    "assets/reverie_dreams/models/item/danmaku/familiar.json",
+    "assets/reverie_dreams/models/item/danmaku/familiar_dyed.json"
+  ]
+}

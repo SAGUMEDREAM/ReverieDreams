@@ -1,7 +1,6 @@
 {
-  "item.reverie_dreams.weapon_of_the_moon": "月之兵器",
-  "item.reverie_dreams.magazine": "彈夾",
   "item.reverie_dreams.trumpet_gun": "喇叭槍",
+  "item.reverie_dreams.trumpet_gun.burst": "右鍵三連發，每發消耗 1 個 Power，僅在首發成功時消耗 1 點耐久。",
   "item.tooltip.magazine.rounds": "§f餘彈：%s/%s",
   "item.tooltip.magazine.loaded": "§f彈倉：%s/%s",
   "item.tooltip.lunar.damage": "每顆傷害：%s（每發彈丸：%s）",

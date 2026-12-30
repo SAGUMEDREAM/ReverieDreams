@@ -1,6 +1,6 @@
 package cc.thonly.reverie_dreams.client.renderer.entity;
 
-import cc.thonly.reverie_dreams.entity.HumanEntity;
+import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.player.PlayerModelType;
 
 /** Both original skin layouts use their matching body and equipment models. */
-public final class HumanEntityRenderer extends BaseNPCLikeEntityRenderer<HumanEntity> {
+public final class HumanEntityRenderer<T extends BaseNPCLikeEntity> extends BaseNPCLikeEntityRenderer<T> {
     private final PlayerModel wide;
     private final PlayerModel slim;
 

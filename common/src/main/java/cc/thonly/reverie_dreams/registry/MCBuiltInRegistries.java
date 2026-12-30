@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.structure.StructureType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,6 +58,7 @@ public class MCBuiltInRegistries {
     public static final DeferredRegister<TicketType> TICKET_TYPE = get(Registries.TICKET_TYPE);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TAB = get(Registries.CREATIVE_MODE_TAB);
     public static final DeferredRegister<Feature<?>> FEATURE = get(Registries.FEATURE);
+    public static final DeferredRegister<StructureType<?>> STRUCTURE_TYPE = get(Registries.STRUCTURE_TYPE);
     public static final DeferredRegister<MapCodec<? extends ChunkGenerator>> CHUNK_GENERATOR = get(Registries.CHUNK_GENERATOR);
     public static final DeferredRegister<MapCodec<? extends BiomeSource>> BIOME_SOURCE = get(Registries.BIOME_SOURCE);
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZER = get(Registries.RECIPE_SERIALIZER);

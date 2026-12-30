@@ -78,6 +78,8 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.papilio_pattern_fan>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.papilio_pattern_fan.description.0>
       components:
         minecraft:max_stack_size: 1
         minecraft:max_damage: 370
@@ -114,8 +116,8 @@ items:
           damage_per_block: 2
           can_destroy_blocks_in_creative: false
         minecraft:use_cooldown:
-          seconds: 0.05
-          cooldown_group: reverie_dreams:special/papilio_pattern_fan
+          seconds: 3.0
+          cooldown_group: reverie_dreams:papilio_pattern_fan
     settings:
       respect_repairable_component: true
       enchantable: true
@@ -125,8 +127,6 @@ items:
     model:
       type: minecraft:model
       model: reverie_dreams:item/papilio_pattern_fan
-    behavior:
-      type: reverie_dreams:special_item
   reverie_dreams:maple_leaf_fan:
     material: paper
     data:

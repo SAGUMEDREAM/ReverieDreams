@@ -11,6 +11,7 @@
   "item.reverie_dreams.sweet_potato_seeds": "Sweet Potato Seeds",
   "item.reverie_dreams.broccoli_seeds": "Broccoli Seeds",
   "item.reverie_dreams.soy_beans_seeds": "Soy Beans Seeds",
+  "item.reverie_dreams.rice_seeds": "Rice Seeds",
   "block.reverie_dreams.chill": "Chili Pepper Seeds",
   "block.reverie_dreams.cucumber": "Cucumber Seeds",
   "block.reverie_dreams.grape": "Grape Seeds",
@@ -21,5 +22,6 @@
   "block.reverie_dreams.white_radish": "White Radish Seeds",
   "block.reverie_dreams.sweet_potato": "Sweet Potato Seeds",
   "block.reverie_dreams.broccoli": "Broccoli Seeds",
-  "block.reverie_dreams.soy_beans": "Soybean Seeds"
+  "block.reverie_dreams.soy_beans": "Soybean Seeds",
+  "block.reverie_dreams.rice": "Rice"
 }

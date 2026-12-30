@@ -1,0 +1,15 @@
+{
+  "command.touhou.pattern_card.given": "%s を入手しました",
+  "danmaku_pattern.reverie_dreams.soku.th105.reimu.5a": "近距離A",
+  "danmaku_pattern.reverie_dreams.soku.th105.reimu.5aa": "近距離AA",
+  "danmaku_pattern.reverie_dreams.soku.th123.reimu.5a": "近距離A",
+  "danmaku_pattern.reverie_dreams.soku.th123.reimu.5aa": "近距離AA",
+  "item.reverie_dreams.combat_technique": "格闘技",
+  "item.reverie_dreams.combat_technique.named": "%s · %s",
+  "item.reverie_dreams.spellcard": "スペルカード",
+  "item.reverie_dreams.spellcard.difficulty.extra": "エキストラ",
+  "item.reverie_dreams.spellcard.difficulty.hard": "ハード",
+  "item.reverie_dreams.spellcard.difficulty.normal": "ノーマル",
+  "item.reverie_dreams.spellcard.difficulty.phantasm": "ファンタズム",
+  "item.reverie_dreams.spellcard.named": "%s（%s）"
+}

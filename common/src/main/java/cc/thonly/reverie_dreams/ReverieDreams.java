@@ -241,6 +241,7 @@ public class ReverieDreams {
         cc.thonly.reverie_dreams.world.netherworld.NetherworldGate.initialize();
         cc.thonly.reverie_dreams.world.netherworld.NetherworldVisit.initialize();
         MoonSignalTowers.initialize();
+        cc.thonly.reverie_dreams.world.moon.field.LunarSurvey.initialize();
         BoundaryGates.initialize();
         TickEvent.SERVER_POST.register(cc.thonly.reverie_dreams.world.moon.lunarcity.LunarPopulation::tick);
         TickEvent.SERVER_POST.register(cc.thonly.reverie_dreams.world.gensokyo.npc.KappaSettlement::tick);
@@ -258,9 +259,13 @@ public class ReverieDreams {
         TickEvent.PLAYER_POST.register(YoumuSwordCombat::tick);
         TickEvent.PLAYER_POST.register(CommonEventHandlers::onUseYukaFlowerUmbrella);
         TickEvent.PLAYER_POST.register(cc.thonly.reverie_dreams.world.settlement.tengu.MountainWind::tick);
+        TickEvent.PLAYER_POST.register(cc.thonly.reverie_dreams.world.gensokyo.CastleStorm::tick);
+        TickEvent.SERVER_POST.register(cc.thonly.reverie_dreams.world.gensokyo.TanukiFeast::tick);
+        PlayerEvent.PLAYER_QUIT.register(cc.thonly.reverie_dreams.world.gensokyo.CastleStorm::disconnect);
         TickEvent.PLAYER_POST.register(GensokyoCompassNavigation::tick);
 
         InteractionEvent.RIGHT_CLICK_BLOCK.register(RakedGravelEventHandlers::onRightClickBlock);
+        InteractionEvent.RIGHT_CLICK_BLOCK.register(cc.thonly.reverie_dreams.world.gensokyo.TanukiFeast::strike);
         InteractionEvent.RIGHT_CLICK_BLOCK.register(FumoBlockEventHandlers::onRightClickBlock);
         InteractionEvent.RIGHT_CLICK_BLOCK.register(PlateBlockEventHandlers::onRightClickBlock);
         InteractionEvent.RIGHT_CLICK_BLOCK.register(WorkshopRackEventHandlers::onRightClickBlock);

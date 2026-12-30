@@ -1,0 +1,76 @@
+items:
+  reverie_dreams:spellcard:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.spellcard>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 3
+        minecraft:damage: 0
+        minecraft:dyed_color: 16777215
+    behavior:
+      type: reverie_dreams:pattern
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/spellcard
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/spellcard_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:combat_technique:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.combat_technique>
+      components:
+        minecraft:max_stack_size: 1
+    behavior:
+      type: reverie_dreams:pattern
+    model: reverie_dreams:item/combat_technique
+  reverie_dreams:danmaku/big_laser:
+    material: paper
+    model: reverie_dreams:item/danmaku/big_laser
+  reverie_dreams:danmaku/short_laser:
+    material: paper
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/short_laser
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/short_laser_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component
+  reverie_dreams:danmaku/lunatic_moon:
+    material: paper
+    model: reverie_dreams:item/danmaku/lunatic_moon
+  reverie_dreams:danmaku/familiar:
+    material: paper
+    model:
+      type: minecraft:condition
+      component: minecraft:dyed_color
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/familiar
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/danmaku/familiar_dyed
+        tints:
+        - type: minecraft:constant
+          value: -1
+        - type: minecraft:dye
+          default: 0
+      property: minecraft:has_component

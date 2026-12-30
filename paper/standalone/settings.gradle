@@ -5,11 +5,17 @@ pluginManagement {
     }
 }
 
+if (providers.environmentVariable('GITHUB_ACTIONS').getOrElse('false').toBoolean()) {
+    throw new GradleException('Paper builds are disabled on GitHub Actions.')
+}
+
 // Use the same repository/asset root and the existing Paper build script,
 // without evaluating common, Fabric, NeoForge, Polymer or their build plugins.
 rootProject.name = 'ReverieDreamsPaperBuild'
 rootProject.projectDir = settingsDir.toPath().resolve('../..').normalize().toFile()
 rootProject.buildFileName = 'paper/standalone/build.gradle'
+include('pak-core')
+project(':pak-core').projectDir = settingsDir.toPath().resolve('../../pak/core').normalize().toFile()
 include('paper')
 project(':paper').projectDir = settingsDir.toPath().resolve('..').normalize().toFile()
 // The invocation directory must remain an included project when the repository

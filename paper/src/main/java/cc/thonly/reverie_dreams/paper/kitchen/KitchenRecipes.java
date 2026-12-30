@@ -138,9 +138,7 @@ final class KitchenRecipes {
 
     static String id(ItemStack item) {
         var custom = CraftEngineItems.getCustomItemId(item);
-        String id = custom == null ? item.getType().getKey().toString() : custom.asString();
-        var aliases = foodDomain.getAsJsonObject("aliases");
-        return aliases.has(id) ? aliases.get(id).getAsString() : id;
+        return custom == null ? item.getType().getKey().toString() : custom.asString();
     }
 
     static ItemStack build(Ingredient ingredient) {

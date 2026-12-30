@@ -162,6 +162,11 @@ public class ModelProvider extends AbstractModelProvider {
         registerSixteenDirectionBlock(blockStateModelGenerator, RDBlocks.MARISA_HAT_BLOCK.asBlock());
 
         blockStateModelGenerator.family(RDBlocks.MAGIC_ICE_BLOCK.asBlock());
+        Block cloud = RDBlocks.CLOUD_BLOCK.asBlock();
+        Identifier cloudModel = ModelTemplates.CUBE_ALL.create(cloud, TextureMapping.cube(Blocks.POWDER_SNOW),
+                blockStateModelGenerator.modelOutput);
+        blockStateModelGenerator.blockStateOutput.accept(createSimpleBlock(cloud, plainVariant(cloudModel)));
+        blockStateModelGenerator.registerSimpleItemModel(cloud, cloudModel);
         blockStateModelGenerator.family(RDBlocks.POINT_BLOCK.asBlock());
         blockStateModelGenerator.family(RDBlocks.POWER_BLOCK.asBlock());
         blockStateModelGenerator.family(RDBlocks.SILVER_ORE.asBlock());

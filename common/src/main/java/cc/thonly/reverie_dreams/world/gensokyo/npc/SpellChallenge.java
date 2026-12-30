@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -21,6 +22,8 @@ import static cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentChallengeResul
 
 /** Survival follows a lock. A knockout duel owns its score even with both hands empty. */
 final class SpellChallenge {
+    static final int LOAD_TIMEOUT = 60 * 20;
+    private static final int PREPARE_TICKS = 60;
     private static final int PHASE_TICKS = 200;
     private static final List<Identifier> PATTERNS = List.of(
             Identifier.parse("reverie_dreams:touhou/th06/s01_001_normal"),
@@ -37,6 +40,9 @@ final class SpellChallenge {
 
     private final ChallengeStats stats;
     private final BossDuel duel;
+    private final Map<UUID, ResidentPrototype.ArenaConnection> loading = new HashMap<>();
+    private final int enteredAt;
+    private Integer readyAt;
 
     SpellChallenge(int now) {
         this(now, null);
@@ -49,15 +55,39 @@ final class SpellChallenge {
     SpellChallenge(int now, ChallengeStats stats, @Nullable BossDuel duel) {
         this.stats = stats;
         this.duel = duel;
-        deadline = now + (duel == null ? 200 : 60);
-
+        enteredAt = now;
+        if (duel == null) deadline = now + 200;
     }
 
     void join(ServerPlayer player, ChallengeStats personal) {
-        if (duel != null) duel.join(player, personal);
+        if (duel == null) return;
+        duel.join(player, personal);
+        // Every duel enters from outside the arena dimension. Only a fresh load packet counts.
+        var connection = (ResidentPrototype.ArenaConnection) player.connection;
+        connection.reverie_dreams$awaitArenaLoad();
+        loading.put(player.getUUID(), connection);
+    }
+
+    boolean loading() {
+        return !loading.isEmpty();
+    }
+
+    boolean tickLoadTimeout(UUID id, int now) {
+        var connection = loading.get(id);
+        if (connection == null) return false;
+        if (connection.reverie_dreams$arenaReady()) {
+            loading.remove(id);
+            return false;
+        }
+        return now - enteredAt >= LOAD_TIMEOUT;
+    }
+
+    int loadingTicks(int now) {
+        return duel == null ? 0 : (readyAt == null ? now : readyAt) - enteredAt;
     }
 
     void depart(UUID id) {
+        loading.remove(id);
         if (duel != null) duel.depart(id, bar);
     }
 
@@ -72,10 +102,18 @@ final class SpellChallenge {
         if (duel != null) {
             duel.updateViewers(bar);
             if (!started) {
+                if (loading()) {
+                    bar.setName(Component.literal("等待玩家加载世界  ·  " + loading.size() + " 人"));
+                    return null;
+                }
+                if (readyAt == null) {
+                    readyAt = now;
+                    deadline = now + PREPARE_TICKS;
+                }
                 // The legacy training room also supports its original immediate lock start.
                 if (now < deadline && (duel.field() || DanmakuCombat.target(player) != opponent)) {
                     int left = deadline - now;
-                    bar.setProgress(left / 60f);
+                    bar.setProgress(left / (float) PREPARE_TICKS);
                     bar.setName(Component.empty().append(opponent.getName()).append("  ·  准备  " + Math.ceilDiv(left, 20)));
                     return null;
                 }

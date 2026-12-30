@@ -48,7 +48,7 @@ final class SourceCropBehavior extends BukkitBlockBehavior implements RandomTick
         var crop = at(args[1], args[2]);
         if (FarmingModule.checkSupport(crop)) return;
         int brightness = BlockAndLightGetterProxy.INSTANCE.getRawBrightness(args[1], args[2], 0);
-        FarmingModule.tryRandomTick(crop, brightness, ThreadLocalRandom.current().nextInt(FarmingModule.growthDenominator(crop)));
+        FarmingModule.tryRandomTick(crop, brightness, ThreadLocalRandom.current()::nextInt);
     }
     @Override public void neighborChanged(Object block, Object[] args) {
         if (FarmingModule.enabled()) FarmingModule.checkSupport(at(args[1], args[2]));

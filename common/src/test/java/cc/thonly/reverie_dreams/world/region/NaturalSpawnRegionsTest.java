@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -27,6 +28,20 @@ class NaturalSpawnRegionsTest {
         entries.add(entries.get(0).deepCopy());
         var duplicate = SpawnRegionConfig.CODEC.parse(JsonOps.INSTANCE, source);
         assertTrue(duplicate.error().orElseThrow().message().contains("Duplicate region id: garden"));
+    }
+
+    @Test void castleShadowOnlyCoversGroundUnderOccupiedCastleColumns() {
+        var castle = new BoundingBox(9949, 844, 7124, 10274, 1079, 7467);
+        assertTrue(NaturalSpawnRegions.castleShadowSurface(castle, 708, 709, 1000));
+        assertTrue(NaturalSpawnRegions.castleShadowSurface(castle, 708, 711, 844));
+        assertTrue(NaturalSpawnRegions.castleShadowSurface(castle, 708, 709, 1079));
+        // A gap in the castle, a tree, or an unrelated roof above the castle.
+        for (int top : new int[]{708, 720, 843, 1080})
+            assertFalse(NaturalSpawnRegions.castleShadowSurface(castle, 708, 709, top));
+        // Underground, ground block, raised platforms and the castle itself.
+        for (int feet : new int[]{690, 708, 712, 844, 957, 1001})
+            assertFalse(NaturalSpawnRegions.castleShadowSurface(castle, 708, feet, 1020));
+        assertFalse(NaturalSpawnRegions.castleShadowSurface(castle, 843, 844, 1020));
     }
 
     @Test void undergroundDensityTargetsOnlyVanillaNaturalMonstersInGensokyo() {

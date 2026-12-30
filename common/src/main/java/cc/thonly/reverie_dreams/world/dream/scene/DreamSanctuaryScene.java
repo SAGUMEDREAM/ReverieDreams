@@ -117,6 +117,17 @@ public final class DreamSanctuaryScene {
             hall.fill(tree[0]-2,-2,tree[1]-2,tree[0]+2,0,tree[1]+2,Blocks.MOSS_BLOCK);
             hall.blossom(tree[0],tree[1],10,4);
         }
+        // Trim the east cherry at the gallery edge. Its longest bough can trail
+        // through the open wall, immediately in front of the top stair.
+        for (int x = 7; x <= 9; x++) {
+            for (int z = -8; z <= 1; z++) {
+                for (int y = 7; y <= 9; y++) {
+                    BlockPos pos = new BlockPos(x, y, z);
+                    if (blocks.getOrDefault(pos, Blocks.AIR.defaultBlockState()).is(Blocks.CHERRY_LEAVES))
+                        blocks.put(pos, Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
         for(int z:new int[]{-10,10}) {
             fill(-10,6,z,10,6,z,wood);
             set(-8,3,z+Integer.signum(-z),Blocks.SEA_LANTERN.defaultBlockState());

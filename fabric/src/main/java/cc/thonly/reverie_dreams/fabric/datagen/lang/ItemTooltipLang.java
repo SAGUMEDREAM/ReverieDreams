@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider.Transl
 
 public interface ItemTooltipLang {
     static void add(TranslationBuilder builder) {
+        DreamLang.add(builder);
         builder.add("item.tooltip.shift_hint", "按住 Shift 查看详情");
         builder.add(ItemPropDescriptionConsts.GUIDEBOOK_DESCRIPTION_0, "右键打开模组指南。");
         builder.add(ItemPropDescriptionConsts.UPGRADED_HEALTH_DESCRIPTION_0, "使用后基础生命上限增加一颗心，死亡会损失一颗已升级的心。");
@@ -105,7 +106,7 @@ public interface ItemTooltipLang {
         builder.add(ItemPropDescriptionConsts.LEVATIN_DESCRIPTION_0, "命中怪物时，有概率损坏其装备。");
         builder.add(ItemPropDescriptionConsts.ROKANKEN_DESCRIPTION_0, "长距扫击；按住右键蓄力，松手突进斩。蓄满后追加剑气。");
         builder.add(ItemPropDescriptionConsts.ROKANKEN_DESCRIPTION_1, "副手持白楼剑时，蓄力起手可精准招架；成功后松手发动强化反击。两剑各自独立冷却。");
-        builder.add(ItemPropDescriptionConsts.HAKUROKEN_DESCRIPTION_0, "右键短时招架正面攻击；对普通无主幽灵可一击超度。");
+        builder.add(ItemPropDescriptionConsts.HAKUROKEN_DESCRIPTION_0, "右键短时招架正面攻击。");
         builder.add(ItemPropDescriptionConsts.HAKUROKEN_DESCRIPTION_1, "蹲下右键净化精神错乱、失明和反胃，并以灵视标记附近亡灵。");
         builder.add("item.reverie_dreams.youmu.counter_ready", "招架成功：松手发动楼观反击");
         builder.add("item.reverie_dreams.youmu.parried", "精准招架");

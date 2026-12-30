@@ -294,6 +294,7 @@ public interface DialogLang {
         builder.add("moon_signal.target.institute", "研究所");
         builder.add("moon_signal.target.supply", "补给遗址");
         builder.add("moon_signal.target.anomaly", "异常隔离设施");
+        LunarFieldLang.add(builder, "zh_cn");
         builder.add("moon_signal.install", "装入本阶段零件");
         builder.add("moon_signal.refresh", "刷新扫描状态");
         builder.add("moon_signal.scan", "扫描附近信号");

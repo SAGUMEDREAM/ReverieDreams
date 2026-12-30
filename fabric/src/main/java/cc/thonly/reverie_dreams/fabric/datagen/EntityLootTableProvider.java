@@ -144,19 +144,19 @@ public class EntityLootTableProvider extends FabricEntityLootSubProvider {
                         .withPool(chance(0.10f, RDItems.POWER, 1, 2))
         );
 
-        this.add(RDEntityTypes.GHOST.value(),
-                LootTable.lootTable()
-                        .withPool(item(RDItems.GHOST_VEIL, 1, 2))
-                        .withPool(LootPool.lootPool()
-                                .setRolls(ConstantValue.exactly(1))
-                                .add(LootItem.lootTableItem(RDItems.POWER)
-                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))
-                                        .setWeight(1))
-                                .add(LootItem.lootTableItem(RDItems.POINT)
-                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))
-                                        .setWeight(1)))
-                        .withPool(chance(0.15f, RDItems.EXORCISM_PAPER, 1, 1))
-        );
+        // this.add(RDEntityTypes.GHOST.value(),
+                // LootTable.lootTable()
+                        // .withPool(item(RDItems.GHOST_VEIL, 1, 2))
+                        // .withPool(LootPool.lootPool()
+                                // .setRolls(ConstantValue.exactly(1))
+                                // .add(LootItem.lootTableItem(RDItems.POWER)
+                                        // .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))
+                                        // .setWeight(1))
+                                // .add(LootItem.lootTableItem(RDItems.POINT)
+                                        // .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))
+                                        // .setWeight(1)))
+                        // .withPool(chance(0.15f, RDItems.EXORCISM_PAPER, 1, 1))
+        // );
 
         this.add(RDEntityTypes.YOUSEI.value(),
                 LootTable.lootTable()

@@ -7,6 +7,16 @@ import static cc.thonly.reverie_dreams.data.danmaku.DanmakuAim.Search.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DanmakuAimTest {
+    @Test void lockedPredictionAccountsForClosingSpeedAndRejectsTeleports() {
+        Vec3 delta = new Vec3(0, 0, 8);
+        var crossing = DanmakuAim.lockedLead(delta, new Vec3(.2, 0, 0), 2);
+        assertEquals(.2 * 8 / Math.sqrt(3.96), crossing.x, 1e-6);
+        assertTrue(DanmakuAim.lockedLead(delta, new Vec3(.2, 0, .3), 2).x > crossing.x);
+        assertEquals(2.5, DanmakuAim.lockedLead(delta, new Vec3(.5, 0, 0), .1f).x);
+        assertSame(delta, DanmakuAim.lockedLead(delta, new Vec3(5, 0, 0), 1));
+        assertSame(delta, DanmakuAim.lockedLead(delta, Vec3.ZERO, Float.NaN));
+    }
+
     private static final Vec3 FORWARD = new Vec3(0, 0, 1);
 
     private static Vec3 direction(double degrees) {

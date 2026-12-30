@@ -127,6 +127,7 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
     private final GensokyoVerticalLayout expectedLayout;
     private final ConcurrentHashMap<String, BlockState> borderSurfaceStates = new ConcurrentHashMap<>();
     private volatile GensokyoMapData mapData;
+    private volatile GenbuRavine genbuRavine;
     private volatile TenguSettlement tenguSettlement;
     private volatile GensokyoBorderTerrain borderTerrain;
     private volatile GensokyoNaturalCaves naturalCaves;
@@ -223,8 +224,13 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         var source = GensokyoMapLoader.get(this.mapId);
         if (expectedLayout != null) expectedLayout.requireCompatible(source);
         this.tenguSettlement = TenguSettlement.resolve(OldCapitalSettlement.resolve(source, seed), seed);
-        this.mapData = DEFAULT_MAP.equals(mapId)
-                ? GenbuWorkplaces.resolve(GensokyoRiverBends.apply(tenguSettlement.map())) : tenguSettlement.map();
+        if (DEFAULT_MAP.equals(mapId)) {
+            var works = GenbuWorkplaces.resolve(GensokyoRiverBends.apply(tenguSettlement.map()));
+            this.genbuRavine = new GenbuRavine(works);
+            this.mapData = genbuRavine.terrain();
+        } else {
+            this.mapData = tenguSettlement.map();
+        }
         this.farLands = new GensokyoFarLands(seed, farLandsStart,
                 mapData.minY(), mapData.worldHeight(), mapData.seaLevel());
         return ChunkGeneratorStructureState.createForFlat(randomState, seed, this.biomeSource, Stream.empty());
@@ -290,6 +296,7 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         int firstFullStoneY = SectionPos.sectionToBlockCoord(SectionPos.blockToSectionCoord(bottom) + 1);
         var columns = map.columns();
         int filledStoneEnd = initializeStoneSections(chunk, map, columns, firstFullStoneY, maxY, states.stone());
+        var ravine = this.genbuRavine;
 
         for (int localX = 0; localX < 16; localX++) {
             for (int localZ = 0; localZ < 16; localZ++) {
@@ -328,9 +335,14 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
                     }
                     start = filledStoneEnd;
                 }
+                var rock = ravine == null ? null : ravine.column(worldX, worldZ);
+                // The pre-filled pure stone sections can overlap the grotto floor and roof.
+                if (rock != null) start = Math.min(start, Math.max(bottom, rock.bottom()));
                 for (int y = start; y <= top; y++) {
                     BlockState state;
-                    if (fluidState != null && y > top - fluidDepth) {
+                    if (rock != null && y >= rock.bottom()) {
+                        state = rock.state(y);
+                    } else if (fluidState != null && y > top - fluidDepth) {
                         state = fluidState;
                     } else if (y == top) {
                         state = surfaceState;
@@ -463,7 +475,11 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         oceanFloor.update(localX, oceanTop, localZ, chunk.getBlockState(pos.set(localX, oceanTop, localZ)));
     }
 
-    private static BlockState riverbedStateAt(int x, int z, FillStates states) {
+    private BlockState riverbedStateAt(int x, int z, FillStates states) {
+        if (genbuRavine != null) {
+            var rock = genbuRavine.bedAt(x, z);
+            if (rock != null) return rock;
+        }
         return switch (GensokyoRiverbed.materialAt(x, z)) {
             case 1 -> states.sand();
             case 2 -> states.clay();
@@ -769,6 +785,14 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
 
         var cell = columns.at(x, z);
         int surfaceY = cell.height();
+        var rock = genbuRavine == null ? null : genbuRavine.column(x, z);
+        if (rock != null) {
+            sink.span(minY, minY + 1, fill.bedrock());
+            sink.span(minY + 1, rock.bottom(), fill.stone());
+            rock.emit(sink);
+            sink.span(rock.top() + 1, maxY + 1, air);
+            return;
+        }
         BlockState surfaceState = bankSurface(map, x, z, cell);
         boolean meadow = higanField(map, x, z, surfaceState);
         if (meadow) surfaceState = higanPlant(map, x, surfaceY, z, surfaceState);

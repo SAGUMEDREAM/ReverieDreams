@@ -500,7 +500,7 @@
       "minecraft:use_effects"
     ]
   },
-  "specialWeaponBacklog": {
+  "historicalSpecialWeaponBacklog": {
     "reverie_dreams:weapon_of_the_moon": {
       "status": "requires_explicit_runtime_migration_not_defined_in_tools_yml",
       "source": "common/src/main/java/cc/thonly/reverie_dreams/item/weapon/WeaponOfTheMoon.java",

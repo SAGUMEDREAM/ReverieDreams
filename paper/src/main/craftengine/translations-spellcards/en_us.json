@@ -1,0 +1,15 @@
+{
+  "command.touhou.pattern_card.given": "Received %s",
+  "danmaku_pattern.reverie_dreams.soku.th105.reimu.5a": "Close A",
+  "danmaku_pattern.reverie_dreams.soku.th105.reimu.5aa": "Close AA",
+  "danmaku_pattern.reverie_dreams.soku.th123.reimu.5a": "Close A",
+  "danmaku_pattern.reverie_dreams.soku.th123.reimu.5aa": "Close AA",
+  "item.reverie_dreams.combat_technique": "Combat Technique",
+  "item.reverie_dreams.combat_technique.named": "%s · %s",
+  "item.reverie_dreams.spellcard": "Spell Card",
+  "item.reverie_dreams.spellcard.difficulty.extra": "Extra",
+  "item.reverie_dreams.spellcard.difficulty.hard": "Hard",
+  "item.reverie_dreams.spellcard.difficulty.normal": "Normal",
+  "item.reverie_dreams.spellcard.difficulty.phantasm": "Phantasm",
+  "item.reverie_dreams.spellcard.named": "%s (%s)"
+}

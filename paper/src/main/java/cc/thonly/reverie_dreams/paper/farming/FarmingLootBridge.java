@@ -1,58 +1,123 @@
 package cc.thonly.reverie_dreams.paper.farming;
 
-import cc.thonly.reverie_dreams.paper.util.Ids;
-
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.random.RandomGenerator;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import net.momirealms.craftengine.core.util.Key;
+import org.bukkit.Bukkit;
+import org.bukkit.ExplosionResult;
+import org.bukkit.GameRules;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDropItemEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.LeavesDecayEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.world.LootGenerateEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
 
-/** Original additive seed/grape loot only; keeps native loot and other modules' extra pools. */
+/** Add the Mod's extra loot without replacing vanilla or another plugin's pools. */
 public final class FarmingLootBridge implements Listener {
-    public record SeedDrop(String id, int amount) { }
-    public static final List<String> GRASS_SEEDS = List.of("tomato", "red_beans", "onion", "cucumber", "chill", "broccoli", "soy_beans");
-    public static final List<String> CHEST_SEEDS = List.of("sweet_potato", "white_radish", "toon", "red_beans", "grape");
     public static final Set<String> CHESTS = Set.of("minecraft:chests/village/village_weaponsmith", "minecraft:chests/end_city_treasure",
             "minecraft:chests/abandoned_mineshaft", "minecraft:chests/nether_bridge", "minecraft:chests/village/village_plains_house",
             "minecraft:chests/village/village_savanna_house", "minecraft:chests/pillager_outpost", "minecraft:chests/simple_dungeon",
             "minecraft:chests/shipwreck_supply", "minecraft:chests/shipwreck_treasure", "minecraft:chests/desert_pyramid");
-    public static Optional<String> grassDrop(RandomGenerator random) {
-        return random.nextFloat() < .05f ? Optional.of(Ids.MOD_ID + ":" + GRASS_SEEDS.get(random.nextInt(GRASS_SEEDS.size())) + "_seeds") : Optional.empty();
+
+    private final JavaPlugin plugin;
+    private final FarmingDrops drops;
+    private final Map<UUID, Block> vines = new HashMap<>();
+
+    FarmingLootBridge(JavaPlugin plugin, FarmingDrops drops) {
+        this.plugin = plugin;
+        this.drops = drops;
     }
-    public static List<SeedDrop> chestDrops(RandomGenerator random) {
-        if (random.nextFloat() >= .24f) return List.of();
-        int rolls = random.nextInt(1, 3); var drops = new ArrayList<SeedDrop>(rolls);
-        for (int i = 0; i < rolls; i++) drops.add(new SeedDrop(Ids.MOD_ID + ":" + CHEST_SEEDS.get(random.nextInt(CHEST_SEEDS.size())) + "_seeds", 1));
-        return List.copyOf(drops);
-    }
-    private static ItemStack item(String id, int count) {
+
+    private static ItemStack item(String id) {
         var type = CraftEngineItems.byId(Key.of(id));
-        if (type == null) throw new IllegalStateException("Missing migrated farming loot " + id);
-        var result = type.buildBukkitItem(); result.setAmount(count); return result;
+        if (type == null) throw new IllegalStateException("Missing migrated loot " + id);
+        return type.buildBukkitItem();
     }
+
+    private static boolean enabled(Block block) {
+        return FarmingModule.enabled() && Boolean.TRUE.equals(block.getWorld().getGameRuleValue(GameRules.BLOCK_DROPS));
+    }
+
+    private static void spawn(Block block, List<String> ids) {
+        for (var id : ids) block.getWorld().dropItemNaturally(block.getLocation().add(.5, .5, .5), item(id));
+    }
+
+    // Paper applies durability before BlockDropItemEvent. Preserve the tool even on its last use.
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void beforeBreak(BlockBreakEvent event) {
+        if (event.getBlock().getType() != Material.VINE || !event.isDropItems()
+                || !event.getPlayer().getInventory().getItemInMainHand().getType().name().endsWith("_HOE")) return;
+        var id = event.getPlayer().getUniqueId();
+        var block = event.getBlock();
+        vines.put(id, block);
+        Bukkit.getScheduler().runTask(plugin, () -> vines.remove(id, block));
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockDrops(BlockDropItemEvent event) {
-        if (!FarmingModule.enabled()) return;
-        var original = event.getBlockState().getType(); var random = ThreadLocalRandom.current();
-        if (original == Material.SHORT_GRASS) grassDrop(random).ifPresent(id ->
-                event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation().add(.5, .5, .5), item(id, 1)));
-        if (original == Material.VINE && event.getPlayer().getInventory().getItemInMainHand().getType().name().endsWith("_HOE")
-                && random.nextFloat() < .1f) event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation().add(.5, .5, .5), item(Ids.MOD_ID + ":ingredient/grape", 1));
+        var block = event.getBlock();
+        if (!enabled(block)) return;
+        var original = event.getBlockState().getType();
+        boolean hoe = original == Material.VINE && block.equals(vines.remove(event.getPlayer().getUniqueId()));
+        spawn(block, drops.block(original.name(), hoe, ThreadLocalRandom.current()));
     }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void decay(LeavesDecayEvent event) {
+        if (enabled(event.getBlock())) afterRemoval(event, event.getBlock());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void explode(EntityExplodeEvent event) {
+        explode(event, event.getExplosionResult(), event.blockList());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void explode(BlockExplodeEvent event) {
+        explode(event, event.getExplosionResult(), event.blockList());
+    }
+
+    private void explode(Cancellable event, ExplosionResult result, List<Block> blocks) {
+        if (result != ExplosionResult.DESTROY && result != ExplosionResult.DESTROY_WITH_DECAY) return;
+        if (blocks.isEmpty() || !enabled(blocks.getFirst())) return;
+        for (var block : blocks) afterRemoval(event, block);
+    }
+
+    // Decay and explosions deliver a pre-change event. Only emit winning rolls if the block actually went away.
+    private void afterRemoval(Cancellable event, Block block) {
+        var type = block.getType();
+        var ids = drops.block(type.name(), false, ThreadLocalRandom.current());
+        if (ids.isEmpty()) return;
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!event.isCancelled() && block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)
+                    && enabled(block) && block.getType() != type) spawn(block, ids);
+        });
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onDeath(EntityDeathEvent event) {
+        if (!FarmingModule.enabled() || !Boolean.TRUE.equals(event.getEntity().getWorld().getGameRuleValue(GameRules.MOB_DROPS))) return;
+        for (var id : FarmingDrops.mob(event.getEntityType().name(), ThreadLocalRandom.current())) event.getDrops().add(item(id));
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onChestLoot(LootGenerateEvent event) {
         if (!FarmingModule.enabled() || !CHESTS.contains(event.getLootTable().getKey().asString())) return;
-        for (var drop : chestDrops(ThreadLocalRandom.current())) event.getLoot().add(item(drop.id(), drop.amount()));
+        for (var id : drops.chest(ThreadLocalRandom.current())) event.getLoot().add(item(id));
     }
 }

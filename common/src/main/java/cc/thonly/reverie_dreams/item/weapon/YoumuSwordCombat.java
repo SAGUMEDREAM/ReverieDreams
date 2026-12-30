@@ -384,8 +384,8 @@ public final class YoumuSwordCombat {
         if (!(attacker.level() instanceof ServerLevel world))
             return;
         if (sword.getItem() instanceof Hakuroken) {
-            if (ordinaryGhost(target) && !target.isAlive())
-                YoumuSwordFeedback.ascend(world, target.position().add(0, .3, 0));
+            // if (ordinaryGhost(target) && !target.isAlive())
+                // YoumuSwordFeedback.ascend(world, target.position().add(0, .3, 0));
             return;
         }
         if (!(attacker instanceof Player player))
@@ -402,13 +402,13 @@ public final class YoumuSwordCombat {
     }
 
     public static boolean spirit(LivingEntity target) {
-        return target.getType() == RDEntityTypes.GHOST.value() || target.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD);
+        return /* target.getType() == RDEntityTypes.GHOST.value() || */ target.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD);
     }
 
-    public static boolean ordinaryGhost(LivingEntity target) {
-        return target.getType() == RDEntityTypes.GHOST.value() && !target.hasCustomName() && target.getMaxHealth() <= 40
-                && !(target instanceof TamableAnimal pet && pet.isTame());
-    }
+    // public static boolean ordinaryGhost(LivingEntity target) {
+        // return target.getType() == RDEntityTypes.GHOST.value() && !target.hasCustomName() && target.getMaxHealth() <= 40
+                // && !(target instanceof TamableAnimal pet && pet.isTame());
+    // }
 
     private static boolean canHarm(Player player, LivingEntity target) {
         return target != player && target.isAlive() && !target.isSpectator() && !target.isAlliedTo(player) && !player.isAlliedTo(target)

@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.data.danmaku.trajectory;
 
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuAim;
+import cc.thonly.reverie_dreams.component.DanmakuUpgrades;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectoryConfig;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.DanmakuMotion;
@@ -39,32 +40,45 @@ public final class PlayerTrajectory extends DanmakuTrajectory {
             default -> properties.actualSpeed();
         };
         Vec3 source = SpellCastOrigin.bodyMuzzle(owner);
-        var aim = DanmakuAim.projectile(owner, source, speed);
-        this.fire(world, owner, hand, stack, source, new Frame(aim.pitch(), aim.yaw()));
+        var aim = DanmakuAim.projectile(owner, source, speed, DanmakuUpgrades.of(stack).spreadFactor());
+        this.fire(world, owner, hand, stack, source, aim.pitch(), aim.yaw());
     }
 
     @Override
     public void run(ServerLevel world, @Nullable LivingEntity owner, ItemStack stack, double x, double y, double z,
                     float pitch, float yaw, float divergence, float offsetDist, IDanmakuItem item,
                     DanmakuTrajectoryConfig config) {
-        this.fire(world, owner, null, stack, new Vec3(x, y, z), new Frame(pitch, yaw));
+        this.fire(world, owner, null, stack, new Vec3(x, y, z), pitch, yaw);
     }
 
     private void fire(ServerLevel world, @Nullable LivingEntity owner, @Nullable InteractionHand hand, ItemStack stack,
-                      Vec3 source, Frame aim) {
+                      Vec3 source, float pitch, float yaw) {
         var properties = stack.get(RDDataComponentTypes.DANMAKU_PROPERTIES.value());
         if (properties == null || properties.count() <= 0 || properties.actualSpeed() <= 0) {
             return;
         }
         float speed = properties.actualSpeed();
-        float damage = properties.damage() * Math.min(2, properties.count());
-        switch (this.type) {
-            case BEAT_BURST, LANE_SWEEP -> {
-                boolean sweep = this.type == PlayerTrajectoryType.LANE_SWEEP;
-                PlayerTrajectoryCast.start(world, owner, hand, stack, source,
-                        List.of(aim.direction(sweep ? -12 : 0), aim.forward(), aim.direction(sweep ? 12 : 0)),
-                        speed, damage / 3);
-            }
+        var ranks = DanmakuUpgrades.of(stack);
+        // Pre-rank templates used count as a damage multiplier. Ranked stacks store per-lane damage.
+        float damage = ranks.split() == 0 ? properties.damage() * Math.min(2, properties.count()) : properties.damage();
+        if (type == PlayerTrajectoryType.BEAT_BURST || type == PlayerTrajectoryType.LANE_SWEEP) {
+            var aim = new Frame(pitch, yaw);
+            float sweep = type == PlayerTrajectoryType.LANE_SWEEP ? 12 * ranks.spreadFactor() : 0;
+            PlayerTrajectoryCast.start(world, owner, hand, stack, source,
+                    List.of(aim.direction(-sweep), aim.forward(), aim.direction(sweep)), speed, damage / 3);
+            return;
+        }
+        // Only one armed seed per owner. Its children split when the trap fires.
+        int lanes = type == PlayerTrajectoryType.PROXIMITY_SEED ? 1 : 1 + ranks.split();
+        for (int lane = 0; lane < lanes; lane++) {
+            Frame aim = new Frame(pitch, yaw + (lanes == 1 ? 0 : ranks.yawOffset(lane)));
+            fireLane(world, owner, stack, source, aim, speed, damage);
+        }
+    }
+
+    private void fireLane(ServerLevel world, @Nullable LivingEntity owner, ItemStack stack,
+                          Vec3 source, Frame aim, float speed, float damage) {
+        switch (type) {
             case RANGE_CONVERGENCE -> {
                 Vec3 intersection = source.add(aim.forward().scale(10));
                 for (int side : new int[]{-1, 1}) {

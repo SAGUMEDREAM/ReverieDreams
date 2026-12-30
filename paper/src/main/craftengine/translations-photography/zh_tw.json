@@ -1,0 +1,11 @@
+{
+  "item.reverie_dreams.tengu_camera": "天狗相機",
+  "item.reverie_dreams.tengu_camera.description.0": "右鍵拍照，需要攜帶空白照片。",
+  "item.reverie_dreams.tengu_camera.description.1": "潛行右鍵調整視野。",
+  "item.reverie_dreams.himekaidou_hatates_phone": "姬海棠果的手機",
+  "item.reverie_dreams.himekaidou_hatates_phone.description.0": "拍攝時清除附近的敵方彈幕。",
+  "item.reverie_dreams.himekaidou_hatates_phone.description.1": "非友方生物短暫失明並發光，冷卻 6 秒。",
+  "item.reverie_dreams.photo_album": "相簿",
+  "sound.reverie_dreams.photo": "拍照",
+  "tengu.reverie_dreams.album": "相簿 %s/%s · 潛行取出"
+}

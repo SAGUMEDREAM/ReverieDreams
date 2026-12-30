@@ -1,0 +1,39 @@
+{
+  "actors_version": 1,
+  "content_sha256": "bf5ac6355ba94d93205ed2aacb717f4c991115c0112d824d0557f9c5c67a8296",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "entrance",
+      "pos": [
+        14,
+        1,
+        16
+      ]
+    },
+    {
+      "id": "stage",
+      "pos": [
+        14,
+        3,
+        9
+      ]
+    },
+    {
+      "id": "music_block",
+      "pos": [
+        7,
+        3,
+        5
+      ]
+    }
+  ],
+  "size": [
+    29,
+    20,
+    31
+  ],
+  "source_sha256": "4615ff88930a953ed7704cfb57c0019d6aaa98080bc2d7b6fb56007d465e8559",
+  "template_sha256": "bf5ac6355ba94d93205ed2aacb717f4c991115c0112d824d0557f9c5c67a8296",
+  "version": 1
+}

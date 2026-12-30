@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.mixin.server;
 
+import cc.thonly.reverie_dreams.world.dream.DreamRewards;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -12,7 +13,9 @@ import org.spongepowered.asm.mixin.Mixin;
 abstract class ResidentQuestContainerMixin {
     @WrapMethod(method = "clicked")
     private void reverieDreams$observeTransfer(int slot, int button, ContainerInput input, Player player, Operation<Void> original) {
+        Runnable step = DreamRewards.trackStep(player, (AbstractContainerMenu) (Object) this, slot);
         ResidentPrototype.observeInventory(player, () -> original.call(slot, button, input, player));
+        if (step != null) step.run();
     }
 
     @WrapMethod(method = "removed")

@@ -1,0 +1,29 @@
+items:
+  reverie_dreams:bad_apple:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.bad_apple>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.bad_apple.description.0>
+      food:
+        nutrition: 4
+        saturation: 9.6
+        can_always_eat: true
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:rarity: epic
+        minecraft:use_cooldown:
+          seconds: 0.75
+          cooldown_group: reverie_dreams:bad_apple
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+          sound: minecraft:entity.generic.eat
+          has_consume_particles: true
+          on_consume_effects: []
+    model: reverie_dreams:item/bad_apple
+sounds:
+  reverie_dreams:records/badapple:
+    sounds:
+    - name: reverie_dreams:records/badapple
+    subtitle: sound.reverie_dreams.records/badapple

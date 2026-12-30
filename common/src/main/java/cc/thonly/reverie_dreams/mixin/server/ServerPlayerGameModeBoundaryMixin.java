@@ -3,7 +3,11 @@ package cc.thonly.reverie_dreams.mixin.server;
 import cc.thonly.reverie_dreams.world.gensokyo.BoundaryActionContext;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoBoundary;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaProtection;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.MoonbowMarket;
+import cc.thonly.reverie_dreams.world.netherworld.NetherworldGateProtection;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
@@ -17,6 +21,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -31,9 +36,25 @@ public abstract class ServerPlayerGameModeBoundaryMixin {
     @Final
     protected ServerLevel level;
 
+    @Shadow
+    @Final
+    protected ServerPlayer player;
+
+    @Inject(method = "handleBlockBreakAction", at = @At("HEAD"), cancellable = true)
+    private void reverie_dream$protectGateAttack(BlockPos pos, ServerboundPlayerActionPacket.Action action,
+                                                Direction direction, int maxY, int sequence, CallbackInfo ci) {
+        if (action != ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK
+                && this.player.isWithinBlockInteractionRange(pos, 1.0)
+                && (NetherworldGateProtection.protectedBlock(this.level, pos) || MoonbowMarket.protectedBlock(this.level, pos))) {
+            NetherworldGateProtection.correctPrediction(this.player, this.level, pos);
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "destroyBlock", at = @At("HEAD"), cancellable = true)
     private void reverie_dream$protectGensokyoDestroy(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
-        if (ArenaProtection.isArena(this.level) || GensokyoBoundary.isOutsideMap(this.level, pos)) {
+        if (ArenaProtection.isArena(this.level) || GensokyoBoundary.isOutsideMap(this.level, pos)
+                || NetherworldGateProtection.protectedBlock(this.level, pos) || MoonbowMarket.protectedBlock(this.level, pos)) {
             cir.setReturnValue(false);
             return;
         }
@@ -69,7 +90,9 @@ public abstract class ServerPlayerGameModeBoundaryMixin {
         BlockPos clicked = hit.getBlockPos();
         BlockPos placement = clicked.relative(hit.getDirection());
         if (ArenaProtection.blockedInteraction(this.level, clicked, stack) || GensokyoBoundary.isOutsideMap(this.level, clicked)
-                || GensokyoBoundary.isOutsideMap(this.level, placement)) {
+                || GensokyoBoundary.isOutsideMap(this.level, placement)
+                || MoonbowMarket.blockedUse(this.level, clicked, hit.getDirection(), stack)
+                || NetherworldGateProtection.blockedUse(this.level, player, clicked, hit.getDirection(), stack, hand)) {
             cir.setReturnValue(InteractionResult.FAIL);
             return;
         }

@@ -10,6 +10,8 @@ import net.minecraft.resources.ResourceKey;
 
 public class RDBuiltInAdvancements {
     public static final Identifier ADVANCEMENT_BACKGROUND = Identifier.withDefaultNamespace("gui/advancements/backgrounds/stone");
+    public static final ResourceKey<Advancement> JOURNEY = getOrCreateKey("journey");
+    // Keep the original root ID for players who already earned the guidebook advancement.
     public static final ResourceKey<Advancement> ROOT = getOrCreateKey("root");
     public static final ResourceKey<Advancement> DANMAKU_TABLE = getOrCreateKey("danmaku_table");
     public static final ResourceKey<Advancement> DANMAKU_WARS = getOrCreateKey("danmaku_wars");
@@ -47,7 +49,7 @@ public class RDBuiltInAdvancements {
     public static final ResourceKey<Advancement> ASKING_FOR_MONEY = getOrCreateKey("asking_for_money");
 
     public static String getRootKey() {
-        return ROOT.identifier().toLanguageKey("title");
+        return getTitleKey(JOURNEY);
     }
 
     public static MutableComponent getTitleComponent(ResourceKey<Advancement> key) {

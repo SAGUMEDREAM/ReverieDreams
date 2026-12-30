@@ -1,9 +1,11 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.advancement.AdvancementIcons;
+import cc.thonly.reverie_dreams.advancement.SimpleTrigger;
 import cc.thonly.reverie_dreams.advancement.UseItemTrigger;
 import cc.thonly.reverie_dreams.registry.content.FumoTypes;
 import cc.thonly.reverie_dreams.registry.content.advancement.RDBuiltInAdvancements;
+import cc.thonly.reverie_dreams.registry.content.advancement.RDCriteriaTriggers;
 import cc.thonly.reverie_dreams.registry.content.block.RDKitchenBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
@@ -24,6 +26,7 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.advancements.criterion.ChangeDimensionTrigger;
 import net.minecraft.advancements.criterion.EntityPredicate;
@@ -31,10 +34,12 @@ import net.minecraft.advancements.criterion.InventoryChangeTrigger;
 import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.advancements.criterion.KilledTrigger;
 import net.minecraft.advancements.criterion.LocationPredicate;
+import net.minecraft.advancements.criterion.PlayerPredicate;
 import net.minecraft.advancements.criterion.PlayerTrigger;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -52,10 +57,17 @@ import java.util.function.Consumer;
 
 @SuppressWarnings("deprecation")
 public class AdvancementProvider extends FabricAdvancementProvider {
-    private static boolean root = true;
 
     public AdvancementProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(output, registryLookup);
+    }
+
+    // Only ordered actions require the parent. Exploration and collections can start early.
+    private static Criterion<SimpleTrigger.Condition> after(AdvancementHolder parent, Identifier event) {
+        var player = PlayerPredicate.Builder.player().checkAdvancementDone(parent.id(), true).build();
+        var predicate = EntityPredicate.wrap(EntityPredicate.Builder.entity().subPredicate(player).build());
+        return RDCriteriaTriggers.SIMPLE_TRIGGER.value().createCriterion(
+                new SimpleTrigger.Condition(event, Optional.of(predicate)));
     }
 
     @Override
@@ -65,8 +77,14 @@ public class AdvancementProvider extends FabricAdvancementProvider {
         final HolderLookup.RegistryLookup<EntityType<?>> holderLookup = provider.lookupOrThrow(Registries.ENTITY_TYPE);
         final HolderLookup.RegistryLookup<Structure> structureLookup = provider.lookupOrThrow(Registries.STRUCTURE);
 
-        AdvancementHolder root = registerAdvancement(context, RDBuiltInAdvancements.ROOT, Advancement.Builder.advancement()
-                .display(makeDisplayInfo(RDItems.ICON, RDBuiltInAdvancements.ROOT, AdvancementType.TASK))
+        AdvancementHolder root = registerAdvancement(context, RDBuiltInAdvancements.JOURNEY, Advancement.Builder.advancement()
+                .display(makeDisplayInfo(RDItems.ICON, RDBuiltInAdvancements.JOURNEY, AdvancementType.TASK))
+                .addCriterion("enter_world", PlayerTrigger.TriggerInstance.tick())
+        );
+
+        registerAdvancement(context, RDBuiltInAdvancements.ROOT, Advancement.Builder.advancement()
+                .parent(root)
+                .display(makeDisplayInfo(RDItems.GUIDEBOOK, RDBuiltInAdvancements.ROOT, AdvancementType.TASK))
                 .addCriterion("get_item", InventoryChangeTrigger.TriggerInstance.hasItems(RDItems.GUIDEBOOK))
         );
 
@@ -95,14 +113,14 @@ public class AdvancementProvider extends FabricAdvancementProvider {
                 .parent(danmakuTable)
                 .requirements(AdvancementRequirements.Strategy.OR)
                 .display(makeDisplayInfo(RDItems.DANMAKU, RDBuiltInAdvancements.DANMAKU_WARS, AdvancementType.TASK))
-                .addCriterion("get_danmaku_item", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(itemLookup, RDItemTags.DANMAKU_ITEM)))
+                .addCriterion("get_danmaku_item", after(danmakuTable, SimpleTriggerKeys.DANMAKU_CRAFTED))
         );
 
         AdvancementHolder danmakuUpgrade = registerAdvancement(context, RDBuiltInAdvancements.DANMAKU_UPGRADE, Advancement.Builder.advancement()
                 .parent(danmakuWars)
                 .requirements(AdvancementRequirements.Strategy.OR)
                 .display(makeDisplayInfo(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, RDBuiltInAdvancements.DANMAKU_UPGRADE, AdvancementType.TASK))
-                .addCriterion("get_danmaku_upgrade", SimpleTriggerFactory.create(SimpleTriggerKeys.DANMAKU_UPGRADE).createCriterion())
+                .addCriterion("get_danmaku_upgrade", after(danmakuWars, SimpleTriggerKeys.DANMAKU_UPGRADE))
         );
 
         AdvancementHolder abandonedShrine = registerAdvancement(context, RDBuiltInAdvancements.ABANDONED_SHRINE, Advancement.Builder.advancement()
@@ -151,7 +169,7 @@ public class AdvancementProvider extends FabricAdvancementProvider {
                 .parent(woodWithSpiritualPower)
                 .requirements(AdvancementRequirements.Strategy.OR)
                 .display(makeDisplayInfo(RDBlocks.GENSOKYO_ALTAR, RDBuiltInAdvancements.GENSOKYO_ALTAR_CRAFTING, AdvancementType.TASK))
-                .addCriterion("crafting_in_gensokyo_altar", SimpleTriggerFactory.create(SimpleTriggerKeys.GENSOKYO_ALTAR_CRAFTING).createCriterion())
+                .addCriterion("crafting_in_gensokyo_altar", after(woodWithSpiritualPower, SimpleTriggerKeys.GENSOKYO_ALTAR_CRAFTING))
         );
 
         AdvancementHolder firstWings = registerWingCollection(context, craftingInGensokyoAltar, RDBuiltInAdvancements.FIRST_WINGS,
@@ -214,28 +232,28 @@ public class AdvancementProvider extends FabricAdvancementProvider {
                 .parent(touhouMystiasIzakaya)
                 .requirements(AdvancementRequirements.Strategy.OR)
                 .display(makeDisplayInfo(RDKitchenBlocks.COOKING_POT, RDBuiltInAdvancements.COOKING_BY_MYSELF, AdvancementType.TASK))
-                .addCriterion("cooking_food", SimpleTriggerFactory.create(SimpleTriggerKeys.KITCHEN_COOKING).createCriterion())
+                .addCriterion("cooking_food", after(touhouMystiasIzakaya, SimpleTriggerKeys.KITCHEN_COOKING))
         );
 
         AdvancementHolder cookingByMyselfAmount5Tag = registerAdvancement(context, RDBuiltInAdvancements.COOKING_BY_MYSELF_AMOUNT_5_TAG, Advancement.Builder.advancement()
                 .parent(cookingByMyself)
                 .requirements(AdvancementRequirements.Strategy.OR)
                 .display(makeDisplayInfo(Items.CAKE, RDBuiltInAdvancements.COOKING_BY_MYSELF_AMOUNT_5_TAG, AdvancementType.TASK))
-                .addCriterion("cooking_food_for_5_tag", SimpleTriggerFactory.create(SimpleTriggerKeys.KITCHEN_COOKING_AMOUNT_OF_5_TAG).createCriterion())
+                .addCriterion("cooking_food_for_5_tag", after(cookingByMyself, SimpleTriggerKeys.KITCHEN_COOKING_AMOUNT_OF_5_TAG))
         );
 
         AdvancementHolder darkCuisine = registerAdvancement(context, RDBuiltInAdvancements.DARK_CUISINE, Advancement.Builder.advancement()
                 .parent(cookingByMyself)
                 .requirements(AdvancementRequirements.Strategy.OR)
                 .display(makeDisplayInfo(RDCuisineItems.DARK_CUISINE, RDBuiltInAdvancements.DARK_CUISINE, AdvancementType.TASK))
-                .addCriterion("dark_cuisine", SimpleTriggerFactory.create(SimpleTriggerKeys.KITCHEN_DARK_CUISINE).createCriterion())
+                .addCriterion("dark_cuisine", after(cookingByMyself, SimpleTriggerKeys.KITCHEN_DARK_CUISINE))
         );
 
         AdvancementHolder delicacy = registerAdvancement(context, RDBuiltInAdvancements.DELICACY, Advancement.Builder.advancement()
                 .parent(cookingByMyself)
                 .requirements(AdvancementRequirements.Strategy.OR)
                 .display(makeDisplayInfo(RDCuisineItems.RICE_BALL, RDBuiltInAdvancements.DELICACY, AdvancementType.TASK))
-                .addCriterion("eat_cooked_food", SimpleTriggerFactory.create(SimpleTriggerKeys.EAT_FOOD).createCriterion())
+                .addCriterion("eat_cooked_food", after(cookingByMyself, SimpleTriggerKeys.EAT_FOOD))
         );
 
         AdvancementHolder fineWine = registerAdvancement(context, RDBuiltInAdvancements.FINE_WINE, Advancement.Builder.advancement()
@@ -288,7 +306,6 @@ public class AdvancementProvider extends FabricAdvancementProvider {
         );
 
         this.generateHidedAdvancement(provider, context, root);
-        AdvancementProvider.root = false;
     }
 
     private static AdvancementHolder registerWingCollection(Consumer<AdvancementHolder> context, AdvancementHolder parent,
@@ -324,17 +341,16 @@ public class AdvancementProvider extends FabricAdvancementProvider {
     }
 
     public static DisplayInfo makeDisplayInfo(ItemLike item, ResourceKey<Advancement> key, AdvancementType type) {
-        DisplayInfo displayInfo = new DisplayInfo(new ItemStackTemplate(item.asItem()),
+        boolean isRoot = key.equals(RDBuiltInAdvancements.JOURNEY);
+        return new DisplayInfo(new ItemStackTemplate(item.asItem()),
                 RDBuiltInAdvancements.getTitleComponent(key),
                 RDBuiltInAdvancements.getDescriptionComponent(key),
-                AdvancementProvider.root ? Optional.of(RDBuiltInAdvancements.ADVANCEMENT_BACKGROUND).map(ClientAsset.ResourceTexture::new) : Optional.empty(),
+                isRoot ? Optional.of(new ClientAsset.ResourceTexture(RDBuiltInAdvancements.ADVANCEMENT_BACKGROUND)) : Optional.empty(),
                 type,
-                true,
-                true,
+                !isRoot,
+                !isRoot,
                 false
         );
-        AdvancementProvider.root = false;
-        return displayInfo;
     }
 
     public static AdvancementHolder registerAdvancement(Consumer<AdvancementHolder> context, ResourceKey<Advancement> key, Advancement.Builder builder) {

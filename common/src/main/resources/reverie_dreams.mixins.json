@@ -178,6 +178,8 @@
     "server.WorldMixin",
     "world.EntityGensokyoBoundaryMixin",
     "world.LevelBoundaryWriteMixin",
+    "world.MarketFireMixin",
+    "world.MarketFluidMixin",
     "world.MoonMigrationMixin",
     "world.MoonLegacyMaskMixin",
     "world.LunarPlacedFeatureMixin",

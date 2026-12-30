@@ -1,0 +1,67 @@
+import java.nio.channels.FileChannel
+import java.nio.channels.OverlappingFileLockException
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardOpenOption
+import java.time.Duration
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+
+// Gradle's worker leases and maxParallelUsages are local to one build. Coordinate
+// separate daemons (including Tooling API) even if their GRADLE_USER_HOME differs.
+abstract class ReverieBuildLease implements BuildService<BuildServiceParameters.None>, AutoCloseable {
+    private FileChannel channel
+
+    void acquire(String group, int count) {
+        if (channel != null) return
+        def directory = Path.of(System.getProperty('user.home'), '.gradle', 'reverie-dreams')
+        Files.createDirectories(directory)
+        def start = System.nanoTime()
+        def log = Logging.getLogger(ReverieBuildLease)
+        boolean waiting = false
+        while (true) {
+            for (int slot = 1; slot <= count; slot++) {
+                def candidate = FileChannel.open(directory.resolve("${group}-${slot}.lock"),
+                        StandardOpenOption.CREATE, StandardOpenOption.WRITE)
+                try {
+                    if (candidate.tryLock() != null) {
+                        channel = candidate
+                        log.info("[Reverie] Acquired ${group} ${slot} after ${Duration.ofNanos(System.nanoTime() - start).seconds}s")
+                        return
+                    }
+                } catch (OverlappingFileLockException busy) {
+                    // A different build in the same JVM already holds this slot.
+                } finally {
+                    if (channel == null) candidate.close()
+                }
+            }
+            if (!waiting) {
+                log.lifecycle("[Reverie] Waiting for ${group} (${count} busy)...")
+                waiting = true
+            }
+            if (System.nanoTime() - start >= Duration.ofMinutes(30).toNanos()) {
+                throw new GradleException("Timed out after 30 minutes waiting for ${group}")
+            }
+            Thread.sleep(500L)
+        }
+    }
+
+    @Override
+    void close() {
+        channel?.close() // releases the OS lock, including on configuration/task failure
+        channel = null
+    }
+}
+
+if (gradle.parent == null) {
+    def builds = gradle.sharedServices.registerIfAbsent('reverieBuild', ReverieBuildLease) {}
+    builds.get().acquire('build', 2)
+
+    // Loom 1.16 locks by project, but writes shared Minecraft artifacts during
+    // configuration. Do not serialize javac or tests behind another Loom setup.
+    def loom = gradle.sharedServices.registerIfAbsent('reverieLoomSetup', ReverieBuildLease) {}
+    gradle.beforeProject { project ->
+        if (project.path in [':fabric', ':polymer']) loom.get().acquire('loom-setup', 1)
+    }
+    gradle.projectsEvaluated { loom.get().close() }
+}

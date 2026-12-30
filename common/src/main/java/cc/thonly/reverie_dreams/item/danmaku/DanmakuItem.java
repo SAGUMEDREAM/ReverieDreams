@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.item.danmaku;
 
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuAim;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
+import cc.thonly.reverie_dreams.component.DanmakuUpgrades;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectoryConfig;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuType;
@@ -34,11 +35,16 @@ public class DanmakuItem extends AbstractDanmakuItem {
         return type == null ? DanmakuProperties.ofDefault() : type.createDanmakuProperties();
     }
 
+    public int cooldownTicks(ItemStack stack) {
+        return DanmakuUpgrades.of(stack).cooldown(type == null ? 10 : type.getCooldownTicks());
+    }
+
     public boolean hasUpgrades(ItemStack stack, DanmakuProperties current) {
         var base = baseProperties();
-        return current.count() != base.count() || current.actualSpeed() != base.actualSpeed()
+        return DanmakuUpgrades.of(stack).total() > 0 || current.count() != base.count() || current.actualSpeed() != base.actualSpeed()
                 || current.damage() != base.damage() || !current.templateId().equals(base.templateId())
-                || stack.has(RDDataComponentTypes.DANMAKU_TRAJECTORY_CONFIG.value());
+                || stack.has(RDDataComponentTypes.DANMAKU_TRAJECTORY_CONFIG.value())
+                || stack.has(RDDataComponentTypes.INSTALLED_TRAJECTORY.value());
     }
 
     @Override
@@ -65,10 +71,12 @@ public class DanmakuItem extends AbstractDanmakuItem {
         DanmakuTrajectoryConfig config = ammunition.getOrDefault(
                 RDDataComponentTypes.DANMAKU_TRAJECTORY_CONFIG.value(), DanmakuTrajectoryConfig.EMPTY);
         // Resolve one axis per volley. The trajectory still owns pellet spread and movement.
-        var aim = DanmakuAim.projectile(user, user.getEyePosition(), properties.actualSpeed());
+        var ranks = DanmakuUpgrades.of(ammunition);
+        var aim = DanmakuAim.projectile(user, user.getEyePosition(), properties.actualSpeed(), ranks.spreadFactor());
         for (int i = 0; i < count; i++) {
             trajectory.run(level, user, ammunition.copy(), user.getX(), user.getEyeY(), user.getZ(),
-                    aim.pitch(), aim.yaw(), 0.05f, 0.25f, this, config);
+                    aim.pitch(), aim.yaw() + (ranks.split() > 0 && count > 1 ? ranks.yawOffset(i) : 0),
+                    0.05f * ranks.spreadFactor(), 0.25f, this, config);
         }
     }
 }

@@ -18,12 +18,19 @@ items:
             - "reverie_dreams:maid_lowerband"
             - "reverie_dreams:maid_shoe"
             - "reverie_dreams:low_gravity_boot"
+            - "reverie_dreams:knife"
+            - "reverie_dreams:yuka_flower_umbrella"
             - "reverie_dreams:silver_sword"
             - "reverie_dreams:silver_axe"
             - "reverie_dreams:silver_pickaxe"
             - "reverie_dreams:silver_shovel"
             - "reverie_dreams:silver_hoe"
             - "reverie_dreams:silver_spear"
+            - "reverie_dreams:lunar_type_1_rifle"
+            - "reverie_dreams:lunar_type_2_pistol"
+            - "reverie_dreams:lunar_type_3_shotgun"
+            - "reverie_dreams:lunar_type_4_smg"
+            - "reverie_dreams:lunar_type_5_sniper"
           percent: 0.25
 
   reverie_dreams:silver_block:

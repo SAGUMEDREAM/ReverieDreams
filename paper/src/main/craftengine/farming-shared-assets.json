@@ -63,7 +63,13 @@
     "assets/reverie_dreams/models/block/soy_beans_stage2.json",
     "assets/reverie_dreams/models/block/soy_beans_stage3.json",
     "assets/reverie_dreams/models/block/soy_beans_stage4.json",
-    "assets/reverie_dreams/models/item/soy_beans_seeds.json"
+    "assets/reverie_dreams/models/item/soy_beans_seeds.json",
+    "assets/reverie_dreams/models/block/rice_stage0.json",
+    "assets/reverie_dreams/models/block/rice_stage1.json",
+    "assets/reverie_dreams/models/block/rice_stage2.json",
+    "assets/reverie_dreams/models/block/rice_stage3.json",
+    "assets/reverie_dreams/models/block/rice_stage4.json",
+    "assets/reverie_dreams/models/item/rice_seeds.json"
   ],
   "textures": [
     "assets/reverie_dreams/textures/block/chill_stage0.png",
@@ -129,6 +135,12 @@
     "assets/reverie_dreams/textures/block/soy_beans_stage2.png",
     "assets/reverie_dreams/textures/block/soy_beans_stage3.png",
     "assets/reverie_dreams/textures/block/soy_beans_stage4.png",
-    "assets/reverie_dreams/textures/item/soy_beans_seeds.png"
+    "assets/reverie_dreams/textures/item/soy_beans_seeds.png",
+    "assets/reverie_dreams/textures/block/rice_stage0.png",
+    "assets/reverie_dreams/textures/block/rice_stage1.png",
+    "assets/reverie_dreams/textures/block/rice_stage2.png",
+    "assets/reverie_dreams/textures/block/rice_stage3.png",
+    "assets/reverie_dreams/textures/block/rice_stage4.png",
+    "assets/reverie_dreams/textures/item/rice_seeds.png"
   ]
 }

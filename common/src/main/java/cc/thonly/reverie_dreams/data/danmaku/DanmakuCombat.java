@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.data.danmaku;
 
 import cc.thonly.reverie_dreams.entity.misc.BaseDanmakuEntity;
+import cc.thonly.reverie_dreams.entity.MoonbowMerchant;
 import cc.thonly.reverie_dreams.item.danmaku.CombatTechniqueItem;
 import cc.thonly.reverie_dreams.item.danmaku.SpellcardItem;
 import cc.thonly.reverie_dreams.item.prop.BombItem;
@@ -21,6 +22,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -75,6 +78,15 @@ public final class DanmakuCombat {
                 && (shooter(player.getMainHandItem()) || shooter(player.getOffhandItem()));
     }
 
+    // Melee can track a target without granting projectile, dash or flight privileges.
+    public static boolean canLock(Player player) {
+        if (!player.isAlive() || player.isSpectator()) return false;
+        var stack = player.getMainHandItem();
+        return armed(player) || stack.has(DataComponents.WEAPON) || stack.has(DataComponents.PIERCING_WEAPON)
+                || stack.has(DataComponents.KINETIC_WEAPON) || stack.is(ItemTags.SWORDS)
+                || stack.is(ItemTags.AXES) || stack.is(ItemTags.TRIDENT_ENCHANTABLE);
+    }
+
     private static boolean shooter(ItemStack stack) {
         if (stack.isEmpty() || !stack.is(RDItemTags.DANMAKU_SHOOTERS)) return false;
         if (stack.getItem() instanceof SpellcardItem) {
@@ -109,7 +121,7 @@ public final class DanmakuCombat {
     // Occlusion suspends aim immediately, but doesn't erase the attempt during the grace period.
     public static boolean maintainsLock(ServerPlayer player, LivingEntity opponent) {
         State s = STATES.get(player);
-        return s != null && s.target == opponent && armed(player) && valid(player, opponent);
+        return s != null && s.target == opponent && canLock(player) && valid(player, opponent);
     }
 
     public record Aim(float pitch, float yaw) {
@@ -177,7 +189,8 @@ public final class DanmakuCombat {
     }
 
     public static void handle(ServerPlayer player, DanmakuCombatPacket input) {
-        if (!armed(player) || !NetworkManager.canPlayerReceive(player, DanmakuCombatPacket.SYNC)) return;
+        if (!NetworkManager.canPlayerReceive(player, DanmakuCombatPacket.SYNC)) return;
+        if (input.action() == DanmakuCombatPacket.Action.TOGGLE_LOCK ? !canLock(player) : !armed(player)) return;
         int now = player.level().getServer().getTickCount();
         State s = STATES.computeIfAbsent(player, k -> new State());
         if (input.action() == DanmakuCombatPacket.Action.TOGGLE_LOCK) {
@@ -357,7 +370,7 @@ public final class DanmakuCombat {
 
     private static void tickResources(ServerPlayer player, State s, int now) {
         var input = player.getLastClientInput();
-        boolean active = s.target != null && s.blocked == 0;
+        boolean active = s.target != null && s.blocked == 0 && armed(player);
         s.ribbon = s.target != null && hasRibbon(player);
         boolean allowed = active && s.ribbon && s.dash == null && mobile(player)
                 && !player.noPhysics && !player.isInWater() && !player.isInLava() && !player.onGround();
@@ -386,16 +399,16 @@ public final class DanmakuCombat {
             if (player.isRemoved() || server.getPlayerList().getPlayer(player.getUUID()) != player) return true;
             if (player.onGround()) s.airDashes = 0;
             if (s.target != null) {
-                if (!armed(player) || !valid(player, s.target)) {
+                if (!canLock(player) || !valid(player, s.target)) {
                     unlock(player, s, now);
                 } else {
                     s.blocked = player.hasLineOfSight(s.target) ? 0 : s.blocked + 1;
-                    if (s.blocked >= 10) unlock(player, s, now);
+                    if (s.blocked >= 20) unlock(player, s, now);
                 }
             }
             if (s.dash != null) {
                 // Network input can arrive between ticks. Count applied impulses, not elapsed tick IDs.
-                if (s.dashTicks == 0 || !mobile(player) || s.blocked > 0) {
+                if (s.dashTicks == 0 || !armed(player) || !mobile(player) || s.blocked > 0) {
                     stopDash(player, s);
                 } else {
                     if (s.dashTicks == DASH_TICKS) cue(player, Effect.DASH);
@@ -423,6 +436,7 @@ public final class DanmakuCombat {
     }
 
     public static boolean canHit(BaseDanmakuEntity bullet, Entity entity) {
+        if (bullet.getOwner() instanceof MoonbowMerchant guard && guard.getTarget() != entity) return false;
         if (!(entity instanceof ServerPlayer target)) return true;
         if (bullet.getOwner() instanceof Player shooter && !rules.allowPlayerHit(shooter, target)) return false;
         AABB box = hitbox(entity);

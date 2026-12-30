@@ -99,6 +99,7 @@ final class BossAttacks {
 
     List<ServerPlayer> fighters() { return fighters; }
     BossAbilities abilities() { return abilities; }
+    boolean ordinaryFire() { return sequence != null && sequence.state() == BossSequence.State.IDLE; }
     String status() { return abilities == null ? "" : abilities.status(); }
     void onInterrupt(Consumer<ServerPlayer> reward) {
         if (abilities != null) abilities.onInterrupt(reward);
@@ -162,14 +163,14 @@ final class BossAttacks {
             // Counter recovery runs in real combat ticks even when a chain suspends ordinary fire.
             if (silence > 0) silence--;
             if (abilities.tick(age, player, travel, stats.dashes(), score, sequence.state() == BossSequence.State.IDLE)) return;
-            // Insert a whole combo between complete signature windows. A counter, a frozen
-            // shot or a return volley must finish before suspending the ordinary timeline.
+            // Finish the whole phrase. A skill reserves this gap before the combo, never
+            // consumes its slot. Its entire animation is shorter than its cooldown.
             if (ordinaryAge == nextSequence && sequence.state() == BossSequence.State.IDLE) {
-                nextSequence += signaturePeriod();
                 if (ordinaryAge > 0 && silence == 0 && abilities.tryStart(player, travel, score)) {
                     beat = 0;
                     return;
                 }
+                nextSequence += signaturePeriod();
                 sequence.begin((chains++ & 1) == 0 ? 1 : -1);
                 flight.stop();
                 beat = 0;
@@ -579,7 +580,10 @@ final class BossAttacks {
             var bullet = DanmakuSpawner.spawn(player.level(), boss, pos, aim.pitch(), yaw,
                     entry.bullet(), color, .85f, speed, 70);
             if (bullet != null) {
-                if (abilities != null) bullet.disableNoteRicochet();
+                if (abilities != null) {
+                    bullet.disableNoteRicochet();
+                    abilities.infuse(bullet, i);
+                }
                 if (tuning != null) {
                     var stats = bullet.getDanmakuProperties();
                     bullet.setDanmakuProperties(stats.withDamage(tuning.damage(stats.damage())));

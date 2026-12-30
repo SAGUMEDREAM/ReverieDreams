@@ -103,7 +103,7 @@ public interface EntityLang {
         builder.add(RDEntityTypes.BAGUA_FIREBALL.value(), "八卦炉火球");
         addEntity(builder, RDEntityTypes.FUMO_SELLER_VILLAGER, "Fumo贩卖商人", "Fumo贩卖商人刷怪蛋");
         addEntity(builder, RDEntityTypes.KILLER_BEE, "杀人蜂", "杀人蜂刷怪蛋");
-        addEntity(builder, RDEntityTypes.GHOST, "幽灵", "幽灵刷怪蛋");
+        // addEntity(builder, RDEntityTypes.GHOST, "幽灵", "幽灵刷怪蛋");
         addEntity(builder, RDEntityTypes.YOUKAI_RABBIT, "妖怪兔", "妖怪兔刷怪蛋");
         addEntity(builder, RDEntityTypes.YOUKAI_CAT, "妖怪猫", "妖怪猫刷怪蛋");
         addEntity(builder, RDEntityTypes.YOUKAI_TANUKI, "妖怪狸", "妖怪狸刷怪蛋");

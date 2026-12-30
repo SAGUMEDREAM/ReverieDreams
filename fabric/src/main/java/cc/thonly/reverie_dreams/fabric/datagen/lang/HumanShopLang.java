@@ -1,5 +1,7 @@
 package cc.thonly.reverie_dreams.fabric.datagen.lang;
 
+import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
+import cc.thonly.reverie_dreams.world.settlement.MoonbowShop.Stall;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 
 /** Owns feedback for physical shops and ordinary residents' daily markets. */
@@ -8,6 +10,19 @@ public final class HumanShopLang {
 
     public static void add(FabricLanguageProvider.TranslationBuilder builder, String locale) {
         SettlementDialogLang.add(builder, locale);
+        int language = switch (locale) {
+            case "zh_tw" -> 1;
+            case "ja_jp" -> 2;
+            case "en_us" -> 3;
+            default -> 0;
+        };
+        builder.add(RDEntityTypes.MOONBOW_MERCHANT.value(), new String[]{"月虹商贩", "月虹商販", "月虹の商人", "Moonbow Merchant"}[language]);
+        builder.add(Stall.RED.key(), new String[]{"月虹书铺", "月虹書鋪", "月虹書店", "Moonbow Bookshop"}[language]);
+        builder.add(Stall.BLUE.key(), new String[]{"云锦奇物屋", "雲錦奇物屋", "雲錦の小間物屋", "Cloudsilk Curios"}[language]);
+        builder.add(Stall.PURPLE.key(), new String[]{"紫晶工坊", "紫晶工坊", "紫水晶工房", "Amethyst Workshop"}[language]);
+        builder.add(Stall.GREEN.key(), new String[]{"青叶茶摊", "青葉茶攤", "青葉茶屋", "Greenleaf Teahouse"}[language]);
+        builder.add("shop.reverie_dreams.moonbow.alarm", new String[]{"市场遇袭，暂停交易。", "市場遇襲，暫停交易。",
+                "襲撃のため、取引を中止しています。", "The market is under attack. Trading is suspended."}[language]);
         String[] text = switch (locale) {
             case "en_us" -> new String[]{"Village bookseller", "Serving another customer. Please wait.",
                     "Closed. Open from morning until sunset (1000–12000).", "The shopkeeper is away from the counter.",

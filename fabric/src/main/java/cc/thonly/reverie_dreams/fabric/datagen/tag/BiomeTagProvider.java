@@ -182,7 +182,7 @@ public final class BiomeTagProvider extends FabricTagsProvider<Biome> {
                 .addOptionalTag(ConventionalBiomeTags.IS_SNOWY_PLAINS)
                 .addOptionalTag(ConventionalBiomeTags.IS_COLD_END);
         builder(RDBiomeTags.UFO_SPAWN_AREA).addOptionalTag(ConventionalBiomeTags.IS_MOUNTAIN_PEAK);
-        builder(RDBiomeTags.GHOST_SPAWN_AREA).add(RDBuiltinBiomes.GENSOKYO_MUENZUKA)
-                .add(NetherworldBiomes.key(NetherworldTerrain.Region.GRAVES));
+        // builder(RDBiomeTags.GHOST_SPAWN_AREA).add(RDBuiltinBiomes.GENSOKYO_MUENZUKA)
+                // .add(NetherworldBiomes.key(NetherworldTerrain.Region.GRAVES));
     }
 }

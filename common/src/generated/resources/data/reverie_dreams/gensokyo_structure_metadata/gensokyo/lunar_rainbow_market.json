@@ -1,0 +1,39 @@
+{
+  "actors_version": 1,
+  "content_sha256": "ce1ca543499da1b167954c7923d5589cdcc6db0fc13a4577dd09f2adc0f29b2c",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "entrance",
+      "pos": [
+        48,
+        14,
+        69
+      ]
+    },
+    {
+      "id": "plaza",
+      "pos": [
+        48,
+        14,
+        48
+      ]
+    },
+    {
+      "id": "moon_view",
+      "pos": [
+        48,
+        14,
+        60
+      ]
+    }
+  ],
+  "size": [
+    97,
+    53,
+    97
+  ],
+  "source_sha256": "0e441918396b84750916770d44f63d4ddc0de5b968e0e4dd75d6bcd9f7a5b934",
+  "template_sha256": "ce1ca543499da1b167954c7923d5589cdcc6db0fc13a4577dd09f2adc0f29b2c",
+  "version": 1
+}

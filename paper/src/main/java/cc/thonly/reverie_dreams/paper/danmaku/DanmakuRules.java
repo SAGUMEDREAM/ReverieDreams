@@ -27,6 +27,23 @@ import org.bukkit.DyeColor;
 public final class DanmakuRules {
     public static final NamespacedKey PROPERTIES = new NamespacedKey("reverie_dreams", "danmaku_properties");
     public static final NamespacedKey TRAJECTORY = new NamespacedKey("reverie_dreams", "danmaku_trajectory_config");
+    public static final NamespacedKey INSTALLED = new NamespacedKey("reverie_dreams", "installed_trajectory");
+    private static final NamespacedKey UPGRADES = new NamespacedKey("reverie_dreams", "danmaku_upgrades");
+
+    public DanmakuUpgrades upgrades(ItemStack item) {
+        var data = item.getPersistentDataContainer();
+        if (data.has(UPGRADES) && !data.has(UPGRADES, PersistentDataType.INTEGER_ARRAY))
+            throw new IllegalArgumentException("Invalid danmaku rank data");
+        return DanmakuUpgrades.decode(data.get(UPGRADES, PersistentDataType.INTEGER_ARRAY));
+    }
+
+    public void setUpgrades(ItemStack item, DanmakuUpgrades ranks) {
+        item.editPersistentDataContainer(data -> {
+            if (ranks.total() == 0) data.remove(UPGRADES);
+            else data.set(UPGRADES, PersistentDataType.INTEGER_ARRAY, ranks.encode());
+        });
+    }
+
     static final Gson JSON = new Gson();
     public record Type(String id, String damageType, float damage, float scale, float speed, boolean tile,
                        boolean infinite, int speedVersion, int durability, int cooldownTicks, float hitboxScale) {}
@@ -38,6 +55,7 @@ public final class DanmakuRules {
         public Properties withTemplate(String template) { return new Properties(template,count,damage,damageType,scale,speed,acceleration,tile,infinite,speedVersion,hitboxScale); }
         public Properties withSpeed(float value,int version) { return new Properties(templateId,count,damage,damageType,scale,value,acceleration,tile,infinite,version,hitboxScale); }
         public Properties withDamage(float value) { return new Properties(templateId,count,value,damageType,scale,speed,acceleration,tile,infinite,speedVersion,hitboxScale); }
+        public Properties withScale(float value) { return new Properties(templateId,count,damage,damageType,value,speed,acceleration,tile,infinite,speedVersion,hitboxScale); }
         public Properties withInfinite(boolean value) { return new Properties(templateId,count,damage,damageType,scale,speed,acceleration,tile,value,speedVersion,hitboxScale); }
     }
     private final Map<String,Type> types=new LinkedHashMap<>();
@@ -70,8 +88,12 @@ public final class DanmakuRules {
     }
     public Properties properties(ItemStack stack) {
         Type type=type(stack); if(type==null) throw new IllegalArgumentException("Not a migrated ordinary danmaku");
+        return propertiesOrDefault(stack, defaults(type));
+    }
+
+    public static Properties propertiesOrDefault(ItemStack stack, Properties fallback) {
         String encoded=stack.getPersistentDataContainer().get(PROPERTIES,PersistentDataType.STRING);
-        if(encoded==null) return defaults(type);
+        if(encoded==null) return fallback;
         JsonObject value=JsonParser.parseString(encoded).getAsJsonObject();
         // Field names match the source component, including legacy missing speed_version=0.
         return new Properties(value.get("templateId").getAsString(),value.get("count").getAsInt(),value.get("damage").getAsFloat(),
@@ -102,16 +124,28 @@ public final class DanmakuRules {
         result.editMeta(meta->{meta.getPersistentDataContainer().set(PROPERTIES,PersistentDataType.STRING,encode(properties).toString());meta.getPersistentDataContainer().set(TRAJECTORY,PersistentDataType.STRING,c.toString());});
         return result;
     }
+    public ItemStack randomColour(String type) {
+        var palette = List.copyOf(colours.keySet());
+        return create(type, palette.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(palette.size())));
+    }
+
     public ItemStack create(String type,String colour) {
         String path=type.substring(type.indexOf(':')+1);
         String base=Ids.MOD_ID + ":danmaku/"+path;
-        boolean tinted = colour != null && !colour.equals("default");
-        // Preserve all previously issued CE IDs. New types carry their colour as components on the base item.
-        String id = tinted && items.containsKey(base + "/" + colour) ? base + "/" + colour : base;
+        String id = base;
         if(!items.containsKey(id)) throw new IllegalArgumentException("Unknown ordinary danmaku item: "+id);
+        return build(id, colour);
+    }
+
+    /** LASER has a source model but is deliberately absent from the list of craftable shots. */
+    public ItemStack pagodaLaser() {
+        return build(Ids.MOD_ID + ":danmaku/laser", "yellow");
+    }
+
+    private ItemStack build(String id, String colour) {
         var definition=CraftEngineItems.byId(id);if(definition==null) throw new IllegalStateException("CE item is not loaded: "+id);
         var result = definition.buildBukkitItem();
-        if (tinted && id.equals(base)) {
+        if (colour != null && !colour.equals("default")) {
             Colour tint = colours.get(colour);
             if (tint == null) throw new IllegalArgumentException("Unknown danmaku colour: " + colour);
             result.setData(DataComponentTypes.DYED_COLOR, DyedItemColor.dyedItemColor(Color.fromRGB(tint.rgb())));
@@ -135,9 +169,9 @@ public final class DanmakuRules {
         int damage = Math.clamp((long) item.getDataOrDefault(DataComponentTypes.DAMAGE, 0) + amount, 0, max);
         if (damage == max) {
             Properties base = defaults(type);
-            boolean upgraded = current.count() != base.count() || current.actualSpeed() != base.actualSpeed()
+            boolean upgraded = upgrades(item).total() > 0 || current.count() != base.count() || current.actualSpeed() != base.actualSpeed()
                     || current.damage() != base.damage() || !current.templateId().equals(base.templateId())
-                    || item.getPersistentDataContainer().has(TRAJECTORY);
+                    || item.getPersistentDataContainer().has(TRAJECTORY) || item.getPersistentDataContainer().has(INSTALLED);
             if (!upgraded) return null;
         }
         result.setData(DataComponentTypes.DAMAGE, damage);

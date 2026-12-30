@@ -1,0 +1,47 @@
+{
+  "actors_version": 1,
+  "content_sha256": "63ac2b382de285144f78f979b4e25dee14d97de989307cf500ed38587f7c6849",
+  "content_version": 1,
+  "function_points": [
+    {
+      "id": "entrance",
+      "pos": [
+        16,
+        11,
+        42
+      ]
+    },
+    {
+      "id": "reward_0",
+      "pos": [
+        10,
+        11,
+        38
+      ]
+    },
+    {
+      "id": "reward_1",
+      "pos": [
+        20,
+        11,
+        11
+      ]
+    },
+    {
+      "id": "reward_2",
+      "pos": [
+        12,
+        11,
+        8
+      ]
+    }
+  ],
+  "size": [
+    33,
+    49,
+    65
+  ],
+  "source_sha256": "4f977cd0e53be2b8df7505ac5a57ebe45d1389e2cfbf5862ca6f18a3f0c1d512",
+  "template_sha256": "63ac2b382de285144f78f979b4e25dee14d97de989307cf500ed38587f7c6849",
+  "version": 1
+}

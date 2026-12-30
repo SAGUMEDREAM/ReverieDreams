@@ -1,0 +1,55 @@
+{
+  "type": "minecraft:archaeology",
+  "functions": [
+    {
+      "components": {
+        "minecraft:custom_data": {
+          "reverie_dreams:muenzuka_find": 1
+        }
+      },
+      "function": "minecraft:set_components"
+    },
+    {
+      "components": {
+        "minecraft:lore": [
+          {
+            "translate": "muenzuka.reverie_dreams.find"
+          }
+        ]
+      },
+      "function": "minecraft:set_components"
+    }
+  ],
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "reverie_dreams:empty_photo",
+          "weight": 7
+        },
+        {
+          "type": "minecraft:item",
+          "name": "reverie_dreams:copper_coin",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:compass",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:clock",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:spyglass"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

@@ -134,6 +134,10 @@ items:
     data:
       item_name: <!i><lang:block.reverie_dreams.red_orb_block>
     model: reverie_dreams:block/red_orb_block
+    settings:
+      anvil_repair_item:
+      - target: [reverie_dreams:horai-dama_no_eda]
+        percent: 0.25
     behavior:
       type: block_item
       block: reverie_dreams:red_orb_block
@@ -142,6 +146,10 @@ items:
     data:
       item_name: <!i><lang:block.reverie_dreams.blue_orb_block>
     model: reverie_dreams:block/blue_orb_block
+    settings:
+      anvil_repair_item:
+      - target: [reverie_dreams:horai-dama_no_eda]
+        percent: 0.25
     behavior:
       type: block_item
       block: reverie_dreams:blue_orb_block
@@ -150,6 +158,10 @@ items:
     data:
       item_name: <!i><lang:block.reverie_dreams.yellow_orb_block>
     model: reverie_dreams:block/yellow_orb_block
+    settings:
+      anvil_repair_item:
+      - target: [reverie_dreams:horai-dama_no_eda]
+        percent: 0.25
     behavior:
       type: block_item
       block: reverie_dreams:yellow_orb_block
@@ -158,6 +170,10 @@ items:
     data:
       item_name: <!i><lang:block.reverie_dreams.green_orb_block>
     model: reverie_dreams:block/green_orb_block
+    settings:
+      anvil_repair_item:
+      - target: [reverie_dreams:horai-dama_no_eda]
+        percent: 0.25
     behavior:
       type: block_item
       block: reverie_dreams:green_orb_block
@@ -166,6 +182,10 @@ items:
     data:
       item_name: <!i><lang:block.reverie_dreams.purple_orb_block>
     model: reverie_dreams:block/purple_orb_block
+    settings:
+      anvil_repair_item:
+      - target: [reverie_dreams:horai-dama_no_eda]
+        percent: 0.25
     behavior:
       type: block_item
       block: reverie_dreams:purple_orb_block

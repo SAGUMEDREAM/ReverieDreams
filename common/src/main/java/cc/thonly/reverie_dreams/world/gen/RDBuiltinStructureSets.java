@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.world.gen;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.world.moon.field.LunarSite;
+import cc.thonly.reverie_dreams.world.moon.field.LunarSpread;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
@@ -44,12 +46,6 @@ public class RDBuiltinStructureSets {
         Holder.Reference<Structure> sakurazukaStructure = structureLookup.getOrThrow(RDBuiltinStructures.SAKURAZUKA);
         Holder.Reference<Structure> netherHotSpringStructure = structureLookup.getOrThrow(RDBuiltinStructures.NETHER_HOT_SPRING);
         Holder.Reference<Structure> smallShrineStructure = structureLookup.getOrThrow(RDBuiltinStructures.SMALL_SHRINE);
-        Holder.Reference<Structure> copper_tree = structureLookup.getOrThrow(RDBuiltinStructures.COPPER_TREE);
-        Holder.Reference<Structure> moon_empty_building = structureLookup.getOrThrow(RDBuiltinStructures.MOON_EMPTY_BUILDING);
-        Holder.Reference<Structure> moon_institute = structureLookup.getOrThrow(RDBuiltinStructures.MOON_INSTITUTE);
-        Holder.Reference<Structure> patio = structureLookup.getOrThrow(RDBuiltinStructures.PATIO);
-        Holder.Reference<Structure> quarantine_pool = structureLookup.getOrThrow(RDBuiltinStructures.QUARANTINE_POOL);
-        Holder.Reference<Structure> signal_tower = structureLookup.getOrThrow(RDBuiltinStructures.SIGNAL_TOWER);
         Holder.Reference<Structure> abandonedSmallSpaceship = structureLookup.getOrThrow(RDBuiltinStructures.ABANDONED_SMALL_SPACESHIP);
 
         context.register(ABANDONED_ALTAR,
@@ -80,19 +76,11 @@ public class RDBuiltinStructureSets {
                 new StructureSet(smallShrineStructure,
                         new RandomSpreadStructurePlacement(40, 10, RandomSpreadType.LINEAR, 319980603)));
 
-        context.register(MOON_STRUCTURES,
-                new StructureSet(
-                        List.of(
-                                StructureSet.entry(moon_empty_building, 1),
-                                StructureSet.entry(moon_institute, 1),
-                                StructureSet.entry(copper_tree, 1),
-                                StructureSet.entry(patio, 1),
-                                StructureSet.entry(signal_tower, 1),
-                                StructureSet.entry(quarantine_pool, 1)
-                        ),
-                        new RandomSpreadStructurePlacement(50, 40, RandomSpreadType.LINEAR, 123456789)
-                )
-        );
+        for (var group : LunarSpread.values()) {
+            var entries = java.util.Arrays.stream(LunarSite.values()).filter(site -> site.spread == group)
+                    .map(site -> StructureSet.entry(structureLookup.getOrThrow(site.key), 1)).toList();
+            context.register(group.key, new StructureSet(entries, group.placement));
+        }
         context.register(ABANDONED_SMALL_SPACESHIP,
                 new StructureSet(abandonedSmallSpaceship,
                         new RandomSpreadStructurePlacement(80, 20, RandomSpreadType.LINEAR, 20261109)));

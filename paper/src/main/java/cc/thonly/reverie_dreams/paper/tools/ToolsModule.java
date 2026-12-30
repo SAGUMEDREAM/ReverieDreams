@@ -17,7 +17,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import java.io.IOException;
 
-/** Native item components implement all tool gameplay; Java only fixes CE's material-count boundary. */
+/** Native tools with repair costs and a shears tag bridge for wool shapes. */
 public final class ToolsModule {
     public record RepairPreview(ItemStack result, int materialCount, int repairedDurability) {
         public RepairPreview { result = result.clone(); }
@@ -25,6 +25,7 @@ public final class ToolsModule {
     }
     private final Map<String, ToolRule> rules = new LinkedHashMap<>();
     private final Map<String, Set<String>> customRepair = new LinkedHashMap<>();
+    private final WoolToolTags woolTags = new WoolToolTags();
     private ToolRepairBridge repair;
     private JavaPlugin plugin;
 
@@ -34,9 +35,12 @@ public final class ToolsModule {
         this.plugin = plugin;
         load(); repair = new ToolRepairBridge(this);
         Bukkit.getPluginManager().registerEvents(repair, plugin);
+        Bukkit.getPluginManager().registerEvents(woolTags, plugin);
+        woolTags.bind();
     }
     public void disable() {
         thread(); if (repair != null) HandlerList.unregisterAll(repair);
+        woolTags.close();
         repair = null; rules.clear(); customRepair.clear(); plugin = null;
     }
     private static void thread() {

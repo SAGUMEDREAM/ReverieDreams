@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.paper.altar;
 
 import cc.thonly.reverie_dreams.paper.util.Ids;
+import cc.thonly.reverie_dreams.paper.food.KanjuPotion;
 import cc.thonly.reverie_dreams.paper.danmakucrafting.DanmakuCraftingRules;
 
 import com.google.gson.JsonObject;
@@ -25,24 +26,28 @@ final class AltarRecipes {
     record Recipe(String id, Ingredient core, List<Ingredient> slots, JsonObject output) {}
     record Plan(String id, int[] counts, ItemStack output, String unavailable) {}
     private static final List<Recipe> RECIPES = new ArrayList<>();
-    private static final Set<String> CARD_ADAPTERS = new HashSet<>();
+    private static final Set<String> CARD_GROUPS = new HashSet<>();
     private static Function<String, ItemStack> cards;
 
     static void load(Function<String, ItemStack> cardFactory) {
         cards = Objects.requireNonNull(cardFactory);
-        RECIPES.clear(); CARD_ADAPTERS.clear();
+        RECIPES.clear(); CARD_GROUPS.clear();
         JsonObject root = read("/migration/altar-recipes.json");
-        for (var value : root.getAsJsonArray("recipes")) {
-            JsonObject json = value.getAsJsonObject();
+        var seen = new HashSet<String>();
+        for (var value : root.getAsJsonArray("altarRecipeIds")) {
+            String id = value.getAsString();
+            var key = org.bukkit.NamespacedKey.fromString(id);
+            if (key == null || !Ids.MOD_ID.equals(key.getNamespace()) || key.getKey().contains("..") || !seen.add(id))
+                throw new IllegalArgumentException("Invalid or duplicate altar recipe " + id);
+            JsonObject json = read("/migration/data/" + key.getNamespace() + "/gensokyo_altar_recipe/" + key.getKey() + ".json");
             List<Ingredient> slots = new ArrayList<>();
             for (var slot : json.getAsJsonArray("slots")) slots.add(ingredient(slot.getAsJsonObject()));
             while (slots.size() < 8) slots.add(new Ingredient("minecraft:air", 0));
             if (slots.size() != 8) throw new IllegalArgumentException("Altar recipe must have eight outer positions");
-            RECIPES.add(new Recipe(json.get("id").getAsString(), ingredient(json.getAsJsonObject("core")),
+            RECIPES.add(new Recipe(id, ingredient(json.getAsJsonObject("core")),
                     List.copyOf(slots), json.getAsJsonObject("output").deepCopy()));
         }
-        CARD_ADAPTERS.addAll(read("/migration/npc-domain.json").getAsJsonObject("interaction")
-                .getAsJsonObject("roleCardItems").keySet());
+        CARD_GROUPS.addAll(read("/migration/npc-domain.json").getAsJsonObject("roleCards").keySet());
     }
 
     static JsonObject read(String path) {
@@ -59,9 +64,7 @@ final class AltarRecipes {
     static String id(ItemStack stack) {
         if (AltarController.empty(stack)) return "minecraft:air";
         var custom = CraftEngineItems.getCustomItemId(stack);
-        String id = custom == null ? stack.getType().getKey().toString() : custom.asString();
-        // The original nineteen variants share the same Item and differ only by components.
-        return CARD_ADAPTERS.contains(id) ? Ids.MOD_ID + ":role_card" : id;
+        return custom == null ? stack.getType().getKey().toString() : custom.asString();
     }
 
     private static boolean matches(Ingredient required, ItemStack input) {
@@ -89,8 +92,14 @@ final class AltarRecipes {
             ItemStack output;
             JsonObject components = recipe.output.getAsJsonObject("components");
             if (components != null && components.has("reverie_dreams:role_card_id")) {
-                output = cards.apply(components.get("reverie_dreams:role_card_id").getAsString());
+                String group = components.get("reverie_dreams:role_card_id").getAsString();
+                output = CARD_GROUPS.contains(group) ? cards.apply(group) : null;
                 output = output == null ? null : output.clone();
+                if (output != null) output.setAmount(recipe.output.get("count").getAsInt());
+            } else if (components != null && recipe.output.get("id").getAsString().equals(DanmakuCraftingRules.TRAJECTORY_TEMPLATE)
+                    && components.keySet().equals(Set.of("reverie_dreams:danmaku_properties", "reverie_dreams:danmaku_trajectory_config"))) {
+                output = DanmakuCraftingRules.template(components.getAsJsonObject("reverie_dreams:danmaku_properties"),
+                        components.getAsJsonObject("reverie_dreams:danmaku_trajectory_config"));
                 if (output != null) output.setAmount(recipe.output.get("count").getAsInt());
             } else output = build(recipe.output);
             if (output == null) return new Plan(recipe.id, null, null, "output_not_migrated");
@@ -103,7 +112,8 @@ final class AltarRecipes {
     }
 
     static ItemStack build(JsonObject item) {
-        if (item.has("components") && !item.getAsJsonObject("components").isEmpty()) return null;
+        if (item.has("components") && !item.getAsJsonObject("components").isEmpty())
+            return KanjuPotion.matchesOutput(item) ? KanjuPotion.create() : null;
         String id = item.get("id").getAsString();
         ItemStack output;
         if (id.startsWith("minecraft:")) {

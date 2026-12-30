@@ -88,9 +88,9 @@ public class StrengthTableGui extends SimpleGui implements GuiCommon {
         if (upgrade.status() == UpgradeStatus.READY) {
             ItemStack result = upgrade.output().getLazyStack().copy();
             boolean creative = player.isCreative();
-            int cost = upgrade.fee().cost(creative);
+            int cost = upgrade.cost(creative);
             int available = player.experienceLevel;
-            boolean affordable = upgrade.fee().canAfford(available, creative);
+            boolean affordable = upgrade.canAfford(available, creative);
             Component price = Component.literal(creative
                     ? (chinese ? "创造模式免费" : "Free in Creative")
                     : (chinese ? "经验消耗：" + cost + " 级" : "Cost: " + cost + (cost == 1 ? " level" : " levels")))
@@ -126,13 +126,16 @@ public class StrengthTableGui extends SimpleGui implements GuiCommon {
                     .setName(switch (upgrade.status()) {
                         case MISSING_SUBJECT -> Component.literal(chinese ? "放入弹幕、武器或绑定工具" : "Insert danmaku, a weapon or a bound tool");
                         case MISSING_MATERIAL -> Component.literal(chinese ? "放入强化或维护材料" : "Add upgrade or maintenance material");
-                        case NO_CHANGE -> Component.literal(chinese ? "无需修复或重置" : "Nothing to repair or reset");
+                        case NO_CHANGE -> Component.literal(chinese ? "没有变化，无需消耗" : "No change needed");
+                        case NEEDS_MATERIAL -> Component.literal(chinese ? "请按下方提示放入对应材料和数量" : "Check required material and amount below");
+                        case LEGACY -> Component.literal(chinese ? "旧版强化，请先用弹幕核心重置" : "Reset legacy stats with a Danmaku Core first");
                         case INVALID -> Component.translatableWithFallback("gui.reverie_dreams.strength.invalid", "These items cannot be combined");
                         case LIMIT -> Component.translatableWithFallback("gui.reverie_dreams.strength.limit", "This upgrade exceeds the limit");
                         case READY -> throw new IllegalStateException("Upgrade has a result");
                     })
                     .setCallback(() -> SoundEventPlayUtils.playUISound(this.player, 1.0f, 1.0f));
-            if (upgrade.status() == UpgradeStatus.MISSING_MATERIAL || upgrade.status() == UpgradeStatus.INVALID) {
+            if (upgrade.status() == UpgradeStatus.MISSING_MATERIAL || upgrade.status() == UpgradeStatus.INVALID
+                    || upgrade.status() == UpgradeStatus.NEEDS_MATERIAL) {
                 StrengthTablePreview.hints(this.output::addLoreLine, mainStack, chinese);
             }
         }
@@ -158,7 +161,7 @@ public class StrengthTableGui extends SimpleGui implements GuiCommon {
             return;
         }
         ItemStack result = upgrade.output().build();
-        if (result.isEmpty() || !upgrade.fee().consume(subject, material, player.experienceLevel,
+        if (result.isEmpty() || !upgrade.consume(subject, material, player.experienceLevel,
                 player.isCreative(), player::giveExperienceLevels)) {
             this.refreshOutput();
             return;
@@ -169,12 +172,12 @@ public class StrengthTableGui extends SimpleGui implements GuiCommon {
         inventory.setChanged();
         this.blockEntity.setChanged();
         player.getInventory().placeItemBackInInventory(result);
-        if (!upgrade.returned().isEmpty()) {
-            player.getInventory().placeItemBackInInventory(upgrade.returned().copy());
+        for (var returned : upgrade.returns()) {
+            player.getInventory().placeItemBackInInventory(returned.copy());
         }
         this.refreshOutput();
         switch (upgrade.fee()) {
-            case SPEED, COUNT, DAMAGE, TEMPLATE, BIND -> SimpleTriggerFactory.create(SimpleTriggerKeys.DANMAKU_UPGRADE).trigger(player);
+            case SPEED, COUNT, DAMAGE, RAPID, PRECISION, TEMPLATE, BIND -> SimpleTriggerFactory.create(SimpleTriggerKeys.DANMAKU_UPGRADE).trigger(player);
             default -> { }
         }
         SoundEventPlayUtils.playUISound(player, SoundEvents.ANVIL_USE, 1.0f, 1.0f);

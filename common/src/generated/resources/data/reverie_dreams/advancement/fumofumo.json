@@ -1,5 +1,5 @@
 {
-  "parent": "reverie_dreams:root",
+  "parent": "reverie_dreams:journey",
   "criteria": {
     "get_fumo": {
       "conditions": {

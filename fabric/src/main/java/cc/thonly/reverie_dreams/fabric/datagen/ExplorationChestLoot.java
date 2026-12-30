@@ -22,6 +22,11 @@ import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.*;
 
 final class ExplorationChestLoot {
     static void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output, HolderLookup.Provider registries) {
+        output.accept(getKey("gensokyo/tanuki_feast/supper"), LootTable.lootTable()
+                .withPool(supplies(RDCuisineItems.RICE_BALL, 2, 4))
+                .withPool(supplies(RDCuisineItems.ROASTED_MUSHROOMS, 1, 2))
+                .withPool(GensokyoWonderLoot.bonus(RDCuisineItems.GLUTINOUS_RICE_BALLS, .5F)));
+
         output.accept(DREAM_CHEST,
                 LootTable.lootTable()
                          .withPool(LootPool.lootPool().setRolls(UniformGenerator.between(3, 7))

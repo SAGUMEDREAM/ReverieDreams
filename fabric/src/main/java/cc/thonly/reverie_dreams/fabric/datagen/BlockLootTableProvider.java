@@ -187,6 +187,7 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
         dropSelf(RDBlocks.RECORD_PLAYER.asBlock());
 
         dropSelf(RDBlocks.MAGIC_ICE_BLOCK.asBlock());
+        dropSelf(RDBlocks.CLOUD_BLOCK.asBlock());
         dropSelf(RDBlocks.MARISA_HAT_BLOCK.asBlock());
         dropSelf(RDBlocks.ANTI_COLLISION_BARREL.asBlock());
         dropSelf(RDBlocks.CASH_BOX_BLOCK.asBlock());

@@ -1,7 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
-import cc.thonly.reverie_dreams.world.gensokyo.BoundaryActionContext;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -87,23 +86,15 @@ public final class ArenaProtection {
     public static boolean blockedInteraction(ServerLevel level, BlockPos clicked, ItemStack stack) {
         if (!isArena(level)) return false;
         if (!isField(level)) return true;
-        if (stack.getItem() instanceof BlockItem item && container(item.getBlock().defaultBlockState()))
+        if (stack.getItem() instanceof BlockItem || stack.getItem() instanceof net.minecraft.world.item.BucketItem)
             return true;
         var state = level.getBlockState(clicked);
         return container(state) || state.getMenuProvider(level, clicked) != null;
     }
 
     public static boolean protectedBlock(ServerLevel level, BlockPos pos, BlockState next) {
-        if (!isArena(level) || pos.equals(WRITING.get())) return false;
-        if (!isField(level) || !BoundaryActionContext.placing() || next.isAir()
-                || container(next) || !level.getWorldBorder().isWithinBounds(pos)) return true;
-        var changes = placements.get(level);
-        if (changes == null) return true;
-        var before = level.getBlockState(pos);
-        // Only fill empty/replaceable space. Never break terrain or replace existing storage.
-        if (!before.isAir() && (!before.canBeReplaced() || before.hasBlockEntity())) return true;
-        changes.putIfAbsent(pos.immutable(), before);
-        return false;
+        // Only arena construction and restoration may change the field.
+        return isArena(level) && !pos.equals(WRITING.get());
     }
 
     static void place(ServerLevel level, BlockPos pos, BlockState state, int flags) {

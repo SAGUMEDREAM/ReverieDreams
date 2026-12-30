@@ -57,6 +57,21 @@ public interface  WorldLang {
     }
 
     static void addPreset(TranslationBuilder builder, String locale) {
+        builder.add("castle_storm.reverie_dreams.trail", text(locale,
+                "辉针城 · 沿东面林间小径寻找逆风", "輝針城 · 沿東面林間小徑尋找逆風",
+                "輝針城へ · 東の林道を進み、逆巻く風を探そう", "Shining Needle Castle · Follow the eastern trail to the updraft"));
+        builder.add("castle_storm.reverie_dreams.enter", text(locale,
+                "走进风眼，乘风前往辉针城", "走進風眼，乘風前往輝針城",
+                "風の目に入って輝針城へ", "Step into the eye of the storm to ride to Shining Needle Castle"));
+        builder.add("castle_storm.reverie_dreams.return", text(locale,
+                "在光环中央潜行，乘风返回林间", "在光環中央潛行，乘風返回林間",
+                "光の輪の中心でスニークして森へ戻る", "Sneak in the ring of light to ride back to the forest"));
+        builder.add("castle_storm.reverie_dreams.flying", text(locale,
+                "长按潜行可离开风道，缓缓飘落", "長按潛行可離開風道，緩緩飄落",
+                "スニーク長押しで風から離れ、ゆっくり降りる", "Hold sneak to leave the current and drift down"));
+        builder.add("castle_storm.reverie_dreams.drift", text(locale,
+                "风势渐缓，正在缓降", "風勢漸緩，正在緩降",
+                "風が弱まり、ゆっくり降下中", "The wind eases. You drift gently down."));
         builder.add("reverie_dreams.tengu.role.guard", text(locale, "聚落警卫", "聚落警衛", "集落の警備員", "Settlement guard"));
         builder.add("reverie_dreams.tengu.standing", text(locale, "天狗聚落关系：%s", "天狗聚落關係：%s", "天狗の集落との関係：%s", "Tengu settlement standing: %s"));
         builder.add("reverie_dreams.tengu.refused", text(locale, "聚落仍在警戒，或你与天狗关系不佳，暂不接待。", "聚落仍在警戒，或你與天狗關係不佳，暫不接待。", "警戒中、または信頼が低いため、今は応対できません。", "Service unavailable while you are under alert or distrusted by the settlement."));
@@ -119,8 +134,10 @@ public interface  WorldLang {
                 text(locale, "调整弹幕效果、Fumo 律动和网络电台。", "僅影響本機的畫面和聲音。", "この端末の表示と音声にのみ適用します。", "Only affects visuals and audio on this device."));
         builder.add("reverie_dreams.settings.client",
                 text(locale, "画面与声音", "個人設定", "個人設定", "Personal settings"));
+        // builder.add(RDBuiltInGameRules.DO_GHOST.value().getDescriptionId(),
+                // text(locale, "允许幽灵生成", "允許幽靈生成", "幽霊の出現を許可", "Allow ghost spawning"));
         builder.add(RDBuiltInGameRules.DO_GHOST.value().getDescriptionId(),
-                text(locale, "允许幽灵生成", "允許幽靈生成", "幽霊の出現を許可", "Allow ghost spawning"));
+                text(locale, "旧幽灵规则（已停用）", "舊幽靈規則（已停用）", "旧幽霊設定（無効）", "Legacy ghost rule (inactive)"));
         builder.add(RDBuiltInGameRules.DO_FAIRY_SPAWNING.value().getDescriptionId(),
                 text(locale, "允许妖精自然生成", "允許妖精自然生成", "妖精の自然出現を許可", "Allow natural fairy spawning"));
         builder.add(RDBuiltInGameRules.DO_AQUATIC_SPAWNING.value().getDescriptionId(),
@@ -143,8 +160,11 @@ public interface  WorldLang {
                 text(locale, "启用 NPC 自动物流", "啟用 NPC 自動物流", "NPCの自動運搬を有効化", "Enable automatic NPC logistics"));
         builder.add(RDBuiltInGameRules.FREE_CHOICE_OF_ROLE.value().getDescriptionId(),
                 text(locale, "自由选择角色", "自由選擇角色", "キャラクターの自由選択", "Free choice of role"));
+        // builder.add(RDBuiltInGameRules.DO_GHOST.value().getDescriptionId() + ".description",
+                // text(locale, "控制幽灵自然生成和夜间遭遇。", "控制幽靈自然生成和夜間遭遇。", "幽霊の自然出現と夜の遭遇を制御します。", "Controls both natural spawns and hauntings."));
         builder.add(RDBuiltInGameRules.DO_GHOST.value().getDescriptionId() + ".description",
-                text(locale, "控制幽灵自然生成和夜间遭遇。", "控制幽靈自然生成和夜間遭遇。", "幽霊の自然出現と夜の遭遇を制御します。", "Controls both natural spawns and hauntings."));
+                text(locale, "仅为读取旧存档保留，不影响冥界幽灵。", "僅供讀取舊存檔，不影響冥界幽靈。",
+                        "旧ワールドの読み込み専用です。冥界の霊には影響しません。", "Retained for old saves. Has no effect on Netherworld spirits."));
         builder.add(RDBuiltInGameRules.DO_GENSOKYO_NPCS.value().getDescriptionId() + ".description",
                 text(locale, "关闭后暂停居民活动和补充，保留现有居民。", "關閉後暫停居民活動與補充，保留現有居民。", "無効にすると住民を残したまま活動と補充を一時停止します。", "Pauses activity and replacements without deleting existing residents."));
         builder.add(RDBuiltInGameRules.PROTECT_GENSOKYO_BUILDINGS.value().getDescriptionId() + ".description",

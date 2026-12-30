@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.world.moon;
 import cc.thonly.reverie_dreams.world.gen.RDBuiltinStructureSets;
 import cc.thonly.reverie_dreams.world.gen.RDBuiltinStructures;
 import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCapital;
+import cc.thonly.reverie_dreams.world.moon.field.LunarFoundations;
 import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCitySiteState;
 import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCoast;
 import com.mojang.datafixers.util.Pair;
@@ -254,6 +255,7 @@ public final class MoonChunkGenerator extends ChunkGenerator {
 
     @Override
     public void applyBiomeDecoration(net.minecraft.world.level.WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+        LunarFoundations.prepare(chunk, structures);
         super.applyBiomeDecoration(level,chunk,structures);
         if (city != null) city.place(level,chunk);
         if (capital != null) capital.place(level,chunk);

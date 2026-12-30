@@ -27,6 +27,7 @@ final class BossAbilities {
     private int now, started, recoverUntil, nextBlock, nextEscape, nextEcho, energy, element;
     private int lastHit = -1000, streak, lastMelee = -1000, lastRanged = -1000, resonance;
     private int priorHits = -1;
+    private int infusion = -1;
     private float healing;
     private boolean escape;
     private String recovery = "";
@@ -80,7 +81,7 @@ final class BossAbilities {
             finishCast();
         }
         if (has(MANA) && age > 0 && age % 46 == 0) energy = Math.min(3, energy + 1);
-        if (has(ABSORB) && idle || has(BLADE) && !idle) intercept(player);
+        if ((has(ABSORB) && idle) || (has(BLADE) && !idle)) intercept(player);
         return false;
     }
 
@@ -106,12 +107,12 @@ final class BossAbilities {
     boolean tryStart(ServerPlayer player, Vec3 travel, SpellScore score) {
         var skill = tactics.choose(now, boss.getRandom().nextFloat());
         if (skill == null) return false;
-        boolean empowered = energy >= 3 || resonance >= 2 || has(FURY) && boss.barFraction() <= .35;
+        boolean empowered = energy >= 3 || resonance >= 2 || boss.barFraction() <= (has(FURY) ? .42 : .25);
         if (energy >= 3) energy = 0;
         if (resonance >= 2) resonance = 0;
         boolean melee = lastMelee > lastRanged && now - lastMelee < 100;
         boolean ranged = lastRanged >= lastMelee && now - lastRanged < 100;
-        int tone = skill == BossKit.Skill.ELEMENT ? element++ % 5 : 0;
+        int tone = skill == BossKit.Skill.ELEMENT ? element % 5 : 0;
         started = now;
         flight.stop();
         var field = new BossSkillField(plan, boss, flight, player.getBoundingBox().getCenter());
@@ -130,6 +131,19 @@ final class BossAbilities {
         boss.setHealth(boss.getHealth() + amount);
         ((net.minecraft.server.level.ServerLevel) boss.level()).sendParticles(ParticleTypes.HEART,
                 boss.getX(), boss.getEyeY(), boss.getZ(), 2, .15, .15, .15, 0);
+    }
+
+    // Carry a completed elemental cast into ordinary fire, excluding authored combo volleys.
+    void infuse(DanmakuEntity shot, int lane) {
+        if (infusion < 0 || cast != null || !attacks.ordinaryFire()) return;
+        var velocity = shot.getDanmakuMotion().velocity();
+        switch (infusion) {
+            case 0 -> shot.redirect(velocity.scale(1.06));
+            case 1 -> shot.redirect(velocity.yRot(lane % 2 == 0 ? .07f : -.07f));
+            case 2 -> { if (lane % 2 == 0) shot.freezeMotion(6); }
+            case 3 -> shot.setDuration(82);
+            case 4 -> shot.redirect(velocity.scale(.82));
+        }
     }
 
     float incoming(DamageSource source, float amount) {
@@ -190,6 +204,9 @@ final class BossAbilities {
     }
 
     private void finishCast() {
+        if (cast != null && cast.skill == BossKit.Skill.ELEMENT && now - started >= cast.skill.windup) {
+            infusion = element++ % 5;
+        }
         if (cast != null) cast.close();
         cast = null;
     }

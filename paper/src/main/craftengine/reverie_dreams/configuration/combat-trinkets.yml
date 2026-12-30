@@ -1,0 +1,34 @@
+items:
+  reverie_dreams:hakurei_ribbon:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.hakurei_ribbon>
+      lore:
+      - <!i><gray><lang:trinkets.slot.chest.cape>
+      - <!i><gray><lang:item.reverie_dreams.hakurei_ribbon.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/hakurei_ribbon
+  reverie_dreams:tengu_charm:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.tengu_charm>
+      lore:
+      - <!i><gray><lang:trinkets.slot.chest.cape>
+      - <!i><gray><lang:item.reverie_dreams.tengu_charm.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/tengu_charm
+  reverie_dreams:graze_bell:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.graze_bell>
+      lore:
+      - <!i><gray><lang:trinkets.slot.chest.cape>
+      - <!i><gray><lang:item.reverie_dreams.graze_bell.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/graze_bell

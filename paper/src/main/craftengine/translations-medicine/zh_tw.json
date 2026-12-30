@@ -1,0 +1,17 @@
+{
+  "item.reverie_dreams.herbal_salve": "藥草膏",
+  "tooltip.reverie_dreams.herbal_salve": "使用 2 秒，8 秒內恢復 2 顆心。不受飽食度影響，效果不疊加。",
+  "item.reverie_dreams.antidote_powder": "止毒散",
+  "tooltip.reverie_dreams.antidote_powder": "使用 2 秒，解除中毒並防止再次中毒 15 秒。保留其他效果。",
+  "item.reverie_dreams.clarity_pill": "清心丸",
+  "tooltip.reverie_dreams.clarity_pill": "使用 2 秒，解除失明、黑暗及反胃。保留其他效果。",
+  "item.reverie_dreams.warming_medicine": "溫身藥",
+  "tooltip.reverie_dreams.warming_medicine": "使用 2 秒，消除凍結進度並防止凍結 3 分鐘。",
+  "item.reverie_dreams.cooling_salve": "清涼膏",
+  "tooltip.reverie_dreams.cooling_salve": "使用 2 秒，立即滅火。1 分鐘內著火時間最多 2 秒，不抵禦火焰及熔岩傷害。",
+  "item.reverie_dreams.diving_pill": "潛水丸",
+  "tooltip.reverie_dreams.diving_pill": "使用 2 秒，2 分鐘內氧氣消耗減半。仍會溺水。",
+  "message.reverie_dreams.medicine.full_health": "生命已滿，無需用藥",
+  "message.reverie_dreams.medicine.already_healing": "藥草正在起效，無需重複用藥",
+  "message.reverie_dreams.medicine.clear_senses": "感官正常，無需服用清心丸。"
+}

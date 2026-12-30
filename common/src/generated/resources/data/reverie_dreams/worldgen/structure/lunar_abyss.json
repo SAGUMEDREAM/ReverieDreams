@@ -1,0 +1,11 @@
+{
+  "type": "reverie_dreams:lunar_field",
+  "biomes": [
+    "reverie_dreams:moon_sea",
+    "reverie_dreams:lunar_ocean"
+  ],
+  "site": "lunar_abyss",
+  "spawn_overrides": {},
+  "start_pool": "reverie_dreams:lunar_abyss",
+  "step": "surface_structures"
+}

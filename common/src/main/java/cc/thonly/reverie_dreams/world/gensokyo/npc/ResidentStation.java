@@ -43,6 +43,8 @@ public final class ResidentStation extends SavedData {
     private static final SavedDataType<ResidentStation> TYPE = new SavedDataType<>(
             ReverieDreams.id("npc_prototype_station"), ResidentStation::new, CODEC, DataFixTypes.LEVEL);
     private final Map<Identifier, Site> sites = new HashMap<>();
+    // Loaded, temporary destinations only. The saved station map stays authoritative at home.
+    private final Map<Identifier, Site> visits = new HashMap<>();
     private final java.util.Set<Identifier> disabled = new java.util.HashSet<>();
 
     static boolean disabled(ServerLevel level, Identifier id) {
@@ -74,12 +76,38 @@ public final class ResidentStation extends SavedData {
 
     public static Map<Identifier, Site> sites(ServerLevel level) {
         var station = level.getDataStorage().get(TYPE);
-        return station == null ? Map.of() : Map.copyOf(station.sites);
+        if (station == null) return Map.of();
+        if (station.visits.isEmpty()) return Map.copyOf(station.sites);
+        var active = new HashMap<>(station.sites);
+        active.putAll(station.visits);
+        return Map.copyOf(active);
+    }
+    static boolean visiting(ServerLevel level, Identifier id) {
+        var data = level.getDataStorage().get(TYPE);
+        return data != null && data.visits.containsKey(id);
+    }
+    static void visit(ServerLevel level, Identifier id, BlockPos destination) {
+        if (destination == null && !visiting(level, id)) return;
+        var data = level.getDataStorage().computeIfAbsent(TYPE);
+        var home = data.sites.get(id);
+        if (home != null && !home.role().equals(id)) return;
+        if (destination == null) {
+            data.visits.remove(id);
+        } else {
+            var next = new Site(id, destination);
+            if (next.equals(data.visits.put(id, next))) return;
+        }
+        // Let ensureResident use the original UUID in the loaded destination. Never load the
+        // temple/shop just to send a visitor back when the shift ends.
+        if (level.getEntity(instanceId(level, id)) instanceof ResidentEntity entity) entity.discard();
+    }
+    static Site activeSite(ServerLevel level, Identifier id) {
+        var data = level.getDataStorage().get(TYPE);
+        return data == null ? null : data.visits.getOrDefault(id, data.sites.get(id));
     }
     public static BlockPos site(ServerLevel level) { return site(level, ResidentDefinition.PROTOTYPE); }
     public static BlockPos site(ServerLevel level, Identifier id) {
-        var data = level.getDataStorage().get(TYPE);
-        var site = data == null ? null : data.sites.get(id);
+        var site = activeSite(level, id);
         return site == null ? null : site.position();
     }
     public static ResidentDefinition definition(ServerLevel level, Identifier id) {
@@ -109,7 +137,9 @@ public final class ResidentStation extends SavedData {
     public static boolean remove(ServerLevel level) { return remove(level, ResidentDefinition.PROTOTYPE); }
     public static boolean remove(ServerLevel level, Identifier id) {
         var station = level.getDataStorage().get(TYPE);
-        if (station == null || station.sites.remove(id) == null) return false;
+        if (station == null) return false;
+        var visit = station.visits.remove(id);
+        if (station.sites.remove(id) == null && visit == null) return false;
         if (ResidentCharacters.get(id) != null) station.disabled.add(id);
         station.setDirty();
         if (level.getEntity(instanceId(level, id)) instanceof ResidentEntity entity) entity.discard();

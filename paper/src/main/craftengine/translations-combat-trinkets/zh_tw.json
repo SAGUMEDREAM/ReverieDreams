@@ -1,0 +1,9 @@
+{
+  "trinkets.slot.chest.cape": "披風欄",
+  "item.reverie_dreams.hakurei_ribbon": "博麗飄帶",
+  "item.reverie_dreams.hakurei_ribbon.description": "鎖定後在空中按住跳躍飛行，配合潛行緩降。每秒消耗 15 點靈力，累計最多 3 秒，落地恢復。仍需留意摔落。",
+  "item.reverie_dreams.tengu_charm": "天狗羽結",
+  "item.reverie_dreams.tengu_charm.description": "衝刺冷卻縮短至 1.5 秒，每次騰空可衝刺兩次。",
+  "item.reverie_dreams.graze_bell": "擦彈鈴",
+  "item.reverie_dreams.graze_bell.description": "鎖定後每次擦彈恢復 4 點靈力，精準衝刺再返還 15 點。"
+}

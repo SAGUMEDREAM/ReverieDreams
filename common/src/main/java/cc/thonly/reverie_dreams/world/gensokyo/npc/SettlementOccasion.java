@@ -3,7 +3,7 @@ package cc.thonly.reverie_dreams.world.gensokyo.npc;
 import cc.thonly.reverie_dreams.entity.ForestYoukai;
 import cc.thonly.reverie_dreams.entity.Kappa;
 import cc.thonly.reverie_dreams.entity.KappaProfession;
-import cc.thonly.reverie_dreams.entity.Ghost;
+// import cc.thonly.reverie_dreams.entity.Ghost;
 import cc.thonly.reverie_dreams.entity.HumanEntity;
 import cc.thonly.reverie_dreams.entity.LunarRabbit;
 import cc.thonly.reverie_dreams.entity.Tengu;
@@ -56,7 +56,7 @@ final class SettlementOccasion {
 
     private static boolean threat(LivingEntity entity) {
         if (entity instanceof TamableAnimal tame && tame.isTame()) return false;
-        return entity instanceof Enemy || entity instanceof Ghost || entity instanceof Yousei
+        return entity instanceof Enemy || /* entity instanceof Ghost || */ entity instanceof Yousei
                 || entity instanceof ForestYoukai youkai && youkai.getTarget() != null;
     }
 

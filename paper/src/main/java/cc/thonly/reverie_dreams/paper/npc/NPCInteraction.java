@@ -51,36 +51,43 @@ public final class NPCInteraction implements Listener {
     public enum RecruitResult { SUCCESS, FAILED, NOT_APPLICABLE }
     private final JavaPlugin plugin;
     private final NPCService service;
+    private final CustomSkinDialog skins;
     private BiConsumer<Player, UUID> workMenuHandler;
     private final Map<String, List<String>> cards = new LinkedHashMap<>();
-    private final Map<String, String> itemToCard = new LinkedHashMap<>();
+    private final Map<String, Integer> cardColours = new LinkedHashMap<>();
     private final List<String> tameFood = new ArrayList<>();
     private final Map<UUID, InteractionMark> recent = new HashMap<>();
     private final NamespacedKey cardGroupKey;
 
     NPCInteraction(JavaPlugin plugin, NPCService service) {
-        this.plugin = plugin; this.service = service; cardGroupKey = new NamespacedKey(plugin, "npc/role_card_group");
+        this.plugin = plugin; this.service = service; cardGroupKey = new NamespacedKey(Ids.MOD_ID, "role_card_id");
+        skins = new CustomSkinDialog(service);
         try (var input = plugin.getResource("migration/npc-domain.json")) {
             if (input == null) throw new IllegalStateException("Missing NPC interaction domain");
             var root = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
             for (var entry : root.getAsJsonObject("roleCards").entrySet()) {
                 var roles = new ArrayList<String>();
                 for (var value : entry.getValue().getAsJsonObject().getAsJsonArray("roles")) roles.add(value.getAsString());
+                if (roles.isEmpty() || !root.getAsJsonObject("roles").keySet().containsAll(roles))
+                    throw new IllegalStateException("Incomplete role card group " + entry.getKey());
                 cards.put(entry.getKey(), List.copyOf(roles));
+                cardColours.put(entry.getKey(), entry.getValue().getAsJsonObject().get("color").getAsInt());
             }
             var interaction = root.getAsJsonObject("interaction");
             for (var value : interaction.getAsJsonArray("recruitFoodItems")) tameFood.add(value.getAsString());
-            for (var entry : interaction.getAsJsonObject("roleCardItems").entrySet()) itemToCard.put(entry.getKey(), entry.getValue().getAsString());
         } catch (IOException failure) { throw new IllegalStateException("Cannot read NPC interaction domain", failure); }
     }
 
     void enable() {
         Bukkit.getPluginManager().registerEvents(this, plugin);
+        Bukkit.getPluginManager().registerEvents(skins, plugin);
         service.setInteractionHandler(this::interact);
         service.setCloseInventoryHandler(this::closeForNPC);
         service.setArchiveFactory(() -> customItem(Ids.MOD_ID + ":role_archive"));
     }
     void disable() {
+        HandlerList.unregisterAll(skins);
+        skins.clear();
         for (var player : Bukkit.getOnlinePlayers()) if (player.getOpenInventory().getTopInventory().getHolder() instanceof Menu)
             player.closeInventory();
         service.setInteractionHandler(null); service.setCloseInventoryHandler(null); HandlerList.unregisterAll(this); recent.clear();
@@ -103,11 +110,14 @@ public final class NPCInteraction implements Listener {
         return definition.buildBukkitItem();
     }
 
-    /** Source component variants are exposed as 19 stable CE adapters; also writes a durable group marker. */
+    /** One item, with the same group ID, name and tint components as the source role card. */
     public ItemStack createRoleCard(String groupId) {
         String group = groupId.contains(":") ? groupId : Ids.MOD_ID + ":" + groupId;
         if (!cards.containsKey(group)) throw new IllegalArgumentException("Unknown role card group: " + groupId);
-        var item = customItem(Ids.MOD_ID + ":" + group.split(":", 2)[1] + "_role_card");
+        var item = customItem(Ids.MOD_ID + ":role_card");
+        item.setData(DataComponentTypes.DYED_COLOR, io.papermc.paper.datacomponent.item.DyedItemColor.dyedItemColor(
+                org.bukkit.Color.fromRGB(cardColours.get(group))));
+        item.setData(DataComponentTypes.ITEM_NAME, Component.translatable(group.replace(':', '.') + "_role_card"));
         item.editMeta(meta -> meta.getPersistentDataContainer().set(cardGroupKey, PersistentDataType.STRING, group));
         return item;
     }
@@ -133,13 +143,26 @@ public final class NPCInteraction implements Listener {
     }
 
     private void interact(PlayerInteractEntityEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) return;
         var player = event.getPlayer(); var id = service.canonicalId(event.getRightClicked()).orElse(null);
         if (id == null) return;
+        var hand = event.getHand();
+        boolean selector = itemId(player.getInventory().getItem(hand)).equals(CustomSkinDialog.ITEM);
+        if (!selector && hand != EquipmentSlot.HAND) return;
+        if (!selector && player.getInventory().getItemInMainHand().isEmpty()
+                && itemId(player.getInventory().getItemInOffHand()).equals(CustomSkinDialog.ITEM)) {
+            hand = EquipmentSlot.OFF_HAND;
+            selector = true;
+        }
         var mark = new InteractionMark(id, Bukkit.getCurrentTick());
         if (mark.equals(recent.put(player.getUniqueId(), mark))) return;
         NPCSnapshot state;
         try { state = service.inspect(id); } catch (IllegalArgumentException missing) { return; }
+        if (selector) {
+            if (player.getUniqueId().equals(state.ownerId()) || player.getGameMode() == GameMode.CREATIVE)
+                skins.open(player, hand, id);
+            else player.sendMessage(text("not_owner", "This companion belongs to another player."));
+            return;
+        }
         if (state.ownerId() == null) { attemptRecruit(player, id, ThreadLocalRandom.current().nextFloat()); return; }
         if (player.isSneaking() && player.getInventory().getItemInMainHand().isEmpty()) {
             if (!player.getUniqueId().equals(state.ownerId())) player.sendMessage(text("not_owner", "This companion belongs to another player."));
@@ -163,40 +186,62 @@ public final class NPCInteraction implements Listener {
         refresh(menu, state.inventory()); player.openInventory(menu.inventory);
     }
 
-    private static void refresh(StorageMenu menu, ItemStack[] content) {
+    private void refresh(StorageMenu menu, ItemStack[] content) {
         for (int slot = 0; slot < 24; slot++) menu.inventory.setItem(slot, content[slot].isEmpty() ? null : content[slot].clone());
+        var wolf = service.carrier(menu.npc);
+        var food = NPCMeals.saved(wolf);
         var follow = icon(Material.IRON_BOOTS, text("follow", "Follow"));
-        follow.editMeta(meta -> meta.lore(List.of(Component.translatable("reverie_dreams.npc_ai.work_hint").fallback("Right-click: work settings"))));
+        follow.editMeta(meta -> meta.lore(List.of(
+                Component.translatable("gui.npc.info.food").fallback("Food"),
+                Component.text("- ").append(Component.translatable("gui.npc.info.food.nutrition",
+                        Component.text(food.food() + " / 20.0")).fallback("Nutrition %s")),
+                Component.text("- ").append(Component.translatable("gui.npc.info.food.saturation",
+                        Component.text(food.saturation() + " / 20.0")).fallback("Saturation %s")),
+                Component.translatable("reverie_dreams.npc_ai.work_hint").fallback("Right-click: work settings"))));
         menu.inventory.setItem(24, follow);
-        menu.inventory.setItem(25, icon(Material.CHEST, text("stay", "Stay here")));
+        var stay = icon(Material.CHEST, text("stay", "Stay here"));
+        if (service.roleOf(wolf).outfits().size() > 1) {
+            stay.editMeta(meta -> meta.lore(List.of(Component.keybind("key.use").append(Component.text(" · "))
+                    .append(Component.translatable("gui.npc.outfit.button").fallback("更换外观")),
+                    Component.translatable("gui.npc.outfit.current", service.selected(wolf).name()).fallback("当前穿着 %s"))));
+        }
+        menu.inventory.setItem(25, stay);
         menu.inventory.setItem(26, icon(Material.BARRIER, text("close", "Close")));
     }
 
     public void closeForNPC(UUID id) {
-        for (var player : Bukkit.getOnlinePlayers()) if (player.getOpenInventory().getTopInventory().getHolder() instanceof StorageMenu menu && menu.npc.equals(id))
-            player.closeInventory();
+        for (var player : Bukkit.getOnlinePlayers()) {
+            var holder = player.getOpenInventory().getTopInventory().getHolder();
+            if (holder instanceof StorageMenu menu && menu.npc.equals(id)
+                    || holder instanceof NPCOutfitMenu outfits && outfits.npc.equals(id)) player.closeInventory();
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onUseRoleCard(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND || event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) return;
         var held = event.getPlayer().getInventory().getItemInMainHand(); var id = itemId(held);
-        if (!id.equals(Ids.MOD_ID + ":role_card") && !itemToCard.containsKey(id)) return;
+        if (!id.equals(Ids.MOD_ID + ":role_card")) return;
         var block = CraftEngineBlocks.getCustomBlockState(event.getClickedBlock());
         if (block != null && block.owner().value().id().asString().equals(Ids.MOD_ID + ":gensokyo_altar")) return;
         event.setCancelled(true);
         openRoleCard(event.getPlayer(), event.getClickedBlock().getLocation().add(0.5, 1.0, 0.5));
     }
 
+    public List<String> choices(ItemStack card) {
+        if (!itemId(card).equals(Ids.MOD_ID + ":role_card")) return List.of();
+        String group = card.getPersistentDataContainer().get(cardGroupKey, PersistentDataType.STRING);
+        if (group != null) return cards.getOrDefault(group, List.of());
+        if (!plugin.getConfig().getBoolean("npc.free-choice-of-role", false)) return List.of();
+        return service.roles().stream().map(NPCRole::id).toList();
+    }
+
     public void openRoleCard(Player player, Location spawnLocation) {
         var held = player.getInventory().getItemInMainHand();
-        String id = itemId(held), group = itemToCard.get(id);
-        if (!id.equals(Ids.MOD_ID + ":role_card") && !itemToCard.containsKey(id)) throw new IllegalArgumentException("No role card in main hand");
-        if (group == null) group = held.getPersistentDataContainer().get(cardGroupKey, PersistentDataType.STRING);
-        List<String> allowed = group == null ? null : cards.get(group);
-        if (allowed == null && id.equals(Ids.MOD_ID + ":role_card") && plugin.getConfig().getBoolean("npc.free-choice-of-role", false))
-            allowed = service.roles().stream().map(NPCRole::id).toList();
-        if (allowed == null || allowed.isEmpty()) { player.sendMessage(text("unknown_card", "This role card has no group.")); return; }
+        String id = itemId(held);
+        if (!id.equals(Ids.MOD_ID + ":role_card")) throw new IllegalArgumentException("No role card in main hand");
+        List<String> allowed = choices(held);
+        if (allowed.isEmpty()) { player.sendMessage(text("unknown_card", "This role card has no group.")); return; }
         var menu = new CardMenu(player.getUniqueId(), spawnLocation.clone(), held.clone(), List.copyOf(allowed));
         menu.inventory = Bukkit.createInventory(menu, 54, text("card_title", "Choose a role"));
         renderCard(menu); player.openInventory(menu.inventory);
@@ -243,6 +288,12 @@ public final class NPCInteraction implements Listener {
         if (!(event.getView().getTopInventory().getHolder() instanceof Menu raw)) return;
         if (!(event.getWhoClicked() instanceof Player player) || !raw.owner.equals(player.getUniqueId())) { event.setCancelled(true); return; }
         int slot = event.getRawSlot();
+        if (raw instanceof NPCOutfitMenu outfits) {
+            event.setCancelled(true);
+            if (event.getClick() == ClickType.LEFT || event.getClick() == ClickType.RIGHT)
+                outfits.click(plugin, this, player, slot);
+            return;
+        }
         if (raw instanceof CardMenu menu) {
             event.setCancelled(true);
             if (menu.completed || slot < 0 || slot >= 54 || !event.getClick().isLeftClick() && !event.getClick().isRightClick()) return;
@@ -265,7 +316,17 @@ public final class NPCInteraction implements Listener {
                 else service.follow(menu.npc, player.getUniqueId());
                 return;
             }
-            if (slot == 25) { service.stay(menu.npc, player.getUniqueId()); return; }
+            if (slot == 25) {
+                if (event.getClick() == ClickType.RIGHT && service.roleOf(service.carrier(menu.npc)).outfits().size() > 1) {
+                    Bukkit.getScheduler().runTask(plugin, () -> {
+                        if (player.isOnline() && player.getOpenInventory().getTopInventory().getHolder() == menu)
+                            NPCOutfitMenu.open(plugin, service, player, menu.npc);
+                    });
+                } else if (event.getClick() == ClickType.LEFT || event.getClick() == ClickType.RIGHT) {
+                    service.stay(menu.npc, player.getUniqueId());
+                }
+                return;
+            }
             if (slot == 26) { Bukkit.getScheduler().runTask(plugin, () -> player.closeInventory()); return; }
             if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) {
                 player.sendMessage(text("basic_clicks", "Use left or right click to move items.")); return;
@@ -304,13 +365,14 @@ public final class NPCInteraction implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDrag(InventoryDragEvent event) {
         if (!(event.getView().getTopInventory().getHolder() instanceof Menu)) return;
+        if (event.getView().getTopInventory().getHolder() instanceof NPCOutfitMenu) { event.setCancelled(true); return; }
         int size = event.getView().getTopInventory().getSize();
         if (event.getRawSlots().stream().anyMatch(slot -> slot < size)) event.setCancelled(true);
     }
     @EventHandler public void onQuit(PlayerQuitEvent event) { recent.remove(event.getPlayer().getUniqueId()); }
 
     private record InteractionMark(UUID npc, int tick) { }
-    private abstract static class Menu implements InventoryHolder {
+    abstract static class Menu implements InventoryHolder {
         final UUID owner;
         Inventory inventory;
         Menu(UUID owner) { this.owner = owner; }

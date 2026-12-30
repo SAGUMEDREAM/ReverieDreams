@@ -1,5 +1,7 @@
 package cc.thonly.reverie_dreams.paper.specialitems;
 
+import cc.thonly.reverie_dreams.paper.specialweapons.WeaponMaintenance;
+import cc.thonly.reverie_dreams.paper.specialweapons.SpecialWeaponsModule;
 import cc.thonly.reverie_dreams.paper.util.Ids;
 
 import cc.thonly.reverie_dreams.paper.ReverieDreamsPlugin;
@@ -65,7 +67,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 /** Twelve real source abilities. Other audited identities remain explicitly unregistered until their behavior is ported. */
 public final class SpecialItemsModule implements Listener {
-    public enum Status { SUCCESS, PASS, COOLDOWN, NO_TARGET, NO_PERMISSION, ALREADY_FROZEN, TELEPORT_DENIED }
+    public enum Status { SUCCESS, PASS, BROKEN, COOLDOWN, NO_TARGET, NO_PERMISSION, ALREADY_FROZEN, TELEPORT_DENIED }
     public record Result(Status status,int affected,UUID spawnedEntity) {}
     public record ClockState(UUID owner,int remainingTicks,boolean serverFrozen) {}
     private static SpecialItemsModule instance;
@@ -110,18 +112,22 @@ public final class SpecialItemsModule implements Listener {
         if(player.hasCooldown(stack))return result(Status.COOLDOWN,0);
         player.setCooldown(stack,600);clockOwner=player.getUniqueId();clockDeadline=Bukkit.getCurrentTick()+100;ticks.setFrozen(true);
         player.getWorld().playSound(player.getLocation(),Sound.BLOCK_ENCHANTMENT_TABLE_USE,SoundCategory.BLOCKS,.5f,1);
-        SpecialItemDurability.withoutBreaking(player,hand,1);if(clockRelease!=null)clockRelease.cancel();clockRelease=Bukkit.getScheduler().runTaskLater(plugin,this::releaseClock,100);
+        WeaponMaintenance.hurt(player,hand,1);if(clockRelease!=null)clockRelease.cancel();clockRelease=Bukkit.getScheduler().runTaskLater(plugin,this::releaseClock,100);
         return result(Status.SUCCESS,0);
     }
     public Result use(Player player,EquipmentSlot hand){
         thread();ItemStack stack=player.getInventory().getItem(hand);String id=id(stack);if(!supported(stack))return result(Status.PASS,0);
+        if (WeaponMaintenance.disabled(stack)) return result(Status.BROKEN,0);
         if(id.equals(Ids.MOD_ID + ":time_stop_clock"))return clock(player,hand,stack);
         if(player.hasCooldown(stack))return result(Status.COOLDOWN,0);
         return switch(id){
             case Ids.MOD_ID + ":yin-yang_orb"->{player.addPotionEffect(effect(PotionEffectType.RESISTANCE,200,3));player.setCooldown(stack,800);player.getWorld().playSound(player.getEyeLocation(),Ids.MOD_ID + ":spell_card",SoundCategory.PLAYERS,1,1);yield result(Status.SUCCESS,1);}
-            case Ids.MOD_ID + ":papilio_pattern_fan"->{Vector look=player.getEyeLocation().getDirection();player.setVelocity(player.getVelocity().add(new Vector(look.getX()*1.4,.35,look.getZ()*1.4)));player.setFallDistance(0);player.setCooldown(stack,35);player.getWorld().playSound(player.getLocation(),Sound.ENTITY_WIND_CHARGE_WIND_BURST,SoundCategory.PLAYERS,1,1);yield result(Status.SUCCESS,1);}
-            case Ids.MOD_ID + ":maple_leaf_fan"->{WindCharge charge=wind(player);player.setCooldown(stack,10);player.damageItemStack(hand,1);yield new Result(Status.SUCCESS,1,charge.getUniqueId());}
-            case Ids.MOD_ID + ":hakuroken",Ids.MOD_ID + ":rokanken"->{int affected=illuminateUndead(player);if(affected>0)SpecialItemDurability.withoutBreaking(player,hand,1);
+            case SpecialWeaponsModule.PAPILIO -> {
+                var cast = SpecialWeaponsModule.service().use(player, hand);
+                yield result(cast.sourceReturnsFail() ? Status.NO_TARGET : Status.SUCCESS, cast.emitted());
+            }
+            case Ids.MOD_ID + ":maple_leaf_fan"->{WindCharge charge=wind(player);player.setCooldown(stack,10);WeaponMaintenance.hurt(player,hand,1);yield new Result(Status.SUCCESS,1,charge.getUniqueId());}
+            case Ids.MOD_ID + ":hakuroken",Ids.MOD_ID + ":rokanken"->{int affected=illuminateUndead(player);if(affected>0)WeaponMaintenance.hurt(player,hand,1);
                 if(id.endsWith(":rokanken")){WindCharge charge=wind(player);player.setCooldown(stack,100);yield new Result(Status.SUCCESS,affected,charge.getUniqueId());}
                 yield result(affected>0?Status.SUCCESS:Status.NO_TARGET,affected);}
             default->result(Status.PASS,0);
@@ -154,7 +160,7 @@ public final class SpecialItemsModule implements Listener {
         }
         // Source checks the head space only after accepting the FIRST candidate, rather than searching a later gap.
         if(target==null||!air(world,target.getBlockX(),target.getBlockY()+1,target.getBlockZ()))return result(Status.NO_TARGET,0);
-        SpecialItemDurability.withoutBreaking(player,hand,1);player.setCooldown(item,60);player.swingHand(hand);
+        WeaponMaintenance.hurt(player,hand,1);player.setCooldown(item,60);player.swingHand(hand);
         world.playSound(target,Sound.ITEM_CHORUS_FRUIT_TELEPORT,SoundCategory.PLAYERS,1,1);
         if(target.getY()<world.getMinHeight())return result(Status.SUCCESS,0);
         return result(player.teleport(target,PlayerTeleportEvent.TeleportCause.PLUGIN)?Status.SUCCESS:Status.TELEPORT_DENIED,1);
@@ -174,6 +180,7 @@ public final class SpecialItemsModule implements Listener {
     static boolean npc(LivingEntity entity){try{return ReverieDreamsPlugin.getMod().getNPC().service().canonicalId(entity).isPresent();}catch(IllegalStateException unavailable){return false;}}
     /** Source post-hit implementation; RNG injection is the same production algorithm, useful to other combat consumers. */
     public boolean applyMelee(LivingEntity attacker,LivingEntity target,ItemStack weapon,RandomGenerator random){
+        if (WeaponMaintenance.disabled(weapon)) return false;
         thread();String id=id(weapon);
         switch(id){
             case Ids.MOD_ID + ":levatin"->{if(target instanceof Player||npc(target)||random.nextFloat()>=.15f)return false;var slots=EquipmentSlot.values();var slot=slots[random.nextInt(slots.length)];var equipment=target.getEquipment();if(equipment==null)return false;var item=equipment.getItem(slot);int maximum=item.getDataOrDefault(DataComponentTypes.MAX_DAMAGE,0);if(maximum<=0)return false;target.damageItemStack(slot,Math.max(1,maximum/4));target.getWorld().playSound(target.getLocation(),Sound.ENTITY_ITEM_BREAK,SoundCategory.PLAYERS,1,1);return true;}

@@ -1,7 +1,6 @@
 {
-  "item.reverie_dreams.weapon_of_the_moon": "月の兵器",
-  "item.reverie_dreams.magazine": "弾倉",
   "item.reverie_dreams.trumpet_gun": "トランペットガン",
+  "item.reverie_dreams.trumpet_gun.burst": "右クリックで3連射。1発ごとにPowerを1個消費し、最初の発射成功時のみ耐久値を1消費。",
   "item.tooltip.magazine.rounds": "§f残弾：%s/%s",
   "item.tooltip.magazine.loaded": "§f装填：%s/%s",
   "item.tooltip.lunar.damage": "弾丸ごとの威力：%s（発射弾数：%s）",

@@ -7,6 +7,7 @@ import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.core.block.behavior.BlockBehaviors;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
+import net.momirealms.craftengine.core.item.behavior.ItemBehaviors;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
@@ -54,6 +55,7 @@ public final class KitchenModule implements Listener {
     public static void registerTypes() {
         if (registered) return;
         BlockBehaviors.register(Key.of(Ids.MOD_ID + ":kitchen"), KitchenBlockBehavior.FACTORY);
+        ItemBehaviors.register(Ids.key("cuisine"), (pack, path, key, section) -> new CuisineItem(key));
         registered = true;
     }
     public static void enable(JavaPlugin plugin) {

@@ -83,7 +83,12 @@ public class RDEntityRenderers {
         EntityRendererProvider<BaseNPCLikeEntity> wideNPCLikeRendererProvider = context -> new BaseNPCLikeEntityRenderer<>(context, false);
         EntityRendererRegistry.register(RDEntityTypes.NPC_SIMPLE_ENTITY, slimNPCLikeRendererProvider);
         EntityRendererRegistry.register(RDEntityTypes.HUMAN, cc.thonly.reverie_dreams.client.renderer.entity.HumanEntityRenderer::new);
-        EntityRendererRegistry.register(RDEntityTypes.GHOST, slimNPCLikeRendererProvider);
+        EntityRendererRegistry.register(RDEntityTypes.MOONBOW_MERCHANT, cc.thonly.reverie_dreams.client.renderer.entity.HumanEntityRenderer::new);
+        // EntityRendererRegistry.register(RDEntityTypes.GHOST, slimNPCLikeRendererProvider);
+        EntityRendererRegistry.register(RDEntityTypes.GARDEN_WISP, NetherSpiritRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.RETURNING_BUTTERFLY, NetherSpiritRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.FERRY_SPIRIT, NetherSpiritRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.GRAVE_LANTERN, NetherSpiritRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.YOUSEI, GensokyoFairyRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.MAID_YOUSEI, GensokyoFairyRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.SUNFLOWER_YOUSEI, GensokyoFairyRenderer::new);

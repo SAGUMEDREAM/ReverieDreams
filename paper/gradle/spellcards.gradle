@@ -1,0 +1,42 @@
+// The STG catalogue is Java, not a set of recipe files. Compile its real factories and data
+// classes against Paper's mapped server. The bridge source root supplies only loader boundaries.
+sourceSets.main.java.srcDir('src/stg/java')
+tasks.named('compileJava', JavaCompile) {
+    source(rootProject.fileTree('common/src/main/java/cc/thonly/reverie_dreams') {
+        include 'api/registry/SerializableProvider.java', 'registry/BuiltinObject.java',
+                'util/command/FilteredSuggestions.java',
+                'data/danmaku/spellcard/KeyframeRange.java', 'data/danmaku/spellcard/KeyframeFunctions.java',
+                'data/danmaku/spellcard/function/*.java',
+                'registry/content/RDDamageTypes.java', 'data/danmaku/stg/runtime/*.java',
+                'data/danmaku/stg/*.java', 'data/danmaku/stg/shape/*.java', 'data/danmaku/stg/motion/*.java',
+                'registry/content/danmaku/touhou/**/*.java', 'registry/content/danmaku/soku/**/*.java',
+                'item/danmaku/SpellcardArt.java', 'item/danmaku/SpellcardCooldown.java'
+        exclude 'data/danmaku/stg/DanmakuSpawner.java', 'data/danmaku/stg/LegacySpellcardAdapter.java',
+                'data/danmaku/stg/runtime/DanmakuDirector.java'
+    })
+}
+
+// Use Mojang's standalone selectors. The root selector requires the mod-only
+// danmaku_pattern component, so only its vanilla fallback is projected by CE.
+def generated = rootProject.file('common/src/generated/resources')
+def originals = rootProject.file('common/src/main/resources')
+def assetRoot = 'assets/reverie_dreams'
+def dispatch = new File(generated, "${assetRoot}/items/spellcard.json")
+tasks.named('prepareCraftEnginePack', Sync) {
+    inputs.file(dispatch)
+    from(generated) {
+        include "${assetRoot}/items/spellcard/touhou/**/*.json",
+                "${assetRoot}/models/item/spellcard/touhou/**/*.json"
+        into 'resourcepack'
+    }
+    from(originals) {
+        include "${assetRoot}/textures/item/spellcard/touhou/**/*.png"
+        into 'resourcepack'
+    }
+}
+tasks.named('processIntegrationTestResources', ProcessResources) {
+    from(dispatch) { into 'upstream' }
+}
+tasks.named('test', Test) {
+    inputs.file(dispatch)
+}

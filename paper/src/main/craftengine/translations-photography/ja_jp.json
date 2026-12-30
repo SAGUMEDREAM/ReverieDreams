@@ -1,0 +1,11 @@
+{
+  "item.reverie_dreams.tengu_camera": "天狗カメラ",
+  "item.reverie_dreams.tengu_camera.description.0": "空白の写真を持って右クリックで撮影。",
+  "item.reverie_dreams.tengu_camera.description.1": "スニーク中に右クリックで視野を調整。",
+  "item.reverie_dreams.himekaidou_hatates_phone": "姫海棠果の携帯電話",
+  "item.reverie_dreams.himekaidou_hatates_phone.description.0": "撮影すると周囲の敵弾が消える。",
+  "item.reverie_dreams.himekaidou_hatates_phone.description.1": "味方以外の生物を短時間盲目・発光状態にする。クールダウンは6秒。",
+  "item.reverie_dreams.photo_album": "写真帳",
+  "sound.reverie_dreams.photo": "写真を撮る",
+  "tengu.reverie_dreams.album": "写真帳 %s/%s · しゃがんで取り出す"
+}

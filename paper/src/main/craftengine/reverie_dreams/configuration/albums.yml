@@ -1,0 +1,128 @@
+items:
+  reverie_dreams:hr01_01:
+    material: paper
+    data:
+      item_name: <!i><lang:item.minecraft.music_disc_5>
+      jukebox_playable: reverie_dreams:records/hr01_01
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/hr01_01
+  reverie_dreams:hr02_08:
+    material: paper
+    data:
+      item_name: <!i><lang:item.minecraft.music_disc_5>
+      jukebox_playable: reverie_dreams:records/hr02_08
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/hr02_08
+  reverie_dreams:hr03_01:
+    material: paper
+    data:
+      item_name: <!i><lang:item.minecraft.music_disc_5>
+      jukebox_playable: reverie_dreams:records/hr03_01
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/hr03_01
+  reverie_dreams:melodic-taste-nightmare-before-crossroads:
+    material: paper
+    data:
+      item_name: <!i><lang:item.minecraft.music_disc_5>
+      jukebox_playable: reverie_dreams:records/melodic-taste-nightmare-before-crossroads
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/melodic-taste-nightmare-before-crossroads
+  reverie_dreams:yv_flower_clock_and_dreams:
+    material: paper
+    data:
+      item_name: <!i><lang:item.minecraft.music_disc_5>
+      jukebox_playable: reverie_dreams:records/yv_flower_clock_and_dreams
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/yv_flower_clock_and_dreams
+  reverie_dreams:glowing_needles_little_people:
+    material: paper
+    data:
+      item_name: <!i><lang:item.minecraft.music_disc_5>
+      jukebox_playable: reverie_dreams:records/glowing_needles_little_people
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/glowing_needles_little_people
+  reverie_dreams:cookie:
+    material: paper
+    data:
+      item_name: <!i><lang:item.minecraft.music_disc_5>
+      jukebox_playable: reverie_dreams:records/cookie
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/cookie
+  reverie_dreams:bad-apple:
+    material: paper
+    data:
+      item_name: <!i><lang:item.minecraft.music_disc_5>
+      jukebox_playable: reverie_dreams:records/badapple
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/bad-apple
+  reverie_dreams:a_melody_blooming_on_the_earth:
+    material: paper
+    data:
+      item_name: <!i><lang:item.minecraft.music_disc_5>
+      jukebox_playable: reverie_dreams:records/a_melody_blooming_on_the_earth
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/a_melody_blooming_on_the_earth
+  reverie_dreams:sprawling_earth:
+    material: paper
+    data:
+      item_name: <!i><lang:item.minecraft.music_disc_5>
+      jukebox_playable: reverie_dreams:records/sprawling_earth
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/sprawling_earth
+sounds:
+  reverie_dreams:records/hr01_01:
+    sounds:
+    - name: reverie_dreams:records/hr01_01
+    subtitle: sound.reverie_dreams.records/hr01_01
+  reverie_dreams:records/hr02_08:
+    sounds:
+    - name: reverie_dreams:records/hr02_08
+    subtitle: sound.reverie_dreams.records/hr02_08
+  reverie_dreams:records/hr03_01:
+    sounds:
+    - name: reverie_dreams:records/hr03_01
+    subtitle: sound.reverie_dreams.records/hr03_01
+  reverie_dreams:records/melodic-taste-nightmare-before-crossroads:
+    sounds:
+    - name: reverie_dreams:records/melodic-taste-nightmare-before-crossroads
+    subtitle: sound.reverie_dreams.records/melodic-taste-nightmare-before-crossroads
+  reverie_dreams:records/yv_flower_clock_and_dreams:
+    sounds:
+    - name: reverie_dreams:records/yv_flower_clock_and_dreams
+    subtitle: sound.reverie_dreams.records/yv_flower_clock_and_dreams
+  reverie_dreams:records/glowing_needles_little_people:
+    sounds:
+    - name: reverie_dreams:records/glowing_needles_little_people
+    subtitle: sound.reverie_dreams.records/glowing_needles_little_people
+  reverie_dreams:records/cookie:
+    sounds:
+    - name: reverie_dreams:records/cookie
+    subtitle: sound.reverie_dreams.records/cookie
+  reverie_dreams:records/a_melody_blooming_on_the_earth:
+    sounds:
+    - name: reverie_dreams:records/a_melody_blooming_on_the_earth
+    subtitle: sound.reverie_dreams.records/a_melody_blooming_on_the_earth
+  reverie_dreams:records/sprawling_earth:
+    sounds:
+    - name: reverie_dreams:records/sprawling_earth
+    subtitle: sound.reverie_dreams.records/sprawling_earth

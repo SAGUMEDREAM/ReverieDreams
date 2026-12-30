@@ -1,0 +1,17 @@
+{
+  "item.reverie_dreams.herbal_salve": "薬草軟膏",
+  "tooltip.reverie_dreams.herbal_salve": "2秒かけて塗ると、満腹度にかかわらず8秒間でハート2個分回復する。重複不可。",
+  "item.reverie_dreams.antidote_powder": "解毒散",
+  "tooltip.reverie_dreams.antidote_powder": "2秒で毒を治し、15秒間再発を防ぐ。他の効果は残る。",
+  "item.reverie_dreams.clarity_pill": "清心丸",
+  "tooltip.reverie_dreams.clarity_pill": "2秒で盲目、暗闇、吐き気を取り除く。他の効果は残る。",
+  "item.reverie_dreams.warming_medicine": "温身薬",
+  "tooltip.reverie_dreams.warming_medicine": "2秒で凍結を解除し、3分間凍結を防ぐ。",
+  "item.reverie_dreams.cooling_salve": "清涼軟膏",
+  "tooltip.reverie_dreams.cooling_salve": "2秒かけて塗ると消火し、1分間は炎上が最長2秒になる。火や溶岩のダメージは受ける。",
+  "item.reverie_dreams.diving_pill": "潜水丸",
+  "tooltip.reverie_dreams.diving_pill": "2秒で効き、2分間酸素の消費を半減する。溺れる危険は残る。",
+  "message.reverie_dreams.medicine.full_health": "体力は満タンです。",
+  "message.reverie_dreams.medicine.already_healing": "すでに薬草で回復中です。",
+  "message.reverie_dreams.medicine.clear_senses": "感覚は正常です。清心丸は必要ありません。"
+}

@@ -1,0 +1,256 @@
+items:
+  reverie_dreams:wing_blank:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.wing_blank>
+    model: reverie_dreams:item/wing_blank
+  reverie_dreams:omamori:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.omamori>
+    model: reverie_dreams:item/omamori
+  reverie_dreams:ofuda:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.ofuda>
+    model: reverie_dreams:item/ofuda
+  reverie_dreams:flandre_wings:
+    material: paper
+    data:
+      item_name: <!i><light_purple><lang:item.reverie_dreams.flandre_wings>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.wings.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: epic
+    model: reverie_dreams:item/flandre_wings
+  reverie_dreams:remilia_wings:
+    material: paper
+    data:
+      item_name: <!i><blue><lang:item.reverie_dreams.remilia_wings>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.wings.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: rare
+    model: reverie_dreams:item/remilia_wings
+  reverie_dreams:nue_wings:
+    material: paper
+    data:
+      item_name: <!i><light_purple><lang:item.reverie_dreams.nue_wings>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.wings.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: epic
+    model: reverie_dreams:item/nue_wings
+  reverie_dreams:crow_tengu_wings:
+    material: paper
+    data:
+      item_name: <!i><green><lang:item.reverie_dreams.crow_tengu_wings>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.wings.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/crow_tengu_wings
+  reverie_dreams:cirno_wings:
+    material: paper
+    data:
+      item_name: <!i><blue><lang:item.reverie_dreams.cirno_wings>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.wings.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: rare
+    model: reverie_dreams:item/cirno_wings
+  reverie_dreams:daiyousei_wings:
+    material: paper
+    data:
+      item_name: <!i><white><lang:item.reverie_dreams.daiyousei_wings>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.wings.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: common
+    model: reverie_dreams:item/daiyousei_wings
+  reverie_dreams:lily_white_wings:
+    material: paper
+    data:
+      item_name: <!i><white><lang:item.reverie_dreams.lily_white_wings>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.wings.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: common
+    model: reverie_dreams:item/lily_white_wings
+  reverie_dreams:mystia_wings:
+    material: paper
+    data:
+      item_name: <!i><green><lang:item.reverie_dreams.mystia_wings>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.wings.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/mystia_wings
+  reverie_dreams:utsuho_wings:
+    material: paper
+    data:
+      item_name: <!i><light_purple><lang:item.reverie_dreams.utsuho_wings>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.wings.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: epic
+    model: reverie_dreams:item/utsuho_wings
+  reverie_dreams:clownpiece_wings:
+    material: paper
+    data:
+      item_name: <!i><blue><lang:item.reverie_dreams.clownpiece_wings>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.wings.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: rare
+    model: reverie_dreams:item/clownpiece_wings
+  reverie_dreams:hatate_wings:
+    material: paper
+    data:
+      item_name: <!i><green><lang:item.reverie_dreams.hatate_wings>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.wings.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/hatate_wings
+  reverie_dreams:larva_wings:
+    material: paper
+    data:
+      item_name: <!i><green><lang:item.reverie_dreams.larva_wings>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.wings.description>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+    model: reverie_dreams:item/larva_wings
+  reverie_dreams:star_oni_horn:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.star_oni_horn>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.rd_horns.description>
+      - <!i><gray><lang:item.reverie_dreams.star_oni_horn.hint>
+      components:
+        minecraft:max_stack_size: 1
+    model: reverie_dreams:item/star_oni_horn
+  reverie_dreams:knotted_oni_horns:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.knotted_oni_horns>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.rd_horns.description>
+      - <!i><gray><lang:item.reverie_dreams.knotted_oni_horns.hint>
+      components:
+        minecraft:max_stack_size: 1
+    model: reverie_dreams:item/knotted_oni_horns
+  reverie_dreams:hakutaku_horns:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.hakutaku_horns>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.rd_horns.description>
+      - <!i><gray><lang:item.reverie_dreams.hakutaku_horns.hint>
+      components:
+        minecraft:max_stack_size: 1
+    model: reverie_dreams:item/hakutaku_horns
+  reverie_dreams:jade_dragon_horns:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.jade_dragon_horns>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.rd_horns.description>
+      - <!i><gray><lang:item.reverie_dreams.jade_dragon_horns.hint>
+      components:
+        minecraft:max_stack_size: 1
+    model: reverie_dreams:item/jade_dragon_horns
+  reverie_dreams:white_wolf_tail:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.white_wolf_tail>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.rd_tails.description>
+      - <!i><gray><lang:item.reverie_dreams.white_wolf_tail.hint>
+      components:
+        minecraft:max_stack_size: 1
+    model: reverie_dreams:item/white_wolf_tail
+  reverie_dreams:golden_fox_tail:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.golden_fox_tail>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.rd_tails.description>
+      - <!i><gray><lang:item.reverie_dreams.golden_fox_tail.hint>
+      components:
+        minecraft:max_stack_size: 1
+    model: reverie_dreams:item/golden_fox_tail
+  reverie_dreams:nekomata_tails:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.nekomata_tails>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.rd_tails.description>
+      - <!i><gray><lang:item.reverie_dreams.nekomata_tails.hint>
+      components:
+        minecraft:max_stack_size: 1
+    model: reverie_dreams:item/nekomata_tails
+  reverie_dreams:tanuki_tail:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.tanuki_tail>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.rd_tails.description>
+      - <!i><gray><lang:item.reverie_dreams.tanuki_tail.hint>
+      components:
+        minecraft:max_stack_size: 1
+    model: reverie_dreams:item/tanuki_tail
+  reverie_dreams:moon_rabbit_tail:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.moon_rabbit_tail>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.rd_tails.description>
+      - <!i><gray><lang:item.reverie_dreams.moon_rabbit_tail.hint>
+      components:
+        minecraft:max_stack_size: 1
+    model: reverie_dreams:item/moon_rabbit_tail
+  reverie_dreams:black_horse_tail:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.black_horse_tail>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.rd_tails.description>
+      - <!i><gray><lang:item.reverie_dreams.black_horse_tail.hint>
+      components:
+        minecraft:max_stack_size: 1
+    model: reverie_dreams:item/black_horse_tail
+  reverie_dreams:jade_dragon_tail:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.jade_dragon_tail>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.rd_tails.description>
+      - <!i><gray><lang:item.reverie_dreams.jade_dragon_tail.hint>
+      components:
+        minecraft:max_stack_size: 1
+    model: reverie_dreams:item/jade_dragon_tail
+  reverie_dreams:nine_fox_tails:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.nine_fox_tails>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.rd_tails.description>
+      - <!i><gray><lang:item.reverie_dreams.nine_fox_tails.hint>
+      components:
+        minecraft:max_stack_size: 1
+    model: reverie_dreams:item/nine_fox_tails

@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.smoke;
 
 import cc.thonly.reverie_dreams.paper.ReverieDreamsPlugin;
+import cc.thonly.reverie_dreams.paper.food.KanjuPotion;
 import cc.thonly.reverie_dreams.paper.specialweapons.LunarWeaponType;
 import cc.thonly.reverie_dreams.paper.specialweapons.SpecialWeaponsModule;
 import cc.thonly.reverie_dreams.paper.production.ProductionController;
@@ -15,9 +16,13 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.potion.PotionEffectType;
+import java.io.IOException;
+import org.bukkit.persistence.PersistentDataType;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuModule;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuMath;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuRules;
+import cc.thonly.reverie_dreams.paper.danmakucrafting.DanmakuCraftingRules;
+import cc.thonly.reverie_dreams.paper.danmakucrafting.DanmakuCraftingModule;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.api.CraftEngineFurniture;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
@@ -88,17 +93,18 @@ public final class SmokeProbe extends JavaPlugin {
     private AltarController altar;
     private final List<Sheep> danmakuSubjects = new ArrayList<>();
     private UUID directBullet;
+    private TrajectorySmokeChecks trajectoryChecks;
     private UUID lifetimeBullet;
 
     @Override
     public void onEnable() {
         StorageSpecialSmokeChecks.install(this);
+        WoolStateChecks.watchReload(this, blocks, Files.isRegularFile(fixture));
+        if (Files.isRegularFile(Path.of("probe-player.enabled"))) PlayerSmokeChecks.install(this, Files.isRegularFile(fixture));
         restart = Files.isRegularFile(fixture);
         Bukkit.getScheduler().runTaskLater(this, () -> {
             world = Bukkit.getWorlds().getFirst();
-            world.setChunkForceLoaded(0, 0, true);
-            world.getChunkAt(0, 0).load();
-            Bukkit.getScheduler().runTaskLater(this, () -> {
+            prepareChunk(0, () -> {
                 try {
                     if (Files.isRegularFile(Path.of("gensokyo-native-points.json"))) {
                         WorldSmokeChecks.prepare(this).whenComplete((unused, failure) -> Bukkit.getScheduler().runTask(this, () -> {
@@ -106,8 +112,30 @@ public final class SmokeProbe extends JavaPlugin {
                         }));
                     } else verify();
                 } catch (Throwable failure) { finish(failure); }
-            }, 20L);
+            });
         }, 100L);
+    }
+
+    /** Wait for disk/generation asynchronously before installing a force-load ticket on the server thread. */
+    private void prepareChunk(int x, Runnable ready) {
+        world.getChunkAtAsync(x, 0, true).whenComplete((chunk, failure) -> {
+            if (!isEnabled()) return;
+            Bukkit.getScheduler().runTask(this, () -> {
+                if (finished) return;
+                if (failure != null) {
+                    finish(failure);
+                    return;
+                }
+                try {
+                    if (chunk == null || !world.isChunkLoaded(x, 0))
+                        throw new IllegalStateException("Probe chunk unavailable after async load at " + x + ",0");
+                    world.setChunkForceLoaded(x, 0, true);
+                    Bukkit.getScheduler().runTaskLater(this, ready, 20L);
+                } catch (Throwable error) {
+                    finish(error);
+                }
+            });
+        });
     }
 
     private void verify() {
@@ -141,6 +169,9 @@ public final class SmokeProbe extends JavaPlugin {
             for (String id : List.of("copper_coin", "silver_coin", "gold_coin")) require(item("reverie_dreams:" + id).getMaxStackSize() == 96, "coin keeps source stack size 96: " + id);
             for (String id : List.of("role_card", "role_archive", "soul_card")) require(item("reverie_dreams:" + id).getMaxStackSize() == 1, "role item keeps source stack size one: " + id);
             for (String id : blocks.keySet()) require(CraftEngineBlocks.byId(Key.of(id)) != null, "block registered: " + id);
+            checks.add(WoolStateChecks.capture(blocks, restart));
+            int buildingStates = BuildingStateChecks.capture(blocks, restart);
+            require(buildingStates > 0, "client building variants captured: " + buildingStates);
             require(CraftEngineFurniture.byId(Key.of("reverie_dreams:chair")) != null, "chair furniture registered");
             for (String id : items.keySet()) if (items.get(id).getString("behavior.type", "").equals("furniture_item")) {
                 require(CraftEngineFurniture.byId(Key.of(id)) != null, "furniture registered: " + id);
@@ -159,6 +190,7 @@ public final class SmokeProbe extends JavaPlugin {
                 verifyDrops();
                 placeFixtures();
             }
+            CuisinePlayerChecks.verifyStates(blocks, this::require);
             verifyFoodAndProduction();
             verifyNPCs();
             verifyKitchen();
@@ -172,6 +204,11 @@ public final class SmokeProbe extends JavaPlugin {
             NPCStorageSmokeChecks.verify(this, this::require, world, restart);
             PlantsSmokeChecks.verify(this::require, world, restart);
             WeaponsSmokeChecks.verify(this::require, world, restart);
+            // Keep the source-range Bomb assertions isolated from the later projectile lanes.
+            if (!restart) {
+                trajectoryChecks = new TrajectorySmokeChecks(world, this::require);
+                trajectoryChecks.start();
+            }
             if (Files.isRegularFile(Path.of("gensokyo-native-points.json"))) WorldSmokeChecks.verify(this::require);
             require(Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "touhou help"), "Paper touhou help command registered");
             require(Boolean.TRUE.equals(item("reverie_dreams:dream_crystal_fragment").getItemMeta().getEnchantmentGlintOverride()),
@@ -199,9 +236,7 @@ public final class SmokeProbe extends JavaPlugin {
                     if (!failures.isEmpty()) throw new AssertionError(String.join("\n", failures));
                     cancel();
                     // Restored projectiles must not age out while unrelated source-map or recipe tests run.
-                    world.setChunkForceLoaded(32, 0, true);
-                    world.getChunkAt(32, 0).load();
-                    Bukkit.getScheduler().runTaskLater(SmokeProbe.this, SmokeProbe.this::verifyAfterRecipes, 20L);
+                    prepareChunk(32, SmokeProbe.this::verifyAfterRecipes);
                 } catch (Throwable failure) { cancel(); finish(failure); }
             }
         }.runTaskTimer(this, 1L, 1L);
@@ -250,6 +285,8 @@ public final class SmokeProbe extends JavaPlugin {
                     }
                 }
                 ItemStack output = Bukkit.craftItem(matrix, world);
+                if (id.startsWith("reverie_dreams:danmaku_trajectory/"))
+                    verifyTemplate(output, "reverie_dreams:" + id.substring(id.lastIndexOf('/') + 1));
                 if (id.equals("reverie_dreams:magazine") || id.matches("reverie_dreams:lunar_type_[2-5]_magazine")) {
                     var weapon = LunarWeaponType.magazine(recipe.getString("result.id"));
                     var magazines = SpecialWeaponsModule.service().magazines();
@@ -418,6 +455,9 @@ public final class SmokeProbe extends JavaPlugin {
             // Crop persistence is exercised separately on its real source soil.
             if (FarmingModule.crops().containsKey(id)) continue;
             if (PlantsSmokeChecks.plant(id)) continue;
+            // These three must be placed by a player. The gate probe covers owner, time and save/load.
+            if (Set.of("reverie_dreams:ward_ofuda", "reverie_dreams:alarm_ofuda",
+                    "reverie_dreams:guidance_ofuda").contains(id)) continue;
             Location location = fixtureLocation(index++);
             location.clone().subtract(0, 1, 0).getBlock().setType(Material.STONE);
             require(CraftEngineBlocks.place(location, Key.of(id), false) && CraftEngineBlocks.isCustomBlock(location.getBlock()),
@@ -449,6 +489,7 @@ public final class SmokeProbe extends JavaPlugin {
     }
 
     private void verifyRestoredFixtures() {
+        if (Files.isRegularFile(Path.of("probe-bagua.enabled"))) BaguaPlayerChecks.offline(world, this::require);
         YamlConfiguration saved = YamlConfiguration.loadConfiguration(fixture.toFile());
         int index = 0;
         for (String id : saved.getStringList("blocks")) {
@@ -485,6 +526,8 @@ public final class SmokeProbe extends JavaPlugin {
             public void run() {
                 try {
                     ticks++;
+                    if (!restart && ticks == 40) ExtensionSmokeChecks.lockStorageHoppers(SmokeProbe.this::require, world);
+                    if (trajectoryChecks != null && ticks <= 110) trajectoryChecks.sample();
                     boolean done = true;
                     for (int x : List.of(4, 5)) {
                         Furnace furnace = (Furnace) world.getBlockAt(x, 80, 4).getState();
@@ -538,8 +581,14 @@ public final class SmokeProbe extends JavaPlugin {
     }
 
     private Location fixtureLocation(int index) {
-        if (index >= 256) throw new AssertionError("Block fixture grid exceeds forced chunk");
-        return new Location(world, index % 16, 100 + index / 256 * 3, index / 16);
+        if (index >= 1024) throw new AssertionError("Block fixture grid exceeds four floors");
+        return new Location(world, index % 16, 100 + index / 256 * 3, (index / 16) % 16);
+    }
+
+    static List<Item> archivesFor(World world, UUID carrier) {
+        var service = ReverieDreamsPlugin.getMod().getNPC().service();
+        return world.getEntitiesByClass(Item.class).stream().filter(item -> service.isArchive(item.getItemStack()))
+                .filter(item -> carrier.equals(service.inspectArchive(item.getItemStack()).entityId())).toList();
     }
 
     private static ItemStack representative(RecipeChoice choice) {
@@ -561,7 +610,8 @@ public final class SmokeProbe extends JavaPlugin {
         var food = ReverieDreamsPlugin.getMod().getFood();
         var saved = YamlConfiguration.loadConfiguration(fixture.toFile());
         if (!restart) {
-            Sheep subject = world.spawn(new Location(world, 13.5, 80, 13.5), Sheep.class, sheep -> {
+            // Unload with the timed barrel. A long player probe must not exhaust this 1800-tick effect.
+            Sheep subject = world.spawn(new Location(world, 525.5, 192, 13.5), Sheep.class, sheep -> {
                 sheep.setAI(false);
                 sheep.setGravity(false);
                 sheep.setInvulnerable(true);
@@ -569,7 +619,7 @@ public final class SmokeProbe extends JavaPlugin {
                 sheep.setPersistent(true);
             });
             var milk = food.apply(subject, item("reverie_dreams:beverage/milk"));
-            require(milk.alcoholProtectionTicks() == 1500 && food.protectionTicks(subject) == 1500, "milk grants original 1500 tick alcohol protection");
+            require(milk.alcoholProtectionTicks() == 1800 && food.protectionTicks(subject) == 1800, "milk grants original 1800 tick alcohol protection");
             saved.set("food_subject", subject.getUniqueId().toString());
             ice = placeMachine(10, "ice_making_machine");
             shortBarrel = placeMachine(11, "brewing_barrel");
@@ -603,8 +653,10 @@ public final class SmokeProbe extends JavaPlugin {
             saved.save(fixture.toFile());
         } else {
             Entity subject = Bukkit.getEntity(UUID.fromString(saved.getString("food_subject")));
-            require(subject instanceof Sheep && food.protectionTicks((Sheep) subject) > 0 && food.protectionTicks((Sheep) subject) < 1500,
-                    "alcohol protection timer survives restart and continues ticking");
+            int left = subject instanceof Sheep sheep ? food.protectionTicks(sheep) : 0;
+            require(left > 0 && left < saved.getInt("milk_remaining"),
+                    "alcohol protection timer survives restart and continues ticking, saved="
+                            + saved.getInt("milk_remaining") + ", left=" + left);
             subject.remove();
             ice = ProductionModule.controllerAt(world.getBlockAt(10, 80, 12));
             shortBarrel = ProductionModule.controllerAt(world.getBlockAt(11, 80, 12));
@@ -642,10 +694,23 @@ public final class SmokeProbe extends JavaPlugin {
         var service = ReverieDreamsPlugin.getMod().getNPC().service();
         var saved = YamlConfiguration.loadConfiguration(fixture.toFile());
         UUID owner = UUID.fromString("bd1158d8-8941-4cef-baf8-c98f2ebf3912");
-        require(service.roles().size() == 110, "all 110 original role domain records loaded");
+        require(service.roles().size() == 195, "all 195 original role domain records loaded");
+        for (var role : service.roles()) {
+            String id = role.id().replace(":", ":redirecting/") + "_spawn_egg";
+            var stack = item(id);
+            var color = stack.getData(DataComponentTypes.DYED_COLOR);
+            require(matches(stack, id, 1) && stack.getMaxStackSize() == 64 && color != null
+                    && color.color().asRGB() == items.get(id).getInt("data.components.minecraft:dyed_color")
+                    && !org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(stack)
+                            .has(net.minecraft.core.component.DataComponents.ENTITY_DATA), "NPC egg identity and colour: " + id);
+        }
+        require(service.roles().stream().filter(candidate -> candidate.outfits().size() > 1).count() == 36
+                        && service.roles().stream().mapToInt(candidate -> candidate.outfits().size()).sum() == 280,
+                "36 NPC outfit groups and 280 unique role-bound choices");
+        require(service.skinStatus().contains("submissions=0"), "empty server never submits skin images");
         UUID npcId;
         if (!restart) {
-            var role = service.roles().stream().findFirst().orElseThrow();
+            var role = service.roles().stream().filter(candidate -> candidate.outfits().size() > 1).findFirst().orElseThrow();
             for (int x = 6; x <= 10; x++) for (int z = 11; z <= 15; z++) world.getBlockAt(x, 79, z).setType(Material.STONE);
             npcId = service.spawnRole(role.id(), new Location(world, 8.5, 80, 13.5));
             require(service.recruit(npcId, owner), "trusted NPC recruitment assigns owner");
@@ -663,11 +728,28 @@ public final class SmokeProbe extends JavaPlugin {
             try { service.storeInventory(npcId, UUID.randomUUID(), new ItemStack[24]); }
             catch (SecurityException expected) { refused = true; }
             require(refused, "NPC inventory rejects other owners");
+            var alternate = role.outfits().get(1).id();
+            refused = false;
+            try { service.equipOutfit(npcId, UUID.randomUUID(), alternate); }
+            catch (SecurityException expected) { refused = true; }
+            require(refused && service.inspect(npcId).skinId().equals(role.skinId()), "other owner cannot change outfit");
+            var unrelated = service.roles().stream().filter(candidate -> candidate != role).findFirst().orElseThrow();
+            refused = false;
+            try { service.equipOutfit(npcId, owner, unrelated.skinId()); }
+            catch (IllegalArgumentException expected) { refused = true; }
+            require(refused && service.inspect(npcId).skinId().equals(role.skinId()), "unrelated role skin rejected");
+            service.equipOutfit(npcId, owner, alternate);
+            require(service.inspect(npcId).skinId().equals(alternate), "owner selects alternate outfit");
+            service.equipOutfit(npcId, owner, role.skinId());
+            require(service.inspect(npcId).skinId().equals(role.skinId()), "owner restores default outfit");
+            service.equipOutfit(npcId, owner, alternate);
+            saved.set("npc_outfit", alternate);
             saved.set("npc_uuid", npcId.toString());
             saved.set("npc_role", role.id());
             saved.save(fixture.toFile());
         } else npcId = UUID.fromString(saved.getString("npc_uuid"));
         var snapshot = service.inspect(npcId);
+        require(snapshot.skinId().equals(saved.getString("npc_outfit")), "NPC outfit retained: " + (restart ? "restart" : "initial"));
         require(snapshot.roleId().equals(saved.getString("npc_role")) && owner.equals(snapshot.ownerId()) && snapshot.mode() == NPCMode.STAY,
                 "NPC role owner and stay mode retained: " + (restart ? "restart" : "initial"));
         require(snapshot.inventory().length == 24 && matches(snapshot.inventory()[0], "reverie_dreams:silver_ingot", 7)
@@ -678,10 +760,13 @@ public final class SmokeProbe extends JavaPlugin {
         Entity carrier = Bukkit.getEntity(npcId);
         Entity avatar = Bukkit.getEntity(snapshot.avatarId());
         require(carrier instanceof Wolf wolf && wolf.isInvisible() && avatar instanceof Mannequin
-                        && carrier.getPassengers().contains(avatar), "NPC has invisible carrier and persistent humanoid avatar");
+                        && carrier.getPassengers().contains(avatar) && carrier.isPersistent() && !avatar.isPersistent(),
+                "NPC has invisible persistent carrier and disposable mannequin");
+        if (restart) require(!avatar.getUniqueId().toString().equals(saved.getString("npc_repaired_avatar")),
+                "world restart recreated the mannequin from a saved skin ID");
         var role = service.roles().stream().filter(candidate -> candidate.id().equals(snapshot.roleId())).findFirst().orElseThrow();
-        require(((Mannequin) avatar).getProfile().equals(role.profile()), "mannequin uses original resource-pack skin profile");
-        require(!role.profile().dynamic(), "resource-pack skin profile is static and needs no remote resolution");
+        require(((Mannequin) avatar).getProfile().equals(role.profile()), "untracked mannequin uses the static fallback profile");
+        require(!role.profile().dynamic(), "fallback skin profile is static and needs no remote resolution");
         require(service.canonicalId(avatar).orElseThrow().equals(npcId), "avatar interaction resolves to canonical NPC identity");
         persistentNPC = npcId;
         if (!restart) {
@@ -701,6 +786,10 @@ public final class SmokeProbe extends JavaPlugin {
             var npc = service.inspect(persistentNPC);
             require(!npc.avatarId().equals(replacedAvatar) && Bukkit.getEntity(npc.avatarId()) instanceof Mannequin,
                     "independent mannequin death repairs appearance without killing canonical NPC");
+            var outfitFixture = YamlConfiguration.loadConfiguration(fixture.toFile());
+            require(npc.skinId().equals(outfitFixture.getString("npc_outfit")), "mannequin repair preserves outfit");
+            outfitFixture.set("npc_repaired_avatar", npc.avatarId().toString());
+            outfitFixture.save(fixture.toFile());
             require(world.getEntitiesByClass(Item.class).stream().noneMatch(entity -> Set.of(Material.DIAMOND_HELMET, Material.DIAMOND_SWORD, Material.SHIELD).contains(entity.getItemStack().getType())),
                     "mannequin cannot duplicate copied equipment on independent death");
             require(ice.snapshot().ticksRemaining() == 0 && ice.comparatorSignal() == 15, "real ice maker tick completes with full comparator signal");
@@ -724,6 +813,10 @@ public final class SmokeProbe extends JavaPlugin {
             require(matches(fastKitchen.extractOutput(64), "reverie_dreams:cuisine/dew_boiled_eggs", 1), "remembered recipe uses real kitchen ticking and original output");
             verifyDanmakuCompletion();
             var saved = YamlConfiguration.loadConfiguration(fixture.toFile());
+            var sheep = (Sheep) Bukkit.getEntity(UUID.fromString(saved.getString("food_subject")));
+            int milkLeft = ReverieDreamsPlugin.getMod().getFood().protectionTicks(sheep);
+            require(milkLeft > 0 && milkLeft < 1800, "Milk protection still active before chunk unload, left=" + milkLeft);
+            saved.set("milk_remaining", milkLeft);
             saved.set("beer_remaining", longBarrel.snapshot().ticksRemaining());
             saved.set("kitchen_remaining", longKitchen.snapshot().ticksRemaining());
             var bullets = DanmakuModule.service();
@@ -758,12 +851,17 @@ public final class SmokeProbe extends JavaPlugin {
                     try {
                         if (longBarrel.snapshot().ticksRemaining() == 0 && !longKitchen.working()) {
                             var service = ReverieDreamsPlugin.getMod().getNPC().service();
-                            Item archive = world.getEntitiesByClass(Item.class).stream().filter(entity -> service.isArchive(entity.getItemStack())).findFirst().orElseThrow();
+                            var archives = archivesFor(world, persistentNPC);
+                            require(archives.size() == 1 && archives.getFirst().getItemStack().getAmount() == 1,
+                                    "one death archive for the specific persistent NPC");
+                            Item archive = archives.getFirst();
                             var archived = service.inspectArchive(archive.getItemStack());
                             require(persistentNPC.equals(archived.entityId()) && archived.inventory().length == 24
                                             && matches(archived.inventory()[0], "reverie_dreams:silver_ingot", 7)
                                             && archived.inventory()[23].getType() == Material.SHIELD,
                                     "canonical NPC death archives complete original inventory exactly once");
+                            require(archived.skinId().equals(YamlConfiguration.loadConfiguration(fixture.toFile()).getString("npc_outfit")),
+                                    "death archive preserves selected outfit");
                             archive.remove();
                             require(longBarrel.snapshot().servings() == 9, "resumed beer finishes with nine servings");
                             for (int i = 0; i < 9; i++) require(matches(longBarrel.extractOutput(), "reverie_dreams:beverage/beer", 1), "resumed beer serving: " + i);
@@ -788,13 +886,11 @@ public final class SmokeProbe extends JavaPlugin {
             shortKitchen = placeKitchen(8, "steamer");
             var pan = placeKitchen(7, "frying_pan");
             pan.offerInput(0, new ItemStack(Material.PORKCHOP));
-            for (String shoot : List.of("large_bamboo_shoot", "ingredient/bamboo_shoots")) {
-                pan.offerInput(1, item("reverie_dreams:" + shoot));
-                require(pan.choices().stream().anyMatch(choice -> choice.recipeId().equals("reverie_dreams:bamboo_shoots_fried_meat")
-                                && matches(choice.preview(), "reverie_dreams:cuisine/bamboo_shoots_fried_meat", 1)),
-                        "kitchen recognizes bamboo ingredient: " + shoot);
-                pan.takeInput(1, 1);
-            }
+            pan.offerInput(1, item("reverie_dreams:large_bamboo_shoot"));
+            require(pan.choices().stream().anyMatch(choice -> choice.recipeId().equals("reverie_dreams:bamboo_shoots_fried_meat")
+                    && matches(choice.preview(), "reverie_dreams:cuisine/bamboo_shoots_fried_meat", 1)),
+                    "kitchen recognizes bamboo ingredient by its source ID");
+            pan.takeInput(1, 1);
             pan.takeInput(0, 1);
             require(CraftEngineBlocks.remove(world.getBlockAt(7, 80, 12)), "bamboo fixture removed");
             automatedKitchen = placeKitchen(9, "steamer");
@@ -894,12 +990,7 @@ public final class SmokeProbe extends JavaPlugin {
             require(CraftEngineBlocks.place(location, Key.of("reverie_dreams:gensokyo_altar"), false), "altar placed");
             altar = AltarModule.controllerAt(location.getBlock());
             require(altar != null && altar.available(), "independent altar controller available");
-            JsonObject source;
-            try (var reader = new InputStreamReader(ReverieDreamsPlugin.getMod().getResource("migration/altar-recipes.json"), StandardCharsets.UTF_8)) {
-                source = JsonParser.parseReader(reader).getAsJsonObject();
-            }
-            JsonObject card = source.getAsJsonArray("recipes").asList().stream().map(value -> value.getAsJsonObject())
-                    .filter(recipe -> recipe.get("id").getAsString().equals("reverie_dreams:protagonist_group")).findFirst().orElseThrow();
+            JsonObject card = altarRow("protagonist_group");
             fillAltar(card);
             var before = altar.snapshot().items();
             require(altar.craft().status() == AltarController.CraftStatus.MISSING_STRUCTURE && before.equals(altar.snapshot().items()),
@@ -909,6 +1000,10 @@ public final class SmokeProbe extends JavaPlugin {
                         Key.of("reverie_dreams:" + (height == 2 ? "blessed_spiritual_log" : "stripped_spiritual_log")), false), "altar structure log placed");
             }
             require(altar.structure().valid(), "all 24 original altar logs validated");
+            for (int slot = 0; slot < 9; slot++) altar.take(slot, 64);
+            verifyAltarRows();
+            verifyFoxTailChain();
+            fillAltar(card);
             var crafted = altar.craft();
             require(crafted.status() == AltarController.CraftStatus.SUCCESS && altar.item(8).isSimilar(ReverieDreamsPlugin.getMod().getNPC().interaction().createRoleCard("reverie_dreams:protagonist_group")),
                     "altar produces real NPC group card with durable group metadata");
@@ -926,10 +1021,106 @@ public final class SmokeProbe extends JavaPlugin {
         }
     }
 
-    private void fillAltar(JsonObject recipe) {
+    static JsonObject sourceRow(String path) throws IOException {
+        try (var reader = new InputStreamReader(Objects.requireNonNull(
+                ReverieDreamsPlugin.getMod().getResource("migration/" + path), path), StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
+        }
+    }
+
+    private static JsonObject altarRow(String key) throws IOException {
+        return sourceRow("data/reverie_dreams/gensokyo_altar_recipe/" + key + ".json");
+    }
+
+    private void verifyAltarRows() throws IOException {
+        int success = 0, templates = 0;
+        for (var entry : sourceRow("altar-recipes.json").getAsJsonArray("altarRecipeIds")) {
+            String id = entry.getAsString();
+            var recipe = altarRow(id.split(":", 2)[1]);
+            var output = recipe.getAsJsonObject("output");
+            String outputId = output.get("id").getAsString();
+            var components = output.getAsJsonObject("components");
+            var input = new ArrayList<JsonObject>();
+            input.add(recipe.getAsJsonObject("core"));
+            for (var slot : recipe.getAsJsonArray("slots")) input.add(slot.getAsJsonObject());
+            require(input.stream().map(x -> x.get("id").getAsString())
+                    .allMatch(key -> key.startsWith("minecraft:") || CraftEngineItems.byId(key) != null),
+                    "all altar ingredients registered " + id);
+            fillAltar(recipe);
+            var result = altar.craft();
+            require(result.recipeId().equals(id), "altar resolves exact source layout " + id);
+            require(result.status() == AltarController.CraftStatus.SUCCESS && result.evacuatedCore() == null,
+                    "altar consumes exact input " + id);
+            var actual = altar.take(8, 64);
+            require(actual != null && altar.snapshot().items().stream().allMatch(Objects::isNull), "altar transfers once " + id);
+            if (components != null && components.has("reverie_dreams:role_card_id")) {
+                var group = components.get("reverie_dreams:role_card_id").getAsString();
+                var npc = ReverieDreamsPlugin.getMod().getNPC().interaction();
+                var restored = ItemStack.deserializeBytes(actual.serializeAsBytes());
+                require(matches(actual, "reverie_dreams:role_card", 1)
+                        && actual.getData(io.papermc.paper.datacomponent.DataComponentTypes.DYED_COLOR).color().asRGB()
+                            == components.get("minecraft:dyed_color").getAsInt()
+                        && !npc.choices(restored).isEmpty() && npc.choices(restored).stream().allMatch(
+                                key -> ReverieDreamsPlugin.getMod().getNPC().service().roles().stream().anyMatch(role -> role.id().equals(key)))
+                        && actual.equals(npc.createRoleCard(group)),
+                        "altar returns source role card " + group);
+            } else if (id.equals("reverie_dreams:kanju_kusuri")) {
+                require(matches(actual, "minecraft:potion", 1) && KanjuPotion.matchesOutput(output)
+                        && KanjuPotion.isKanju(ItemStack.deserializeBytes(actual.serializeAsBytes())),
+                        "Kanju potion carries exact source identity, color and count");
+            } else if (outputId.equals(DanmakuCraftingRules.TRAJECTORY_TEMPLATE)) {
+                var template = components.getAsJsonObject("reverie_dreams:danmaku_properties").get("templateId").getAsString();
+                verifyTemplate(actual, template);
+                templates++;
+            } else {
+                require(matches(actual, outputId, output.get("count").getAsInt()), "altar returns exact item and count " + id);
+            }
+            success++;
+        }
+        require(templates == 7 && success == 104,
+                "all altar rows checked, success=" + success + ", templates=" + templates + ", blocked=0, missing=0");
+    }
+
+    private void verifyTemplate(ItemStack item, String id) {
+        require(id.equals(DanmakuCraftingRules.templateId(item)) && item.getAmount() == 1
+                        && item.getPersistentDataContainer().has(DanmakuRules.TRAJECTORY, PersistentDataType.STRING)
+                        && DanmakuModule.service().rules().trajectory(item).equals(DanmakuMath.Config.EMPTY),
+                "trajectory template has both source components " + id);
+        var ammo = DanmakuModule.service().rules().create("amulet", "blue");
+        var plan = DanmakuCraftingModule.rules().strengthen(new ItemStack[]{ammo, item});
+        require(plan != null && plan.levels() == 1 && plan.returns().isEmpty()
+                        && id.equals(DanmakuModule.service().rules().properties(plan.output()).templateId()),
+                "trajectory template installs directly " + id);
+    }
+
+    private void verifyFoxTailChain() throws IOException {
+        fillAltar(altarRow("golden_fox_tail"));
+        require(altar.craft().status() == AltarController.CraftStatus.SUCCESS, "golden fox tail crafted for next ritual");
+        var golden = altar.take(8, 1);
+        require(matches(golden, "reverie_dreams:golden_fox_tail", 1) && golden.getMaxStackSize() == 1,
+                "golden fox tail is a single wearable");
+        fillAltar(altarRow("nine_fox_tails"), golden);
+        for (int slot : List.of(3, 4)) {
+            var missing = altar.take(slot, 1);
+            require(matches(missing, "reverie_dreams:ofuda", 1), "remove one ofuda " + slot);
+            var before = altar.snapshot().items();
+            require(altar.craft().status() == AltarController.CraftStatus.MISSING_RECIPE
+                    && before.equals(altar.snapshot().items()), "short ofuda cannot spend golden fox tail " + slot);
+            require(altar.offer(slot, missing) == null, "restore ofuda " + slot);
+        }
+        require(altar.craft().status() == AltarController.CraftStatus.SUCCESS
+                && matches(altar.take(8, 1), "reverie_dreams:nine_fox_tails", 1)
+                && altar.snapshot().items().stream().allMatch(Objects::isNull), "golden fox tail upgrades exactly once to nine tails");
+    }
+
+    private void fillAltar(JsonObject recipe) { fillAltar(recipe, null); }
+
+    private void fillAltar(JsonObject recipe, ItemStack core) {
         for (int slot = 0; slot < 9; slot++) {
             JsonObject definition = slot == 8 ? recipe.getAsJsonObject("core") : recipe.getAsJsonArray("slots").get(slot).getAsJsonObject();
-            ItemStack input = item(definition.get("id").getAsString()); input.setAmount(definition.get("count").getAsInt());
+            if (!definition.has("count") || definition.get("id").getAsString().equals("minecraft:air")) continue;
+            ItemStack input = slot == 8 && core != null ? core : item(definition.get("id").getAsString());
+            input.setAmount(definition.get("count").getAsInt());
             require(altar.offer(slot, input) == null, "altar source ingredient accepted: " + slot);
         }
     }
@@ -987,6 +1178,7 @@ public final class SmokeProbe extends JavaPlugin {
     }
 
     private void verifyDanmakuCompletion() {
+        trajectoryChecks.finish();
         var service = DanmakuModule.service();
         Sheep target = danmakuSubjects.get(1), generic = danmakuSubjects.get(2), real = danmakuSubjects.get(3);
         require(Math.abs(target.getHealth() - 16) < .01, "ordinary projectile hits exactly once with source damage");
@@ -1034,7 +1226,7 @@ public final class SmokeProbe extends JavaPlugin {
         return CraftEngineItems.byId(id).buildBukkitItem();
     }
 
-    private static boolean matches(ItemStack item, String id, int count) {
+    static boolean matches(ItemStack item, String id, int count) {
         if (item == null || item.isEmpty() || item.getAmount() != count) return false;
         Key custom = CraftEngineItems.getCustomItemId(item);
         return id.startsWith("minecraft:") ? custom == null && item.getType() == Material.matchMaterial(id) : Key.of(id).equals(custom);

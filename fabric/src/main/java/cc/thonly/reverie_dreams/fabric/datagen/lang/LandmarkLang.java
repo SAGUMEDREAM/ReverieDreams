@@ -32,6 +32,9 @@ public interface LandmarkLang {
         builder.add("landmark.reverie_dreams.youkai_mountain_peak", "妖怪之山主峰");
         builder.add("landmark.reverie_dreams.youkai_mountain_peak.note", "高耸入云的妖怪之山主峰。");
 
+        builder.add("landmark.reverie_dreams.lunar_rainbow_market", "月虹市场");
+        builder.add("landmark.reverie_dreams.lunar_rainbow_market.note", "妖怪之山主峰上方的云间集市。月虹架起时，最初的四位卖家曾在这里交换能力卡牌。");
+
         builder.add("landmark.reverie_dreams.tengu_settlement", "天狗聚落");
         builder.add("landmark.reverie_dreams.tengu_settlement.note", "隐匿于妖怪之山间的天狗聚落。");
 
@@ -85,7 +88,10 @@ public interface LandmarkLang {
         builder.add("landmark.reverie_dreams.lily_of_the_valley_field.note", "满布铃兰花的清冷花田。");
 
         builder.add("landmark.reverie_dreams.sunflower_field", "太阳花田");
-        builder.add("landmark.reverie_dreams.sunflower_field.note", "终日盛放向日葵的灿烂花海。");
+        builder.add("landmark.reverie_dreams.sunflower_field.note", "白日里，妖精常在向日葵间晒太阳。往东南走，花田东缘便是夏夜演奏的木舞台。");
+
+        builder.add("landmark.reverie_dreams.sunflower_stage", "太阳花田的演奏舞台");
+        builder.add("landmark.reverie_dreams.sunflower_stage.note", "松影映在木台上，普莉兹姆利巴乐团常在夏夜来此演出。从东侧岔口入场，沿花径绕至后排。出场后沿大路北归人里，南往铃兰花田。");
 
         builder.add("landmark.reverie_dreams.aki_sisters_residence", "秋姐妹的住所");
         builder.add("landmark.reverie_dreams.aki_sisters_residence.note", "妖怪之山南麓、红叶林边缘的秋姐妹住所。依据秋静叶的山林活动与秋穰子的田地信仰选址；建筑及精确位置为本地图改编。");
@@ -110,6 +116,9 @@ public interface LandmarkLang {
         builder.add("landmark.reverie_dreams.myouren_temple", "命莲寺");
         builder.add("landmark.reverie_dreams.myouren_temple.note", "人间之里郊外香火鼎盛的佛教寺院。");
 
+        builder.add("landmark.reverie_dreams.palanquin_ship", "圣辇船");
+        builder.add("landmark.reverie_dreams.palanquin_ship.note", "从命莲寺山门向东望，白帆上缀着红色的「宝」字。村纱水蜜曾驾这艘船前往魔界，迎回圣白莲。");
+
         builder.add("landmark.reverie_dreams.senkai_entrance_shinreibyou", "仙界入口（神灵庙）");
         builder.add("landmark.reverie_dreams.senkai_entrance_shinreibyou.note", "邻近神灵庙的仙界道场入口。");
         builder.add("landmark.reverie_dreams.shinreibyou", "神灵庙");
@@ -118,7 +127,7 @@ public interface LandmarkLang {
         builder.add("landmark.reverie_dreams.shinreibyou.note", "仙界入口附近的隐蔽道场，林间参道经短桥接入正面前庭。");
 
         builder.add("landmark.reverie_dreams.youkai_tanuki_forest", "妖怪狸森林");
-        builder.add("landmark.reverie_dreams.youkai_tanuki_forest.note", "常有化狸出没的幽暗林地。");
+        builder.add("landmark.reverie_dreams.youkai_tanuki_forest.note", "入夜后，跟着林间的火光向西北走。绕过篝火，空手右击大鼓的鼓面，满月时会有额外的回礼。");
 
         builder.add("landmark.reverie_dreams.human_village_plains", "人类村落平原");
         builder.add("landmark.reverie_dreams.human_village_plains.note", "环绕人间之里的开阔田野与平原。");
@@ -177,10 +186,25 @@ public interface LandmarkLang {
         builder.add("landmark.reverie_dreams.forest_of_magic.note", "终日飘散魔法菌孢、树影重重的幽暗湿地森林。");
 
         builder.add("landmark.reverie_dreams.road_of_rethinking", "再思之道");
-        builder.add("landmark.reverie_dreams.road_of_rethinking.note", "通往无缘塚、开满彼岸花的幽静小道。");
+        builder.add("landmark.reverie_dreams.road_of_rethinking.note", "沿彼岸花向东穿过树林。花径尽头，紫樱丘西边有一间挂着紫帘的棚屋。");
 
         builder.add("landmark.reverie_dreams.muenzuka", "无缘塚");
-        builder.add("landmark.reverie_dreams.muenzuka.note", "无名亡者长眠的荒凉冢地。");
+        builder.add("landmark.reverie_dreams.muenzuka.note", "无名亡者长眠于紫樱下。用刷子寻找花间的失物，白天到东南的棚屋找娜兹玲。夜里若有灯火起雾，不妨稍候。");
+        builder.add("muenzuka.reverie_dreams.find", "无缘塚的外界失物 · 白天可在紫帘棚屋鉴定");
+        builder.add("muenzuka.reverie_dreams.request", "娜兹玲「替我找一件外界失物吧。用刷子拂去花间可疑的砂砾，或跟着夜雾里的灯火。交给我，除紫水晶碎片外再送你一株紫樱。」");
+        builder.add("muenzuka.reverie_dreams.repeat", "娜兹玲「还有失物？拿给我看看。霖之助隔天从上午到傍晚在棚屋东边收货，他付铜币。」");
+        builder.add("muenzuka.reverie_dreams.buyer", "霖之助「我只是顺道来扫墓。要是捡到外界的东西，拿给我瞧瞧，价钱好说。」");
+        builder.add("muenzuka.reverie_dreams.ordinary", "这件物品上没有无缘塚的痕迹。空手交谈，或主手拿着标有「外界失物」的物品来鉴定。");
+        builder.add("muenzuka.reverie_dreams.photo", "空照片 · 纸边留着显影液的气味，画面却一片空白。");
+        builder.add("muenzuka.reverie_dreams.coin", "异乡铜币 · 边缘磨得发亮，铸纹和人里的钱不同。");
+        builder.add("muenzuka.reverie_dreams.compass", "指南针 · 越靠近紫樱，指针抖得越厉害。");
+        builder.add("muenzuka.reverie_dreams.clock", "旧钟 · 表壳里还夹着一张外界的修理票。");
+        builder.add("muenzuka.reverie_dreams.spyglass", "望远镜 · 镜片上的微小刻度，像是用来观星的。");
+        builder.add("muenzuka.reverie_dreams.offer", "娜兹玲愿出 %s 枚紫水晶碎片。潜行右击交出一件。");
+        builder.add("muenzuka.reverie_dreams.price", "霖之助愿出 %s 枚铜币。潜行右击出售一件。");
+        builder.add("muenzuka.reverie_dreams.reward", "娜兹玲「找到了！这是约好的报酬。紫樱的树苗，记得种在开阔的地方。」");
+        builder.add("muenzuka.reverie_dreams.sold", "交易完成，已交出一件失物。");
+        builder.add("muenzuka.reverie_dreams.busy", "暂时无法记录委托，请稍后再试。");
 
         builder.add("landmark.reverie_dreams.netherworld_barrier", "幽冥结界（空中）");
         builder.add("landmark.reverie_dreams.netherworld_barrier.note", "浮于高空、分隔冥界与幻想乡的幽冥结界。");

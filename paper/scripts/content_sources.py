@@ -24,7 +24,8 @@ class UniqueLoader(getattr(yaml, "CSafeLoader", yaml.SafeLoader)):
 
 
 def definitions(root, exclude=None):
-    configured = {name: {} for name in ("items", "blocks", "recipes")}
+    required = ("items", "blocks", "recipes")
+    configured = {name: {} for name in (*required, "sounds", "templates")}
     for path in sorted((root / CONFIGURATION).rglob("*.yml")):
         if path == exclude:
             continue
@@ -36,7 +37,7 @@ def definitions(root, exclude=None):
             if duplicates:
                 raise ValueError(f"Duplicate {category} in {path}: {sorted(duplicates)}")
             entries.update(incoming)
-    if not all(configured.values()):
+    if not all(configured[key] for key in required):
         raise ValueError(f"Incomplete CraftEngine configuration under {root / CONFIGURATION}")
     configured["furniture"] = {k: v for k, v in configured["items"].items()
                                if v.get("behavior", {}).get("type") == "furniture_item"}

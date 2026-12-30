@@ -27,20 +27,21 @@ public final class SpawnRuleFilter {
     public static WeightedList<SpawnerData> filter(WeightedList<SpawnerData> original, GameRules rules, MobCategory category) {
         boolean aquatic = category == MobCategory.WATER_AMBIENT && !rules.get(RDBuiltInGameRules.DO_AQUATIC_SPAWNING.value());
         boolean fairy = category == MobCategory.MONSTER && !rules.get(RDBuiltInGameRules.DO_FAIRY_SPAWNING.value());
-        boolean ghost = category == MobCategory.MONSTER && !rules.get(RDBuiltInGameRules.DO_GHOST.value());
-        if (!aquatic && !fairy && !ghost) return original;
+        // boolean ghost = category == MobCategory.MONSTER && !rules.get(RDBuiltInGameRules.DO_GHOST.value());
+        if (!aquatic && !fairy) return original;
         var entries = original.unwrap();
         for (int i = 0; i < entries.size(); i++) {
-            if (disabled(entries.get(i).value().type(), aquatic, fairy, ghost)) {
+            if (disabled(entries.get(i).value().type(), aquatic, fairy)) {
                 var allowed = new java.util.ArrayList<>(entries);
-                allowed.removeIf(entry -> disabled(entry.value().type(), aquatic, fairy, ghost));
+                allowed.removeIf(entry -> disabled(entry.value().type(), aquatic, fairy));
                 return WeightedList.of(allowed);
             }
         }
         return original;
     }
 
-    private static boolean disabled(EntityType<?> type, boolean aquatic, boolean fairy, boolean ghost) {
-        return ghost && type == RDEntityTypes.GHOST.value() || fairy && FAIRIES.contains(type) || aquatic && AQUATIC.contains(type);
+    private static boolean disabled(EntityType<?> type, boolean aquatic, boolean fairy) {
+        // Retired: ghost && type == RDEntityTypes.GHOST.value()
+        return fairy && FAIRIES.contains(type) || aquatic && AQUATIC.contains(type);
     }
 }

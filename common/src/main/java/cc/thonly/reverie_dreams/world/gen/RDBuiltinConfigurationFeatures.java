@@ -64,6 +64,7 @@ import cc.thonly.reverie_dreams.world.gensokyo.landmark.LandmarkVegetationConfig
 import cc.thonly.reverie_dreams.world.gensokyo.landmark.LandmarkVegetationFeature;
 import cc.thonly.reverie_dreams.world.gensokyo.landmark.MuenzukaGraveConfiguration;
 import cc.thonly.reverie_dreams.world.gensokyo.landmark.MuenzukaGraveFeature;
+import cc.thonly.reverie_dreams.world.gensokyo.landmark.MuenzukaFindFeature;
 
 public class RDBuiltinConfigurationFeatures {
     private static final RegistrySupplier<Feature<NoneFeatureConfiguration>> JUNGLE_VINES = registerFeature(
@@ -91,6 +92,8 @@ public class RDBuiltinConfigurationFeatures {
     private static final RegistrySupplier<Feature<MuenzukaGraveConfiguration>> MUENZUKA_GRAVE =
             registerFeature("muenzuka_grave", MuenzukaGraveFeature::new,
                     MuenzukaGraveConfiguration.CODEC);
+    private static final RegistrySupplier<Feature<NoneFeatureConfiguration>> MUENZUKA_FIND =
+            registerFeature("muenzuka_find", MuenzukaFindFeature::new, NoneFeatureConfiguration.CODEC);
     private static final RegistrySupplier<Feature<GensokyoTreeConfiguration>> LANDMARK_TREE =
             registerFeature("gensokyo_landmark_tree", LandmarkTreeFeature::new, GensokyoTreeConfiguration.CODEC);
     private static final RegistrySupplier<Feature<BambooForestConfiguration>> BAMBOO_FOREST =
@@ -221,7 +224,8 @@ public class RDBuiltinConfigurationFeatures {
         BambooForestBootstrap.configured(context, BAMBOO_FOREST.value());
         LargeBambooGeneration.configured(context, LARGE_BAMBOO_SHOOTS.value());
         GensokyoRockBootstrap.configured(context, GENSOKYO_ROCK.value());
-        GensokyoLandmarkBootstrap.configured(context, LANDMARK_VEGETATION.value(), LANDMARK_TREE.value(), MUENZUKA_GRAVE.value());
+        GensokyoLandmarkBootstrap.configured(context, LANDMARK_VEGETATION.value(), LANDMARK_TREE.value(),
+                MUENZUKA_GRAVE.value(), MUENZUKA_FIND.value());
         GensokyoDeadwoodBootstrap.configured(context, GENSOKYO_DEADWOOD.value());
         GensokyoForestBootstrap.configured(context, GENSOKYO_TREE.value());
         GensokyoUnderstoryBootstrap.configured(context, GENSOKYO_UNDERSTORY.value());

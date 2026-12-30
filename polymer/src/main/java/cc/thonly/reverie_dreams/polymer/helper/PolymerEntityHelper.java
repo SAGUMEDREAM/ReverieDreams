@@ -53,8 +53,11 @@ public class PolymerEntityHelper {
     private static final Map<OniAppearance, Model> ONI_MODELS = createOniModels();
     private static final Map<RabbitUnitAppearance, Model> RABBIT_UNIT_MODELS = createRabbitUnitModels();
     private static final List<Model> LUNAR_OUTFITS = LunarRabbitModels.load();
+    private static final Map<String, Model> KAPPA_MODELS = KappaModels.load();
     private static final Map<Identifier, Model> FOREST_YOUKAI_MODELS = createForestYoukaiModels();
     private static final Map<Identifier, ForestYoukaiPoseMixer> FOREST_YOUKAI_POSES = new HashMap<>();
+
+    public static Model getKappaModel(String outfit) { return KAPPA_MODELS.get(outfit); }
 
     public static ForestYoukaiPoseMixer getForestYoukaiPoses(Identifier appearance) {
         return FOREST_YOUKAI_POSES.computeIfAbsent(appearance,
@@ -141,6 +144,9 @@ public class PolymerEntityHelper {
         registerOverlay(RDEntityTypes.SEAT.value(), seat -> context -> EntityType.BLOCK_DISPLAY);
         registerOverlay(RDEntityTypes.CUSHION_SEAT.value(), seat -> context -> EntityType.BLOCK_DISPLAY);
         registerOverlay(RDEntityTypes.DREAM_COCOON.value(), DreamCocoonImpl::new);
+        registerOverlay(RDEntityTypes.KAPPA.value(), KappaImpl::new);
+        registerOverlay(RDEntityTypes.LUNAR_LANDER.value(), LunarLanderImpl::new);
+        registerOverlay(RDEntityTypes.WASHI_KITE.value(), WashiKiteImpl::new);
         registerOverlay(RDEntityTypes.NIGHTMARE_GUARDIAN.value(), guardian -> context -> EntityType.SKELETON);
         registerOverlay(RDEntityTypes.GENSOKYO_NPC.value(), ResidentImpl::new);
         registerOverlay(RDEntityTypes.NPC_PROTOTYPE_TARGET.value(), target -> context -> EntityType.ARMOR_STAND);
@@ -148,7 +154,11 @@ public class PolymerEntityHelper {
         registerOverlay(RDEntityTypes.YOUSEI.value(), YouseiImpl::new);
         registerOverlay(RDEntityTypes.MAID_YOUSEI.value(), MaidYouseiImpl::new);
         registerOverlay(RDEntityTypes.ICE_FAIRY.value(), NPCImpl::new);
-        registerOverlay(RDEntityTypes.GHOST.value(), NPCImpl::new);
+        // registerOverlay(RDEntityTypes.GHOST.value(), NPCImpl::new);
+        registerOverlay(RDEntityTypes.GARDEN_WISP.value(), spirit -> context -> EntityType.ALLAY);
+        registerOverlay(RDEntityTypes.RETURNING_BUTTERFLY.value(), spirit -> context -> EntityType.BAT);
+        registerOverlay(RDEntityTypes.FERRY_SPIRIT.value(), spirit -> context -> EntityType.ALLAY);
+        registerOverlay(RDEntityTypes.GRAVE_LANTERN.value(), spirit -> context -> EntityType.VEX);
         registerOverlay(RDEntityTypes.GOBLIN.value(), NPCImpl::new);
         registerOverlay(RDEntityTypes.WATER_ELEMENTAL.value(), NPCImpl::new);
         registerOverlay(RDEntityTypes.FIRE_ELEMENTAL.value(), NPCImpl::new);

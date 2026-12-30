@@ -2,6 +2,8 @@ package cc.thonly.reverie_dreams.recipe.type;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
+import cc.thonly.reverie_dreams.component.DanmakuUpgrades;
+import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTemplates;
 import cc.thonly.reverie_dreams.recipe.view.StrengthTableExamples;
 import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.item.danmaku.BoundDanmaku;
@@ -23,16 +25,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 
-import java.util.ArrayList;
+import java.util.Objects;
 import java.util.List;
 import java.util.Map;
 
 public class StrengthTableRecipeType extends BaseRecipeType<StrengthTableRecipe> {
     private static StrengthTableRecipeType INSTANCE;
     private boolean examplesPending;
-    private static final float MAX_SPEED = 2.5f;
-    private static final int MAX_COUNT = 3;
-    private static final float MAX_DAMAGE = 5.5f;
 
     public StrengthTableRecipeType() {
         INSTANCE = this;
@@ -93,19 +92,12 @@ public class StrengthTableRecipeType extends BaseRecipeType<StrengthTableRecipe>
         if (stackList.size() < 2) {
             return List.of();
         }
-        List<StrengthTableRecipe> recipe = new ArrayList<>();
-        IngredientStack main = stackList.get(0);
-        IngredientStack off = stackList.get(1);
-        IngredientStack output = this.tryGetOutput(main, off);
-        if (output != null) {
-            IngredientStack mainClone = main.clone();
-            IngredientStack offClone = off.clone();
-            IngredientStack outputClone = output.clone();
-            mainClone.build().setCount(1);
-            offClone.build().setCount(1);
-            recipe.add(new StrengthTableRecipe(mainClone, offClone, outputClone));
-        }
-        return recipe;
+        var main = stackList.get(0);
+        var off = stackList.get(1);
+        var upgrade = evaluateUpgrade(main, off);
+        if (upgrade.status() != UpgradeStatus.READY) return List.of();
+        return List.of(new StrengthTableRecipe(main.clone(),
+                new IngredientStack(off.build().copyWithCount(upgrade.materialCount())), upgrade.output()));
     }
 
     public IngredientStack tryGetOutput(IngredientStack main, IngredientStack off) {
@@ -126,58 +118,43 @@ public class StrengthTableRecipeType extends BaseRecipeType<StrengthTableRecipe>
             mainStack.set(RDDataComponentTypes.BOUND_DANMAKU.value(), ItemStackTemplate.fromNonEmptyStack(offStack));
             return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY, Fee.BIND);
         }
-        boolean isDanmakuItem = mainItem instanceof DanmakuItem;
-        boolean isSpellCardTemplate = offItem instanceof SpellCardTemplateItem;
-        boolean isSpeedItem = RDItems.SPEED_FEATHER.value() == offItem;
-        boolean isSlime = offItem == Items.SLIME_BLOCK;
-        boolean isIronSword = offItem == Items.IRON_SWORD;
-        if (isDanmakuItem && isSpellCardTemplate) {
-            DanmakuProperties component = mainStack.getOrDefault(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), DanmakuProperties.ofDefault());
-            DanmakuProperties properties = offStack.get(RDDataComponentTypes.DANMAKU_PROPERTIES.value());
-            if (properties != null) {
-                mainStack.set(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), component.withTemplateId(properties.templateId()));
-                var trajectoryConfig = offStack.get(RDDataComponentTypes.DANMAKU_TRAJECTORY_CONFIG.value());
-                if (trajectoryConfig != null) {
-                    mainStack.set(RDDataComponentTypes.DANMAKU_TRAJECTORY_CONFIG.value(), trajectoryConfig);
-                } else {
-                    mainStack.remove(RDDataComponentTypes.DANMAKU_TRAJECTORY_CONFIG.value());
-                }
-                return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY, Fee.TEMPLATE);
-            }
+        if (!(mainItem instanceof DanmakuItem ammo)) return new Upgrade(null, UpgradeStatus.INVALID);
+        var key = RDDataComponentTypes.DANMAKU_PROPERTIES.value();
+        var current = mainStack.get(key);
+        if (current == null) return new Upgrade(null, UpgradeStatus.INVALID);
+        if (!(offItem instanceof SpellCardTemplateItem)) {
+            return DanmakuStrengthening.evaluate(mainStack, ammo, offStack, current);
         }
-        if (isDanmakuItem && isSpeedItem) {
-            DanmakuProperties component = mainStack.getOrDefault(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), DanmakuProperties.ofDefault());
-            // 统一到“实际速度”，避免旧物品（speed_version=0）每次强化都残留旧语义
-            float speed = component.actualSpeed();
-            float sum = speed + 0.25f;
-            if (sum <= MAX_SPEED) {
-                mainStack.set(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), component
-                        .withSpeed(sum)
-                        .withSpeedVersion(DanmakuProperties.CURRENT_SPEED_VERSION));
-                return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY, Fee.SPEED);
-            }
-            return new Upgrade(null, UpgradeStatus.LIMIT);
+        var template = offStack.get(key);
+        if (template == null) return new Upgrade(null, UpgradeStatus.INVALID);
+        var config = RDDataComponentTypes.DANMAKU_TRAJECTORY_CONFIG.value();
+        var nextConfig = offStack.get(config);
+        if (template.templateId().equals(current.templateId()) && Objects.equals(nextConfig, mainStack.get(config))) {
+            return new Upgrade(null, UpgradeStatus.NO_CHANGE);
         }
-        if (isDanmakuItem && isSlime) {
-            DanmakuProperties component = mainStack.getOrDefault(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), DanmakuProperties.ofDefault());
-            int count = component.count();
-            int sum = count + 1;
-            if (sum < MAX_COUNT) {
-                mainStack.set(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), component.withCount(sum));
-                return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY, Fee.COUNT);
-            }
-            return new Upgrade(null, UpgradeStatus.LIMIT);
+        ItemStack previous = installedTemplate(mainStack, ammo, current);
+        mainStack.set(key, current.withTemplateId(template.templateId()));
+        if (nextConfig == null) mainStack.remove(config);
+        else mainStack.set(config, nextConfig);
+        mainStack.set(RDDataComponentTypes.INSTALLED_TRAJECTORY.value(),
+                ItemStackTemplate.fromNonEmptyStack(offStack.copyWithCount(1)));
+        return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY, Fee.TEMPLATE, previous);
+    }
+
+    private static ItemStack installedTemplate(ItemStack ammo, DanmakuItem item, DanmakuProperties properties) {
+        var installed = ammo.get(RDDataComponentTypes.INSTALLED_TRAJECTORY.value());
+        if (installed != null && installed.item().value() instanceof SpellCardTemplateItem) {
+            return installed.create().copyWithCount(1);
         }
-        if (isDanmakuItem && isIronSword) {
-            DanmakuProperties component = mainStack.getOrDefault(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), DanmakuProperties.ofDefault());
-            float sum = component.damage() + 0.25f;
-            if (sum < MAX_DAMAGE) {
-                mainStack.set(RDDataComponentTypes.DANMAKU_PROPERTIES.value(), component.withDamage(sum));
-                return new Upgrade(new IngredientStack(mainStack), UpgradeStatus.READY, Fee.DAMAGE);
-            }
-            return new Upgrade(null, UpgradeStatus.LIMIT);
+        // Pre-upgrade saves only recorded the trajectory ID and settings.
+        var config = RDDataComponentTypes.DANMAKU_TRAJECTORY_CONFIG.value();
+        if (properties.templateId().equals(item.baseProperties().templateId()) && !ammo.has(config)) {
+            return ItemStack.EMPTY;
         }
-        return new Upgrade(null, UpgradeStatus.INVALID);
+        var template = DanmakuTemplates.createItemStackTemplate(properties.templateId()).create();
+        if (ammo.has(config)) template.set(config, ammo.get(config));
+        else template.remove(config);
+        return template;
     }
 
     private static Upgrade maintenance(ItemStack subject, ItemStack material) {
@@ -210,20 +187,24 @@ public class StrengthTableRecipeType extends BaseRecipeType<StrengthTableRecipe>
                 var base = ammo.baseProperties();
                 var reset = properties.withDamage(base.damage()).withCount(base.count())
                         .withSpeed(base.speed()).withSpeedVersion(base.speedVersion());
-                if (reset.equals(properties) && !subject.isDamaged()) return new Upgrade(null, UpgradeStatus.NO_CHANGE);
-                subject.set(key, reset);
-                subject.setDamageValue(0);
-                return new Upgrade(new IngredientStack(subject), UpgradeStatus.READY, Fee.RESET);
-            }
-            if (material.is(Items.MILK_BUCKET)) {
-                var config = RDDataComponentTypes.DANMAKU_TRAJECTORY_CONFIG.value();
-                var template = ammo.baseProperties().templateId();
-                if (properties.templateId().equals(template) && !subject.has(config)) {
+                var ranks = DanmakuUpgrades.of(subject);
+                if (ranks.total() == 0 && reset.equals(properties) && !subject.isDamaged()) {
                     return new Upgrade(null, UpgradeStatus.NO_CHANGE);
                 }
-                subject.set(key, properties.withTemplateId(template));
-                subject.remove(config);
-                return new Upgrade(new IngredientStack(subject), UpgradeStatus.READY, Fee.CLEAR_TEMPLATE, new ItemStack(Items.BUCKET));
+                subject.set(key, reset);
+                subject.remove(RDDataComponentTypes.DANMAKU_UPGRADES.value());
+                subject.setDamageValue(0);
+                return new Upgrade(new IngredientStack(subject), UpgradeStatus.READY, Fee.RESET,
+                        Fee.RESET.levels, 1, DanmakuStrengthening.refunds(ranks));
+            }
+            if (material.is(Items.MILK_BUCKET)) {
+                var returned = installedTemplate(subject, ammo, properties);
+                if (returned.isEmpty()) return new Upgrade(null, UpgradeStatus.NO_CHANGE);
+                subject.set(key, properties.withTemplateId(ammo.baseProperties().templateId()));
+                subject.remove(RDDataComponentTypes.DANMAKU_TRAJECTORY_CONFIG.value());
+                subject.remove(RDDataComponentTypes.INSTALLED_TRAJECTORY.value());
+                return new Upgrade(new IngredientStack(subject), UpgradeStatus.READY, Fee.CLEAR_TEMPLATE,
+                        Fee.CLEAR_TEMPLATE.levels, 1, List.of(returned, new ItemStack(Items.BUCKET)));
             }
         }
         if (WeaponMaintenance.canRepair(subject.getItem()) && WeaponMaintenance.materials(subject).anyMatch(material::is)) {
@@ -239,26 +220,25 @@ public class StrengthTableRecipeType extends BaseRecipeType<StrengthTableRecipe>
         stack.setDamageValue(Math.max(0, stack.getDamageValue() - restored));
     }
 
-    public enum UpgradeStatus { READY, MISSING_SUBJECT, MISSING_MATERIAL, INVALID, LIMIT, NO_CHANGE }
+    public enum UpgradeStatus { READY, MISSING_SUBJECT, MISSING_MATERIAL, NEEDS_MATERIAL, INVALID, LIMIT, LEGACY, NO_CHANGE }
 
-    public record Upgrade(IngredientStack output, UpgradeStatus status, Fee fee, ItemStack returned) {
+    public record Upgrade(IngredientStack output, UpgradeStatus status, Fee fee, int levels,
+                          int materialCount, List<ItemStack> returns) {
+        public Upgrade(IngredientStack output, UpgradeStatus status, Fee fee, ItemStack returned) {
+            this(output, status, fee, fee.levels, 1, returned.isEmpty() ? List.of() : List.of(returned));
+        }
+
         public Upgrade(IngredientStack output, UpgradeStatus status, Fee fee) {
             this(output, status, fee, ItemStack.EMPTY);
         }
 
-        private Upgrade(IngredientStack output, UpgradeStatus status) {
+        Upgrade(IngredientStack output, UpgradeStatus status) {
             this(output, status, Fee.NONE);
         }
-    }
 
-    public enum Fee {
-        NONE(0), SPEED(1), DAMAGE(1), TEMPLATE(1), COUNT(2), BIND(2),
-        REPAIR(1), REFILL(1), REFILL_FULL(2), RESET(1), CLEAR_TEMPLATE(1), UNBIND(2);
-
-        private final int levels;
-
-        Fee(int levels) {
-            this.levels = levels;
+        /** Primary icon for one-slot viewers. All stacks are listed in the preview. */
+        public ItemStack returned() {
+            return returns.isEmpty() ? ItemStack.EMPTY : returns.getFirst();
         }
 
         public int cost(boolean creative) {
@@ -266,20 +246,30 @@ public class StrengthTableRecipeType extends BaseRecipeType<StrengthTableRecipe>
         }
 
         public boolean canAfford(int available, boolean creative) {
-            return this != NONE && available >= cost(creative);
+            return status == UpgradeStatus.READY && fee != Fee.NONE && available >= cost(creative);
         }
 
         public boolean consume(ItemStack subject, ItemStack material, int available, boolean creative,
                                java.util.function.IntConsumer changeLevels) {
-            if (subject.isEmpty() || material.isEmpty() || !canAfford(available, creative)) {
+            if (subject.getCount() != 1 || subject.isEmpty() || material.isEmpty()
+                    || material.getCount() < materialCount || !canAfford(available, creative)) {
                 return false;
             }
             subject.shrink(1);
-            if (this != UNBIND) material.shrink(1);
-            if (!creative) {
-                changeLevels.accept(-levels);
-            }
+            if (fee != Fee.UNBIND) material.shrink(materialCount);
+            if (!creative) changeLevels.accept(-levels);
             return true;
+        }
+    }
+
+    public enum Fee {
+        NONE(0), SPEED(1), DAMAGE(1), TEMPLATE(1), COUNT(1), RAPID(1), PRECISION(1), BIND(2),
+        REPAIR(1), REFILL(1), REFILL_FULL(2), RESET(1), CLEAR_TEMPLATE(1), UNBIND(2);
+
+        private final int levels;
+
+        Fee(int levels) {
+            this.levels = levels;
         }
     }
 

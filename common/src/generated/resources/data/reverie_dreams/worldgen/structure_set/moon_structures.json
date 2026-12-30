@@ -11,14 +11,6 @@
       "weight": 1
     },
     {
-      "structure": "reverie_dreams:moon_institute",
-      "weight": 1
-    },
-    {
-      "structure": "reverie_dreams:copper_tree",
-      "weight": 1
-    },
-    {
       "structure": "reverie_dreams:patio",
       "weight": 1
     },
@@ -27,7 +19,7 @@
       "weight": 1
     },
     {
-      "structure": "reverie_dreams:quarantine_pool",
+      "structure": "reverie_dreams:lunar_mine",
       "weight": 1
     }
   ]

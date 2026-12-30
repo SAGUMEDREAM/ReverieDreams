@@ -2,13 +2,14 @@ package cc.thonly.reverie_dreams.paper.farming;
 
 import cc.thonly.reverie_dreams.paper.util.Ids;
 
-import com.google.gson.JsonParser;
+import com.google.gson.Gson;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.IntUnaryOperator;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
@@ -46,6 +47,7 @@ public final class FarmingModule implements Listener {
     private static boolean registered;
     private static volatile PaddyBinding paddy;
     private static FarmingLootBridge loot;
+    private record Domain(int schemaVersion, List<CropRule> crops, FarmingDrops seedPools) { }
     private FarmingModule() { }
     public static void registerTypes() {
         if (registered) return;
@@ -57,16 +59,15 @@ public final class FarmingModule implements Listener {
         thread(); if (instance != null) return;
         try (var input = plugin.getResource("migration/farming-domain.json")) {
             if (input == null) throw new IllegalStateException("Missing farming domain");
-            var root = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
-            if (root.get("schemaVersion").getAsInt() != 1) throw new IllegalStateException("Unsupported farming domain");
-            for (var entry : root.getAsJsonObject("crops").entrySet()) {
-                var row = entry.getValue().getAsJsonObject();
-                CROPS.put(entry.getKey(), new CropRule(entry.getKey(), row.get("seed").getAsString(), row.get("product").getAsString(),
-                        row.get("maxAge").getAsInt(), row.get("selfSeed").getAsBoolean()));
+            var domain = new Gson().fromJson(new InputStreamReader(input, StandardCharsets.UTF_8), Domain.class);
+            if (domain.schemaVersion() != 2) throw new IllegalStateException("Unsupported farming domain");
+            for (var crop : domain.crops()) {
+                if (CROPS.putIfAbsent(crop.id(), crop) != null) throw new IllegalStateException("Duplicate crop " + crop.id());
             }
+            loot = new FarmingLootBridge(plugin, domain.seedPools());
         } catch (IOException failure) { throw new IllegalStateException("Cannot load farming rules", failure); }
         instance = new FarmingModule(); Bukkit.getPluginManager().registerEvents(instance, plugin);
-        loot = new FarmingLootBridge(); Bukkit.getPluginManager().registerEvents(loot, plugin);
+        Bukkit.getPluginManager().registerEvents(loot, plugin);
         if (CraftEngineBlocks.byId(PADDY_ID) != null) bindPaddy();
     }
     public static void disable() {
@@ -118,7 +119,15 @@ public final class FarmingModule implements Listener {
         Property<Integer> age = state.getProperty("age"); return state.get(age);
     }
     public static boolean isSoil(Block block) {
-        return block.getType() == Material.FARMLAND || PADDY_ID.asString().equals(id(CraftEngineBlocks.getCustomBlockState(block)));
+        return soilMoisture(block) >= 0;
+    }
+    // PaddyFieldBlock extends FarmlandBlock. Read the persisted property, not the always-moist client appearance.
+    private static int soilMoisture(Block block) {
+        if (block == null) return -1;
+        if (block.getType() == Material.FARMLAND) return ((Farmland) block.getBlockData()).getMoisture();
+        var state = CraftEngineBlocks.getCustomBlockState(block);
+        if (state == null || !PADDY_ID.equals(state.owner().value().id())) return -1;
+        return state.get(state.<Integer>getProperty("moisture"));
     }
     static Block loadedRelative(Block block, int x, int y, int z) {
         int bx = block.getX() + x, bz = block.getZ() + z, by = block.getY() + y;
@@ -129,9 +138,8 @@ public final class FarmingModule implements Listener {
     public static float sourceMoisture(Block crop) {
         float factor = 1.0f;
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
-            var soil = loadedRelative(crop, x, -1, z); float bonus = 0;
-            // Source explicitly uses state.is(Blocks.FARMLAND), so a paddy moisture7 contributes ZERO here.
-            if (soil != null && soil.getType() == Material.FARMLAND) bonus = ((Farmland) soil.getBlockData()).getMoisture() > 0 ? 3.0f : 1.0f;
+            int moisture = soilMoisture(loadedRelative(crop, x, -1, z));
+            float bonus = moisture < 0 ? 0 : moisture == 0 ? 1.0f : 3.0f;
             if (x != 0 || z != 0) bonus /= 4.0f;
             factor += bonus;
         }
@@ -149,9 +157,14 @@ public final class FarmingModule implements Listener {
     public static int growthDenominator(Block block) { return (int) (15.0f / sourceMoisture(block)) + 1; }
     /** Deterministic callback seam: draw is a native-style uniform integer in [0, growthDenominator). */
     public static boolean tryRandomTick(Block block, int rawBrightness, int draw) {
+        return tryRandomTick(block, rawBrightness, ignored -> draw);
+    }
+    static boolean tryRandomTick(Block block, int rawBrightness, IntUnaryOperator nextInt) {
         thread(); var rule = inspect(block);
         if (!enabled() || rule == null || age(block) >= rule.maxAge() || rawBrightness < 9) return false;
-        if (draw < 0 || draw >= growthDenominator(block)) throw new IllegalArgumentException("Random draw outside source denominator");
+        int bound = growthDenominator(block);
+        int draw = nextInt.applyAsInt(bound);
+        if (draw < 0 || draw >= bound) throw new IllegalArgumentException("Random draw outside source denominator");
         return draw == 0 && advance(block, 1);
     }
     public static boolean advance(Block block, int delta) {
@@ -162,7 +175,7 @@ public final class FarmingModule implements Listener {
         var next = before.with(property, Math.min(rule.maxAge(), age + delta));
         var snapshot = block.getState(); snapshot.setBlockData(CraftEngineBlocks.getBukkitBlockData(next));
         var event = new BlockGrowEvent(block, snapshot); Bukkit.getPluginManager().callEvent(event);
-        if (event.isCancelled() || !before.equals(CraftEngineBlocks.getCustomBlockState(block))) return false;
+        if (event.isCancelled() || !isSoil(soil) || !before.equals(CraftEngineBlocks.getCustomBlockState(block))) return false;
         return event.getNewState().update(true, false);
     }
     public static boolean boneMeal(Block block, int sourceBonus) {
@@ -173,15 +186,19 @@ public final class FarmingModule implements Listener {
     }
     public static boolean harvest(Block block, Player player) {
         thread(); var rule = inspect(block); if (rule == null || age(block) < rule.maxAge()) return false;
+        var soil = loadedRelative(block, 0, -1, 0);
+        if (!isSoil(soil)) return false;
         var before = CraftEngineBlocks.getCustomBlockState(block);
         if (player != null) {
             if (!BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.BREAK, block.getLocation())) return false;
             var event = new CustomBlockBreakEvent(BukkitAdaptor.adapt(player), block.getLocation(), block, before, true);
             Bukkit.getPluginManager().callEvent(event); if (event.isCancelled()) return false;
             // Source creative right-click also drops the mature crop; event may explicitly suppress drops.
-            if (!before.equals(CraftEngineBlocks.getCustomBlockState(block))) return false;
+            if (!isSoil(soil) || !before.equals(CraftEngineBlocks.getCustomBlockState(block))) return false;
             if (!CraftEngineBlocks.remove(block, player, false, event.dropItems(), true)) return false;
         } else if (!CraftEngineBlocks.remove(block, null, false, true, true)) return false;
+        // Breaking can run callbacks that change the ground or claim the space. Never overwrite them.
+        if (!isSoil(soil) || !block.getType().isAir()) return true;
         return CraftEngineBlocks.place(block.getLocation(), before.owner().value().defaultState(), UpdateFlags.UPDATE_ALL, false);
     }
     public static boolean checkSupport(Block block) {

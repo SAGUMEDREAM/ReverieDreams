@@ -1,41 +1,5 @@
-# Actual source weapons; Moon remains non-damageable, ammo is a separate component.
+# Lunar firearms carry 1200 durability independently of their loaded magazine.
 items:
-  reverie_dreams:weapon_of_the_moon:
-    material: paper
-    data:
-      item_name: <!i><lang:item.reverie_dreams.weapon_of_the_moon>
-      lore:
-      - <!i><lang:item.tooltip.magazine.loaded:0:30>
-      components:
-        minecraft:max_stack_size: 1
-        minecraft:use_cooldown:
-          seconds: 0.05
-          cooldown_group: reverie_dreams:weapon3/weapon_of_the_moon
-        minecraft:consumable:
-          consume_seconds: 3600.0
-          animation: bow
-          sound: minecraft:intentionally_empty
-          has_consume_particles: false
-          on_consume_effects: []
-    model:
-      type: minecraft:model
-      model: reverie_dreams:item/weapon_of_the_moon
-    behavior:
-      type: reverie_dreams:special_weapon
-  reverie_dreams:magazine:
-    material: paper
-    data:
-      item_name: <!i><lang:item.reverie_dreams.magazine>
-      lore:
-      - <!i><lang:item.tooltip.magazine.rounds:30:30>
-      components:
-        minecraft:max_stack_size: 16
-    model:
-      type: minecraft:model
-      model: reverie_dreams:item/lunar_type_1_magazine
-    behavior:
-      type: reverie_dreams:special_weapon
-  # 0.6.9 lunar numbered series; weapon_of_the_moon/magazine above remain legacy aliases of type 1.
   reverie_dreams:lunar_type_1_rifle:
     material: paper
     data:
@@ -45,8 +9,12 @@ items:
       - <!i><lang:item.tooltip.magazine.loaded:0:30>
       components:
         minecraft:max_stack_size: 1
+        minecraft:max_damage: 1200
+        minecraft:damage: 0
+        minecraft:repairable:
+          items: []
         minecraft:use_cooldown:
-          seconds: 0.1
+          seconds: 0.15
           cooldown_group: reverie_dreams:lunar/type_1
         minecraft:consumable:
           consume_seconds: 3600.0
@@ -57,6 +25,8 @@ items:
     model:
       type: minecraft:model
       model: reverie_dreams:item/lunar_type_1_rifle
+    settings:
+      respect_repairable_component: false
     behavior:
       type: reverie_dreams:special_weapon
   reverie_dreams:lunar_type_2_pistol:
@@ -65,9 +35,13 @@ items:
       item_name: <!i><lang:item.reverie_dreams.lunar_type_2_pistol>
       lore:
       - <!i><lang:item.reverie_dreams.lunar_type_2_pistol.description>
-      - <!i><lang:item.tooltip.magazine.loaded:0:12>
+      - <!i><lang:item.tooltip.magazine.loaded:0:15>
       components:
         minecraft:max_stack_size: 1
+        minecraft:max_damage: 1200
+        minecraft:damage: 0
+        minecraft:repairable:
+          items: []
         minecraft:use_cooldown:
           seconds: 0.35
           cooldown_group: reverie_dreams:lunar/type_2
@@ -80,6 +54,8 @@ items:
     model:
       type: minecraft:model
       model: reverie_dreams:item/lunar_type_2_pistol
+    settings:
+      respect_repairable_component: false
     behavior:
       type: reverie_dreams:special_weapon
   reverie_dreams:lunar_type_3_shotgun:
@@ -91,6 +67,10 @@ items:
       - <!i><lang:item.tooltip.magazine.loaded:0:8>
       components:
         minecraft:max_stack_size: 1
+        minecraft:max_damage: 1200
+        minecraft:damage: 0
+        minecraft:repairable:
+          items: []
         minecraft:use_cooldown:
           seconds: 0.8
           cooldown_group: reverie_dreams:lunar/type_3
@@ -103,6 +83,8 @@ items:
     model:
       type: minecraft:model
       model: reverie_dreams:item/lunar_type_3_shotgun
+    settings:
+      respect_repairable_component: false
     behavior:
       type: reverie_dreams:special_weapon
   reverie_dreams:lunar_type_4_smg:
@@ -114,6 +96,10 @@ items:
       - <!i><lang:item.tooltip.magazine.loaded:0:40>
       components:
         minecraft:max_stack_size: 1
+        minecraft:max_damage: 1200
+        minecraft:damage: 0
+        minecraft:repairable:
+          items: []
         minecraft:use_cooldown:
           seconds: 0.05
           cooldown_group: reverie_dreams:lunar/type_4
@@ -126,6 +112,8 @@ items:
     model:
       type: minecraft:model
       model: reverie_dreams:item/lunar_type_4_smg
+    settings:
+      respect_repairable_component: false
     behavior:
       type: reverie_dreams:special_weapon
   reverie_dreams:lunar_type_5_sniper:
@@ -137,6 +125,10 @@ items:
       - <!i><lang:item.tooltip.magazine.loaded:0:5>
       components:
         minecraft:max_stack_size: 1
+        minecraft:max_damage: 1200
+        minecraft:damage: 0
+        minecraft:repairable:
+          items: []
         minecraft:use_cooldown:
           seconds: 1.2
           cooldown_group: reverie_dreams:lunar/type_5
@@ -149,6 +141,8 @@ items:
     model:
       type: minecraft:model
       model: reverie_dreams:item/lunar_type_5_sniper
+    settings:
+      respect_repairable_component: false
     behavior:
       type: reverie_dreams:special_weapon
   reverie_dreams:lunar_type_1_magazine:
@@ -171,7 +165,7 @@ items:
       item_name: <!i><lang:item.reverie_dreams.lunar_type_2_magazine>
       lore:
       - <!i><lang:item.reverie_dreams.lunar_type_2_magazine.description>
-      - <!i><lang:item.tooltip.magazine.rounds:12:12>
+      - <!i><lang:item.tooltip.magazine.rounds:15:15>
       components:
         minecraft:max_stack_size: 16
     model:
@@ -261,21 +255,21 @@ items:
     material: paper
     data:
       item_name: <!i><lang:item.reverie_dreams.trumpet_gun>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.trumpet_gun.burst>
       components:
         minecraft:max_stack_size: 1
         minecraft:max_damage: 150
         minecraft:damage: 0
         minecraft:repairable:
           items:
-          - minecraft:gold_block
+          - minecraft:gold_ingot
         minecraft:use_cooldown:
-          seconds: 0.05
-          cooldown_group: reverie_dreams:weapon3/trumpet_gun
+          seconds: 0.5
+          cooldown_group: reverie_dreams:trumpet_gun
     model:
       type: minecraft:model
       model: reverie_dreams:item/trumpet_gun
-    behavior:
-      type: reverie_dreams:special_weapon
     settings:
       respect_repairable_component: true
   reverie_dreams:sunflower:
@@ -287,8 +281,8 @@ items:
         minecraft:max_damage: 256
         minecraft:damage: 0
         minecraft:use_cooldown:
-          seconds: 0.05
-          cooldown_group: reverie_dreams:weapon3/sunflower
+          seconds: 2.5
+          cooldown_group: reverie_dreams:sunflower
     model:
       type: minecraft:model
       model: reverie_dreams:item/sunflower
@@ -411,7 +405,7 @@ recipes:
             reverie_dreams:magazine_rounds: 0
           lore:
           - <!i><lang:item.reverie_dreams.lunar_type_2_magazine.description>
-          - <!i><lang:item.tooltip.magazine.rounds:0:12>
+          - <!i><lang:item.tooltip.magazine.rounds:0:15>
   reverie_dreams:lunar_type_3_magazine:
     type: shaped
     pattern:

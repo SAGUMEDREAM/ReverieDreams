@@ -1,0 +1,906 @@
+items:
+  reverie_dreams:bagua_furnace:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.bagua_furnace>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.bagua_furnace.description.0>
+      - <!i><gray><lang:item.reverie_dreams.bagua_furnace.description.1>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 200
+        minecraft:damage: 0
+        minecraft:repairable:
+          items: []
+        minecraft:use_cooldown:
+          seconds: 1.0
+          cooldown_group: reverie_dreams:bagua_furnace
+        minecraft:consumable:
+          consume_seconds: 2.0
+          animation: bow
+          sound: minecraft:intentionally_empty
+          has_consume_particles: false
+    settings:
+      respect_repairable_component: false
+    behavior:
+      type: reverie_dreams:special_weapon
+    model: reverie_dreams:item/bagua_furnace
+  reverie_dreams:manpozuchi:
+    material: mace
+    data:
+      item_name: <!i><lang:item.reverie_dreams.manpozuchi>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 59
+        minecraft:damage: 0
+        minecraft:enchantable:
+          value: 15
+        minecraft:repairable:
+          items: '#minecraft:gold_tool_materials'
+        minecraft:attribute_modifiers:
+        - type: minecraft:attack_damage
+          id: minecraft:base_attack_damage
+          amount: 3.5
+          operation: add_value
+          slot: mainhand
+        - type: minecraft:attack_speed
+          id: minecraft:base_attack_speed
+          amount: -2.5
+          operation: add_value
+          slot: mainhand
+        minecraft:weapon:
+          item_damage_per_attack: 2
+          disable_blocking_for_seconds: 0
+        minecraft:tool:
+          rules:
+          - blocks: '#minecraft:incorrect_for_wooden_tool'
+            correct_for_drops: false
+          - blocks: '#minecraft:mineable/pickaxe'
+            speed: 2.0
+            correct_for_drops: true
+          default_mining_speed: 1
+          damage_per_block: 1
+          can_destroy_blocks_in_creative: false
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.manpozuchi.description.0>
+      - <!i><gray><lang:item.reverie_dreams.manpozuchi.description.1>
+      - <!i><gray><lang:item.reverie_dreams.manpozuchi.description.2>
+    settings:
+      enchantable: true
+      tags:
+      - minecraft:breaks_decorated_pots
+      - minecraft:cluster_max_harvestables
+      - minecraft:enchantable/durability
+      - minecraft:enchantable/mining
+      - minecraft:enchantable/mining_loot
+      - minecraft:enchantable/vanishing
+      - minecraft:pickaxes
+      break_power: 1
+    model: reverie_dreams:item/manpozuchi
+    behavior:
+      type: reverie_dreams:special_weapon
+  reverie_dreams:cursed_decoy_doll:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.cursed_decoy_doll>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.cursed_decoy_doll.description.0>
+      - <!i><gray><lang:item.reverie_dreams.cursed_decoy_doll.description.1>
+      components:
+        minecraft:use_cooldown:
+          seconds: 20.0
+          cooldown_group: reverie_dreams:cursed_decoy_doll
+    behavior:
+      type: reverie_dreams:special_weapon
+    model: reverie_dreams:item/cursed_decoy_doll
+  reverie_dreams:holder/cursed_decoy_display:
+    material: paper
+    model: reverie_dreams:item/holder/cursed_decoy_display
+  reverie_dreams:holder/magic_broom_display:
+    material: paper
+    model: reverie_dreams:item/holder/magic_broom_display
+  reverie_dreams:magic_broom:
+    material: iron_sword
+    data:
+      item_name: <!i><lang:item.reverie_dreams.magic_broom>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 600
+        minecraft:damage: 0
+        minecraft:enchantable:
+          value: 10
+        minecraft:repairable:
+          items: []
+        minecraft:attribute_modifiers:
+        - type: minecraft:attack_damage
+          id: minecraft:base_attack_damage
+          amount: 3.0
+          operation: add_value
+          slot: mainhand
+        - type: minecraft:attack_speed
+          id: minecraft:base_attack_speed
+          amount: -2.4000000953674316
+          operation: add_value
+          slot: mainhand
+        minecraft:weapon:
+          item_damage_per_attack: 1
+          disable_blocking_for_seconds: 0
+        minecraft:tool:
+          rules:
+          - blocks:
+            - minecraft:cobweb
+            speed: 15
+            correct_for_drops: true
+          - blocks: '#minecraft:sword_instantly_mines'
+            speed: 3.4028235e+38
+          - blocks: '#minecraft:sword_efficient'
+            speed: 1.5
+          default_mining_speed: 1
+          damage_per_block: 2
+          can_destroy_blocks_in_creative: false
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.magic_broom.description.0>
+      - <!i><gray><lang:item.reverie_dreams.magic_broom.description.1>
+    settings:
+      enchantable: true
+      respect_repairable_component: false
+      tags:
+      - minecraft:breaks_decorated_pots
+      - minecraft:enchantable/durability
+      - minecraft:enchantable/fire_aspect
+      - minecraft:enchantable/melee_weapon
+      - minecraft:enchantable/sharp_weapon
+      - minecraft:enchantable/sweeping
+      - minecraft:enchantable/vanishing
+      - minecraft:enchantable/weapon
+      - minecraft:swords
+      break_power: 0
+    model: reverie_dreams:item/magic_broom
+    behavior:
+      type: reverie_dreams:special_weapon
+  reverie_dreams:hakurei_cane:
+    material: iron_sword
+    data:
+      item_name: <!i><lang:item.reverie_dreams.hakurei_cane>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 250
+        minecraft:damage: 0
+        minecraft:enchantable:
+          value: 5
+        minecraft:repairable:
+          items:
+          - minecraft:iron_ingot
+        minecraft:attribute_modifiers:
+        - type: minecraft:attack_damage
+          id: minecraft:base_attack_damage
+          amount: 4.5
+          operation: add_value
+          slot: mainhand
+        - type: minecraft:attack_speed
+          id: minecraft:base_attack_speed
+          amount: -2.4000000953674316
+          operation: add_value
+          slot: mainhand
+        minecraft:weapon:
+          item_damage_per_attack: 1
+          disable_blocking_for_seconds: 0
+        minecraft:tool:
+          rules:
+          - blocks:
+            - minecraft:cobweb
+            speed: 15
+            correct_for_drops: true
+          - blocks: '#minecraft:sword_instantly_mines'
+            speed: 3.4028235e+38
+          - blocks: '#minecraft:sword_efficient'
+            speed: 1.5
+          default_mining_speed: 1
+          damage_per_block: 2
+          can_destroy_blocks_in_creative: false
+        minecraft:use_cooldown:
+          seconds: 0.25
+          cooldown_group: reverie_dreams:hakurei_cane
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.hakurei_cane.description.0>
+    settings:
+      enchantable: true
+      tags:
+      - minecraft:breaks_decorated_pots
+      - minecraft:enchantable/durability
+      - minecraft:enchantable/fire_aspect
+      - minecraft:enchantable/melee_weapon
+      - minecraft:enchantable/sharp_weapon
+      - minecraft:enchantable/sweeping
+      - minecraft:enchantable/vanishing
+      - minecraft:enchantable/weapon
+      - minecraft:swords
+      break_power: 0
+    model: reverie_dreams:item/hakurei_cane
+    behavior:
+      type: reverie_dreams:special_weapon
+  reverie_dreams:horai-dama_no_eda:
+    material: iron_sword
+    data:
+      item_name: <!i><lang:item.reverie_dreams.horai-dama_no_eda>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 300
+        minecraft:damage: 0
+        minecraft:enchantable:
+          value: 5
+        minecraft:repairable:
+          items: []
+        minecraft:attribute_modifiers:
+        - type: minecraft:attack_damage
+          id: minecraft:base_attack_damage
+          amount: 4.5
+          operation: add_value
+          slot: mainhand
+        - type: minecraft:attack_speed
+          id: minecraft:base_attack_speed
+          amount: -2.4000000953674316
+          operation: add_value
+          slot: mainhand
+        minecraft:weapon:
+          item_damage_per_attack: 1
+          disable_blocking_for_seconds: 0
+        minecraft:tool:
+          rules:
+          - blocks:
+            - minecraft:cobweb
+            speed: 15
+            correct_for_drops: true
+          - blocks: '#minecraft:sword_instantly_mines'
+            speed: 3.4028235e+38
+          - blocks: '#minecraft:sword_efficient'
+            speed: 1.5
+          default_mining_speed: 1
+          damage_per_block: 2
+          can_destroy_blocks_in_creative: false
+        minecraft:use_cooldown:
+          seconds: 5.0
+          cooldown_group: reverie_dreams:horai-dama_no_eda
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.horai-dama_no_eda.description.0>
+      - <!i><gray><lang:item.reverie_dreams.horai-dama_no_eda.description.1>
+    settings:
+      enchantable: true
+      respect_repairable_component: false
+      tags:
+      - minecraft:breaks_decorated_pots
+      - minecraft:enchantable/durability
+      - minecraft:enchantable/fire_aspect
+      - minecraft:enchantable/melee_weapon
+      - minecraft:enchantable/sharp_weapon
+      - minecraft:enchantable/sweeping
+      - minecraft:enchantable/vanishing
+      - minecraft:enchantable/weapon
+      - minecraft:swords
+      break_power: 0
+    model: reverie_dreams:item/horai-dama_no_eda
+    behavior:
+      type: reverie_dreams:special_weapon
+  reverie_dreams:knife:
+    material: iron_sword
+    data:
+      item_name: <!i><lang:item.reverie_dreams.knife>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 240
+        minecraft:damage: 0
+        minecraft:enchantable:
+          value: 18
+        minecraft:repairable:
+          items: []
+        minecraft:attribute_modifiers:
+        - type: minecraft:attack_damage
+          id: minecraft:base_attack_damage
+          amount: 5.0
+          operation: add_value
+          slot: mainhand
+        - type: minecraft:attack_speed
+          id: minecraft:base_attack_speed
+          amount: -1.600000023841858
+          operation: add_value
+          slot: mainhand
+        minecraft:weapon:
+          item_damage_per_attack: 1
+          disable_blocking_for_seconds: 0
+        minecraft:tool:
+          rules:
+          - blocks:
+            - minecraft:cobweb
+            speed: 15
+            correct_for_drops: true
+          - blocks: '#minecraft:sword_instantly_mines'
+            speed: 3.4028235e+38
+          - blocks: '#minecraft:sword_efficient'
+            speed: 1.5
+          default_mining_speed: 1
+          damage_per_block: 2
+          can_destroy_blocks_in_creative: false
+        minecraft:use_cooldown:
+          seconds: 2.0
+          cooldown_group: reverie_dreams:knife
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.knife.description.0>
+    settings:
+      enchantable: true
+      respect_repairable_component: false
+      tags:
+      - minecraft:breaks_decorated_pots
+      - minecraft:enchantable/durability
+      - minecraft:enchantable/fire_aspect
+      - minecraft:enchantable/melee_weapon
+      - minecraft:enchantable/sharp_weapon
+      - minecraft:enchantable/sweeping
+      - minecraft:enchantable/vanishing
+      - minecraft:enchantable/weapon
+      - minecraft:swords
+      - reverie_dreams:silver_item
+      break_power: 0
+    model: reverie_dreams:item/knife
+    behavior:
+      type: reverie_dreams:special_weapon
+  reverie_dreams:yuka_flower_umbrella:
+    material: iron_spear
+    data:
+      item_name: <!i><lang:item.reverie_dreams.yuka_flower_umbrella>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 800
+        minecraft:damage: 0
+        minecraft:enchantable:
+          value: 10
+        minecraft:repairable:
+          items: []
+        minecraft:attribute_modifiers:
+        - type: minecraft:attack_damage
+          id: minecraft:base_attack_damage
+          amount: 6.5
+          operation: add_value
+          slot: mainhand
+        - type: minecraft:attack_speed
+          id: minecraft:base_attack_speed
+          amount: -2.4000000953674316
+          operation: add_value
+          slot: mainhand
+        minecraft:weapon:
+          item_damage_per_attack: 1
+          disable_blocking_for_seconds: 0
+        minecraft:tool:
+          rules:
+          - blocks:
+            - minecraft:cobweb
+            speed: 15
+            correct_for_drops: true
+          - blocks: '#minecraft:sword_instantly_mines'
+            speed: 3.4028235e+38
+          - blocks: '#minecraft:sword_efficient'
+            speed: 1.5
+          default_mining_speed: 1
+          damage_per_block: 2
+          can_destroy_blocks_in_creative: false
+        minecraft:use_cooldown:
+          seconds: 5.0
+          cooldown_group: reverie_dreams:yuka_flower_umbrella
+        minecraft:damage_resistant:
+          types: '#minecraft:is_fire'
+        minecraft:kinetic_weapon:
+          contact_cooldown_ticks: 10
+          delay_ticks: 8
+          dismount_conditions:
+            max_duration_ticks: 50
+            min_speed: 7.0
+            min_relative_speed: 0
+          knockback_conditions:
+            max_duration_ticks: 110
+            min_speed: 5.1
+            min_relative_speed: 0
+          damage_conditions:
+            max_duration_ticks: 175
+            min_speed: 0
+            min_relative_speed: 4.6
+          forward_movement: 0.38
+          damage_multiplier: 1.2
+          sound: minecraft:item.spear.use
+          hit_sound: minecraft:item.spear.hit
+        minecraft:swing_animation:
+          type: stab
+          duration: 23
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.yuka_flower_umbrella.description.0>
+      - <!i><gray><lang:item.reverie_dreams.yuka_flower_umbrella.description.1>
+    settings:
+      enchantable: true
+      respect_repairable_component: false
+      tags:
+      - minecraft:breaks_decorated_pots
+      - minecraft:enchantable/durability
+      - minecraft:enchantable/fire_aspect
+      - minecraft:enchantable/melee_weapon
+      - minecraft:enchantable/sharp_weapon
+      - minecraft:enchantable/sweeping
+      - minecraft:enchantable/vanishing
+      - minecraft:enchantable/weapon
+      - minecraft:swords
+      - minecraft:enchantable/lunge
+      - minecraft:spears
+      break_power: 0
+    model: reverie_dreams:item/yuka_flower_umbrella
+    behavior:
+      type: reverie_dreams:special_weapon
+  reverie_dreams:ibukiho:
+    material: iron_sword
+    data:
+      item_name: <!i><lang:item.reverie_dreams.ibukiho>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 1561
+        minecraft:damage: 0
+        minecraft:enchantable:
+          value: 10
+        minecraft:repairable:
+          items: '#minecraft:wart_blocks'
+        minecraft:attribute_modifiers:
+        - type: minecraft:attack_damage
+          id: minecraft:base_attack_damage
+          amount: 6.5
+          operation: add_value
+          slot: mainhand
+        - type: minecraft:attack_speed
+          id: minecraft:base_attack_speed
+          amount: -2.4000000953674316
+          operation: add_value
+          slot: mainhand
+        minecraft:weapon:
+          item_damage_per_attack: 1
+          disable_blocking_for_seconds: 0
+        minecraft:tool:
+          rules:
+          - blocks:
+            - minecraft:cobweb
+            speed: 15
+            correct_for_drops: true
+          - blocks: '#minecraft:sword_instantly_mines'
+            speed: 3.4028235e+38
+          - blocks: '#minecraft:sword_efficient'
+            speed: 1.5
+          default_mining_speed: 1
+          damage_per_block: 2
+          can_destroy_blocks_in_creative: false
+        minecraft:use_cooldown:
+          seconds: 130.0
+          cooldown_group: reverie_dreams:ibukiho
+        minecraft:damage_resistant:
+          types: '#minecraft:is_fire'
+        minecraft:consumable:
+          consume_seconds: 3.0
+          animation: eat
+          sound: minecraft:entity.generic.eat
+          has_consume_particles: true
+          on_consume_effects:
+          - type: minecraft:play_sound
+            sound: minecraft:entity.generic.drink
+          - type: minecraft:apply_effects
+            effects:
+            - id: minecraft:strength
+              duration: 1200
+            - id: minecraft:speed
+              duration: 1200
+            - id: minecraft:jump_boost
+              duration: 1200
+            - id: minecraft:nausea
+              duration: 1200
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.ibukiho.description.0>
+      - <!i><gray><lang:item.reverie_dreams.ibukiho.description.1>
+      food:
+        nutrition: 0
+        saturation: 0.0
+        can_always_eat: true
+    settings:
+      enchantable: true
+      tags:
+      - minecraft:breaks_decorated_pots
+      - minecraft:enchantable/durability
+      - minecraft:enchantable/fire_aspect
+      - minecraft:enchantable/melee_weapon
+      - minecraft:enchantable/sharp_weapon
+      - minecraft:enchantable/sweeping
+      - minecraft:enchantable/vanishing
+      - minecraft:enchantable/weapon
+      - minecraft:swords
+      break_power: 0
+    model: reverie_dreams:item/ibukiho
+  reverie_dreams:wind_blessing_cane:
+    material: iron_sword
+    data:
+      item_name: <!i><lang:item.reverie_dreams.wind_blessing_cane>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 250
+        minecraft:damage: 0
+        minecraft:enchantable:
+          value: 5
+        minecraft:repairable:
+          items: '#minecraft:iron_tool_materials'
+        minecraft:attribute_modifiers:
+        - type: minecraft:attack_damage
+          id: minecraft:base_attack_damage
+          amount: 4.5
+          operation: add_value
+          slot: mainhand
+        - type: minecraft:attack_speed
+          id: minecraft:base_attack_speed
+          amount: -2.4000000953674316
+          operation: add_value
+          slot: mainhand
+        minecraft:weapon:
+          item_damage_per_attack: 1
+          disable_blocking_for_seconds: 0
+        minecraft:tool:
+          rules:
+          - blocks:
+            - minecraft:cobweb
+            speed: 15
+            correct_for_drops: true
+          - blocks: '#minecraft:sword_instantly_mines'
+            speed: 3.4028235e+38
+          - blocks: '#minecraft:sword_efficient'
+            speed: 1.5
+          default_mining_speed: 1
+          damage_per_block: 2
+          can_destroy_blocks_in_creative: false
+        minecraft:use_cooldown:
+          seconds: 360.0
+          cooldown_group: reverie_dreams:wind_blessing_cane
+        minecraft:consumable:
+          consume_seconds: 5.0
+          animation: bow
+          sound: minecraft:intentionally_empty
+          has_consume_particles: false
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.wind_blessing_cane.description.0>
+      - <!i><gray><lang:item.reverie_dreams.wind_blessing_cane.description.1>
+      - <!i><gray><lang:item.reverie_dreams.wind_blessing_cane.description.2>
+    settings:
+      enchantable: true
+      tags:
+      - minecraft:breaks_decorated_pots
+      - minecraft:enchantable/durability
+      - minecraft:enchantable/fire_aspect
+      - minecraft:enchantable/melee_weapon
+      - minecraft:enchantable/sharp_weapon
+      - minecraft:enchantable/sweeping
+      - minecraft:enchantable/vanishing
+      - minecraft:enchantable/weapon
+      - minecraft:swords
+      break_power: 0
+    model: reverie_dreams:item/wind_blessing_cane
+    behavior:
+      type: reverie_dreams:special_weapon
+  reverie_dreams:sword_of_hisou:
+    material: iron_sword
+    data:
+      item_name: <!i><lang:item.reverie_dreams.sword_of_hisou>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 1200
+        minecraft:damage: 0
+        minecraft:enchantable:
+          value: 12
+        minecraft:repairable:
+          items: []
+        minecraft:attribute_modifiers:
+        - type: minecraft:attack_damage
+          id: minecraft:base_attack_damage
+          amount: 6.5
+          operation: add_value
+          slot: mainhand
+        - type: minecraft:attack_speed
+          id: minecraft:base_attack_speed
+          amount: -2.4000000953674316
+          operation: add_value
+          slot: mainhand
+        minecraft:weapon:
+          item_damage_per_attack: 1
+          disable_blocking_for_seconds: 0
+        minecraft:tool:
+          rules:
+          - blocks:
+            - minecraft:cobweb
+            speed: 15
+            correct_for_drops: true
+          - blocks: '#minecraft:sword_instantly_mines'
+            speed: 3.4028235e+38
+          - blocks: '#minecraft:sword_efficient'
+            speed: 1.5
+          default_mining_speed: 1
+          damage_per_block: 2
+          can_destroy_blocks_in_creative: false
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.sword_of_hisou.description.0>
+      - <!i><gray><lang:item.reverie_dreams.sword_of_hisou.description.1>
+    settings:
+      enchantable: true
+      respect_repairable_component: false
+      tags:
+      - minecraft:breaks_decorated_pots
+      - minecraft:enchantable/durability
+      - minecraft:enchantable/fire_aspect
+      - minecraft:enchantable/melee_weapon
+      - minecraft:enchantable/sharp_weapon
+      - minecraft:enchantable/sweeping
+      - minecraft:enchantable/vanishing
+      - minecraft:enchantable/weapon
+      - minecraft:swords
+      break_power: 0
+    model: reverie_dreams:item/sword_of_hisou
+  reverie_dreams:gungnir:
+    material: iron_spear
+    data:
+      item_name: <!i><lang:item.reverie_dreams.gungnir>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 1561
+        minecraft:damage: 0
+        minecraft:enchantable:
+          value: 11
+        minecraft:repairable:
+          items: '#minecraft:netherite_tool_materials'
+        minecraft:attribute_modifiers:
+        - type: minecraft:attack_damage
+          id: minecraft:base_attack_damage
+          amount: 5.800000190734863
+          operation: add_value
+          slot: mainhand
+        - type: minecraft:attack_speed
+          id: minecraft:base_attack_speed
+          amount: -2.9473683834075928
+          operation: add_value
+          slot: mainhand
+        minecraft:weapon:
+          item_damage_per_attack: 1
+          disable_blocking_for_seconds: 0
+        minecraft:kinetic_weapon:
+          contact_cooldown_ticks: 10
+          delay_ticks: 10
+          dismount_conditions:
+            max_duration_ticks: 52
+            min_speed: 8.0
+            min_relative_speed: 0
+          knockback_conditions:
+            max_duration_ticks: 135
+            min_speed: 5.1
+            min_relative_speed: 0
+          damage_conditions:
+            max_duration_ticks: 325
+            min_speed: 0
+            min_relative_speed: 4.8
+          forward_movement: 0.38
+          damage_multiplier: 1.3
+          sound: minecraft:item.spear.use
+          hit_sound: minecraft:item.spear.hit
+        minecraft:swing_animation:
+          type: stab
+          duration: 19
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.gungnir.description.0>
+    settings:
+      enchantable: true
+      tags:
+      - minecraft:enchantable/durability
+      - minecraft:enchantable/fire_aspect
+      - minecraft:enchantable/lunge
+      - minecraft:enchantable/melee_weapon
+      - minecraft:enchantable/sharp_weapon
+      - minecraft:enchantable/vanishing
+      - minecraft:enchantable/weapon
+      - minecraft:spears
+      break_power: 0
+    model:
+      type: minecraft:select
+      cases:
+      - model:
+          type: minecraft:model
+          model: reverie_dreams:item/gungnir
+        when:
+        - gui
+        - ground
+        - fixed
+        - on_shelf
+      fallback:
+        type: minecraft:condition
+        on_false:
+          type: minecraft:model
+          model: reverie_dreams:item/gungnir_in_hand
+        on_true:
+          type: minecraft:model
+          model: reverie_dreams:item/gungnir_in_hand
+        property: minecraft:using_item
+      property: minecraft:display_context
+    swap_animation_scale: 1.95
+    behavior:
+      type: reverie_dreams:special_weapon
+  reverie_dreams:nue_trident:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.nue_trident>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 450
+        minecraft:damage: 0
+        minecraft:enchantable:
+          value: 1
+        minecraft:repairable:
+          items: '#minecraft:netherite_tool_materials'
+        minecraft:attribute_modifiers:
+        - type: minecraft:attack_damage
+          id: minecraft:base_attack_damage
+          amount: 9.0
+          operation: add_value
+          slot: mainhand
+        - type: minecraft:attack_speed
+          id: minecraft:base_attack_speed
+          amount: -2.799999952316284
+          operation: add_value
+          slot: mainhand
+        minecraft:weapon:
+          item_damage_per_attack: 2
+          disable_blocking_for_seconds: 0
+        minecraft:tool:
+          rules:
+          - blocks:
+            - minecraft:bedrock
+            - minecraft:barrier
+            correct_for_drops: false
+          - blocks:
+            - minecraft:bedrock
+            - minecraft:barrier
+            speed: 4.5
+            correct_for_drops: true
+          default_mining_speed: 1
+          damage_per_block: 1
+          can_destroy_blocks_in_creative: false
+        minecraft:consumable:
+          consume_seconds: 3600.0
+          animation: spear
+          sound: minecraft:intentionally_empty
+          has_consume_particles: false
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.nue_trident.description.0>
+    settings:
+      enchantable: true
+      tags:
+      - minecraft:enchantable/durability
+      - minecraft:enchantable/trident
+      - minecraft:enchantable/vanishing
+      break_power: 0
+    model:
+      type: minecraft:select
+      cases:
+      - model:
+          type: minecraft:model
+          model: reverie_dreams:item/nue_trident
+        when:
+        - gui
+        - ground
+        - fixed
+      fallback:
+        type: minecraft:condition
+        on_false:
+          type: minecraft:model
+          model: reverie_dreams:item/nue_trident_in_hand
+        on_true:
+          type: minecraft:model
+          model: reverie_dreams:item/nue_trident_throwing
+        property: minecraft:using_item
+      property: minecraft:display_context
+    behavior:
+      type: reverie_dreams:special_weapon
+  reverie_dreams:gungnir_throwing:
+    material: paper
+    model:
+      type: minecraft:select
+      cases:
+      - model:
+          type: minecraft:model
+          model: reverie_dreams:item/gungnir_in_hand
+        when:
+        - gui
+        - ground
+        - fixed
+        - on_shelf
+      fallback:
+        type: minecraft:condition
+        on_false:
+          type: minecraft:model
+          model: reverie_dreams:item/gungnir_in_hand
+        on_true:
+          type: minecraft:model
+          model: reverie_dreams:item/gungnir_in_hand
+        property: minecraft:using_item
+      property: minecraft:display_context
+    swap_animation_scale: 1.95
+  reverie_dreams:tengu_shield:
+    material: shield
+    data:
+      item_name: <!i><lang:item.reverie_dreams.tengu_shield>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.tengu_shield.description.0>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 600
+        minecraft:damage: 0
+        minecraft:repairable:
+          items: '#minecraft:iron_tool_materials'
+        minecraft:equippable:
+          slot: offhand
+          swappable: false
+        minecraft:blocks_attacks:
+          block_delay_seconds: 0.35
+          disable_cooldown_scale: 1.0
+          damage_reductions:
+          - horizontal_blocking_angle: 90.0
+            base: 0.0
+            factor: 1.0
+          item_damage:
+            threshold: 3.0
+            base: 1.0
+            factor: 1.0
+          bypassed_by: '#minecraft:bypasses_shield'
+          block_sound: minecraft:item.shield.block
+          disabled_sound: minecraft:item.shield.break
+        minecraft:break_sound: minecraft:item.shield.break
+    model:
+      type: minecraft:condition
+      on_false:
+        type: minecraft:model
+        model: reverie_dreams:item/tengu_shield
+      on_true:
+        type: minecraft:model
+        model: reverie_dreams:item/tengu_shield_blocking
+      property: minecraft:using_item
+    settings:
+      enchantable: true
+      tags:
+      - minecraft:enchantable/durability
+      - minecraft:enchantable/vanishing
+  reverie_dreams:vaisravanas_pagoda:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.vaisravanas_pagoda>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.vaisravanas_pagoda.description.0>
+      - <!i><gray><lang:item.reverie_dreams.vaisravanas_pagoda.description.1>
+      - <!i><gray><lang:item.reverie_dreams.vaisravanas_pagoda.description.2>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 250
+        minecraft:damage: 0
+        minecraft:repairable:
+          items:
+          - minecraft:blaze_powder
+        minecraft:use_cooldown:
+          seconds: 6.0
+          cooldown_group: reverie_dreams:vaisravanas_pagoda
+    behavior:
+      type: reverie_dreams:special_weapon
+    model: reverie_dreams:item/vaisravanas_pagoda
+  reverie_dreams:danmaku/laser:
+    material: paper
+    model: reverie_dreams:item/danmaku/laser
+  reverie_dreams:holder/knife_display:
+    material: paper
+    model: reverie_dreams:item/holder/knife_display
+sounds:
+  reverie_dreams:tick_wave:
+    sounds:
+    - reverie_dreams:tick_wave
+    subtitle: sound.reverie_dreams.tick_wave
+  reverie_dreams:bagua:
+    sounds:
+    - reverie_dreams:bagua
+    subtitle: sound.reverie_dreams.bagua

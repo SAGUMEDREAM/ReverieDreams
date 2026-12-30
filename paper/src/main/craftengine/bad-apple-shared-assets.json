@@ -1,0 +1,11 @@
+{
+  "models": [
+    "assets/reverie_dreams/models/item/bad_apple.json"
+  ],
+  "textures": [
+    "assets/reverie_dreams/textures/item/bad_apple.png"
+  ],
+  "sounds": [
+    "assets/reverie_dreams/sounds/records/badapple.ogg"
+  ]
+}

@@ -94,8 +94,9 @@ public final class EntityBiomeSpawns {
             new Rule(RDEntityTypes.ONI, MobCategory.MONSTER, ONI_SPAWN_AREA, null, population(1, 1, 1), null, false),
             new Rule(RDEntityTypes.MUSHROOM_MONSTER, MobCategory.MONSTER, MUSHROOM_MONSTER_SPAWN_AREA, null, population(20, 1, 1), null, false),
             new Rule(RDEntityTypes.ICE_ELEMENTAL, MobCategory.MONSTER, ICE_ELEMENTAL_SPAWN_AREA, null, population(4, 1, 1), null, false),
-            new Rule(RDEntityTypes.UFO, MobCategory.MONSTER, UFO_SPAWN_AREA, null, population(3, 1, 2), null, false),
-            new Rule(RDEntityTypes.GHOST, MobCategory.MONSTER, GHOST_SPAWN_AREA, null, population(6, 1, 1), null, false));
+            new Rule(RDEntityTypes.UFO, MobCategory.MONSTER, UFO_SPAWN_AREA, null, population(3, 1, 2), null, false)
+            // , new Rule(RDEntityTypes.GHOST, MobCategory.MONSTER, GHOST_SPAWN_AREA, null, population(6, 1, 1), null, false)
+    );
 
     public static void initialize() {
         BiomeModifications.addProperties((context, mutable) -> {

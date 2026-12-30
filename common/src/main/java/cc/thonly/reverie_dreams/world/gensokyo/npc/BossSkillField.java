@@ -78,17 +78,20 @@ final class BossSkillField {
         return true;
     }
 
-    boolean disk(List<ServerPlayer> fighters, Vec3 center, double radius, int pulse, float amount) {
-        if (!flight.contains(center) || !flight.open(center)) return false;
-        boolean hit = false;
+    void disk(List<ServerPlayer> fighters, Vec3 center, double radius, int pulse, float amount, boolean repel) {
+        if (!flight.open(center)) return;
         for (var p : fighters) {
             var body = p.getBoundingBox();
             if (body.maxY < center.y - .55 || body.minY > center.y + .55) continue;
             double x = Math.clamp(center.x, body.minX, body.maxX) - center.x;
             double z = Math.clamp(center.z, body.minZ, body.maxZ) - center.z;
-            if (x * x + z * z <= radius * radius) hit |= damage(p, center, pulse, amount);
+            if (x * x + z * z > radius * radius || !damage(p, center, pulse, amount)) continue;
+            if (repel) {
+                Vec3 push = p.position().subtract(center).multiply(1, 0, 1).normalize().scale(.32);
+                p.push(push.x, .13, push.z);
+                p.hurtMarked = true;
+            }
         }
-        return hit;
     }
 
     static OrientedBoxVolume volume(Vec3 a, Vec3 b, double width) {

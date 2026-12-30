@@ -17,6 +17,9 @@ import zipfile
 
 import yaml
 
+from sync_wool import verify_pack as verify_wool_pack
+from sync_building_states import verify_bindings, verify_pack as verify_building_pack
+
 
 def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -55,7 +58,7 @@ def verify_world_inputs(root, cache, feature_mode):
 
 
 def prepare(root, run, runtime, agree, world=False, world_cache=None, feature_mode="terrain", forest=False,
-            test_root=None, build_dir=None):
+            test_root=None, build_dir=None, gate_probe=False, player_suite=None):
     if not agree:
         raise ValueError("Pass --accept-eula only after accepting https://aka.ms/MinecraftEULA for this test server")
     if test_root is None:
@@ -128,16 +131,17 @@ def prepare(root, run, runtime, agree, world=False, world_cache=None, feature_mo
         {"block": "minecraft:bedrock", "height": 1}, {"block": "minecraft:dirt", "height": 2},
         {"block": "minecraft:grass_block", "height": 1}]}, separators=(",", ":"))
     bukkit = {"settings": {"allow-end": False}}
-    if world:
-        world_jar = build / "distributions/reverie-dreams-world-bootstrap-1.0-SNAPSHOT.jar"
+    if world or gate_probe:
         datapack = build / "distributions/reverie-dreams-world-height-1.0-SNAPSHOT.zip"
         if not datapack.is_file():
             raise FileNotFoundError(datapack)
-        shutil.copy2(world_jar, run / "plugins" / world_jar.name)
         target = run / "migration_test_world/datapacks"
         target.mkdir(parents=True)
         shutil.copy2(datapack, target / "reverie-dreams-world.zip")
         properties["initial-enabled-packs"] = "vanilla,file/reverie-dreams-world.zip"
+    if world:
+        world_jar = build / "distributions/reverie-dreams-world-bootstrap-1.0-SNAPSHOT.jar"
+        shutil.copy2(world_jar, run / "plugins" / world_jar.name)
         world_name = "migration_test_world_reverie_dreams_gensokyo"
         bukkit["worlds"] = {world_name: {"generator": "ReverieDreamsWorld:gensokyo"}}
         world_data = run / "plugins/ReverieDreamsWorld"
@@ -167,13 +171,31 @@ def prepare(root, run, runtime, agree, world=False, world_cache=None, feature_mo
     original_eula = runtime / "eula.txt"
     environment = {"paper": "26.1.2-74", "craftengine": "26.8.2", "bind": "127.0.0.1", "port": port,
                    "original_eula": str(original_eula), "original_eula_sha256": hashlib.sha256(original_eula.read_bytes()).hexdigest(),
-                   "plugin_sha256": hashlib.sha256(main_jar.read_bytes()).hexdigest(), "directory": str(run), "world_probe": world,
+                   "plugin_sha256": hashlib.sha256(main_jar.read_bytes()).hexdigest(), "directory": str(run), "world_probe": world, "gate_probe": gate_probe,
+                   "player_suite": player_suite,
                    "world_feature_mode": feature_mode, "world_forest_trees": forest, "level_seed": 123456789}
     write_json(run / "test-environment.json", environment)
     return environment
 
 
-def run_stage(run, stage, startup_timeout, probe_timeout, shutdown_timeout):
+def player_probe(run, stage, library):
+    """Connect a disposable offline player only to this test server, after the no-player tests."""
+    client = Path(__file__).resolve().with_name("smoke_player.cjs")
+    env = {key: value for key, value in os.environ.items() if key.upper() in (
+        "SYSTEMROOT", "WINDIR", "PATH", "PATHEXT", "LANG", "LANGUAGE", "LC_ALL")}
+    env.update({"TEMP": str(run / "tmp"), "TMP": str(run / "tmp"), "HOME": str(run / "tmp"),
+                "USERPROFILE": str(run / "tmp")})
+    result = subprocess.run(["node", str(client), str(library), stage], cwd=run, env=env,
+                            timeout=180, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    path = run / ("probe-player-" + stage + ".yml")
+    checks = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if checks.get("status") != "PASS" or result.returncode:
+        detail = checks.get("failure", "No server success marker")
+        raise AssertionError(f"Player probe failed: {detail} {result.stdout[-360:]} {result.stderr[-240:]}")
+    return {"server": checks, "client": json.loads(result.stdout.strip().splitlines()[-1])}
+
+
+def run_stage(run, stage, startup_timeout, probe_timeout, shutdown_timeout, player_library=None):
     log = run / (stage + "-console.log")
     report = {"stage": stage, "ready": False, "probe": None, "commands": [], "error": None}
     started = time.monotonic()
@@ -209,6 +231,9 @@ def run_stage(run, stage, startup_timeout, probe_timeout, shutdown_timeout):
             report["probe"] = yaml.safe_load(probe.read_text(encoding="utf-8"))
             if report["probe"]["status"] != "PASS":
                 raise AssertionError(report["probe"].get("failure", "Probe failed"))
+            if player_library is not None:
+                report["player"] = player_probe(run, stage, player_library)
+                print(json.dumps({"stage": stage, "player": report["player"]}, ensure_ascii=True), flush=True)
             reload_started = time.time()
             for command in ("plugins", "version ReverieDreams", "ce reload all"):
                 process.stdin.write(command + "\n")
@@ -219,10 +244,19 @@ def run_stage(run, stage, startup_timeout, probe_timeout, shutdown_timeout):
                      and diagnostic.stat().st_mtime >= reload_started, 180, "resource pack generation")
             # Wait for the workflow to finish writing both archives.
             wait_for(lambda: "Resource pack generated" in text().split("Generating resource pack...")[-1], 30, "resource pack workflow")
+            marker = run / f"wool-reload-{stage}.txt"
+            wait_for(marker.is_file, 15, "wool tag checks after CE reload")
+            report["wool_reload"] = marker.read_text("utf8")
             with zipfile.ZipFile(diagnostic) as archive:
                 if archive.testzip() is not None:
                     raise AssertionError("Diagnostic client pack CRC check failed")
                 report["client_pack_files"] = len([entry for entry in archive.infolist() if not entry.is_dir()])
+                project = Path(__file__).resolve().parents[2]
+                bindings = json.loads((run / f"probe-building-{stage}.json").read_text("utf8"))
+                report["building_models"] = verify_building_pack(project, archive)
+                report["building_bindings"] = verify_bindings(project, archive, bindings)
+                wool = json.loads((run / f"probe-wool-{stage}.json").read_text("utf8"))
+                report["wool_bindings"] = verify_wool_pack(project, archive, wool)
                 report["pack_metadata"] = json.loads(archive.read("pack.mcmeta"))
                 report["custom_models"] = len([name for name in archive.namelist() if name.startswith("assets/reverie_dreams/models/") and name.endswith(".json")])
         except Exception as failure:
@@ -265,7 +299,8 @@ def run_stage(run, stage, startup_timeout, probe_timeout, shutdown_timeout):
             report["exit_code"] = process.returncode
     lines = text().splitlines()
     report["server_errors"] = [line for line in lines if " ERROR]:" in line]
-    report["config_issues"] = [line for line in lines if re.search(r"Found [1-9]\d* issue", line)]
+    report["config_issues"] = [line for line in lines if re.search(r"Found [1-9]\d* issue", line)
+                               or ("Failed to generate model" in line and "reverie_dreams" in line)]
     report["duration_seconds"] = round(time.monotonic() - started)
     report["status"] = "PASS" if not report["error"] and report["exit_code"] == 0 and not report["server_errors"] and not report["config_issues"] else "FAIL"
     write_json(run / (stage + "-result.json"), report)
@@ -287,6 +322,13 @@ def main():
     parser.add_argument("--world-cache", type=Path)
     parser.add_argument("--world-feature-mode", choices=("terrain", "ore", "all"), default="terrain")
     parser.add_argument("--world-forest-trees", action="store_true", help="Enable the explicitly documented post-native source forest adaptation")
+    parser.add_argument("--player-suite", choices=(
+        "weapons", "tridents", "relics", "bagua", "broom", "photo", "graze", "apple", "combat", "cape", "fan",
+        "workshop", "medicine", "pattern", "rewards", "building", "wool", "eggs", "cuisine", "plate", "appetite",
+        "beverage", "selector", "rice",
+    ), help="Additional isolated protocol-player checks")
+    parser.add_argument("--gate-probe", action="store_true", help="Test ofuda and gates in an empty height fixture without loading the source terrain")
+    parser.add_argument("--player-library", type=Path, help="Optional test-local npm prefix with minecraft-protocol 1.68.0")
     parser.add_argument("--test-root", type=Path, required=True, help="Unique disposable root for this run")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
@@ -295,12 +337,34 @@ def main():
     runtime = (args.runtime_root or root / "paper/run").resolve()
     if not args.world and args.world_feature_mode != "terrain": parser.error("--world-feature-mode requires --world")
     if args.world_forest_trees and not args.world: parser.error("--world-forest-trees requires --world")
+    if args.player_suite and (args.gate_probe or args.player_library is None or args.world):
+        parser.error("--player-suite requires --player-library and a normal run without --world or --gate-probe")
+    if args.gate_probe and (args.player_library is None or args.world):
+        parser.error("--gate-probe requires --player-library and an empty dimension without --world")
+    if args.player_library is not None and (not inside(args.player_library, test_root) or args.world):
+        parser.error("The optional player probe needs an isolated library under the test root and the normal world")
     environment = prepare(root, run, runtime, args.accept_eula, args.world, args.world_cache, args.world_feature_mode, args.world_forest_trees, test_root,
-                          args.build_dir.resolve() if args.build_dir else None)
+                          args.build_dir.resolve() if args.build_dir else None, args.gate_probe, args.player_suite)
     print(json.dumps(environment, ensure_ascii=True), flush=True)
-    reports = [run_stage(run, "initial", args.startup_timeout, args.probe_timeout, args.shutdown_timeout)]
+    if args.player_library is not None:
+        if args.player_suite:
+            (run / ("probe-" + args.player_suite + ".enabled")).write_text("loopback", encoding="ascii")
+        if args.gate_probe:
+            (run / "probe-gates.enabled").write_text("empty dimension", encoding="ascii")
+        config = run / "plugins/ReverieDreams/config.yml"
+        config.parent.mkdir(exist_ok=True)
+        config.write_text("npc:\n  skins: cache-only\n", encoding="utf-8")
+        if args.player_suite == "selector":
+            # Public Mod example only in the throwaway server. Never include it in a client pack or plugin JAR.
+            for relative in ("data/reverie_dreams/custom_skin_config/test/test_custom_skin.json",
+                             "assets/reverie_dreams/textures/entity/player/skin/test/test_custom_skin.png"):
+                sample = config.parent / "custom-skins" / relative
+                sample.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(root / "common/src/main/resources" / relative, sample)
+        (run / "probe-player.enabled").write_text("loopback", encoding="ascii")
+    reports = [run_stage(run, "initial", args.startup_timeout, args.probe_timeout, args.shutdown_timeout, args.player_library)]
     if reports[0]["status"] == "PASS":
-        reports.append(run_stage(run, "restart", args.startup_timeout, args.probe_timeout, args.shutdown_timeout))
+        reports.append(run_stage(run, "restart", args.startup_timeout, args.probe_timeout, args.shutdown_timeout, args.player_library))
     unchanged = hashlib.sha256(Path(environment["original_eula"]).read_bytes()).hexdigest() == environment["original_eula_sha256"]
     with socket.socket() as sock:
         sock.settimeout(2)

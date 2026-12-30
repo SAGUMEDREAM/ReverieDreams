@@ -1,7 +1,9 @@
 package cc.thonly.reverie_dreams.world.region;
 
+import cc.thonly.reverie_dreams.registry.content.GensokyoLandmarkKeys;
 import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.registry.tag.RDEntityTypeTags;
 import com.google.gson.*;
@@ -10,12 +12,15 @@ import dev.architectury.platform.Platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
-import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
-import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -57,6 +62,8 @@ public final class NaturalSpawnRegions {
         if (type.builtInRegistryHolder().is(RDEntityTypeTags.NPC_ROLE)) return false;
         if (type.getCategory() != MobCategory.MONSTER && !type.builtInRegistryHolder().is(RDEntityTypeTags.YOKAI) && !type.builtInRegistryHolder().is(RDEntityTypeTags.YOUSEI)) return false;
         var serverLevel = level.getLevel();
+        if (reason == EntitySpawnReason.NATURAL && type.getCategory() == MobCategory.MONSTER
+                && underShiningNeedleCastle(serverLevel, pos)) return true;
         var loaded = SERVERS.computeIfAbsent(serverLevel.getServer(), NaturalSpawnRegions::load);
         var dimension = serverLevel.dimension().identifier();
         var entity = type.builtInRegistryHolder().key().identifier();
@@ -66,6 +73,28 @@ public final class NaturalSpawnRegions {
                     || serverLevel.getGameRules().get(RDBuiltInGameRules.PROTECT_GENSOKYO_BUILDINGS.value()))) return true;
         }
         return false;
+    }
+
+    private static boolean underShiningNeedleCastle(ServerLevel level, BlockPos pos) {
+        if (!GensokyoWorlds.isGensokyo(level)
+                || !(level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator)
+                || !generator.mapId().equals(GensokyoChunkGenerator.DEFAULT_MAP)) return false;
+        int x = pos.getX(), z = pos.getZ();
+        var castle = generator.authoredStructures(level)
+                .boundsInColumn(GensokyoLandmarkKeys.SHINING_NEEDLE_CASTLE.identifier(), x, z);
+        if (castle.isEmpty()) return false;
+        var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+        if (chunk == null) return false;
+        // Empty columns in the template and transparent roofs must still admit ordinary night spawns.
+        int top = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15);
+        return castleShadowSurface(castle.get(), generator.mapData().heightAt(x, z), pos.getY(), top)
+                && level.getBrightness(LightLayer.SKY, pos) < 15;
+    }
+
+    static boolean castleShadowSurface(BoundingBox castle, int ground, int feet, int top) {
+        // Feet stand one block above authored ground, allowing up to two extra blocks of surface cover.
+        return feet > ground && feet <= ground + 3 && feet < castle.minY()
+                && top >= castle.minY() && top <= castle.maxY();
     }
 
     public static boolean contains(List<Region> regions, Identifier dimension, double x, double z) {

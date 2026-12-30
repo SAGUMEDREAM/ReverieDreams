@@ -3,7 +3,7 @@
     {
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "reverie_dreams:quarantine_pool",
+        "location": "reverie_dreams:lunar_field/quarantine_pool",
         "processors": {
           "processors": []
         },

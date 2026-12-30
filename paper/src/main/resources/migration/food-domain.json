@@ -10,12 +10,15 @@
     "registrations": [
       "common/src/main/java/cc/thonly/reverie_dreams/registry/content/item/RDIngredientItems.java",
       "common/src/main/java/cc/thonly/reverie_dreams/registry/content/item/RDCuisineItems.java",
-      "common/src/main/java/cc/thonly/reverie_dreams/registry/content/item/RDBeverageItems.java"
+      "common/src/main/java/cc/thonly/reverie_dreams/registry/content/item/RDBeverageItems.java",
+      "common/src/main/java/cc/thonly/reverie_dreams/registry/content/block/RDBambooBlocks.java"
     ],
     "callbacks": [
-      "common/src/main/java/cc/thonly/reverie_dreams/CommonEventHandlers.java",
+      "common/src/main/java/cc/thonly/reverie_dreams/event/CommonEventHandlers.java",
       "common/src/main/java/cc/thonly/reverie_dreams/registry/content/FoodProperties.java",
-      "common/src/main/java/cc/thonly/reverie_dreams/registry/content/BeverageProperties.java"
+      "common/src/main/java/cc/thonly/reverie_dreams/registry/content/BeverageProperties.java",
+      "common/src/main/java/cc/thonly/reverie_dreams/item/beverage/BeverageSpecialEffects.java",
+      "common/src/main/java/cc/thonly/reverie_dreams/item/beverage/BeverageConsumeContext.java"
     ],
     "generatedFoodPropertyFiles": 45,
     "generatedBeveragePropertyFiles": 22
@@ -25,7 +28,7 @@
     "consumableAnimationSoundParticles": true,
     "useRemainder": true,
     "beverageCraftRemainder": true,
-    "milkClearAllEffects": true,
+    "milkClearAllEffects": false,
     "propertyEffects": false,
     "propertyNutritionBonus": false,
     "antiAlcoholProtection": false
@@ -38,10 +41,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 1.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/wild_boar_meat": {
@@ -51,10 +52,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 1.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/tofu": {
@@ -66,10 +65,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/onion": {
@@ -80,10 +77,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/white_radish": {
@@ -94,10 +89,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/trout": {
@@ -108,10 +101,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 0.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/hagfish": {
@@ -123,10 +114,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/salmon": {
@@ -138,10 +127,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 0.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/tuna": {
@@ -153,10 +140,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/black_pork": {
@@ -168,10 +153,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/wagyu_beef": {
@@ -183,10 +166,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/truffle": {
@@ -201,10 +182,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/supreme_tuna": {
@@ -218,10 +197,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/peach": {
@@ -232,10 +209,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 2.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/ginkgo": {
@@ -245,10 +220,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/shrimp": {
@@ -259,10 +232,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 0.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/cicada_shell": {
@@ -272,10 +243,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/udumbara": {
@@ -288,10 +257,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/dew": {
@@ -301,10 +268,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:large_bamboo_shoot": {
@@ -315,8 +280,6 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
       "nativeSaturation": 1.2,
       "nativeConsumableEffects": []
@@ -328,10 +291,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 1.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/flour": {
@@ -341,10 +302,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/sticky_rice": {
@@ -352,10 +311,8 @@
       "foodProperties": [],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/moonflower": {
@@ -368,10 +325,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/chili": {
@@ -382,10 +337,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/grape": {
@@ -396,10 +349,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 1.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/cucumber": {
@@ -411,10 +362,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 0.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/octopus": {
@@ -426,10 +375,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/sea_urchin": {
@@ -443,10 +390,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/black_salt": {
@@ -456,10 +401,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/cream": {
@@ -471,10 +414,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 1.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/crab": {
@@ -486,10 +427,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/twin_lotus": {
@@ -503,10 +442,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/lemon": {
@@ -517,10 +454,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/cheese": {
@@ -532,10 +467,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 3.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/lotus_nuts": {
@@ -547,10 +480,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/sweet_potato": {
@@ -560,10 +491,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/pine_nut": {
@@ -575,10 +504,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 2.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/chestnut": {
@@ -589,10 +516,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/plum": {
@@ -603,10 +528,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 0.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/red_beans": {
@@ -616,10 +539,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/flowers": {
@@ -630,10 +551,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/toon": {
@@ -644,10 +563,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/tomato": {
@@ -657,10 +574,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/broccoli": {
@@ -671,10 +586,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/puff_yo_fruit": {
@@ -684,10 +597,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/ficus_microcarpa": {
@@ -698,10 +609,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/tremella": {
@@ -712,10 +621,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:ingredient/capsaicin": {
@@ -725,10 +632,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": true,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/seafood_miso_soup": {
@@ -741,10 +646,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/tofu_miso": {
@@ -758,10 +661,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/strength_soup": {
@@ -775,10 +676,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 7.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/pork_and_trout_smoked": {
@@ -791,10 +690,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 10.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/grilled_hagfish": {
@@ -806,10 +703,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 6.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/energy_string": {
@@ -821,10 +716,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 8.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/two_heavens_one_style": {
@@ -840,10 +733,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 7,
-      "extraSaturation": 10.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 11.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/rice_ball": {
@@ -857,10 +748,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/grilled_pork_rice_balls": {
@@ -870,10 +759,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 1,
-      "extraSaturation": 1.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 6.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/warm_rice_ball": {
@@ -887,10 +774,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 6.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/failing_sakura_snow": {
@@ -906,10 +791,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 7,
-      "extraSaturation": 10.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 5.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/fried_pork_shreds": {
@@ -924,10 +807,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 7.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/cold_tofu": {
@@ -941,10 +822,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 3.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/braised_eel": {
@@ -958,10 +837,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 8.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/potato_croquettes": {
@@ -973,10 +850,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 4.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/game_soup": {
@@ -991,10 +866,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 11.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/pork_rice": {
@@ -1008,9 +881,7 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
+      "nativeNutrition": 7,
       "nativeSaturation": 8.0,
       "nativeConsumableEffects": []
     },
@@ -1023,10 +894,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 9.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/fried_hagfish": {
@@ -1038,10 +907,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 7.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/vegetable_special": {
@@ -1054,10 +921,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/snow_white": {
@@ -1072,9 +937,7 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
+      "nativeNutrition": 7,
       "nativeSaturation": 8.0,
       "nativeConsumableEffects": []
     },
@@ -1089,10 +952,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 4.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/zhaji": {
@@ -1105,10 +966,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 7.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/sashimi_platter": {
@@ -1122,9 +981,7 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
+      "nativeNutrition": 7,
       "nativeSaturation": 8.0,
       "nativeConsumableEffects": []
     },
@@ -1140,10 +997,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 11,
+      "nativeSaturation": 15.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/tonkotsu_ramen": {
@@ -1156,10 +1011,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 11.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/magma": {
@@ -1176,10 +1029,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 8,
-      "extraSaturation": 12.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 11,
+      "nativeSaturation": 14.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/deep_fried_cicada_shells": {
@@ -1187,10 +1038,8 @@
       "foodProperties": [],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 3.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/dew_boiled_eggs": {
@@ -1202,10 +1051,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 3.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/udumbara_cake": {
@@ -1221,10 +1068,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 7,
-      "extraSaturation": 10.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/bear_paw": {
@@ -1239,10 +1084,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 10.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/secret_dried_fish": {
@@ -1255,10 +1098,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 5.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/cold_dish_carving": {
@@ -1271,10 +1112,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/peach_blossom_soup": {
@@ -1289,10 +1128,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/arctic_sweet_shrimp_and_peach_salad": {
@@ -1308,10 +1145,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 7,
-      "extraSaturation": 10.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 4.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/fried_tofu": {
@@ -1325,10 +1160,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 6.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/poetry_and_ginkgo": {
@@ -1341,10 +1174,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 4.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/real_seafood_miso_soup": {
@@ -1357,10 +1188,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 6.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/roasted_mushrooms": {
@@ -1375,10 +1204,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/cooking_tofu": {
@@ -1390,10 +1217,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 4.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/fried_pork_cutlet": {
@@ -1406,10 +1231,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 9.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/butter_steak": {
@@ -1422,10 +1245,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 12.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/risotto": {
@@ -1439,10 +1260,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 9.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/beef_wellington": {
@@ -1458,10 +1277,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 7,
-      "extraSaturation": 10.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 12,
+      "nativeSaturation": 16.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/eggs_benedict": {
@@ -1474,10 +1291,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 8.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/hot_waffles": {
@@ -1489,10 +1304,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 5.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/scones": {
@@ -1500,10 +1313,8 @@
       "foodProperties": [],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/pan_fried_salmon": {
@@ -1515,10 +1326,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 9.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/cream_stew": {
@@ -1531,10 +1340,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 7.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/honey_bbq_pork": {
@@ -1549,10 +1356,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 9.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/ginkgo_and_radish_pork_rib_soup": {
@@ -1566,10 +1371,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 8.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/taketorihime": {
@@ -1586,10 +1389,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 8,
-      "extraSaturation": 12.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 11,
+      "nativeSaturation": 14.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/phoenix": {
@@ -1606,10 +1407,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 8,
-      "extraSaturation": 12.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 10,
+      "nativeSaturation": 11.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/moonlight_dumplings": {
@@ -1622,10 +1421,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/mochi": {
@@ -1637,10 +1434,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/white_peach_eight_bridge": {
@@ -1652,10 +1447,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/moon_lovers": {
@@ -1669,10 +1462,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/pig_deer_butterfly": {
@@ -1686,10 +1477,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 11.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/flowing_water_noodles": {
@@ -1702,10 +1491,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/bamboo_shoots_fried_meat": {
@@ -1717,10 +1504,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 8.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/bamboo_steamed_egg": {
@@ -1732,10 +1517,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 5.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/horai-dama_no_eda": {
@@ -1751,10 +1534,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 7,
-      "extraSaturation": 10.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 11,
+      "nativeSaturation": 14.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/stinky_tofu": {
@@ -1767,10 +1548,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 4.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/colorful_jade_fried_buns": {
@@ -1786,10 +1565,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 7,
-      "extraSaturation": 10.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 8.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/mapo_tofu": {
@@ -1802,10 +1579,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 8.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/boiled_fish": {
@@ -1819,10 +1594,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 7.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/moon_cake": {
@@ -1836,10 +1609,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 5.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/maoyu_tricolor_ice_cream": {
@@ -1854,10 +1625,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/maoyu_lava_tofu": {
@@ -1872,10 +1641,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 9.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/scarlet_devils_cake": {
@@ -1889,10 +1656,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 5.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/unconscious_monster_mousse": {
@@ -1906,10 +1671,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 4.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/dumpling": {
@@ -1922,10 +1685,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 4.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/glutinous_rice_balls": {
@@ -1938,10 +1699,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/fried_shrimp_tempura": {
@@ -1952,10 +1711,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 2,
-      "extraSaturation": 3.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 6.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/golden_crispy_fish_cake": {
@@ -1968,10 +1725,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 7.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/all_meat_feast": {
@@ -1989,10 +1744,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 9,
-      "extraSaturation": 13.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 12,
+      "nativeSaturation": 16.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/pickled_cucumbers": {
@@ -2006,10 +1759,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/baked_crab_with_cream": {
@@ -2024,10 +1775,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 9.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/pseudo_jiritama": {
@@ -2043,10 +1792,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 7,
-      "extraSaturation": 10.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 5.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/okonomiyaki": {
@@ -2058,10 +1805,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 6.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/takoyaki": {
@@ -2075,10 +1820,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 6.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/sea_urchin_sashimi": {
@@ -2086,10 +1829,8 @@
       "foodProperties": [],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 3.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/mushroom_meat_slices": {
@@ -2101,10 +1842,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 8.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/secret_mushroom_casserole": {
@@ -2118,10 +1857,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 6.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/mushroom_girls_dance_stew": {
@@ -2139,10 +1876,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 9,
-      "extraSaturation": 13.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 10.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/milky_mushroom_soup": {
@@ -2157,10 +1892,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 7.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/ordinary_small_cake": {
@@ -2174,10 +1907,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 4.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/seven_colored_yokan": {
@@ -2194,10 +1925,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 8,
-      "extraSaturation": 12.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/nigiri_sushi": {
@@ -2212,10 +1941,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 8.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/pumpkin_shrimp_cake": {
@@ -2231,10 +1958,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 7,
-      "extraSaturation": 10.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 8.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/gensokyo_buddha_jumps_over_the_wall": {
@@ -2256,10 +1981,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 13,
-      "extraSaturation": 19.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 12,
+      "nativeSaturation": 16.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/depressed_cheese_sticks": {
@@ -2272,10 +1995,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 4.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/gloomy_fruit_pie": {
@@ -2289,10 +2010,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 4.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/screaming_oden": {
@@ -2311,10 +2030,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 10,
-      "extraSaturation": 15.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 10.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/crisp_cyclone": {
@@ -2327,10 +2044,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/looking_up_at_the_ceiling_fruit_pie": {
@@ -2346,10 +2061,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 7,
-      "extraSaturation": 10.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 6.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/beetle_steamed_cake": {
@@ -2368,10 +2081,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 10,
-      "extraSaturation": 15.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 7.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/lion_head": {
@@ -2385,10 +2096,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 7.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/giant_tamagoyaki": {
@@ -2402,10 +2111,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 8.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/oedo_boat_festival": {
@@ -2426,10 +2133,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 12,
-      "extraSaturation": 18.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 11,
+      "nativeSaturation": 13.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/sakura_pudding": {
@@ -2444,10 +2149,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/refreshing_pudding": {
@@ -2462,10 +2165,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 1.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/burnt_pudding": {
@@ -2483,10 +2184,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 9,
-      "extraSaturation": 13.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/cat_food": {
@@ -2498,10 +2197,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 5.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/salmon_tempura": {
@@ -2515,10 +2212,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 8.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/fish_leaps_over_dragon_gate": {
@@ -2539,10 +2234,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 12,
-      "extraSaturation": 18.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 11,
+      "nativeSaturation": 14.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/cheese_egg": {
@@ -2555,10 +2248,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 6,
+      "nativeSaturation": 7.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/one_hit_kill": {
@@ -2573,10 +2264,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 11.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/hell_thrill_warning": {
@@ -2595,10 +2284,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 10,
-      "extraSaturation": 15.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 10.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/baked_sweet_potatoes": {
@@ -2610,10 +2297,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 6.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/skinny_horse_dumpling": {
@@ -2626,10 +2311,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 4.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/fright_adventure": {
@@ -2644,10 +2327,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 5.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/biscay_biscuits": {
@@ -2661,10 +2342,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 5.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/pirate_bacon": {
@@ -2678,10 +2357,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 10.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/luohan_vegetarian": {
@@ -2699,10 +2376,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 9,
-      "extraSaturation": 13.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 10.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/yunshan_cotton_candy": {
@@ -2715,10 +2390,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
       "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeSaturation": 0.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/holy_white_lotus_seed_cake": {
@@ -2732,10 +2405,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 5.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/gensokyo_star_lotus_ship": {
@@ -2755,10 +2426,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 11,
-      "extraSaturation": 16.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 10,
+      "nativeSaturation": 11.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/pine_nut_cake": {
@@ -2769,10 +2438,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 2,
-      "extraSaturation": 3.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 5.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/shiraga_sadamatsu": {
@@ -2787,10 +2454,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 10.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/taichi_bagua_fish_maw": {
@@ -2807,10 +2472,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 8,
-      "extraSaturation": 12.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 10.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/candied_chestnuts": {
@@ -2823,10 +2486,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/tianshi_braised_chestnut_mushrooms": {
@@ -2840,10 +2501,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 7.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/lotus_fish_rice_bowl": {
@@ -2860,10 +2519,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 8,
-      "extraSaturation": 12.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 9.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/candied_sweet_potato": {
@@ -2876,10 +2533,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 5.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/pan_fried_mushroom_meat_roll": {
@@ -2896,10 +2551,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 8,
-      "extraSaturation": 12.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 10.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/assorted_tempura": {
@@ -2917,10 +2570,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 9,
-      "extraSaturation": 13.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 11.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/fried_tomato_strips": {
@@ -2932,10 +2583,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 4.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/braised_pork_with_peach": {
@@ -2948,10 +2597,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 10.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/reversing_the_world": {
@@ -2969,10 +2616,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 9,
-      "extraSaturation": 13.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 10.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/red_bean_daifuku": {
@@ -2984,10 +2629,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 4.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/dorayaki": {
@@ -3000,10 +2643,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 4.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/the_beauty_of_han_palace": {
@@ -3021,10 +2662,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 9,
-      "extraSaturation": 13.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 10.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/bamboo_shoots_stewed_in_stone_pot": {
@@ -3036,10 +2675,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 9.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/bamboo_tube_steamed_pork": {
@@ -3052,10 +2689,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 10.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/green_bamboo_welcomes_spring": {
@@ -3071,10 +2706,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 7,
-      "extraSaturation": 10.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 10.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/plum_tea_rice": {
@@ -3085,10 +2718,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 2,
-      "extraSaturation": 3.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 4.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/steamed_egg_with_sea_urchin": {
@@ -3101,10 +2732,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 6.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/fantasy_is_all_the_rage": {
@@ -3122,10 +2751,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 9,
-      "extraSaturation": 13.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 11,
+      "nativeSaturation": 14.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/green_fairy_mushroom": {
@@ -3138,10 +2765,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/flowers_birds_wind_and_moon": {
@@ -3155,10 +2780,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 4.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/the_dream": {
@@ -3175,10 +2798,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 8,
-      "extraSaturation": 12.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 6.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/toon_pancakes": {
@@ -3189,10 +2810,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 2,
-      "extraSaturation": 3.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 5.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/poisonous_garden": {
@@ -3205,10 +2824,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 4.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/a_little_sweet_poison": {
@@ -3223,10 +2840,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/eel_egg_donburi": {
@@ -3238,10 +2853,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 9.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/bamboo_tube_roasted_drunken_shrimp": {
@@ -3254,10 +2867,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 4,
-      "extraSaturation": 6.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 5.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/beef_hot_pot": {
@@ -3276,10 +2887,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 10,
-      "extraSaturation": 15.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 12,
+      "nativeSaturation": 15.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/cat_kululi": {
@@ -3291,10 +2900,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 4.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/cat_pizza": {
@@ -3308,10 +2915,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 5,
-      "extraSaturation": 7.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 9,
+      "nativeSaturation": 11.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/cats_playing_in_water": {
@@ -3328,10 +2933,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 8,
-      "extraSaturation": 12.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 8,
+      "nativeSaturation": 8.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/rapunzel": {
@@ -3343,10 +2946,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 7.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/sea_urchin_shingen_pancake": {
@@ -3354,25 +2955,20 @@
       "foodProperties": [
         "reverie_dreams:aquatic_products",
         "reverie_dreams:gourmet",
-        "reverie_dreams:gourmet",
         "reverie_dreams:ocean_flavor",
         "reverie_dreams:sweet",
         "reverie_dreams:photogenic",
         "reverie_dreams:cool",
         "reverie_dreams:unbelievable",
         "reverie_dreams:petite",
-        "reverie_dreams:petite",
         "reverie_dreams:dreamlike",
         "reverie_dreams:local_specialty",
-        "reverie_dreams:expensive",
         "reverie_dreams:expensive"
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 14,
-      "extraSaturation": 21.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 4.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/mad_hatter_tea_party": {
@@ -3390,9 +2986,7 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 9,
-      "extraSaturation": 13.5,
-      "nativeNutrition": 2,
+      "nativeNutrition": 8,
       "nativeSaturation": 8.0,
       "nativeConsumableEffects": []
     },
@@ -3409,10 +3003,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 7,
-      "extraSaturation": 10.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/moonlight_over_lotus_pond": {
@@ -3428,10 +3020,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 7,
-      "extraSaturation": 10.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.4,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/longyin_peach": {
@@ -3450,10 +3040,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 10,
-      "extraSaturation": 15.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/molecular_egg": {
@@ -3469,10 +3057,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 7,
-      "extraSaturation": 10.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/the_source_of_life": {
@@ -3489,10 +3075,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 8,
-      "extraSaturation": 12.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/the_mars": {
@@ -3510,10 +3094,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 9,
-      "extraSaturation": 13.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 5.2,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/heart_porridge_gruel": {
@@ -3525,10 +3107,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 3,
-      "extraSaturation": 4.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 5,
+      "nativeSaturation": 5.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/hula_soup": {
@@ -3543,10 +3123,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 6,
-      "extraSaturation": 9.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 7,
+      "nativeSaturation": 7.8,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/superme_seafood_noodles": {
@@ -3563,10 +3141,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 8,
-      "extraSaturation": 12.0,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 12,
+      "nativeSaturation": 15.6,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:cuisine/dark_cuisine": {
@@ -3576,10 +3152,8 @@
       ],
       "beverageProperties": [],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 1,
-      "extraSaturation": 1.5,
-      "nativeNutrition": 2,
-      "nativeSaturation": 8.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": []
     },
     "reverie_dreams:beverage/green_tea": {
@@ -3589,10 +3163,8 @@
         "reverie_dreams:alcohol-free"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": [],
       "beveragePrice": 10
     },
@@ -3609,10 +3181,8 @@
         "reverie_dreams:bitter"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.6,
       "nativeConsumableEffects": [],
       "beveragePrice": 22
     },
@@ -3629,10 +3199,8 @@
         "reverie_dreams:soju"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": [],
       "beveragePrice": 22
     },
@@ -3650,10 +3218,8 @@
         "reverie_dreams:bubble"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": [],
       "beveragePrice": 24
     },
@@ -3667,10 +3233,8 @@
         "reverie_dreams:beer"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.6,
       "nativeConsumableEffects": [],
       "beveragePrice": 16
     },
@@ -3684,10 +3248,8 @@
         "reverie_dreams:direct_drinking"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": [],
       "beveragePrice": 16
     },
@@ -3702,10 +3264,8 @@
         "reverie_dreams:liqueur"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.8,
       "nativeConsumableEffects": [],
       "beveragePrice": 18
     },
@@ -3720,10 +3280,8 @@
         "reverie_dreams:direct_drinking"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.2,
       "nativeConsumableEffects": [],
       "beveragePrice": 18
     },
@@ -3737,10 +3295,8 @@
         "reverie_dreams:western_wine"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.6,
       "nativeConsumableEffects": [],
       "beveragePrice": 16
     },
@@ -3755,10 +3311,8 @@
         "reverie_dreams:direct_drinking"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": [],
       "beveragePrice": 18
     },
@@ -3773,10 +3327,8 @@
         "reverie_dreams:direct_drinking"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": [],
       "beveragePrice": 18
     },
@@ -3791,10 +3343,8 @@
         "reverie_dreams:direct_drinking"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": [],
       "beveragePrice": 18
     },
@@ -3809,10 +3359,8 @@
         "reverie_dreams:pungent"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": [],
       "beveragePrice": 18
     },
@@ -3826,10 +3374,8 @@
         "reverie_dreams:refreshing"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": [],
       "beveragePrice": 16
     },
@@ -3844,10 +3390,8 @@
         "reverie_dreams:refreshing"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 3,
+      "nativeSaturation": 2.0,
       "nativeConsumableEffects": [],
       "beveragePrice": 18
     },
@@ -3860,10 +3404,8 @@
         "reverie_dreams:western_wine"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": [],
       "beveragePrice": 14
     },
@@ -3879,10 +3421,8 @@
         "reverie_dreams:bitter"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.2,
       "nativeConsumableEffects": [],
       "beveragePrice": 20
     },
@@ -3897,10 +3437,8 @@
         "reverie_dreams:classical"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.2,
       "nativeConsumableEffects": [],
       "beveragePrice": 18
     },
@@ -3915,10 +3453,8 @@
         "reverie_dreams:modern"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 2,
+      "nativeSaturation": 1.2,
       "nativeConsumableEffects": [],
       "beveragePrice": 18
     },
@@ -3933,10 +3469,8 @@
         "reverie_dreams:classical"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.6,
       "nativeConsumableEffects": [],
       "beveragePrice": 18
     },
@@ -3952,10 +3486,8 @@
         "reverie_dreams:classical"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": [],
       "beveragePrice": 20
     },
@@ -3969,10 +3501,8 @@
         "reverie_dreams:pungent"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": [],
       "beveragePrice": 16
     },
@@ -3985,10 +3515,8 @@
         "reverie_dreams:classical"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": [],
       "beveragePrice": 14
     },
@@ -4003,10 +3531,8 @@
         "reverie_dreams:modern"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": [],
       "beveragePrice": 18
     },
@@ -4018,15 +3544,9 @@
         "reverie_dreams:direct_drinking"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
-      "nativeConsumableEffects": [
-        {
-          "type": "minecraft:clear_all_effects"
-        }
-      ],
+      "nativeNutrition": 2,
+      "nativeSaturation": 1.6,
+      "nativeConsumableEffects": [],
       "beveragePrice": 12
     },
     "reverie_dreams:beverage/red_grapefruit_juice": {
@@ -4037,10 +3557,8 @@
         "reverie_dreams:fruit"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 2,
+      "nativeSaturation": 0.8,
       "nativeConsumableEffects": [],
       "beveragePrice": 12
     },
@@ -4053,10 +3571,8 @@
         "reverie_dreams:modern"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.2,
       "nativeConsumableEffects": [],
       "beveragePrice": 14
     },
@@ -4073,10 +3589,8 @@
         "reverie_dreams:refreshing"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 2,
+      "nativeSaturation": 0.6,
       "nativeConsumableEffects": [],
       "beveragePrice": 22
     },
@@ -4091,10 +3605,8 @@
         "reverie_dreams:modern"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 2,
+      "nativeSaturation": 0.6,
       "nativeConsumableEffects": [],
       "beveragePrice": 18
     },
@@ -4110,10 +3622,8 @@
         "reverie_dreams:classical"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": [],
       "beveragePrice": 20
     },
@@ -4129,10 +3639,8 @@
         "reverie_dreams:modern"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": [],
       "beveragePrice": 20
     },
@@ -4145,10 +3653,8 @@
         "reverie_dreams:sweet"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": [],
       "beveragePrice": 14
     },
@@ -4162,9 +3668,7 @@
         "reverie_dreams:classical"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
+      "nativeNutrition": 4,
       "nativeSaturation": 3.0,
       "nativeConsumableEffects": [],
       "beveragePrice": 16
@@ -4179,10 +3683,8 @@
         "reverie_dreams:liqueur"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": [],
       "beveragePrice": 16
     },
@@ -4197,10 +3699,8 @@
         "reverie_dreams:classical"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": [],
       "beveragePrice": 18
     },
@@ -4214,10 +3714,8 @@
         "reverie_dreams:refreshing"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": [],
       "beveragePrice": 16
     },
@@ -4231,10 +3729,8 @@
         "reverie_dreams:modern"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 2.8,
       "nativeConsumableEffects": [],
       "beveragePrice": 16
     },
@@ -4247,10 +3743,8 @@
         "reverie_dreams:fruit"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 4,
+      "nativeSaturation": 3.2,
       "nativeConsumableEffects": [],
       "beveragePrice": 14
     },
@@ -4262,10 +3756,8 @@
         "reverie_dreams:beer"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.8,
       "nativeConsumableEffects": [],
       "beveragePrice": 12
     },
@@ -4277,10 +3769,8 @@
         "reverie_dreams:soju"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": [],
       "beveragePrice": 12
     },
@@ -4295,10 +3785,8 @@
         "reverie_dreams:classical"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.4,
       "nativeConsumableEffects": [],
       "beveragePrice": 18
     },
@@ -4312,10 +3800,8 @@
         "reverie_dreams:classical"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.2,
       "nativeConsumableEffects": [],
       "beveragePrice": 16
     },
@@ -4329,10 +3815,8 @@
         "reverie_dreams:refreshing"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 2,
+      "nativeSaturation": 1.4,
       "nativeConsumableEffects": [],
       "beveragePrice": 16
     },
@@ -4346,10 +3830,8 @@
         "reverie_dreams:modern"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.2,
       "nativeConsumableEffects": [],
       "beveragePrice": 16
     },
@@ -4363,10 +3845,8 @@
         "reverie_dreams:modern"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
-      "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.8,
       "nativeConsumableEffects": [],
       "beveragePrice": 16
     },
@@ -4380,12 +3860,37 @@
         "reverie_dreams:modern"
       ],
       "skipFoodPropertyEffects": false,
-      "extraNutrition": 0,
-      "extraSaturation": 0.0,
       "nativeNutrition": 0,
-      "nativeSaturation": 3.0,
+      "nativeSaturation": 0.0,
       "nativeConsumableEffects": [],
       "beveragePrice": 16
+    },
+    "reverie_dreams:ingredient/rice": {
+      "category": "ingredient",
+      "foodProperties": [],
+      "beverageProperties": [],
+      "skipFoodPropertyEffects": true,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.4,
+      "nativeConsumableEffects": []
+    },
+    "reverie_dreams:ingredient/soybean": {
+      "category": "ingredient",
+      "foodProperties": [],
+      "beverageProperties": [],
+      "skipFoodPropertyEffects": true,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.4,
+      "nativeConsumableEffects": []
+    },
+    "reverie_dreams:ingredient/soy_milk": {
+      "category": "ingredient",
+      "foodProperties": [],
+      "beverageProperties": [],
+      "skipFoodPropertyEffects": true,
+      "nativeNutrition": 1,
+      "nativeSaturation": 0.8,
+      "nativeConsumableEffects": []
     }
   },
   "foodProperties": {
@@ -6078,13 +5583,13 @@
       "effects": [
         {
           "id": "minecraft:regeneration",
-          "durationTicks": 100,
+          "durationTicks": 120,
           "amplifier": 0,
           "negative": false
         },
         {
           "id": "minecraft:nausea",
-          "durationTicks": 100,
+          "durationTicks": 60,
           "amplifier": 0,
           "negative": true
         }
@@ -6092,7 +5597,11 @@
       "randomChoice": [],
       "clearFire": false,
       "fireTicks": 0,
-      "source": "common/src/generated/resources/data/reverie_dreams/beverage_property/low_alcohol.json"
+      "source": "common/src/generated/resources/data/reverie_dreams/beverage_property/low_alcohol.json",
+      "tipsy": {
+        "levels": 1,
+        "durationTicks": 900
+      }
     },
     "reverie_dreams:mid_alcohol": {
       "items": [
@@ -6113,19 +5622,19 @@
       "effects": [
         {
           "id": "minecraft:strength",
-          "durationTicks": 200,
+          "durationTicks": 240,
           "amplifier": 0,
           "negative": false
         },
         {
           "id": "minecraft:nausea",
-          "durationTicks": 200,
+          "durationTicks": 120,
           "amplifier": 0,
           "negative": true
         },
         {
           "id": "minecraft:weakness",
-          "durationTicks": 100,
+          "durationTicks": 60,
           "amplifier": 0,
           "negative": true
         }
@@ -6133,7 +5642,11 @@
       "randomChoice": [],
       "clearFire": false,
       "fireTicks": 0,
-      "source": "common/src/generated/resources/data/reverie_dreams/beverage_property/mid_alcohol.json"
+      "source": "common/src/generated/resources/data/reverie_dreams/beverage_property/mid_alcohol.json",
+      "tipsy": {
+        "levels": 1,
+        "durationTicks": 1200
+      }
     },
     "reverie_dreams:high_alcohol": {
       "items": [
@@ -6148,25 +5661,25 @@
       "effects": [
         {
           "id": "minecraft:strength",
-          "durationTicks": 240,
+          "durationTicks": 300,
           "amplifier": 1,
           "negative": false
         },
         {
           "id": "minecraft:resistance",
-          "durationTicks": 240,
+          "durationTicks": 300,
           "amplifier": 0,
           "negative": false
         },
         {
           "id": "minecraft:nausea",
-          "durationTicks": 300,
-          "amplifier": 1,
+          "durationTicks": 160,
+          "amplifier": 0,
           "negative": true
         },
         {
           "id": "minecraft:blindness",
-          "durationTicks": 100,
+          "durationTicks": 60,
           "amplifier": 0,
           "negative": true
         }
@@ -6174,7 +5687,11 @@
       "randomChoice": [],
       "clearFire": false,
       "fireTicks": 0,
-      "source": "common/src/generated/resources/data/reverie_dreams/beverage_property/high_alcohol.json"
+      "source": "common/src/generated/resources/data/reverie_dreams/beverage_property/high_alcohol.json",
+      "tipsy": {
+        "levels": 2,
+        "durationTicks": 1500
+      }
     },
     "reverie_dreams:can_add_ice": {
       "items": [
@@ -6208,7 +5725,7 @@
       "effects": [
         {
           "id": "minecraft:slowness",
-          "durationTicks": 100,
+          "durationTicks": 60,
           "amplifier": 0,
           "negative": true
         }
@@ -6255,7 +5772,7 @@
       "effects": [],
       "randomChoice": [
         {
-          "weight": 1,
+          "weight": 6,
           "effects": [
             {
               "id": "minecraft:luck",
@@ -6266,11 +5783,11 @@
           ]
         },
         {
-          "weight": 1,
+          "weight": 4,
           "effects": [
             {
               "id": "minecraft:unluck",
-              "durationTicks": 200,
+              "durationTicks": 120,
               "amplifier": 0,
               "negative": true
             }
@@ -6339,13 +5856,13 @@
       "effects": [
         {
           "id": "minecraft:speed",
-          "durationTicks": 160,
+          "durationTicks": 200,
           "amplifier": 1,
           "negative": false
         },
         {
           "id": "minecraft:hunger",
-          "durationTicks": 200,
+          "durationTicks": 100,
           "amplifier": 0,
           "negative": true
         }
@@ -6377,7 +5894,7 @@
         },
         {
           "id": "minecraft:mining_fatigue",
-          "durationTicks": 100,
+          "durationTicks": 60,
           "amplifier": 0,
           "negative": true
         }
@@ -6565,73 +6082,74 @@
   },
   "foodConsumption": {
     "skipIngredientItems": [
-      "minecraft:bamboo",
-      "minecraft:beef",
+      "minecraft:egg",
       "minecraft:blue_egg",
       "minecraft:brown_egg",
-      "minecraft:brown_mushroom",
-      "minecraft:cocoa_beans",
-      "minecraft:egg",
-      "minecraft:honey_bottle",
-      "minecraft:kelp",
       "minecraft:porkchop",
-      "minecraft:potato",
-      "minecraft:pufferfish",
-      "minecraft:pumpkin",
-      "minecraft:red_mushroom",
-      "reverie_dreams:large_bamboo_shoot",
-      "reverie_dreams:ingredient/black_pork",
-      "reverie_dreams:ingredient/black_salt",
-      "reverie_dreams:ingredient/broccoli",
-      "reverie_dreams:ingredient/butter",
-      "reverie_dreams:ingredient/capsaicin",
-      "reverie_dreams:ingredient/cheese",
-      "reverie_dreams:ingredient/chestnut",
-      "reverie_dreams:ingredient/chili",
-      "reverie_dreams:ingredient/cicada_shell",
-      "reverie_dreams:ingredient/crab",
-      "reverie_dreams:ingredient/cream",
-      "reverie_dreams:ingredient/cucumber",
-      "reverie_dreams:ingredient/dew",
-      "reverie_dreams:ingredient/ficus_microcarpa",
-      "reverie_dreams:ingredient/flour",
-      "reverie_dreams:ingredient/flowers",
-      "reverie_dreams:ingredient/ginkgo",
-      "reverie_dreams:ingredient/grape",
-      "reverie_dreams:ingredient/hagfish",
-      "reverie_dreams:ingredient/lemon",
-      "reverie_dreams:ingredient/lotus_nuts",
-      "reverie_dreams:ingredient/moonflower",
-      "reverie_dreams:ingredient/octopus",
-      "reverie_dreams:ingredient/onion",
-      "reverie_dreams:ingredient/peach",
-      "reverie_dreams:ingredient/pine_nut",
-      "reverie_dreams:ingredient/plum",
-      "reverie_dreams:ingredient/puff_yo_fruit",
-      "reverie_dreams:ingredient/red_beans",
-      "reverie_dreams:ingredient/salmon",
-      "reverie_dreams:ingredient/sea_urchin",
-      "reverie_dreams:ingredient/shrimp",
-      "reverie_dreams:ingredient/sticky_rice",
-      "reverie_dreams:ingredient/supreme_tuna",
-      "reverie_dreams:ingredient/sweet_potato",
-      "reverie_dreams:ingredient/tofu",
-      "reverie_dreams:ingredient/tomato",
-      "reverie_dreams:ingredient/toon",
-      "reverie_dreams:ingredient/tremella",
-      "reverie_dreams:ingredient/trout",
-      "reverie_dreams:ingredient/truffle",
-      "reverie_dreams:ingredient/tuna",
-      "reverie_dreams:ingredient/twin_lotus",
-      "reverie_dreams:ingredient/udumbara",
+      "minecraft:beef",
       "reverie_dreams:ingredient/venison",
-      "reverie_dreams:ingredient/wagyu_beef",
-      "reverie_dreams:ingredient/white_radish",
       "reverie_dreams:ingredient/wild_boar_meat",
-      "reverie_dreams:magic_ice"
+      "reverie_dreams:ingredient/tofu",
+      "minecraft:potato",
+      "reverie_dreams:ingredient/onion",
+      "minecraft:pumpkin",
+      "reverie_dreams:ingredient/white_radish",
+      "minecraft:kelp",
+      "reverie_dreams:ingredient/trout",
+      "reverie_dreams:ingredient/hagfish",
+      "reverie_dreams:ingredient/salmon",
+      "reverie_dreams:ingredient/tuna",
+      "reverie_dreams:ingredient/black_pork",
+      "reverie_dreams:ingredient/wagyu_beef",
+      "minecraft:brown_mushroom",
+      "minecraft:red_mushroom",
+      "reverie_dreams:ingredient/truffle",
+      "reverie_dreams:ingredient/supreme_tuna",
+      "minecraft:pufferfish",
+      "reverie_dreams:ingredient/peach",
+      "reverie_dreams:ingredient/ginkgo",
+      "reverie_dreams:ingredient/shrimp",
+      "minecraft:honey_bottle",
+      "reverie_dreams:ingredient/cicada_shell",
+      "reverie_dreams:ingredient/udumbara",
+      "reverie_dreams:ingredient/dew",
+      "reverie_dreams:large_bamboo_shoot",
+      "reverie_dreams:ingredient/butter",
+      "reverie_dreams:ingredient/flour",
+      "minecraft:bamboo",
+      "reverie_dreams:ingredient/rice",
+      "reverie_dreams:ingredient/sticky_rice",
+      "reverie_dreams:ingredient/soybean",
+      "reverie_dreams:ingredient/soy_milk",
+      "reverie_dreams:ingredient/moonflower",
+      "reverie_dreams:magic_ice",
+      "reverie_dreams:ingredient/chili",
+      "reverie_dreams:ingredient/grape",
+      "reverie_dreams:ingredient/cucumber",
+      "reverie_dreams:ingredient/octopus",
+      "reverie_dreams:ingredient/sea_urchin",
+      "reverie_dreams:ingredient/black_salt",
+      "reverie_dreams:ingredient/cream",
+      "reverie_dreams:ingredient/crab",
+      "reverie_dreams:ingredient/twin_lotus",
+      "reverie_dreams:ingredient/lemon",
+      "reverie_dreams:ingredient/cheese",
+      "reverie_dreams:ingredient/lotus_nuts",
+      "reverie_dreams:ingredient/sweet_potato",
+      "reverie_dreams:ingredient/pine_nut",
+      "reverie_dreams:ingredient/chestnut",
+      "reverie_dreams:ingredient/plum",
+      "reverie_dreams:ingredient/red_beans",
+      "reverie_dreams:ingredient/flowers",
+      "reverie_dreams:ingredient/toon",
+      "reverie_dreams:ingredient/tomato",
+      "minecraft:cocoa_beans",
+      "reverie_dreams:ingredient/broccoli",
+      "reverie_dreams:ingredient/puff_yo_fruit",
+      "reverie_dreams:ingredient/ficus_microcarpa",
+      "reverie_dreams:ingredient/tremella",
+      "reverie_dreams:ingredient/capsaicin"
     ],
-    "nutritionPerProperty": 1,
-    "saturationPerProperty": 1.5,
     "requiresFoodComponentOrCuisineMarker": true,
     "nonEmptyStackOverrideReplacesDefaults": true,
     "emptyStackOverrideUsesDefaults": true,
@@ -6643,15 +6161,14 @@
     "negativeEffectProtection": "reverie_dreams:anti_alcohol",
     "milkProtection": {
       "item": "reverie_dreams:beverage/milk",
-      "durationTicks": 1500,
+      "durationTicks": 1800,
       "amplifier": 0,
       "ambient": false,
-      "visibleParticles": true,
-      "nativeClearEffectsBeforeRuntimeProtection": true
+      "visibleParticles": true
     },
     "nonEmptyStackOverrideReplacesDefaults": true,
     "emptyStackOverrideUsesDefaults": true,
-    "effectMerge": "vanilla addEffect; preserve stronger/longer active effect behavior",
+    "effectMerge": "Per cup, then active buffs. Lower amplifiers contribute half duration, capped at 6000 ticks.",
     "advancementTrigger": "reverie_dreams:having_drink",
     "advancementExcludedProperty": "reverie_dreams:alcohol-free",
     "priceBase": 8,
@@ -6662,235 +6179,25 @@
     "reverie_dreams:anti_alcohol": {
       "type": "custom_status",
       "runtimeRequired": true,
-      "meaning": "suppress only beverage rules marked negative while protection remains active"
+      "meaning": "Prevent new tipsy levels and alcohol nausea, weakness and blindness."
     },
     "reverie_dreams:empty": {
       "type": "custom_status",
       "runtimeRequired": false,
       "sourceDurationTicks": 1,
       "meaning": "default property factory placeholder with no gameplay behavior; not mapped to a vanilla potion"
+    },
+    "reverie_dreams:tipsy": {
+      "type": "custom_status",
+      "runtimeRequired": true,
+      "maxLevel": 4,
+      "meaning": "Remaining ticks and level I-IV, independent of anti-alcohol."
     }
-  },
-  "aliases": {
-    "reverie_dreams:ingredient/bamboo_shoots": "reverie_dreams:large_bamboo_shoot",
-    "reverie_dreams:food/seafood_miso_soup": "reverie_dreams:cuisine/seafood_miso_soup",
-    "reverie_dreams:food/tofu_miso": "reverie_dreams:cuisine/tofu_miso",
-    "reverie_dreams:food/strength_soup": "reverie_dreams:cuisine/strength_soup",
-    "reverie_dreams:food/pork_and_trout_smoked": "reverie_dreams:cuisine/pork_and_trout_smoked",
-    "reverie_dreams:food/grilled_hagfish": "reverie_dreams:cuisine/grilled_hagfish",
-    "reverie_dreams:food/energy_string": "reverie_dreams:cuisine/energy_string",
-    "reverie_dreams:food/two_heavens_one_style": "reverie_dreams:cuisine/two_heavens_one_style",
-    "reverie_dreams:food/rice_ball": "reverie_dreams:cuisine/rice_ball",
-    "reverie_dreams:food/grilled_pork_rice_balls": "reverie_dreams:cuisine/grilled_pork_rice_balls",
-    "reverie_dreams:food/warm_rice_ball": "reverie_dreams:cuisine/warm_rice_ball",
-    "reverie_dreams:food/failing_sakura_snow": "reverie_dreams:cuisine/failing_sakura_snow",
-    "reverie_dreams:food/fried_pork_shreds": "reverie_dreams:cuisine/fried_pork_shreds",
-    "reverie_dreams:food/cold_tofu": "reverie_dreams:cuisine/cold_tofu",
-    "reverie_dreams:food/braised_eel": "reverie_dreams:cuisine/braised_eel",
-    "reverie_dreams:food/potato_croquettes": "reverie_dreams:cuisine/potato_croquettes",
-    "reverie_dreams:food/game_soup": "reverie_dreams:cuisine/game_soup",
-    "reverie_dreams:food/pork_rice": "reverie_dreams:cuisine/pork_rice",
-    "reverie_dreams:food/beef_rice": "reverie_dreams:cuisine/beef_rice",
-    "reverie_dreams:food/fried_hagfish": "reverie_dreams:cuisine/fried_hagfish",
-    "reverie_dreams:food/vegetable_special": "reverie_dreams:cuisine/vegetable_special",
-    "reverie_dreams:food/snow_white": "reverie_dreams:cuisine/snow_white",
-    "reverie_dreams:food/tofu_pot": "reverie_dreams:cuisine/tofu_pot",
-    "reverie_dreams:food/zhaji": "reverie_dreams:cuisine/zhaji",
-    "reverie_dreams:food/sashimi_platter": "reverie_dreams:cuisine/sashimi_platter",
-    "reverie_dreams:food/grand_banquet": "reverie_dreams:cuisine/grand_banquet",
-    "reverie_dreams:food/tonkotsu_ramen": "reverie_dreams:cuisine/tonkotsu_ramen",
-    "reverie_dreams:food/magma": "reverie_dreams:cuisine/magma",
-    "reverie_dreams:food/deep_fried_cicada_shells": "reverie_dreams:cuisine/deep_fried_cicada_shells",
-    "reverie_dreams:food/dew_boiled_eggs": "reverie_dreams:cuisine/dew_boiled_eggs",
-    "reverie_dreams:food/udumbara_cake": "reverie_dreams:cuisine/udumbara_cake",
-    "reverie_dreams:food/bear_paw": "reverie_dreams:cuisine/bear_paw",
-    "reverie_dreams:food/secret_dried_fish": "reverie_dreams:cuisine/secret_dried_fish",
-    "reverie_dreams:food/cold_dish_carving": "reverie_dreams:cuisine/cold_dish_carving",
-    "reverie_dreams:food/peach_blossom_soup": "reverie_dreams:cuisine/peach_blossom_soup",
-    "reverie_dreams:food/arctic_sweet_shrimp_and_peach_salad": "reverie_dreams:cuisine/arctic_sweet_shrimp_and_peach_salad",
-    "reverie_dreams:food/fried_tofu": "reverie_dreams:cuisine/fried_tofu",
-    "reverie_dreams:food/poetry_and_ginkgo": "reverie_dreams:cuisine/poetry_and_ginkgo",
-    "reverie_dreams:food/real_seafood_miso_soup": "reverie_dreams:cuisine/real_seafood_miso_soup",
-    "reverie_dreams:food/roasted_mushrooms": "reverie_dreams:cuisine/roasted_mushrooms",
-    "reverie_dreams:food/cooking_tofu": "reverie_dreams:cuisine/cooking_tofu",
-    "reverie_dreams:food/fried_pork_cutlet": "reverie_dreams:cuisine/fried_pork_cutlet",
-    "reverie_dreams:food/butter_steak": "reverie_dreams:cuisine/butter_steak",
-    "reverie_dreams:food/risotto": "reverie_dreams:cuisine/risotto",
-    "reverie_dreams:food/beef_wellington": "reverie_dreams:cuisine/beef_wellington",
-    "reverie_dreams:food/eggs_benedict": "reverie_dreams:cuisine/eggs_benedict",
-    "reverie_dreams:food/hot_waffles": "reverie_dreams:cuisine/hot_waffles",
-    "reverie_dreams:food/scones": "reverie_dreams:cuisine/scones",
-    "reverie_dreams:food/pan_fried_salmon": "reverie_dreams:cuisine/pan_fried_salmon",
-    "reverie_dreams:food/cream_stew": "reverie_dreams:cuisine/cream_stew",
-    "reverie_dreams:food/honey_bbq_pork": "reverie_dreams:cuisine/honey_bbq_pork",
-    "reverie_dreams:food/ginkgo_and_radish_pork_rib_soup": "reverie_dreams:cuisine/ginkgo_and_radish_pork_rib_soup",
-    "reverie_dreams:food/taketorihime": "reverie_dreams:cuisine/taketorihime",
-    "reverie_dreams:food/phoenix": "reverie_dreams:cuisine/phoenix",
-    "reverie_dreams:food/moonlight_dumplings": "reverie_dreams:cuisine/moonlight_dumplings",
-    "reverie_dreams:food/mochi": "reverie_dreams:cuisine/mochi",
-    "reverie_dreams:food/white_peach_eight_bridge": "reverie_dreams:cuisine/white_peach_eight_bridge",
-    "reverie_dreams:food/moon_lovers": "reverie_dreams:cuisine/moon_lovers",
-    "reverie_dreams:food/pig_deer_butterfly": "reverie_dreams:cuisine/pig_deer_butterfly",
-    "reverie_dreams:food/flowing_water_noodles": "reverie_dreams:cuisine/flowing_water_noodles",
-    "reverie_dreams:food/bamboo_shoots_fried_meat": "reverie_dreams:cuisine/bamboo_shoots_fried_meat",
-    "reverie_dreams:food/bamboo_steamed_egg": "reverie_dreams:cuisine/bamboo_steamed_egg",
-    "reverie_dreams:food/horai-dama_no_eda": "reverie_dreams:cuisine/horai-dama_no_eda",
-    "reverie_dreams:food/stinky_tofu": "reverie_dreams:cuisine/stinky_tofu",
-    "reverie_dreams:food/colorful_jade_fried_buns": "reverie_dreams:cuisine/colorful_jade_fried_buns",
-    "reverie_dreams:food/mapo_tofu": "reverie_dreams:cuisine/mapo_tofu",
-    "reverie_dreams:food/boiled_fish": "reverie_dreams:cuisine/boiled_fish",
-    "reverie_dreams:food/moon_cake": "reverie_dreams:cuisine/moon_cake",
-    "reverie_dreams:food/maoyu_tricolor_ice_cream": "reverie_dreams:cuisine/maoyu_tricolor_ice_cream",
-    "reverie_dreams:food/maoyu_lava_tofu": "reverie_dreams:cuisine/maoyu_lava_tofu",
-    "reverie_dreams:food/scarlet_devils_cake": "reverie_dreams:cuisine/scarlet_devils_cake",
-    "reverie_dreams:food/unconscious_monster_mousse": "reverie_dreams:cuisine/unconscious_monster_mousse",
-    "reverie_dreams:food/dumpling": "reverie_dreams:cuisine/dumpling",
-    "reverie_dreams:food/glutinous_rice_balls": "reverie_dreams:cuisine/glutinous_rice_balls",
-    "reverie_dreams:food/fried_shrimp_tempura": "reverie_dreams:cuisine/fried_shrimp_tempura",
-    "reverie_dreams:food/golden_crispy_fish_cake": "reverie_dreams:cuisine/golden_crispy_fish_cake",
-    "reverie_dreams:food/all_meat_feast": "reverie_dreams:cuisine/all_meat_feast",
-    "reverie_dreams:food/pickled_cucumbers": "reverie_dreams:cuisine/pickled_cucumbers",
-    "reverie_dreams:food/baked_crab_with_cream": "reverie_dreams:cuisine/baked_crab_with_cream",
-    "reverie_dreams:food/pseudo_jiritama": "reverie_dreams:cuisine/pseudo_jiritama",
-    "reverie_dreams:food/okonomiyaki": "reverie_dreams:cuisine/okonomiyaki",
-    "reverie_dreams:food/takoyaki": "reverie_dreams:cuisine/takoyaki",
-    "reverie_dreams:food/sea_urchin_sashimi": "reverie_dreams:cuisine/sea_urchin_sashimi",
-    "reverie_dreams:food/mushroom_meat_slices": "reverie_dreams:cuisine/mushroom_meat_slices",
-    "reverie_dreams:food/secret_mushroom_casserole": "reverie_dreams:cuisine/secret_mushroom_casserole",
-    "reverie_dreams:food/mushroom_girls_dance_stew": "reverie_dreams:cuisine/mushroom_girls_dance_stew",
-    "reverie_dreams:food/milky_mushroom_soup": "reverie_dreams:cuisine/milky_mushroom_soup",
-    "reverie_dreams:food/ordinary_small_cake": "reverie_dreams:cuisine/ordinary_small_cake",
-    "reverie_dreams:food/seven_colored_yokan": "reverie_dreams:cuisine/seven_colored_yokan",
-    "reverie_dreams:food/nigiri_sushi": "reverie_dreams:cuisine/nigiri_sushi",
-    "reverie_dreams:food/pumpkin_shrimp_cake": "reverie_dreams:cuisine/pumpkin_shrimp_cake",
-    "reverie_dreams:food/gensokyo_buddha_jumps_over_the_wall": "reverie_dreams:cuisine/gensokyo_buddha_jumps_over_the_wall",
-    "reverie_dreams:food/depressed_cheese_sticks": "reverie_dreams:cuisine/depressed_cheese_sticks",
-    "reverie_dreams:food/gloomy_fruit_pie": "reverie_dreams:cuisine/gloomy_fruit_pie",
-    "reverie_dreams:food/screaming_oden": "reverie_dreams:cuisine/screaming_oden",
-    "reverie_dreams:food/crisp_cyclone": "reverie_dreams:cuisine/crisp_cyclone",
-    "reverie_dreams:food/looking_up_at_the_ceiling_fruit_pie": "reverie_dreams:cuisine/looking_up_at_the_ceiling_fruit_pie",
-    "reverie_dreams:food/beetle_steamed_cake": "reverie_dreams:cuisine/beetle_steamed_cake",
-    "reverie_dreams:food/lion_head": "reverie_dreams:cuisine/lion_head",
-    "reverie_dreams:food/giant_tamagoyaki": "reverie_dreams:cuisine/giant_tamagoyaki",
-    "reverie_dreams:food/oedo_boat_festival": "reverie_dreams:cuisine/oedo_boat_festival",
-    "reverie_dreams:food/sakura_pudding": "reverie_dreams:cuisine/sakura_pudding",
-    "reverie_dreams:food/refreshing_pudding": "reverie_dreams:cuisine/refreshing_pudding",
-    "reverie_dreams:food/burnt_pudding": "reverie_dreams:cuisine/burnt_pudding",
-    "reverie_dreams:food/cat_food": "reverie_dreams:cuisine/cat_food",
-    "reverie_dreams:food/salmon_tempura": "reverie_dreams:cuisine/salmon_tempura",
-    "reverie_dreams:food/fish_leaps_over_dragon_gate": "reverie_dreams:cuisine/fish_leaps_over_dragon_gate",
-    "reverie_dreams:food/cheese_egg": "reverie_dreams:cuisine/cheese_egg",
-    "reverie_dreams:food/one_hit_kill": "reverie_dreams:cuisine/one_hit_kill",
-    "reverie_dreams:food/hell_thrill_warning": "reverie_dreams:cuisine/hell_thrill_warning",
-    "reverie_dreams:food/baked_sweet_potatoes": "reverie_dreams:cuisine/baked_sweet_potatoes",
-    "reverie_dreams:food/skinny_horse_dumpling": "reverie_dreams:cuisine/skinny_horse_dumpling",
-    "reverie_dreams:food/fright_adventure": "reverie_dreams:cuisine/fright_adventure",
-    "reverie_dreams:food/biscay_biscuits": "reverie_dreams:cuisine/biscay_biscuits",
-    "reverie_dreams:food/pirate_bacon": "reverie_dreams:cuisine/pirate_bacon",
-    "reverie_dreams:food/luohan_vegetarian": "reverie_dreams:cuisine/luohan_vegetarian",
-    "reverie_dreams:food/yunshan_cotton_candy": "reverie_dreams:cuisine/yunshan_cotton_candy",
-    "reverie_dreams:food/holy_white_lotus_seed_cake": "reverie_dreams:cuisine/holy_white_lotus_seed_cake",
-    "reverie_dreams:food/gensokyo_star_lotus_ship": "reverie_dreams:cuisine/gensokyo_star_lotus_ship",
-    "reverie_dreams:food/pine_nut_cake": "reverie_dreams:cuisine/pine_nut_cake",
-    "reverie_dreams:food/shiraga_sadamatsu": "reverie_dreams:cuisine/shiraga_sadamatsu",
-    "reverie_dreams:food/taichi_bagua_fish_maw": "reverie_dreams:cuisine/taichi_bagua_fish_maw",
-    "reverie_dreams:food/candied_chestnuts": "reverie_dreams:cuisine/candied_chestnuts",
-    "reverie_dreams:food/tianshi_braised_chestnut_mushrooms": "reverie_dreams:cuisine/tianshi_braised_chestnut_mushrooms",
-    "reverie_dreams:food/lotus_fish_rice_bowl": "reverie_dreams:cuisine/lotus_fish_rice_bowl",
-    "reverie_dreams:food/candied_sweet_potato": "reverie_dreams:cuisine/candied_sweet_potato",
-    "reverie_dreams:food/pan_fried_mushroom_meat_roll": "reverie_dreams:cuisine/pan_fried_mushroom_meat_roll",
-    "reverie_dreams:food/assorted_tempura": "reverie_dreams:cuisine/assorted_tempura",
-    "reverie_dreams:food/fried_tomato_strips": "reverie_dreams:cuisine/fried_tomato_strips",
-    "reverie_dreams:food/braised_pork_with_peach": "reverie_dreams:cuisine/braised_pork_with_peach",
-    "reverie_dreams:food/reversing_the_world": "reverie_dreams:cuisine/reversing_the_world",
-    "reverie_dreams:food/red_bean_daifuku": "reverie_dreams:cuisine/red_bean_daifuku",
-    "reverie_dreams:food/dorayaki": "reverie_dreams:cuisine/dorayaki",
-    "reverie_dreams:food/the_beauty_of_han_palace": "reverie_dreams:cuisine/the_beauty_of_han_palace",
-    "reverie_dreams:food/bamboo_shoots_stewed_in_stone_pot": "reverie_dreams:cuisine/bamboo_shoots_stewed_in_stone_pot",
-    "reverie_dreams:food/bamboo_tube_steamed_pork": "reverie_dreams:cuisine/bamboo_tube_steamed_pork",
-    "reverie_dreams:food/green_bamboo_welcomes_spring": "reverie_dreams:cuisine/green_bamboo_welcomes_spring",
-    "reverie_dreams:food/plum_tea_rice": "reverie_dreams:cuisine/plum_tea_rice",
-    "reverie_dreams:food/steamed_egg_with_sea_urchin": "reverie_dreams:cuisine/steamed_egg_with_sea_urchin",
-    "reverie_dreams:food/fantasy_is_all_the_rage": "reverie_dreams:cuisine/fantasy_is_all_the_rage",
-    "reverie_dreams:food/green_fairy_mushroom": "reverie_dreams:cuisine/green_fairy_mushroom",
-    "reverie_dreams:food/flowers_birds_wind_and_moon": "reverie_dreams:cuisine/flowers_birds_wind_and_moon",
-    "reverie_dreams:food/the_dream": "reverie_dreams:cuisine/the_dream",
-    "reverie_dreams:food/toon_pancakes": "reverie_dreams:cuisine/toon_pancakes",
-    "reverie_dreams:food/poisonous_garden": "reverie_dreams:cuisine/poisonous_garden",
-    "reverie_dreams:food/a_little_sweet_poison": "reverie_dreams:cuisine/a_little_sweet_poison",
-    "reverie_dreams:food/eel_egg_donburi": "reverie_dreams:cuisine/eel_egg_donburi",
-    "reverie_dreams:food/bamboo_tube_roasted_drunken_shrimp": "reverie_dreams:cuisine/bamboo_tube_roasted_drunken_shrimp",
-    "reverie_dreams:food/beef_hot_pot": "reverie_dreams:cuisine/beef_hot_pot",
-    "reverie_dreams:food/cat_kululi": "reverie_dreams:cuisine/cat_kululi",
-    "reverie_dreams:food/cat_pizza": "reverie_dreams:cuisine/cat_pizza",
-    "reverie_dreams:food/cats_playing_in_water": "reverie_dreams:cuisine/cats_playing_in_water",
-    "reverie_dreams:food/rapunzel": "reverie_dreams:cuisine/rapunzel",
-    "reverie_dreams:food/sea_urchin_shingen_pancake": "reverie_dreams:cuisine/sea_urchin_shingen_pancake",
-    "reverie_dreams:food/mad_hatter_tea_party": "reverie_dreams:cuisine/mad_hatter_tea_party",
-    "reverie_dreams:food/peach_blossom_glaze_roll": "reverie_dreams:cuisine/peach_blossom_glaze_roll",
-    "reverie_dreams:food/moonlight_over_lotus_pond": "reverie_dreams:cuisine/moonlight_over_lotus_pond",
-    "reverie_dreams:food/longyin_peach": "reverie_dreams:cuisine/longyin_peach",
-    "reverie_dreams:food/molecular_egg": "reverie_dreams:cuisine/molecular_egg",
-    "reverie_dreams:food/the_source_of_life": "reverie_dreams:cuisine/the_source_of_life",
-    "reverie_dreams:food/the_mars": "reverie_dreams:cuisine/the_mars",
-    "reverie_dreams:food/heart_porridge_gruel": "reverie_dreams:cuisine/heart_porridge_gruel",
-    "reverie_dreams:food/hula_soup": "reverie_dreams:cuisine/hula_soup",
-    "reverie_dreams:food/superme_seafood_noodles": "reverie_dreams:cuisine/superme_seafood_noodles",
-    "reverie_dreams:food/dark_cuisine": "reverie_dreams:cuisine/dark_cuisine",
-    "reverie_dreams:drink/green_tea": "reverie_dreams:beverage/green_tea",
-    "reverie_dreams:drink/fruity_high_ball": "reverie_dreams:beverage/fruity_high_ball",
-    "reverie_dreams:drink/fruity_sour": "reverie_dreams:beverage/fruity_sour",
-    "reverie_dreams:drink/qi": "reverie_dreams:beverage/qi",
-    "reverie_dreams:drink/beer": "reverie_dreams:beverage/beer",
-    "reverie_dreams:drink/sun_moon_star": "reverie_dreams:beverage/sun_moon_star",
-    "reverie_dreams:drink/plum_wine": "reverie_dreams:beverage/plum_wine",
-    "reverie_dreams:drink/tengu_dance": "reverie_dreams:beverage/tengu_dance",
-    "reverie_dreams:drink/scarlet_devil": "reverie_dreams:beverage/scarlet_devil",
-    "reverie_dreams:drink/gods_wheat": "reverie_dreams:beverage/gods_wheat",
-    "reverie_dreams:drink/otter_festival": "reverie_dreams:beverage/otter_festival",
-    "reverie_dreams:drink/dawn": "reverie_dreams:beverage/dawn",
-    "reverie_dreams:drink/sparrow_sake": "reverie_dreams:beverage/sparrow_sake",
-    "reverie_dreams:drink/scarlet_devil_mansion_black_tea": "reverie_dreams:beverage/scarlet_devil_mansion_black_tea",
-    "reverie_dreams:drink/affgado": "reverie_dreams:beverage/affgado",
-    "reverie_dreams:drink/red_mist": "reverie_dreams:beverage/red_mist",
-    "reverie_dreams:drink/negroni": "reverie_dreams:beverage/negroni",
-    "reverie_dreams:drink/godfather": "reverie_dreams:beverage/godfather",
-    "reverie_dreams:drink/blessing_wind": "reverie_dreams:beverage/blessing_wind",
-    "reverie_dreams:drink/winter_brew": "reverie_dreams:beverage/winter_brew",
-    "reverie_dreams:drink/fourteenth_night": "reverie_dreams:beverage/fourteenth_night",
-    "reverie_dreams:drink/fire_rat_fur": "reverie_dreams:beverage/fire_rat_fur",
-    "reverie_dreams:drink/gyokuro_tea": "reverie_dreams:beverage/gyokuro_tea",
-    "reverie_dreams:drink/moon_rocket": "reverie_dreams:beverage/moon_rocket",
-    "reverie_dreams:drink/milk": "reverie_dreams:beverage/milk",
-    "reverie_dreams:drink/red_grapefruit_juice": "reverie_dreams:beverage/red_grapefruit_juice",
-    "reverie_dreams:drink/soda": "reverie_dreams:beverage/soda",
-    "reverie_dreams:drink/iceberg_maple_frozen_lemon": "reverie_dreams:beverage/iceberg_maple_frozen_lemon",
-    "reverie_dreams:drink/big_popsicle": "reverie_dreams:beverage/big_popsicle",
-    "reverie_dreams:drink/daiginjo": "reverie_dreams:beverage/daiginjo",
-    "reverie_dreams:drink/coffee": "reverie_dreams:beverage/coffee",
-    "reverie_dreams:drink/fairy_rain": "reverie_dreams:beverage/fairy_rain",
-    "reverie_dreams:drink/paleo_creamy_smoothie": "reverie_dreams:beverage/paleo_creamy_smoothie",
-    "reverie_dreams:drink/ordinary_fitness_tea": "reverie_dreams:beverage/ordinary_fitness_tea",
-    "reverie_dreams:drink/demon_slayer": "reverie_dreams:beverage/demon_slayer",
-    "reverie_dreams:drink/qi_health": "reverie_dreams:beverage/qi_health",
-    "reverie_dreams:drink/komeiji_ice_cream": "reverie_dreams:beverage/komeiji_ice_cream",
-    "reverie_dreams:drink/mango_pomelo_sago": "reverie_dreams:beverage/mango_pomelo_sago",
-    "reverie_dreams:drink/qilin": "reverie_dreams:beverage/qilin",
-    "reverie_dreams:drink/heaven_and_earth_are_useless": "reverie_dreams:beverage/heaven_and_earth_are_useless",
-    "reverie_dreams:drink/drunk_actor": "reverie_dreams:beverage/drunk_actor",
-    "reverie_dreams:drink/daughter_of_the_sea": "reverie_dreams:beverage/daughter_of_the_sea",
-    "reverie_dreams:drink/demonic_coffee": "reverie_dreams:beverage/demonic_coffee",
-    "reverie_dreams:drink/mojito_burst_ball": "reverie_dreams:beverage/mojito_burst_ball",
-    "reverie_dreams:drink/space_beer": "reverie_dreams:beverage/space_beer",
-    "reverie_dreams:drink/satellite_iced_coffee": "reverie_dreams:beverage/satellite_iced_coffee"
   },
   "notes": [
     "All effect durations use ticks and all amplifiers are zero-based.",
     "randomChoice is one weighted draw across the entire list, never independent per-effect chance rolls.",
     "The negative flag is consulted only for beverage properties; food effects are unconditional once the ingredient exclusion and consumable gates pass.",
-    "Property tables preserve vanilla item membership; the items table describes only the 259 newly defined custom items.",
-    "Milk native clear_all_effects is already in foods.yml; the listener must not clear newly granted anti_alcohol after applying it.",
-    "Default property order follows source registrations; source data reload order is not guaranteed, so COOL/SPICY action ordering must be verified if a future stack combines both.",
     "Do not write default property arrays into every item PDC: lookup defaults and honor non-empty explicit stack overrides so matching/stackability remains unchanged."
   ]
 }

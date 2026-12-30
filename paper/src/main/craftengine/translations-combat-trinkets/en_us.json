@@ -1,0 +1,9 @@
+{
+  "trinkets.slot.chest.cape": "Cape",
+  "item.reverie_dreams.hakurei_ribbon": "Hakurei Ribbon",
+  "item.reverie_dreams.hakurei_ribbon.description": "Hold jump in the air while locked on. Sneak to descend. Costs 15 spirit/s for up to 3 s per landing. Beware of falls.",
+  "item.reverie_dreams.tengu_charm": "Tengu Feather Knot",
+  "item.reverie_dreams.tengu_charm.description": "Dash twice in the air with a 1.5 s cooldown.",
+  "item.reverie_dreams.graze_bell": "Graze Bell",
+  "item.reverie_dreams.graze_bell.description": "Recover 4 spirit per graze and 15 more for a precise dash while locked on."
+}

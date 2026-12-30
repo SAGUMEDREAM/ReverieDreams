@@ -1,0 +1,47 @@
+items:
+  reverie_dreams:tengu_camera:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.tengu_camera>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.tengu_camera.description.0>
+      - <!i><gray><lang:item.reverie_dreams.tengu_camera.description.1>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 250
+        minecraft:damage: 0
+        minecraft:repairable:
+          items: '#minecraft:repairs_iron_armor'
+    model: reverie_dreams:item/tengu_camera
+  reverie_dreams:himekaidou_hatates_phone:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.himekaidou_hatates_phone>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.himekaidou_hatates_phone.description.0>
+      - <!i><gray><lang:item.reverie_dreams.himekaidou_hatates_phone.description.1>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 250
+        minecraft:damage: 0
+        minecraft:repairable:
+          items: '#minecraft:repairs_iron_armor'
+        minecraft:use_cooldown:
+          seconds: 6.0
+          cooldown_group: reverie_dreams:himekaidou_hatates_phone
+    model: reverie_dreams:item/himekaidou_hatates_phone
+  reverie_dreams:photo_album:
+    material: shulker_box
+    data:
+      item_name: <!i><lang:item.reverie_dreams.photo_album>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:container: []
+    model: reverie_dreams:item/photo_album
+    settings:
+      disable_vanilla_behavior: false
+sounds:
+  reverie_dreams:photo:
+    sounds:
+    - reverie_dreams:photo
+    subtitle: sound.reverie_dreams.photo

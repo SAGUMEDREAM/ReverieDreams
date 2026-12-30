@@ -37,6 +37,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.EnumSet;
 import java.util.UUID;
 
+/** @deprecated Kept as a reference for the retired overworld encounter. No entity type is registered. */
+@Deprecated(forRemoval = false)
 public class Ghost extends BaseNPCLikeEntity {
     private static final int MAX_SURVIVAL_TICKS = 10 * 60 * 20;
     private static final int HAUNT_TICKS = 2 * 60 * 20;
@@ -49,51 +51,52 @@ public class Ghost extends BaseNPCLikeEntity {
     }
 
     public static boolean canStartHaunt(ServerLevel level) {
-        return level == level.getServer().overworld()
-                && level.getDifficulty() != Difficulty.PEACEFUL
-                && level.getGameRules().get(RDBuiltInGameRules.DO_GHOST.value());
-    }
-
-    public static boolean tryHaunt(ServerLevel level, ServerPlayer player) {
-        if (!canStartHaunt(level) || player.isCreative() || player.isSpectator() || player.isSleeping()
-                || !player.isAlive() || GhostStatusEffectTargetGoal.hasSilverArmor(player)
-                || player.hasEffect(RDStatusEffects.MENTAL_DISORDER.builtInHolder())) {
-            return false;
-        }
-        UUID owner = player.getUUID();
-        if (!level.getEntitiesOfClass(Ghost.class, player.getBoundingBox().inflate(24),
-                ghost -> ghost.isAlive() && owner.equals(ghost.hauntedPlayer)).isEmpty()) {
-            return false;
-        }
-        var type = RDEntityTypes.GHOST.value();
-        var random = player.getRandom();
-        for (int i = 0; i < 12; i++) {
-            int x = random.nextInt(13) - 6;
-            int z = random.nextInt(13) - 6;
-            if (x * x + z * z < 9) continue;
-            BlockPos column = player.blockPosition().offset(x, 0, z);
-            if (!level.hasChunkAt(column) || !level.getWorldBorder().isWithinBounds(column)) continue;
-            for (int dy : new int[]{0, 1, -1, 2, -2}) {
-                BlockPos pos = column.offset(0, dy, 0);
-                if (level.isOutsideBuildHeight(pos.below()) || level.isOutsideBuildHeight(pos.above())
-                        || !SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, type)
-                        || !level.noCollision(type.getSpawnAABB(pos.getX() + .5, pos.getY(), pos.getZ() + .5))) continue;
-                Ghost ghost = type.create(level, EntitySpawnReason.TRIGGERED);
-                if (ghost == null) return false;
-                ghost.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
-                if (!level.noCollision(ghost) || !level.isUnobstructed(ghost)) continue;
-                ghost.hauntedPlayer = owner;
-                ghost.hauntUntil = level.getGameTime() + HAUNT_TICKS;
-                ghost.setTarget(player);
-                if (level.addFreshEntity(ghost)) {
-                    player.addEffect(new MobEffectInstance(RDStatusEffects.MENTAL_DISORDER.builtInHolder(), 20 * 60 * 5));
-                    return true;
-                }
-                return false;
-            }
-        }
+        // return level == level.getServer().overworld()
+                // && level.getDifficulty() != Difficulty.PEACEFUL
+                // && level.getGameRules().get(RDBuiltInGameRules.DO_GHOST.value());
         return false;
     }
+
+    // public static boolean tryHaunt(ServerLevel level, ServerPlayer player) {
+        // if (!canStartHaunt(level) || player.isCreative() || player.isSpectator() || player.isSleeping()
+                // || !player.isAlive() || GhostStatusEffectTargetGoal.hasSilverArmor(player)
+                // || player.hasEffect(RDStatusEffects.MENTAL_DISORDER.builtInHolder())) {
+            // return false;
+        // }
+        // UUID owner = player.getUUID();
+        // if (!level.getEntitiesOfClass(Ghost.class, player.getBoundingBox().inflate(24),
+                // ghost -> ghost.isAlive() && owner.equals(ghost.hauntedPlayer)).isEmpty()) {
+            // return false;
+        // }
+        // var type = RDEntityTypes.GHOST.value();
+        // var random = player.getRandom();
+        // for (int i = 0; i < 12; i++) {
+            // int x = random.nextInt(13) - 6;
+            // int z = random.nextInt(13) - 6;
+            // if (x * x + z * z < 9) continue;
+            // BlockPos column = player.blockPosition().offset(x, 0, z);
+            // if (!level.hasChunkAt(column) || !level.getWorldBorder().isWithinBounds(column)) continue;
+            // for (int dy : new int[]{0, 1, -1, 2, -2}) {
+                // BlockPos pos = column.offset(0, dy, 0);
+                // if (level.isOutsideBuildHeight(pos.below()) || level.isOutsideBuildHeight(pos.above())
+                        // || !SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, type)
+                        // || !level.noCollision(type.getSpawnAABB(pos.getX() + .5, pos.getY(), pos.getZ() + .5))) continue;
+                // Ghost ghost = type.create(level, EntitySpawnReason.TRIGGERED);
+                // if (ghost == null) return false;
+                // ghost.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
+                // if (!level.noCollision(ghost) || !level.isUnobstructed(ghost)) continue;
+                // ghost.hauntedPlayer = owner;
+                // ghost.hauntUntil = level.getGameTime() + HAUNT_TICKS;
+                // ghost.setTarget(player);
+                // if (level.addFreshEntity(ghost)) {
+                    // player.addEffect(new MobEffectInstance(RDStatusEffects.MENTAL_DISORDER.builtInHolder(), 20 * 60 * 5));
+                    // return true;
+                // }
+                // return false;
+            // }
+        // }
+        // return false;
+    // }
 
     @Override
     protected PathNavigation createNavigation(Level level) {

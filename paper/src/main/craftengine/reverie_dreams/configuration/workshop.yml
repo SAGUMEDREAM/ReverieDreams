@@ -1,0 +1,293 @@
+items:
+  reverie_dreams:yagen:
+    material: paper
+    model: reverie_dreams:item/decoration/yagen
+    data:
+      item_name: <!i><lang:block.reverie_dreams.yagen>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.decoration.yagen_insert>
+      - <!i><gray><lang:item.reverie_dreams.decoration.yagen_work>
+      - <!i><gray><lang:item.reverie_dreams.decoration.workstation>
+    behavior:
+      type: block_item
+      block: reverie_dreams:yagen
+  reverie_dreams:stone_mill:
+    material: paper
+    model: reverie_dreams:item/decoration/stone_mill
+    data:
+      item_name: <!i><lang:block.reverie_dreams.stone_mill>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.decoration.yagen_insert>
+      - <!i><gray><lang:item.reverie_dreams.decoration.yagen_work>
+      - <!i><gray><lang:item.reverie_dreams.decoration.workstation>
+    behavior:
+      type: block_item
+      block: reverie_dreams:stone_mill
+  reverie_dreams:herb_drying_tray:
+    material: paper
+    model: reverie_dreams:item/decoration/herb_drying_tray
+    data:
+      item_name: <!i><lang:block.reverie_dreams.herb_drying_tray>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.decoration.drying>
+      - <!i><gray><lang:item.reverie_dreams.decoration.drying_env>
+      - <!i><gray><lang:item.reverie_dreams.decoration.drying_view>
+      - <!i><gray><lang:item.reverie_dreams.decoration.drying_take>
+    behavior:
+      type: block_item
+      block: reverie_dreams:herb_drying_tray
+  reverie_dreams:dried_herbs:
+    material: paper
+    model: reverie_dreams:item/dried_herbs
+    data:
+      item_name: <!i><lang:item.reverie_dreams.dried_herbs>
+  reverie_dreams:herbal_powder:
+    material: paper
+    model: reverie_dreams:item/herbal_powder
+    data:
+      item_name: <!i><lang:item.reverie_dreams.herbal_powder>
+  reverie_dreams:workshop/yagen_wheel:
+    material: paper
+    model: reverie_dreams:block/set2/yagen_wheel
+  reverie_dreams:sgui/elements/prev:
+    material: paper
+    model: reverie_dreams:item/sgui/elements/prev
+  reverie_dreams:sgui/elements/next:
+    material: paper
+    model: reverie_dreams:item/sgui/elements/next
+  reverie_dreams:ingredient/soybean:
+    material: paper
+    model: reverie_dreams:item/ingredient/soybean
+    data:
+      item_name: <!i><lang:item.reverie_dreams.ingredient.soybean>
+      food:
+        nutrition: 1
+        saturation: 0.4
+        can_always_eat: false
+      components:
+        minecraft:max_stack_size: 64
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+          sound: minecraft:entity.generic.eat
+          has_consume_particles: true
+          on_consume_effects: []
+    settings:
+      tags:
+      - reverie_dreams:ingredient
+      compost_probability: 0.6
+  reverie_dreams:ingredient/soy_milk:
+    material: paper
+    model: reverie_dreams:item/ingredient/soy_milk
+    data:
+      item_name: <!i><lang:item.reverie_dreams.ingredient.soy_milk>
+      food:
+        nutrition: 1
+        saturation: 0.8
+        can_always_eat: false
+      components:
+        minecraft:max_stack_size: 64
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+          sound: minecraft:entity.generic.eat
+          has_consume_particles: true
+          on_consume_effects: []
+    settings:
+      tags:
+      - reverie_dreams:ingredient
+blocks:
+  reverie_dreams:yagen:
+    settings:
+      item: reverie_dreams:yagen
+      hardness: 2
+      resistance: 3
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      is_view_blocking: false
+      push_reaction: block
+      light_block: 0
+      sounds:
+        break: minecraft:block.wood.break
+        fall: minecraft:block.wood.fall
+        hit: minecraft:block.wood.hit
+        place: minecraft:block.wood.place
+        step: minecraft:block.wood.step
+      tags:
+      - minecraft:mineable/pickaxe
+    behavior:
+      type: reverie_dreams:workshop
+      station: yagen
+    states:
+      properties:
+        facing:
+          type: horizontal_direction
+          default: north
+      appearances:
+        north:
+          auto_state: higher_tripwire
+          model:
+            path: reverie_dreams:block/set2/yagen
+        east:
+          auto_state: higher_tripwire
+          model:
+            path: reverie_dreams:block/set2/yagen
+            y: 90
+        south:
+          auto_state: higher_tripwire
+          model:
+            path: reverie_dreams:block/set2/yagen
+            y: 180
+        west:
+          auto_state: higher_tripwire
+          model:
+            path: reverie_dreams:block/set2/yagen
+            y: 270
+      variants:
+        facing=north:
+          appearance: north
+        facing=east:
+          appearance: east
+        facing=south:
+          appearance: south
+        facing=west:
+          appearance: west
+    loot:
+      pools:
+      - rolls: 1
+        entries:
+        - type: item
+          item: reverie_dreams:yagen
+        conditions:
+        - type: survives_explosion
+  reverie_dreams:stone_mill:
+    settings:
+      item: reverie_dreams:stone_mill
+      hardness: 1.5
+      resistance: 6
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      is_view_blocking: false
+      push_reaction: block
+      light_block: 0
+      sounds:
+        break: minecraft:block.stone.break
+        fall: minecraft:block.stone.fall
+        hit: minecraft:block.stone.hit
+        place: minecraft:block.stone.place
+        step: minecraft:block.stone.step
+      tags:
+      - minecraft:mineable/pickaxe
+      correct_tools:
+      - '#minecraft:pickaxes'
+    behavior:
+      type: reverie_dreams:workshop
+      station: stone_mill
+    states:
+      properties:
+        facing:
+          type: horizontal_direction
+          default: north
+      appearances:
+        north:
+          state: cactus[age=1]
+          model:
+            path: reverie_dreams:block/set2/stone_mill
+        east:
+          state: cactus[age=2]
+          model:
+            path: reverie_dreams:block/set2/stone_mill
+            y: 90
+        south:
+          state: cactus[age=3]
+          model:
+            path: reverie_dreams:block/set2/stone_mill
+            y: 180
+        west:
+          state: cactus[age=4]
+          model:
+            path: reverie_dreams:block/set2/stone_mill
+            y: 270
+      variants:
+        facing=north:
+          appearance: north
+        facing=east:
+          appearance: east
+        facing=south:
+          appearance: south
+        facing=west:
+          appearance: west
+    loot:
+      pools:
+      - rolls: 1
+        entries:
+        - type: item
+          item: reverie_dreams:stone_mill
+        conditions:
+        - type: survives_explosion
+  reverie_dreams:herb_drying_tray:
+    settings:
+      item: reverie_dreams:herb_drying_tray
+      hardness: 2
+      resistance: 3
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      is_view_blocking: false
+      push_reaction: block
+      light_block: 0
+      sounds:
+        break: minecraft:block.wood.break
+        fall: minecraft:block.wood.fall
+        hit: minecraft:block.wood.hit
+        place: minecraft:block.wood.place
+        step: minecraft:block.wood.step
+      tags:
+      - minecraft:mineable/axe
+    behavior:
+      type: reverie_dreams:workshop
+      station: herb_drying_tray
+    states:
+      properties:
+        facing:
+          type: horizontal_direction
+          default: north
+      appearances:
+        north:
+          state: heavy_weighted_pressure_plate[power=2]
+          model:
+            path: reverie_dreams:block/set2/herb_drying_tray
+        east:
+          state: heavy_weighted_pressure_plate[power=3]
+          model:
+            path: reverie_dreams:block/set2/herb_drying_tray
+            y: 90
+        south:
+          state: heavy_weighted_pressure_plate[power=4]
+          model:
+            path: reverie_dreams:block/set2/herb_drying_tray
+            y: 180
+        west:
+          state: heavy_weighted_pressure_plate[power=5]
+          model:
+            path: reverie_dreams:block/set2/herb_drying_tray
+            y: 270
+      variants:
+        facing=north:
+          appearance: north
+        facing=east:
+          appearance: east
+        facing=south:
+          appearance: south
+        facing=west:
+          appearance: west
+    loot:
+      pools:
+      - rolls: 1
+        entries:
+        - type: item
+          item: reverie_dreams:herb_drying_tray
+        conditions:
+        - type: survives_explosion

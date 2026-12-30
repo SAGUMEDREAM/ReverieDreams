@@ -1,0 +1,2875 @@
+templates:
+  reverie_dreams:wool/slab:
+    properties:
+      type:
+        type: slab_type
+        default: bottom
+      waterlogged:
+        type: boolean
+        default: false
+    appearances:
+      type=bottom,waterlogged=false:
+        state: oak_slab[type=bottom,waterlogged=false]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      type=bottom,waterlogged=true:
+        state: oak_slab[type=bottom,waterlogged=true]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      type=double,waterlogged=false:
+        state: oak_slab[type=double,waterlogged=false]
+        entity_renderer:
+          item: ${full}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      type=double,waterlogged=true:
+        state: oak_slab[type=double,waterlogged=true]
+        entity_renderer:
+          item: ${full}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      type=top,waterlogged=false:
+        state: oak_slab[type=top,waterlogged=false]
+        entity_renderer:
+          item: ${top}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      type=top,waterlogged=true:
+        state: oak_slab[type=top,waterlogged=true]
+        entity_renderer:
+          item: ${top}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+    variants:
+      type=bottom,waterlogged=false:
+        appearance: type=bottom,waterlogged=false
+      type=bottom,waterlogged=true:
+        appearance: type=bottom,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      type=double,waterlogged=false:
+        appearance: type=double,waterlogged=false
+        settings:
+          is_suffocating: true
+          is_redstone_conductor: true
+          can_occlude: true
+      type=double,waterlogged=true:
+        appearance: type=double,waterlogged=true
+        settings:
+          is_suffocating: true
+          is_redstone_conductor: true
+          can_occlude: true
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      type=top,waterlogged=false:
+        appearance: type=top,waterlogged=false
+      type=top,waterlogged=true:
+        appearance: type=top,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+  reverie_dreams:wool/stairs:
+    properties:
+      facing:
+        type: horizontal_direction
+      half:
+        type: single_block_half
+      shape:
+        type: stairs_shape
+      waterlogged:
+        type: boolean
+        default: false
+    appearances:
+      facing=east,half=bottom,shape=inner_left,waterlogged=false:
+        state: oak_stairs[facing=east,half=bottom,shape=inner_left,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.707106781
+          - 0.0
+          - -0.707106781
+      facing=east,half=bottom,shape=inner_left,waterlogged=true:
+        state: oak_stairs[facing=east,half=bottom,shape=inner_left,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.707106781
+          - 0.0
+          - -0.707106781
+      facing=east,half=bottom,shape=inner_right,waterlogged=false:
+        state: oak_stairs[facing=east,half=bottom,shape=inner_right,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      facing=east,half=bottom,shape=inner_right,waterlogged=true:
+        state: oak_stairs[facing=east,half=bottom,shape=inner_right,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      facing=east,half=bottom,shape=outer_left,waterlogged=false:
+        state: oak_stairs[facing=east,half=bottom,shape=outer_left,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.707106781
+          - 0.0
+          - -0.707106781
+      facing=east,half=bottom,shape=outer_left,waterlogged=true:
+        state: oak_stairs[facing=east,half=bottom,shape=outer_left,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.707106781
+          - 0.0
+          - -0.707106781
+      facing=east,half=bottom,shape=outer_right,waterlogged=false:
+        state: oak_stairs[facing=east,half=bottom,shape=outer_right,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      facing=east,half=bottom,shape=outer_right,waterlogged=true:
+        state: oak_stairs[facing=east,half=bottom,shape=outer_right,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      facing=east,half=bottom,shape=straight,waterlogged=false:
+        state: oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      facing=east,half=bottom,shape=straight,waterlogged=true:
+        state: oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=true]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      facing=east,half=top,shape=inner_left,waterlogged=false:
+        state: oak_stairs[facing=east,half=top,shape=inner_left,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -1.0
+          - 0.0
+          - 0.0
+          - 0.0
+      facing=east,half=top,shape=inner_left,waterlogged=true:
+        state: oak_stairs[facing=east,half=top,shape=inner_left,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -1.0
+          - 0.0
+          - 0.0
+          - 0.0
+      facing=east,half=top,shape=inner_right,waterlogged=false:
+        state: oak_stairs[facing=east,half=top,shape=inner_right,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.707106781
+          - -0.0
+          - -0.707106781
+          - 0.0
+      facing=east,half=top,shape=inner_right,waterlogged=true:
+        state: oak_stairs[facing=east,half=top,shape=inner_right,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.707106781
+          - -0.0
+          - -0.707106781
+          - 0.0
+      facing=east,half=top,shape=outer_left,waterlogged=false:
+        state: oak_stairs[facing=east,half=top,shape=outer_left,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -1.0
+          - 0.0
+          - 0.0
+          - 0.0
+      facing=east,half=top,shape=outer_left,waterlogged=true:
+        state: oak_stairs[facing=east,half=top,shape=outer_left,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -1.0
+          - 0.0
+          - 0.0
+          - 0.0
+      facing=east,half=top,shape=outer_right,waterlogged=false:
+        state: oak_stairs[facing=east,half=top,shape=outer_right,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.707106781
+          - -0.0
+          - -0.707106781
+          - 0.0
+      facing=east,half=top,shape=outer_right,waterlogged=true:
+        state: oak_stairs[facing=east,half=top,shape=outer_right,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.707106781
+          - -0.0
+          - -0.707106781
+          - 0.0
+      facing=east,half=top,shape=straight,waterlogged=false:
+        state: oak_stairs[facing=east,half=top,shape=straight,waterlogged=false]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -1.0
+          - 0.0
+          - 0.0
+          - 0.0
+      facing=east,half=top,shape=straight,waterlogged=true:
+        state: oak_stairs[facing=east,half=top,shape=straight,waterlogged=true]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -1.0
+          - 0.0
+          - 0.0
+          - 0.0
+      facing=north,half=bottom,shape=inner_left,waterlogged=false:
+        state: oak_stairs[facing=north,half=bottom,shape=inner_left,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -1.0
+          - 0.0
+          - 0.0
+      facing=north,half=bottom,shape=inner_left,waterlogged=true:
+        state: oak_stairs[facing=north,half=bottom,shape=inner_left,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -1.0
+          - 0.0
+          - 0.0
+      facing=north,half=bottom,shape=inner_right,waterlogged=false:
+        state: oak_stairs[facing=north,half=bottom,shape=inner_right,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.707106781
+          - 0.0
+          - -0.707106781
+      facing=north,half=bottom,shape=inner_right,waterlogged=true:
+        state: oak_stairs[facing=north,half=bottom,shape=inner_right,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.707106781
+          - 0.0
+          - -0.707106781
+      facing=north,half=bottom,shape=outer_left,waterlogged=false:
+        state: oak_stairs[facing=north,half=bottom,shape=outer_left,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -1.0
+          - 0.0
+          - 0.0
+      facing=north,half=bottom,shape=outer_left,waterlogged=true:
+        state: oak_stairs[facing=north,half=bottom,shape=outer_left,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -1.0
+          - 0.0
+          - 0.0
+      facing=north,half=bottom,shape=outer_right,waterlogged=false:
+        state: oak_stairs[facing=north,half=bottom,shape=outer_right,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.707106781
+          - 0.0
+          - -0.707106781
+      facing=north,half=bottom,shape=outer_right,waterlogged=true:
+        state: oak_stairs[facing=north,half=bottom,shape=outer_right,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.707106781
+          - 0.0
+          - -0.707106781
+      facing=north,half=bottom,shape=straight,waterlogged=false:
+        state: oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.707106781
+          - 0.0
+          - -0.707106781
+      facing=north,half=bottom,shape=straight,waterlogged=true:
+        state: oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=true]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.707106781
+          - 0.0
+          - -0.707106781
+      facing=north,half=top,shape=inner_left,waterlogged=false:
+        state: oak_stairs[facing=north,half=top,shape=inner_left,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.707106781
+          - -0.0
+          - -0.707106781
+          - -0.0
+      facing=north,half=top,shape=inner_left,waterlogged=true:
+        state: oak_stairs[facing=north,half=top,shape=inner_left,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.707106781
+          - -0.0
+          - -0.707106781
+          - -0.0
+      facing=north,half=top,shape=inner_right,waterlogged=false:
+        state: oak_stairs[facing=north,half=top,shape=inner_right,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -1.0
+          - 0.0
+          - 0.0
+          - 0.0
+      facing=north,half=top,shape=inner_right,waterlogged=true:
+        state: oak_stairs[facing=north,half=top,shape=inner_right,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -1.0
+          - 0.0
+          - 0.0
+          - 0.0
+      facing=north,half=top,shape=outer_left,waterlogged=false:
+        state: oak_stairs[facing=north,half=top,shape=outer_left,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.707106781
+          - -0.0
+          - -0.707106781
+          - -0.0
+      facing=north,half=top,shape=outer_left,waterlogged=true:
+        state: oak_stairs[facing=north,half=top,shape=outer_left,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.707106781
+          - -0.0
+          - -0.707106781
+          - -0.0
+      facing=north,half=top,shape=outer_right,waterlogged=false:
+        state: oak_stairs[facing=north,half=top,shape=outer_right,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -1.0
+          - 0.0
+          - 0.0
+          - 0.0
+      facing=north,half=top,shape=outer_right,waterlogged=true:
+        state: oak_stairs[facing=north,half=top,shape=outer_right,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -1.0
+          - 0.0
+          - 0.0
+          - 0.0
+      facing=north,half=top,shape=straight,waterlogged=false:
+        state: oak_stairs[facing=north,half=top,shape=straight,waterlogged=false]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.707106781
+          - -0.0
+          - -0.707106781
+          - -0.0
+      facing=north,half=top,shape=straight,waterlogged=true:
+        state: oak_stairs[facing=north,half=top,shape=straight,waterlogged=true]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.707106781
+          - -0.0
+          - -0.707106781
+          - -0.0
+      facing=south,half=bottom,shape=inner_left,waterlogged=false:
+        state: oak_stairs[facing=south,half=bottom,shape=inner_left,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      facing=south,half=bottom,shape=inner_left,waterlogged=true:
+        state: oak_stairs[facing=south,half=bottom,shape=inner_left,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      facing=south,half=bottom,shape=inner_right,waterlogged=false:
+        state: oak_stairs[facing=south,half=bottom,shape=inner_right,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -0.707106781
+          - 0.0
+          - 0.707106781
+      facing=south,half=bottom,shape=inner_right,waterlogged=true:
+        state: oak_stairs[facing=south,half=bottom,shape=inner_right,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -0.707106781
+          - 0.0
+          - 0.707106781
+      facing=south,half=bottom,shape=outer_left,waterlogged=false:
+        state: oak_stairs[facing=south,half=bottom,shape=outer_left,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      facing=south,half=bottom,shape=outer_left,waterlogged=true:
+        state: oak_stairs[facing=south,half=bottom,shape=outer_left,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - 0.0
+          - -0.0
+          - 1.0
+      facing=south,half=bottom,shape=outer_right,waterlogged=false:
+        state: oak_stairs[facing=south,half=bottom,shape=outer_right,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -0.707106781
+          - 0.0
+          - 0.707106781
+      facing=south,half=bottom,shape=outer_right,waterlogged=true:
+        state: oak_stairs[facing=south,half=bottom,shape=outer_right,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -0.707106781
+          - 0.0
+          - 0.707106781
+      facing=south,half=bottom,shape=straight,waterlogged=false:
+        state: oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -0.707106781
+          - 0.0
+          - 0.707106781
+      facing=south,half=bottom,shape=straight,waterlogged=true:
+        state: oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=true]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -0.707106781
+          - 0.0
+          - 0.707106781
+      facing=south,half=top,shape=inner_left,waterlogged=false:
+        state: oak_stairs[facing=south,half=top,shape=inner_left,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.707106781
+          - -0.0
+          - -0.707106781
+          - 0.0
+      facing=south,half=top,shape=inner_left,waterlogged=true:
+        state: oak_stairs[facing=south,half=top,shape=inner_left,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.707106781
+          - -0.0
+          - -0.707106781
+          - 0.0
+      facing=south,half=top,shape=inner_right,waterlogged=false:
+        state: oak_stairs[facing=south,half=top,shape=inner_right,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.0
+          - -1.0
+          - 0.0
+      facing=south,half=top,shape=inner_right,waterlogged=true:
+        state: oak_stairs[facing=south,half=top,shape=inner_right,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.0
+          - -1.0
+          - 0.0
+      facing=south,half=top,shape=outer_left,waterlogged=false:
+        state: oak_stairs[facing=south,half=top,shape=outer_left,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.707106781
+          - -0.0
+          - -0.707106781
+          - 0.0
+      facing=south,half=top,shape=outer_left,waterlogged=true:
+        state: oak_stairs[facing=south,half=top,shape=outer_left,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.707106781
+          - -0.0
+          - -0.707106781
+          - 0.0
+      facing=south,half=top,shape=outer_right,waterlogged=false:
+        state: oak_stairs[facing=south,half=top,shape=outer_right,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.0
+          - -1.0
+          - 0.0
+      facing=south,half=top,shape=outer_right,waterlogged=true:
+        state: oak_stairs[facing=south,half=top,shape=outer_right,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.0
+          - -1.0
+          - 0.0
+      facing=south,half=top,shape=straight,waterlogged=false:
+        state: oak_stairs[facing=south,half=top,shape=straight,waterlogged=false]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.707106781
+          - -0.0
+          - -0.707106781
+          - 0.0
+      facing=south,half=top,shape=straight,waterlogged=true:
+        state: oak_stairs[facing=south,half=top,shape=straight,waterlogged=true]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.707106781
+          - -0.0
+          - -0.707106781
+          - 0.0
+      facing=west,half=bottom,shape=inner_left,waterlogged=false:
+        state: oak_stairs[facing=west,half=bottom,shape=inner_left,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -0.707106781
+          - 0.0
+          - 0.707106781
+      facing=west,half=bottom,shape=inner_left,waterlogged=true:
+        state: oak_stairs[facing=west,half=bottom,shape=inner_left,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -0.707106781
+          - 0.0
+          - 0.707106781
+      facing=west,half=bottom,shape=inner_right,waterlogged=false:
+        state: oak_stairs[facing=west,half=bottom,shape=inner_right,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -1.0
+          - 0.0
+          - 0.0
+      facing=west,half=bottom,shape=inner_right,waterlogged=true:
+        state: oak_stairs[facing=west,half=bottom,shape=inner_right,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -1.0
+          - 0.0
+          - 0.0
+      facing=west,half=bottom,shape=outer_left,waterlogged=false:
+        state: oak_stairs[facing=west,half=bottom,shape=outer_left,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -0.707106781
+          - 0.0
+          - 0.707106781
+      facing=west,half=bottom,shape=outer_left,waterlogged=true:
+        state: oak_stairs[facing=west,half=bottom,shape=outer_left,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -0.707106781
+          - 0.0
+          - 0.707106781
+      facing=west,half=bottom,shape=outer_right,waterlogged=false:
+        state: oak_stairs[facing=west,half=bottom,shape=outer_right,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -1.0
+          - 0.0
+          - 0.0
+      facing=west,half=bottom,shape=outer_right,waterlogged=true:
+        state: oak_stairs[facing=west,half=bottom,shape=outer_right,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -1.0
+          - 0.0
+          - 0.0
+      facing=west,half=bottom,shape=straight,waterlogged=false:
+        state: oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -1.0
+          - 0.0
+          - 0.0
+      facing=west,half=bottom,shape=straight,waterlogged=true:
+        state: oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=true]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.0
+          - -1.0
+          - 0.0
+          - 0.0
+      facing=west,half=top,shape=inner_left,waterlogged=false:
+        state: oak_stairs[facing=west,half=top,shape=inner_left,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.0
+          - -1.0
+          - 0.0
+      facing=west,half=top,shape=inner_left,waterlogged=true:
+        state: oak_stairs[facing=west,half=top,shape=inner_left,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.0
+          - -1.0
+          - 0.0
+      facing=west,half=top,shape=inner_right,waterlogged=false:
+        state: oak_stairs[facing=west,half=top,shape=inner_right,waterlogged=false]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.707106781
+          - -0.0
+          - -0.707106781
+          - -0.0
+      facing=west,half=top,shape=inner_right,waterlogged=true:
+        state: oak_stairs[facing=west,half=top,shape=inner_right,waterlogged=true]
+        entity_renderer:
+          item: ${inner}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.707106781
+          - -0.0
+          - -0.707106781
+          - -0.0
+      facing=west,half=top,shape=outer_left,waterlogged=false:
+        state: oak_stairs[facing=west,half=top,shape=outer_left,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.0
+          - -1.0
+          - 0.0
+      facing=west,half=top,shape=outer_left,waterlogged=true:
+        state: oak_stairs[facing=west,half=top,shape=outer_left,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.0
+          - -1.0
+          - 0.0
+      facing=west,half=top,shape=outer_right,waterlogged=false:
+        state: oak_stairs[facing=west,half=top,shape=outer_right,waterlogged=false]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.707106781
+          - -0.0
+          - -0.707106781
+          - -0.0
+      facing=west,half=top,shape=outer_right,waterlogged=true:
+        state: oak_stairs[facing=west,half=top,shape=outer_right,waterlogged=true]
+        entity_renderer:
+          item: ${outer}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - 0.707106781
+          - -0.0
+          - -0.707106781
+          - -0.0
+      facing=west,half=top,shape=straight,waterlogged=false:
+        state: oak_stairs[facing=west,half=top,shape=straight,waterlogged=false]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.0
+          - -1.0
+          - 0.0
+      facing=west,half=top,shape=straight,waterlogged=true:
+        state: oak_stairs[facing=west,half=top,shape=straight,waterlogged=true]
+        entity_renderer:
+          item: ${base}
+          display_transform: NONE
+          scale: 1.005
+          rotation:
+          - -0.0
+          - -0.0
+          - -1.0
+          - 0.0
+    variants:
+      facing=east,half=bottom,shape=inner_left,waterlogged=false:
+        appearance: facing=east,half=bottom,shape=inner_left,waterlogged=false
+      facing=east,half=bottom,shape=inner_left,waterlogged=true:
+        appearance: facing=east,half=bottom,shape=inner_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=east,half=bottom,shape=inner_right,waterlogged=false:
+        appearance: facing=east,half=bottom,shape=inner_right,waterlogged=false
+      facing=east,half=bottom,shape=inner_right,waterlogged=true:
+        appearance: facing=east,half=bottom,shape=inner_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=east,half=bottom,shape=outer_left,waterlogged=false:
+        appearance: facing=east,half=bottom,shape=outer_left,waterlogged=false
+      facing=east,half=bottom,shape=outer_left,waterlogged=true:
+        appearance: facing=east,half=bottom,shape=outer_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=east,half=bottom,shape=outer_right,waterlogged=false:
+        appearance: facing=east,half=bottom,shape=outer_right,waterlogged=false
+      facing=east,half=bottom,shape=outer_right,waterlogged=true:
+        appearance: facing=east,half=bottom,shape=outer_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=east,half=bottom,shape=straight,waterlogged=false:
+        appearance: facing=east,half=bottom,shape=straight,waterlogged=false
+      facing=east,half=bottom,shape=straight,waterlogged=true:
+        appearance: facing=east,half=bottom,shape=straight,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=east,half=top,shape=inner_left,waterlogged=false:
+        appearance: facing=east,half=top,shape=inner_left,waterlogged=false
+      facing=east,half=top,shape=inner_left,waterlogged=true:
+        appearance: facing=east,half=top,shape=inner_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=east,half=top,shape=inner_right,waterlogged=false:
+        appearance: facing=east,half=top,shape=inner_right,waterlogged=false
+      facing=east,half=top,shape=inner_right,waterlogged=true:
+        appearance: facing=east,half=top,shape=inner_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=east,half=top,shape=outer_left,waterlogged=false:
+        appearance: facing=east,half=top,shape=outer_left,waterlogged=false
+      facing=east,half=top,shape=outer_left,waterlogged=true:
+        appearance: facing=east,half=top,shape=outer_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=east,half=top,shape=outer_right,waterlogged=false:
+        appearance: facing=east,half=top,shape=outer_right,waterlogged=false
+      facing=east,half=top,shape=outer_right,waterlogged=true:
+        appearance: facing=east,half=top,shape=outer_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=east,half=top,shape=straight,waterlogged=false:
+        appearance: facing=east,half=top,shape=straight,waterlogged=false
+      facing=east,half=top,shape=straight,waterlogged=true:
+        appearance: facing=east,half=top,shape=straight,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=north,half=bottom,shape=inner_left,waterlogged=false:
+        appearance: facing=north,half=bottom,shape=inner_left,waterlogged=false
+      facing=north,half=bottom,shape=inner_left,waterlogged=true:
+        appearance: facing=north,half=bottom,shape=inner_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=north,half=bottom,shape=inner_right,waterlogged=false:
+        appearance: facing=north,half=bottom,shape=inner_right,waterlogged=false
+      facing=north,half=bottom,shape=inner_right,waterlogged=true:
+        appearance: facing=north,half=bottom,shape=inner_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=north,half=bottom,shape=outer_left,waterlogged=false:
+        appearance: facing=north,half=bottom,shape=outer_left,waterlogged=false
+      facing=north,half=bottom,shape=outer_left,waterlogged=true:
+        appearance: facing=north,half=bottom,shape=outer_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=north,half=bottom,shape=outer_right,waterlogged=false:
+        appearance: facing=north,half=bottom,shape=outer_right,waterlogged=false
+      facing=north,half=bottom,shape=outer_right,waterlogged=true:
+        appearance: facing=north,half=bottom,shape=outer_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=north,half=bottom,shape=straight,waterlogged=false:
+        appearance: facing=north,half=bottom,shape=straight,waterlogged=false
+      facing=north,half=bottom,shape=straight,waterlogged=true:
+        appearance: facing=north,half=bottom,shape=straight,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=north,half=top,shape=inner_left,waterlogged=false:
+        appearance: facing=north,half=top,shape=inner_left,waterlogged=false
+      facing=north,half=top,shape=inner_left,waterlogged=true:
+        appearance: facing=north,half=top,shape=inner_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=north,half=top,shape=inner_right,waterlogged=false:
+        appearance: facing=north,half=top,shape=inner_right,waterlogged=false
+      facing=north,half=top,shape=inner_right,waterlogged=true:
+        appearance: facing=north,half=top,shape=inner_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=north,half=top,shape=outer_left,waterlogged=false:
+        appearance: facing=north,half=top,shape=outer_left,waterlogged=false
+      facing=north,half=top,shape=outer_left,waterlogged=true:
+        appearance: facing=north,half=top,shape=outer_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=north,half=top,shape=outer_right,waterlogged=false:
+        appearance: facing=north,half=top,shape=outer_right,waterlogged=false
+      facing=north,half=top,shape=outer_right,waterlogged=true:
+        appearance: facing=north,half=top,shape=outer_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=north,half=top,shape=straight,waterlogged=false:
+        appearance: facing=north,half=top,shape=straight,waterlogged=false
+      facing=north,half=top,shape=straight,waterlogged=true:
+        appearance: facing=north,half=top,shape=straight,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=south,half=bottom,shape=inner_left,waterlogged=false:
+        appearance: facing=south,half=bottom,shape=inner_left,waterlogged=false
+      facing=south,half=bottom,shape=inner_left,waterlogged=true:
+        appearance: facing=south,half=bottom,shape=inner_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=south,half=bottom,shape=inner_right,waterlogged=false:
+        appearance: facing=south,half=bottom,shape=inner_right,waterlogged=false
+      facing=south,half=bottom,shape=inner_right,waterlogged=true:
+        appearance: facing=south,half=bottom,shape=inner_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=south,half=bottom,shape=outer_left,waterlogged=false:
+        appearance: facing=south,half=bottom,shape=outer_left,waterlogged=false
+      facing=south,half=bottom,shape=outer_left,waterlogged=true:
+        appearance: facing=south,half=bottom,shape=outer_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=south,half=bottom,shape=outer_right,waterlogged=false:
+        appearance: facing=south,half=bottom,shape=outer_right,waterlogged=false
+      facing=south,half=bottom,shape=outer_right,waterlogged=true:
+        appearance: facing=south,half=bottom,shape=outer_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=south,half=bottom,shape=straight,waterlogged=false:
+        appearance: facing=south,half=bottom,shape=straight,waterlogged=false
+      facing=south,half=bottom,shape=straight,waterlogged=true:
+        appearance: facing=south,half=bottom,shape=straight,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=south,half=top,shape=inner_left,waterlogged=false:
+        appearance: facing=south,half=top,shape=inner_left,waterlogged=false
+      facing=south,half=top,shape=inner_left,waterlogged=true:
+        appearance: facing=south,half=top,shape=inner_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=south,half=top,shape=inner_right,waterlogged=false:
+        appearance: facing=south,half=top,shape=inner_right,waterlogged=false
+      facing=south,half=top,shape=inner_right,waterlogged=true:
+        appearance: facing=south,half=top,shape=inner_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=south,half=top,shape=outer_left,waterlogged=false:
+        appearance: facing=south,half=top,shape=outer_left,waterlogged=false
+      facing=south,half=top,shape=outer_left,waterlogged=true:
+        appearance: facing=south,half=top,shape=outer_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=south,half=top,shape=outer_right,waterlogged=false:
+        appearance: facing=south,half=top,shape=outer_right,waterlogged=false
+      facing=south,half=top,shape=outer_right,waterlogged=true:
+        appearance: facing=south,half=top,shape=outer_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=south,half=top,shape=straight,waterlogged=false:
+        appearance: facing=south,half=top,shape=straight,waterlogged=false
+      facing=south,half=top,shape=straight,waterlogged=true:
+        appearance: facing=south,half=top,shape=straight,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=west,half=bottom,shape=inner_left,waterlogged=false:
+        appearance: facing=west,half=bottom,shape=inner_left,waterlogged=false
+      facing=west,half=bottom,shape=inner_left,waterlogged=true:
+        appearance: facing=west,half=bottom,shape=inner_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=west,half=bottom,shape=inner_right,waterlogged=false:
+        appearance: facing=west,half=bottom,shape=inner_right,waterlogged=false
+      facing=west,half=bottom,shape=inner_right,waterlogged=true:
+        appearance: facing=west,half=bottom,shape=inner_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=west,half=bottom,shape=outer_left,waterlogged=false:
+        appearance: facing=west,half=bottom,shape=outer_left,waterlogged=false
+      facing=west,half=bottom,shape=outer_left,waterlogged=true:
+        appearance: facing=west,half=bottom,shape=outer_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=west,half=bottom,shape=outer_right,waterlogged=false:
+        appearance: facing=west,half=bottom,shape=outer_right,waterlogged=false
+      facing=west,half=bottom,shape=outer_right,waterlogged=true:
+        appearance: facing=west,half=bottom,shape=outer_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=west,half=bottom,shape=straight,waterlogged=false:
+        appearance: facing=west,half=bottom,shape=straight,waterlogged=false
+      facing=west,half=bottom,shape=straight,waterlogged=true:
+        appearance: facing=west,half=bottom,shape=straight,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=west,half=top,shape=inner_left,waterlogged=false:
+        appearance: facing=west,half=top,shape=inner_left,waterlogged=false
+      facing=west,half=top,shape=inner_left,waterlogged=true:
+        appearance: facing=west,half=top,shape=inner_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=west,half=top,shape=inner_right,waterlogged=false:
+        appearance: facing=west,half=top,shape=inner_right,waterlogged=false
+      facing=west,half=top,shape=inner_right,waterlogged=true:
+        appearance: facing=west,half=top,shape=inner_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=west,half=top,shape=outer_left,waterlogged=false:
+        appearance: facing=west,half=top,shape=outer_left,waterlogged=false
+      facing=west,half=top,shape=outer_left,waterlogged=true:
+        appearance: facing=west,half=top,shape=outer_left,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=west,half=top,shape=outer_right,waterlogged=false:
+        appearance: facing=west,half=top,shape=outer_right,waterlogged=false
+      facing=west,half=top,shape=outer_right,waterlogged=true:
+        appearance: facing=west,half=top,shape=outer_right,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+      facing=west,half=top,shape=straight,waterlogged=false:
+        appearance: facing=west,half=top,shape=straight,waterlogged=false
+      facing=west,half=top,shape=straight,waterlogged=true:
+        appearance: facing=west,half=top,shape=straight,waterlogged=true
+        settings:
+          fluid_state: water
+          burnable: false
+          resistance: 1200.0
+items:
+  reverie_dreams:white_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.white_wool_slab>
+    model: reverie_dreams:block/white_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:white_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/white_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/white_wool_slab_top
+  reverie_dreams:white_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.white_wool_stairs>
+    model: reverie_dreams:block/white_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:white_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/white_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/white_wool_stairs_inner
+  reverie_dreams:building_internal/white_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/white_wool_stairs_outer
+  reverie_dreams:orange_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.orange_wool_slab>
+    model: reverie_dreams:block/orange_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:orange_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/orange_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/orange_wool_slab_top
+  reverie_dreams:orange_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.orange_wool_stairs>
+    model: reverie_dreams:block/orange_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:orange_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/orange_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/orange_wool_stairs_inner
+  reverie_dreams:building_internal/orange_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/orange_wool_stairs_outer
+  reverie_dreams:magenta_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.magenta_wool_slab>
+    model: reverie_dreams:block/magenta_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:magenta_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/magenta_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/magenta_wool_slab_top
+  reverie_dreams:magenta_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.magenta_wool_stairs>
+    model: reverie_dreams:block/magenta_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:magenta_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/magenta_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/magenta_wool_stairs_inner
+  reverie_dreams:building_internal/magenta_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/magenta_wool_stairs_outer
+  reverie_dreams:light_blue_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.light_blue_wool_slab>
+    model: reverie_dreams:block/light_blue_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:light_blue_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/light_blue_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/light_blue_wool_slab_top
+  reverie_dreams:light_blue_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.light_blue_wool_stairs>
+    model: reverie_dreams:block/light_blue_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:light_blue_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/light_blue_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/light_blue_wool_stairs_inner
+  reverie_dreams:building_internal/light_blue_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/light_blue_wool_stairs_outer
+  reverie_dreams:yellow_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.yellow_wool_slab>
+    model: reverie_dreams:block/yellow_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:yellow_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/yellow_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/yellow_wool_slab_top
+  reverie_dreams:yellow_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.yellow_wool_stairs>
+    model: reverie_dreams:block/yellow_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:yellow_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/yellow_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/yellow_wool_stairs_inner
+  reverie_dreams:building_internal/yellow_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/yellow_wool_stairs_outer
+  reverie_dreams:lime_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.lime_wool_slab>
+    model: reverie_dreams:block/lime_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:lime_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/lime_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/lime_wool_slab_top
+  reverie_dreams:lime_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.lime_wool_stairs>
+    model: reverie_dreams:block/lime_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:lime_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/lime_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/lime_wool_stairs_inner
+  reverie_dreams:building_internal/lime_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/lime_wool_stairs_outer
+  reverie_dreams:pink_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.pink_wool_slab>
+    model: reverie_dreams:block/pink_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:pink_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/pink_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/pink_wool_slab_top
+  reverie_dreams:pink_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.pink_wool_stairs>
+    model: reverie_dreams:block/pink_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:pink_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/pink_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/pink_wool_stairs_inner
+  reverie_dreams:building_internal/pink_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/pink_wool_stairs_outer
+  reverie_dreams:gray_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.gray_wool_slab>
+    model: reverie_dreams:block/gray_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:gray_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/gray_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/gray_wool_slab_top
+  reverie_dreams:gray_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.gray_wool_stairs>
+    model: reverie_dreams:block/gray_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:gray_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/gray_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/gray_wool_stairs_inner
+  reverie_dreams:building_internal/gray_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/gray_wool_stairs_outer
+  reverie_dreams:light_gray_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.light_gray_wool_slab>
+    model: reverie_dreams:block/light_gray_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:light_gray_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/light_gray_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/light_gray_wool_slab_top
+  reverie_dreams:light_gray_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.light_gray_wool_stairs>
+    model: reverie_dreams:block/light_gray_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:light_gray_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/light_gray_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/light_gray_wool_stairs_inner
+  reverie_dreams:building_internal/light_gray_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/light_gray_wool_stairs_outer
+  reverie_dreams:cyan_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.cyan_wool_slab>
+    model: reverie_dreams:block/cyan_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:cyan_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/cyan_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/cyan_wool_slab_top
+  reverie_dreams:cyan_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.cyan_wool_stairs>
+    model: reverie_dreams:block/cyan_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:cyan_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/cyan_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/cyan_wool_stairs_inner
+  reverie_dreams:building_internal/cyan_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/cyan_wool_stairs_outer
+  reverie_dreams:purple_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.purple_wool_slab>
+    model: reverie_dreams:block/purple_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:purple_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/purple_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/purple_wool_slab_top
+  reverie_dreams:purple_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.purple_wool_stairs>
+    model: reverie_dreams:block/purple_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:purple_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/purple_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/purple_wool_stairs_inner
+  reverie_dreams:building_internal/purple_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/purple_wool_stairs_outer
+  reverie_dreams:blue_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.blue_wool_slab>
+    model: reverie_dreams:block/blue_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:blue_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/blue_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/blue_wool_slab_top
+  reverie_dreams:blue_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.blue_wool_stairs>
+    model: reverie_dreams:block/blue_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:blue_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/blue_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/blue_wool_stairs_inner
+  reverie_dreams:building_internal/blue_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/blue_wool_stairs_outer
+  reverie_dreams:brown_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.brown_wool_slab>
+    model: reverie_dreams:block/brown_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:brown_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/brown_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/brown_wool_slab_top
+  reverie_dreams:brown_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.brown_wool_stairs>
+    model: reverie_dreams:block/brown_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:brown_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/brown_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/brown_wool_stairs_inner
+  reverie_dreams:building_internal/brown_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/brown_wool_stairs_outer
+  reverie_dreams:green_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.green_wool_slab>
+    model: reverie_dreams:block/green_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:green_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/green_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/green_wool_slab_top
+  reverie_dreams:green_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.green_wool_stairs>
+    model: reverie_dreams:block/green_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:green_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/green_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/green_wool_stairs_inner
+  reverie_dreams:building_internal/green_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/green_wool_stairs_outer
+  reverie_dreams:red_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.red_wool_slab>
+    model: reverie_dreams:block/red_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:red_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/red_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/red_wool_slab_top
+  reverie_dreams:red_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.red_wool_stairs>
+    model: reverie_dreams:block/red_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:red_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/red_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/red_wool_stairs_inner
+  reverie_dreams:building_internal/red_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/red_wool_stairs_outer
+  reverie_dreams:black_wool_slab:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.black_wool_slab>
+    model: reverie_dreams:block/black_wool_slab
+    behavior:
+      type: block_item
+      block: reverie_dreams:black_wool_slab
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:slabs
+  reverie_dreams:building_internal/black_wool_slab_top:
+    material: paper
+    model: reverie_dreams:block/black_wool_slab_top
+  reverie_dreams:black_wool_stairs:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.black_wool_stairs>
+    model: reverie_dreams:block/black_wool_stairs
+    behavior:
+      type: block_item
+      block: reverie_dreams:black_wool_stairs
+    settings:
+      fuel_time: 100
+      tags:
+      - minecraft:stairs
+  reverie_dreams:building_internal/black_wool_stairs_inner:
+    material: paper
+    model: reverie_dreams:block/black_wool_stairs_inner
+  reverie_dreams:building_internal/black_wool_stairs_outer:
+    material: paper
+    model: reverie_dreams:block/black_wool_stairs_outer
+blocks:
+  reverie_dreams:white_wool_slab:
+    settings:
+      item: reverie_dreams:white_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:white_wool_slab
+        top: reverie_dreams:building_internal/white_wool_slab_top
+        full: minecraft:white_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:white_wool_stairs:
+    settings:
+      item: reverie_dreams:white_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:white_wool_stairs
+        inner: reverie_dreams:building_internal/white_wool_stairs_inner
+        outer: reverie_dreams:building_internal/white_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:orange_wool_slab:
+    settings:
+      item: reverie_dreams:orange_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:orange_wool_slab
+        top: reverie_dreams:building_internal/orange_wool_slab_top
+        full: minecraft:orange_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:orange_wool_stairs:
+    settings:
+      item: reverie_dreams:orange_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:orange_wool_stairs
+        inner: reverie_dreams:building_internal/orange_wool_stairs_inner
+        outer: reverie_dreams:building_internal/orange_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:magenta_wool_slab:
+    settings:
+      item: reverie_dreams:magenta_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:magenta_wool_slab
+        top: reverie_dreams:building_internal/magenta_wool_slab_top
+        full: minecraft:magenta_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:magenta_wool_stairs:
+    settings:
+      item: reverie_dreams:magenta_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:magenta_wool_stairs
+        inner: reverie_dreams:building_internal/magenta_wool_stairs_inner
+        outer: reverie_dreams:building_internal/magenta_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:light_blue_wool_slab:
+    settings:
+      item: reverie_dreams:light_blue_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:light_blue_wool_slab
+        top: reverie_dreams:building_internal/light_blue_wool_slab_top
+        full: minecraft:light_blue_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:light_blue_wool_stairs:
+    settings:
+      item: reverie_dreams:light_blue_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:light_blue_wool_stairs
+        inner: reverie_dreams:building_internal/light_blue_wool_stairs_inner
+        outer: reverie_dreams:building_internal/light_blue_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:yellow_wool_slab:
+    settings:
+      item: reverie_dreams:yellow_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:yellow_wool_slab
+        top: reverie_dreams:building_internal/yellow_wool_slab_top
+        full: minecraft:yellow_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:yellow_wool_stairs:
+    settings:
+      item: reverie_dreams:yellow_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:yellow_wool_stairs
+        inner: reverie_dreams:building_internal/yellow_wool_stairs_inner
+        outer: reverie_dreams:building_internal/yellow_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:lime_wool_slab:
+    settings:
+      item: reverie_dreams:lime_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:lime_wool_slab
+        top: reverie_dreams:building_internal/lime_wool_slab_top
+        full: minecraft:lime_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:lime_wool_stairs:
+    settings:
+      item: reverie_dreams:lime_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:lime_wool_stairs
+        inner: reverie_dreams:building_internal/lime_wool_stairs_inner
+        outer: reverie_dreams:building_internal/lime_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:pink_wool_slab:
+    settings:
+      item: reverie_dreams:pink_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:pink_wool_slab
+        top: reverie_dreams:building_internal/pink_wool_slab_top
+        full: minecraft:pink_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:pink_wool_stairs:
+    settings:
+      item: reverie_dreams:pink_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:pink_wool_stairs
+        inner: reverie_dreams:building_internal/pink_wool_stairs_inner
+        outer: reverie_dreams:building_internal/pink_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:gray_wool_slab:
+    settings:
+      item: reverie_dreams:gray_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:gray_wool_slab
+        top: reverie_dreams:building_internal/gray_wool_slab_top
+        full: minecraft:gray_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:gray_wool_stairs:
+    settings:
+      item: reverie_dreams:gray_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:gray_wool_stairs
+        inner: reverie_dreams:building_internal/gray_wool_stairs_inner
+        outer: reverie_dreams:building_internal/gray_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:light_gray_wool_slab:
+    settings:
+      item: reverie_dreams:light_gray_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:light_gray_wool_slab
+        top: reverie_dreams:building_internal/light_gray_wool_slab_top
+        full: minecraft:light_gray_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:light_gray_wool_stairs:
+    settings:
+      item: reverie_dreams:light_gray_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:light_gray_wool_stairs
+        inner: reverie_dreams:building_internal/light_gray_wool_stairs_inner
+        outer: reverie_dreams:building_internal/light_gray_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:cyan_wool_slab:
+    settings:
+      item: reverie_dreams:cyan_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:cyan_wool_slab
+        top: reverie_dreams:building_internal/cyan_wool_slab_top
+        full: minecraft:cyan_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:cyan_wool_stairs:
+    settings:
+      item: reverie_dreams:cyan_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:cyan_wool_stairs
+        inner: reverie_dreams:building_internal/cyan_wool_stairs_inner
+        outer: reverie_dreams:building_internal/cyan_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:purple_wool_slab:
+    settings:
+      item: reverie_dreams:purple_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:purple_wool_slab
+        top: reverie_dreams:building_internal/purple_wool_slab_top
+        full: minecraft:purple_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:purple_wool_stairs:
+    settings:
+      item: reverie_dreams:purple_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:purple_wool_stairs
+        inner: reverie_dreams:building_internal/purple_wool_stairs_inner
+        outer: reverie_dreams:building_internal/purple_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:blue_wool_slab:
+    settings:
+      item: reverie_dreams:blue_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:blue_wool_slab
+        top: reverie_dreams:building_internal/blue_wool_slab_top
+        full: minecraft:blue_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:blue_wool_stairs:
+    settings:
+      item: reverie_dreams:blue_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:blue_wool_stairs
+        inner: reverie_dreams:building_internal/blue_wool_stairs_inner
+        outer: reverie_dreams:building_internal/blue_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:brown_wool_slab:
+    settings:
+      item: reverie_dreams:brown_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:brown_wool_slab
+        top: reverie_dreams:building_internal/brown_wool_slab_top
+        full: minecraft:brown_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:brown_wool_stairs:
+    settings:
+      item: reverie_dreams:brown_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:brown_wool_stairs
+        inner: reverie_dreams:building_internal/brown_wool_stairs_inner
+        outer: reverie_dreams:building_internal/brown_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:green_wool_slab:
+    settings:
+      item: reverie_dreams:green_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:green_wool_slab
+        top: reverie_dreams:building_internal/green_wool_slab_top
+        full: minecraft:green_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:green_wool_stairs:
+    settings:
+      item: reverie_dreams:green_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:green_wool_stairs
+        inner: reverie_dreams:building_internal/green_wool_stairs_inner
+        outer: reverie_dreams:building_internal/green_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:red_wool_slab:
+    settings:
+      item: reverie_dreams:red_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:red_wool_slab
+        top: reverie_dreams:building_internal/red_wool_slab_top
+        full: minecraft:red_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:red_wool_stairs:
+    settings:
+      item: reverie_dreams:red_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:red_wool_stairs
+        inner: reverie_dreams:building_internal/red_wool_stairs_inner
+        outer: reverie_dreams:building_internal/red_wool_stairs_outer
+    loot:
+      template: default:loot_table/self
+  reverie_dreams:black_wool_slab:
+    settings:
+      item: reverie_dreams:black_wool_slab
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:slabs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: slab_block
+    states:
+      template: reverie_dreams:wool/slab
+      arguments:
+        base: reverie_dreams:black_wool_slab
+        top: reverie_dreams:building_internal/black_wool_slab_top
+        full: minecraft:black_wool
+    loot:
+      template: default:loot_table/slab
+  reverie_dreams:black_wool_stairs:
+    settings:
+      item: reverie_dreams:black_wool_stairs
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      burnable: true
+      burn_chance: 30
+      fire_spread_chance: 60
+      tags:
+      - minecraft:stairs
+      - reverie_dreams:shears_wool
+      - minecraft:dampens_vibrations
+      - minecraft:wool
+      sounds:
+        break: minecraft:block.wool.break
+        fall: minecraft:block.wool.fall
+        hit: minecraft:block.wool.hit
+        place: minecraft:block.wool.place
+        step: minecraft:block.wool.step
+    behavior:
+      type: stairs_block
+    states:
+      template: reverie_dreams:wool/stairs
+      arguments:
+        base: reverie_dreams:black_wool_stairs
+        inner: reverie_dreams:building_internal/black_wool_stairs_inner
+        outer: reverie_dreams:building_internal/black_wool_stairs_outer
+    loot:
+      template: default:loot_table/self

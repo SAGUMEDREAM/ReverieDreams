@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.world.settlement;
 
 import cc.thonly.reverie_dreams.entity.HumanEntity;
+import cc.thonly.reverie_dreams.entity.MoonbowMerchant;
 import cc.thonly.reverie_dreams.entity.Tengu;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife;
 import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarResident;
@@ -25,6 +26,7 @@ public final class SettlementTradeSession {
     private @Nullable SettlementTradeGui<?> current;
 
     public static boolean offersTrade(Mob resident) {
+        if (resident instanceof MoonbowMerchant) return true;
         if (child(resident)) return false;
         if (resident instanceof LunarResident local) return local.life().stall() != null;
         var data = SettlementPilotData.existingFor(resident);
@@ -41,6 +43,8 @@ public final class SettlementTradeSession {
     public Status status(Mob resident, ServerPlayer player) {
         if (child(resident) || SettlementLife.refuses(player, resident)) return Status.CLOSED;
         if (current != null && current.customer() != player) return Status.BUSY;
+        if (resident instanceof MoonbowMerchant merchant)
+            return merchant.atCounter(player) ? Status.OPEN : Status.AWAY;
         if (resident instanceof LunarResident local) {
             return local.life().status(player);
         }
@@ -70,6 +74,10 @@ public final class SettlementTradeSession {
     }
 
     void feedback(Mob resident, ServerPlayer player) {
+        if (resident instanceof MoonbowMerchant merchant && merchant.getTarget() != null) {
+            player.sendSystemMessage(Component.translatable("shop.reverie_dreams.moonbow.alarm"), true);
+            return;
+        }
         if (resident instanceof Tengu tengu && TenguSecurity.refuses(tengu, player)) {
             TenguSecurity.feedback(player, "refused");
             return;
@@ -114,6 +122,11 @@ public final class SettlementTradeSession {
     }
 
     private static @Nullable SettlementTradeSource<?> source(ServerLevel level, Mob resident, ServerPlayer player) {
+        if (resident instanceof MoonbowMerchant merchant) {
+            if (!merchant.atCounter(player)) return null;
+            merchant.shop().open(merchant.day());
+            return new SettlementTradeSource.Moonbow(level, merchant);
+        }
         if (resident instanceof LunarResident local) {
             var life = local.life();
             var stall = life.stall();

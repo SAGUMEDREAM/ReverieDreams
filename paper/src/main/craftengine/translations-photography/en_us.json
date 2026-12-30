@@ -1,0 +1,11 @@
+{
+  "item.reverie_dreams.tengu_camera": "Tengu Camera",
+  "item.reverie_dreams.tengu_camera.description.0": "Use to take a photo while carrying a blank photo.",
+  "item.reverie_dreams.tengu_camera.description.1": "Sneak and use to adjust the field of view.",
+  "item.reverie_dreams.himekaidou_hatates_phone": "Himekaidou Hatate's Phone",
+  "item.reverie_dreams.himekaidou_hatates_phone.description.0": "Photograph nearby hostile bullets to clear them.",
+  "item.reverie_dreams.himekaidou_hatates_phone.description.1": "Flashes and reveals non-allied creatures. Cooldown 6 seconds.",
+  "item.reverie_dreams.photo_album": "Photo Album",
+  "sound.reverie_dreams.photo": "Camera Click",
+  "tengu.reverie_dreams.album": "Album %s/%s · Sneak to remove"
+}

@@ -19,9 +19,10 @@ import java.util.Map;
 /** Single-palette art. Index once per level, then install only the current chunk during FEATURES. */
 final class NetherworldGardens {
     private record Lot(String name, int x, int y, int z, int width, int height, int depth) {}
+    private static final Lot APPROACH = new Lot("approach", -94, 75, 44, 189, 101, 239);
     private static final List<Lot> LOTS = List.of(
             new Lot("hakugyokurou", -94, 140, -82, 189, 32, 126),
-            new Lot("approach", -94, 75, 44, 189, 101, 239),
+            APPROACH,
             new Lot("saigyou_ayakashi", -94, 140, -164, 189, 68, 82));
 
     private volatile Map<ChunkPos, List<StructureBlockInfo>> estate;
@@ -66,6 +67,12 @@ final class NetherworldGardens {
             }
             sections.replaceAll((pos, list) -> List.copyOf(list));
             return estate = Map.copyOf(sections);
+        }
+    }
+
+    static void forEachApproachBlock(ServerLevel level, java.util.function.Consumer<BlockPos> consumer) {
+        for (var info : blocks(level, APPROACH.name)) {
+            if (!info.state().isAir()) consumer.accept(info.pos().offset(APPROACH.x, APPROACH.y, APPROACH.z));
         }
     }
 

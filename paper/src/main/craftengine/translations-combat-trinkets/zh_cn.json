@@ -1,0 +1,9 @@
+{
+  "trinkets.slot.chest.cape": "披风栏",
+  "item.reverie_dreams.hakurei_ribbon": "博丽飘带",
+  "item.reverie_dreams.hakurei_ribbon.description": "锁定时在空中按住跳跃飞行，配合潜行缓降。每秒消耗 15 点灵力，累计最多 3 秒，落地恢复。仍需留意摔落。",
+  "item.reverie_dreams.tengu_charm": "天狗羽结",
+  "item.reverie_dreams.tengu_charm.description": "锁定后冲刺冷却缩短至1.5秒，每次腾空可冲刺两次。",
+  "item.reverie_dreams.graze_bell": "擦弹铃",
+  "item.reverie_dreams.graze_bell.description": "锁定后每次擦弹恢复4点灵力，精准冲刺返还15点灵力。"
+}

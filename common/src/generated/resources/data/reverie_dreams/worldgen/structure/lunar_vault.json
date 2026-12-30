@@ -1,0 +1,8 @@
+{
+  "type": "reverie_dreams:lunar_field",
+  "biomes": "reverie_dreams:shadow_ice_crater",
+  "site": "lunar_vault",
+  "spawn_overrides": {},
+  "start_pool": "reverie_dreams:lunar_vault",
+  "step": "surface_structures"
+}

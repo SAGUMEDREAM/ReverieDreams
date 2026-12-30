@@ -1,0 +1,10 @@
+{
+  "textures": [
+    "assets/reverie_dreams/textures/item/spawn_egg.png",
+    "assets/reverie_dreams/textures/item/spawn_egg_overlay.png"
+  ],
+  "models": [
+    "assets/reverie_dreams/models/item/spawn_egg.json",
+    "assets/reverie_dreams/models/item/spawn_egg_dyed.json"
+  ]
+}

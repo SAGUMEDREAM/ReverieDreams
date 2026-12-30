@@ -2,6 +2,8 @@ package cc.thonly.reverie_dreams.smoke;
 
 import cc.thonly.reverie_dreams.paper.ReverieDreamsPlugin;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuModule;
+import cc.thonly.reverie_dreams.paper.danmaku.DanmakuUpgrades;
+import cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuMath;
 import cc.thonly.reverie_dreams.paper.danmakucrafting.DanmakuCraftingModule;
 import cc.thonly.reverie_dreams.paper.danmakucrafting.DanmakuCraftingRules;
@@ -103,7 +105,7 @@ final class ExtensionSmokeChecks {
     private static void verifyFarming(BiConsumer<Boolean, String> check, World world, boolean restart) {
         var binding = FarmingModule.bindPaddy();
         check.accept(binding.stateCount() == 8 && binding.moisture() == 7, "all eight paddy moisture states bind to real CE states");
-        check.accept(FarmingModule.crops().size() == 11, "all eleven source crops available");
+        check.accept(FarmingModule.crops().size() == 12, "all twelve source crops available");
         int i = 0;
         for (var rule : FarmingModule.crops().values()) {
             Block soil = world.getBlockAt((i % 6) * 2, 159, (i / 6) * 2);
@@ -119,8 +121,8 @@ final class ExtensionSmokeChecks {
                 soil.getRelative(0, -1, 0).setType(Material.STONE, false);
                 place(soil, "reverie_dreams:paddy_field");
                 place(crop, rule.id());
-                check.accept(FarmingModule.age(crop) == 0 && FarmingModule.sourceMoisture(crop) == 1 && FarmingModule.growthDenominator(crop) == 16,
-                        "source crop starts at zero; paddy grants no vanilla farmland growth bonus: " + rule.id());
+                check.accept(FarmingModule.age(crop) == 0 && FarmingModule.sourceMoisture(crop) == 4 && FarmingModule.growthDenominator(crop) == 4,
+                        "source crop starts at zero on hydrated farmland including paddy: " + rule.id());
                 check.accept(!FarmingModule.tryRandomTick(crop, 8, 0) && !FarmingModule.tryRandomTick(crop, 15, 1)
                                 && FarmingModule.tryRandomTick(crop, 15, 0) && FarmingModule.age(crop) == 1,
                         "crop respects original brightness and random growth gates: " + rule.id());
@@ -155,15 +157,17 @@ final class ExtensionSmokeChecks {
         if (!restart) {
             verifyAllDanmakuOutputs(check, rules);
             verifyMaintenance(check, strength);
+            verifyRanks(check, strength);
+            verifyTemplates(check, strength);
+            WeaponMaintenanceChecks.verify(check, strength);
             var creator = rules.createCreator("amulet");
             check.accept(id(creator).equals(DanmakuCraftingRules.BLUEPRINT), "newly drawn blueprints use the current ID");
-            var legacy = item("reverie_dreams:danmaku_recipe_creator");
-            var shapeData = "{\"id\":\"reverie_dreams:danmaku/amulet\",\"count\":1}";
-            legacy.editMeta(meta -> meta.getPersistentDataContainer().set(DanmakuCraftingRules.SHAPE, PersistentDataType.STRING, shapeData));
-            legacy.setData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
-            check.accept(id(rules.draw(legacy, rules.shapeFor("amulet"))).equals(DanmakuCraftingRules.BLUEPRINT),
-                    "legacy blueprints draw into the current item ID");
-            fill(table, legacy);
+            check.accept(CraftEngineItems.byId("reverie_dreams:danmaku_recipe_creator") == null
+                    && CraftEngineItems.byId("reverie_dreams:spell_card_template") == null,
+                    "only current template and blueprint items are registered");
+            check.accept(id(rules.draw(creator, rules.shapeFor("amulet"))).equals(DanmakuCraftingRules.BLUEPRINT),
+                    "shape editor produces the exact blueprint");
+            fill(table, creator);
             for (int slot : new int[]{2, 3}) {
                 var missing = table.take(slot, 1);
                 check.accept(table.preview() == null && table.craft().status() == DanmakuTableController.Status.NO_RECIPE
@@ -176,13 +180,16 @@ final class ExtensionSmokeChecks {
                             && Arrays.equals(before, table.snapshot().items().toArray(ItemStack[]::new)),
                     "full destination rejects table output without consuming ingredients");
             ItemStack output = table.craft().output();
-            check.accept("reverie_dreams:danmaku/amulet/red".equals(id(output)) && table.preview() == null,
+            check.accept("reverie_dreams:danmaku/amulet".equals(id(output))
+                    && output.getData(DataComponentTypes.DYED_COLOR).color().equals(
+                    DanmakuModule.service().rules().create("amulet", "red").getData(DataComponentTypes.DYED_COLOR).color())
+                    && table.preview() == null,
                     "table consumes exact original recipe once and produces colored amulet");
             fill(table, rules.createCreator("amulet"));
             ItemStack bullet = DanmakuModule.service().rules().create("amulet", "red");
             var p = DanmakuModule.service().rules().properties(bullet).withDamage(4).withSpeed(1.25f, 1);
             bullet = DanmakuModule.service().rules().configure(bullet, p, DanmakuMath.Config.EMPTY);
-            strength.offer(0, bullet); strength.offer(1, rules.createTemplate("fan"));
+            strength.offer(0, bullet); strength.offer(1, rules.createTemplate("weave_shot"));
         } else {
             check.accept(table.preview() != null && table.item(2).getAmount() == 28 && table.item(3).getAmount() == 28,
                     "table exact ingredient quantities survive restart");
@@ -192,7 +199,7 @@ final class ExtensionSmokeChecks {
             var upgraded = strength.craft();
             var p = DanmakuModule.service().rules().properties(upgraded.output());
             check.accept(upgraded.status() == DanmakuTableController.Status.SUCCESS && p.damage() == 4 && p.actualSpeed() == 1.25f
-                            && p.templateId().equals("reverie_dreams:fan") && strength.preview() == null,
+                            && p.templateId().equals("reverie_dreams:weave_shot") && strength.preview() == null,
                     "strength table preserves bullet stats while consuming only one template through restart");
             for (Block block : List.of(tableBlock, strengthBlock)) {
                 CraftEngineBlocks.remove(block, null, false, false, true); block.getRelative(0, -1, 0).setType(Material.AIR, false);
@@ -217,7 +224,7 @@ final class ExtensionSmokeChecks {
             if (plan == null || !id.equals(plan.recipeId()) || plan.output() == null) throw new AssertionError("Missing table output " + id);
             var output = plan.output();
             var actual = combat.type(output);
-            if (!type.equals(actual.id().replace(":", ":danmaku/"))
+            if (!type.equals(id(output)) || !type.equals(actual.id().replace(":", ":danmaku/"))
                     || output.getDataOrDefault(DataComponentTypes.MAX_DAMAGE, 0) != actual.durability()
                     || output.getData(DataComponentTypes.DYED_COLOR).color().asRGB() != components.get("minecraft:dyed_color").getAsInt()
                     || output.getAmount() != result.get("count").getAsInt()
@@ -234,7 +241,7 @@ final class ExtensionSmokeChecks {
         int max = base.getData(DataComponentTypes.MAX_DAMAGE);
         base.setData(DataComponentTypes.DAMAGE, max - 1);
         check.accept(max == 560 && combat.afterWear(base, 1) == null, "ordinary leaf breaks on last use");
-        var changed = combat.properties(base).withDamage(4).withTemplate("reverie_dreams:fan");
+        var changed = combat.properties(base).withDamage(4).withTemplate("reverie_dreams:ramp_shot");
         var empty = combat.afterWear(combat.configure(base, changed, DanmakuMath.Config.EMPTY), 1);
         empty = ItemStack.deserializeBytes(empty.serializeAsBytes());
         check.accept(combat.depleted(empty, combat.properties(empty)), "upgraded leaf remains depleted after serialization");
@@ -260,20 +267,128 @@ final class ExtensionSmokeChecks {
         check.accept(strength.preview() == null && strength.take(1, 1) != null, "full ammunition rejects extra refill");
         strength.offer(1, item("reverie_dreams:danmaku_core"));
         var reset = strength.craft().output();
-        check.accept(combat.properties(reset).damage() == 1.75f && combat.properties(reset).templateId().equals("reverie_dreams:fan"),
+        check.accept(combat.properties(reset).damage() == 1.75f && combat.properties(reset).templateId().equals("reverie_dreams:ramp_shot"),
                 "reset preserves the template and restores base damage");
         strength.offer(0, reset);
         strength.offer(1, new ItemStack(Material.MILK_BUCKET));
-        var cleared = strength.craft().output();
+        var result = strength.craft();
+        var cleared = result.output();
         check.accept(combat.properties(cleared).equals(combat.defaults(combat.type(cleared)))
-                && strength.take(1, 1).getType() == Material.BUCKET && strength.take(1, 1) == null,
-                "milk clears the template and returns one bucket");
+                && result.returns().size() == 2 && result.returns().get(1).getType() == Material.BUCKET
+                && "reverie_dreams:ramp_shot".equals(DanmakuCraftingRules.templateId(result.returns().getFirst()))
+                && strength.item(1) == null && strength.preview() == null,
+                "milk clears the template and returns the template and exactly one bucket");
+    }
+
+    private static void verifyRanks(BiConsumer<Boolean, String> check, DanmakuTableController strength) {
+        var combat = DanmakuModule.service().rules();
+        var ammo = combat.create("leaf", "green");
+        var base = combat.properties(ammo);
+        for (var stat : DanmakuUpgrades.Stat.values()) {
+            var first = stat.cost(1);
+            var material = first.id().startsWith("minecraft:") ? new ItemStack(Material.matchMaterial(first.id())) : item(first.id());
+            strength.offer(0, ammo);
+            strength.offer(1, material.asQuantity(3));
+            check.accept(strength.preview() == null && strength.craft().status() == DanmakuTableController.Status.NO_RECIPE
+                    && strength.item(1).getAmount() == 3, "short upgrade material rejected without charge " + stat);
+            strength.offer(1, material.asQuantity(2));
+            var firstUpgrade = strength.craft().output();
+            check.accept(combat.upgrades(firstUpgrade).rank(stat) == 1 && strength.take(1, 64).getAmount() == 1,
+                    "upgrade consumes exactly four starters " + stat);
+            int durability = firstUpgrade.getData(DataComponentTypes.MAX_DAMAGE);
+            check.accept(combat.afterWear(firstUpgrade, durability) != null, "last shot preserves every upgrade path " + stat);
+            strength.offer(0, firstUpgrade);
+            strength.offer(1, item(stat.orb));
+            var plan = strength.preview();
+            check.accept(plan.levels() == 2 && !plan.canAfford(1, false) && plan.canAfford(0, true),
+                    "orb rank costs target level " + stat);
+            ammo = ItemStack.deserializeBytes(strength.craft().output().serializeAsBytes());
+        }
+        var ranks = combat.upgrades(ammo);
+        check.accept(ranks.equals(new DanmakuUpgrades(2, 2, 2, 2, 2)) && combat.properties(ammo).count() == 3
+                && Math.abs(combat.properties(ammo).damage() - base.damage() * 1.4 * 1.6 / 3) < .0001
+                && combat.properties(ammo).actualSpeed() == base.actualSpeed() + .5f, "ten upgrade ranks survive CE serialization");
+        strength.offer(0, ammo);
+        strength.offer(1, item("reverie_dreams:red_orb").asQuantity(2));
+        check.accept(strength.preview() == null && strength.take(1, 64).getAmount() == 2, "full ledger rejects next orb tier");
+        strength.offer(1, item("reverie_dreams:danmaku_core"));
+        var dest = Bukkit.createInventory(null, 9);
+        for (int i = 0; i < 7; i++) dest.setItem(i, new ItemStack(Material.STONE, 64));
+        check.accept(strength.craftTo(dest).status() == DanmakuTableController.Status.INVENTORY_FULL
+                && dest.getItem(7) == null && dest.getItem(8) == null && strength.item(0).equals(ammo)
+                && strength.item(1) != null, "insufficient refund space rejects all outputs and all debits");
+        dest.setItem(6, item("reverie_dreams:green_orb"));
+        check.accept(strength.craftTo(dest).status() == DanmakuTableController.Status.SUCCESS
+                && dest.getItem(6).getAmount() == 2 && combat.properties(dest.getItem(7)).equals(base)
+                && combat.upgrades(dest.getItem(7)).equals(DanmakuUpgrades.NONE)
+                && id(dest.getItem(8)).equals("reverie_dreams:yellow_orb") && dest.getItem(8).getAmount() == 1
+                && strength.craftTo(dest).status() == DanmakuTableController.Status.NO_RECIPE,
+                "orb reset carries odd halves by colour, merges and pays exactly once");
+        var unranked = combat.configure(ammo, base.withDamage(8), DanmakuMath.Config.EMPTY);
+        combat.setUpgrades(unranked, DanmakuUpgrades.NONE);
+        strength.offer(0, unranked);
+        strength.offer(1, item("reverie_dreams:danmaku_core"));
+        check.accept(strength.craft().returns().isEmpty(), "unranked damage cannot be converted into orbs");
+    }
+
+    private static void verifyTemplates(BiConsumer<Boolean, String> check, DanmakuTableController strength) {
+        var service = DanmakuCraftingModule.service();
+        var rules = DanmakuCraftingModule.rules();
+        var combat = DanmakuModule.service().rules();
+        var ammo = combat.create("amulet", "red");
+        ItemStack installed = null;
+        for (var type : PlayerTrajectoryType.values()) {
+            var template = rules.createTemplate(type.id());
+            template.editPersistentDataContainer(data -> data.set(SENTINEL, PersistentDataType.STRING, type.name()));
+            strength.offer(0, ammo);
+            strength.offer(1, template);
+            var result = strength.craft();
+            check.accept(result.status() == DanmakuTableController.Status.SUCCESS
+                    && result.returns().equals(installed == null ? List.of() : List.of(installed))
+                    && combat.properties(result.output()).templateId().equals(type.id()), "template swap returns full original " + type);
+            installed = template;
+            ammo = ItemStack.deserializeBytes(result.output().serializeAsBytes());
+            strength.offer(0, ammo);
+            strength.offer(1, rules.createTemplate(type.id()));
+            check.accept(strength.preview() == null && strength.take(1, 1) != null && strength.take(0, 1).equals(ammo),
+                    "same trajectory and config never charge twice " + type);
+        }
+        strength.offer(0, ammo);
+        strength.offer(1, new ItemStack(Material.MILK_BUCKET));
+        var cleared = strength.craft();
+        check.accept(cleared.returns().equals(List.of(installed, new ItemStack(Material.BUCKET)))
+                && strength.preview() == null, "milk refunds template metadata and one bucket");
+        var hit = new Random() { @Override public float nextFloat() { return .299f; } };
+        var miss = new Random() { @Override public float nextFloat() { return .30f; } };
+        for (String name : List.of("abandoned_mineshaft", "shipwreck_treasure", "end_city_treasure",
+                "trial_chambers/supply", "pillager_outpost")) {
+            String chest = "minecraft:chests/" + name;
+            var drop = service.templateLoot(chest, hit);
+            check.accept(drop.size() == 1 && PlayerTrajectoryType.forChest(chest).id().equals(DanmakuCraftingRules.templateId(drop.getFirst()))
+                    && service.templateLoot(chest, miss).isEmpty(), "trajectory chest has exact 30 percent boundary " + chest);
+        }
+        check.accept(service.templateLoot("minecraft:chests/village/village_weaponsmith", hit).isEmpty(),
+                "removed template chest does not drop a legacy pattern");
     }
 
     private static void fill(DanmakuTableController table, ItemStack creator) {
         ItemStack[] inputs = {new ItemStack(Material.RED_DYE, 4), item("reverie_dreams:danmaku_core"), item("reverie_dreams:power"), item("reverie_dreams:point"), creator};
         inputs[1].setAmount(4); inputs[2].setAmount(28); inputs[3].setAmount(28);
         for (int i = 0; i < inputs.length; i++) if (table.offer(i, inputs[i]) != null) throw new AssertionError("Table rejected source slot " + i);
+    }
+
+    /** Stop the real hoppers after a known extraction window. Player probes can run for longer than a full stack drain. */
+    static void lockStorageHoppers(BiConsumer<Boolean, String> check, World world) {
+        for (int x : List.of(6, 10)) {
+            var hopper = world.getBlockAt(x, 169, 4);
+            var lock = hopper.getRelative(0, 0, 1);
+            check.accept(lock.getType().isAir(), "Unoccupied storage test lock " + x);
+            lock.setType(Material.REDSTONE_BLOCK);
+            var pulled = ((Hopper) hopper.getState()).getInventory().getItem(0);
+            check.accept(hopper.getBlockData() instanceof org.bukkit.block.data.type.Hopper data && !data.isEnabled()
+                    && id(pulled).equals("reverie_dreams:gold_coin") && pulled.getAmount() > 0 && pulled.getAmount() < 96,
+                    "Locked hopper after partial coin extraction at " + x + ", amount=" + (pulled == null ? 0 : pulled.getAmount()));
+        }
     }
 
     private static void verifyStorage(BiConsumer<Boolean, String> check, World world, boolean restart) {
@@ -303,9 +418,14 @@ final class ExtensionSmokeChecks {
                     coins += stack.getAmount(); extracted += stack.getAmount();
                     check.accept("stored".equals(stack.getPersistentDataContainer().get(SENTINEL, PersistentDataType.STRING)), "hopper coin metadata survived: " + path);
                 }
-                check.accept(coins == 96 && extracted > 0 && inventory.getItem(26).getType() == Material.DIAMOND && inventory.getItem(26).getAmount() == 7,
-                        "native box and real hopper conserve all coins and last slot through restart: " + path);
+                var last = inventory.getItem(26);
+                check.accept(coins == 96 && extracted > 0 && extracted < 96 && last != null
+                                && last.getType() == Material.DIAMOND && last.getAmount() == 7
+                                && hopper.getBlockData() instanceof org.bukkit.block.data.type.Hopper data && !data.isEnabled(),
+                        "native box and real hopper conserve all coins and last slot through restart: " + path
+                                + ", coins=" + coins + ", extracted=" + extracted + ", slot 26=" + last);
                 hopper.getInventory().clear(); block.getRelative(0, -1, 0).setType(Material.AIR, false);
+                block.getRelative(0, -1, 1).setType(Material.AIR);
                 inventory.clear(); CraftEngineBlocks.remove(block, null, false, false, true);
             }
         }

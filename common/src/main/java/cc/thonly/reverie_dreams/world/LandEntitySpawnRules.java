@@ -2,7 +2,7 @@ package cc.thonly.reverie_dreams.world;
 
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.entity.Ghost;
+// import cc.thonly.reverie_dreams.entity.Ghost;
 import cc.thonly.reverie_dreams.entity.ForestYoukai;
 import cc.thonly.reverie_dreams.entity.Tengu;
 import cc.thonly.reverie_dreams.entity.WildPig;
@@ -111,16 +111,16 @@ public final class LandEntitySpawnRules {
                 && random.nextFloat() < .6F;
     }
 
-    public static boolean ghost(EntityType<Ghost> type, ServerLevelAccessor level,
-                                EntitySpawnReason reason, BlockPos pos, RandomSource random) {
-        if (!isNatural(reason)) {
-            return Mob.checkMobSpawnRules(type, level, reason, pos, random);
-        }
-        return level.getLevel().getGameRules().get(RDBuiltInGameRules.DO_GHOST.value())
-                && allows(type, level, pos)
-                && SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, type)
-                && Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
-    }
+    // public static boolean ghost(EntityType<Ghost> type, ServerLevelAccessor level,
+                                // EntitySpawnReason reason, BlockPos pos, RandomSource random) {
+        // if (!isNatural(reason)) {
+            // return Mob.checkMobSpawnRules(type, level, reason, pos, random);
+        // }
+        // return level.getLevel().getGameRules().get(RDBuiltInGameRules.DO_GHOST.value())
+                // && allows(type, level, pos)
+                // && SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, type)
+                // && Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
+    // }
 
     public static boolean allows(EntityType<?> type, ServerLevelAccessor level, BlockPos pos) {
         return EntityBiomeSpawns.RULES.stream().filter(rule -> rule.entity().get() == type)

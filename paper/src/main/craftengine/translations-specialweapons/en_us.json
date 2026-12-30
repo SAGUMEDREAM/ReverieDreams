@@ -1,7 +1,6 @@
 {
-  "item.reverie_dreams.weapon_of_the_moon": "Weapon of the Moon",
-  "item.reverie_dreams.magazine": "Magazine",
   "item.reverie_dreams.trumpet_gun": "Trumpet Gun",
+  "item.reverie_dreams.trumpet_gun.burst": "Right-click for a three-shot burst. Each shot costs 1 Power. Only the first successful shot costs durability.",
   "item.reverie_dreams.sunflower": "Power of Nature",
   "item.tooltip.magazine.rounds": "§fRounds: %s/%s",
   "item.tooltip.magazine.loaded": "§fLoaded: %s/%s",

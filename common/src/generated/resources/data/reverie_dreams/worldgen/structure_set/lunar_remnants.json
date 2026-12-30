@@ -1,0 +1,22 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 34192774,
+    "separation": 5,
+    "spacing": 13
+  },
+  "structures": [
+    {
+      "structure": "reverie_dreams:copper_tree",
+      "weight": 1
+    },
+    {
+      "structure": "reverie_dreams:moonstone_well",
+      "weight": 1
+    },
+    {
+      "structure": "reverie_dreams:lunar_debris",
+      "weight": 1
+    }
+  ]
+}

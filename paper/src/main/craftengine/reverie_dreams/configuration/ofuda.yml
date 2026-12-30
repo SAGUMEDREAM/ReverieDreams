@@ -1,0 +1,471 @@
+items:
+  reverie_dreams:ward_ofuda:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.ward_ofuda>
+      lore:
+      - <!i><gray><lang:tooltip.reverie_dreams.ward_ofuda.0>
+      - <!i><gray><lang:tooltip.reverie_dreams.ward_ofuda.1>
+      - <!i><gray><lang:tooltip.reverie_dreams.ward_ofuda.2>
+      components:
+        minecraft:max_stack_size: 16
+    model: reverie_dreams:item/ward_ofuda
+    behavior:
+      type: reverie_dreams:ofuda_block_item
+  reverie_dreams:alarm_ofuda:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.alarm_ofuda>
+      lore:
+      - <!i><gray><lang:tooltip.reverie_dreams.alarm_ofuda.0>
+      - <!i><gray><lang:tooltip.reverie_dreams.alarm_ofuda.1>
+      - <!i><gray><lang:tooltip.reverie_dreams.alarm_ofuda.2>
+      components:
+        minecraft:max_stack_size: 16
+    model: reverie_dreams:item/alarm_ofuda
+    behavior:
+      type: reverie_dreams:ofuda_block_item
+  reverie_dreams:guidance_ofuda:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.guidance_ofuda>
+      lore:
+      - <!i><gray><lang:tooltip.reverie_dreams.guidance_ofuda.0>
+      - <!i><gray><lang:tooltip.reverie_dreams.guidance_ofuda.1>
+      - <!i><gray><lang:tooltip.reverie_dreams.guidance_ofuda.2>
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:use_cooldown:
+          seconds: 1
+          cooldown_group: reverie_dreams:guidance_ofuda
+    model: reverie_dreams:item/guidance_ofuda
+    behavior:
+      type: reverie_dreams:ofuda_block_item
+  reverie_dreams:sealing_ofuda:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.sealing_ofuda>
+      lore:
+      - <!i><gray><lang:tooltip.reverie_dreams.sealing_ofuda.0>
+      - <!i><gray><lang:tooltip.reverie_dreams.sealing_ofuda.1>
+      - <!i><gray><lang:tooltip.reverie_dreams.sealing_ofuda.2>
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:use_cooldown:
+          seconds: 2
+          cooldown_group: reverie_dreams:sealing_ofuda
+    model: reverie_dreams:item/sealing_ofuda
+    behavior:
+      type: reverie_dreams:ofuda_item
+  reverie_dreams:purifying_ofuda:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.purifying_ofuda>
+      lore:
+      - <!i><gray><lang:tooltip.reverie_dreams.purifying_ofuda.0>
+      - <!i><gray><lang:tooltip.reverie_dreams.purifying_ofuda.1>
+      - <!i><gray><lang:tooltip.reverie_dreams.purifying_ofuda.2>
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:use_cooldown:
+          seconds: 2
+          cooldown_group: reverie_dreams:purifying_ofuda
+    model: reverie_dreams:item/purifying_ofuda
+    behavior:
+      type: reverie_dreams:ofuda_item
+  reverie_dreams:revealing_ofuda:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.revealing_ofuda>
+      lore:
+      - <!i><gray><lang:tooltip.reverie_dreams.revealing_ofuda.0>
+      - <!i><gray><lang:tooltip.reverie_dreams.revealing_ofuda.1>
+      - <!i><gray><lang:tooltip.reverie_dreams.revealing_ofuda.2>
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:use_cooldown:
+          seconds: 5
+          cooldown_group: reverie_dreams:revealing_ofuda
+    model: reverie_dreams:item/revealing_ofuda
+    behavior:
+      type: reverie_dreams:ofuda_item
+  reverie_dreams:boundary_ofuda:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.boundary_ofuda>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.boundary_ofuda.description.0>
+      - <!i><gray><lang:item.reverie_dreams.boundary_ofuda.description.1>
+      - <!i><gray><lang:item.reverie_dreams.boundary_ofuda.description.2>
+      components:
+        minecraft:max_stack_size: 16
+    model: reverie_dreams:item/boundary_ofuda
+    behavior:
+      type: reverie_dreams:ofuda_item
+  reverie_dreams:exorcism_paper:
+    material: paper
+    data:
+      item_name: <!i><lang:item.reverie_dreams.exorcism_paper>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.exorcism_paper.description>
+      - <!i><gray><lang:item.reverie_dreams.exorcism_paper.description.1>
+      - <!i><gray><lang:item.reverie_dreams.exorcism_paper.description.2>
+      components:
+        minecraft:max_stack_size: 64
+        minecraft:use_cooldown:
+          seconds: 1.5
+          cooldown_group: reverie_dreams:exorcism_paper
+    model: reverie_dreams:item/exorcism_paper
+    behavior:
+      type: reverie_dreams:ofuda_item
+  reverie_dreams:boundary_statue:
+    material: paper
+    data:
+      item_name: <!i><lang:block.reverie_dreams.boundary_statue>
+    model: reverie_dreams:item/boundary_statue
+    behavior:
+      type: block_item
+      block: reverie_dreams:boundary_statue
+blocks:
+  reverie_dreams:ward_ofuda:
+    settings:
+      item: reverie_dreams:ward_ofuda
+      hardness: 0
+      resistance: 0
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      is_view_blocking: false
+      push_reaction: destroy
+      light_block: 0
+      sounds:
+        break: minecraft:block.grass.break
+        fall: minecraft:block.grass.fall
+        hit: minecraft:block.grass.hit
+        place: minecraft:block.grass.place
+        step: minecraft:block.grass.step
+    behavior:
+      type: reverie_dreams:placed_ofuda
+    state:
+      properties:
+        facing:
+          type: direction
+          default: up
+        powered:
+          type: boolean
+          default: false
+      appearances:
+        up:
+          auto_state: tripwire
+          model:
+            path: reverie_dreams:block/ward_ofuda
+        down:
+          auto_state: higher_tripwire
+          model:
+            path: reverie_dreams:block/ward_ofuda
+            x: 180
+        north:
+          auto_state: tripwire
+          model:
+            path: reverie_dreams:block/ward_ofuda
+            x: 90
+        south:
+          auto_state: tripwire
+          model:
+            path: reverie_dreams:block/ward_ofuda
+            x: 90
+            y: 180
+        west:
+          auto_state: higher_tripwire
+          model:
+            path: reverie_dreams:block/ward_ofuda
+            x: 90
+            y: 270
+        east:
+          auto_state: higher_tripwire
+          model:
+            path: reverie_dreams:block/ward_ofuda
+            x: 90
+            y: 90
+      variants:
+        facing=up,powered=false:
+          appearance: up
+        facing=up,powered=true:
+          appearance: up
+        facing=down,powered=false:
+          appearance: down
+        facing=down,powered=true:
+          appearance: down
+        facing=north,powered=false:
+          appearance: north
+        facing=north,powered=true:
+          appearance: north
+        facing=south,powered=false:
+          appearance: south
+        facing=south,powered=true:
+          appearance: south
+        facing=west,powered=false:
+          appearance: west
+        facing=west,powered=true:
+          appearance: west
+        facing=east,powered=false:
+          appearance: east
+        facing=east,powered=true:
+          appearance: east
+  reverie_dreams:alarm_ofuda:
+    settings:
+      item: reverie_dreams:alarm_ofuda
+      hardness: 0
+      resistance: 0
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      is_view_blocking: false
+      push_reaction: destroy
+      light_block: 0
+      sounds:
+        break: minecraft:block.grass.break
+        fall: minecraft:block.grass.fall
+        hit: minecraft:block.grass.hit
+        place: minecraft:block.grass.place
+        step: minecraft:block.grass.step
+    behavior:
+      type: reverie_dreams:placed_ofuda
+    state:
+      properties:
+        facing:
+          type: direction
+          default: up
+        powered:
+          type: boolean
+          default: false
+      appearances:
+        up:
+          auto_state: tripwire
+          model:
+            path: reverie_dreams:block/alarm_ofuda
+        down:
+          auto_state: higher_tripwire
+          model:
+            path: reverie_dreams:block/alarm_ofuda
+            x: 180
+        north:
+          auto_state: tripwire
+          model:
+            path: reverie_dreams:block/alarm_ofuda
+            x: 90
+        south:
+          auto_state: tripwire
+          model:
+            path: reverie_dreams:block/alarm_ofuda
+            x: 90
+            y: 180
+        west:
+          auto_state: higher_tripwire
+          model:
+            path: reverie_dreams:block/alarm_ofuda
+            x: 90
+            y: 270
+        east:
+          auto_state: higher_tripwire
+          model:
+            path: reverie_dreams:block/alarm_ofuda
+            x: 90
+            y: 90
+      variants:
+        facing=up,powered=false:
+          appearance: up
+        facing=up,powered=true:
+          appearance: up
+        facing=down,powered=false:
+          appearance: down
+        facing=down,powered=true:
+          appearance: down
+        facing=north,powered=false:
+          appearance: north
+        facing=north,powered=true:
+          appearance: north
+        facing=south,powered=false:
+          appearance: south
+        facing=south,powered=true:
+          appearance: south
+        facing=west,powered=false:
+          appearance: west
+        facing=west,powered=true:
+          appearance: west
+        facing=east,powered=false:
+          appearance: east
+        facing=east,powered=true:
+          appearance: east
+  reverie_dreams:guidance_ofuda:
+    settings:
+      item: reverie_dreams:guidance_ofuda
+      hardness: 0
+      resistance: 0
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      is_view_blocking: false
+      push_reaction: destroy
+      light_block: 0
+      sounds:
+        break: minecraft:block.grass.break
+        fall: minecraft:block.grass.fall
+        hit: minecraft:block.grass.hit
+        place: minecraft:block.grass.place
+        step: minecraft:block.grass.step
+    behavior:
+      type: reverie_dreams:placed_ofuda
+    state:
+      properties:
+        facing:
+          type: direction
+          default: up
+        powered:
+          type: boolean
+          default: false
+      appearances:
+        up:
+          auto_state: tripwire
+          model:
+            path: reverie_dreams:block/guidance_ofuda
+        down:
+          auto_state: higher_tripwire
+          model:
+            path: reverie_dreams:block/guidance_ofuda
+            x: 180
+        north:
+          auto_state: tripwire
+          model:
+            path: reverie_dreams:block/guidance_ofuda
+            x: 90
+        south:
+          auto_state: tripwire
+          model:
+            path: reverie_dreams:block/guidance_ofuda
+            x: 90
+            y: 180
+        west:
+          auto_state: higher_tripwire
+          model:
+            path: reverie_dreams:block/guidance_ofuda
+            x: 90
+            y: 270
+        east:
+          auto_state: higher_tripwire
+          model:
+            path: reverie_dreams:block/guidance_ofuda
+            x: 90
+            y: 90
+      variants:
+        facing=up,powered=false:
+          appearance: up
+        facing=up,powered=true:
+          appearance: up
+        facing=down,powered=false:
+          appearance: down
+        facing=down,powered=true:
+          appearance: down
+        facing=north,powered=false:
+          appearance: north
+        facing=north,powered=true:
+          appearance: north
+        facing=south,powered=false:
+          appearance: south
+        facing=south,powered=true:
+          appearance: south
+        facing=west,powered=false:
+          appearance: west
+        facing=west,powered=true:
+          appearance: west
+        facing=east,powered=false:
+          appearance: east
+        facing=east,powered=true:
+          appearance: east
+  reverie_dreams:boundary_statue:
+    settings:
+      item: reverie_dreams:boundary_statue
+      hardness: 1.5
+      resistance: 6.0
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      push_reaction: block
+      sounds:
+        break: minecraft:block.stone.break
+        fall: minecraft:block.stone.fall
+        hit: minecraft:block.stone.hit
+        place: minecraft:block.stone.place
+        step: minecraft:block.stone.step
+    behavior:
+      type: reverie_dreams:boundary_statue
+    state:
+      properties:
+        facing:
+          type: horizontal_direction
+          default: north
+        lit:
+          type: boolean
+          default: false
+      appearances:
+        east:
+          auto_state: solid
+          model:
+            path: reverie_dreams:block/boundary_statue
+            y: 90
+        north:
+          auto_state: solid
+          model:
+            path: reverie_dreams:block/boundary_statue
+            y: 0
+        south:
+          auto_state: solid
+          model:
+            path: reverie_dreams:block/boundary_statue
+            y: 180
+        west:
+          auto_state: solid
+          model:
+            path: reverie_dreams:block/boundary_statue
+            y: 270
+      variants:
+        facing=east,lit=false:
+          appearance: east
+          settings:
+            luminance: 0
+        facing=east,lit=true:
+          appearance: east
+          settings:
+            luminance: 6
+        facing=north,lit=false:
+          appearance: north
+          settings:
+            luminance: 0
+        facing=north,lit=true:
+          appearance: north
+          settings:
+            luminance: 6
+        facing=south,lit=false:
+          appearance: south
+          settings:
+            luminance: 0
+        facing=south,lit=true:
+          appearance: south
+          settings:
+            luminance: 6
+        facing=west,lit=false:
+          appearance: west
+          settings:
+            luminance: 0
+        facing=west,lit=true:
+          appearance: west
+          settings:
+            luminance: 6
+    loot:
+      pools:
+      - rolls: 1
+        entries:
+        - type: item
+          item: reverie_dreams:boundary_statue
+        conditions:
+        - type: survives_explosion

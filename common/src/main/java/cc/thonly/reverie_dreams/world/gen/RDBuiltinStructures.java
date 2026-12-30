@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.world.gen;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.world.moon.field.LunarSite;
+import cc.thonly.reverie_dreams.world.moon.field.LunarFieldStructure;
 import cc.thonly.reverie_dreams.world.moon.MoonBiomes;
 import cc.thonly.reverie_dreams.api.registry.tag.ConventionalBiomeTags;
 import net.minecraft.core.Holder;
@@ -113,30 +115,11 @@ public class RDBuiltinStructures {
                 SMALL_SHRINE,
                 new JigsawStructure(forest.build(), structurePoolLookup.getOrThrow(RDBuiltinTemplatePools.SMALL_SHRINE), 1, ConstantHeight.of(VerticalAnchor.absolute(0)), false, Heightmap.Types.WORLD_SURFACE_WG)
         );
-        context.register(
-                COPPER_TREE,
-                new JigsawStructure(theMoon.build(), structurePoolLookup.getOrThrow(RDBuiltinTemplatePools.COPPER_TREE), 1, ConstantHeight.of(VerticalAnchor.absolute(0)), false, Heightmap.Types.WORLD_SURFACE_WG)
-        );
-        context.register(
-                MOON_EMPTY_BUILDING,
-                new JigsawStructure(theMoon.build(), structurePoolLookup.getOrThrow(RDBuiltinTemplatePools.MOON_EMPTY_BUILDING), 1, ConstantHeight.of(VerticalAnchor.absolute(0)), false, Heightmap.Types.WORLD_SURFACE_WG)
-        );
-        context.register(
-                MOON_INSTITUTE,
-                new JigsawStructure(theMoon.build(), structurePoolLookup.getOrThrow(RDBuiltinTemplatePools.MOON_INSTITUTE), 1, ConstantHeight.of(VerticalAnchor.absolute(0)), false, Heightmap.Types.WORLD_SURFACE_WG)
-        );
-        context.register(
-                PATIO,
-                new JigsawStructure(theMoon.build(), structurePoolLookup.getOrThrow(RDBuiltinTemplatePools.PATIO), 1, ConstantHeight.of(VerticalAnchor.absolute(0)), false, Heightmap.Types.WORLD_SURFACE_WG)
-        );
-        context.register(
-                QUARANTINE_POOL,
-                new JigsawStructure(theMoon.build(), structurePoolLookup.getOrThrow(RDBuiltinTemplatePools.QUARANTINE_POOL), 1, ConstantHeight.of(VerticalAnchor.absolute(0)), false, Heightmap.Types.WORLD_SURFACE_WG)
-        );
-        context.register(
-                SIGNAL_TOWER,
-                new JigsawStructure(theMoon.build(), structurePoolLookup.getOrThrow(RDBuiltinTemplatePools.SIGNAL_TOWER), 1, ConstantHeight.of(VerticalAnchor.absolute(0)), false, Heightmap.Types.WORLD_SURFACE_WG)
-        );
+        for (var site : LunarSite.values()) {
+            var settings = new Structure.StructureSettings.Builder(site.biomes(biomeLookup))
+                    .generationStep(GenerationStep.Decoration.SURFACE_STRUCTURES).build();
+            context.register(site.key, new LunarFieldStructure(settings, site, structurePoolLookup.getOrThrow(site.pool)));
+        }
         context.register(
                 ABANDONED_SMALL_SPACESHIP,
                 new JigsawStructure(overworld.build(), structurePoolLookup.getOrThrow(RDBuiltinTemplatePools.ABANDONED_SMALL_SPACESHIP), 1, ConstantHeight.of(VerticalAnchor.absolute(0)), false, Heightmap.Types.WORLD_SURFACE_WG)

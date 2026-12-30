@@ -1,6 +1,12 @@
 package cc.thonly.reverie_dreams.paper.food;
 
+import cc.thonly.reverie_dreams.paper.util.Ids;
 import com.google.gson.JsonParser;
+import net.kyori.adventure.text.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import org.bukkit.craftbukkit.entity.CraftLivingEntity;
+import org.bukkit.craftbukkit.potion.CraftPotionEffectType;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
@@ -37,13 +43,18 @@ public final class FoodConsumptionModule implements Listener {
     public static final NamespacedKey FOOD_OVERRIDE = new NamespacedKey("reverie_dreams", "food_properties");
     public static final NamespacedKey DRINK_OVERRIDE = new NamespacedKey("reverie_dreams", "beverage_properties");
     private static final NamespacedKey ALCOHOL_PROTECTION = new NamespacedKey("reverie_dreams", "anti_alcohol_ticks");
+    private static final NamespacedKey TIPSY_LEVEL = Ids.namespacedKey("tipsy_level");
+    private static final NamespacedKey TIPSY_TICKS = Ids.namespacedKey("tipsy_ticks");
     private final JavaPlugin plugin;
     private final FoodRules rules;
-    private final Map<UUID, Integer> protection = new HashMap<>();
+    private final KanjuProtection kanju;
+    private final HerbalTreatment herbs = new HerbalTreatment();
+    private final Map<UUID, AlcoholState> alcohol = new HashMap<>();
     private BukkitTask ticker;
 
     public FoodConsumptionModule(JavaPlugin plugin) {
         this.plugin = plugin;
+        this.kanju = new KanjuProtection(plugin);
         var resource = plugin.getResource("migration/food-domain.json");
         if (resource == null) throw new IllegalStateException("Missing food domain rules");
         try (var reader = new InputStreamReader(resource, StandardCharsets.UTF_8)) {
@@ -54,43 +65,43 @@ public final class FoodConsumptionModule implements Listener {
     }
 
     public void enable() {
+        kanju.enable();
+        herbs.enable(plugin);
         Bukkit.getPluginManager().registerEvents(this, plugin);
         for (var world : Bukkit.getWorlds()) for (LivingEntity entity : world.getLivingEntities()) restore(entity);
         ticker = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            var iterator = protection.entrySet().iterator();
+            kanju.tick();
+            herbs.tick();
+            var iterator = alcohol.entrySet().iterator();
             while (iterator.hasNext()) {
                 var entry = iterator.next();
                 var entity = Bukkit.getEntity(entry.getKey());
                 if (!(entity instanceof LivingEntity living) || !living.isValid()) {
                     iterator.remove();
-                } else if (Bukkit.getServer().getServerTickManager().isFrozen(living)) {
-                    // Source anti-alcohol is an entity-ticked MobEffect. Paper includes player/passenger and tick-step exceptions.
                     continue;
-                } else if (entry.getValue() <= 1) {
-                    living.getPersistentDataContainer().remove(ALCOHOL_PROTECTION);
-                    iterator.remove();
-                } else {
-                    entry.setValue(entry.getValue() - 1);
-                    if (entry.getValue() % 20 == 0) persist(living, entry.getValue());
                 }
+                if (!living.isTicking() || Bukkit.getServer().getServerTickManager().isFrozen(living)) continue;
+                var next = entry.getValue().tick();
+                if (next.equals(AlcoholState.EMPTY)) iterator.remove();
+                else entry.setValue(next);
+                // Keep persisted clocks in sync, including the tick one of the statuses expires.
+                persist(living, next);
             }
         }, 1L, 1L);
     }
 
     public void disable() {
+        herbs.disable();
+        kanju.disable();
         if (ticker != null) ticker.cancel();
-        for (var entry : protection.entrySet()) {
-            var entity = Bukkit.getEntity(entry.getKey());
-            if (entity instanceof LivingEntity living) persist(living, entry.getValue());
-        }
-        protection.clear();
+        alcohol.clear();
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onConsume(PlayerItemConsumeEvent event) {
         ItemStack consumed = event.getItem().clone();
         UUID id = event.getPlayer().getUniqueId();
-        // The consume event precedes vanilla food/effects and milk's clear-effects.
+        // Let vanilla finish the base food components before applying property effects.
         Bukkit.getScheduler().runTask(plugin, () -> {
             Player player = Bukkit.getPlayer(id);
             if (player != null && player.isOnline() && !player.isDead()) apply(player, consumed);
@@ -99,48 +110,98 @@ public final class FoodConsumptionModule implements Listener {
 
     public FoodRules.Plan apply(LivingEntity entity, ItemStack consumed) {
         if (!Bukkit.isPrimaryThread()) throw new IllegalStateException("Food effects require the owning server thread");
-        if (!protection.containsKey(entity.getUniqueId())) restore(entity);
         var custom = CraftEngineItems.getCustomItemId(consumed);
         String id = custom == null ? consumed.getType().getKey().toString() : custom.asString();
-        FoodRules.Plan plan = rules.plan(id, override(consumed, FOOD_OVERRIDE), override(consumed, DRINK_OVERRIDE),
-                consumed.hasItemMeta() && consumed.getItemMeta().hasFood(), protectionTicks(entity) > 0,
+        if (custom == null && consumed.getType() == org.bukkit.Material.MILK_BUCKET) {
+            clearCustom(entity);
+            setAlcohol(entity, AlcoholState.EMPTY);
+        }
+        var before = alcoholState(entity);
+        var plan = rules.plan(id, override(consumed, FOOD_OVERRIDE), override(consumed, DRINK_OVERRIDE),
+                consumed.hasData(io.papermc.paper.datacomponent.DataComponentTypes.FOOD), before.protectionTicks() > 0,
                 ThreadLocalRandom.current());
-        if (entity instanceof Player player && plan.nutrition() > 0) {
-            player.setFoodLevel(Math.min(20, player.getFoodLevel() + plan.nutrition()));
-            player.setSaturation(Math.min(player.getFoodLevel(), player.getSaturation() + plan.saturation()));
-        }
-        for (FoodRules.Effect effect : plan.effects()) {
-            PotionEffectType type = PotionEffectType.getByKey(NamespacedKey.fromString(effect.id()));
+        var cup = plan.drink() ? new BeverageConsumeContext(before) : null;
+        for (var effect : plan.effects()) {
+            var type = PotionEffectType.getByKey(NamespacedKey.fromString(effect.id()));
             if (type == null) throw new IllegalStateException("Unknown source food effect: " + effect.id());
-            entity.addPotionEffect(new PotionEffect(type, effect.duration(), effect.amplifier(), false, true, true));
+            if (!effect.drink()) {
+                entity.addPotionEffect(new PotionEffect(type, effect.duration(), effect.amplifier(), false, true, true));
+                continue;
+            }
+            var instance = new MobEffectInstance(CraftPotionEffectType.bukkitToMinecraftHolder(type),
+                    effect.duration(), effect.amplifier());
+            if (effect.negative()) cup.addNegative(instance);
+            else cup.addPositive(instance);
         }
-        if (plan.clearFire()) entity.setFireTicks(0);
-        if (plan.fireTicks() > 0) entity.setFireTicks(Math.max(entity.getFireTicks(), plan.fireTicks()));
-        if (plan.alcoholProtectionTicks() > 0) {
-            protection.put(entity.getUniqueId(), Math.max(protectionTicks(entity), plan.alcoholProtectionTicks()));
-            persist(entity, protection.get(entity.getUniqueId()));
+        var user = ((CraftLivingEntity) entity).getHandle();
+        if (plan.clearFire()) user.clearFire();
+        if (plan.fireTicks() > 0) entity.setFireTicks(plan.fireTicks());
+        if (cup != null) {
+            cup.addTipsy(plan.tipsyLevels(), plan.tipsyBaseTicks());
+            BeverageSpecialEffects.apply(id, (ServerLevel) user.level(), user, cup);
+            cup.applyTo(user, () -> clearCustom(entity), next -> {
+                setAlcohol(entity, next);
+                if (entity instanceof Player player && !next.equals(before) && !next.equals(AlcoholState.EMPTY))
+                    feedback(player, next);
+            });
         }
         return plan;
     }
 
-    public int protectionTicks(LivingEntity entity) {
-        return protection.getOrDefault(entity.getUniqueId(), entity.getPersistentDataContainer().getOrDefault(ALCOHOL_PROTECTION, PersistentDataType.INTEGER, 0));
+    private void clearCustom(LivingEntity entity) {
+        entity.getPersistentDataContainer().remove(BeverageConsumeContext.DISORDER);
+        if (entity instanceof Player player) {
+            herbs.clear(player);
+            kanju.clear(player);
+        }
+    }
+
+    /** Unmodified clients have no registry entries for the Mod's custom effect icons. */
+    private static void feedback(Player player, AlcoholState state) {
+        var line = Component.text();
+        if (state.level() > 0) {
+            line.append(Component.translatable("effect.reverie_dreams.tipsy").fallback("Tipsy"))
+                    .append(Component.text(" " + List.of("", "I", "II", "III", "IV").get(state.level())))
+                    .append(Component.text("  " + clock(state.tipsyTicks())));
+        }
+        if (state.protectionTicks() > 0) {
+            if (state.level() > 0) line.append(Component.text("  ·  "));
+            line.append(Component.translatable("effect.reverie_dreams.anti_alcohol").fallback("Alcohol Resistance"))
+                    .append(Component.text("  " + clock(state.protectionTicks())));
+        }
+        player.sendActionBar(line.build());
+    }
+
+    private static String clock(int ticks) {
+        int seconds = (ticks + 19) / 20;
+        return seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
+    }
+
+    public int medicineTicks(Player player, HerbalMedicine kind) {
+        return HerbalTreatment.remaining(player, kind);
+    }
+
+    public int protectionTicks(LivingEntity entity) { return alcoholState(entity).protectionTicks(); }
+
+    public AlcoholState alcoholState(LivingEntity entity) {
+        var active = alcohol.get(entity.getUniqueId());
+        return active != null ? active : read(entity);
+    }
+
+    private void setAlcohol(LivingEntity entity, AlcoholState state) {
+        if (state.equals(AlcoholState.EMPTY)) alcohol.remove(entity.getUniqueId());
+        else alcohol.put(entity.getUniqueId(), state);
+        persist(entity, state);
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) { restore(event.getPlayer()); }
 
     @EventHandler
-    public void onQuit(PlayerQuitEvent event) {
-        Integer remaining = protection.remove(event.getPlayer().getUniqueId());
-        if (remaining != null) persist(event.getPlayer(), remaining);
-    }
+    public void onQuit(PlayerQuitEvent event) { alcohol.remove(event.getPlayer().getUniqueId()); }
 
-    @EventHandler
-    public void onDeath(EntityDeathEvent event) {
-        protection.remove(event.getEntity().getUniqueId());
-        event.getEntity().getPersistentDataContainer().remove(ALCOHOL_PROTECTION);
-    }
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDeath(EntityDeathEvent event) { setAlcohol(event.getEntity(), AlcoholState.EMPTY); }
 
     @EventHandler
     public void onLoad(EntitiesLoadEvent event) {
@@ -149,20 +210,32 @@ public final class FoodConsumptionModule implements Listener {
 
     @EventHandler
     public void onUnload(EntitiesUnloadEvent event) {
-        for (var entity : event.getEntities()) if (entity instanceof LivingEntity living) {
-            Integer remaining = protection.remove(living.getUniqueId());
-            if (remaining != null) persist(living, remaining);
-        }
+        for (var entity : event.getEntities()) alcohol.remove(entity.getUniqueId());
     }
 
     private void restore(LivingEntity entity) {
-        int remaining = entity.getPersistentDataContainer().getOrDefault(ALCOHOL_PROTECTION, PersistentDataType.INTEGER, 0);
-        if (remaining > 0) protection.put(entity.getUniqueId(), remaining);
+        var state = read(entity);
+        if (!state.equals(AlcoholState.EMPTY)) alcohol.put(entity.getUniqueId(), state);
     }
 
-    private static void persist(LivingEntity entity, int remaining) {
-        if (remaining > 0) entity.getPersistentDataContainer().set(ALCOHOL_PROTECTION, PersistentDataType.INTEGER, remaining);
-        else entity.getPersistentDataContainer().remove(ALCOHOL_PROTECTION);
+    private static AlcoholState read(LivingEntity entity) {
+        var pdc = entity.getPersistentDataContainer();
+        return new AlcoholState(pdc.getOrDefault(ALCOHOL_PROTECTION, PersistentDataType.INTEGER, 0),
+                pdc.getOrDefault(TIPSY_LEVEL, PersistentDataType.INTEGER, 0),
+                pdc.getOrDefault(TIPSY_TICKS, PersistentDataType.INTEGER, 0));
+    }
+
+    private static void persist(LivingEntity entity, AlcoholState state) {
+        var pdc = entity.getPersistentDataContainer();
+        if (state.protectionTicks() > 0) pdc.set(ALCOHOL_PROTECTION, PersistentDataType.INTEGER, state.protectionTicks());
+        else pdc.remove(ALCOHOL_PROTECTION);
+        if (state.tipsyTicks() > 0) {
+            pdc.set(TIPSY_LEVEL, PersistentDataType.INTEGER, state.level());
+            pdc.set(TIPSY_TICKS, PersistentDataType.INTEGER, state.tipsyTicks());
+        } else {
+            pdc.remove(TIPSY_LEVEL);
+            pdc.remove(TIPSY_TICKS);
+        }
     }
 
     private List<String> override(ItemStack item, NamespacedKey key) {

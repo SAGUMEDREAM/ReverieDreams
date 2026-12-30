@@ -95,9 +95,11 @@ public final class ResidentCharacters {
         if (!GensokyoWorlds.isGensokyo(level) || !(generator instanceof GensokyoChunkGenerator gensokyo)) return;
         var anchors = new HashMap<Identifier, GensokyoMapData.Anchor>();
         gensokyo.mapData().anchors().forEach(anchor -> anchors.put(anchor.id(), anchor));
+        MuenzukaVisits.update(level, anchors);
         for (var entry : characters.entrySet()) {
             var value = entry.getValue();
             if (!value.dimension().equals(RDBuiltinLevels.GENSOKYO)) continue;
+            if (ResidentStation.visiting(level, entry.getKey())) continue;
             var anchor = anchors.get(value.anchor());
             if (anchor == null || anchor.scale() != 1) continue;
             install(level, entry.getKey(), value, anchor.pos(), Mirror.valueOf(anchor.mirror()), Rotation.valueOf(anchor.rotation()));

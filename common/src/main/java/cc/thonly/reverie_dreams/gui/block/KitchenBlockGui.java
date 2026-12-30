@@ -137,6 +137,13 @@ public class KitchenBlockGui<R extends BaseRecipe> extends SimpleGui implements 
         }
         this.blockEntity.setOutput(new IngredientStack(output.copy()), recipe.getCostTime() * 20.0 + 20 * 0.25 * inputs.size());
         this.blockEntity.setQuestCooker(this.player.getUUID());
+        // A first dish can also satisfy a child criterion in the same interaction.
+        SimpleTriggerFactory.create(SimpleTriggerKeys.KITCHEN_COOKING).trigger(this.player);
+        if (output.is(RDCuisineItems.DARK_CUISINE.asItem())) {
+            SimpleTriggerFactory.create(SimpleTriggerKeys.KITCHEN_DARK_CUISINE).trigger(this.player);
+        } else if (FoodProperties.get(output).size() >= 5) {
+            SimpleTriggerFactory.create(SimpleTriggerKeys.KITCHEN_COOKING_AMOUNT_OF_5_TAG).trigger(this.player);
+        }
         Set<KitchenBlockGui<?>> session = KitchenwareBlockEntity.SESSIONS.computeIfAbsent(this.blockEntity.getUuid(), (map) -> new WeakHashSet<>());
         for (KitchenBlockGui<?> gui : session) {
             if (gui.isOpen()) {
@@ -234,15 +241,10 @@ public class KitchenBlockGui<R extends BaseRecipe> extends SimpleGui implements 
         ItemStack output = preview;
         for (CraftingConflict conflict : BuiltInRegistryProviders.CRAFTING_CONFLICT.values()) {
             if (conflict.test(preview)) {
-                SimpleTriggerFactory.create(SimpleTriggerKeys.KITCHEN_DARK_CUISINE).trigger(this.player);
                 output = RDCuisineItems.DARK_CUISINE.createStack();
                 break;
             }
         }
-        if (FoodProperties.get(preview).size() >= 5) {
-            SimpleTriggerFactory.create(SimpleTriggerKeys.KITCHEN_COOKING_AMOUNT_OF_5_TAG).trigger(this.player);
-        }
-        SimpleTriggerFactory.create(SimpleTriggerKeys.KITCHEN_COOKING).trigger(this.player);
         this.handleCrafting(output, inputs, recipe);
     }
 

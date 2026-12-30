@@ -17,7 +17,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.HashSet;
-import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -75,27 +74,39 @@ final class ExpansionSmokeChecks {
         var base = bullets.rules().create("amulet", "red");
         var projectile = bullets.rules().configure(base, bullets.rules().properties(base).withDamage(0), DanmakuMath.Config.EMPTY);
         UUID own = bullets.launch(actor, projectile, origin.clone().add(0, 1, 0), 0, 0).getFirst();
-        UUID hostile = bullets.launch(null, projectile, origin.clone().add(0, 2, 0), 0, 0).getFirst();
-        var targets = service.bombs().targets(actor);
-        check.accept(targets.size() == 2 && targets.stream().noneMatch(target -> original.contains(target.id()))
-                        && targets.stream().anyMatch(target -> target.id().equals(hostile) && target.hostileBullet())
-                        && targets.stream().anyMatch(target -> target.id().equals(own) && !target.hostileBullet()),
-                "Bomb excludes real ore markers and classifies friendly and hostile ordinary projectiles");
+        UUID orphan = bullets.launch(null, projectile, origin.clone().add(0, 2, 0), 0, 0).getFirst();
+        var opponent = world.spawn(origin.clone().add(2, 0, 1), Sheep.class, body -> {
+            body.setAI(false);
+            body.setGravity(false);
+        });
         double health = actor.getHealth();
-        var outcome = service.bombs().apply(actor, new Random(21));
-        check.accept(outcome.cancelledBullets() == 1 && outcome.otherEntities() == 1
-                        && outcome.pointItems() >= 2 && outcome.pointItems() <= 5 && actor.getHealth() == health
-                        && bullets.snapshots().stream().noneMatch(bullet -> bullet.id().equals(hostile))
-                        && bullets.cancel(own),
-                "Bomb cancels hostile bullet once, keeps own bullet, emits points and causes no damage");
+        check.accept(service.bombs().targets(actor).isEmpty() && service.bombs().apply(actor).pointItems() == 0,
+                "Bomb excludes own and unowned rounds, nearby entities, and ore markers");
+        var hostile = new HashSet<UUID>();
+        for (int i = 0; i < 51; i++)
+            hostile.addAll(bullets.launch(opponent, projectile, origin.clone().add(0, 3, 0), 0, 0));
+        var targets = service.bombs().targets(actor);
+        check.accept(targets.size() == hostile.size() && hostile.size() == 51
+                        && targets.stream().allMatch(target -> hostile.contains(target.id())),
+                "Bomb identifies all 51 hostile projectiles");
+        var outcome = service.bombs().apply(actor);
+        check.accept(outcome.cancelledBullets() == hostile.size() && outcome.pointItems() == 24
+                        && actor.getHealth() == health && opponent.getHealth() == health
+                        && bullets.snapshots().stream().noneMatch(bullet -> hostile.contains(bullet.id()))
+                        && bullets.cancel(own) && bullets.cancel(orphan),
+                "Bomb clears hostile rounds once, keeps unowned and own shots, no damage");
         int drops = 0;
         for (var entity : world.getNearbyEntities(origin, 3, 4, 3)) if (entity instanceof Item item) {
             if (SpecialItemsExpansion.id(item.getItemStack()).equals("reverie_dreams:point")) {
-                drops += item.getItemStack().getAmount(); item.remove();
+                check.accept(item.getLocation().distanceSquared(actor.getLocation()) < .001
+                                && item.getItemStack().getAmount() == 24, "Bomb capped 24 points at user");
+                drops++;
+                item.remove();
             }
         }
-        check.accept(drops == outcome.pointItems(), "Bomb reports exactly the real emitted point items");
+        check.accept(drops == 1, "Bomb emits one stack, zero reward for non-bullets");
         actor.remove();
+        opponent.remove();
         expiringMarkers = Set.copyOf(original);
     }
 

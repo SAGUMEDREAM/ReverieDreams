@@ -381,7 +381,7 @@ public class RDLootModifies {
         Identifier entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
         // These entities already declare their own themed power/point rewards.
         if (entityId.getNamespace().equals("reverie_dreams") && switch (entityId.getPath()) {
-            case "ufo", "ghost", "yousei", "maid_yousei", "sunflower_yousei", "ice_fairy",
+            case "ufo", /* "ghost", */ "yousei", "maid_yousei", "sunflower_yousei", "ice_fairy",
                  "killer_bee", "oni", "water_elemental", "fire_elemental", "ice_elemental" -> true;
             default -> false;
         }) return;

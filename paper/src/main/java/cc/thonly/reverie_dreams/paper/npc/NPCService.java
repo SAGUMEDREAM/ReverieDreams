@@ -4,7 +4,6 @@ import cc.thonly.reverie_dreams.paper.util.Ids;
 
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.VanillaGoal;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -17,6 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -31,6 +31,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityDismountEvent;
@@ -58,7 +59,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.entity.LivingEntity;
 
 /**
- * Main-thread service for an invisible ground-AI carrier and a persistent humanoid mannequin.
+ * Main-thread service for an invisible ground-AI carrier and a rebuildable humanoid mannequin.
  * UUIDs exposed to callers always identify the carrier. No NMS, packet library or fake Player is used.
  */
 public final class NPCService implements Listener {
@@ -68,6 +69,10 @@ public final class NPCService implements Listener {
     private final Map<String, NPCRole> roles = new LinkedHashMap<>();
     private final Map<String, String> aliases = new LinkedHashMap<>();
     private final Map<UUID, Wolf> loaded = new LinkedHashMap<>();
+    private final SkinResolver skins;
+    private final HashSet<UUID> dressed = new HashSet<>();
+    private org.bukkit.scheduler.BukkitTask skinTask;
+    private final NamespacedKey skinKey;
     private final NamespacedKey schemaKey, roleKey, ownerKey, modeKey, inventoryKey, avatarKey, carrierKey;
     private final NamespacedKey archiveKey, archiveIdKey, archiveHealthKey, archiveMaxHealthKey, archiveRespawnKey;
     private final GoalKey<Wolf> followKey;
@@ -76,6 +81,7 @@ public final class NPCService implements Listener {
     private Consumer<PlayerInteractEntityEvent> interactionHandler;
     private Consumer<UUID> closeInventoryHandler;
     private Consumer<Wolf> goalInstaller;
+    private Consumer<Wolf> inventoryChanged;
     private BiPredicate<Wolf, LivingEntity> targetPermission = (wolf, target) -> false;
     private BiConsumer<PersistentDataContainer, PersistentDataContainer> archiveDataHandler;
 
@@ -86,7 +92,11 @@ public final class NPCService implements Listener {
         carrierKey = key("npc/carrier"); archiveKey = key("npc/archive"); archiveIdKey = key("npc/archive_id");
         archiveHealthKey = key("npc/archive_health"); archiveMaxHealthKey = key("npc/archive_max_health");
         archiveRespawnKey = key("npc/archive_can_respawn"); followKey = GoalKey.of(Wolf.class, key("npc/follow_owner"));
+        skinKey = key("npc/skin");
         loadDomain();
+        var reserved = new HashSet<String>();
+        roles.values().forEach(role -> role.outfits().forEach(choice -> reserved.add(choice.id())));
+        skins = SkinResolver.create(plugin, reserved);
     }
 
     private NamespacedKey key(String name) { return new NamespacedKey(plugin, name); }
@@ -111,9 +121,18 @@ public final class NPCService implements Listener {
                 // Historical role metadata includes skin paths no longer shipped as public PNGs.
                 String texture = !skin.get("texturePath").isJsonNull() && textures.contains(skin.get("texturePath").getAsString())
                         ? skin.get("textureKey").getAsString() : null;
-                roles.put(entry.getKey(), new NPCRole(entry.getKey(), skin.get("id").getAsString(), texture,
-                        skin.getAsJsonObject("sourceConfig").get("type").getAsString(),
-                        data.get("translationKey").getAsString(), data.getAsJsonObject("names").get("zh_cn").getAsString()));
+                String skinId = skin.get("id").getAsString();
+                String model = skin.getAsJsonObject("sourceConfig").get("type").getAsString();
+                var choices = new ArrayList<NPCOutfit>();
+                choices.add(new NPCOutfit(skinId, model, "gui.npc.outfit.default", "默认外观"));
+                if (data.has("outfits")) for (var choice : data.getAsJsonArray("outfits")) {
+                    var outfit = choice.getAsJsonObject();
+                    choices.add(new NPCOutfit(outfit.get("id").getAsString(), outfit.get("model").getAsString(),
+                            outfit.get("translationKey").getAsString(), outfit.get("fallback").getAsString()));
+                }
+                roles.put(entry.getKey(), new NPCRole(entry.getKey(), skinId, texture, model,
+                        data.get("translationKey").getAsString(), data.getAsJsonObject("names").get("zh_cn").getAsString(),
+                        choices));
             }
             for (var entry : root.getAsJsonObject("roleAliases").entrySet()) aliases.put(entry.getKey(), entry.getValue().getAsString());
         } catch (IOException failure) {
@@ -124,6 +143,7 @@ public final class NPCService implements Listener {
     void enable() {
         thread(); enabled = true;
         Bukkit.getPluginManager().registerEvents(this, plugin);
+        if (skins.enabled()) skinTask = Bukkit.getScheduler().runTaskTimer(plugin, this::updateSkins, 20L, 20L);
         for (var world : Bukkit.getWorlds()) for (var entity : world.getEntities()) {
             if (entity instanceof Wolf wolf && hasSchema(wolf)) attachSafely(wolf, true);
         }
@@ -131,6 +151,9 @@ public final class NPCService implements Listener {
 
     void disable() {
         thread(); enabled = false;
+        if (skinTask != null) skinTask.cancel();
+        skins.close();
+        dressed.clear();
         for (var wolf : loaded.values()) if (wolf.isValid()) {
             wolf.getPathfinder().stopPathfinding(); Bukkit.getMobGoals().removeGoal(wolf, followKey);
         }
@@ -141,6 +164,7 @@ public final class NPCService implements Listener {
     void setCloseInventoryHandler(Consumer<UUID> handler) { closeInventoryHandler = handler; }
 
     void setGoalInstaller(Consumer<Wolf> installer) { goalInstaller = installer; }
+    void setInventoryChanged(Consumer<Wolf> listener) { inventoryChanged = listener; }
     void setTargetPermission(BiPredicate<Wolf, LivingEntity> permission) { targetPermission = permission; }
     void setArchiveDataHandler(BiConsumer<PersistentDataContainer, PersistentDataContainer> handler) { archiveDataHandler = handler; }
     Wolf carrier(UUID id) { active(); return require(id); }
@@ -159,31 +183,77 @@ public final class NPCService implements Listener {
     }
 
     public UUID spawnRole(String roleId, Location location) {
+        return spawnRole(roleId, location, SpawnReason.CUSTOM);
+    }
+
+    private UUID spawnRole(String roleId, Location location, SpawnReason reason) {
         active(); Objects.requireNonNull(location.getWorld(), "NPC spawn world");
         if (!location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4))
             throw new IllegalArgumentException("NPC spawn chunk must already be loaded");
         var role = role(roleId);
-        Wolf wolf = location.getWorld().spawn(location, Wolf.class, entity -> {
-            var pdc = entity.getPersistentDataContainer();
-            pdc.set(schemaKey, PersistentDataType.INTEGER, SCHEMA);
-            pdc.set(roleKey, PersistentDataType.STRING, role.id());
-            pdc.set(modeKey, PersistentDataType.STRING, NPCMode.NORMAL.sourceId());
-            pdc.set(inventoryKey, PersistentDataType.BYTE_ARRAY, ItemStack.serializeItemsAsBytes(emptyInventory()));
-            entity.setInvisible(true); entity.setSilent(true); entity.setPersistent(true);
-            entity.setRemoveWhenFarAway(false); entity.setCanPickupItems(false); entity.setAdult();
-            entity.setBreed(false); entity.setAngry(false); entity.setSitting(false);
-            setBase(entity, Attribute.MAX_HEALTH, 20.0); setBase(entity, Attribute.MOVEMENT_SPEED, 0.25);
-            setBase(entity, Attribute.FOLLOW_RANGE, 32.0); setBase(entity, Attribute.KNOCKBACK_RESISTANCE, 0.1);
-            setBase(entity, Attribute.ATTACK_DAMAGE, 1.0); entity.setHealth(20.0);
-        });
-        if (!wolf.isValid()) throw new IllegalStateException("NPC carrier spawn was cancelled");
+        Wolf wolf = location.getWorld().spawn(location, Wolf.class, reason, entity -> initialize(entity, role));
+        if (!wolf.isValid()) throw new SpawnCancelled("carrier");
+        activate(wolf);
+        return wolf.getUniqueId();
+    }
+
+    private void initialize(Wolf entity, NPCRole role) {
+        var pdc = entity.getPersistentDataContainer();
+        pdc.set(schemaKey, PersistentDataType.INTEGER, SCHEMA);
+        pdc.set(roleKey, PersistentDataType.STRING, role.id());
+        pdc.set(skinKey, PersistentDataType.STRING, role.skinId());
+        pdc.set(modeKey, PersistentDataType.STRING, NPCMode.NORMAL.sourceId());
+        pdc.set(inventoryKey, PersistentDataType.BYTE_ARRAY, ItemStack.serializeItemsAsBytes(emptyInventory()));
+        entity.setInvisible(true); entity.setSilent(true); entity.setPersistent(true);
+        entity.setRemoveWhenFarAway(false); entity.setCanPickupItems(false); entity.setAdult();
+        entity.setBreed(false); entity.setAngry(false); entity.setSitting(false);
+        setBase(entity, Attribute.MAX_HEALTH, 20.0); setBase(entity, Attribute.MOVEMENT_SPEED, 0.25);
+        setBase(entity, Attribute.FOLLOW_RANGE, 32.0); setBase(entity, Attribute.KNOCKBACK_RESISTANCE, 0.1);
+        setBase(entity, Attribute.ATTACK_DAMAGE, 1.0); entity.setHealth(20.0);
+    }
+
+    private void activate(Wolf wolf) {
         try { attach(wolf); repairAvatar(wolf); }
         catch (RuntimeException failure) {
-            loaded.remove(wolf.getUniqueId());
-            for (var passenger : wolf.getPassengers()) if (passenger instanceof Mannequin) passenger.remove();
-            wolf.remove(); throw failure;
+            discardSpawn(wolf);
+            throw failure;
         }
-        return wolf.getUniqueId();
+    }
+
+    private void discardSpawn(Wolf wolf) {
+        loaded.remove(wolf.getUniqueId());
+        dressed.remove(wolf.getUniqueId());
+        for (var passenger : wolf.getPassengers()) {
+            if (passenger instanceof Mannequin && canonicalId(passenger).filter(wolf.getUniqueId()::equals).isPresent())
+                passenger.remove();
+        }
+        wolf.remove();
+    }
+
+    /** Spawn callbacks may change the original slot. Commit the egg only after both entities exist. */
+    boolean spawnFromEgg(NPCRole role, Location location, SpawnReason reason, BooleanSupplier commit) {
+        UUID id;
+        try { id = spawnRole(role.id(), location, reason); }
+        catch (SpawnCancelled cancelled) { return false; }
+        var wolf = require(id);
+        boolean committed = false;
+        try { return committed = commit.getAsBoolean(); }
+        finally { if (!committed) discardSpawn(wolf); }
+    }
+
+    void prepareSpawnerNPC(Wolf wolf, NPCRole role) {
+        active();
+        initialize(wolf, role);
+        // SpawnerSpawnEvent runs before CreatureSpawnEvent and world insertion. Respect both cancellation points.
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!enabled || !wolf.isValid() || wolf.isDead() || loaded.containsKey(wolf.getUniqueId())) return;
+            try { activate(wolf); }
+            catch (SpawnCancelled ignored) { /* activate removed the incomplete carrier. */ }
+        });
+    }
+
+    private static final class SpawnCancelled extends IllegalStateException {
+        SpawnCancelled(String part) { super("NPC " + part + " spawn was cancelled"); }
     }
 
     private static void setBase(Wolf wolf, Attribute attribute, double value) {
@@ -230,6 +300,79 @@ public final class NPCService implements Listener {
         return wolf;
     }
 
+    public String skinStatus() { return skins.status(); }
+    CustomSkins customSkins() { return skins.custom(); }
+
+    NPCRole roleOf(Wolf wolf) {
+        return role(wolf.getPersistentDataContainer().get(roleKey, PersistentDataType.STRING));
+    }
+
+    private NPCOutfit selected(NPCRole role, String stored) {
+        for (var choice : role.outfits()) if (choice.id().equals(stored)) return choice;
+        var custom = skins.custom().find(stored);
+        if (custom != null) return custom.outfit();
+        return role.outfits().getFirst();
+    }
+
+    NPCOutfit selected(Wolf wolf) {
+        return selected(roleOf(wolf), wolf.getPersistentDataContainer().get(skinKey, PersistentDataType.STRING));
+    }
+
+    /** Trusted server-side API. Player interactions must additionally check reach and world. */
+    public void equipOutfit(UUID npcId, UUID actor, String skinId) {
+        active();
+        var wolf = requireOwned(npcId, actor);
+        var role = roleOf(wolf);
+        changeSkin(wolf, role, role.outfit(skinId));
+    }
+
+    /** Custom declarations never grant access to another role's built-in outfit. */
+    void selectCustomSkin(UUID npcId, UUID actor, String skinId) {
+        active();
+        var wolf = requireOwned(npcId, actor);
+        var role = roleOf(wolf);
+        if (CustomSkins.RECOVERY.equals(skinId)) {
+            changeSkin(wolf, role, role.outfits().getFirst());
+            return;
+        }
+        var entry = skins.custom().find(skinId);
+        if (entry == null) throw new IllegalArgumentException("Unknown custom skin");
+        changeSkin(wolf, role, entry.outfit());
+    }
+
+    private void changeSkin(Wolf wolf, NPCRole role, NPCOutfit choice) {
+        var pdc = wolf.getPersistentDataContainer();
+        pdc.set(skinKey, PersistentDataType.STRING, choice.id());
+        dressed.remove(wolf.getUniqueId());
+        var id = readUuid(pdc.get(avatarKey, PersistentDataType.STRING));
+        if (id != null && Bukkit.getEntity(id) instanceof Mannequin avatar && avatar.getVehicle() == wolf) {
+            applyProfile(wolf, avatar, role, choice);
+        }
+    }
+
+    private void applyProfile(Wolf wolf, Mannequin avatar, NPCRole role, NPCOutfit choice) {
+        var signed = skins.find(choice);
+        avatar.customName(skins.custom().find(choice.id()) == null ? role.displayName() : choice.name());
+        avatar.setProfile(role.profile(signed));
+        if (signed != null) dressed.add(wolf.getUniqueId());
+        else dressed.remove(wolf.getUniqueId());
+    }
+
+    private void updateSkins() {
+        var visible = new HashSet<NPCOutfit>();
+        for (var wolf : loaded.values()) {
+            if (!wolf.isValid() || wolf.isDead() || dressed.contains(wolf.getUniqueId())) continue;
+            for (var rider : wolf.getPassengers()) {
+                if (!(rider instanceof Mannequin avatar) || avatar.getTrackedBy().isEmpty()
+                        || !canonicalId(avatar).filter(wolf.getUniqueId()::equals).isPresent()) continue;
+                var choice = selected(wolf);
+                if (skins.find(choice) == null) visible.add(choice);
+                else applyProfile(wolf, avatar, roleOf(wolf), choice);
+            }
+        }
+        skins.track(visible);
+    }
+
     public ItemStack[] getInventory(UUID npcId, UUID actor) { active(); return inventory(requireOwned(npcId, actor)); }
     public void storeInventory(UUID npcId, UUID actor, ItemStack[] content) {
         active(); storeInventory(requireOwned(npcId, actor), content);
@@ -244,6 +387,7 @@ public final class NPCService implements Listener {
         byte[] encoded = ItemStack.serializeItemsAsBytes(copy);
         syncEquipment(wolf, copy);
         wolf.getPersistentDataContainer().set(inventoryKey, PersistentDataType.BYTE_ARRAY, encoded);
+        if (inventoryChanged != null) inventoryChanged.accept(wolf);
     }
     private static ItemStack[] emptyInventory() {
         var result = new ItemStack[INVENTORY_SIZE]; Arrays.setAll(result, i -> ItemStack.empty()); return result;
@@ -259,7 +403,7 @@ public final class NPCService implements Listener {
     public NPCSnapshot inspect(UUID npcId) {
         active(); var wolf = require(npcId); var role = role(wolf.getPersistentDataContainer().get(roleKey, PersistentDataType.STRING));
         return new NPCSnapshot(wolf.getUniqueId(), readUuid(wolf.getPersistentDataContainer().get(avatarKey, PersistentDataType.STRING)),
-                role.id(), role.skinId(), ownerId(wolf), mode(wolf), wolf.getHealth(), maxHealth(wolf), inventory(wolf));
+                role.id(), selected(wolf).id(), ownerId(wolf), mode(wolf), wolf.getHealth(), maxHealth(wolf), inventory(wolf));
     }
 
     /** Exact plugin metadata and native item bytes for isolated persistence assertions; no mutable container escapes. */
@@ -315,6 +459,7 @@ public final class NPCService implements Listener {
         UUID id = readUuid(wolf.getPersistentDataContainer().get(avatarKey, PersistentDataType.STRING));
         Entity current = id == null ? null : Bukkit.getEntity(id);
         Mannequin avatar;
+        boolean created = current == null;
         if (current instanceof Mannequin existing && canonicalId(existing).filter(wolf.getUniqueId()::equals).isPresent()) {
             avatar = existing;
         } else if (current != null) {
@@ -322,16 +467,25 @@ public final class NPCService implements Listener {
         } else {
             avatar = wolf.getWorld().spawn(wolf.getLocation(), Mannequin.class, mannequin -> {
                 mannequin.getPersistentDataContainer().set(carrierKey, PersistentDataType.STRING, wolf.getUniqueId().toString());
-                mannequin.setPersistent(true); mannequin.setCanPickupItems(false); mannequin.setSilent(true);
+                mannequin.setPersistent(false); mannequin.setCanPickupItems(false); mannequin.setSilent(true);
                 mannequin.setCollidable(false); mannequin.setGravity(false); mannequin.setImmovable(true);
                 mannequin.setProfile(role.profile()); mannequin.customName(role.displayName()); mannequin.setCustomNameVisible(true);
                 mannequin.setDescription(Component.empty());
             });
-            if (!avatar.isValid()) throw new IllegalStateException("NPC mannequin spawn was cancelled");
+            if (!avatar.isValid()) throw new SpawnCancelled("mannequin");
             wolf.getPersistentDataContainer().set(avatarKey, PersistentDataType.STRING, avatar.getUniqueId().toString());
         }
-        if (avatar.getVehicle() != wolf && !wolf.addPassenger(avatar)) throw new IllegalStateException("NPC mannequin mount was cancelled");
-        avatar.setProfile(role.profile()); avatar.customName(role.displayName()); syncEquipment(wolf, inventory(wolf));
+        if (avatar.getVehicle() != wolf && !wolf.addPassenger(avatar)) {
+            if (created) {
+                wolf.getPersistentDataContainer().remove(avatarKey);
+                avatar.remove();
+            }
+            throw new SpawnCancelled("mannequin mount");
+        }
+        // Persist the selected ID on the carrier, never the signed property in chunk passenger data.
+        avatar.setPersistent(false);
+        applyProfile(wolf, avatar, role, selected(wolf));
+        syncEquipment(wolf, inventory(wolf));
     }
 
     private void syncEquipment(Wolf wolf, ItemStack[] items) {
@@ -362,7 +516,7 @@ public final class NPCService implements Listener {
         var items = ItemStack.deserializeItemsFromBytes(bytes);
         if (items.length != INVENTORY_SIZE) throw new IllegalStateException("Unsupported archived inventory size");
         return new NPCSnapshot(readUuid(pdc.get(archiveIdKey, PersistentDataType.STRING)), readUuid(pdc.get(avatarKey, PersistentDataType.STRING)),
-                role.id(), role.skinId(), readUuid(pdc.get(ownerKey, PersistentDataType.STRING)),
+                role.id(), selected(role, pdc.get(skinKey, PersistentDataType.STRING)).id(), readUuid(pdc.get(ownerKey, PersistentDataType.STRING)),
                 NPCMode.fromSourceId(pdc.get(modeKey, PersistentDataType.STRING)),
                 pdc.getOrDefault(archiveHealthKey, PersistentDataType.DOUBLE, 0.0),
                 pdc.getOrDefault(archiveMaxHealthKey, PersistentDataType.DOUBLE, 20.0), items);
@@ -378,6 +532,7 @@ public final class NPCService implements Listener {
             target.set(archiveKey, PersistentDataType.INTEGER, SCHEMA);
             target.set(archiveIdKey, PersistentDataType.STRING, wolf.getUniqueId().toString());
             target.set(roleKey, PersistentDataType.STRING, role.id());
+            target.set(skinKey, PersistentDataType.STRING, selected(wolf).id());
             target.set(modeKey, PersistentDataType.STRING, mode(wolf).sourceId());
             target.set(inventoryKey, PersistentDataType.BYTE_ARRAY, Objects.requireNonNull(source.get(inventoryKey, PersistentDataType.BYTE_ARRAY)));
             String owner = source.get(ownerKey, PersistentDataType.STRING), avatar = source.get(avatarKey, PersistentDataType.STRING);
@@ -397,7 +552,27 @@ public final class NPCService implements Listener {
     }
     @EventHandler public void onUnload(EntitiesUnloadEvent event) {
         for (var entity : event.getEntities()) if (entity instanceof Wolf wolf && loaded.remove(wolf.getUniqueId()) != null) {
+            dressed.remove(wolf.getUniqueId());
+            if (closeInventoryHandler != null) closeInventoryHandler.accept(wolf.getUniqueId());
             wolf.getPathfinder().stopPathfinding(); Bukkit.getMobGoals().removeGoal(wolf, followKey);
+        }
+    }
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onRemoved(org.bukkit.event.entity.EntityRemoveEvent event) {
+        if (!(event.getEntity() instanceof Wolf wolf)) return;
+        switch (event.getCause()) {
+            case PLUGIN, DISCARD, DESPAWN, OUT_OF_WORLD, TRANSFORMATION -> {
+                UUID id = wolf.getUniqueId();
+                if (!loaded.remove(id, wolf)) return;
+                dressed.remove(id);
+                if (closeInventoryHandler != null) closeInventoryHandler.accept(id);
+                // Discard can run after the mannequin was dismounted. Check both directions
+                // of the saved relationship before removing the non-persistent avatar.
+                UUID avatar = readUuid(wolf.getPersistentDataContainer().get(avatarKey, PersistentDataType.STRING));
+                if (avatar != null && Bukkit.getEntity(avatar) instanceof Mannequin mannequin
+                        && canonicalId(mannequin).filter(id::equals).isPresent()) mannequin.remove();
+            }
+            default -> { /* Death and chunk unload have their own inventory handling. */ }
         }
     }
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -442,7 +617,7 @@ public final class NPCService implements Listener {
     public void onCloud(AreaEffectCloudApplyEvent event) {
         event.getAffectedEntities().removeIf(entity -> entity instanceof Mannequin && isNPC(entity));
     }
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDeath(EntityDeathEvent event) {
         if (event.getEntity() instanceof Mannequin mannequin) {
             var id = canonicalId(mannequin).orElse(null);
@@ -467,6 +642,7 @@ public final class NPCService implements Listener {
         ItemStack archive = archive(wolf); // Build before clearing drops, so a failed serialization cannot erase inventory.
         event.getDrops().clear(); event.getDrops().add(archive); event.setDroppedExp(0);
         loaded.remove(wolf.getUniqueId());
+        dressed.remove(wolf.getUniqueId());
         UUID avatar = readUuid(wolf.getPersistentDataContainer().get(avatarKey, PersistentDataType.STRING));
         if (avatar != null && Bukkit.getEntity(avatar) instanceof Mannequin mannequin) mannequin.remove();
     }

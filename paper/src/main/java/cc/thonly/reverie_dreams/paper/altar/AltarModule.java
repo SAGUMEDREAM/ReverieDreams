@@ -40,6 +40,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
+import cc.thonly.reverie_dreams.paper.ReverieDreamsPlugin;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -83,7 +84,18 @@ public final class AltarModule implements Listener {
     public static FastRecipeBookService books() { if (instance == null) throw new IllegalStateException("Altar module not enabled"); return instance.books; }
     static boolean enabled() { return instance != null; }
     static void loaded(AltarController controller) { LOADED.add(controller); }
-    static void unloaded(AltarController controller) { LOADED.remove(controller); }
+    static void unloaded(AltarController controller) {
+        LOADED.remove(controller);
+        if (instance != null) ReverieDreamsPlugin.getMod().getWardrobe().cancelRitual(controller.location());
+    }
+    static void crafted(AltarController controller, String recipeId, ItemStack[] previous) {
+        if (instance == null) return;
+        try {
+            ReverieDreamsPlugin.getMod().getWardrobe().ritual(controller.location(), recipeId, java.util.Arrays.asList(previous));
+        } catch (RuntimeException failure) {
+            instance.plugin.getLogger().warning("Altar visual unavailable for " + recipeId + " (" + failure.getClass().getSimpleName() + ")");
+        }
+    }
     public static AltarController controllerAt(Block block) {
         AltarController.thread();
         if (!block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)) return null;

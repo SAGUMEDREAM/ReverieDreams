@@ -26,10 +26,8 @@ import org.jetbrains.annotations.Nullable;
 
 /** Client feedback only. A candidate has no lock status, resources or input privileges. */
 final class DanmakuReticle {
-    private static final Identifier CANDIDATE = texture("candidate");
-    private static final Identifier LOCKED = texture("locked");
-    private static final Identifier OBSCURED = texture("obscured");
-    private static final Identifier RELEASE = texture("release");
+    private static final Identifier AVIONICS = texture("avionics");
+    private static final int LOCKED = 0, OBSCURED = 80, CANDIDATE = 160;
     private static final Identifier DIRECTION = texture("direction");
     private static final int FADE_TICKS = 7;
 
@@ -88,7 +86,9 @@ final class DanmakuReticle {
             candidate = null;
             if (gate != Gate.OBSCURED && player.hasLineOfSight(target)) {
                 lastSeen = target.getBoundingBox().getCenter();
-                covered = !DanmakuAim.clear(player, muzzle(player), lastSeen);
+                Vec3 source = muzzle(player);
+                covered = !DanmakuAim.clear(player, source, lastSeen)
+                        && !DanmakuAim.clear(player, source, target.getEyePosition());
             }
         } else if (fade > 0 || mc.screen != null || mc.options.hideGui || !DanmakuCombat.armed(player)
                 || scoped(player)) {
@@ -123,36 +123,36 @@ final class DanmakuReticle {
         int y = (int) Math.round((1 - point.y) * cy);
         if (fading) {
             float remain = Math.max(0, fade - partial) / FADE_TICKS;
-            mark(g, RELEASE, x, y, Math.round(6 * (1 - remain)), (Math.round(255 * remain) << 24) | 0xffffff);
+            mark(g, LOCKED, x, y, Math.round(6 * (1 - remain)), (Math.round(255 * remain) << 24) | 0xffffff);
             return;
         }
         if (blocked) {
             mark(g, OBSCURED, x, y, 0, -1);
             return;
         }
-        double height = entity.getBbHeight();
-        var head = mc.gameRenderer.projectPointToScreen(center.add(0, height * .5, 0));
-        int top = (int) Math.round((1 - head.y) * cy);
-        int spread = Math.clamp((int) Math.round((y - top) * entity.getBbWidth() / Math.max(.1, height)) - 8, 0, 30);
         if (locked == null) {
-            mark(g, CANDIDATE, x, y, spread, -1);
+            mark(g, CANDIDATE, x, y, 0, -1);
             return;
         }
-        int breath = Math.round((float) Math.sin((viewer.tickCount + partial) * .145f));
-        mark(g, covered ? OBSCURED : LOCKED, x, y, Math.max(0, spread + gap + breath), -1);
+        mark(g, covered ? OBSCURED : LOCKED, x, y, gap, -1);
+        String range = Math.round(viewer.distanceTo(locked)) + " m";
+        g.text(mc.font, range, x - mc.font.width(range) / 2, y + 37 + gap, covered ? 0xffffbc55 : 0xffbcfff5);
         if (!(locked instanceof ArenaOpponent)) {
-            int bar = Math.max(5, Math.min(y - 20, top - 6));
+            int bar = Math.max(5, y - 40 - gap);
             int hp = Math.round(28 * Math.clamp(locked.getHealth() / locked.getMaxHealth(), 0f, 1f));
             g.fill(x - 15, bar - 1, x + 15, bar + 2, 0xd52b182d);
             if (hp > 0) g.fill(x - 14, bar, x - 14 + hp, bar + 1, covered ? 0xffbca8cc : 0xffff7669);
         }
     }
 
-    // Keep the 8px seal centered and the paper folds pixel-sharp even on large targets.
-    private static void mark(GuiGraphicsExtractor g, Identifier texture, int x, int y, int spread, int color) {
-        g.blit(RenderPipelines.GUI_TEXTURED, texture, x - 16 - spread, y - 16, 0, 0, 12, 32, 32, 32, color);
-        g.blit(RenderPipelines.GUI_TEXTURED, texture, x - 4, y - 16, 12, 0, 8, 32, 32, 32, color);
-        g.blit(RenderPipelines.GUI_TEXTURED, texture, x + 4 + spread, y - 16, 20, 0, 12, 32, 32, 32, color);
+    // Animate only the acquisition pulse. Resting pixels stay aligned with the GUI grid.
+    private static void mark(GuiGraphicsExtractor g, int row, int x, int y, int gap, int color) {
+        var pose = g.pose();
+        pose.pushMatrix();
+        pose.translate(x, y);
+        if (gap > 0) pose.scale(1 + gap / 40f, 1 + gap / 40f);
+        g.blit(RenderPipelines.GUI_TEXTURED, AVIONICS, -40, -40, 0, row, 80, 80, 80, 240, color);
+        pose.popMatrix();
     }
 
     private void pointer(GuiGraphicsExtractor g, Vec3 center, Vec3 point, int cx, int cy) {

@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 34192771,
+    "separation": 60,
+    "spacing": 104
+  },
+  "structures": [
+    {
+      "structure": "reverie_dreams:lunar_purification",
+      "weight": 1
+    }
+  ]
+}

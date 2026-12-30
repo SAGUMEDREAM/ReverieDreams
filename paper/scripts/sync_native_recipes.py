@@ -55,8 +55,15 @@ def main():
             if kind not in {"shaped", "shapeless", "smelting", "blasting", "smoking", "campfire_cooking", "stonecutting"}:
                 raise ValueError("unsupported type " + source["type"])
             result = source["result"]
-            if not isinstance(result, dict) or result.get("components"):
+            if not isinstance(result, dict):
                 raise ValueError("result components require an explicit adapter")
+            components = result.get("components", {})
+            if components:
+                if (result["id"] != MOD + ":danmaku_trajectory_template"
+                        or set(components) != {MOD + ":danmaku_properties", MOD + ":danmaku_trajectory_config"}
+                        or not recipe_id.startswith(MOD + ":danmaku_trajectory/")
+                        or components[MOD + ":danmaku_properties"].get("templateId") != MOD + ":" + path.stem):
+                    raise ValueError("result components require an explicit adapter")
             if result["id"].startswith("#"):
                 raise ValueError("result must be an item")
             if not result["id"].startswith("minecraft:") and result["id"] not in items:
@@ -73,6 +80,10 @@ def main():
             if "group" in source:
                 recipe["group"] = source["group"]
             recipe["result"] = {"id": result["id"], "count": result.get("count", 1)}
+            if components:
+                data = {"item_name": f"<!i><lang:{MOD}.{path.stem}>",
+                        "pdc": {key: json.dumps(value, separators=(",", ":")) for key, value in components.items()}}
+                recipe["result"]["post_processors"] = [{"type": "apply_data", "data": data}]
             exported[recipe_id] = recipe
         except (ValueError, KeyError) as failure:
             pending.append({"id": recipe_id, "source": path.relative_to(root).as_posix(), "reason": str(failure)})

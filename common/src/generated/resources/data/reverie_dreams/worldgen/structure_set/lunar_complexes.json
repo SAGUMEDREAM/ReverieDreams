@@ -1,0 +1,26 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 34192770,
+    "separation": 40,
+    "spacing": 76
+  },
+  "structures": [
+    {
+      "structure": "reverie_dreams:moon_institute",
+      "weight": 1
+    },
+    {
+      "structure": "reverie_dreams:quarantine_pool",
+      "weight": 1
+    },
+    {
+      "structure": "reverie_dreams:lunar_garrison",
+      "weight": 1
+    },
+    {
+      "structure": "reverie_dreams:lunar_garrison_lost",
+      "weight": 1
+    }
+  ]
+}

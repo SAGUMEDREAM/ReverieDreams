@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.paper.danmakucrafting;
 
+import cc.thonly.reverie_dreams.paper.spellcard.StructureRewards;
 import cc.thonly.reverie_dreams.paper.util.Ids;
+import cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType;
 
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
 import net.kyori.adventure.text.Component;
@@ -28,7 +30,9 @@ import org.bukkit.SoundCategory;
 import org.bukkit.block.Block;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mannequin;
-import org.bukkit.entity.Monster;
+import net.minecraft.world.entity.monster.Monster;
+import org.bukkit.GameRules;
+import org.bukkit.craftbukkit.entity.CraftLivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -74,7 +78,7 @@ import net.momirealms.craftengine.core.world.World;
 public final class DanmakuCraftingModule implements Listener {
     private static final Set<DanmakuTableController> LOADED=Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Map<DanmakuTableController,List<TableView>> VIEWS=new IdentityHashMap<>();
-    private static final Set<String> TEMPLATE_LOOT=Set.of("minecraft:chests/abandoned_mineshaft","minecraft:chests/village/village_weaponsmith","minecraft:chests/end_city_treasure");
+
     private static final int[] CRAFT_SLOTS={0,2,4,6,8},STRENGTH_SLOTS={2,3};
     private static boolean registered;
     private static DanmakuCraftingModule instance;
@@ -140,12 +144,39 @@ public final class DanmakuCraftingModule implements Listener {
     private static void protect(List<Block> blocks){blocks.removeIf(block->{var controller=controllerAt(block);return controller!=null&&controller.snapshot().quarantined();});}
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)public void explode(BlockExplodeEvent event){protect(event.blockList());}
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)public void explode(EntityExplodeEvent event){protect(event.blockList());}
-    /** Native chest pool: 40% chance, one uniform choice because all eleven source weights are six. */
-    public List<ItemStack> templateLoot(RandomGenerator random){if(random.nextFloat()>=.4f)return List.of();var names=rules.templates();var item=rules.createTemplate(names.get(random.nextInt(names.size())));return item==null?List.of():List.of(item);}
-    public List<ItemStack> monsterLoot(RandomGenerator random){if(random.nextInt(100)>=45)return List.of();ItemStack power=DanmakuCraftingRules.create(Ids.MOD_ID + ":power"),point=DanmakuCraftingRules.create(Ids.MOD_ID + ":point");if(power==null||point==null)return List.of();power.setAmount(random.nextInt(4)+1);point.setAmount(random.nextInt(4)+1);return List.of(power,point);}
+    /** Each eligible chest has exactly one matching pool with one 30% roll. */
+    public List<ItemStack> templateLoot(String table, RandomGenerator random) {
+        var type = PlayerTrajectoryType.forChest(table);
+        if (type == null || random.nextFloat() >= .30f) return List.of();
+        var item = rules.createTemplate(type.id());
+        return item == null ? List.of() : List.of(item);
+    }
+    public List<ItemStack> monsterLoot(RandomGenerator random) {
+        if (random.nextInt(100) >= 35) return List.of();
+        var power = DanmakuCraftingRules.create(Ids.MOD_ID + ":power");
+        var point = DanmakuCraftingRules.create(Ids.MOD_ID + ":point");
+        if (power == null || point == null) return List.of();
+        power.setAmount(random.nextInt(1, 3));
+        point.setAmount(random.nextInt(1, 3));
+        return List.of(power, point);
+    }
     public static DanmakuCraftingModule service(){if(instance==null)throw new IllegalStateException("Danmaku crafting not enabled");return instance;}
-    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)public void loot(LootGenerateEvent event){if(TEMPLATE_LOOT.contains(event.getLootTable().getKey().asString()))event.getLoot().addAll(templateLoot(ThreadLocalRandom.current()));}
-    @EventHandler public void death(EntityDeathEvent event){featherHolders.remove(event.getEntity().getUniqueId());if(event.getEntity() instanceof Monster)event.getDrops().addAll(monsterLoot(ThreadLocalRandom.current()));}
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void loot(LootGenerateEvent event) {
+        var key = event.getLootTable().getKey().asString();
+        var random = ThreadLocalRandom.current();
+        event.getLoot().addAll(templateLoot(key, random));
+        event.getLoot().addAll(StructureRewards.roll(key, random));
+    }
+    @EventHandler(ignoreCancelled = true)
+    public void death(EntityDeathEvent event) {
+        var entity = event.getEntity();
+        featherHolders.remove(entity.getUniqueId());
+        if (((CraftLivingEntity) entity).getHandle() instanceof Monster
+                && Boolean.TRUE.equals(entity.getWorld().getGameRuleValue(GameRules.MOB_DROPS))) {
+            event.getDrops().addAll(monsterLoot(ThreadLocalRandom.current()));
+        }
+    }
     private boolean visual(LivingEntity entity){return entity instanceof Mannequin&&entity.getPersistentDataContainer().has(new NamespacedKey(plugin,"npc/carrier"),PersistentDataType.STRING);}
     private boolean holdsFeather(LivingEntity entity){var equipment=entity.getEquipment();return equipment!=null&&(DanmakuCraftingRules.id(equipment.getItemInMainHand()).equals(Ids.MOD_ID + ":speed_feather")||DanmakuCraftingRules.id(equipment.getItemInOffHand()).equals(Ids.MOD_ID + ":speed_feather"));}
     private void track(LivingEntity entity){if(entity instanceof Player||visual(entity))return;if(holdsFeather(entity))featherHolders.put(entity.getUniqueId(),entity);else featherHolders.remove(entity.getUniqueId());}
@@ -158,7 +189,17 @@ public final class DanmakuCraftingModule implements Listener {
         final DanmakuTableController controller;final int[] slots;final int resultSlot;final Inventory inventory;
         TableView(DanmakuTableController controller){this.controller=controller;boolean craft=controller.kind()==DanmakuTableController.Kind.CRAFTING;slots=craft?CRAFT_SLOTS:STRENGTH_SLOTS;resultSlot=craft?22:6;inventory=Bukkit.createInventory(this,craft?27:9,Component.translatable("block.reverie_dreams."+(craft?"danmaku_crafting_table":"strength_table")));}
         public Inventory getInventory(){return inventory;}
-        void refresh(){inventory.clear();for(int i=0;i<slots.length;i++)inventory.setItem(slots[i],controller.item(i));var plan=controller.preview();if(plan!=null&&plan.output()!=null)inventory.setItem(resultSlot,plan.output());}
+        void refresh() {
+            inventory.clear();
+            for (int i = 0; i < slots.length; i++) inventory.setItem(slots[i], controller.item(i));
+            var plan = controller.preview();
+            boolean strength = controller.kind() == DanmakuTableController.Kind.STRENGTH;
+            if (strength) inventory.setItem(0, StrengthPreview.status(controller.item(0)));
+            if (plan != null && plan.output() != null) {
+                inventory.setItem(resultSlot, strength ? StrengthPreview.output(plan) : plan.output());
+                if (!plan.returns().isEmpty()) inventory.setItem(8, plan.returns().getFirst().clone());
+            }
+        }
     }
     private static final class ShapeView implements InventoryHolder{
         final Inventory inventory;final ItemStack original;final EquipmentSlot hand;boolean[][] matrix=new boolean[6][6];

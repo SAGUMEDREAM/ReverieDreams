@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.world.moon.lunarcity;
 
 import cc.thonly.reverie_dreams.entity.LunarRabbit;
+import cc.thonly.reverie_dreams.world.moon.field.LunarSite;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -81,11 +82,15 @@ final class LunarPlan {
                     template.getIntOr("depth", 0),
                     placements[i + 1], placements[i + 2], placements[i + 3], placements[i + 4]));
         }
+        // The survey office occupies the clear strip south of the sea road on the V5 quay.
+        placed.add(new Lot(LunarSite.HARBOR, 11, 12, 19, -198, -10, 9, 0));
         lots = List.copyOf(placed);
         byTemplate = lots.stream().collect(Collectors.groupingBy(Lot::template));
-        residents = tag.getListOrEmpty("residents").compoundStream().map(post -> new Resident(
+        var posts = new ArrayList<>(tag.getListOrEmpty("residents").compoundStream().map(post -> new Resident(
                 LunarRabbit.Duty.of(post.getStringOr("duty", "")),
-                post.getIntOr("u", 0), post.getIntOr("y", 0), post.getIntOr("v", 0), post.getIntOr("turns", 0))).toList();
+                post.getIntOr("u", 0), post.getIntOr("y", 0), post.getIntOr("v", 0), post.getIntOr("turns", 0))).toList());
+        posts.add(new Resident(LunarRabbit.Duty.STROLLER, -193, -9, 15, 2));
+        residents = List.copyOf(posts);
     }
 
     private static BlockState state(CompoundTag tag) {

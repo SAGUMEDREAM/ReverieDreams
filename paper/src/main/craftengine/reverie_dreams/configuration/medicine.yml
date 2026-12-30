@@ -1,0 +1,91 @@
+items:
+  reverie_dreams:herbal_salve:
+    material: paper
+    model: reverie_dreams:item/herbal_salve
+    data:
+      item_name: <!i><lang:item.reverie_dreams.herbal_salve>
+      lore:
+      - <!i><gray><lang:tooltip.reverie_dreams.herbal_salve>
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:consumable:
+          consume_seconds: 2.0
+          animation: brush
+          sound: minecraft:intentionally_empty
+          has_consume_particles: false
+          on_consume_effects: []
+  reverie_dreams:antidote_powder:
+    material: paper
+    model: reverie_dreams:item/antidote_powder
+    data:
+      item_name: <!i><lang:item.reverie_dreams.antidote_powder>
+      lore:
+      - <!i><gray><lang:tooltip.reverie_dreams.antidote_powder>
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:consumable:
+          consume_seconds: 2.0
+          animation: eat
+          sound: minecraft:intentionally_empty
+          has_consume_particles: false
+          on_consume_effects: []
+  reverie_dreams:clarity_pill:
+    material: paper
+    model: reverie_dreams:item/clarity_pill
+    data:
+      item_name: <!i><lang:item.reverie_dreams.clarity_pill>
+      lore:
+      - <!i><gray><lang:tooltip.reverie_dreams.clarity_pill>
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:consumable:
+          consume_seconds: 2.0
+          animation: eat
+          sound: minecraft:intentionally_empty
+          has_consume_particles: false
+          on_consume_effects: []
+  reverie_dreams:warming_medicine:
+    material: paper
+    model: reverie_dreams:item/warming_medicine
+    data:
+      item_name: <!i><lang:item.reverie_dreams.warming_medicine>
+      lore:
+      - <!i><gray><lang:tooltip.reverie_dreams.warming_medicine>
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:consumable:
+          consume_seconds: 2.0
+          animation: eat
+          sound: minecraft:intentionally_empty
+          has_consume_particles: false
+          on_consume_effects: []
+  reverie_dreams:cooling_salve:
+    material: paper
+    model: reverie_dreams:item/cooling_salve
+    data:
+      item_name: <!i><lang:item.reverie_dreams.cooling_salve>
+      lore:
+      - <!i><gray><lang:tooltip.reverie_dreams.cooling_salve>
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:consumable:
+          consume_seconds: 2.0
+          animation: brush
+          sound: minecraft:intentionally_empty
+          has_consume_particles: false
+          on_consume_effects: []
+  reverie_dreams:diving_pill:
+    material: paper
+    model: reverie_dreams:item/diving_pill
+    data:
+      item_name: <!i><lang:item.reverie_dreams.diving_pill>
+      lore:
+      - <!i><gray><lang:tooltip.reverie_dreams.diving_pill>
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:consumable:
+          consume_seconds: 2.0
+          animation: eat
+          sound: minecraft:intentionally_empty
+          has_consume_particles: false
+          on_consume_effects: []

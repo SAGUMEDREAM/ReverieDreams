@@ -70,7 +70,7 @@ public final class DanmakuCombatClient {
 
     public static boolean toggle(long window) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.getWindow().handle() != window || !canControl(mc) || !DanmakuCombat.armed(mc.player)) return false;
+        if (mc.getWindow().handle() != window || !canControl(mc) || !DanmakuCombat.canLock(mc.player)) return false;
         awaitingLock = active() ? 0 : 40;
         if (!mc.player.isPassenger()) {
             // A click can precede the next vanilla movement update after a flick.
@@ -120,7 +120,7 @@ public final class DanmakuCombatClient {
                 lastPitch = owner.getXRot();
             }
         }
-        if (awaitingLock > 0 && status.targetId() < 0 && canControl(mc) && DanmakuCombat.armed(mc.player)) {
+        if (awaitingLock > 0 && status.targetId() < 0 && canControl(mc) && DanmakuCombat.canLock(mc.player)) {
             hint(mc, "miss", "No target in sight");
         }
         awaitingLock = 0;
@@ -148,7 +148,7 @@ public final class DanmakuCombatClient {
     public static boolean active() {
         return locked != null && owner == Minecraft.getInstance().player && owner != null
                 && locked.level() == owner.level() && !locked.isRemoved() && locked.isAlive()
-                && DanmakuCombat.armed(owner);
+                && DanmakuCombat.canLock(owner);
     }
 
     private static void countBombs() {
@@ -227,6 +227,10 @@ public final class DanmakuCombatClient {
             return;
         }
         trackTarget(mc);
+        if (!DanmakuCombat.armed(owner)) {
+            dashBuffer.clear();
+            return;
+        }
         if (bomb) {
             if (gate == Gate.OBSCURED) mc.gui.setOverlayMessage(Component.translatable("reverie_dreams.combat.obscured"), false);
             else if (bombs == 0) hint(mc, "no_bomb", "No Bomb in inventory");
@@ -267,7 +271,7 @@ public final class DanmakuCombatClient {
         if (mc.options.hideGui || mc.player == null || mc.getCameraEntity() != mc.player) return;
         int gap = feedback == null ? 0 : feedback.lockRadius(partial) - 9;
         reticle.draw(g, mc, lockTarget(), gate, gap, partial);
-        if (!active() || mc.getCameraEntity() != owner) return;
+        if (!active() || mc.getCameraEntity() != owner || !DanmakuCombat.armed(owner)) return;
         // Boss selection, opening instructions and the exit link are still visible in the left chat column.
         int panelX = locked instanceof ArenaOpponent opponent && opponent.isDuel() ? g.guiWidth() - 109 : 9;
         drawResources(g, mc, panelX);

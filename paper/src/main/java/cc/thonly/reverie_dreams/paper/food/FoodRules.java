@@ -18,13 +18,12 @@ public final class FoodRules {
         this.domain = domain.deepCopy();
     }
 
-    public record Effect(String id, int duration, int amplifier) {}
-    public record Plan(List<Effect> effects, int nutrition, float saturation, boolean clearFire, int fireTicks,
-                       int alcoholProtectionTicks) {}
+    public record Effect(String id, int duration, int amplifier, boolean drink, boolean negative) {}
+    public record Plan(List<Effect> effects, boolean clearEffects, boolean clearFire, int fireTicks,
+                       int alcoholProtectionTicks, boolean drink, int tipsyLevels, int tipsyBaseTicks) {}
 
     public Plan plan(String id, List<String> foodOverride, List<String> drinkOverride, boolean hasFoodComponent,
                      boolean protectedFromAlcohol, RandomGenerator random) {
-        if (domain.getAsJsonObject("aliases").has(id)) id = domain.getAsJsonObject("aliases").get(id).getAsString();
         JsonObject item = domain.getAsJsonObject("items").has(id) ? domain.getAsJsonObject("items").getAsJsonObject(id) : null;
         List<String> food = properties(id, item, "foodProperties", foodOverride);
         List<String> drink = properties(id, item, "beverageProperties", drinkOverride);
@@ -33,21 +32,29 @@ public final class FoodRules {
         List<Effect> effects = new ArrayList<>();
         boolean[] clear = {false};
         int[] fire = {0};
-        int nutrition = 0;
-        float saturation = 0;
         if (!ingredient && eligible) {
             for (String property : food) append(domain.getAsJsonObject("foodProperties"), property, false, random, effects, clear, fire);
-            JsonObject settings = domain.getAsJsonObject("foodConsumption");
-            nutrition = food.size() * settings.get("nutritionPerProperty").getAsInt();
-            saturation = food.size() * settings.get("saturationPerProperty").getAsFloat();
         }
-        if (hasFoodComponent || item != null && item.get("category").getAsString().equals("beverage")) {
-            for (String property : drink) append(domain.getAsJsonObject("beverageProperties"), property,
-                    protectedFromAlcohol, random, effects, clear, fire);
+        boolean beverage = hasFoodComponent && !drink.isEmpty()
+                || item != null && item.get("category").getAsString().equals("beverage");
+        int levels = 0, baseTicks = 0;
+        if (beverage) {
+            var definitions = domain.getAsJsonObject("beverageProperties");
+            for (String property : drink) {
+                append(definitions, property, true, random, effects, clear, fire);
+                var tipsy = definitions.getAsJsonObject(property).getAsJsonObject("tipsy");
+                if (tipsy == null) continue;
+                levels += tipsy.get("levels").getAsInt();
+                baseTicks = Math.max(baseTicks, tipsy.get("durationTicks").getAsInt());
+            }
+            if (protectedFromAlcohol) effects.removeIf(e -> e.drink() && e.negative() && switch (e.id()) {
+                case "minecraft:nausea", "minecraft:weakness", "minecraft:blindness" -> true;
+                default -> false;
+            });
         }
         JsonObject milk = domain.getAsJsonObject("beverageConsumption").getAsJsonObject("milkProtection");
         int protection = id.equals(milk.get("item").getAsString()) ? milk.get("durationTicks").getAsInt() : 0;
-        return new Plan(List.copyOf(effects), nutrition, saturation, clear[0], fire[0], protection);
+        return new Plan(List.copyOf(effects), protection > 0, clear[0], fire[0], protection, beverage, levels, baseTicks);
     }
 
     private List<String> properties(String id, JsonObject item, String category, List<String> override) {
@@ -64,34 +71,41 @@ public final class FoodRules {
         return List.copyOf(result);
     }
 
-    private static void append(JsonObject definitions, String property, boolean suppressNegative, RandomGenerator random,
+    private static void append(JsonObject definitions, String property, boolean drink, RandomGenerator random,
                                List<Effect> effects, boolean[] clear, int[] fire) {
         if (!definitions.has(property)) return;
         JsonObject definition = definitions.getAsJsonObject(property);
-        appendEffects(definition.getAsJsonArray("effects"), suppressNegative, effects);
+        appendEffects(definition.getAsJsonArray("effects"), drink, effects);
         JsonArray choices = definition.getAsJsonArray("randomChoice");
         int total = 0;
         for (var choice : choices) total += choice.getAsJsonObject().get("weight").getAsInt();
         if (total > 0) {
-            int roll = random.nextInt(total);
+            float roll = drink ? random.nextFloat() * total : random.nextInt(total);
             for (var choice : choices) {
                 JsonObject branch = choice.getAsJsonObject();
                 roll -= branch.get("weight").getAsInt();
                 if (roll < 0) {
-                    appendEffects(branch.getAsJsonArray("effects"), suppressNegative, effects);
+                    appendEffects(branch.getAsJsonArray("effects"), drink, effects);
                     break;
                 }
             }
         }
-        clear[0] |= definition.get("clearFire").getAsBoolean();
-        fire[0] = Math.max(fire[0], definition.get("fireTicks").getAsInt());
+        if (definition.get("clearFire").getAsBoolean()) {
+            clear[0] = true;
+            fire[0] = 0;
+        }
+        int ticks = definition.get("fireTicks").getAsInt();
+        if (ticks > 0) {
+            clear[0] = false;
+            fire[0] = ticks;
+        }
     }
 
-    private static void appendEffects(JsonArray input, boolean suppressNegative, List<Effect> output) {
+    private static void appendEffects(JsonArray input, boolean drink, List<Effect> output) {
         for (var element : input) {
             JsonObject effect = element.getAsJsonObject();
-            if (suppressNegative && effect.get("negative").getAsBoolean()) continue;
-            output.add(new Effect(effect.get("id").getAsString(), effect.get("durationTicks").getAsInt(), effect.get("amplifier").getAsInt()));
+            output.add(new Effect(effect.get("id").getAsString(), effect.get("durationTicks").getAsInt(),
+                    effect.get("amplifier").getAsInt(), drink, effect.get("negative").getAsBoolean()));
         }
     }
 

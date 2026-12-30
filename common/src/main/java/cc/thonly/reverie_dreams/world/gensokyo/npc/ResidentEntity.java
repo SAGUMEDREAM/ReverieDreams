@@ -80,9 +80,17 @@ public final class ResidentEntity extends PathfinderMob {
     }
 
     public Identifier stationId() { return stationId; }
+
+    @Override
+    public boolean shouldBeSaved() {
+        // The station recreates temporary visitors. Never serialize a second copy at the hut.
+        return super.shouldBeSaved() && !(level() instanceof ServerLevel level && stationId != null
+                && ResidentStation.visiting(level, stationId));
+    }
+
     public Identifier roleId() {
         if (!(level() instanceof ServerLevel level) || stationId == null) return null;
-        var site = ResidentStation.sites(level).get(stationId);
+        var site = ResidentStation.activeSite(level, stationId);
         return site == null ? null : site.role();
     }
     ResidentDefinition definition() {
@@ -128,7 +136,7 @@ public final class ResidentEntity extends PathfinderMob {
                     return;
                 }
                 if (tickCount % 20 == 0 || !isCharacter()) updateCharacter(character);
-                moveWithin(level, home, character.walkRadius());
+                moveWithin(level, home, ResidentStation.visiting(level, stationId) ? 0 : character.walkRadius());
                 if (isRemoved()) return;
             } else if (definition == null) {
                 getNavigation().stop();
@@ -177,6 +185,7 @@ public final class ResidentEntity extends PathfinderMob {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (isCharacter()) {
             if (player instanceof ServerPlayer visitor) {
+                if (MuenzukaVisits.interact(visitor, this)) return InteractionResult.SUCCESS;
                 var role = ResidentCharacters.get(roleId());
                 if (role != null && !cc.thonly.reverie_dreams.world.moon.travel.LaunchResearch
                         .interact(visitor, role.character().identifier(), role.anchor())) {

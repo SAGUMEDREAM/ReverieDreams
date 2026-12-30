@@ -1,0 +1,561 @@
+items:
+  reverie_dreams:plate:
+    material: paper
+    model: reverie_dreams:block/plate
+    behavior:
+      type: block_item
+      block: reverie_dreams:plate
+    data:
+      item_name: <!i><lang:block.reverie_dreams.plate>
+      lore:
+      - <!i><gray><lang:item.reverie_dreams.decoration.plate_place>
+      - <!i><gray><lang:item.reverie_dreams.decoration.plate_eat>
+blocks:
+  reverie_dreams:plate:
+    settings:
+      item: reverie_dreams:plate
+      hardness: 0.8
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_redstone_conductor: false
+      is_view_blocking: false
+      push_reaction: block
+      light_block: 0
+      sounds:
+        break: minecraft:block.glass.break
+        fall: minecraft:block.glass.fall
+        hit: minecraft:block.glass.hit
+        place: minecraft:block.glass.place
+        step: minecraft:block.glass.step
+    behavior:
+      type: reverie_dreams:plate
+    states:
+      properties:
+        facing:
+          type: horizontal_direction
+          default: south
+        support:
+          type: string
+          values:
+          - floor
+          - slab
+          - path
+          default: floor
+        has_drink:
+          type: boolean
+          default: false
+      appearances:
+        facing=south,has_drink=false,support=floor:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 1
+            - 1
+            - 1
+            translation:
+            - 0
+            - 0.0
+            - 0
+            rotation:
+            - 0.0
+            - 1.0
+            - -0.0
+            - 0.0
+        facing=west,has_drink=false,support=floor:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 1
+            - 1
+            - 1
+            translation:
+            - 0
+            - 0.0
+            - 0
+            rotation:
+            - 0.0
+            - 0.707106781
+            - -0.0
+            - 0.707106781
+        facing=north,has_drink=false,support=floor:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 1
+            - 1
+            - 1
+            translation:
+            - 0
+            - 0.0
+            - 0
+            rotation:
+            - 0.0
+            - 0.0
+            - -0.0
+            - 1.0
+        facing=east,has_drink=false,support=floor:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 1
+            - 1
+            - 1
+            translation:
+            - 0
+            - 0.0
+            - 0
+            rotation:
+            - 0.0
+            - -0.707106781
+            - 0.0
+            - 0.707106781
+        facing=south,has_drink=true,support=floor:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 0.7142857142857143
+            - 1
+            - 0.7142857142857143
+            translation:
+            - -0.15625
+            - 0.0
+            - -0.0
+            rotation:
+            - 0.0
+            - 1.0
+            - -0.0
+            - 0.0
+        facing=west,has_drink=true,support=floor:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 0.7142857142857143
+            - 1
+            - 0.7142857142857143
+            translation:
+            - -0.0
+            - 0.0
+            - -0.15625
+            rotation:
+            - 0.0
+            - 0.707106781
+            - -0.0
+            - 0.707106781
+        facing=north,has_drink=true,support=floor:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 0.7142857142857143
+            - 1
+            - 0.7142857142857143
+            translation:
+            - 0.15625
+            - 0.0
+            - -0.0
+            rotation:
+            - 0.0
+            - 0.0
+            - -0.0
+            - 1.0
+        facing=east,has_drink=true,support=floor:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 0.7142857142857143
+            - 1
+            - 0.7142857142857143
+            translation:
+            - -0.0
+            - 0.0
+            - 0.15625
+            rotation:
+            - 0.0
+            - -0.707106781
+            - 0.0
+            - 0.707106781
+        facing=south,has_drink=false,support=slab:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 1
+            - 1
+            - 1
+            translation:
+            - 0
+            - -0.5
+            - 0
+            rotation:
+            - 0.0
+            - 1.0
+            - -0.0
+            - 0.0
+        facing=west,has_drink=false,support=slab:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 1
+            - 1
+            - 1
+            translation:
+            - 0
+            - -0.5
+            - 0
+            rotation:
+            - 0.0
+            - 0.707106781
+            - -0.0
+            - 0.707106781
+        facing=north,has_drink=false,support=slab:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 1
+            - 1
+            - 1
+            translation:
+            - 0
+            - -0.5
+            - 0
+            rotation:
+            - 0.0
+            - 0.0
+            - -0.0
+            - 1.0
+        facing=east,has_drink=false,support=slab:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 1
+            - 1
+            - 1
+            translation:
+            - 0
+            - -0.5
+            - 0
+            rotation:
+            - 0.0
+            - -0.707106781
+            - 0.0
+            - 0.707106781
+        facing=south,has_drink=true,support=slab:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 0.7142857142857143
+            - 1
+            - 0.7142857142857143
+            translation:
+            - -0.15625
+            - -0.5
+            - -0.0
+            rotation:
+            - 0.0
+            - 1.0
+            - -0.0
+            - 0.0
+        facing=west,has_drink=true,support=slab:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 0.7142857142857143
+            - 1
+            - 0.7142857142857143
+            translation:
+            - -0.0
+            - -0.5
+            - -0.15625
+            rotation:
+            - 0.0
+            - 0.707106781
+            - -0.0
+            - 0.707106781
+        facing=north,has_drink=true,support=slab:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 0.7142857142857143
+            - 1
+            - 0.7142857142857143
+            translation:
+            - 0.15625
+            - -0.5
+            - -0.0
+            rotation:
+            - 0.0
+            - 0.0
+            - -0.0
+            - 1.0
+        facing=east,has_drink=true,support=slab:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 0.7142857142857143
+            - 1
+            - 0.7142857142857143
+            translation:
+            - -0.0
+            - -0.5
+            - 0.15625
+            rotation:
+            - 0.0
+            - -0.707106781
+            - 0.0
+            - 0.707106781
+        facing=south,has_drink=false,support=path:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 1
+            - 1
+            - 1
+            translation:
+            - 0
+            - -0.5625
+            - 0
+            rotation:
+            - 0.0
+            - 1.0
+            - -0.0
+            - 0.0
+        facing=west,has_drink=false,support=path:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 1
+            - 1
+            - 1
+            translation:
+            - 0
+            - -0.5625
+            - 0
+            rotation:
+            - 0.0
+            - 0.707106781
+            - -0.0
+            - 0.707106781
+        facing=north,has_drink=false,support=path:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 1
+            - 1
+            - 1
+            translation:
+            - 0
+            - -0.5625
+            - 0
+            rotation:
+            - 0.0
+            - 0.0
+            - -0.0
+            - 1.0
+        facing=east,has_drink=false,support=path:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 1
+            - 1
+            - 1
+            translation:
+            - 0
+            - -0.5625
+            - 0
+            rotation:
+            - 0.0
+            - -0.707106781
+            - 0.0
+            - 0.707106781
+        facing=south,has_drink=true,support=path:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 0.7142857142857143
+            - 1
+            - 0.7142857142857143
+            translation:
+            - -0.15625
+            - -0.5625
+            - -0.0
+            rotation:
+            - 0.0
+            - 1.0
+            - -0.0
+            - 0.0
+        facing=west,has_drink=true,support=path:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 0.7142857142857143
+            - 1
+            - 0.7142857142857143
+            translation:
+            - -0.0
+            - -0.5625
+            - -0.15625
+            rotation:
+            - 0.0
+            - 0.707106781
+            - -0.0
+            - 0.707106781
+        facing=north,has_drink=true,support=path:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 0.7142857142857143
+            - 1
+            - 0.7142857142857143
+            translation:
+            - 0.15625
+            - -0.5625
+            - -0.0
+            rotation:
+            - 0.0
+            - 0.0
+            - -0.0
+            - 1.0
+        facing=east,has_drink=true,support=path:
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: reverie_dreams:plated_cuisine/plate
+            display_transform: NONE
+            scale:
+            - 0.7142857142857143
+            - 1
+            - 0.7142857142857143
+            translation:
+            - -0.0
+            - -0.5625
+            - 0.15625
+            rotation:
+            - 0.0
+            - -0.707106781
+            - 0.0
+            - 0.707106781
+      variants:
+        facing=south,has_drink=false,support=floor:
+          appearance: facing=south,has_drink=false,support=floor
+        facing=west,has_drink=false,support=floor:
+          appearance: facing=west,has_drink=false,support=floor
+        facing=north,has_drink=false,support=floor:
+          appearance: facing=north,has_drink=false,support=floor
+        facing=east,has_drink=false,support=floor:
+          appearance: facing=east,has_drink=false,support=floor
+        facing=south,has_drink=true,support=floor:
+          appearance: facing=south,has_drink=true,support=floor
+        facing=west,has_drink=true,support=floor:
+          appearance: facing=west,has_drink=true,support=floor
+        facing=north,has_drink=true,support=floor:
+          appearance: facing=north,has_drink=true,support=floor
+        facing=east,has_drink=true,support=floor:
+          appearance: facing=east,has_drink=true,support=floor
+        facing=south,has_drink=false,support=slab:
+          appearance: facing=south,has_drink=false,support=slab
+        facing=west,has_drink=false,support=slab:
+          appearance: facing=west,has_drink=false,support=slab
+        facing=north,has_drink=false,support=slab:
+          appearance: facing=north,has_drink=false,support=slab
+        facing=east,has_drink=false,support=slab:
+          appearance: facing=east,has_drink=false,support=slab
+        facing=south,has_drink=true,support=slab:
+          appearance: facing=south,has_drink=true,support=slab
+        facing=west,has_drink=true,support=slab:
+          appearance: facing=west,has_drink=true,support=slab
+        facing=north,has_drink=true,support=slab:
+          appearance: facing=north,has_drink=true,support=slab
+        facing=east,has_drink=true,support=slab:
+          appearance: facing=east,has_drink=true,support=slab
+        facing=south,has_drink=false,support=path:
+          appearance: facing=south,has_drink=false,support=path
+        facing=west,has_drink=false,support=path:
+          appearance: facing=west,has_drink=false,support=path
+        facing=north,has_drink=false,support=path:
+          appearance: facing=north,has_drink=false,support=path
+        facing=east,has_drink=false,support=path:
+          appearance: facing=east,has_drink=false,support=path
+        facing=south,has_drink=true,support=path:
+          appearance: facing=south,has_drink=true,support=path
+        facing=west,has_drink=true,support=path:
+          appearance: facing=west,has_drink=true,support=path
+        facing=north,has_drink=true,support=path:
+          appearance: facing=north,has_drink=true,support=path
+        facing=east,has_drink=true,support=path:
+          appearance: facing=east,has_drink=true,support=path
+    loot:
+      pools:
+      - rolls: 1
+        entries:
+        - type: item
+          item: reverie_dreams:plate
+        conditions:
+        - type: survives_explosion

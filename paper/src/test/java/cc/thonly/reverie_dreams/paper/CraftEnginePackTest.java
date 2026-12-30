@@ -95,12 +95,22 @@ class CraftEnginePackTest {
             assertEquals(source.has("group") ? source.get("group").getAsString() : null, migrated.getString("group"), id);
             if (result.has("components")) {
                 var components = result.getAsJsonObject("components");
-                assertEquals(Set.of("reverie_dreams:magazine_rounds"), components.keySet(), id);
+                assertTrue(result.get("id").isJsonPrimitive(), id);
                 var processors = migrated.getMapList("result.post_processors");
                 assertEquals(1, processors.size(), id);
                 assertEquals("apply_data", processors.getFirst().get("type"), id);
                 var data = (Map<?, ?>) processors.getFirst().get("data");
-                assertEquals(Map.of("reverie_dreams:magazine_rounds", components.get("reverie_dreams:magazine_rounds").getAsInt()), data.get("pdc"), id);
+                if (result.get("id").getAsString().equals("reverie_dreams:danmaku_trajectory_template")) {
+                    assertEquals(Set.of("reverie_dreams:danmaku_properties", "reverie_dreams:danmaku_trajectory_config"), components.keySet(), id);
+                    var pdc = (Map<?, ?>) data.get("pdc");
+                    assertEquals(components.keySet(), pdc.keySet(), id);
+                    for (String key : components.keySet())
+                        assertEquals(components.get(key), JsonParser.parseString((String) pdc.get(key)), id);
+                    assertEquals("<!i><lang:reverie_dreams." + id.substring(id.lastIndexOf('/') + 1) + ">", data.get("item_name"), id);
+                } else {
+                    assertEquals(Set.of("reverie_dreams:magazine_rounds"), components.keySet(), id);
+                    assertEquals(Map.of("reverie_dreams:magazine_rounds", components.get("reverie_dreams:magazine_rounds").getAsInt()), data.get("pdc"), id);
+                }
             } else {
                 assertTrue(!migrated.contains("result.post_processors"), id);
             }
@@ -149,7 +159,10 @@ class CraftEnginePackTest {
         verifyRows("danmakucrafting-domain", "shapeRecipeIds", "danmaku_shape_draw_recipe", 27);
         verifyRows("production-recipes", "barrel_recipes", "barrel_recipe", 46);
         verifyRows("kitchen-recipes", "recipes", "kitchen_recipe", 163);
-        verifyRows("altar-recipes", "recipes", "gensokyo_altar_recipe", 57);
+        verifyRows("altar-recipes", "altarRecipeIds", "gensokyo_altar_recipe", 104);
+        verifyRows("workshop-shared-assets", "grindingRecipeIds", "grinding_recipe", 21);
+        verifyRows("workshop-shared-assets", "millingRecipeIds", "milling_recipe", 2);
+        verifyRows("workshop-shared-assets", "herb_dryingRecipeIds", "herb_drying_recipe", 1);
     }
 
     private void verifyRows(String file, String group, String folder, int expected) throws IOException {
@@ -192,6 +205,7 @@ class CraftEnginePackTest {
                 assertTrue(types.putIfAbsent(type.get("id").getAsString(), type) == null);
             }
             assertEquals(27, types.size());
+            assertEquals(27, config.getKeys(false).size(), "one registered ID per type");
             assertEquals(domain.getAsJsonObject("items").keySet(), config.getKeys(false));
             for (var entry : domain.getAsJsonObject("items").entrySet()) {
                 String id = entry.getKey();

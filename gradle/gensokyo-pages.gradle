@@ -1,3 +1,18 @@
+import org.gradle.process.CommandLineArgumentProvider
+
+// Keep absolute invocation paths out of JavaExec.args (@Input). The five
+// named files and the output below are the complete filesystem contract
+// enforced by GensokyoMapCompiler; JavaExec fingerprints its runtime classpath.
+class MapCompilerArguments implements CommandLineArgumentProvider {
+    @Internal File sourceDirectory
+    @Internal Provider<RegularFile> destination
+
+    @Override
+    Iterable<String> asArguments() {
+        [sourceDirectory.absolutePath, destination.get().asFile.absolutePath]
+    }
+}
+
 // Compile only the editor inputs. No Minecraft bootstrap, datagen or loader dependencies.
 def mapDir = 'data/reverie_dreams/gensokyo'
 def sourceDir = file("src/main/resources/$mapDir")
@@ -26,12 +41,14 @@ def pack = tasks.register('compileGensokyoPages', JavaExec) {
     dependsOn compileTool
     inputs.files((rawNames + ['map.json']).collect { new File(sourceDir, it) })
             .withPathSensitivity(PathSensitivity.NAME_ONLY)
+    inputs.property('zstdPlatform', System.getProperty('os.name') + '/' + System.getProperty('os.arch'))
     outputs.file(output)
+    outputs.cacheIf('Deterministic, round-trip checked map pages') { true }
     classpath = files(compileTool.flatMap { it.destinationDirectory }, compilerDeps)
     mainClass = 'cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapCompiler'
     maxHeapSize = '1536m'
     jvmArgs '--enable-native-access=ALL-UNNAMED'
-    args sourceDir.absolutePath, output.get().asFile.absolutePath
+    argumentProviders.add(new MapCompilerArguments(sourceDirectory: sourceDir, destination: output))
 }
 
 [project, project(':fabric'), project(':neoforge')].each { target ->

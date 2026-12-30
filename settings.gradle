@@ -44,12 +44,16 @@ plugins {
 }
 
 rootProject.name = 'ReverieDreams'
+apply from: file('gradle/build-queue.gradle')
 includeBuild('build-logic')
 include('common')
 include('neoforge')
 include('fabric')
 include('polymer')
-include('paper')
+// Keep Paper out of the entire GitHub Actions task graph, including unqualified build/test tasks.
+if (!providers.environmentVariable('GITHUB_ACTIONS').getOrElse('false').toBoolean()) {
+    include('paper')
+}
 include('world-editor-web')
 include('document')
 include('pak-core')

@@ -1,0 +1,9 @@
+{
+  "kind": "aerial",
+  "name": "landmark.reverie_dreams.palanquin_ship",
+  "note": "landmark.reverie_dreams.palanquin_ship.note",
+  "order": 60,
+  "sea_level_offset": 123,
+  "x": 9312,
+  "z": 4148
+}

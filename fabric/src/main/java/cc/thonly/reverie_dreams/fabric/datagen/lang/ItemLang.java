@@ -26,7 +26,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider.Transl
 public interface ItemLang {
     static void add(TranslationBuilder builder) {
         OfudaLang.add(builder);
-        builder.add("tooltip.reverie_dreams.ghost_veil.source", "幽灵有概率掉落。命莲寺的船之回忆宝箱也藏有一份。");
+        builder.add("tooltip.reverie_dreams.ghost_veil.source", "可在白玉楼库房上层的木桶或命莲寺的船之回忆宝箱中找到。");
         builder.add("tooltip.reverie_dreams.orb.source", "开采同色宝玉矿石或深层宝玉矿石可得 1 颗，也可在部分月都建筑的宝箱中找到。");
         builder.add("tooltip.reverie_dreams.purple_orb.source", "开采紫色宝玉矿石或紫色深层宝玉矿石可得 1 颗。");
         builder.add("message.reverie_dreams.medicine.clear_senses", "感官正常，无需服用清心丸");

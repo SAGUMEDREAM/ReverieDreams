@@ -86,7 +86,9 @@ public final class AltarController extends BlockEntityController {
         if (!empty(coreRemainder)) { coreRemainder.subtract(plan.counts()[8]); if (coreRemainder.isEmpty()) coreRemainder = null; }
         next[8] = plan.output().clone();
         // Output was fully built first, including the NPC factory's durable group metadata.
+        var previous = items;
         items = next; changed();
+        AltarModule.crafted(this, plan.id(), previous);
         return new CraftResult(CraftStatus.SUCCESS, plan.id(), coreRemainder, null);
     }
 

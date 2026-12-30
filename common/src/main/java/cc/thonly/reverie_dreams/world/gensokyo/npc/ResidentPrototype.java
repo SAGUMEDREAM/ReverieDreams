@@ -201,6 +201,12 @@ public final class ResidentPrototype {
         return inArena(player) && current.arena.preventDeath(player);
     }
 
+    /** Per-connection acknowledgement for the cross-dimension transfer that opens a duel. */
+    public interface ArenaConnection {
+        void reverie_dreams$awaitArenaLoad();
+        boolean reverie_dreams$arenaReady();
+    }
+
     public static void recordCombatDamage(LivingEntity victim, DamageSource source, float health, float absorbed) {
         if (inArena(victim)) current.arena.damage(victim, source, health, absorbed);
     }
