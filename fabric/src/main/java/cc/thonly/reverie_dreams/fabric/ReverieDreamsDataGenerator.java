@@ -91,7 +91,6 @@ public class ReverieDreamsDataGenerator implements DataGeneratorEntrypoint {
         outputs.add(pack, output -> new ResidentPrototypeProvider(output, ResidentPrototypeProvider.RECORDER));
         outputs.add(pack, output -> new ResidentPrototypeProvider(output, ResidentPrototypeProvider.STORY_HOST));
         outputs.add(pack, GensokyoStructureTemplateProvider::new);
-        outputs.add(pack, LunarTemplateProvider::new);
         outputs.add(pack, GensokyoFarmlandProvider::new);
         outputs.add(pack, GensokyoRegionProvider::new);
     }

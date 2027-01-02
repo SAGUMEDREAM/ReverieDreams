@@ -51,6 +51,8 @@ KitchenRecipe loaded = RecipeManager.KITCHEN_TYPE.getRecipeByKey(addonKey);
 
 ## 标准资源与原稿归属
 
+月面结构直接使用 `common/src/main/resources/data/reverie_dreams/structure/lunar_field/` 下的原版 NBT 模板。导出动态注册表时，`LunarTemplateValidator` 按 `LunarSite` 的资源 ID 检查模板。模板池和战利品表仍由 datagen 生成。
+
 旧的日式清单和 `WorkshopResourceProvider` 已移除。`JapaneseLivingRecipes`、`WorkshopCraftingRecipes` 使用原生配方 Builder；`RecipeUnlocks` 保留已发布的解锁路径和条件名称，不承担 JSON 编码。`RDJapaneseRecipeKeys` 位于 Common，供运行时代码和扩展引用。
 
 `JapaneseLivingModels`、`WorkshopBlockStates` 使用实际方块属性和原生分派器。连接家具复用运行时 `WorkshopConnections.localMask`；不要再维护一张按字符串拼出的状态表。装饰物品通过注册物品的原生模型输出写入，旧的 `json_items` 重复输出列表已删除。
