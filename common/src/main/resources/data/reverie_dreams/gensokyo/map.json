@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "map_version": 76,
+  "map_version": 77,
   "id": "reverie_dreams:gensokyo",
   "width": 12800,
   "depth": 10240,
@@ -6349,9 +6349,9 @@
       "type": "template",
       "template": "reverie_dreams:gensokyo/ghost_mansion",
       "pos": [
-        10563,
+        6116,
         664,
-        2917
+        7356
       ],
       "rotation": "NONE",
       "mirror": "NONE",

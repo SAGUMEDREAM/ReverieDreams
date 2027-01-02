@@ -163,7 +163,7 @@ public interface LandmarkLang {
         builder.add("landmark.reverie_dreams.three_fairies_new_house.note", "神社北侧森林中的大树树屋，穿过林间小径可抵达树根外阶。");
 
         builder.add("landmark.reverie_dreams.ghost_mansion", "幽灵洋馆");
-        builder.add("landmark.reverie_dreams.ghost_mansion.note", "水网环绕的骚灵洋馆。穿过南庭，去二楼东翼找找三姐妹的唱片机。");
+        builder.add("landmark.reverie_dreams.ghost_mansion.note", "雾之湖东岸的骚灵洋馆。穿过南庭，去二楼东翼找找三姐妹的唱片机。");
 
         builder.add("landmark.reverie_dreams.genbu_ravine", "玄武涧");
         builder.add("landmark.reverie_dreams.genbu_ravine.note", "妖怪之山下方陡峭幽深的峡谷与溪流。");
