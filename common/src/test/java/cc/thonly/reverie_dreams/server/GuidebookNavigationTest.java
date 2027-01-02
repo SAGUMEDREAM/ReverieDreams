@@ -6,6 +6,7 @@ import cc.thonly.reverie_dreams.server.dialog.canvas.CanvasSprite;
 import cc.thonly.reverie_dreams.server.dialog.canvas.DialogCanvas;
 import cc.thonly.reverie_dreams.server.page.BookPage;
 import cc.thonly.reverie_dreams.server.page.GuidebookCanvas;
+import cc.thonly.reverie_dreams.util.BundledLanguage;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.RegistryAccess;
@@ -27,6 +28,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -62,7 +64,7 @@ class GuidebookNavigationTest {
         assertEquals(1, actions.stream().filter(t -> ((ClickEvent.Custom) t.getStyle().getClickEvent())
                 .id().equals(Identifier.parse("reverie_dreams:page/close"))).count());
         var actual = actions.stream().filter(t -> t.getContents() instanceof TranslatableContents)
-                .map(GuidebookNavigationTest::target).collect(java.util.stream.Collectors.toSet());
+                .map(GuidebookNavigationTest::target).collect(Collectors.toSet());
         assertEquals(9, actual.size());
         assertEquals(DefaultBookPages.AUTHORIZED, expected.getLast());
         assertEquals(new HashSet<>(expected), actual);
@@ -82,16 +84,22 @@ class GuidebookNavigationTest {
     }
 
     @Test void everySheetPreservesTheOriginalProseAndHasItsOwnNavigation() throws Exception {
-        for (String language : List.of("zh_cn", "zh_tw", "ja_jp", "en_us")) {
-            var translations = new java.util.HashMap<String, String>();
+        for (var locale : BundledLanguage.values()) {
+            String language = locale.code();
+            var translations = new HashMap<String, String>();
             try (var stream = getClass().getResourceAsStream("/assets/reverie_dreams/lang/" + language + ".json")) {
                 assertNotNull(stream);
                 Language.loadFromJson(stream, translations::put);
             }
-            int count = 0;
+            var pageKeys = new HashSet<String>();
             for (var chapter : DefaultBookPages.CHAPTERS) {
                 for (var id : Stream.concat(Stream.of(chapter.id()), chapter.sections().stream()).toList()) {
                     String context = id + " " + language;
+                    for (String suffix : List.of(".title", ".content")) {
+                        String key = id.toLanguageKey() + suffix;
+                        assertTrue(pageKeys.add(key), "Duplicate guide page " + context);
+                        assertFalse(translations.getOrDefault(key, "").isBlank(), key + " " + language);
+                    }
                     var sheets = article(id, language);
                     if (id.equals(DefaultBookPages.DREAM_ROUTE)) assertTrue(sheets.size() >= 3);
                     var actual = new StringBuilder();
@@ -117,13 +125,17 @@ class GuidebookNavigationTest {
                     assertEquals(expected.replaceAll("\\s", ""), actual.toString().replaceAll("\\s", ""), context);
                     var links = articleLinks(sheets).filter(t -> t.getStyle().getClickEvent() instanceof ClickEvent.Custom)
                             .map(GuidebookNavigationTest::target).toList();
-                    if (id.equals(chapter.id())) assertTrue(links.containsAll(chapter.sections()), context);
-                    else assertEquals(List.of(chapter.id()), links, context);
+                    if (!id.equals(chapter.id())) {
+                        assertEquals(List.of(chapter.id()), links, context);
+                    } else if (!id.equals(DefaultBookPages.BASIC_GETTING_STARTED)) {
+                        assertEquals(chapter.sections(), links, context);
+                    }
                     links.forEach(link -> assertNotNull(manager.getPage(link, RegistryAccess.EMPTY), link.toString()));
-                    count++;
                 }
             }
-            assertEquals(25, count);
+            assertEquals(38 * 2, pageKeys.size(), language);
+            assertEquals(pageKeys, translations.keySet().stream()
+                    .filter(key -> key.startsWith("reverie_dreams.page/")).collect(Collectors.toSet()), language);
         }
     }
 
@@ -232,7 +244,7 @@ class GuidebookNavigationTest {
     @Test void quickStartLinksToPlayerGoalsAndPermissionsLinksToOriginalSources() {
         var shortcuts = articleLinks(article(DefaultBookPages.BASIC_GETTING_STARTED, "en_us"))
                 .map(GuidebookNavigationTest::target).toList();
-        assertEquals(List.of(DefaultBookPages.BASIC_GENSOKYO_ALTAR, DefaultBookPages.BASIC_ROLE_AND_PARTNER,
+        assertEquals(List.of(DefaultBookPages.BASIC_GENSOKYO_ALTAR, DefaultBookPages.CHALLENGES, DefaultBookPages.BASIC_ROLE_AND_PARTNER,
                 DefaultBookPages.BASIC_TOUHOU_MYSTIA, DefaultBookPages.RESTAURANT, DefaultBookPages.EXPLORATION,
                 DefaultBookPages.TROUBLESHOOTING), shortcuts);
 

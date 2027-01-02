@@ -29,8 +29,34 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 
-import static org.bukkit.potion.PotionEffectType.*;
+import static org.bukkit.potion.PotionEffectType.ABSORPTION;
+import static org.bukkit.potion.PotionEffectType.BLINDNESS;
+import static org.bukkit.potion.PotionEffectType.DOLPHINS_GRACE;
+import static org.bukkit.potion.PotionEffectType.FIRE_RESISTANCE;
+import static org.bukkit.potion.PotionEffectType.GLOWING;
+import static org.bukkit.potion.PotionEffectType.HASTE;
+import static org.bukkit.potion.PotionEffectType.HERO_OF_THE_VILLAGE;
+import static org.bukkit.potion.PotionEffectType.HUNGER;
+import static org.bukkit.potion.PotionEffectType.INVISIBILITY;
+import static org.bukkit.potion.PotionEffectType.JUMP_BOOST;
+import static org.bukkit.potion.PotionEffectType.LEVITATION;
+import static org.bukkit.potion.PotionEffectType.LUCK;
+import static org.bukkit.potion.PotionEffectType.MINING_FATIGUE;
+import static org.bukkit.potion.PotionEffectType.NAUSEA;
+import static org.bukkit.potion.PotionEffectType.NIGHT_VISION;
+import static org.bukkit.potion.PotionEffectType.POISON;
+import static org.bukkit.potion.PotionEffectType.REGENERATION;
+import static org.bukkit.potion.PotionEffectType.RESISTANCE;
+import static org.bukkit.potion.PotionEffectType.SATURATION;
+import static org.bukkit.potion.PotionEffectType.SLOWNESS;
+import static org.bukkit.potion.PotionEffectType.SLOW_FALLING;
+import static org.bukkit.potion.PotionEffectType.SPEED;
+import static org.bukkit.potion.PotionEffectType.STRENGTH;
+import static org.bukkit.potion.PotionEffectType.UNLUCK;
+import static org.bukkit.potion.PotionEffectType.WATER_BREATHING;
+import static org.bukkit.potion.PotionEffectType.WEAKNESS;
 
 final class BeveragePlayerChecks implements Listener {
     private static final String PREFIX = "reverie_dreams:beverage/";
@@ -86,7 +112,7 @@ final class BeveragePlayerChecks implements Listener {
 
     private void day() {
         int count = 0;
-        var failures = new java.util.ArrayList<String>();
+        var failures = new ArrayList<String>();
         try (var stream = ReverieDreamsPlugin.getMod().getResource("migration/food-domain.json");
              var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             var items = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("items");

@@ -11,17 +11,21 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /** Reproductions for upstairs starts and wall-mounted shelf shortcuts reported by the player. */
 public final class HumanNavigationGameTest {
@@ -48,14 +52,14 @@ public final class HumanNavigationGameTest {
                 nav.followResidencePath(search.path());
             });
             for (int x : target.equals(outside) ? List.of(3, 7) : List.of(7, 3)) {
-                sequence.thenWaitUntil(() -> helper.assertTrue(java.util.stream.IntStream.rangeClosed(12, 14)
-                        .anyMatch(z -> level.getBlockState(origin.offset(x, 1, z)).getValue(net.minecraft.world.level.block.DoorBlock.OPEN)),
+                sequence.thenWaitUntil(() -> helper.assertTrue(IntStream.rangeClosed(12, 14)
+                        .anyMatch(z -> level.getBlockState(origin.offset(x, 1, z)).getValue(DoorBlock.OPEN)),
                         "resident opens gate at " + x));
             }
             sequence.thenWaitUntil(() -> helper.assertTrue(human.blockPosition().equals(target), "walked through both doors"));
             sequence.thenWaitUntil(() -> {
                 for (int x : List.of(3, 7)) for (int z = 12; z <= 14; z++)
-                    helper.assertTrue(!level.getBlockState(origin.offset(x, 1, z)).getValue(net.minecraft.world.level.block.DoorBlock.OPEN),
+                    helper.assertTrue(!level.getBlockState(origin.offset(x, 1, z)).getValue(DoorBlock.OPEN),
                             "closed door after crossing");
             });
         }
@@ -83,7 +87,7 @@ public final class HumanNavigationGameTest {
             // A cancelled previous route may already have spent its waypoint timeout.
             // The replacement route must still physically reach its destination.
             try {
-                var timer = net.minecraft.world.entity.ai.navigation.PathNavigation.class.getDeclaredField("timeoutTimer");
+                var timer = PathNavigation.class.getDeclaredField("timeoutTimer");
                 timer.setAccessible(true);
                 timer.setLong(nav, 100_000L);
             } catch (ReflectiveOperationException error) {
@@ -125,7 +129,7 @@ public final class HumanNavigationGameTest {
             BlockPos start = origin.offset(starts[i]);
             BlockPos standing = HumanDoorPassage.standingNode(level, start);
             helper.assertTrue(standing != null, "upper room start has standing room: " + names[i]);
-            human.snapTo(start.getX() + .5, net.minecraft.world.level.pathfinder.WalkNodeEvaluator.getFloorLevel(level, standing), start.getZ() + .5);
+            human.snapTo(start.getX() + .5, WalkNodeEvaluator.getFloorLevel(level, standing), start.getZ() + .5);
             human.setResidenceBed(bed);
             human.setResidencePost(origin.offset(upstairsPosts[i]), i < 2);
             var saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());

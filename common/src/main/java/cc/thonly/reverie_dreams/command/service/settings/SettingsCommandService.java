@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.command.service.settings;
 
 import cc.thonly.reverie_dreams.command.CommandService;
 import cc.thonly.reverie_dreams.server.PlayerSettings;
+import cc.thonly.reverie_dreams.util.command.FilteredSuggestions;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
@@ -11,7 +12,7 @@ public final class SettingsCommandService implements CommandService {
     static final SuggestionProvider<CommandSourceStack> NAME_SUGGESTIONS =
             (context, builder) -> {
                 for (String name : PlayerSettings.DEFINES.keySet()) {
-                    cc.thonly.reverie_dreams.util.command.FilteredSuggestions.value(builder,name);
+                    FilteredSuggestions.value(builder,name);
                 }
 
                 return builder.buildFuture();

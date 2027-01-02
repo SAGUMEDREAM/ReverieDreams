@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.adventure;
 
+import cc.thonly.reverie_dreams.advancement.JourneyGoal;
 import cc.thonly.reverie_dreams.entity.Goblin;
 import cc.thonly.reverie_dreams.entity.MaidYousei;
 import cc.thonly.reverie_dreams.item.AncientIronEquipment;
@@ -17,12 +18,20 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
@@ -37,7 +46,14 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * Main-thread, player-activated encounters. DH/background generation never spawns these mobs.
@@ -167,6 +183,10 @@ public final class ScarletAdventure {
             return;
         nextTick = now + 20;
         migrateDisplays();
+        for (var visitor : level.players()) {
+            if (!visitor.isSpectator() && layout.encounters().stream().anyMatch(point -> room(point).contains(visitor.position())))
+                JourneyGoal.INTRUDER.grant(visitor);
+        }
         if (level.getDifficulty() == Difficulty.PEACEFUL)
             return;
         spawnBudget = 4;
@@ -187,7 +207,7 @@ public final class ScarletAdventure {
         if (!assigned && treasure.newChest() && level.getBlockState(p).isAir()
                 && level.getBlockState(p.above()).isAir()
                 && level.getBlockState(p.below()).isCollisionShapeFullBlock(level, p.below()))
-            level.setBlock(p, Blocks.CHEST.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+            level.setBlock(p, Blocks.CHEST.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         if (!BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).toString().equals(treasure.block())
                 || !(level.getBlockEntity(p) instanceof RandomizableContainerBlockEntity chest))
             return;
@@ -281,6 +301,7 @@ public final class ScarletAdventure {
                         mob.setCustomName(Component.translatable("adventure.reverie_dreams.scarlet.freed").withStyle(ChatFormatting.GREEN));
                         if (!players.isEmpty()) {
                             Player rescuer = players.getFirst();
+                            if (rescuer instanceof ServerPlayer visitor) JourneyGoal.RESCUE.grant(visitor);
                             ItemStack reward = new ItemStack(RDItems.COPPER_COIN.asItem(), 3);
                             if (!rescuer.getInventory().add(reward))
                                 rescuer.drop(reward, false);
@@ -435,7 +456,7 @@ public final class ScarletAdventure {
         }
         for (var b : q.barriers()) {
                 BlockPos p = local(b.pos());
-                if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).toString().equals(b.block()))
+                if (!BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).toString().equals(b.block()))
                     return true;
             }
         return false;

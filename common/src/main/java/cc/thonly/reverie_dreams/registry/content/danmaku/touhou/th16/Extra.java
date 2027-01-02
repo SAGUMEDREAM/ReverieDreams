@@ -5,6 +5,8 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuFamiliar;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuLaser;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
+import cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming;
+import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
@@ -13,7 +15,18 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.FIREBALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.PELLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.extraCard;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.laser;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.ticks;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.timeline;
 
 /** TH16 st07bs.ecl: Matara Okina's full-power Extra battle — the secret-god ritual set. */
 final class Extra {
@@ -82,7 +95,7 @@ final class Extra {
         var cocoon = DanmakuFamiliar.of(new Vec3(0, 0.2, -4), DanmakuPattern.of())
                 .withOrbit(4f, 0.8f, 0f).withDelay(ticks(120)).withDuration(ticks(3600));
         return new DanmakuPattern(emitters).withFamiliars(List.of(cocoon))
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(4200), ticks(120), ticks(120)));
     }
 
@@ -122,7 +135,7 @@ final class Extra {
     private static DanmakuPattern mataraDokko() {
         var emitters = new ArrayList<DanmakuEmitter>();
         var bolt = shot(BULLET, 0.15f, PALE_VIOLET, 180,
-                MotionSegment.split(ticks(16), new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+                MotionSegment.split(ticks(16), new MotionPayload(
                         BULLET, PINK, 0.85f, 0.16f, 1, 15f, 120)));
         for (int v = 0; v < 24; v++) {
             emitters.add(fire(EmitShape.aim(), bolt, 120 + v * 8, 0, 1)

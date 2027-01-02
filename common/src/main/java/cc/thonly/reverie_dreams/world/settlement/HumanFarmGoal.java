@@ -1,11 +1,13 @@
 package cc.thonly.reverie_dreams.world.settlement;
 
+import cc.thonly.reverie_dreams.block.base.AbstractCropBlock;
 import cc.thonly.reverie_dreams.entity.HumanEntity;
 import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCFarmGoal;
 import cc.thonly.reverie_dreams.entity.ai.work.FarmTransaction;
 import cc.thonly.reverie_dreams.entity.ai.work.WorkClaims;
 import cc.thonly.reverie_dreams.inventory.NPCWorkInventory;
 import cc.thonly.reverie_dreams.inventory.storage.StorageTransfer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import cc.thonly.reverie_dreams.registry.content.block.RDCropBlocks;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
@@ -25,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -533,7 +536,7 @@ public final class HumanFarmGoal extends Goal {
             this.cropTarget = null;
             return;
         }
-        BlockState young = mature.getBlock() instanceof cc.thonly.reverie_dreams.block.base.AbstractCropBlock crop
+        BlockState young = mature.getBlock() instanceof AbstractCropBlock crop
                 ? mature.setValue(crop.getAgeProperty(), 0)
                 : ((CropBlock) mature.getBlock()).getStateForAge(0);
         if (!young.canSurvive(level, pos)) {
@@ -549,7 +552,7 @@ public final class HumanFarmGoal extends Goal {
         if (result == FarmTransaction.Result.SUCCESS) {
             level.levelEvent(2001, pos, Block.getId(mature));
             level.gameEvent(this.human, GameEvent.BLOCK_CHANGE, pos);
-            this.human.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            this.human.swing(InteractionHand.MAIN_HAND);
             this.human.workSounds().harvested();
             this.creditHarvest(level, drops, seed);
             this.harvestProducts = drops.stream().map(ItemStack::copy).toList();
@@ -630,7 +633,7 @@ public final class HumanFarmGoal extends Goal {
             this.nextPath = 0;
         } else if (now >= this.nextPath && navigation.isDone()) {
             var pos = this.pickupTarget.blockPosition();
-            var approaches = new java.util.ArrayList<BlockPos>();
+            var approaches = new ArrayList<BlockPos>();
             approaches.add(pos);
             for (Direction side : Direction.Plane.HORIZONTAL) approaches.add(pos.relative(side));
             var stands = approaches.stream().filter(p -> level.isPositionEntityTicking(p)

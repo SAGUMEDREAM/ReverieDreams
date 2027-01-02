@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:cooking_by_myself",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:menu"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.menu"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:bread"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.menu"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

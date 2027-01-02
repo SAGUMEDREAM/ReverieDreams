@@ -1,5 +1,7 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
+import cc.thonly.reverie_dreams.mixin.accessor.ResidentQuestLevelAccessor;
+import cc.thonly.reverie_dreams.mixin.accessor.ResidentQuestStorageAccessor;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -9,19 +11,24 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -130,10 +137,10 @@ public final class ResidentTaskActivity {
             var actor = session.actor.map(player.level()::getEntity).orElse(null);
             if (session.actor.isPresent() && actor == null) {
                 actor = actor(session, player.level());
-                if (!player.level().areEntitiesLoaded(net.minecraft.world.level.ChunkPos.containing(session.actorPosition).pack())) continue;
+                if (!player.level().areEntitiesLoaded(ChunkPos.containing(session.actorPosition).pack())) continue;
                 if (actor == null) { finish(session, "target_missing"); continue; }
             }
-            if (actor != null && !net.minecraft.world.level.ChunkPos.containing(actor.blockPosition()).equals(net.minecraft.world.level.ChunkPos.containing(session.actorPosition))) {
+            if (actor != null && !ChunkPos.containing(actor.blockPosition()).equals(ChunkPos.containing(session.actorPosition))) {
                 put(session.next(session.index, session.entered, actor.blockPosition(), ""));
             }
             if (session.actor.isPresent() && (!(actor instanceof LivingEntity living) || !living.isAlive())) { finish(session, "target_dead"); continue; }
@@ -175,7 +182,7 @@ public final class ResidentTaskActivity {
         var level = GensokyoWorlds.getLevel(server, session.definition.dimension); if (level == null) return;
         if (session.actor.isPresent()) {
             var entity = actor(session, level);
-            if (!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.containing(entity == null ? session.actorPosition : entity.blockPosition()).pack())) return;
+            if (!level.areEntitiesLoaded(ChunkPos.containing(entity == null ? session.actorPosition : entity.blockPosition()).pack())) return;
             if (entity != null) entity.discard();
         }
         var receipt = receipt(session, "result");
@@ -183,19 +190,19 @@ public final class ResidentTaskActivity {
         var remaining = new HashMap<>(sessions); remaining.remove(session.owner);
         if (write(remaining)) {
             sessions.remove(session.owner);
-            var receipts = new java.util.HashSet<UUID>(); receipts.add(receipt);
+            var receipts = new HashSet<UUID>(); receipts.add(receipt);
             for (int step = 0; step < session.definition.steps.size(); step++) receipts.add(receipt(session, "step/" + step));
             runtime.acknowledge(session.owner, receipts);
             var player = server.getPlayerList().getPlayer(session.owner);
-            if (player != null) { lastResults.put(session.owner, result); player.sendSystemMessage(net.minecraft.network.chat.Component.literal("活动 " + session.activity + " · " + result)); }
+            if (player != null) { lastResults.put(session.owner, result); player.sendSystemMessage(Component.literal("活动 " + session.activity + " · " + result)); }
         }
     }
-    private net.minecraft.world.entity.Entity actor(Session session, net.minecraft.server.level.ServerLevel level) {
+    private Entity actor(Session session, ServerLevel level) {
         var entity = level.getEntity(session.actor.orElseThrow()); if (entity != null) return entity;
         level.getChunkAt(session.actorPosition);
-        var chunk = net.minecraft.world.level.ChunkPos.containing(session.actorPosition);
-        var manager = ((cc.thonly.reverie_dreams.mixin.accessor.ResidentQuestLevelAccessor) level).reverieDreams$questEntityManager();
-        var storage = (cc.thonly.reverie_dreams.mixin.accessor.ResidentQuestStorageAccessor) manager;
+        var chunk = ChunkPos.containing(session.actorPosition);
+        var manager = ((ResidentQuestLevelAccessor) level).reverieDreams$questEntityManager();
+        var storage = (ResidentQuestStorageAccessor) manager;
         storage.reverieDreams$loadQuestChunk(chunk.pack()); storage.reverieDreams$questStorage().flush(true); manager.processPendingLoads();
         return level.areEntitiesLoaded(chunk.pack()) ? ResidentQuestSettlement.findDrop(level, chunk, session.actor.orElseThrow()) : null;
     }

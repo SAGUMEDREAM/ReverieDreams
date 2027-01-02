@@ -7,7 +7,10 @@ import cc.thonly.reverie_dreams.mixin.accessor.HolderReferenceAccessor;
 import cc.thonly.reverie_dreams.mixin.accessor.NamedAccessor;
 import cc.thonly.reverie_dreams.proxy.PlatformProxies;
 import cc.thonly.reverie_dreams.api.proxy.RegistryProviderShadowerFactory;
-import cc.thonly.reverie_dreams.registry.*;
+import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviderKeys;
+import cc.thonly.reverie_dreams.registry.BuiltinObject;
+import cc.thonly.reverie_dreams.registry.RegistryBootstrap;
+import cc.thonly.reverie_dreams.registry.RegistryReloadStep;
 import com.google.common.collect.HashBiMap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
@@ -16,7 +19,13 @@ import it.unimi.dsi.fastutil.objects.Reference2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceLinkedOpenHashSet;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import net.minecraft.core.*;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistrationInfo;
+import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.component.DataComponentLookup;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -28,7 +37,17 @@ import net.minecraft.util.Util;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -180,7 +199,7 @@ public abstract class RegistryProvider<T> implements WritableRegistry<T>, Regist
         return ResourceKey.create(this.key, id);
     }
 
-    public void clear() {
+    private void resetToBuiltins() {
         this.idToEntry.clear();
         this.keyToEntry.clear();
         this.rawIdToEntry.clear();
@@ -193,17 +212,12 @@ public abstract class RegistryProvider<T> implements WritableRegistry<T>, Regist
         }
     }
 
+    public void clear() {
+        resetToBuiltins();
+    }
+
     public void reload(ResourceManager manager) {
-        this.idToEntry.clear();
-        this.keyToEntry.clear();
-        this.rawIdToEntry.clear();
-        this.valueToEntry.clear();
-        this.keyToEntryInfo.clear();
-        for (Map.Entry<Identifier, T> ivMapEntry : this.builtins.entrySet()) {
-            Identifier key = ivMapEntry.getKey();
-            T value = ivMapEntry.getValue();
-            this.register(ResourceKey.create(this.key, key), value, RegistrationInfo.BUILT_IN);
-        }
+        resetToBuiltins();
         for (RegistryReloadStep<T> step : this.reloadableSteps) {
             step.reload(manager);
         }

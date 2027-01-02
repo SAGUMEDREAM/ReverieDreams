@@ -12,7 +12,10 @@ import java.util.HashSet;
 import cc.thonly.reverie_dreams.world.gen.biome.DreamBiomeCreator;
 import com.google.gson.JsonObject;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DreamRockShapeTest {
     @Test void productionSizesAreSmallFlattenedConnectedShapesWithoutSingleBlockDebris() {

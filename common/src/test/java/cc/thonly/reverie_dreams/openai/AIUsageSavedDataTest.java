@@ -4,11 +4,16 @@ import cc.thonly.reverie_dreams.ai.AIUsageBudget;
 import cc.thonly.reverie_dreams.ai.AIUsageSavedData;
 import com.mojang.serialization.JsonOps;
 import com.google.gson.JsonPrimitive;
-import net.minecraft.nbt.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
 import org.junit.jupiter.api.Test;
 import java.util.UUID;
 import java.io.ByteArrayOutputStream;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AIUsageSavedDataTest {
     @Test void largeServerLedgerUsesStructuredNbtAndCanActuallyBeWritten() throws Exception {

@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -64,7 +65,7 @@ public final class UtilityOfudaItem extends Item {
 
     private static boolean canPurify(Player player, LivingEntity target) {
         if (target == player || player.isAlliedTo(target)) return true;
-        if (target instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isOwnedBy(player)) return true;
+        if (target instanceof TamableAnimal pet && pet.isOwnedBy(player)) return true;
         return target instanceof Player other && !player.canHarmPlayer(other);
     }
 

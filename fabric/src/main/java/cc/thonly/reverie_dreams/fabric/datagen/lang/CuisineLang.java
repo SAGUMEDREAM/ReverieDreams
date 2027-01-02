@@ -8,8 +8,11 @@ import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider.TranslationBuilder;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public interface CuisineLang {
-    static void addBlockNames(TranslationBuilder builder, java.util.Map<String, String> names) {
+    static void addBlockNames(TranslationBuilder builder, Map<String, String> names) {
         for (var binding : CuisineBlockBindings.bindings()) {
             var block = binding.block().value();
             var name = names.get(binding.item().value().getDescriptionId());
@@ -18,7 +21,7 @@ public interface CuisineLang {
     }
 
     static void add(TranslationBuilder output) {
-        var names = new java.util.HashMap<String, String>();
+        var names = new HashMap<String, String>();
         addNames((key, name) -> {
             output.add(key, name);
             names.put(key, name);

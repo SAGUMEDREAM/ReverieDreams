@@ -1,13 +1,18 @@
 package cc.thonly.reverie_dreams.client.renderer.entity;
 
+import cc.thonly.reverie_dreams.client.renderer.entity.state.NPCAvatarRenderState;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentYsmModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.npc.VillagerModel;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.*;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.VillagerRenderState;
@@ -35,7 +40,7 @@ public final class ResidentRenderer extends EntityRenderer<ResidentEntity, Resid
         private AvatarRenderState character;
         private VillagerRenderState prototype;
         private boolean slim;
-        private cc.thonly.reverie_dreams.client.renderer.entity.state.NPCAvatarRenderState ysm;
+        private NPCAvatarRenderState ysm;
     }
 
     @Override public State createRenderState() { return new State(); }
@@ -44,10 +49,10 @@ public final class ResidentRenderer extends EntityRenderer<ResidentEntity, Resid
         super.extractRenderState(entity, state, partialTick);
         state.ysm = null;
         if (!entity.ysmModel().isEmpty()) {
-            var model = (cc.thonly.reverie_dreams.client.renderer.entity.state.NPCAvatarRenderState) slim.createRenderState(entity, partialTick);
+            var model = (NPCAvatarRenderState) slim.createRenderState(entity, partialTick);
             model.dimension = entity.level().dimension();
             model.partialTick = partialTick;
-            model.modelId = cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentYsmModel.runtimeId(entity.ysmModel());
+            model.modelId = ResidentYsmModel.runtimeId(entity.ysmModel());
             model.modelTexture = null;
             state.ysm = model;
         }
@@ -92,7 +97,7 @@ public final class ResidentRenderer extends EntityRenderer<ResidentEntity, Resid
             super(context, new PlayerModel(context.bakeLayer(slim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slim), .5F);
             textures = new NpcSkinTextures(context.getResourceManager());
         }
-        @Override public AvatarRenderState createRenderState() { return new cc.thonly.reverie_dreams.client.renderer.entity.state.NPCAvatarRenderState(); }
+        @Override public AvatarRenderState createRenderState() { return new NPCAvatarRenderState(); }
         @Override public void extractRenderState(ResidentEntity entity, AvatarRenderState state, float partialTick) {
             super.extractRenderState(entity, state, partialTick);
             HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTick, itemModelResolver);

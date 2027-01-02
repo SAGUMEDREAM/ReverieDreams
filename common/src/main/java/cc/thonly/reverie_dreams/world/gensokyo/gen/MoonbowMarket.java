@@ -1,22 +1,28 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.entity.MoonbowMerchant;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.world.gensokyo.BoundaryActionContext;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.world.gensokyo.update.StructureBlueprint;
 import cc.thonly.reverie_dreams.world.gensokyo.update.StructureRevision;
+import cc.thonly.reverie_dreams.world.settlement.MoonbowShop;
 import cc.thonly.reverie_dreams.world.settlement.MoonbowShop.Stall;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
@@ -28,16 +34,26 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
 
 /** Local coordinates in the authored template. No claim on the air or the land below the cloud. */
 public final class MoonbowMarket {
     private static final Identifier ID = ReverieDreams.id("lunar_rainbow_market");
+    private static final int RESPAWN_TICKS = 600 * 20;
     private static final Map<ServerLevel, Optional<Site>> SITES = new WeakHashMap<>();
 
     private MoonbowMarket() {}
 
-    private record Counter(Stall stall, BlockPos post, Direction facing, boolean bookseller) {
+    private record Counter(Stall stall, BlockPos post, Direction facing, boolean bookseller, String key, UUID id) {
         // Reserve only the single block-wide flight lane through each gap in the curtains.
         boolean inLane(BlockPos pos) {
             int dy = pos.getY() - post.getY();
@@ -47,33 +63,70 @@ public final class MoonbowMarket {
             return along >= 0 && along <= 5 && dx * facing.getStepZ() == dz * facing.getStepX();
         }
 
-        void spawn(ServerLevel level, Population population) {
-            // Preserve the original four slot keys and UUIDs in worlds that already have the market.
-            String key = stall.name().toLowerCase(Locale.ROOT) + (bookseller ? "/books" : "");
-            if (population.filled.contains(key) || !level.isPositionEntityTicking(post)
-                    || !level.getBlockState(post.below()).is(Blocks.BAMBOO_MOSAIC)) return;
-            UUID id = UUID.nameUUIDFromBytes((ID + "/" + key).getBytes(StandardCharsets.UTF_8));
+        void spawn(ServerLevel level, Population population, long now) {
+            var pending = population.pending.get(key);
+            if (pending != null && now < pending.due()) return;
+            // Spawn on the deadline. Only poll once a second for initial placement or a blocked return.
+            if (now % 20 != 0 && (pending == null || now != pending.due())) return;
+            if (!level.isPositionEntityTicking(post) || !level.areEntitiesLoaded(ChunkPos.pack(post))) return;
             if (level.getEntity(id) == null) {
+                if (!level.getBlockState(post.below()).is(Blocks.BAMBOO_MOSAIC)) return;
+                // Old saves only recorded arrivals. A fully loaded, vacant slot gets one fresh countdown.
+                if (pending == null && population.filled.contains(key)) {
+                    if (level.areEntitiesLoaded(ChunkPos.pack(post.relative(facing, 5)))) {
+                        population.schedule(key, now, new MoonbowShop.Stock(Long.MIN_VALUE, Map.of()));
+                    }
+                    return;
+                }
                 var merchant = RDEntityTypes.MOONBOW_MERCHANT.get().create(level, EntitySpawnReason.STRUCTURE);
                 if (merchant == null) return;
                 merchant.setUUID(id);
                 merchant.bind(stall, post, facing, bookseller);
+                if (pending != null) merchant.shop().restore(pending.stock());
                 if (!level.noCollision(merchant) || !level.addFreshEntity(merchant)) return;
             }
-            population.filled.add(key);
-            population.setDirty();
+            if (population.filled.add(key) || pending != null) {
+                population.pending.remove(key);
+                population.setDirty();
+            }
+        }
+
+        Component countdown(long remaining) {
+            long seconds = (remaining + 19) / 20;
+            var title = Component.translatable(stall.key());
+            if (bookseller) title.append(" · ").append(Items.ENCHANTED_BOOK.getDefaultInstance().getHoverName());
+            return title.append("  ").append(Component.translatable("deathScreen.respawn"))
+                    .append(String.format(Locale.ROOT, " %02d:%02d", seconds / 60, seconds % 60));
         }
     }
 
-    // A successful arrival consumes its slot permanently, including after a kill or an unloading tick.
+    private record Respawn(long due, MoonbowShop.Stock stock) {
+        static final Codec<Respawn> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.LONG.fieldOf("due").forGetter(Respawn::due),
+                MoonbowShop.Stock.CODEC.fieldOf("stock").forGetter(Respawn::stock)
+        ).apply(instance, Respawn::new));
+    }
+
     private static final class Population extends SavedData {
+        static final Codec<Population> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.listOf().fieldOf("filled").forGetter(p -> List.copyOf(p.filled)),
+                Codec.unboundedMap(Codec.STRING, Respawn.CODEC).optionalFieldOf("pending", Map.of())
+                        .forGetter(p -> p.pending)
+        ).apply(instance, Population::new));
         static final SavedDataType<Population> TYPE = new SavedDataType<>(ReverieDreams.id("moonbow_merchants"),
-                Population::new, Codec.STRING.listOf().fieldOf("filled").codec().xmap(Population::new,
-                population -> List.copyOf(population.filled)), DataFixTypes.LEVEL);
+                Population::new, CODEC, DataFixTypes.LEVEL);
         final Set<String> filled = new LinkedHashSet<>();
+        final Map<String, Respawn> pending = new LinkedHashMap<>();
 
         Population() {}
-        Population(List<String> saved) { filled.addAll(saved); }
+        Population(List<String> saved, Map<String, Respawn> pending) {
+            filled.addAll(saved);
+            this.pending.putAll(pending);
+        }
+
+        void schedule(String key, long now, MoonbowShop.Stock stock) {
+            if (pending.putIfAbsent(key, new Respawn(now + RESPAWN_TICKS, stock)) == null) setDirty();
+        }
     }
 
     private record Site(BoundingBox bounds, List<Counter> counters, Long2ObjectOpenHashMap<Block> fixtures) {
@@ -133,7 +186,10 @@ public final class MoonbowMarket {
                 for (int window : new int[]{z, booksZ}) {
                     var local = new BlockPos(west ? 37 : 59, 14, window);
                     var pos = anchor.pos().offset(StructureTemplate.transform(local, mirror, rotation, BlockPos.ZERO));
-                    counters.add(new Counter(stall, pos, facing, window == booksZ));
+                    boolean bookseller = window == booksZ;
+                    String key = stall.name().toLowerCase(Locale.ROOT) + (bookseller ? "/books" : "");
+                    UUID id = UUID.nameUUIDFromBytes((ID + "/" + key).getBytes(StandardCharsets.UTF_8));
+                    counters.add(new Counter(stall, pos, facing, bookseller, key, id));
                 }
             }
             return Optional.of(new Site(BoundingBox.fromCorners(anchor.pos(), end), counters, new Long2ObjectOpenHashMap<>()));
@@ -141,12 +197,43 @@ public final class MoonbowMarket {
         return Optional.empty();
     }
 
+    public static void onDeath(ServerLevel level, MoonbowMerchant merchant) {
+        var site = site(level);
+        if (site == null) return;
+        for (var counter : site.counters()) {
+            if (!counter.id().equals(merchant.getUUID())) continue;
+            level.getDataStorage().computeIfAbsent(Population.TYPE)
+                    .schedule(counter.key(), level.getGameTime(), merchant.shop().stock());
+            return;
+        }
+    }
+
     static void tick(ServerLevel level) {
-        if (level.getGameTime() % 20 != 0) return;
         var site = site(level);
         if (site == null) return;
         var population = level.getDataStorage().computeIfAbsent(Population.TYPE);
-        for (var counter : site.counters()) counter.spawn(level, population);
+        long now = level.getGameTime();
+        if (now % 20 != 0 && population.pending.isEmpty()) return;
+        for (var counter : site.counters()) counter.spawn(level, population, now);
+        if (now % 20 != 0 || population.pending.isEmpty()) return;
+        for (var player : level.players()) {
+            if (player.isSpectator() || player.containerMenu != player.inventoryMenu) continue;
+            Counter nearest = null;
+            double distance = 36;
+            for (var counter : site.counters()) {
+                var pending = population.pending.get(counter.key());
+                if (pending == null || pending.due() <= now) continue;
+                double d = counter.post().distToCenterSqr(player.position());
+                if (d < distance) {
+                    nearest = counter;
+                    distance = d;
+                }
+            }
+            if (nearest != null) {
+                long remaining = population.pending.get(nearest.key()).due() - now;
+                player.sendSystemMessage(nearest.countdown(remaining), true);
+            }
+        }
     }
 
     public static boolean protectedBlock(ServerLevel level, BlockPos pos) {

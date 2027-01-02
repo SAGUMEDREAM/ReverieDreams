@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:spell_rules",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:capture"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.capture"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:paper"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.capture"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

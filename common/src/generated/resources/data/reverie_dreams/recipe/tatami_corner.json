@@ -5,8 +5,8 @@
     "X": "minecraft:wheat"
   },
   "pattern": [
-    "XX",
-    "XX"
+    "X  ",
+    "XXX"
   ],
   "result": {
     "id": "reverie_dreams:tatami_corner"

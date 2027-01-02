@@ -2,18 +2,12 @@ package cc.thonly.reverie_dreams.fabric;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.ReverieDreamsClient;
-import cc.thonly.reverie_dreams.ReverieDreamsConfiguration;
 import cc.thonly.reverie_dreams.api.ReverieDreamsPluginLoader;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.OrbRenderBatch;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuInstancedRenderer;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuSpriteRenderer;
-import dev.architectury.platform.Platform;
-import dev.architectury.platform.client.ConfigurationScreenRegistry;
-import me.shedaniel.autoconfig.AutoConfigClient;
-import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

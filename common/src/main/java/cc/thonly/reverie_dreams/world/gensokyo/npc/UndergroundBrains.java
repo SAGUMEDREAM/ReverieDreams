@@ -1,6 +1,37 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.AIM;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.BAIT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.BLINK;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.BURST;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.CHARGE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.CHORD;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.CIRCLE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.CORNER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.CROSS_FIRE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.CURTAIN;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.DOUBLE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.ECHO_SHOT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.FADE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.FLOWER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.GATE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.GUARD;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.INTERCEPT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.LEAD_SHOT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.PARRY;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.POUNCE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.PULSE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.RANGE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.REFLECT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.RETURN;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.SCATTER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.SPIN;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.SPIRAL;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.SWAP;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.TRAP;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.TRIPLE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.VOLLEY;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Move.VORTEX;
 
 final class UndergroundBrains {
     private UndergroundBrains() {}

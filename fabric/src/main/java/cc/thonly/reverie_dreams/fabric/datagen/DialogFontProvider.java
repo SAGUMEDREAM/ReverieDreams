@@ -14,6 +14,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 
 import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -63,7 +64,7 @@ public final class DialogFontProvider extends AbstractCodecProvider<List<GlyphPr
         return new GlyphProviderDefinition.Conditional(provider, FontOption.Filter.ALWAYS_PASS);
     }
 
-    private static java.awt.image.BufferedImage loadBitmap(Identifier texture, int width, int height) throws IOException {
+    private static BufferedImage loadBitmap(Identifier texture, int width, int height) throws IOException {
         String path = "/assets/" + texture.getNamespace() + "/textures/" + texture.getPath();
         try (var stream = DialogFontProvider.class.getResourceAsStream(path)) {
             if (stream == null) throw new IOException("Missing " + path);

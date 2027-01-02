@@ -6,7 +6,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import java.util.Map;
 
 public final class ResidentQuestCommands {

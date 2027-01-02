@@ -10,7 +10,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
 import java.util.LinkedHashSet;
@@ -119,6 +118,7 @@ final class BossJournal {
                     boolean firstWin = next.wins() > old.wins() && !BossSongbook.won(book, entry.id());
                     book.put(key, next.withPendingPoints(points));
                     ResidentFiles.write(ResidentFiles.bossJournal(server, playerId), CODEC, book);
+                    if (player != null) JourneyHistory.result(player, entry.id(), result, book);
                     if (firstWin) BossSongbook.firstWin(player, entry.id(), false);
                 }
                 if (points > 0) {

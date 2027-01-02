@@ -15,7 +15,17 @@ import net.minecraft.world.level.storage.SavedDataStorage;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.world.RDBuiltInGameRules.*;
+import static cc.thonly.reverie_dreams.world.RDBuiltInGameRules.ALLOW_MANUAL_CUSTOMER_MODE;
+import static cc.thonly.reverie_dreams.world.RDBuiltInGameRules.ALLOW_MULTIPLAYER_TIME_STOP;
+import static cc.thonly.reverie_dreams.world.RDBuiltInGameRules.DO_AQUATIC_SPAWNING;
+import static cc.thonly.reverie_dreams.world.RDBuiltInGameRules.DO_FAIRY_SPAWNING;
+import static cc.thonly.reverie_dreams.world.RDBuiltInGameRules.DO_GENSOKYO_NPCS;
+import static cc.thonly.reverie_dreams.world.RDBuiltInGameRules.DO_GHOST;
+import static cc.thonly.reverie_dreams.world.RDBuiltInGameRules.MAX_NPC_UPGRADED_HEALTH;
+import static cc.thonly.reverie_dreams.world.RDBuiltInGameRules.MAX_UPGRADED_HEALTH;
+import static cc.thonly.reverie_dreams.world.RDBuiltInGameRules.NPC_AUTO_LOGISTICS;
+import static cc.thonly.reverie_dreams.world.RDBuiltInGameRules.NPC_CLAIM_EMPTY_CHESTS;
+import static cc.thonly.reverie_dreams.world.RDBuiltInGameRules.PROTECT_GENSOKYO_BUILDINGS;
 
 /** Per save. This runs before GameRules populates missing entries with their registered defaults. */
 public final class RuleMigration extends SavedData {

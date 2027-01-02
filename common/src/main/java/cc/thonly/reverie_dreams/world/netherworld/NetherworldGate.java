@@ -17,9 +17,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Relative;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.portal.TeleportTransition;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.Vec3;
@@ -84,12 +87,7 @@ public final class NetherworldGate {
         }
         var here = (ServerLevel) player.level();
         boolean returning = here.dimension().equals(RDBuiltinLevels.NETHERWORLD);
-        if (returning) {
-            if (pos.getZ() != GATE.getZ() || Math.abs(pos.getX()) > 3 || pos.getY() < GATE.getY()
-                    || pos.getY() > GATE.getY() + 5) return InteractionResult.PASS;
-        } else if (!GensokyoWorlds.isGensokyo(here) || entrance(here).filter(e -> e.contains(pos)).isEmpty()) {
-            return InteractionResult.PASS;
-        }
+        if (!isEntrance(here, pos)) return InteractionResult.PASS;
         if (!here.mayInteract(player, pos)) return InteractionResult.FAIL;
         if (player.isOnPortalCooldown() || player.isPassenger() || player.isVehicle() || !player.isAlive()) {
             tell(player, "wait");
@@ -117,6 +115,45 @@ public final class NetherworldGate {
             tell(player, move(player, overworld, overworld.getRespawnData().pos(), 8, 0) ? "fallback" : "blocked");
         }
         return InteractionResult.SUCCESS_SERVER;
+    }
+
+    public static boolean isEntrance(ServerLevel level, BlockPos pos) {
+        if (!level.getBlockState(pos).is(RDBlocks.NETHERWORLD_BARRIER.asBlock())) return false;
+        if (level.dimension().equals(RDBuiltinLevels.NETHERWORLD)) {
+            return pos.getZ() == GATE.getZ() && Math.abs(pos.getX()) <= 3
+                    && pos.getY() >= GATE.getY() && pos.getY() <= GATE.getY() + 5;
+        }
+        return GensokyoWorlds.isGensokyo(level) && entrance(level).filter(e -> e.contains(pos)).isPresent();
+    }
+
+    public static @Nullable TeleportTransition destination(ServerLevel source, Entity entity, BlockPos pos) {
+        if (entity instanceof Player || !entity.isAlive() || !isEntrance(source, pos)) return null;
+        var server = source.getServer();
+        if (!source.dimension().equals(RDBuiltinLevels.NETHERWORLD)) {
+            var target = server.getLevel(RDBuiltinLevels.NETHERWORLD);
+            return target != null && target.getChunkSource().getGenerator() instanceof NetherworldChunkGenerator
+                    ? transition(entity, target, ARRIVAL, 2, 180) : null;
+        }
+        var home = GensokyoWorlds.getLevel(server);
+        if (home != null && GensokyoWorlds.isGensokyo(home)) {
+            var exit = entrance(home).orElse(null);
+            if (exit != null) {
+                var result = transition(entity, home, exit.landing(), 4, exit.outward.toYRot());
+                if (result != null) return result;
+            }
+        }
+        var overworld = server.overworld();
+        return transition(entity, overworld, overworld.getRespawnData().pos(), 8, 0);
+    }
+
+    private static @Nullable TeleportTransition transition(Entity entity, ServerLevel target,
+                                                           BlockPos around, int radius, float yaw) {
+        return DreamTravel.findSafeLanding(entity, target, around, radius)
+                .map(p -> new TeleportTransition(target, p, Vec3.ZERO, yaw, 0, traveler -> {
+                    traveler.fallDistance = 0;
+                    traveler.setPortalCooldown(60);
+                    traveler.placePortalTicket(BlockPos.containing(p));
+                })).orElse(null);
     }
 
     private static boolean move(ServerPlayer player, ServerLevel target, BlockPos around, int radius, float yaw) {

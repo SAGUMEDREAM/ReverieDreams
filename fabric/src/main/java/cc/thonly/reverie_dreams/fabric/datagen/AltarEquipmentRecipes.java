@@ -80,6 +80,15 @@ final class AltarEquipmentRecipes {
                 ),
                 provider.ofItem(RDItems.EXORCISM_PAPER, 16)
         ));
+        provider.factory.register(RDItems.KOGASA_UMBRELLA, new GensokyoAltarRecipe(
+                provider.ofItem(Items.DIAMOND_SWORD),
+                List.of(
+                        provider.ofItem(Items.PURPLE_WOOL, 4), provider.ofItem(Items.ENDER_EYE), provider.ofItem(Items.PURPLE_WOOL, 4),
+                        provider.ofItem(Items.BAMBOO, 2), provider.ofItem(Items.RED_CARPET, 2),
+                        provider.ofItem(RDItems.POINT, 12), provider.ofItem(Items.GOLD_INGOT), provider.ofItem(RDItems.POWER, 12)
+                ),
+                provider.ofItem(RDItems.KOGASA_UMBRELLA)
+        ));
         provider.factory.register(RDItems.YUKA_FLOWER_UMBRELLA, new GensokyoAltarRecipe(
                 provider.ofItem(Items.IRON_SWORD),
                 List.of(

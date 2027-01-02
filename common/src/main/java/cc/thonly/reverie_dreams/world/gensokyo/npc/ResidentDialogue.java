@@ -5,6 +5,8 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
+import java.util.ArrayDeque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -19,7 +21,7 @@ public record ResidentDialogue(Identifier entry, Map<Identifier, Node> nodes) {
         if (graph.nodes.size() > 256 || !graph.nodes.containsKey(graph.entry)) return DataResult.error(() -> "dialogue entry is missing or graph exceeds 256 nodes");
         for (var node : graph.nodes.values()) for (var option : node.options) if (option.next.isPresent() && !graph.nodes.containsKey(option.next.get()))
             return DataResult.error(() -> "unknown dialogue next node " + option.next.get());
-        var reachable = new java.util.HashSet<Identifier>(); var queue = new java.util.ArrayDeque<Identifier>(); queue.add(graph.entry);
+        var reachable = new HashSet<Identifier>(); var queue = new ArrayDeque<Identifier>(); queue.add(graph.entry);
         while (!queue.isEmpty()) { var id = queue.remove(); if (reachable.add(id)) graph.nodes.get(id).options.forEach(option -> option.next.ifPresent(queue::add)); }
         return reachable.size() == graph.nodes.size() ? DataResult.success(graph) : DataResult.error(() -> "unreachable dialogue nodes");
     });

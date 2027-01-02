@@ -16,8 +16,12 @@ import net.minecraft.world.level.storage.loot.functions.SetPotionFunction;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.supplies;
-import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.*;
-import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.*;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.bonus;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.book;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.cache;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.CACHE;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.SUPPLY;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.TREASURY;
 
 /** Authored themed rewards; table IDs stay compatible with existing structure containers. */
 final class HouseOfEternityLoot {
@@ -39,7 +43,7 @@ final class HouseOfEternityLoot {
                 .withPool(book(registries, 14, 24))
                 .withPool(supplies(Items.EXPERIENCE_BOTTLE, 2, 5)));
         output.accept(key("house_of_eternity", "reisen_supplies"), cache(registries, CACHE, RDItems.LUNAR_TYPE_2_MAGAZINE)
-                .withPool(supplies(RDItems.LUNAR_BULLET_STANDARD, 6, 12))
+                .withPool(supplies(Items.GUNPOWDER, 3, 6))
                 .withPool(bonus(RDItems.LUNAR_TYPE_2_PISTOL, 0.05F)));
         output.accept(key("house_of_eternity", "lunar_research"), cache(registries, TREASURY, RDItems.LUNAR_POWER_CELL)
                 .withPool(supplies(RDItems.LUNAR_SIGNAL_CRYSTAL, 1, 2))

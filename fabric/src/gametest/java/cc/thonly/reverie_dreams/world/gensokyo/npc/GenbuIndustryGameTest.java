@@ -15,7 +15,12 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.UUID;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.GenbuIndustry.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.GenbuIndustry.CODEC;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.GenbuIndustry.Member;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.GenbuIndustry.Occasion;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.GenbuIndustry.RANGE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.GenbuIndustry.SCAN;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.GenbuIndustry.Stock;
 
 final class GenbuIndustryGameTest {
     private GenbuIndustryGameTest() {}

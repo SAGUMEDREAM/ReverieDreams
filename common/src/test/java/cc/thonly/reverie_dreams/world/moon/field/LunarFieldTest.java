@@ -20,9 +20,16 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LunarFieldTest {
     @BeforeAll
@@ -129,7 +136,7 @@ class LunarFieldTest {
                 "containment", "research", "stores"), rewards);
     }
 
-    private static void assertClear(java.util.Map<BlockPos, String> cells, BlockPos feet) {
+    private static void assertClear(Map<BlockPos, String> cells, BlockPos feet) {
         assertNotNull(cells.get(feet.below()), feet.toString());
         assertNotEquals("minecraft:air", cells.get(feet.below()), feet.toString());
         for (int dy = 0; dy < 3; dy++) {
@@ -137,7 +144,7 @@ class LunarFieldTest {
         }
     }
 
-    private static java.util.Map<BlockPos, String> read(Identifier id, int floor, Set<String> rewards) throws IOException {
+    private static Map<BlockPos, String> read(Identifier id, int floor, Set<String> rewards) throws IOException {
         String resource = "/data/" + id.getNamespace() + "/structure/" + id.getPath() + ".nbt";
         CompoundTag nbt;
         try (var stream = LunarFieldTest.class.getResourceAsStream(resource)) {

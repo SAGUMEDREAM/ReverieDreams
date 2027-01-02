@@ -3,7 +3,8 @@ package cc.thonly.reverie_dreams.paper.specialitems2;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ExpansionRulesTest {
     @Test void chequeExchangeConservesValueAndRefusesAnUnrepresentableDeposit() {

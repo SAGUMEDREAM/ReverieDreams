@@ -5,6 +5,11 @@ import cc.thonly.reverie_dreams.data.skin.SkinType;
 import cc.thonly.reverie_dreams.registry.impl.RegistryProvider;
 import net.minecraft.resources.Identifier;
 
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.IntStream;
+
 public class MobSkinTypes extends SkinTypes {
     public static final SkinType UNDEFINED = register(new SkinType(Identifier.withDefaultNamespace("undefined")));
 
@@ -66,7 +71,7 @@ public class MobSkinTypes extends SkinTypes {
     public static final SkinType HUMAN_RESIDENT_48_MATURE_CARPENTER = register(new SkinType(ReverieDreams.id("human_resident_48_mature_carpenter")));
 
     /** Stable appearance order; never reorder existing entries when adding skins. */
-    public static final java.util.List<SkinType> HUMAN_VARIANTS = java.util.List.of(
+    public static final List<SkinType> HUMAN_VARIANTS = List.of(
             HUMAN_01, HUMAN_02, HUMAN_03, HUMAN_04, HUMAN_05,
             HUMAN_RESIDENT_01_YOUNG_MAN,
             HUMAN_RESIDENT_02_YOUNG_WOMAN,
@@ -116,6 +121,24 @@ public class MobSkinTypes extends SkinTypes {
             HUMAN_RESIDENT_46_CHOPPY_APPRENTICE,
             HUMAN_RESIDENT_47_LOWKNOT_INNKEEPER,
             HUMAN_RESIDENT_48_MATURE_CARPENTER);
+
+    public static final Set<SkinType> HUMAN_ELDER_SKINS = Set.of(
+            HUMAN_RESIDENT_05_ELDER,
+            HUMAN_RESIDENT_13_BEARDED_ELDER_MAN,
+            HUMAN_RESIDENT_14_SHAWL_ELDER_WOMAN,
+            HUMAN_RESIDENT_23_BALD_ELDER_FARMER,
+            HUMAN_RESIDENT_39_LOWBUN_ELDER_WOMAN,
+            HUMAN_RESIDENT_41_SPARSE_ELDER_SHOPKEEPER,
+            HUMAN_RESIDENT_45_OLDBAND_TEA_FARMER);
+    private static final int[] CHILD_VARIANTS = IntStream.range(0, HUMAN_VARIANTS.size())
+            .filter(index -> !HUMAN_ELDER_SKINS.contains(HUMAN_VARIANTS.get(index)))
+            .toArray();
+
+    /** Only replace elder appearances. Saved indices always refer to the full human list. */
+    public static int childVariant(int variant, UUID id) {
+        if (!HUMAN_ELDER_SKINS.contains(HUMAN_VARIANTS.get(variant))) return variant;
+        return CHILD_VARIANTS[Math.floorMod(id.hashCode(), CHILD_VARIANTS.length)];
+    }
 
     public static final SkinType GHOST = register(new SkinType(ReverieDreams.id("ghost")));
     public static final SkinType YOUSEI01 = register(new SkinType(ReverieDreams.id("yousei_01")));

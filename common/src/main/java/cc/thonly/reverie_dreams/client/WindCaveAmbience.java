@@ -1,7 +1,6 @@
 package cc.thonly.reverie_dreams.client;
 
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
-import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;

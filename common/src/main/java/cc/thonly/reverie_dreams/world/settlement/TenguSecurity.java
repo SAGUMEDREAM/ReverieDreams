@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.world.settlement;
 
 import cc.thonly.reverie_dreams.entity.Tengu;
+import cc.thonly.reverie_dreams.world.settlement.tengu.Newsroom;
 import dev.architectury.event.EventResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -9,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 
 /** Actual accepted damage is the only source of alarms. No chunk is requested to find an attacker. */
@@ -42,6 +44,12 @@ public final class TenguSecurity {
         var state = level.getDataStorage().get(TenguRelationsData.TYPE);
         return state != null && (state.refuses(player.getUUID()) || state.active(player.getUUID(), level.getGameTime()));
     }
+    /** Distrust closes retail, but peaceful visitors can still complete help requests to recover. */
+    public static boolean canTalk(Tengu tengu, ServerPlayer player) {
+        if (!(tengu.level() instanceof ServerLevel level)) return false;
+        var state = level.getDataStorage().get(TenguRelationsData.TYPE);
+        return state == null || !state.active(player.getUUID(), level.getGameTime());
+    }
     public static void helped(ServerPlayer player) {
         var state = data(player.level());
         if (!state.active(player.getUUID(), player.level().getGameTime())
@@ -50,10 +58,10 @@ public final class TenguSecurity {
     }
     public static EventResult killed(LivingEntity victim, DamageSource source) {
         if (!(victim.level() instanceof ServerLevel level)) return EventResult.pass();
-        if (victim instanceof net.minecraft.world.entity.monster.Enemy && source.getEntity() instanceof ServerPlayer
+        if (victim instanceof Enemy && source.getEntity() instanceof ServerPlayer
                 && level.getDataStorage().get(TenguResidentData.TYPE) != null)
-            cc.thonly.reverie_dreams.world.settlement.tengu.Newsroom.record(level, victim.blockPosition(),
-                    cc.thonly.reverie_dreams.world.settlement.tengu.Newsroom.Event.BATTLE, 1);
+            Newsroom.record(level, victim.blockPosition(),
+                    Newsroom.Event.BATTLE, 1);
         var state = level.getDataStorage().get(TenguRelationsData.TYPE);
         if (state == null) return EventResult.pass();
         // Reward only resolving a live, previously reported non-player threat, never friendly kills.

@@ -21,7 +21,9 @@ import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.Random;
 import java.util.Set;
 import java.util.Comparator;
 import java.util.ArrayList;
@@ -83,7 +85,7 @@ public final class GensokyoVillageJigsaw {
                 }
                 var offsets = new ArrayList<BlockPos>();
                 for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) offsets.add(new BlockPos(x,0,z));
-                java.util.Collections.shuffle(offsets, new java.util.Random(seed ^ (choice * 0x9E3779B97F4A7C15L)));
+                Collections.shuffle(offsets, new Random(seed ^ (choice * 0x9E3779B97F4A7C15L)));
                 for (var offset : offsets) {
                     var candidate = box.moved(offset.getX(),0,offset.getZ());
                     if (placed.stream().anyMatch(other -> other.intersects(candidate))) continue;

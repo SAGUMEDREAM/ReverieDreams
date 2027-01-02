@@ -6,6 +6,8 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.runtime.SpellCastOrigin;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.ItemDisplay.ItemDisplayTransform;
 import org.bukkit.util.Transformation;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
@@ -23,8 +25,8 @@ public final class DanmakuFamiliarEntity extends SpellDisplay {
         this.spec = spec;
         this.relative = relative;
         setItemStack(DanmakuTypes.FAMILIAR.display(-1));
-        display().setBillboard(org.bukkit.entity.Display.Billboard.CENTER);
-        display().setItemDisplayTransform(org.bukkit.entity.ItemDisplay.ItemDisplayTransform.GROUND);
+        display().setBillboard(Display.Billboard.CENTER);
+        display().setItemDisplayTransform(ItemDisplayTransform.GROUND);
         follow();
     }
 

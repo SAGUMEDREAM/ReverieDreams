@@ -4,10 +4,14 @@ import cc.thonly.reverie_dreams.fabric.util.DataProviderHelper;
 import com.google.common.hash.Hashing;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicReference;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DataProviderHelperTest {
     private byte[] encode(String json) {
@@ -28,7 +32,7 @@ class DataProviderHelperTest {
 
     @Test void diskErrorsPropagateWithTheTargetPath() {
         var error = assertThrows(IllegalStateException.class, () -> DataProviderHelper.write((path, bytes, hash) -> {
-            throw new java.io.IOException("fixture full disk");
+            throw new IOException("fixture full disk");
         }, Path.of("fixture.json"), new byte[]{1}));
         assertTrue(error.getMessage().contains("fixture.json"));
     }

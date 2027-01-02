@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:hard_win",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:lunatic"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.lunatic"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.lunatic"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

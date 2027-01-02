@@ -1,7 +1,13 @@
 package cc.thonly.reverie_dreams.data.danmaku.spellcard;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.data.danmaku.spellcard.function.*;
+import cc.thonly.reverie_dreams.data.danmaku.spellcard.function.CosineKeyframe;
+import cc.thonly.reverie_dreams.data.danmaku.spellcard.function.KeyframeFunction;
+import cc.thonly.reverie_dreams.data.danmaku.spellcard.function.LinearKeyframe;
+import cc.thonly.reverie_dreams.data.danmaku.spellcard.function.QuadraticKeyframe;
+import cc.thonly.reverie_dreams.data.danmaku.spellcard.function.SawKeyframe;
+import cc.thonly.reverie_dreams.data.danmaku.spellcard.function.SineKeyframe;
+import cc.thonly.reverie_dreams.data.danmaku.spellcard.function.TriangleKeyframe;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;

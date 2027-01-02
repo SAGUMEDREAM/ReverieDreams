@@ -1,68 +1,83 @@
 package cc.thonly.reverie_dreams.data.danmaku;
 
+import cc.thonly.reverie_dreams.server.player.SpiritComponent;
+
 import cc.thonly.reverie_dreams.networking.payload.DanmakuCombatPacket;
 import cc.thonly.reverie_dreams.networking.payload.CombatVisuals;
 import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import io.netty.buffer.Unpooled;
+import cc.thonly.reverie_dreams.networking.payload.SpiritSnapshot;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DanmakuResourcesTest {
+    private static boolean tick(DanmakuResources meter, SpiritComponent spirit, boolean ground, boolean fly, boolean jump) {
+        boolean flying = meter.tick(spirit, ground, fly, jump);
+        spirit.finishTick();
+        return flying;
+    }
+
+
     @Test
     void denseGrazesCountIndividuallyAndSpiritIsCapped() {
+        var spirit = new SpiritComponent();
         var meter = new DanmakuResources();
-        assertTrue(meter.spendDash());
-        assertEquals(80, meter.spirit());
-        for (int i = 0; i < 5; i++) meter.graze();
-        assertEquals(90, meter.spirit());
-        for (int i = 0; i < 20; i++) meter.tick(false, false, false);
-        assertEquals(93, meter.spirit());
-        for (int i = 0; i < 7; i++) meter.graze();
-        assertEquals(100, meter.spirit());
+        assertTrue(meter.spendDash(spirit));
+        assertEquals(80, spirit.current());
+        for (int i = 0; i < 5; i++) meter.graze(spirit, false);
+        assertEquals(90, spirit.current());
+        for (int i = 0; i < 20; i++) tick(meter, spirit, false, false, false);
+        assertEquals(93, spirit.current());
+        for (int i = 0; i < 7; i++) meter.graze(spirit, false);
+        assertEquals(100, spirit.current());
         assertEquals(12, meter.grazes());
     }
 
     @Test
     void lockingAgainDoesNotRefillDashOrFlight() {
+        var spirit = new SpiritComponent();
         var meter = new DanmakuResources();
-        assertTrue(meter.spendDash());
-        meter.graze();
-        for (int i = 0; i < 20; i++) assertTrue(meter.tick(false, true, true));
+        assertTrue(meter.spendDash(spirit));
+        meter.graze(spirit, false);
+        for (int i = 0; i < 20; i++) assertTrue(tick(meter, spirit, false, true, true));
         meter.endLock();
         assertEquals(0, meter.grazes());
-        assertEquals(67, meter.spirit());
+        assertEquals(67, spirit.current());
         assertEquals(40, meter.remainingFlight());
         assertFalse(meter.restored());
-        assertFalse(meter.tick(false, false, true));
-        assertFalse(meter.tick(false, true, false));
+        assertFalse(tick(meter, spirit, false, false, true));
+        assertFalse(tick(meter, spirit, false, true, false));
         assertEquals(40, meter.remainingFlight());
-        for (int i = 0; i < 40; i++) assertTrue(meter.tick(false, true, true));
-        assertFalse(meter.tick(false, true, true));
+        for (int i = 0; i < 40; i++) assertTrue(tick(meter, spirit, false, true, true));
+        assertFalse(tick(meter, spirit, false, true, true));
         assertEquals(0, meter.remainingFlight());
-        assertFalse(meter.tick(true, true, true));
+        assertFalse(tick(meter, spirit, true, true, true));
         assertEquals(60, meter.remainingFlight());
     }
 
     @Test
     void emptySpiritNeedsFreshJumpAfterRecovery() {
+        var spirit = new SpiritComponent();
         var meter = new DanmakuResources();
-        for (int i = 0; i < 5; i++) assertTrue(meter.spendDash());
-        assertFalse(meter.spendDash());
-        for (int i = 0; i < 20; i++) assertFalse(meter.tick(false, true, true));
-        assertEquals(3, meter.spirit());
+        for (int i = 0; i < 5; i++) assertTrue(meter.spendDash(spirit));
+        assertFalse(meter.spendDash(spirit));
+        for (int i = 0; i < 20; i++) assertFalse(tick(meter, spirit, false, true, true));
+        assertEquals(3, spirit.current());
         assertEquals(60, meter.remainingFlight());
-        assertFalse(meter.tick(false, true, false));
-        assertTrue(meter.tick(false, true, true));
+        assertFalse(tick(meter, spirit, false, true, false));
+        assertTrue(tick(meter, spirit, false, true, true));
         assertEquals(59, meter.remainingFlight());
-        for (int i = 0; i < 700; i++) meter.tick(false, false, false);
+        for (int i = 0; i < 700; i++) tick(meter, spirit, false, false, false);
         assertFalse(meter.restored());
-        meter.tick(true, false, false);
+        tick(meter, spirit, true, false, false);
         assertTrue(meter.restored());
     }
 
@@ -72,6 +87,9 @@ class DanmakuResourcesTest {
         Bootstrap.bootStrap();
         var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
         try {
+            var snapshot = new SpiritSnapshot(19, 110, true);
+            SpiritSnapshot.CODEC.encode(buf, snapshot);
+            assertEquals(snapshot, SpiritSnapshot.CODEC.decode(buf));
             for (var action : DanmakuCombatPacket.Action.values()) {
                 var packet = new DanmakuCombatPacket(action, -1, 1);
                 DanmakuCombatPacket.CODEC.encode(buf, packet);

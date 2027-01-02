@@ -10,6 +10,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.Arrays;
+
 /** Three cosmetic slots and one functional cape slot. Carry the exact stack, including rename, enchants and custom component data. */
 final class WardrobeInventory {
     private static final NamespacedKey CONTENTS = Ids.namespacedKey("wardrobe/items_v1");
@@ -28,7 +30,7 @@ final class WardrobeInventory {
         var bytes = source.get(CONTENTS, PersistentDataType.BYTE_ARRAY);
         int hidden = source.getOrDefault(HIDDEN, PersistentDataType.INTEGER, 0);
         var items = bytes == null ? new ItemStack[Slot.values().length] : ItemStack.deserializeItemsFromBytes(bytes);
-        if (items.length == Slot.CAPE.ordinal()) items = java.util.Arrays.copyOf(items, Slot.values().length);
+        if (items.length == Slot.CAPE.ordinal()) items = Arrays.copyOf(items, Slot.values().length);
         if (items.length != Slot.values().length) throw new IllegalStateException("Unexpected wardrobe size");
         for (var slot : Slot.values()) {
             var item = items[slot.ordinal()];

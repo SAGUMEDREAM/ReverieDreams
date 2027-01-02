@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.entity.misc;
 
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.api.entity.type.FriendlyFaction;
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuType;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuLaser;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuMath;
 import cc.thonly.reverie_dreams.data.danmaku.stg.LaserVolume;
@@ -17,8 +18,10 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InterpolationHandler;
@@ -254,18 +257,18 @@ public class DanmakuLaserEntity extends Entity {
      * 外观缺失时回退通用弹幕伤害。
      */
     public float getBeamDamage() {
-        cc.thonly.reverie_dreams.data.danmaku.DanmakuType type = this.beamType();
+        DanmakuType type = this.beamType();
         return type == null ? 4.0f : type.getDamage();
     }
 
-    public net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> getBeamDamageType() {
-        cc.thonly.reverie_dreams.data.danmaku.DanmakuType type = this.beamType();
+    public ResourceKey<DamageType> getBeamDamageType() {
+        DanmakuType type = this.beamType();
         return type == null ? RDDamageTypes.DANMAKU_GENERIC : type.getDamageType();
     }
 
     @Nullable
-    private cc.thonly.reverie_dreams.data.danmaku.DanmakuType beamType() {
-        return cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes.fromItem(this.getDisplayItem());
+    private DanmakuType beamType() {
+        return DanmakuTypes.fromItem(this.getDisplayItem());
     }
 
     @Nullable

@@ -5,12 +5,21 @@ import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.entity.npc.KeepInventoryTypes;
 import cc.thonly.reverie_dreams.inventory.NPCInventoryImpl;
 import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
+import cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletAdventure;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.goal.BreedGoal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.golem.IronGolem;
@@ -28,16 +37,16 @@ import java.util.stream.Collectors;
 
 public class Goblin extends BaseNPCLikeEntity {
     @Override
-    public void setTarget(net.minecraft.world.entity.LivingEntity target) {
-        super.setTarget(entityTags().contains(cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletAdventure.FRIENDLY)?null:target);
+    public void setTarget(LivingEntity target) {
+        super.setTarget(entityTags().contains(ScarletAdventure.FRIENDLY)?null:target);
     }
     @Override
-    public boolean canAttack(net.minecraft.world.entity.LivingEntity target) {
-        return !entityTags().contains(cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletAdventure.FRIENDLY)&&super.canAttack(target);
+    public boolean canAttack(LivingEntity target) {
+        return !entityTags().contains(ScarletAdventure.FRIENDLY)&&super.canAttack(target);
     }
     @Override
-    protected boolean shouldDropLoot(net.minecraft.server.level.ServerLevel level) {
-        return !entityTags().contains(cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletAdventure.FRIENDLY)&&super.shouldDropLoot(level);
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return !entityTags().contains(ScarletAdventure.FRIENDLY)&&super.shouldDropLoot(level);
     }
     public static final Set<Item> GOLDEN_ITEMS = new HashSet<>();
     public static List<Item> PICKAXE_POOL = new ArrayList<>();

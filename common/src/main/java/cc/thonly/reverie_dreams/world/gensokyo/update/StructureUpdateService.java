@@ -1,20 +1,38 @@
 package cc.thonly.reverie_dreams.world.gensokyo.update;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoStructureChunkState;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoStructureGeneration;
-import com.google.gson.*;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.*;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.BlockAttachedEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
-import java.io.*;
-import java.nio.file.*;
-import java.util.*;
-import java.util.concurrent.*;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 /**
  * Persistent single-landmark maintenance jobs. All live world access stays on the server thread.
@@ -82,7 +100,7 @@ public final class StructureUpdateService {
         }
     }
 
-    public static void reloaded(net.minecraft.server.MinecraftServer server) {
+    public static void reloaded(MinecraftServer server) {
         for (var entry : new ArrayList<>(SERVICES.entrySet()))
             if (entry.getKey().getServer() == server) {
                 var service = entry.getValue();
@@ -93,7 +111,7 @@ public final class StructureUpdateService {
             }
     }
 
-    public static void saved(net.minecraft.server.MinecraftServer server) {
+    public static void saved(MinecraftServer server) {
         for (var entry : new ArrayList<>(SERVICES.entrySet()))
             if (entry.getKey().getServer() == server) {
                 entry.getValue().actors.acknowledgeThawed(true);
@@ -101,12 +119,12 @@ public final class StructureUpdateService {
             }
     }
 
-    public static void stopped(net.minecraft.server.MinecraftServer server) {
+    public static void stopped(MinecraftServer server) {
         flush(server);
         SERVICES.entrySet().removeIf(e -> e.getKey().getServer() == server);
     }
 
-    public static void flush(net.minecraft.server.MinecraftServer server) {
+    public static void flush(MinecraftServer server) {
         for (var e : new ArrayList<>(SERVICES.entrySet()))
             if (e.getKey().getServer() == server) {
                 List<CompletableFuture<?>> writes = new ArrayList<>(e.getValue().archives.values());
@@ -378,7 +396,7 @@ public final class StructureUpdateService {
             var chunk = level.getChunkSource().getChunkNow((int) key, (int) (key >> 32));
             if (chunk == null)
                 continue;
-            var markers = cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoStructureChunkState.markers(chunk);
+            var markers = GensokyoStructureChunkState.markers(chunk);
             markers.removeIf(s -> s.startsWith("revision-v1:" + id + ":"));
             if (blueprint != null)
                 markers.add("revision-v1:" + id + ":" + blueprint.version() + ":" + blueprint.hash());
@@ -804,7 +822,7 @@ public final class StructureUpdateService {
                         Entity e = level.getEntity(a.uuid());
                         if (e == null)
                             e = level.getEntity(a.legacyUuid());
-                        if (e instanceof net.minecraft.world.entity.decoration.BlockAttachedEntity attached && !attached.survives())
+                        if (e instanceof BlockAttachedEntity attached && !attached.survives())
                             throw new IllegalStateException("Attachment verification failed: " + a.id());
                     }
                     phase("COMMIT");

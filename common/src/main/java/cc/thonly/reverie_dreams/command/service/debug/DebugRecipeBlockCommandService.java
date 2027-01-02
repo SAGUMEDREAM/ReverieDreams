@@ -7,10 +7,12 @@ import cc.thonly.reverie_dreams.recipe.RecipeWorkbench;
 import cc.thonly.reverie_dreams.recipe.RecipeWorkbenchRegistry;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,7 +40,7 @@ public final class DebugRecipeBlockCommandService implements CommandService {
         return root;
     }
 
-    private static <R extends BaseRecipe> int execute(RecipeWorkbench<R> recipeEntry, CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static <R extends BaseRecipe> int execute(RecipeWorkbench<R> recipeEntry, CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = source.getPlayerOrException();
         Identifier recipeId = IdentifierArgument.getId(context, "recipe_id");
@@ -47,13 +49,13 @@ public final class DebugRecipeBlockCommandService implements CommandService {
         try {
             ItemStack itemStack = function.save(server.registryAccess(), recipeId, recipeEntry);
             if (itemStack == null || itemStack.isEmpty()) {
-                source.sendFailure(net.minecraft.network.chat.Component.translatable("command.failed"));
+                source.sendFailure(Component.translatable("command.failed"));
                 return 0;
             }
             if (!player.addItem(itemStack)) player.drop(itemStack, false);
         } catch (Exception e) {
             log.error("Error: ", e);
-            source.sendFailure(net.minecraft.network.chat.Component.translatable("command.failed"));
+            source.sendFailure(Component.translatable("command.failed"));
             return 0;
         }
         return 1;

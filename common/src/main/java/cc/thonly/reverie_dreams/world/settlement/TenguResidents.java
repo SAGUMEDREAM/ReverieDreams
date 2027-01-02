@@ -3,7 +3,9 @@ package cc.thonly.reverie_dreams.world.settlement;
 import cc.thonly.reverie_dreams.entity.Tengu;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
-import net.minecraft.core.BlockPos;
+import cc.thonly.reverie_dreams.server.dialog.NPCSpeech;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
+import cc.thonly.reverie_dreams.world.settlement.tengu.TenguWork;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -80,7 +82,7 @@ public final class TenguResidents {
         TenguLife.tick(tengu, resident);
         if (tengu.isTame()) return;
         TenguSecurity.tick(tengu, resident);
-        cc.thonly.reverie_dreams.world.settlement.tengu.TenguWork.tick(level, tengu, resident);
+        TenguWork.tick(level, tengu, resident);
         tengu.enableSettlementWalking();
         tengu.setSettlementOutfit(resident.slot().role().getSerializedName());
         if (Math.floorMod(level.getGameTime() + tengu.getUUID().hashCode(), 40) != 0) return;
@@ -110,18 +112,18 @@ public final class TenguResidents {
     public static boolean interact(Tengu tengu, ServerPlayer player) {
         var resident = resident(tengu);
         if (resident == null) return false;
-        if (TenguSecurity.refuses(tengu, player)) {
+        if (!TenguSecurity.canTalk(tengu, player)) {
             TenguSecurity.feedback(player, "refused");
             return true;
         }
-        return cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype.talk(player, tengu,
+        return ResidentPrototype.talk(player, tengu,
                 Component.translatable("reverie_dreams.tengu.talk." + resident.slot().role().getSerializedName()));
     }
 
     public static void chat(Tengu tengu, ServerPlayer player) {
         var resident = resident(tengu);
-        if (resident == null || TenguSecurity.refuses(tengu, player)) return;
-        cc.thonly.reverie_dreams.server.dialog.NPCSpeech.sayTo(tengu, player,
+        if (resident == null || !TenguSecurity.canTalk(tengu, player)) return;
+        NPCSpeech.sayTo(tengu, player,
                 Component.translatable(resident.slot().role().translationKey()).append(" · ")
                          .append(Component.translatable("reverie_dreams.tengu.talk." + resident.slot().role().getSerializedName())));
         if (resident.slot().role() == TenguResidentData.Role.GUARD)

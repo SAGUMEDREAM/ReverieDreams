@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.client;
 
 import cc.thonly.reverie_dreams.client.camera.STGCameraController;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions;
+import cc.thonly.reverie_dreams.networking.payload.SpiritSnapshot;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions.LockCamera;
 import cc.thonly.reverie_dreams.item.weapon.WeaponOfTheMoon;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
@@ -10,6 +11,7 @@ import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.util.Mth;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuResources;
 import cc.thonly.reverie_dreams.networking.payload.DanmakuCombatPacket;
+import cc.thonly.reverie_dreams.registry.content.item.Keepsake;
 import cc.thonly.reverie_dreams.networking.payload.CombatVisuals;
 import cc.thonly.reverie_dreams.networking.payload.CombatVisuals.Gate;
 import cc.thonly.reverie_dreams.networking.payload.DanmakuCombatPacket.Action;
@@ -33,6 +35,7 @@ public final class DanmakuCombatClient {
     private static LivingEntity locked;
     private static DanmakuFeedback feedback;
     private static int cooldown;
+    private static int blinkTicks;
     private static final DanmakuDashBuffer dashBuffer = new DanmakuDashBuffer();
     private static final DanmakuReticle reticle = new DanmakuReticle();
     private static int awaitingLock;
@@ -40,6 +43,8 @@ public final class DanmakuCombatClient {
     private static int freeLookTicks;
     private static int cooldownDuration = DanmakuCombat.COOLDOWN;
     private static DanmakuCombatPacket.Status status;
+    private static LocalPlayer spiritOwner;
+    private static int spirit, maximum = 100, revealTicks;
     private static int bombs;
     private static boolean bombCooling;
     private static Gate gate = Gate.OPEN;
@@ -85,6 +90,7 @@ public final class DanmakuCombatClient {
     public static void receive(DanmakuCombatPacket.Cue cue) {
         if (feedback != null && active() && locked.getId() == cue.targetId()
                 && Minecraft.getInstance().getCameraEntity() == owner) {
+            if (cue.effect() == DanmakuCombatPacket.Effect.PRECISE && Keepsake.YUKARI.wornBy(owner)) blinkTicks = 40;
             feedback.play(owner, cue.effect());
         }
     }
@@ -100,7 +106,19 @@ public final class DanmakuCombatClient {
         return active() ? locked : null;
     }
 
+    public static void receive(SpiritSnapshot snapshot) {
+        spiritOwner = Minecraft.getInstance().player;
+        maximum = Math.max(1, snapshot.maximum());
+        spirit = Math.clamp(snapshot.current(), 0, maximum);
+        if (snapshot.reveal()) revealTicks = 60;
+    }
+
     public static void receive(DanmakuCombatPacket.Status status) {
+        // Legacy servers only send the combat balance.
+        if (spiritOwner != Minecraft.getInstance().player) {
+            maximum = 100;
+            spirit = status.spirit();
+        }
         LivingEntity previous = locked;
         LocalPlayer previousOwner = owner;
         Minecraft mc = Minecraft.getInstance();
@@ -113,6 +131,7 @@ public final class DanmakuCombatClient {
                 focusTicks = 0;
             }
             gate = Gate.OPEN;
+            blinkTicks = 0;
             dashBuffer.clear();
             freeLookTicks = 0;
             if (owner != null) {
@@ -204,6 +223,10 @@ public final class DanmakuCombatClient {
     }
 
     public static void tick(Minecraft mc) {
+        if (mc.player != spiritOwner) {
+            spiritOwner = null;
+            revealTicks = 0;
+        } else if (revealTicks > 0 && !mc.isPaused()) revealTicks--;
         CombatEffects.tick(mc);
         SpellcardOverlay.tick(mc);
         boolean bomb = DanmakuKeys.BOMB.poll(mc);
@@ -220,6 +243,8 @@ public final class DanmakuCombatClient {
         if (mc.getCameraEntity() != owner) feedback = null;
         else if (feedback != null && !mc.isPaused()) feedback.tick(owner, locked);
         if (cooldown > 0 && !mc.isPaused()) cooldown--;
+        if (blinkTicks > 0 && !mc.isPaused()) blinkTicks--;
+        if (locked == null) blinkTicks = 0;
         focusTicks = owner.isShiftKeyDown() ? Math.min(focusTicks + 1, 10000) : 0;
         countBombs();
         if (!canControl(mc)) {
@@ -238,6 +263,14 @@ public final class DanmakuCombatClient {
             else NetworkManager.sendToServer(new DanmakuCombatPacket(Action.BOMB, 0, 0));
         }
         if (dash) {
+            if (blinkTicks > 0 && (gate == Gate.OPEN || gate == Gate.AIR_SPENT) && Keepsake.YUKARI.wornBy(owner)) {
+                dashBuffer.offer(0, mc.options.keyUp.isDown(), mc.options.keyDown.isDown(),
+                        mc.options.keyLeft.isDown(), mc.options.keyRight.isDown());
+                var direction = dashBuffer.poll(0, DanmakuResources.DASH_COST);
+                if (direction != null) NetworkManager.sendToServer(new DanmakuCombatPacket(Action.DASH, direction.forward(), direction.right()));
+                blinkTicks = 0;
+                return;
+            }
             if (gate != Gate.OPEN) {
                 String reason = switch (gate) {
                     case OBSCURED -> "obscured";
@@ -245,13 +278,13 @@ public final class DanmakuCombatClient {
                     default -> "dash_blocked";
                 };
                 mc.gui.setOverlayMessage(Component.translatable("reverie_dreams.combat." + reason), false);
-            } else if (status.spirit() < DanmakuResources.DASH_COST) hint(mc, "spirit", "Dash needs 20 spirit");
+            } else if (spirit < DanmakuResources.DASH_COST) hint(mc, "spirit", "Dash needs 20 spirit");
             else if (!dashBuffer.offer(cooldown, mc.options.keyUp.isDown(), mc.options.keyDown.isDown(),
                     mc.options.keyLeft.isDown(), mc.options.keyRight.isDown())) {
                 hint(mc, "cooldown", "Dash on cooldown");
             }
         }
-        var input = dashBuffer.poll(cooldown, status.spirit());
+        var input = dashBuffer.poll(cooldown, spirit);
         if (input != null) NetworkManager.sendToServer(new DanmakuCombatPacket(Action.DASH, input.forward(), input.right()));
     }
 
@@ -271,10 +304,13 @@ public final class DanmakuCombatClient {
         if (mc.options.hideGui || mc.player == null || mc.getCameraEntity() != mc.player) return;
         int gap = feedback == null ? 0 : feedback.lockRadius(partial) - 9;
         reticle.draw(g, mc, lockTarget(), gate, gap, partial);
-        if (!active() || mc.getCameraEntity() != owner || !DanmakuCombat.armed(owner)) return;
+        if (!active() || mc.getCameraEntity() != owner || !DanmakuCombat.armed(owner)) {
+            if (revealTicks > 0 && spiritOwner == mc.player) drawResources(g, mc, 9, false);
+            return;
+        }
         // Boss selection, opening instructions and the exit link are still visible in the left chat column.
         int panelX = locked instanceof ArenaOpponent opponent && opponent.isDuel() ? g.guiWidth() - 109 : 9;
-        drawResources(g, mc, panelX);
+        drawResources(g, mc, panelX, true);
         int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
         if (feedback != null) feedback.draw(g, cx, cy, partial);
         if (gate == Gate.OBSCURED || reticle.covered()) {
@@ -306,10 +342,10 @@ public final class DanmakuCombatClient {
         g.fill(x, y - 1, x + 1, y + 2, color);
     }
 
-    private static void drawResources(GuiGraphicsExtractor g, Minecraft mc, int x) {
-        int y = g.guiHeight() - 103;
-        boolean ribbon = status.flightTicks() >= 0;
-        int bottom = y + (ribbon ? 43 : 29);
+    private static void drawResources(GuiGraphicsExtractor g, Minecraft mc, int x, boolean combat) {
+        int y = g.guiHeight() - (combat ? 115 : 103);
+        boolean ribbon = combat && status.flightTicks() >= 0;
+        int bottom = y + (combat ? (ribbon ? 55 : 41) : 18);
         g.fill(x - 5, y - 3, x + 105, bottom, 0xd4111426);
         g.fill(x - 3, y - 5, x + 103, y - 3, 0xd4111426);
         g.fill(x - 3, bottom, x + 103, bottom + 2, 0xd4111426);
@@ -317,28 +353,36 @@ public final class DanmakuCombatClient {
         diamond(g, x, y - 5, GOLD);
         diamond(g, x + 100, y - 5, GOLD);
         g.text(mc.font, SPIRIT, x, y, 0xffc7f5e4);
-        String spirit = Integer.toString(status.spirit());
-        g.text(mc.font, spirit, x + 48 - mc.font.width(spirit), y, 0xffffffff);
-        g.text(mc.font, "Bomb " + bombs, x + 59, y, bombCooling || bombs == 0 ? 0xffbaa9a9 : 0xffffeed8);
+        String amount = spirit + "/" + maximum;
+        g.text(mc.font, amount, x + 100 - mc.font.width(amount), y, 0xffffffff);
+        g.fill(x, y + 10, x + 100, y + 14, 0xff30465e);
+        int fill = (int) (100L * spirit / maximum);
+        if (fill > 0) {
+            g.fill(x, y + 10, x + fill, y + 14, JADE);
+            g.fill(x, y + 10, x + fill, y + 11, 0xffc7f5e4);
+        }
         int cost = DanmakuResources.DASH_COST;
-        for (int i = 0; i < DanmakuResources.MAX_SPIRIT; i += cost) {
-            int fill = Math.clamp(status.spirit() - i, 0, cost) * (cost - 1) / cost;
-            g.fill(x + i, y + 10, x + i + cost - 1, y + 14, 0xff30465e);
-            if (fill > 0) {
-                g.fill(x + i, y + 10, x + i + fill, y + 14, JADE);
-                g.fill(x + i, y + 10, x + i + fill, y + 11, 0xffc7f5e4);
+        if (maximum <= 25 * cost) {
+            for (int i = cost; i < maximum; i += cost) {
+                int tick = x + i * 100 / maximum;
+                g.fill(tick - 1, y + 10, tick, y + 14, INK);
             }
         }
+        if (!combat) return;
+        String count = "Bomb " + bombs;
+        g.text(mc.font, count, x + 100 - mc.font.width(count), y + 18,
+                bombCooling || bombs == 0 ? 0xffbaa9a9 : 0xffffeed8);
         g.text(mc.font, GRAZE.copy().append(" " + status.grazes()), x, y + 18, PAPER);
-        boolean ready = gate == Gate.OPEN && cooldown == 0 && status.spirit() >= cost;
+        boolean ready = gate == Gate.OPEN && cooldown == 0 && spirit >= cost;
         int color = ready ? JADE : VERMILION;
-        int width = 32 - Math.clamp(cooldown, 0, cooldownDuration) * 32 / cooldownDuration;
+        y += 12;
+        int width = 84 - Math.clamp(cooldown, 0, cooldownDuration) * 84 / cooldownDuration;
         for (int i = 0; i < 4; i++) {
-            g.fill(x + 55 + i, y + 25 - i * 2, x + 58 + i, y + 27 - i * 2, color);
-            g.fill(x + 60 + i, y + 25 - i * 2, x + 63 + i, y + 27 - i * 2, color);
+            g.fill(x + i, y + 25 - i * 2, x + 3 + i, y + 27 - i * 2, color);
+            g.fill(x + 5 + i, y + 25 - i * 2, x + 8 + i, y + 27 - i * 2, color);
         }
-        g.fill(x + 68, y + 21, x + 100, y + 24, 0xff30465e);
-        if (width > 0) g.fill(x + 68, y + 21, x + 68 + width, y + 24, color);
+        g.fill(x + 16, y + 21, x + 100, y + 24, 0xff30465e);
+        if (width > 0) g.fill(x + 16, y + 21, x + 16 + width, y + 24, color);
         if (ribbon) {
             g.text(mc.font, FLIGHT, x, y + 30, 0xfff4b9ad);
             g.fill(x + 36, y + 32, x + 100, y + 36, 0xff681f34);

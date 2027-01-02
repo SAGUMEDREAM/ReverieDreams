@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:make_friend",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:teamwork"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.teamwork"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.teamwork"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

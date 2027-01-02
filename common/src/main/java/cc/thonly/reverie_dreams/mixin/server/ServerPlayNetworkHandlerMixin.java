@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.mixin.server;
 import cc.thonly.reverie_dreams.server.input.ServerPlayerInputManagerAccess;
 import cc.thonly.reverie_dreams.util.SimplePair;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
+import cc.thonly.reverie_dreams.world.gensokyo.ropeway.RopewayCabin;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
@@ -53,7 +54,7 @@ public abstract class ServerPlayNetworkHandlerMixin implements ResidentPrototype
     @Inject(method = "handlePlayerInput", at = @At("TAIL"))
     public void onPlayerInput(ServerboundPlayerInputPacket packet, CallbackInfo ci) {
         ServerPlayer player = this.getPlayer();
-//        System.out.println(packet);
+        if (player.getVehicle() instanceof RopewayCabin cabin) cabin.recordShift(player, packet.input().shift());
         ServerPlayerInputManagerAccess.TICK_PLAYER_QUEUE.add(new SimplePair<>(player, packet));
     }
 

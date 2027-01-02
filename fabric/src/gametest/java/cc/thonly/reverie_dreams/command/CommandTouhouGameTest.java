@@ -1,23 +1,33 @@
 package cc.thonly.reverie_dreams.command;
 
 import cc.thonly.reverie_dreams.block.entity.BrewingBarrelBlockEntity;
-import cc.thonly.reverie_dreams.recipe.RecipeWorkbenchRegistry;
+import cc.thonly.reverie_dreams.block.entity.MusicBlockEntity;
+import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.entity.RDBlockEntityTypes;
+import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
+import cc.thonly.reverie_dreams.server.PlayerSettings;
+import cc.thonly.reverie_dreams.server.dialog.music.MusicSelectionDialog;
+import cc.thonly.reverie_dreams.util.nbs.NotaUtils;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.tree.CommandNode;
+import com.mojang.brigadier.tree.RootCommandNode;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
@@ -25,8 +35,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 
 public final class CommandTouhouGameTest {
     @GameTest
@@ -118,13 +134,13 @@ public final class CommandTouhouGameTest {
         require(messages.stream().anyMatch(t -> t.startsWith("/touhou recipe — ")), "Player recipe missing");
         require(messages.stream().noneMatch(t -> t.startsWith("/touhou admin — ")), "Admin category leaked");
         require(rich.stream().filter(t -> t.getString().contains(" — ")).allMatch(t ->
-                t.getStyle().getClickEvent() instanceof net.minecraft.network.chat.ClickEvent.RunCommand click
+                t.getStyle().getClickEvent() instanceof ClickEvent.RunCommand click
                         && click.command().startsWith("/touhou help ")), "Category actions must only browse help");
         messages.clear(); rich.clear();
         assertEquals(1, dispatcher.execute("touhou help media", player));
         require(messages.stream().anyMatch(t -> t.startsWith("/touhou media music set <file_name> — ")), "Missing usage");
         require(rich.stream().filter(t -> t.getString().contains(" — ")).allMatch(t ->
-                t.getStyle().getClickEvent() instanceof net.minecraft.network.chat.ClickEvent.SuggestCommand),
+                t.getStyle().getClickEvent() instanceof ClickEvent.SuggestCommand),
                 "Executable entries must suggest, never run");
         assertEquals(0, dispatcher.execute("touhou help admin", player));
         assertEquals(0, dispatcher.execute("touhou help world.gensokyo", player));
@@ -142,7 +158,7 @@ public final class CommandTouhouGameTest {
         assertEquals(8L, messages.stream().filter(t -> t.contains(" — ")).count());
         var first = messages.stream().filter(t -> t.contains(" — ")).toList();
         require(rich.stream().flatMap(t -> t.getSiblings().stream()).anyMatch(t ->
-                t.getStyle().getClickEvent() instanceof net.minecraft.network.chat.ClickEvent.RunCommand click
+                t.getStyle().getClickEvent() instanceof ClickEvent.RunCommand click
                         && click.command().equals("/touhou help 2")), "Next-page action missing");
         messages.clear();
         assertEquals(1, dispatcher.execute("touhou help 2", admin));
@@ -162,7 +178,7 @@ public final class CommandTouhouGameTest {
         require(messages.stream().noneMatch(t -> t.contains(" — ")), "Empty search returned commands");
 
         // All registered executable paths must be reachable exactly once across pages.
-        var listed = new java.util.HashSet<String>();
+        var listed = new HashSet<String>();
         int page = 1;
         while (true) {
             messages.clear();
@@ -173,7 +189,7 @@ public final class CommandTouhouGameTest {
             require(++page < 100, "Pagination did not terminate");
         }
         assertEquals(0, dispatcher.execute("touhou help search \"   \"", admin));
-        dispatcher.getRoot().getChild("touhou").addChild(net.minecraft.commands.Commands.literal("dynamic_probe")
+        dispatcher.getRoot().getChild("touhou").addChild(Commands.literal("dynamic_probe")
                 .executes(c -> 1).build());
         messages.clear();
         assertEquals(1, dispatcher.execute("touhou help search dynamic_probe", player));
@@ -181,7 +197,7 @@ public final class CommandTouhouGameTest {
         require(messages.stream().noneMatch(t -> t.contains("command.touhou.help.")), "Missing localized fallback");
         listed.add("/touhou dynamic_probe");
         var expected = dispatcher.getAllUsage(dispatcher.getRoot().getChild("touhou"), admin, true);
-        assertEquals((int) java.util.Arrays.stream(expected).filter(t -> !t.isEmpty()).count(), listed.size());
+        assertEquals((int) Arrays.stream(expected).filter(t -> !t.isEmpty()).count(), listed.size());
         require(listed.contains("/touhou help"), "Self documentation missing");
         helper.succeed();
     }
@@ -246,7 +262,7 @@ public final class CommandTouhouGameTest {
         var dispatcher = dispatcher(helper, new CommandTouhou.Availability(false, false, false, false, false));
         var player = helper.makeMockServerPlayerInLevel();
         var source = player.createCommandSourceStack();
-        var settings = cc.thonly.reverie_dreams.server.PlayerSettings.get(player);
+        var settings = PlayerSettings.get(player);
         assertEquals(1, dispatcher.execute("touhou settings set DisableChatAI true", source));
         assertEquals(true, settings.get("DisableChatAI"));
         assertDenied(dispatcher, source, "touhou settings set DisableChatAI invalid");
@@ -266,26 +282,26 @@ public final class CommandTouhouGameTest {
         var pos = helper.absolutePos(new BlockPos(1, 1, 1));
         helper.getLevel().setBlockAndUpdate(pos, RDBlocks.MUSIC_BLOCK.defaultBlockState());
         player.teleportTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
-        var file = java.nio.file.Path.of("config/reverie_dreams/nota/command-probe.nbs");
-        java.nio.file.Files.createDirectories(file.getParent());
-        java.nio.file.Files.write(file, new byte[0]);
+        var file = Path.of("config/reverie_dreams/nota/command-probe.nbs");
+        Files.createDirectories(file.getParent());
+        Files.write(file, new byte[0]);
         try {
-            assertEquals(0, cc.thonly.reverie_dreams.server.dialog.music.MusicSelectionDialog.selectBlock(player, pos, "../outside.nbs"));
-            assertEquals(0, cc.thonly.reverie_dreams.server.dialog.music.MusicSelectionDialog.selectBlock(player, pos, file.toAbsolutePath().toString()));
+            assertEquals(0, MusicSelectionDialog.selectBlock(player, pos, "../outside.nbs"));
+            assertEquals(0, MusicSelectionDialog.selectBlock(player, pos, file.toAbsolutePath().toString()));
             player.setXRot(90.0F);
             var dispatcher = dispatcher(helper, new CommandTouhou.Availability(false, false, false, false, false));
             assertEquals(1, dispatcher.execute("touhou media music set command-probe.nbs",
                     player.createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS)));
-            var block = (cc.thonly.reverie_dreams.block.entity.MusicBlockEntity) helper.getLevel().getBlockEntity(pos);
+            var block = (MusicBlockEntity) helper.getLevel().getBlockEntity(pos);
             assertEquals("command-probe.nbs", block.getSelect());
             assertEquals(0, block.getPlayCooldown());
             require(block.getSelfPlayer() == null, "Unpowered selection must not start playback");
             player.teleportTo(pos.getX() + 32.5, pos.getY() + 1, pos.getZ() + 0.5);
-            assertEquals(0, cc.thonly.reverie_dreams.server.dialog.music.MusicSelectionDialog.selectBlock(player, pos, "command-probe.nbs"));
+            assertEquals(0, MusicSelectionDialog.selectBlock(player, pos, "command-probe.nbs"));
         } finally {
-            java.nio.file.Files.deleteIfExists(file);
+            Files.deleteIfExists(file);
         }
-        require(!cc.thonly.reverie_dreams.util.nbs.NotaUtils.isAvailableSong("command-probe.nbs"), "Deleted songs must not pass cached validation");
+        require(!NotaUtils.isAvailableSong("command-probe.nbs"), "Deleted songs must not pass cached validation");
         helper.succeed();
     }
 
@@ -295,17 +311,17 @@ public final class CommandTouhouGameTest {
         var player = helper.makeMockServerPlayerInLevel();
         var source = player.createCommandSourceStack().withPermission(PermissionSet.ALL_PERMISSIONS);
         player.setItemInHand(InteractionHand.MAIN_HAND, Items.APPLE.getDefaultInstance());
-        var registry = cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders.FOOD_PROPERTY;
+        var registry = BuiltInRegistryProviders.FOOD_PROPERTY;
         var id = registry.keys().stream().findFirst().orElseThrow();
         String command = "touhou admin item property food " + id;
         assertEquals(1, dispatcher.execute(command, source));
         assertEquals(1, dispatcher.execute(command, source));
-        var components = cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes.FOOD_PROPERTIES.value();
+        var components = RDDataComponentTypes.FOOD_PROPERTIES.value();
         assertEquals(1, player.getMainHandItem().get(components).size());
-        require(!player.getMainHandItem().has(cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes.BEVERAGE_PROPERTIES.value()),
+        require(!player.getMainHandItem().has(RDDataComponentTypes.BEVERAGE_PROPERTIES.value()),
                 "Food properties must not write beverage components");
         assertEquals(0, dispatcher.execute("touhou admin item property food reverie_dreams:missing_probe", source));
-        player.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         assertEquals(0, dispatcher.execute(command, source));
         assertEquals(0, dispatcher.execute("touhou admin media video play @s missing_command_probe", source));
         helper.succeed();
@@ -313,15 +329,15 @@ public final class CommandTouhouGameTest {
 
     private static CommandDispatcher<CommandSourceStack> commandsSentToPlayer(
             CommandDispatcher<CommandSourceStack> dispatcher, CommandSourceStack player) {
-        var root = new com.mojang.brigadier.tree.RootCommandNode<CommandSourceStack>();
-        var converted = new java.util.HashMap<com.mojang.brigadier.tree.CommandNode<CommandSourceStack>,
-                com.mojang.brigadier.tree.CommandNode<CommandSourceStack>>();
+        var root = new RootCommandNode<CommandSourceStack>();
+        var converted = new HashMap<CommandNode<CommandSourceStack>,
+                CommandNode<CommandSourceStack>>();
         converted.put(dispatcher.getRoot(), root);
         try {
             // Exercise the same permission pruning that Commands.sendCommands uses for the client packet.
-            var fill = net.minecraft.commands.Commands.class.getDeclaredMethod("fillUsableCommands",
-                    com.mojang.brigadier.tree.CommandNode.class, com.mojang.brigadier.tree.CommandNode.class,
-                    Object.class, java.util.Map.class);
+            var fill = Commands.class.getDeclaredMethod("fillUsableCommands",
+                    CommandNode.class, CommandNode.class,
+                    Object.class, Map.class);
             fill.setAccessible(true);
             fill.invoke(null, dispatcher.getRoot(), root, player, converted);
         } catch (ReflectiveOperationException failure) {

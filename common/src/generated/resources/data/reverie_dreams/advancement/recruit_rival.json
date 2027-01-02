@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:make_friend",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:recruit_rival"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.recruit_rival"
+        }
+      ],
+      "text": ""
+    },
+    "hidden": true,
+    "icon": {
+      "id": "minecraft:cake"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.recruit_rival"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

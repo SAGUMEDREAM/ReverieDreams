@@ -2,7 +2,7 @@ package cc.thonly.reverie_dreams.component;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import lombok.*;
+import lombok.Builder;
 import org.jetbrains.annotations.NotNull;
 
 @Builder(toBuilder = true)

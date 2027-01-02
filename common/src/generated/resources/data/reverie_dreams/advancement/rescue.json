@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:scarlet_mansion",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:rescue"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.rescue"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:lead"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.rescue"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

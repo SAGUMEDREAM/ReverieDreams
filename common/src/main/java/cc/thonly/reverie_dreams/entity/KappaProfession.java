@@ -3,7 +3,24 @@ package cc.thonly.reverie_dreams.entity;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest;
 import java.util.List;
 import java.util.Locale;
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.COIL;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.CUCUMBERS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.DELAY;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.DETECTOR;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.LEATHER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.LENS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.NET;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.PICKLES;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.RADIO;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.RAIL;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.RATIONS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.RECEIVER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.RESERVOIR;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.SCOPE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.SENDER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.SHRIMP;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.TONIC;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.WRAPPING;
 
 public enum KappaProfession {
     SALVAGER(25, 24, 2, NET, SHRIMP, LEATHER),

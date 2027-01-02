@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:shopping",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:bookshop"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.bookshop"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.bookshop"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

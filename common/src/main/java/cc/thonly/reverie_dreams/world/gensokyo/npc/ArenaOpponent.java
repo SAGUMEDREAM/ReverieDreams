@@ -31,8 +31,12 @@ public final class ArenaOpponent extends LivingEntity implements DanmakuPatternR
     // Vanilla only synchronizes current absorption for players. The client lock also needs it here.
     private static final EntityDataAccessor<Float> ABSORPTION =
             SynchedEntityData.defineId(ArenaOpponent.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> VEIL =
+            SynchedEntityData.defineId(ArenaOpponent.class, EntityDataSerializers.BOOLEAN);
     private int damagingHits;
     private ServerPlayer challenger;
+    private ArenaOpponent rival;
+    private BossArtFrame matchArt;
     private boolean broken;
     private BossAbilities abilities;
 
@@ -60,9 +64,13 @@ public final class ArenaOpponent extends LivingEntity implements DanmakuPatternR
         return fitted;
     }
     private ArenaOpponent summoner;
+    private ServerPlayer breaker;
+
+    ServerPlayer breaker() { return breaker; }
 
     void summon(ArenaOpponent parent, BossRoster.Entry role, int skinIndex) {
         prepare(parent.challenger, role);
+        rival = parent.rival;
         summoner = parent;
         setNoGravity(true);
         setGlowingTag(true);
@@ -93,9 +101,13 @@ public final class ArenaOpponent extends LivingEntity implements DanmakuPatternR
         super.defineSynchedData(builder);
         builder.define(SKIN, MobSkinTypes.DEFAULT);
         builder.define(ABSORPTION, 0f);
+        builder.define(VEIL, false);
     }
 
     public SkinType skin() { return entityData.get(SKIN); }
+    // A disappearing act must not invalidate targeting or the challenger's movement controls.
+    public boolean veiled() { return entityData.get(VEIL); }
+    void setVeiled(boolean value) { entityData.set(VEIL, value); }
     public boolean isDuel() { return skin() != MobSkinTypes.DEFAULT; }
 
     // This entity type hosts several opponents. Inspectors compare the type name with the displayed name.
@@ -104,7 +116,7 @@ public final class ArenaOpponent extends LivingEntity implements DanmakuPatternR
         return name != null ? name : super.getTypeName();
     }
 
-    void prepare(ServerPlayer player, BossRoster.Entry entry) {
+    void prepare(@Nullable ServerPlayer player, BossRoster.Entry entry) {
         challenger = player;
         setInvulnerable(true);
         setCustomName(entry.name());
@@ -113,6 +125,15 @@ public final class ArenaOpponent extends LivingEntity implements DanmakuPatternR
     }
 
     void focus(ServerPlayer player) { challenger = player; }
+
+    void pairWith(ArenaOpponent opponent, BossRoster.Entry entry) {
+        prepare(null, entry);
+        rival = opponent;
+    }
+
+    public boolean inMatch() { return rival != null; }
+    boolean fights(Entity actor) { return rival != null && rival == actor && !rival.isRemoved() && !broken; }
+    void matchArt(@Nullable BossArtFrame art) { matchArt = art; }
 
     void setDuelSkin(SkinType skin) { entityData.set(SKIN, skin); }
 
@@ -172,7 +193,7 @@ public final class ArenaOpponent extends LivingEntity implements DanmakuPatternR
     }
 
     @Override public void onProjectileSpawned(Entity projectile) {
-        if (challenger == null || broken || level().getGameTime() < nextShot) return;
+        if (challenger == null && !inMatch() || broken || level().getGameTime() < nextShot) return;
         if (projectile instanceof DanmakuLaserEntity) fireSound(DuelSound.BEAM);
         else if (projectile instanceof BaseDanmakuEntity bullet) {
             String item = BuiltInRegistries.ITEM.getKey(bullet.getItemStack().getItem()).getPath();
@@ -188,9 +209,10 @@ public final class ArenaOpponent extends LivingEntity implements DanmakuPatternR
     }
 
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (challenger == null) return !isInvulnerable() && super.hurtServer(level, source, amount);
-        if (!(source.getEntity() instanceof ServerPlayer player)
-                || !ResidentPrototype.get(level.getServer()).arena().canDamageTarget(player, this)) return false;
+        if (challenger == null && !inMatch()) return !isInvulnerable() && super.hurtServer(level, source, amount);
+        var attacker = source.getEntity();
+        if (!ResidentPrototype.get(level.getServer()).arena().canDamageTarget(attacker, this)) return false;
+        ServerPlayer player = attacker instanceof ServerPlayer owner ? owner : null;
         int now = level.getServer().getTickCount();
         if (isInvulnerable() || broken || now < protectedUntil && barHealth() <= 1) {
             if (now >= nextShieldSound) {
@@ -199,7 +221,9 @@ public final class ArenaOpponent extends LivingEntity implements DanmakuPatternR
             }
             return false;
         }
+        if (matchArt != null && amount > 0 && matchArt.absorbs()) return false;
         if (abilities != null) amount = abilities.incoming(source, amount);
+        if (amount <= 0) return false;
         // Let the first telegraph and volley play. Excess damage never carries into another bar.
         if (now < protectedUntil && amount >= barHealth()) {
             amount = barHealth() - 1;
@@ -209,6 +233,7 @@ public final class ArenaOpponent extends LivingEntity implements DanmakuPatternR
         float before = barHealth();
         boolean wasLow = barFraction() <= .25f;
         boolean accepted = super.hurtServer(level, source, amount);
+        if (broken && decoy()) breaker = player;
         if (damagingHits > hits && !broken) {
             if (abilities != null) abilities.damaged(player, source, before - barHealth());
             boolean critical = barFraction() <= .25f;
@@ -225,7 +250,7 @@ public final class ArenaOpponent extends LivingEntity implements DanmakuPatternR
         super.actuallyHurt(level, source, amount);
         if (barHealth() < before) damagingHits++;
         // After real damage accounting, before LivingEntity checks death. Keep the same lock across bars.
-        if (challenger != null && getHealth() <= 0) {
+        if ((challenger != null || inMatch()) && getHealth() <= 0) {
             broken = true;
             setInvulnerable(true);
             setHealth(1);

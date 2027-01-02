@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:traveller",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:atlas"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.atlas"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.atlas"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

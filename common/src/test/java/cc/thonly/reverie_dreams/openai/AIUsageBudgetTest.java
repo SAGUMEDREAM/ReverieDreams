@@ -4,10 +4,15 @@ import cc.thonly.reverie_dreams.ai.AIUsageBudget;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 import java.util.UUID;
-import java.util.concurrent.*;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.ArrayList;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class AIUsageBudgetTest {
     @Test void snapshotsAreReadOnlyAndDoNotRevealOtherPlayers() {

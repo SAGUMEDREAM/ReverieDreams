@@ -6,8 +6,13 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DanmakuSpriteQuadTest {
     private static OrbSpriteCache.Face face(boolean dyed, float normalZ) {
@@ -67,7 +72,7 @@ class DanmakuSpriteQuadTest {
         warped.vertices()[10] += .25f;
         assertNull(DanmakuSpriteQuad.capture(warped, false));
         var empty = face(false, -1);
-        java.util.Arrays.fill(empty.vertices(), 0);
+        Arrays.fill(empty.vertices(), 0);
         assertNull(DanmakuSpriteQuad.capture(empty, false));
     }
 

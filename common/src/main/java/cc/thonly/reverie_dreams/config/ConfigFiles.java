@@ -1,7 +1,11 @@
 package cc.thonly.reverie_dreams.config;
 
 import cc.thonly.reverie_dreams.ReverieDreamsConfiguration;
-import com.google.gson.*;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.serializer.ConfigSerializer;
 import org.slf4j.LoggerFactory;
@@ -10,6 +14,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 /** AutoConfig adapter. Decode and validate a private candidate before publishing it. */
@@ -148,8 +154,8 @@ public final class ConfigFiles implements ConfigSerializer<ReverieDreamsConfigur
                     flat.get("gensokyoFarLandsStart").getAsInt());
             if (!startup) {
                 restart = false;
-                for (var keys : java.util.List.of(STARTUP, COMPAT)) for (var key : keys) {
-                    restart |= !java.util.Objects.equals(flat.get(key), current.get(key));
+                for (var keys : List.of(STARTUP, COMPAT)) for (var key : keys) {
+                    restart |= !Objects.equals(flat.get(key), current.get(key));
                     if (current.has(key)) flat.add(key, current.get(key));
                     else flat.remove(key);
                 }

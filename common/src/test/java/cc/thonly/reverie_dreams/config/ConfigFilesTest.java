@@ -7,8 +7,13 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import static cc.thonly.reverie_dreams.config.ConfigFiles.Scope.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.config.ConfigFiles.Scope.AI;
+import static cc.thonly.reverie_dreams.config.ConfigFiles.Scope.ALL;
+import static cc.thonly.reverie_dreams.config.ConfigFiles.Scope.NPC;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConfigFilesTest {
     @TempDir Path dir;

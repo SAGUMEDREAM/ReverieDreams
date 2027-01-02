@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -19,6 +18,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
 
 public final class EconomyLootGameTest {
     @GameTest(setupTicks = 1, maxTicks = 80)
@@ -31,7 +32,7 @@ public final class EconomyLootGameTest {
         player.snapTo(position.add(2, 0, 0));
         try {
             level.getGameRules().set(GameRules.MOB_DROPS, true, level.getServer());
-            for (var type : java.util.List.of(EntityType.ZOMBIE, RDEntityTypes.GOBLIN.get(),
+            for (var type : List.of(EntityType.ZOMBIE, RDEntityTypes.GOBLIN.get(),
                     RDEntityTypes.RABBIT_UNIT.get(), RDEntityTypes.ONI.get(),
                     RDEntityTypes.HAIRBALL.get(), RDEntityTypes.UFO.get(),
                     RDEntityTypes.YOUSEI.get(), RDEntityTypes.ICE_FAIRY.get(), RDEntityTypes.ICE_ELEMENTAL.get())) {
@@ -107,7 +108,7 @@ public final class EconomyLootGameTest {
                 drop.discard();
             }
             level.getGameRules().set(GameRules.MOB_DROPS, false, level.getServer());
-            for (var type : java.util.List.of(EntityType.ZOMBIE, EntityType.STRAY, RDEntityTypes.GOBLIN.get())) {
+            for (var type : List.of(EntityType.ZOMBIE, EntityType.STRAY, RDEntityTypes.GOBLIN.get())) {
                 for (int n = 0; n < 16; n++) {
                     Mob mob = type.create(level, EntitySpawnReason.COMMAND);
                     mob.setNoAi(true); mob.snapTo(position); level.addFreshEntity(mob);

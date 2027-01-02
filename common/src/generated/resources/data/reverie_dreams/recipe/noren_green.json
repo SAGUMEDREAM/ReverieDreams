@@ -6,8 +6,8 @@
     "W": "minecraft:green_wool"
   },
   "pattern": [
-    "WWW",
     "WSW",
+    "WWW",
     "WWW"
   ],
   "result": {

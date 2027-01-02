@@ -10,7 +10,15 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.BUTTERFLY;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.SAKURA_PETAL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.extraCard;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.ticks;
 
 /** TH13 st01bs.ecl: Saigyouji Yuyuko's stage-1 boss spell cards. */
 final class Stage01 {

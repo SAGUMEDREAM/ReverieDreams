@@ -8,6 +8,7 @@ import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLayer;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoRiverbed.BankCover;
+import cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoWaterfallTrees;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -189,7 +190,7 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         var data=this.map();
         if(origin.getY()>=data.seaLevel()-280||!GensokyoOldHellTerrain.containsColumn(origin.getX(),origin.getZ()))return false;
         if(GensokyoOldHellTerrain.reserved(data,origin))return true;
-        for(var direction:net.minecraft.core.Direction.values())
+        for(var direction:Direction.values())
             if(GensokyoOldHellTerrain.reserved(data,origin.relative(direction)))return true;
         return false;
     }
@@ -661,13 +662,17 @@ public class GensokyoChunkGenerator extends ChunkGenerator {
         var authored = this.authoredStructures(level.getLevel());
         // 原版按群系放置树木、花草、矿石等 feature；随后重新应用地下覆盖，保证编辑器数据优先。
         super.applyBiomeDecoration(level, chunk, structureManager);
-        cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoWaterfallTrees.place(level, chunk.getPos(), this.map());
+        GensokyoWaterfallTrees.place(level, chunk.getPos(), this.map());
         GensokyoOreGeneration.place(level, this, chunk.getPos(), this.map());
         this.map().roads().clearHeadroom(chunk);
         GensokyoOldHellTerrain.apply(this.map(), chunk);
+        if (DEFAULT_MAP.equals(mapId)) WaterfallCave.generate(level, chunk);
+        if (DEFAULT_MAP.equals(mapId)) TenjoPlateau.generate(level, this.map(), chunk);
+        if (DEFAULT_MAP.equals(mapId)) RainbowMine.generate(level, chunk);
+        if (DEFAULT_MAP.equals(mapId)) RopewayWorks.place(level, chunk);
         this.applyUndergroundOverrides(chunk);
         // The plunge pool has a hand-deepened bed. Its water must be restored before rooting rocks.
-        cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoWaterfallTrees.placeRocks(level, chunk.getPos(), this.map());
+        GensokyoWaterfallTrees.placeRocks(level, chunk.getPos(), this.map());
         if (tenguSettlement != null) tenguSettlement.generate(chunk);
         authored.generate(chunk);
         if (GensokyoOldHellTerrain.enabled(this.map())) {

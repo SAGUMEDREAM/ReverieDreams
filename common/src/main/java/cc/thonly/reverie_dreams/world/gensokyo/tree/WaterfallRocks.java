@@ -8,12 +8,39 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** Outcrops in the lower plunge pool. Each chunk owns only its own columns. */
+/** Outcrops on the gorge walls and in the plunge pool. Each chunk owns only its own columns. */
 final class WaterfallRocks {
     // Map 61 overrides reach Y668 under the Y683 pool, deeper than the procedural riverbed.
     private static final int LOWEST_BED = 668;
 
     private record Crag(int x, int z, int width, int depth, int rise, double shear) {}
+
+    // The cap dips toward the gorge. The broken flanks taper into the authored slope, even
+    // on the downhill side where the ground can drop more than two blocks per column.
+    private record Shoulder(int x, int z, int width, int depth, double shear, int capY) {
+        int top(int px, int pz, int ground) {
+            int dx = px - x, dz = pz - z;
+            double u = (dx - shear * dz) / width, v = (double) dz / depth;
+            double edge = Math.max(Math.max(Math.abs(u), Math.abs(v)),
+                    Math.max(.69 * Math.abs(u + v), .74 * Math.abs(u - v)));
+            if (edge >= 1) return ground;
+            double cap = capY + (x < 5400 ? -.21 : .21) * dx - .17 * dz;
+            return (int) Math.round(Math.min(cap, ground + 23 * (1 - edge)));
+        }
+    }
+
+    // Staggered upper and lower beds on either side of the existing mountain paths.
+    private static final Shoulder[] SHOULDERS = {
+            new Shoulder(5332, 5005, 9, 9, -.85, 742),
+            new Shoulder(5339, 5002, 6, 5, -.5, 726),
+            new Shoulder(5325, 5013, 7, 6, -.85, 736),
+            new Shoulder(5329, 5037, 7, 11, .08, 722),
+            new Shoulder(5333, 5048, 4, 8, .1, 713),
+            new Shoulder(5441, 4969, 13, 6, .7, 744),
+            new Shoulder(5454, 4966, 10, 6, .5, 750),
+            new Shoulder(5448, 4996, 8, 7, .65, 705),
+            new Shoulder(5455, 5003, 7, 9, .6, 699)
+    };
 
     // Half-extents and signed shear follow the bends of the two banks on the authored map.
     private static final Crag ISLET = new Crag(5394, 5055, 7, 5, 4, -.6);
@@ -46,6 +73,55 @@ final class WaterfallRocks {
     };
 
     private WaterfallRocks() {}
+
+    static int cliffY(GensokyoMapData map, int x, int z) {
+        int ground = map.heightAt(x, z);
+        if (!onWall(x, z)) return ground;
+        return shoulderY(map, x, z, ground);
+    }
+
+    private static int shoulderY(GensokyoMapData map, int x, int z, int ground) {
+        if (ground <= 683 || ground >= 763 || !map.surfaceStateAt(x, z).is(Blocks.STONE)
+                || map.roads().pavementY(x, z) != Short.MIN_VALUE) return ground;
+        int top = ground;
+        for (var shoulder : SHOULDERS) top = Math.max(top, shoulder.top(x, z, ground));
+        return top;
+    }
+
+    private static boolean onWall(int x, int z) {
+        return x >= 5312 && x < 5346 && z >= 4996 && z < 5056
+                || x > 5420 && x < 5472 && z >= 4960 && z < 5012;
+    }
+
+    // Before the cliff trees, so their trunks start on the new stone surface.
+    static void placeShoulders(WorldGenLevel level, ChunkPos chunk, GensokyoMapData map) {
+        int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ();
+        if (x0 > 5471 || x0 + 15 < 5312 || z0 > 5055 || z0 + 15 < 4960) return;
+        for (int x = x0; x <= x0 + 15; x++) {
+            for (int z = z0; z <= z0 + 15; z++) {
+                if (!onWall(x, z)) continue;
+                int ground = map.heightAt(x, z), top = shoulderY(map, x, z, ground);
+                if (top > ground) shoulderColumn(level, x, z, ground, top);
+            }
+        }
+    }
+
+    private static void shoulderColumn(WorldGenLevel level, int x, int z, int ground, int top) {
+        var pos = new BlockPos.MutableBlockPos();
+        if (!level.getBlockState(pos.set(x, ground, z)).is(Blocks.STONE)) return;
+        for (int y = ground + 1; y <= top; y++) {
+            pos.setY(y);
+            if (!level.ensureCanWrite(pos) || !level.getBlockState(pos).isAir()
+                    || level.getBlockEntity(pos) != null || GensokyoRoadProtection.reserved(level, pos)) return;
+        }
+        // Keep one continuous bedding direction across adjoining faces and chunk borders.
+        for (int y = ground + 1; y <= top; y++) {
+            int bed = Math.floorMod(y + Math.floorDiv(x - 2 * z, 9), 13);
+            Block block = y == top ? Blocks.STONE : bed < 2 ? Blocks.TUFF : bed < 5 ? Blocks.ANDESITE : Blocks.STONE;
+            pos.setY(y);
+            level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+    }
 
     static void place(WorldGenLevel level, ChunkPos chunk, GensokyoMapData map) {
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ();

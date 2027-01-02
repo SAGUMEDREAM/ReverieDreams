@@ -65,6 +65,7 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import java.util.LinkedHashSet;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -133,6 +134,11 @@ public class RDBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).sound(SoundType.SNOW)
                     .strength(0.4F).noOcclusion());
 
+    public static final BlockDelegate CLOUDSTONE = registerBlock("cloudstone", Block::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.SNOW));
+    public static final BlockDelegate CLOUDSTONE_BRICKS = registerBlock("cloudstone_bricks", Block::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS).mapColor(MapColor.SNOW));
+
     public static final BlockDelegate POINT_BLOCK = registerBlock("point_block",
             Block::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.STONE));
@@ -149,13 +155,13 @@ public class RDBlocks {
             BlockBehaviour.Properties.ofFullCopy(Blocks.MOSS_CARPET));
     public static final BlockDelegate DREAM_RESONANCE = registerBlock("dream_resonance", DreamResonanceBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).noLootTable()
-                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+                    .pushReaction(PushReaction.BLOCK));
     public static final BlockDelegate NIGHTMARE_KNOT = registerBlock("nightmare_knot", NightmareKnotBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.CRYING_OBSIDIAN).strength(2.0F, 1200.0F).noLootTable()
-                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+                    .pushReaction(PushReaction.BLOCK));
     public static final RegistrySupplier<Block> MIRROR_BRIDGE = MCBuiltInRegistries.BLOCK.register("mirror_bridge",
             () -> new MirrorBridgeBlock(BlockBehaviour.Properties.of().setId(keyOf("mirror_bridge"))
-                    .strength(-1.0F, 3600000.0F).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                    .strength(-1.0F, 3600000.0F).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)
                     .sound(SoundType.AMETHYST)));
     public static final DecorativeBlockBundle MOON_STONE = DecorativeBlockBundle.create("moon_stone").map(properties -> properties.sound(SoundType.STONE)).build();
     public static final DecorativeBlockBundle MOON_STONE_BRICK = DecorativeBlockBundle.create("moon_stone_brick").map(properties -> properties.sound(SoundType.STONE)).build();
@@ -503,6 +509,9 @@ public class RDBlocks {
             "speaker",
             SpeakerBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.NOTE_BLOCK).noOcclusion()
+    );
+    public static final List<BlockDelegate> REDSTONE_DEVICES = List.of(
+            RAIL_CONTROLLER_BLOCK, SIGNAL_RAIL_BLOCK, SIGNAL_DELAYER_BLOCK, REMOTE_CLIENT, REMOTE_SERVER, SPEAKER
     );
 
     public static final BlockDelegate MYSTIA_BELL = registerSimpleBlock("mystia_bell", MystiaBellBlock::new,

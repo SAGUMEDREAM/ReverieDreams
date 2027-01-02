@@ -22,7 +22,10 @@ import java.util.Arrays;
 import java.util.Objects;
 
 import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.item;
-import static cc.thonly.reverie_dreams.paper.wardrobe.CombatCharm.*;
+import static cc.thonly.reverie_dreams.paper.wardrobe.CombatCharm.BELL;
+import static cc.thonly.reverie_dreams.paper.wardrobe.CombatCharm.NONE;
+import static cc.thonly.reverie_dreams.paper.wardrobe.CombatCharm.RIBBON;
+import static cc.thonly.reverie_dreams.paper.wardrobe.CombatCharm.TENGU;
 
 final class CapePlayerChecks {
     private static final NamespacedKey CONTENTS = new NamespacedKey("reverie_dreams", "wardrobe/items_v1");

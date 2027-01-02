@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:journey",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:netherworld"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.netherworld"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:soul_torch"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.netherworld"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

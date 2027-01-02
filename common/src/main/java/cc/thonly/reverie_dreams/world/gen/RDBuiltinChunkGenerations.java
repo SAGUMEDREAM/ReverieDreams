@@ -5,6 +5,8 @@ import cc.thonly.reverie_dreams.world.dream.DreamBiomeSource;
 import cc.thonly.reverie_dreams.world.dream.DreamChunkGenerator;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoBiomeSource;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
+import cc.thonly.reverie_dreams.world.heaven.HeavenBiomeSource;
+import cc.thonly.reverie_dreams.world.heaven.HeavenChunkGenerator;
 import cc.thonly.reverie_dreams.world.moon.MoonChunkGenerator;
 import cc.thonly.reverie_dreams.world.moon.MoonBiomeSource;
 import cc.thonly.reverie_dreams.world.netherworld.NetherworldBiomeSource;
@@ -18,6 +20,8 @@ public class RDBuiltinChunkGenerations {
         MCBuiltInRegistries.BIOME_SOURCE.register("moon", () -> MoonBiomeSource.CODEC);
         MCBuiltInRegistries.CHUNK_GENERATOR.register("netherworld", () -> NetherworldChunkGenerator.CODEC);
         MCBuiltInRegistries.BIOME_SOURCE.register("netherworld", () -> NetherworldBiomeSource.CODEC);
+        MCBuiltInRegistries.CHUNK_GENERATOR.register("heaven", () -> HeavenChunkGenerator.CODEC);
+        MCBuiltInRegistries.BIOME_SOURCE.register("heaven", () -> HeavenBiomeSource.CODEC);
         // codec 必须保持注册：生产环境仍要能解析随包附带的 gensokyo 维度 JSON，
         // 否则整个动态注册表会因未知 generator 失败。真正禁用发生在
         // MinecraftServer.createLevels 和 GensokyoChunkGenerator.fillFromNoise。

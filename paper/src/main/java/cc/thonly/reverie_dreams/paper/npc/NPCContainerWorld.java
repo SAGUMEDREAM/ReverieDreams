@@ -2,7 +2,6 @@ package cc.thonly.reverie_dreams.paper.npc;
 
 import cc.thonly.reverie_dreams.paper.util.Ids;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;

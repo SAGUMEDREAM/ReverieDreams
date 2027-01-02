@@ -4,7 +4,11 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
 import net.minecraft.resources.Identifier;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 /** Compiled once per attempt. The inspector and the combat loop consume the same immutable bars. */
 record BossPlan(BossRoster.Entry entry, Difficulty difficulty, BossSignature signature, List<Bar> bars, boolean stage) {

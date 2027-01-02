@@ -13,12 +13,12 @@ public class RegistryProviderContextImpl implements RegistryProviderContext {
 
     @Override
     public <T> T set(RegistryProviderLookup<T> registry, Identifier key, T value) {
-        return BuiltInRegistryProviders.set((cc.thonly.reverie_dreams.registry.impl.RegistryProvider<T>) registry, key, value);
+        return BuiltInRegistryProviders.set((RegistryProvider<T>) registry, key, value);
     }
 
     @Override
     public <T> T register(RegistryProviderLookup<T> registry, Identifier key, T value) {
-        return BuiltInRegistryProviders.register((cc.thonly.reverie_dreams.registry.impl.RegistryProvider<T>) registry, key, value);
+        return BuiltInRegistryProviders.register((RegistryProvider<T>) registry, key, value);
     }
 
     @Override
@@ -28,7 +28,7 @@ public class RegistryProviderContextImpl implements RegistryProviderContext {
 
     @Override
     public <T> T registerForBuiltin(RegistryProviderLookup<T> registry, Identifier key, T value) {
-        return BuiltInRegistryProviders.registerForBuiltin((cc.thonly.reverie_dreams.registry.impl.RegistryProvider<T>) registry, key, value);
+        return BuiltInRegistryProviders.registerForBuiltin((RegistryProvider<T>) registry, key, value);
     }
 
     @Override

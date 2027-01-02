@@ -6,7 +6,9 @@ import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.registry.tag.RDEntityTypeTags;
-import com.google.gson.*;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import dev.architectury.platform.Platform;
 import net.minecraft.core.BlockPos;
@@ -26,7 +28,14 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.nio.file.StandardCopyOption;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * Natural-spawn policy, independent of polygon geometry. Each server loads
@@ -195,8 +204,8 @@ public final class NaturalSpawnRegions {
                 Path pending = Files.createTempFile(file.getParent(), "reverie-regions-", ".tmp");
                 try {
                     Files.writeString(pending, new GsonBuilder().setPrettyPrinting().create().toJson(config), StandardCharsets.UTF_8);
-                    Files.move(pending, file, java.nio.file.StandardCopyOption.ATOMIC_MOVE,
-                            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    Files.move(pending, file, StandardCopyOption.ATOMIC_MOVE,
+                            StandardCopyOption.REPLACE_EXISTING);
                 } finally {
                     Files.deleteIfExists(pending);
                 }

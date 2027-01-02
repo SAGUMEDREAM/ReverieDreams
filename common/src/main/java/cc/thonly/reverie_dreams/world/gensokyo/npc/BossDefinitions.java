@@ -123,13 +123,13 @@ final class BossDefinitions {
                 ScarletBrains.LyricaPrismriver::new);
         add("youmu", "throwing_knife", 0xACFFE0, 35,
                 new BossSignature(54, Technique.CUT, 5, 10, "半灵二刀"),
-                role -> new BossSite(role, "冥界阶前", "netherworld_barrier", true,
-                        new BlockPos(92, 27, 82), Direction.WEST, 22900, false),
+                role -> BossSite.netherworld(role, "白玉楼东庭", "hakugyokurou",
+                        new BlockPos(60, 144, -43), Direction.WEST, 22900, 12),
                 ScarletBrains.Youmu::new);
         add("yuyuko", "butterfly", 0xFFA9DD, 42,
                 new BossSignature(66, Technique.BLOOM, 8, 24, "冥蝶归葬"),
-                role -> new BossSite(role, "结界彼侧", "netherworld_barrier", true,
-                        new BlockPos(72, 27, 35), Direction.SOUTH, 12900, false),
+                role -> BossSite.netherworld(role, "西行妖树下", "saigyou_ayakashi",
+                        new BlockPos(-32, 144, -132), Direction.EAST, 12900, 15),
                 ScarletBrains.Yuyuko::new);
         add("ran", "amulet", 0xFFD65D, 36,
                 new BossSignature(62, Technique.ORBIT, 9, 17, "九尾巡行"),
@@ -138,8 +138,8 @@ final class BossDefinitions {
                 ScarletBrains.Ran::new);
         add("yakumo_yukai", "oval", 0xBE70FA, 34,
                 new BossSignature(80, Technique.GAP, 4, 12, "境界移转"),
-                role -> new BossSite(role, "阴阳交界", "netherworld_barrier", true,
-                        new BlockPos(47, 27, 31), Direction.EAST, 17900, false),
+                role -> BossSite.netherworld(role, "冥界参道西庭", "approach",
+                        new BlockPos(-73, 144, 89), Direction.EAST, 17900, 12),
                 ScarletBrains.YakumoYukai::new);
     }
 

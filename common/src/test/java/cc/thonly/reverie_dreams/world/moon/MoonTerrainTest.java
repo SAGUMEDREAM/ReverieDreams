@@ -2,7 +2,9 @@ package cc.thonly.reverie_dreams.world.moon;
 
 import org.junit.jupiter.api.Test;
 import java.util.EnumMap;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MoonTerrainTest {
     @Test void dryImpactHasARecessedFloorAndLowRimsOnBothSides() {

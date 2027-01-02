@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.entity;
 
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
+import cc.thonly.reverie_dreams.inventory.NPCWorkInventory;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
@@ -17,10 +18,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.FishingRodItem;
@@ -486,7 +490,7 @@ public class NPCFishingHook extends Projectile {
                     if (owner instanceof HumanEntity) {
                         // The catch, including junk/treasure, is real cargo. Cooked ledger fish
                         // is credited separately at a stove, never by a second timed production.
-                        cc.thonly.reverie_dreams.inventory.NPCWorkInventory.insert(owner.getInventory(), itemStack);
+                        NPCWorkInventory.insert(owner.getInventory(), itemStack);
                         if (itemStack.isEmpty()) continue;
                     }
                     ItemEntity entity = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), itemStack);

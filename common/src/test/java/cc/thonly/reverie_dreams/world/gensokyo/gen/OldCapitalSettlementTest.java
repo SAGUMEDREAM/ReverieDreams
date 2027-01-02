@@ -17,9 +17,19 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.IntStream;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OldCapitalSettlementTest {
     @BeforeAll static void bootstrap() throws Exception { GensokyoOreGenerationTest.bootstrap(); }
@@ -98,7 +108,7 @@ class OldCapitalSettlementTest {
                 if (OldCapitalRows.terraced(a)) {
                     // One lot stands behind the brewery stalls; every other front is on the street line.
                     int middle=sizes.get(a.template()).getX()/2;
-                    assertTrue(java.util.stream.IntStream.rangeClosed(1,12)
+                    assertTrue(IntStream.rangeClosed(1,12)
                             .mapToObj(d->new BlockPos(middle,0,-d).rotate(Rotation.valueOf(a.rotation())).offset(a.pos()))
                             .anyMatch(p->GensokyoOldCapitalDistrict.walkway(p.getX(),p.getZ())),"street door "+a.id());
                 }

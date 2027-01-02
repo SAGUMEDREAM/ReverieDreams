@@ -2,7 +2,8 @@ package cc.thonly.reverie_dreams.client.audio.fumo;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FumoBounceTest {
     private static final long START = 1_000_000_000L;

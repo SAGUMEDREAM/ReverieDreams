@@ -10,7 +10,11 @@ import java.util.List;
 import static cc.thonly.reverie_dreams.paper.workshop.WorkshopKind.HERB_DRYING_TRAY;
 import static cc.thonly.reverie_dreams.paper.workshop.WorkshopKind.STONE_MILL;
 import static cc.thonly.reverie_dreams.paper.workshop.WorkshopKind.YAGEN;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class WorkshopRecipesTest {
     @Test void bundledIngredientsStayInTheirOwnStation() {

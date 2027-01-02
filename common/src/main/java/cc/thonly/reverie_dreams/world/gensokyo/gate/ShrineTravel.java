@@ -3,10 +3,12 @@ package cc.thonly.reverie_dreams.world.gensokyo.gate;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.block.decor.shrine.BoundaryStatueBlock;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseShrineBlocks;
+import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.dream.DreamTravel;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -21,6 +23,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -71,7 +74,7 @@ public final class ShrineTravel extends SavedData {
         var id = player.getStringUUID();
         var previous = visited.getOrDefault(id, List.of());
         if (previous.contains(dimension)) return;
-        var updated = new java.util.ArrayList<>(previous);
+        var updated = new ArrayList<>(previous);
         updated.add(dimension);
         visited.put(id, List.copyOf(updated));
         setDirty();
@@ -84,7 +87,7 @@ public final class ShrineTravel extends SavedData {
     public boolean hasVisited(ServerPlayer player, ResourceKey<Level> dimension) {
         return player.level().dimension().equals(dimension)
                 || visited.getOrDefault(player.getStringUUID(), List.of()).contains(dimension)
-                || dimension.equals(cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels.GENSOKYO) && crossedTorii(player);
+                || dimension.equals(RDBuiltinLevels.GENSOKYO) && crossedTorii(player);
     }
 
     public static Optional<BlockPos> shrineLanding(ServerPlayer player, ServerLevel land) {
@@ -100,7 +103,7 @@ public final class ShrineTravel extends SavedData {
         if (installed) return true;
         if (!level.getBlockState(pos).is(RDJapaneseShrineBlocks.BOUNDARY_STATUE.asBlock())) {
             if (!level.isEmptyBlock(pos) || !level.getWorldBorder().isWithinBounds(pos)
-                    || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP))
+                    || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP))
                 return false;
             var state = RDJapaneseShrineBlocks.BOUNDARY_STATUE.asBlock().defaultBlockState()
                     .setValue(HorizontalDirectionalBlock.FACING, shrine.normal().getClockWise())

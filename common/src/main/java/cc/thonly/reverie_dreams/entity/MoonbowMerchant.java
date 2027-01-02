@@ -6,6 +6,7 @@ import cc.thonly.reverie_dreams.entity.npc.KeepInventoryTypes;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
 import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.MoonbowMarket;
 import cc.thonly.reverie_dreams.world.settlement.MoonbowShop;
 import cc.thonly.reverie_dreams.world.settlement.MoonbowShop.Stall;
 import cc.thonly.reverie_dreams.world.settlement.SettlementTradeSession;
@@ -137,6 +138,7 @@ public final class MoonbowMerchant extends BaseNPCLikeEntity implements Settleme
     @Override public void die(DamageSource source) {
         session.close();
         super.die(source);
+        if (level() instanceof ServerLevel level && isDeadOrDying()) MoonbowMarket.onDeath(level, this);
     }
 
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {

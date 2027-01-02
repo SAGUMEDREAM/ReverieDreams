@@ -12,7 +12,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Blow;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Strike;
 
 /** A single committed blow. A new instance, and therefore a fresh hit set, is created for each follow-up. */
 final class BossMelee {

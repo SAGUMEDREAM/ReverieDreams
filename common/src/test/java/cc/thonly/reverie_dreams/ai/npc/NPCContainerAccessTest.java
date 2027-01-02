@@ -3,7 +3,7 @@ package cc.thonly.reverie_dreams.ai.npc;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 import java.util.UUID;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class NPCContainerAccessTest {
     @Test void unreadableRootRoundTripsVerbatimAndCanBeReloadedAfterRepair() {

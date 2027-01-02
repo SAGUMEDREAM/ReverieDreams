@@ -1,6 +1,72 @@
 package cc.thonly.reverie_dreams.world.moon.lunarcity;
 
-import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.*;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.APOTHECARY;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.APOTHECARY_YARD;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.ARCHIVE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.AZALEA_SEAT;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.BAKERS_LANE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.BELL_FOUNDRY;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.BLOSSOM_TREE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.BOAT_HOUSE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.CALLIGRAPHY_STUDIO;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.CEREMONIAL;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.CLOCK_GUILD;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.COPPER_BEATER;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.COURTYARD_HOUSE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.CRANE_POND;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.CRESCENT_HOUSE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.DISPATCH_HALL;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.DISPENSARY;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.DORMITORY;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.FERRY_LODGE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.GALLERY_HOUSE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.GRINDING_ROOM;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.HERB_ARCADE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.HERB_NURSERY;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.INDIGO_WORKS;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.INK_PRINTER;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.LENS_ATELIER;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.MAIN_HALL;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.MAP_LIBRARY;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.MEDICINE_STORE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.MERIDIAN_COURT;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.MIRROR_POOL;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.MOONSTONE_SPAN;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.MOON_GATE_GALLERY;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.MOON_PAVILION;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.MOON_TEA_HOUSE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.MUSIC_SCHOOL;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.NET_LOFT;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.OBSERVATORY;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.OPTICS_LAB;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.PAPER_DRYING_RACK;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.PAPER_MILL;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.PEACH_TERRACE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.PESTLE_MILL;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.PICKLE_YARD;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.POET_CLOISTER;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.POTTERY_KILN;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.PRACTICE_HALL;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.RAIN_PAVILION;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.RAVINE_DECK;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.RECORDS;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.RESIDENCE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.SCREEN_WALL;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.SILK_DYER;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.SILK_MARKET;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.SPECTRAL_HALL;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.STAR_CHART_ROOM;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.STONE_GALLERY;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.STREET_LANTERN;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.SURVEY_OFFICE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.TEA_BALCONY;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.TEA_CHESS_GALLERY;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.TIDE_OFFICE;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.TIDE_PAVILION;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.WATER_CLOCK;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.WEAVERS_COURT;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.WOODBLOCK_PRESS;
+import static cc.thonly.reverie_dreams.world.moon.lunarcity.LunarTemplate.WOODCUT_SHOP;
 
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.world.moon.MoonTerrain;
@@ -13,10 +79,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public final class LunarCity {
     private final LunarCoast coast;
@@ -548,7 +618,7 @@ public final class LunarCity {
                 }
                 if (!canal && !road && foundation == null) {
                     if (urban) {
-                        int surface = chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, x & 15, z & 15);
+                        int surface = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x & 15, z & 15);
                         if (LunarUrbanGround.outerTrail(u, v)) {
                             chunk.setBlockState(pos.set(x, surface, z), Blocks.ANDESITE.defaultBlockState(), Block.UPDATE_NONE);
                             continue;
@@ -569,7 +639,7 @@ public final class LunarCity {
                             + 9*MoonTerrain.noise(coast.seed()+971,u,v,26);
                     if (edge < margin
                             && chunk.getHeight(
-                                            net.minecraft.world.level.levelgen.Heightmap.Types
+                                            Heightmap.Types
                                                     .OCEAN_FLOOR_WG,
                                             x & 15,
                                             z & 15)
@@ -592,7 +662,7 @@ public final class LunarCity {
                 }
                 int top =
                         chunk.getHeight(
-                                net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG,
+                                Heightmap.Types.WORLD_SURFACE_WG,
                                 x & 15,
                                 z & 15);
                 for (int y = floor + 1; y <= top; y++)

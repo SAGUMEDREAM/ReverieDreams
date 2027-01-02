@@ -22,6 +22,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -217,10 +218,11 @@ public class GapPortalEntity extends Entity {
         keepChunksLoaded(targetLevel, destination, 2);
         targetLevel.getChunkAt(destination);
 
-        BlockPos safe = findSafePosition(targetLevel, entity, destination, this.dreamReturn || boundaryOfuda);
+        BlockPos safe = findSafePosition(targetLevel, entity, destination);
         if (safe == null) {
-            if (this.dreamReturn && this.age % 20 == 0 && entity instanceof ServerPlayer player) {
-                player.sendSystemMessage(Component.translatable("message.reverie_dreams.dream_spool.blocked"), true);
+            if ((this.age == TELEPORT_GRACE_TICKS || this.age % 20 == 0) && entity instanceof ServerPlayer player) {
+                player.sendSystemMessage(Component.translatable(this.dreamReturn
+                        ? "message.reverie_dreams.dream_spool.blocked" : "travel.reverie_dreams.blocked"), true);
             }
             return;
         }
@@ -270,8 +272,7 @@ public class GapPortalEntity extends Entity {
      * rings at 1..3 blocks and rejects any spot that would touch a rift (or a block),
      * then picks one at random so people do not always pop out in the same corner.</p>
      */
-    private static BlockPos findSafePosition(ServerLevel level, Entity entity, BlockPos base, boolean needsFloor) {
-        double halfWidth = entity.getBbWidth() / 2.0;
+    private static BlockPos findSafePosition(ServerLevel level, Entity entity, BlockPos base) {
         // Rifts within reach: the destination rift itself must be avoided, and any
         // other rift nearby would bounce the traveller back just the same.
         List<GapPortalEntity> rifts = level.getEntitiesOfClass(
@@ -282,10 +283,7 @@ public class GapPortalEntity extends Entity {
             for (BlockPos offset : ringOffsets(radius)) {
                 for (int dy = 0; dy <= 2; dy++) {
                     BlockPos pos = base.offset(offset).above(dy);
-                    if (needsFloor && (!level.isLoaded(pos)
-                            || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
-                            || !level.getFluidState(pos).isEmpty())) continue;
-                    if (isClearLanding(level, entity, pos, halfWidth, rifts)) {
+                    if (isClearLanding(level, entity, pos, rifts)) {
                         spots.add(pos);
                         break;
                     }
@@ -296,21 +294,23 @@ public class GapPortalEntity extends Entity {
             }
         }
 
-        if (needsFloor) return null;
-        // Nearly blocked cave: stand on the rift itself, as the absolute last resort.
+        // A single-block platform can have no other footing. Never land inside another rift.
         for (int dy = 0; dy <= 2; dy++) {
             BlockPos pos = base.above(dy);
-            if (level.noCollision(entity, entityBox(entity, pos, halfWidth))) {
+            if (isClearLanding(level, entity, pos, rifts)) {
                 return pos;
             }
         }
         return null;
     }
 
-    private static boolean isClearLanding(ServerLevel level, Entity entity, BlockPos pos,
-                                          double halfWidth, List<GapPortalEntity> rifts) {
-        AABB box = entityBox(entity, pos, halfWidth);
-        if (!level.noCollision(entity, box)) {
+    private static boolean isClearLanding(ServerLevel level, Entity entity, BlockPos pos, List<GapPortalEntity> rifts) {
+        if (!level.isLoaded(pos) || !level.isInWorldBounds(pos.below()) || !level.isInWorldBounds(pos.above())) return false;
+        var floor = level.getBlockState(pos.below());
+        if (!floor.isFaceSturdy(level, pos.below(), Direction.UP) || entity.getType().isBlockDangerous(floor)
+                || entity.getType().isBlockDangerous(level.getBlockState(pos))) return false;
+        AABB box = entity.getDimensions(Pose.STANDING).makeBoundingBox(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        if (!level.getWorldBorder().isWithinBounds(box) || !level.noCollision(entity, box) || level.containsAnyLiquid(box)) {
             return false;
         }
         for (GapPortalEntity rift : rifts) {
@@ -319,17 +319,6 @@ public class GapPortalEntity extends Entity {
             }
         }
         return true;
-    }
-
-    private static AABB entityBox(Entity entity, BlockPos pos, double halfWidth) {
-        return new AABB(
-                pos.getX() + 0.5 - halfWidth,
-                pos.getY(),
-                pos.getZ() + 0.5 - halfWidth,
-                pos.getX() + 0.5 + halfWidth,
-                pos.getY() + entity.getBbHeight(),
-                pos.getZ() + 0.5 + halfWidth
-        );
     }
 
     /** Square (Chebyshev) ring of offsets exactly {@code radius} blocks away. */

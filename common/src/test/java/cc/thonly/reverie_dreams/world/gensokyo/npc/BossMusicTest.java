@@ -10,6 +10,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
 
 import javax.sound.midi.MetaMessage;
@@ -17,15 +18,25 @@ import javax.sound.midi.MidiEvent;
 import javax.sound.midi.MidiSystem;
 import javax.sound.midi.Sequence;
 import javax.sound.midi.ShortMessage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BossMusicTest {
     @BeforeAll static void bootstrap() {
@@ -66,7 +77,7 @@ class BossMusicTest {
     }
 
     @Test void albumRequiresEveryEncounterEvenWhenSomeFilesAreMissing() {
-        var wins = new java.util.HashMap<String, BossJournal.Page>();
+        var wins = new HashMap<String, BossJournal.Page>();
         for (var theme : BossThemes.tracks("album/th06")) {
             assertTrue(BossSongbook.from(wins, Map.of()).choices().stream().noneMatch(c -> c.id().equals("album/th06")));
             wins.put(theme.id() + "/hard", result(theme.id(), true, 1));
@@ -77,14 +88,14 @@ class BossMusicTest {
     }
 
     @Test void creditsDecodeUtf8AndPreserveAuthorRoles() {
-        var data = java.nio.ByteBuffer.allocate(160).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        var data = ByteBuffer.allocate(160).order(ByteOrder.LITTLE_ENDIAN);
         data.putShort((short) 100).putShort((short) 0);
         for (var field : List.of("测试", "編曲者甲", "原作者乙", "")) {
-            byte[] value = field.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            byte[] value = field.getBytes(StandardCharsets.UTF_8);
             data.putInt(value.length).put(value);
         }
         data.putShort((short) 1000);
-        var song = NBSDecoder.parse(new java.io.ByteArrayInputStream(data.array()));
+        var song = NBSDecoder.parse(new ByteArrayInputStream(data.array()));
         assertNotNull(song);
         assertEquals("編曲者甲", song.getAuthor());
         assertEquals("原作者乙", song.getOriginalAuthor());
@@ -141,7 +152,7 @@ class BossMusicTest {
         assertNull(library.song(theme));
     }
 
-    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "rd.test.localNota", matches = ".+")
+    @EnabledIfSystemProperty(named = "rd.test.localNota", matches = ".+")
     @Test void localDevelopmentTracksDecodeWhenSupplied(@TempDir Path root) {
         String directory = System.getProperty("rd.test.localNota");
         var library = new BossMusicLibrary(root, Path.of(directory));

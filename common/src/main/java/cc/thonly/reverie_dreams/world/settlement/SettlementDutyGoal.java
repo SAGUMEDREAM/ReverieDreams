@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.world.settlement;
 
 import cc.thonly.reverie_dreams.entity.HumanEntity;
+import cc.thonly.reverie_dreams.entity.Tengu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -171,7 +172,7 @@ public final class SettlementDutyGoal extends Goal {
             this.resetRoad(navigation);
             if (this.duty.behavior() == SettlementPilotData.Behavior.INSPECT_ROUTE && now >= this.nextAttempt) {
                 this.cursor = (this.cursor + 1) % this.duty.sites().size();
-                this.nextAttempt = now + (this.mob instanceof cc.thonly.reverie_dreams.entity.Tengu ? 300 : 12);
+                this.nextAttempt = now + (this.mob instanceof Tengu ? 300 : 12);
             }
             return;
         }

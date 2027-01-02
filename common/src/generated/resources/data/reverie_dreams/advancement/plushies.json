@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:fumofumo",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:plushies"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.plushies"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:white_wool"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.plushies"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -10,8 +10,15 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.entity.TenguLocomotion.Flight.Phase.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.entity.TenguLocomotion.Flight.Phase.FLAP;
+import static cc.thonly.reverie_dreams.entity.TenguLocomotion.Flight.Phase.GLIDE;
+import static cc.thonly.reverie_dreams.entity.TenguLocomotion.Flight.Phase.GROUND;
+import static cc.thonly.reverie_dreams.entity.TenguLocomotion.Flight.Phase.LAND;
+import static cc.thonly.reverie_dreams.entity.TenguLocomotion.Flight.Phase.TAKEOFF;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TenguLocomotionTest {
     @Test

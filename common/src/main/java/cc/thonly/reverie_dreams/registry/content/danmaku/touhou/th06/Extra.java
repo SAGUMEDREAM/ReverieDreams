@@ -80,7 +80,7 @@ final class Extra {
      */
     private static DanmakuPattern loveLabyrinth() {
         float[] speeds = {3.4f, 2.867f, 2.333f};
-        List<DanmakuEmitter> emitters = new java.util.ArrayList<>();
+        List<DanmakuEmitter> emitters = new ArrayList<>();
         emitters.add(stream(EmitShape.fan(4, 11.25f), bullet(RICE, 1.4f, 55),
                 0, 100, 1, EmitAim.FIXED, 0f, 0f, KeyframeRange.empty(90f, 810f)));
         for (int layer = 0; layer < 3; layer++) {

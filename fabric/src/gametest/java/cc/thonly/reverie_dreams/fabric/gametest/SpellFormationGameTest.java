@@ -15,6 +15,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -103,7 +104,7 @@ public final class SpellFormationGameTest {
             test.assertTrue(direction.y > .05 && beam.getWarnTicks() >= 12, "uphill warning");
             BlockPos wall = BlockPos.containing(start.add(direction.scale(3)));
             var saved = world.getBlockState(wall);
-            var behind = net.minecraft.world.phys.AABB.ofSize(start.add(direction.scale(6)), .5, .5, .5);
+            var behind = AABB.ofSize(start.add(direction.scale(6)), .5, .5, .5);
             try {
                 world.setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
                 source.setPos(source.position().add(1, 0, 1));
@@ -137,6 +138,6 @@ public final class SpellFormationGameTest {
 
     private static List<DanmakuEntity> bullets(DanmakuPatternRuntime cast) {
         return cast.getWorld().getEntitiesOfClass(DanmakuEntity.class,
-                net.minecraft.world.phys.AABB.ofSize(cast.getOrigin(), 48, 48, 48), b -> b.getSpellRuntime() == cast);
+                AABB.ofSize(cast.getOrigin(), 48, 48, 48), b -> b.getSpellRuntime() == cast);
     }
 }

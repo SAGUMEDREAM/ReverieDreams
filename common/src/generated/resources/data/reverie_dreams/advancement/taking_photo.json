@@ -1,13 +1,11 @@
 {
-  "parent": "reverie_dreams:gensokyo_altar_crafting",
+  "parent": "reverie_dreams:journey",
   "criteria": {
     "take_photo": {
       "conditions": {
-        "item": {
-          "items": "reverie_dreams:tengu_camera"
-        }
+        "trigger": "reverie_dreams:taking_photo"
       },
-      "trigger": "reverie_dreams:use_item"
+      "trigger": "reverie_dreams:simple_trigger"
     }
   },
   "display": {

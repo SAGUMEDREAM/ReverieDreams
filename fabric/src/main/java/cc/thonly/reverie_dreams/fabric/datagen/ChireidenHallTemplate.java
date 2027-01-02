@@ -4,12 +4,22 @@ import cc.thonly.reverie_dreams.world.gensokyo.gen.ReactorAxis;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.*;
-import net.minecraft.world.level.block.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 
+import java.io.IOException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** All geometry is drawn in the original palace frame, with the checkerboard at Y=0. */
@@ -40,7 +50,7 @@ final class ChireidenHallTemplate {
             if (radius == 2 && diamond <= 3) set(x, 1, z, Blocks.WAXED_CUT_COPPER_SLAB);
             if (radius == 2 && diamond == 4) {
                 var lens = Blocks.WAXED_COPPER_BULB.defaultBlockState()
-                        .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT, true);
+                        .setValue(BlockStateProperties.LIT, true);
                 blocks.put(new BlockPos(x, 0, z), lens);
             }
         }
@@ -64,13 +74,13 @@ final class ChireidenHallTemplate {
                 if (gable) {
                     set(x - side, 5, z, Blocks.SMOOTH_QUARTZ);
                     blocks.put(new BlockPos(x - side, 4, z), Blocks.QUARTZ_STAIRS.defaultBlockState()
-                            .setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP)
+                            .setValue(StairBlock.HALF, Half.TOP)
                             .setValue(StairBlock.FACING, inward.getOpposite()));
                 }
                 if (z == FRONT) {
                     set(x + side, 1, z, Blocks.CHISELED_POLISHED_BLACKSTONE);
                     blocks.put(new BlockPos(x + side, 3, z), Blocks.LANTERN.defaultBlockState()
-                            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HANGING, true));
+                            .setValue(BlockStateProperties.HANGING, true));
                 }
             }
             set(DOOR_X, 6, z, gable ? Blocks.CHISELED_QUARTZ_BLOCK : Blocks.WAXED_CUT_COPPER);
@@ -86,7 +96,7 @@ final class ChireidenHallTemplate {
         }
         // An amber light inside the hood picks out the first treads when seen from the hall.
         blocks.put(new BlockPos(DOOR_X, 5, FRONT + 2), Blocks.LANTERN.defaultBlockState()
-                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HANGING, true));
+                .setValue(BlockStateProperties.HANGING, true));
     }
 
     private void stairs() {
@@ -129,7 +139,7 @@ final class ChireidenHallTemplate {
         var palette = palace.getListOrEmpty("palette");
         var indices = paletteIndex(palette);
         // Endcaps on the two west galleries and the aisle ends of the copper vault.
-        var stores = new java.util.HashSet<>(java.util.List.of(
+        var stores = new HashSet<>(List.of(
                 xyz(9, 19, 14), xyz(9, 19, 74), xyz(9, 23, 25), xyz(9, 23, 67),
                 xyz(130, 20, 61), xyz(142, 20, 73), xyz(158, 22, 61), xyz(170, 22, 73)));
         for (var raw : palace.getListOrEmpty("blocks")) {
@@ -158,7 +168,7 @@ final class ChireidenHallTemplate {
         palace.getCompoundOrEmpty("reverie_structure_metadata").putInt("content_version", 6);
     }
 
-    static CompoundTag servicePassage() throws java.io.IOException {
+    static CompoundTag servicePassage() throws IOException {
         var plan = new ChireidenHallTemplate();
         plan.stairs();
         var palette = new ListTag();

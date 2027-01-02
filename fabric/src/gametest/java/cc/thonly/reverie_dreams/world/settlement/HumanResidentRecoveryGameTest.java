@@ -5,6 +5,7 @@ import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -74,7 +75,7 @@ public final class HumanResidentRecoveryGameTest {
         helper.succeed();
     }
 
-    private static HumanEntity person(net.minecraft.server.level.ServerLevel level, UUID id, BlockPos position) {
+    private static HumanEntity person(ServerLevel level, UUID id, BlockPos position) {
         HumanEntity human = RDEntityTypes.HUMAN.get().create(level, EntitySpawnReason.STRUCTURE);
         human.setUUID(id);
         human.setResidenceBed(position.below());

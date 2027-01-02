@@ -21,6 +21,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -223,7 +224,7 @@ public final class OfudaController extends BlockEntityController {
         } catch (IllegalArgumentException invalid) {
             unknown = data.copy();
             owner = null;
-            org.slf4j.LoggerFactory.getLogger(OfudaController.class).warn("Preserving unknown ofuda data at {}", blockEntity.pos);
+            LoggerFactory.getLogger(OfudaController.class).warn("Preserving unknown ofuda data at {}", blockEntity.pos);
         }
     }
 }

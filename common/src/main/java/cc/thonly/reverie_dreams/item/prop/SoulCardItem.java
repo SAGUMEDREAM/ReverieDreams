@@ -1,7 +1,7 @@
 package cc.thonly.reverie_dreams.item.prop;
 
 import cc.thonly.reverie_dreams.component.RoleFollowerArchive;
-import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
+import cc.thonly.reverie_dreams.component.RoleFollowerArchive.Recovery;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -33,8 +33,9 @@ public class SoulCardItem extends Item {
             if (followerArchive == null) {
                 return InteractionResult.PASS;
             }
-            BaseNPCLikeEntity entity = followerArchive.respawn(world, context.getClickedPos().above(), world.registryAccess());
-            entity.setOwner(player);
+            if (!followerArchive.restoreFromCard(world, context.getClickedPos().above(), player, Recovery.RELEASE)) {
+                return InteractionResult.FAIL;
+            }
             world.playSound(null, player.getX(), player.getY(), player.getZ(), SOUND, player.getSoundSource(), 2.0f, 1.0f);
             stack.set(DataComponents.ITEM_NAME, stack.getItem().getDefaultInstance().getItemName());
             stack.remove(dataComponentType);

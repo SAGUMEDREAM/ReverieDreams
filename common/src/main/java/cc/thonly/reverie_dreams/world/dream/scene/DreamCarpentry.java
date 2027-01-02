@@ -11,7 +11,23 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 
 import java.util.Map;
 
-import static net.minecraft.world.level.block.Blocks.*;
+import static net.minecraft.world.level.block.Blocks.AIR;
+import static net.minecraft.world.level.block.Blocks.CALCITE;
+import static net.minecraft.world.level.block.Blocks.CHERRY_LEAVES;
+import static net.minecraft.world.level.block.Blocks.CHERRY_LOG;
+import static net.minecraft.world.level.block.Blocks.CHISELED_POLISHED_BLACKSTONE;
+import static net.minecraft.world.level.block.Blocks.CUT_COPPER_SLAB;
+import static net.minecraft.world.level.block.Blocks.DARK_OAK_LOG;
+import static net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS;
+import static net.minecraft.world.level.block.Blocks.DARK_OAK_SLAB;
+import static net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES;
+import static net.minecraft.world.level.block.Blocks.DEEPSLATE_TILE_SLAB;
+import static net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE;
+import static net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS;
+import static net.minecraft.world.level.block.Blocks.STRIPPED_DARK_OAK_LOG;
+import static net.minecraft.world.level.block.Blocks.STRIPPED_MANGROVE_LOG;
+import static net.minecraft.world.level.block.Blocks.WAXED_OXIDIZED_CUT_COPPER;
+import static net.minecraft.world.level.block.Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB;
 
 /** Structural details shared by the timber buildings. All elevations are local block positions. */
 final class DreamCarpentry {

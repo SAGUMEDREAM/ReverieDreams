@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:danmaku_wars",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:colors"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.colors"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:red_dye"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.colors"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

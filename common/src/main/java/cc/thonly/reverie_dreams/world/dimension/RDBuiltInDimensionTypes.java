@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.world.dimension;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
+import cc.thonly.reverie_dreams.world.heaven.HeavenTerrain;
 import cc.thonly.reverie_dreams.world.moon.MoonTerrain;
 import cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain;
 import net.minecraft.core.HolderGetter;
@@ -17,7 +18,11 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TimelineTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.attribute.*;
+import net.minecraft.world.attribute.AmbientSounds;
+import net.minecraft.world.attribute.BackgroundMusic;
+import net.minecraft.world.attribute.BedRule;
+import net.minecraft.world.attribute.EnvironmentAttributeMap;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.level.CardinalLighting;
@@ -31,6 +36,7 @@ public class RDBuiltInDimensionTypes {
     public static final ResourceKey<DimensionType> DREAM_WORLD = getOrCreateRegistryKey("dream_world");
     public static final ResourceKey<DimensionType> THE_MOON = getOrCreateRegistryKey("the_moon");
     public static final ResourceKey<DimensionType> NETHERWORLD = getOrCreateRegistryKey("netherworld");
+    public static final ResourceKey<DimensionType> HEAVEN = getOrCreateRegistryKey("heaven");
     public static final ResourceKey<DimensionType> GENSOKYO = getOrCreateRegistryKey("gensokyo");
     public static final ResourceKey<DimensionType> GENSOKYO_OVERWORLD = getOrCreateRegistryKey("gensokyo_overworld");
 
@@ -74,6 +80,27 @@ public class RDBuiltInDimensionTypes {
                 new BedRule(BedRule.Rule.ALWAYS, BedRule.Rule.NEVER, false, Optional.empty())));
         context.register(GENSOKYO_OVERWORLD, gensokyo(context, BedRule.CAN_SLEEP_WHEN_DARK));
         bootstrapMoon(context);
+        context.register(HEAVEN, new DimensionType(
+                false, true, false, false, 1.0, HeavenTerrain.MIN_Y, HeavenTerrain.HEIGHT, HeavenTerrain.HEIGHT,
+                TagKey.create(Registries.BLOCK, Identifier.withDefaultNamespace("infiniburn_overworld")),
+                .14f, new DimensionType.MonsterSettings(UniformInt.of(0, 7), 0),
+                DimensionType.Skybox.OVERWORLD, CardinalLighting.Type.DEFAULT,
+                EnvironmentAttributeMap.builder()
+                        .set(EnvironmentAttributes.SKY_COLOR, 0x83BFF2)
+                        .set(EnvironmentAttributes.FOG_COLOR, 0xE1EEF8)
+                        .set(EnvironmentAttributes.FOG_START_DISTANCE, 42f)
+                        .set(EnvironmentAttributes.FOG_END_DISTANCE, 240f)
+                        // Fancy clouds extend four blocks above this base. Keep them below the ascent.
+                        .set(EnvironmentAttributes.CLOUD_HEIGHT, HeavenTerrain.LANDING - 6f)
+                        .set(EnvironmentAttributes.CLOUD_COLOR, ARGB.white(.92f))
+                        .set(EnvironmentAttributes.CAN_START_RAID, false)
+                        .set(EnvironmentAttributes.NETHER_PORTAL_SPAWNS_PIGLINS, false)
+                        .set(EnvironmentAttributes.BED_RULE, new BedRule(BedRule.Rule.ALWAYS,
+                                BedRule.Rule.NEVER, false, Optional.empty()))
+                        .set(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, false)
+                        .build(),
+                timeLines.getOrThrow(TimelineTags.IN_OVERWORLD),
+                Optional.of(clocks.getOrThrow(WorldClocks.OVERWORLD))));
         context.register(NETHERWORLD, new DimensionType(
                 false, true, false, false, 1.0, NetherworldTerrain.MIN_Y,
                 NetherworldTerrain.HEIGHT, NetherworldTerrain.HEIGHT,

@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.entity.misc;
 
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
 import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.util.PlatformContext;
@@ -17,7 +18,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
@@ -115,6 +119,7 @@ public class MagicBroom extends AbstractRideableVehicle {
         Vec3 here = position();
         Vec3 velocity = lastTrailPosition == null ? Vec3.ZERO : here.subtract(lastTrailPosition);
         lastTrailPosition = here;
+        if (rider instanceof ServerPlayer player) JourneyEvents.flight(player, velocity.length());
         boolean sprint = boosting(rider);
         if (velocity.lengthSqr() < 0.0025) {
             if (tickCount % 5 == 0) {

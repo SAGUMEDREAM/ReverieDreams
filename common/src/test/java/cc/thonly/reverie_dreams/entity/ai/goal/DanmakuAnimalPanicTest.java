@@ -38,7 +38,8 @@ import java.util.Map;
 import java.util.jar.JarFile;
 import net.minecraft.util.RandomSource;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Runs vanilla's panic decision against real merged damage data, without a server or invented tags. */
 class DanmakuAnimalPanicTest {

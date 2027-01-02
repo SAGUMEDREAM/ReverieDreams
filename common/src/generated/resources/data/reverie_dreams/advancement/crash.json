@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:touhou_people_can_fly",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:crash"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.crash"
+        }
+      ],
+      "text": ""
+    },
+    "hidden": true,
+    "icon": {
+      "id": "reverie_dreams:magic_broom"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.crash"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

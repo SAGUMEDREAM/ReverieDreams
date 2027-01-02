@@ -1,7 +1,7 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind;
-import cc.thonly.reverie_dreams.registry.content.block.*;
+import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseSet2Blocks;
 import cc.thonly.reverie_dreams.registry.content.recipe.RDJapaneseRecipeKeys;
 import cc.thonly.reverie_dreams.registry.content.item.RDWorkshopItems;
 import net.minecraft.core.HolderLookup;

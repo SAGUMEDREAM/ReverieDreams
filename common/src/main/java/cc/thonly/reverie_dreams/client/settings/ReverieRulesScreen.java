@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.client.settings;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.InWorldGameRulesScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -18,7 +19,7 @@ final class ReverieRulesScreen extends InWorldGameRulesScreen {
     private final Screen parentScreen;
 
     ReverieRulesScreen(ClientPacketListener connection, Screen parent) {
-        super(connection, ignored -> net.minecraft.client.Minecraft.getInstance().setScreen(parent), parent);
+        super(connection, ignored -> Minecraft.getInstance().setScreen(parent), parent);
         this.parentScreen = parent;
     }
 

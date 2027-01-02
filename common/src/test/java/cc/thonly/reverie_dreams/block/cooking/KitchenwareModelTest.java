@@ -9,12 +9,17 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.BitSet;
 import java.util.HashSet;
 import java.util.List;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class KitchenwareModelTest {
     private static final List<String> TYPES=List.of("cooking_pot","grill","frying_pan","steamer","cutting_board");
@@ -83,7 +88,7 @@ class KitchenwareModelTest {
             var asset = model(name);
             String path = "block/kitchenware/" + name;
             assertEquals("reverie_dreams:" + path, asset.getAsJsonObject("textures").get("atlas").getAsString());
-            java.awt.image.BufferedImage image;
+            BufferedImage image;
             try (var input = getClass().getResourceAsStream("/assets/reverie_dreams/textures/" + path + ".png")) {
                 assertNotNull(input, name);
                 image = ImageIO.read(input);

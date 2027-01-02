@@ -1,0 +1,44 @@
+{
+  "core": {
+    "count": 1,
+    "id": "reverie_dreams:omamori"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:ninth_crystal"
+  },
+  "slots": [
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:blue_ice"
+    },
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:snowball"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:lapis_lazuli"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:string"
+    },
+    {
+      "count": 8,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:string"
+    }
+  ]
+}

@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
-import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuDefaults;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -15,6 +14,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +24,7 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static cc.thonly.reverie_dreams.util.command.PermissionPredicates.isGameMasters;
 import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossPlan.Difficulty;
@@ -31,6 +32,32 @@ import static cc.thonly.reverie_dreams.world.gensokyo.npc.ChallengeText.message;
 
 /** Shared by the character interaction, the challenge list and the text commands. */
 final class BossCommands {
+    static LiteralArgumentBuilder<CommandSourceStack> versus() {
+        return Commands.literal("versus")
+                .executes(c -> {
+                    c.getSource().getPlayerOrException().sendSystemMessage(Component.literal(
+                            "斗蛐蛐  /touhou challenge versus <场地> <Boss甲> <Boss乙>\n"
+                            + "场地可填 default、场地主人的角色 ID 或已发布的地图 ID。按 Tab 选择。\n")
+                            .append(ChallengeText.command(Component.literal("试一局 · 灵梦对魔理沙"), "versus default reimu marisa")));
+                    return 1;
+                })
+                .then(Commands.argument("arena", IdentifierArgument.id()).suggests((c, b) ->
+                        SharedSuggestionProvider.suggest(Stream.concat(
+                                Stream.concat(Stream.of("default"), BossRoster.entries().keySet().stream()),
+                                ResidentDefinition.arenas().entrySet().stream()
+                                        .filter(e -> e.getValue().access() == ChallengeArenaMap.Access.RELEASED)
+                                        .map(e -> e.getKey().toString())), b))
+                        .then(role().then(Commands.argument("rival", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(BossRoster.entries().keySet().stream()
+                                        .filter(id -> !id.equals(StringArgumentType.getString(c, "character"))), b))
+                                .executes(c -> {
+                                    var player = c.getSource().getPlayerOrException();
+                                    return ResidentPrototype.get(c.getSource().getServer()).arena().startMatch(player,
+                                            IdentifierArgument.getId(c, "arena"), StringArgumentType.getString(c, "character"),
+                                            StringArgumentType.getString(c, "rival")) ? 1 : 0;
+                                }))));
+    }
+
     private static RequiredArgumentBuilder<CommandSourceStack, String> role() {
         return Commands.argument("character", StringArgumentType.word()).suggests((ctx, b) ->
                 SharedSuggestionProvider.suggest(BossRoster.entries().keySet(), b));
@@ -51,11 +78,11 @@ final class BossCommands {
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> partyAction(String action) {
-        return Commands.literal(action).then(Commands.argument("invitation", net.minecraft.commands.arguments.UuidArgument.uuid())
+        return Commands.literal(action).then(Commands.argument("invitation", UuidArgument.uuid())
                 .executes(ctx -> {
                     var player = ctx.getSource().getPlayerOrException();
                     var parties = ResidentPrototype.get(ctx.getSource().getServer()).arena().parties;
-                    var token = net.minecraft.commands.arguments.UuidArgument.getUuid(ctx, "invitation");
+                    var token = UuidArgument.getUuid(ctx, "invitation");
                     if (action.equals("leave")) return parties.leave(player.getUUID(), token) ? 1 : 0;
                     return parties.respond(player, token, action.equals("start"));
                 }));

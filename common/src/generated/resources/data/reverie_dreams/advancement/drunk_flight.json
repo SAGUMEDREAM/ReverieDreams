@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:fine_wine",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:drunk_flight"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.drunk_flight"
+        }
+      ],
+      "text": ""
+    },
+    "hidden": true,
+    "icon": {
+      "id": "reverie_dreams:magic_broom"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.drunk_flight"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

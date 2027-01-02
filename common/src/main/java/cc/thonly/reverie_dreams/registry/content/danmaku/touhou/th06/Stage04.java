@@ -93,7 +93,7 @@ final class Stage04 {
         float[] speeds = {2.2f, 1.5f, 0.7f};
         int[] counts = {11, 12, 13};
         int[] lifetimes = {60, 70, 80};
-        List<DanmakuEmitter> emitters = new java.util.ArrayList<>();
+        List<DanmakuEmitter> emitters = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
             float dir = i % 2 == 0 ? 4.2f : -4.2f;
             DanmakuBulletSpec spec = bullet(FIREBALL, speeds[i], lifetimes[i])
@@ -111,7 +111,7 @@ final class Stage04 {
      */
     private static DanmakuPattern agniLayered(int count, float s1, float s2) {
         float step = layerStep(s1, s2, 2);
-        List<DanmakuEmitter> emitters = new java.util.ArrayList<>();
+        List<DanmakuEmitter> emitters = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
             float dir = i == 0 ? 4.2f : -4.2f;
             DanmakuBulletSpec spec = bullet(FIREBALL, s1, 65)
@@ -127,7 +127,7 @@ final class Stage04 {
      * → 每波独立发射器、飞行中 TURN。原波间隔 120 帧压缩至 25 tick。ECL Sub53 L2198-2225。
      */
     private static DanmakuPattern metalFatigue(int count) {
-        List<DanmakuEmitter> emitters = new java.util.ArrayList<>();
+        List<DanmakuEmitter> emitters = new ArrayList<>();
         for (int k = 0; k < 8; k++) {
             DanmakuBulletSpec spec = bullet(BALL, 4f, 55)
                     .withMotion(DanmakuMotion.of(Vec3.ZERO, 0f, 0f,
@@ -144,7 +144,7 @@ final class Stage04 {
      */
     private static DanmakuPattern silverDragon(int count) {
         float step = layerStep(6f, 0.5f, 3);
-        List<DanmakuEmitter> emitters = new java.util.ArrayList<>();
+        List<DanmakuEmitter> emitters = new ArrayList<>();
         for (int k = 0; k < 6; k++) {
             DanmakuBulletSpec spec = bullet(BALL, 6f, 55)
                     .withMotion(DanmakuMotion.of(Vec3.ZERO, 0f, 0f,
@@ -190,7 +190,7 @@ final class Stage04 {
      */
     private static DanmakuPattern mercuryPoison(int count) {
         float step = layerStep(1.5f, 0.8f, 2);
-        List<DanmakuEmitter> emitters = new java.util.ArrayList<>();
+        List<DanmakuEmitter> emitters = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
             float dir = i == 0 ? 2.1f : -2.1f;
             DanmakuBulletSpec spec = bullet(BUBBLE, 1.5f, 70)

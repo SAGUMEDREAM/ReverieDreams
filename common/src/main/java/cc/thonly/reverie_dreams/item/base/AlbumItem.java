@@ -1,14 +1,11 @@
 package cc.thonly.reverie_dreams.item.base;
 
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
 public class AlbumItem extends Item {
     public static final List<Item> ITEMS = new ArrayList<>() {

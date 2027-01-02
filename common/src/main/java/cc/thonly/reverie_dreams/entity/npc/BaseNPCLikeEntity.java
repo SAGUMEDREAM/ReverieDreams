@@ -10,7 +10,12 @@ import cc.thonly.reverie_dreams.data.skin.SkinType;
 import cc.thonly.reverie_dreams.entity.NPCFishingHook;
 import cc.thonly.reverie_dreams.entity.ai.goal.AvoidCreeperExplosionEntityGoal;
 import cc.thonly.reverie_dreams.entity.ai.goal.AvoidFireDamageEntityGoal;
-import cc.thonly.reverie_dreams.entity.ai.goal.attack.*;
+import cc.thonly.reverie_dreams.entity.ai.goal.attack.NPCBowAttackGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.attack.NPCCrossbowAttackGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.attack.NPCDanmakuItemGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.attack.NPCMeleeAttackGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.attack.NPCSpearUseGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.attack.RangedAttackUtil;
 import cc.thonly.reverie_dreams.entity.npc.container.NPCFoodDataContainer;
 import cc.thonly.reverie_dreams.inventory.NPCInventoryImpl;
 import cc.thonly.reverie_dreams.loot.CoinDrops;
@@ -60,7 +65,18 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -74,7 +90,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.FireworkRocketItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -88,7 +110,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Predicate;
 import cc.thonly.reverie_dreams.entity.ai.goal.util.EntityTargetUtil;
 import cc.thonly.reverie_dreams.entity.ai.NPCWorkController;
@@ -473,7 +502,6 @@ public abstract class BaseNPCLikeEntity extends AbstractNPCEntity implements Ran
     public void performRangedAttack(LivingEntity target, float pullProgress) {
         ItemStack itemStack = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this,
                 this.inventory.findHand((stack -> stack.is(Items.BOW) || stack.getItem() instanceof BowItem)) != null ? Items.BOW : Items.CROSSBOW));
-//        ItemStack itemStack2 = this.getProjectileType(itemStack);
 
         if (itemStack.getItem() instanceof CrossbowItem) {
             ChargedProjectiles chargedProjectilesComponent = itemStack.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
@@ -481,11 +509,8 @@ public abstract class BaseNPCLikeEntity extends AbstractNPCEntity implements Ran
                 for (ItemStack projStack : chargedProjectilesComponent.itemCopies()) {
                     Projectile projectile = this.createArrowProjectile(projStack, 3.15f, itemStack);
                     shoot(target, projStack, projectile);
-                    shoot(target, projStack, projectile);
                 }
             }
-//            shoot(this,3.15f);
-            //CrossBowItem L86 玩家射箭的箭矢速度
             return;
         } else {
             ItemStack arrow = RangedAttackUtil.getArrowStack(this);
@@ -533,10 +558,6 @@ public abstract class BaseNPCLikeEntity extends AbstractNPCEntity implements Ran
     }
 
     private void shoot(Entity target, ItemStack arrow, Projectile arrowEntity) {
-//        ItemStack arrow = RangedAttackUtil.getArrowStack(this);
-//        if (arrow==null)return;
-
-        //PersistentProjectileEntity persistentProjectileEntity = this.createArrowProjectile(arrow, pullProgress, itemStack);
         double d = target.getX() - this.getX();
         double e = target.getY(0.3333333333333333) - arrowEntity.getY();
         double f = target.getZ() - this.getZ();

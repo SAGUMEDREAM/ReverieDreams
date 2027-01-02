@@ -6,10 +6,12 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ProviderOutputsTest {
     @TempDir Path root;
@@ -38,7 +40,7 @@ class ProviderOutputsTest {
     @Test void swallowedWriteFailuresStillFailTheReturnedFuture() {
         var guard = new ProviderOutputs();
         var provider = guard.wrap(writes("broken", root.resolve("data/addon/value.json"), true), new PackOutput(root));
-        CachedOutput brokenDisk = (path, bytes, hash) -> { throw new java.io.IOException("fixture disk failure"); };
+        CachedOutput brokenDisk = (path, bytes, hash) -> { throw new IOException("fixture disk failure"); };
         var failure = assertThrows(CompletionException.class, () -> provider.run(brokenDisk).join());
         assertTrue(failure.getCause().getMessage().contains("broken"));
     }

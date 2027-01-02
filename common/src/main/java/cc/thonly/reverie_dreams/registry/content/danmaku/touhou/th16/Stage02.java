@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuEmitter;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
+import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
@@ -10,7 +11,16 @@ import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.KUNAI;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.PELLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.ticks;
 
 /** TH16 st02bs.ecl: Sakata Nemuno's stage-2 cards. */
 final class Stage02 {
@@ -46,7 +56,7 @@ final class Stage02 {
             emitters.add(sweep(cue, 0, yawStep * v, yawStep * v));
         }
         var knife = shot(KUNAI, 0.15f, CYAN, 200,
-                MotionSegment.split(ticks(16), new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+                MotionSegment.split(ticks(16), new MotionPayload(
                         KUNAI, CYAN, 0.8f, 0.16f, 2, 20f, 120)));
         for (int v = 0; v < 10; v++) {
             emitters.add(fire(EmitShape.aim(), knife, 130 + v * 14, 0, 1).withAim(EmitAim.TARGET, 0, 0));

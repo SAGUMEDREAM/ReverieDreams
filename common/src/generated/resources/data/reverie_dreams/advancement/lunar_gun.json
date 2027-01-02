@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:lunar_material",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:lunar_gun"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.lunar_gun"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "reverie_dreams:lunar_type_1_rifle"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.lunar_gun"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

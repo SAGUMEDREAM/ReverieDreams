@@ -5,6 +5,8 @@ import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +19,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
@@ -59,7 +62,7 @@ public final class HumanEconomy {
                 var previous = this.offers.get(old);
                 if (previous != null) {
                     previous.values().forEach(ids -> ids.remove(id));
-                    if (previous.values().stream().allMatch(java.util.Set::isEmpty)) this.offers.remove(old);
+                    if (previous.values().stream().allMatch(Set::isEmpty)) this.offers.remove(old);
                 }
             }
             this.active.remove(id);
@@ -259,7 +262,7 @@ public final class HumanEconomy {
         var properties = new ItemStack(good.item()).get(DataComponents.FOOD);
         if (properties == null || !data.ration(this.human.getUUID(), day)) return;
         this.human.getFoodData().eat(properties);
-        this.human.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        this.human.swing(InteractionHand.MAIN_HAND);
         this.activity = "领取今日口粮：" + good.label;
     }
 
@@ -273,7 +276,7 @@ public final class HumanEconomy {
             for (var good : FOODS) {
                 var properties = new ItemStack(good.item()).get(DataComponents.FOOD);
                 if (properties != null && data.consume(this.human.getUUID(), good, now)) {
-                    food.eat(properties); this.human.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                    food.eat(properties); this.human.swing(InteractionHand.MAIN_HAND);
                     this.activity = "吃" + good.label; break;
                 }
             }
@@ -284,7 +287,7 @@ public final class HumanEconomy {
                 data.consume(this.human.getUUID(), good, now);
         if (food.getNutrition() == 0) {
             float minimumHealth = switch (level.getDifficulty()) { case HARD -> 0; case NORMAL -> 1; default -> 10; };
-            if (level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL && this.human.getHealth() > minimumHealth)
+            if (level.getDifficulty() != Difficulty.PEACEFUL && this.human.getHealth() > minimumHealth)
                 this.human.hurtServer(level, this.human.damageSources().starve(), Math.min(1, this.human.getHealth() - minimumHealth));
         }
     }

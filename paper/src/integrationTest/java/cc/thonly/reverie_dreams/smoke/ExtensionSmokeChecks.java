@@ -23,6 +23,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.function.BiConsumer;
 import cc.thonly.reverie_dreams.paper.specialitems.SpecialItemsModule;
@@ -209,7 +210,7 @@ final class ExtensionSmokeChecks {
 
     private static void verifyAllDanmakuOutputs(BiConsumer<Boolean, String> check, DanmakuCraftingRules rules) {
         var combat = DanmakuModule.service().rules();
-        var colours = new java.util.HashSet<String>();
+        var colours = new HashSet<String>();
         for (var recipe : rules.tableRecipes()) {
             var result = recipe.getAsJsonObject("output");
             var components = result.getAsJsonObject("components");

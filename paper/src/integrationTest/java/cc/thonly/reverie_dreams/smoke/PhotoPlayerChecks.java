@@ -36,11 +36,13 @@ import java.util.List;
 import java.util.UUID;
 
 import static cc.thonly.reverie_dreams.paper.specialweapons.SpecialWeaponsModule.id;
-import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.*;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.damage;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.item;
 import static io.papermc.paper.datacomponent.DataComponentTypes.DAMAGE;
 import static io.papermc.paper.datacomponent.DataComponentTypes.MAX_DAMAGE;
 import static io.papermc.paper.datacomponent.DataComponentTypes.REPAIRABLE;
-import static org.bukkit.persistence.PersistentDataType.*;
+import static org.bukkit.persistence.PersistentDataType.BYTE_ARRAY;
+import static org.bukkit.persistence.PersistentDataType.INTEGER;
 
 final class PhotoPlayerChecks implements Listener {
     private static final String PHONE = "himekaidou_hatates_phone";

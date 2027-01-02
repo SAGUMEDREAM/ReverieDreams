@@ -11,7 +11,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCon
 
 import java.util.function.BiConsumer;
 
-import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.*;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.supplies;
 
 final class ShrineSupplyLoot {
     static void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output, HolderLookup.Provider registries) {

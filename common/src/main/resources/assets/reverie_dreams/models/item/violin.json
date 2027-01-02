@@ -1,6 +1,5 @@
 {
 	"credit": "Made with Blockbench",
-	"parent": "keyboard",
 	"texture_size": [64, 64],
 	"textures": {
 		"0": "reverie_dreams:item/violin",
@@ -395,10 +394,14 @@
 			"scale": [0.75, 0.75, 0.75]
 		},
 		"firstperson_righthand": {
-			"rotation": [0, 115, 0]
+			"rotation": [0, 115, 0],
+			"translation": [0, 4.25, -2],
+			"scale": [0.42, 0.42, 0.42]
 		},
 		"firstperson_lefthand": {
-			"rotation": [0, 115, 0]
+			"rotation": [0, 115, 0],
+			"translation": [0, 4.25, -2],
+			"scale": [0.42, 0.42, 0.42]
 		},
 		"ground": {
 			"translation": [0, 5, 0]

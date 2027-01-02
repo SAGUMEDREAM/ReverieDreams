@@ -1,9 +1,9 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
+import cc.thonly.reverie_dreams.world.heaven.HeavenSpecies;
 import cc.thonly.reverie_dreams.registry.content.entity.RDAquaticEntities;
 import cc.thonly.reverie_dreams.entity.aquatic.AquaticSpecies;
-import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
@@ -30,6 +30,8 @@ public class EntityLootTableProvider extends FabricEntityLootSubProvider {
 
     @Override
     public void generate() {
+        this.add(RDEntityTypes.HEAVEN_FAUNA.get(HeavenSpecies.RAIJU).value(),
+                LootTable.lootTable().withPool(item(RDItems.RAIJU_FANG, 1, 1)));
         this.add(RDEntityTypes.YOUKAI_CAT.value(), LootTable.lootTable());
         this.add(RDEntityTypes.YOUKAI_TANUKI.value(), LootTable.lootTable());
         this.add(RDEntityTypes.YOUKAI_FOX.value(), LootTable.lootTable());
@@ -204,6 +206,7 @@ public class EntityLootTableProvider extends FabricEntityLootSubProvider {
         this.add(RDEntityTypes.ONI.value(),
                 LootTable.lootTable()
                         .withPool(item(RDItems.ONI_HORN, 1, 1))
+                        .withPool(chance(0.10f, RDItems.IRON_BAR))
                         .withPool(chance(0.25f, Items.GOLD_INGOT))
                         .withPool(chance(0.70f, RDItems.POWER, 2, 5))
         );

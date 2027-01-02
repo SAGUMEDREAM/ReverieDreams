@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:two_tools",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:all_tools"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.all_tools"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:cauldron"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.all_tools"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

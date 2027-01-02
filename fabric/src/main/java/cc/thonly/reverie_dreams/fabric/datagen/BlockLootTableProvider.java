@@ -12,17 +12,19 @@ import cc.thonly.reverie_dreams.block.decor.ChabudaiBlock;
 import cc.thonly.reverie_dreams.data.FumoType;
 import cc.thonly.reverie_dreams.registry.content.FumoTypes;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDGensokyoSaplings;
+import cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoolBlocks;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider;
 import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -42,7 +44,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
-import java.util.stream.Stream;
 import cc.thonly.reverie_dreams.block.decor.living.FutonBlock;
 import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopDeskBlock;
 import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopRackBlock;
@@ -118,14 +119,14 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
             dropSelf(block);
         }
         // Placed consumable papers burn when detached; breaking one cannot refresh its lifetime.
-        cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.PLACED.forEach(block -> add(block.asBlock(), LootTable.lootTable()));
-        cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks.ALL.forEach(block -> dropSelf(block.asBlock()));
+        RDOfudaItems.PLACED.forEach(block -> add(block.asBlock(), LootTable.lootTable()));
+        RDSulfurBlocks.ALL.forEach(block -> dropSelf(block.asBlock()));
         for (RDWoolBlocks.Family wool : RDWoolBlocks.FAMILIES) {
             Block slab = wool.slab().asBlock();
             add(slab, createSlabItemTable(slab));
             dropSelf(wool.stairs().asBlock());
         }
-        cc.thonly.reverie_dreams.registry.content.block.RDGensokyoSaplings.SAPLINGS.values()
+        RDGensokyoSaplings.SAPLINGS.values()
                 .forEach(sapling -> dropSelf(sapling.asBlock()));
         LargeBambooData.loot(this::add);
         BambooForestData.loot(this::add);
@@ -148,7 +149,7 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
             } else dropSelf(block);
         }
 
-        for (var entry : cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.ALL) dropSelf(entry.asBlock());
+        for (var entry : RDTenguBlocks.ALL) dropSelf(entry.asBlock());
         for (var entry : RDJapaneseLivingBlocks.ALL) {
             Block block = entry.asBlock();
             if (block instanceof FutonBlock)
@@ -188,6 +189,8 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
 
         dropSelf(RDBlocks.MAGIC_ICE_BLOCK.asBlock());
         dropSelf(RDBlocks.CLOUD_BLOCK.asBlock());
+        dropSelf(RDBlocks.CLOUDSTONE.asBlock());
+        dropSelf(RDBlocks.CLOUDSTONE_BRICKS.asBlock());
         dropSelf(RDBlocks.MARISA_HAT_BLOCK.asBlock());
         dropSelf(RDBlocks.ANTI_COLLISION_BARREL.asBlock());
         dropSelf(RDBlocks.CASH_BOX_BLOCK.asBlock());
@@ -263,30 +266,16 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
         add(RDBlocks.DEEPSLATE_ORB_ORE.asBlock(), BlockLootTableProvider::orbOreDrops);
         dropSelf(RDBlocks.SILVER_BLOCK.asBlock());
         dropSelf(RDBlocks.SILVER_CHEST_BLOCK.chestBlock().asBlock());
-        Function<Block, LootTable.Builder> dreamCrystlDropFunction = (Block block) -> {
-            LootTable.Builder builder = new LootTable.Builder();
-
-            List<Item> itemList = Stream.of(
-                    RDItems.DREAM_CRYSTAL_FRAGMENT,
-                    RDItems.DREAM_CRYSTAL_FRAGMENT
-            ).map(ItemLike::asItem).toList();
-
-            for (Item item : itemList) {
-                LootPool.Builder pool = LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1))
-                        .when(LootItemRandomChanceCondition.randomChance(0.25f))
-                        .add(LootItem.lootTableItem(item));
-                builder.withPool(pool);
-            }
-
-            LootPool.Builder fallbackPool = LootPool.lootPool()
+        Block dreamOre = RDBlocks.DREAM_CRYSTAL_ORE.asBlock();
+        LootTable.Builder dreamDrops = createSilkTouchDispatchTable(dreamOre, LootItem.lootTableItem(RDItems.DREAM_CRYSTAL_FRAGMENT));
+        for (int roll = 0; roll < 2; roll++) {
+            dreamDrops.withPool(LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1))
-                    .add(LootItem.lootTableItem(RDItems.DREAM_CRYSTAL_FRAGMENT).setWeight(1));
-            builder.withPool(fallbackPool);
-
-            return builder;
-        };
-        add(RDBlocks.DREAM_CRYSTAL_ORE.asBlock(), dreamCrystlDropFunction);
+                    .when(doesNotHaveSilkTouch())
+                    .when(LootItemRandomChanceCondition.randomChance(0.25f))
+                    .add(LootItem.lootTableItem(RDItems.DREAM_CRYSTAL_FRAGMENT)));
+        }
+        add(dreamOre, dreamDrops);
 
         this.decorativeBlockBundleLootFunction.apply(RDBlocks.ICE_SCALES);
         this.decorativeBlockBundleLootFunction.apply(RDBlocks.DREAM_STONE);

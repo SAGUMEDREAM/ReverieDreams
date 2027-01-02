@@ -2,7 +2,6 @@ package cc.thonly.reverie_dreams.item.prop;
 
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.server.dialog.compass.GensokyoCompassDialog;
-import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;

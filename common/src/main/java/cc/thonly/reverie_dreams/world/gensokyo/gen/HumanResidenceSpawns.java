@@ -4,6 +4,7 @@ import net.minecraft.world.level.block.Blocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDCropBlocks;
 import cc.thonly.reverie_dreams.world.settlement.HumanEconomyData;
 import cc.thonly.reverie_dreams.world.settlement.FarmHousehold;
+import cc.thonly.reverie_dreams.world.settlement.SettlementBed;
 import cc.thonly.reverie_dreams.entity.HumanEntity;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
@@ -20,7 +21,12 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /** Generated homes and explicitly residential authored plots. Guest beds stay unassigned. */
 public final class HumanResidenceSpawns {
@@ -164,7 +170,7 @@ public final class HumanResidenceSpawns {
         if (bed.farmhouse() != null) {
             // A futon pillow has a higher edge than its centre: begin on a validated floor approach.
             boolean placed = false;
-            for (BlockPos stand : cc.thonly.reverie_dreams.world.settlement.SettlementBed.humanApproaches(level, bed.head())) {
+            for (BlockPos stand : SettlementBed.humanApproaches(level, bed.head())) {
                 if (stand.getY() != bed.head().getY() || !level.getBlockState(stand).isAir()) continue;
                 resident.snapTo(stand.getX() + .5, stand.getY(), stand.getZ() + .5, bed.facing().toYRot(), 0);
                 if (level.noCollision(resident)) { placed = true; break; }

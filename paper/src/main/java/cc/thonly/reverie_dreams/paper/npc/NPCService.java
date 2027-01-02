@@ -35,6 +35,7 @@ import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityDismountEvent;
+import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
@@ -57,6 +58,7 @@ import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.scheduler.BukkitTask;
 
 /**
  * Main-thread service for an invisible ground-AI carrier and a rebuildable humanoid mannequin.
@@ -71,7 +73,7 @@ public final class NPCService implements Listener {
     private final Map<UUID, Wolf> loaded = new LinkedHashMap<>();
     private final SkinResolver skins;
     private final HashSet<UUID> dressed = new HashSet<>();
-    private org.bukkit.scheduler.BukkitTask skinTask;
+    private BukkitTask skinTask;
     private final NamespacedKey skinKey;
     private final NamespacedKey schemaKey, roleKey, ownerKey, modeKey, inventoryKey, avatarKey, carrierKey;
     private final NamespacedKey archiveKey, archiveIdKey, archiveHealthKey, archiveMaxHealthKey, archiveRespawnKey;
@@ -558,7 +560,7 @@ public final class NPCService implements Listener {
         }
     }
     @EventHandler(priority = EventPriority.MONITOR)
-    public void onRemoved(org.bukkit.event.entity.EntityRemoveEvent event) {
+    public void onRemoved(EntityRemoveEvent event) {
         if (!(event.getEntity() instanceof Wolf wolf)) return;
         switch (event.getCause()) {
             case PLUGIN, DISCARD, DESPAWN, OUT_OF_WORLD, TRANSFORMATION -> {

@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /** Per-bar attack memory. Pattern runtimes own their own projectiles independently. */
-final class BossAttacks {
+final class BossAttacks implements BossArtFrame.Cast {
     private final BossRoster.Entry entry;
     private final ArenaOpponent boss;
     private ServerPlayer player;
@@ -97,7 +97,8 @@ final class BossAttacks {
         fighters = List.copyOf(players);
     }
 
-    List<ServerPlayer> fighters() { return fighters; }
+    @Override public List<ServerPlayer> fighters() { return fighters; }
+    @Override public List<ServerPlayer> viewers() { return fighters; }
     BossAbilities abilities() { return abilities; }
     boolean ordinaryFire() { return sequence != null && sequence.state() == BossSequence.State.IDLE; }
     String status() { return abilities == null ? "" : abilities.status(); }
@@ -161,10 +162,19 @@ final class BossAttacks {
         priorTarget = target;
         if (sequence != null) {
             // Counter recovery runs in real combat ticks even when a chain suspends ordinary fire.
-            if (silence > 0) silence--;
+            boolean recoveringFromCounter = silence > 0;
+            if (recoveringFromCounter) silence--;
             if (abilities.tick(age, player, travel, stats.dashes(), score, sequence.state() == BossSequence.State.IDLE)) return;
-            // Finish the whole phrase. A skill reserves this gap before the combo, never
-            // consumes its slot. Its entire animation is shorter than its cooldown.
+            // When a counter ends on the boundary, let the promised follow-up take this slot first.
+            boolean openingPressure = age >= 12 && age < phase.openingTicks() && boss.barFraction() <= .65f;
+            if (ordinaryAge > 0 && (ordinaryAge == nextSequence || openingPressure)
+                    && sequence.state() == BossSequence.State.IDLE && !recoveringFromCounter
+                    && abilities.tryArt(player, travel, score, stats.dashes())) {
+                if (counter != null) counter.close();
+                response = closingWave = false;
+                beat = 0;
+                return;
+            }
             if (ordinaryAge == nextSequence && sequence.state() == BossSequence.State.IDLE) {
                 if (ordinaryAge > 0 && silence == 0 && abilities.tryStart(player, travel, score)) {
                     beat = 0;
@@ -560,7 +570,7 @@ final class BossAttacks {
         shots.addAll(bullets.subList(first, bullets.size()));
     }
 
-    void fan(Vec3 pos, Vec3 target, int count, double spacing, double offset, float speed) {
+    @Override public void fan(Vec3 pos, Vec3 target, int count, double spacing, double offset, float speed) {
         fan(pos, target, count, spacing, offset, speed, entry.color());
     }
 
@@ -606,7 +616,7 @@ final class BossAttacks {
         clearShots();
     }
 
-    private void clearShots() {
+    @Override public void clearShots() {
         if (cast != null) cast.cancel();
         marked.clear();
         bullets.forEach(Entity::discard);

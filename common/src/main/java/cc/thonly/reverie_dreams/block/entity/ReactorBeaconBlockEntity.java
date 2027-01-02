@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.block.entity;
 
 import cc.thonly.reverie_dreams.registry.content.block.entity.RDBlockEntityTypes;
+import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -80,7 +81,7 @@ public final class ReactorBeaconBlockEntity extends BlockEntity {
             if (runLength > 0) scanning.add(new Segment(color, runLength));
             if (DEBUG && !segments.equals(scanning)) {
                 var blocker = scanned < limit ? level.getBlockState(cursor).getBlock() : null;
-                com.mojang.logging.LogUtils.getLogger().info("Reactor {} enabled, endY={}, blocker={}, sections={}, scan={} us",
+                LogUtils.getLogger().info("Reactor {} enabled, endY={}, blocker={}, sections={}, scan={} us",
                         pos, pos.getY()+1+scanned, blocker, scanning, scanNanos/1000);
             }
             finish(level, List.copyOf(scanning));

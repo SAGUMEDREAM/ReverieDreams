@@ -8,10 +8,11 @@ import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoolBlocks;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
-import cc.thonly.reverie_dreams.util.item.ItemStackTemplateHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.BlockFamily;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 
@@ -135,10 +137,12 @@ public final class FurnitureRecipes extends AbstractRecipeDefinitions {
                 .unlockedBy("has_paper", has(Items.PAPER))
                 .save(output, getSimpleRecipeName(RDWoodBlocks.BLESSED_SPIRITUAL_LOG));
         // 附魔桃子
-        ItemStackTemplate peachStack = new ItemStackTemplate(RDIngredientItems.PEACH.asItem());
         HolderLookup.RegistryLookup<Enchantment> enchantmentRegistryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
         Holder.Reference<Enchantment> powerful = enchantmentRegistryLookup.getOrThrow(RDEnchantments.POWERFUL);
-        ItemStackTemplateHelper.modify(peachStack, (template, modifier) -> modifier.enchant(powerful, 1));
+        ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        enchantments.upgrade(powerful, 1);
+        ItemStackTemplate peachStack = new ItemStackTemplate(RDIngredientItems.PEACH.asItem(),
+                DataComponentPatch.builder().set(DataComponents.ENCHANTMENTS, enchantments.toImmutable()).build());
         shapedItemStack(RecipeCategory.MISC, peachStack)
                 .pattern("XXX")
                 .pattern("X#X")
@@ -159,7 +163,7 @@ public final class FurnitureRecipes extends AbstractRecipeDefinitions {
         shaped(RecipeCategory.FOOD, RDIngredientItems.BLACK_SALT, 9)
                 .pattern("X")
                 .define('X', RDBlocks.BLACK_SALT_BLOCK)
-                .unlockedBy("has_salt_block", has(ItemTags.FLOWERS))
+                .unlockedBy("has_salt_block", has(RDBlocks.BLACK_SALT_BLOCK))
                 .save(output, getSimpleRecipeName(RDIngredientItems.BLACK_SALT));
         shaped(RecipeCategory.FOOD, RDBlocks.BLACK_SALT_BLOCK, 1)
                 .pattern("XXX")
@@ -197,6 +201,8 @@ public final class FurnitureRecipes extends AbstractRecipeDefinitions {
                 .trapdoor(trapdoor)
                 .getFamily();
         generateRecipes(family, FeatureFlagSet.of());
+        woodFromLogs(wood, log);
+        woodFromLogs(strippedWood, strippedLog);
 
         // 原木 -> 木板（shapeless）
         ShapelessRecipeBuilder.shapeless(itemImpl, RecipeCategory.DECORATIONS, planks, 4)
@@ -215,7 +221,7 @@ public final class FurnitureRecipes extends AbstractRecipeDefinitions {
         ShapelessRecipeBuilder.shapeless(itemImpl, RecipeCategory.DECORATIONS, planks, 4)
                               .requires(strippedLog)
                               .group("planks")
-                              .unlockedBy("has_log", has(log))
+                              .unlockedBy("has_log", has(strippedLog))
                               .save(output, getConversionRecipeName(planks, strippedLog));
 
         ShapelessRecipeBuilder.shapeless(itemImpl, RecipeCategory.DECORATIONS, planks, 4)
@@ -270,6 +276,12 @@ public final class FurnitureRecipes extends AbstractRecipeDefinitions {
         this.offerDecorativeBlockBundleRecipe(RDBlocks.DREAM_STONE_BRICK, RDBlocks.DREAM_STONE_BRICK.block(), 2);
         this.offerDecorativeBlockBundleRecipe(RDBlocks.MOON_STONE, RDBlocks.MOON_STONE.block(), 2);
         this.offerDecorativeBlockBundleRecipe(RDBlocks.MOON_STONE_BRICK, RDBlocks.MOON_STONE_BRICK.block(), 2);
+        this.shaped(RecipeCategory.BUILDING_BLOCKS, RDBlocks.CLOUDSTONE_BRICKS, 4)
+                .define('#', RDBlocks.CLOUDSTONE)
+                .pattern("##").pattern("##")
+                .unlockedBy(getHasName(RDBlocks.CLOUDSTONE), this.has(RDBlocks.CLOUDSTONE))
+                .save(this.output);
+        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, RDBlocks.CLOUDSTONE_BRICKS, RDBlocks.CLOUDSTONE);
     }
 
     private void offerDecorativeBlockBundleRecipe(DecorativeBlockBundle bundle, ItemLike material, int batchSize) {

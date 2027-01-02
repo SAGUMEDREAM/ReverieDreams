@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.entity.npc;
 
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
 import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.BossMenu;
 import cc.thonly.reverie_dreams.ReverieDreams;
@@ -9,9 +10,7 @@ import cc.thonly.reverie_dreams.data.Customer;
 import cc.thonly.reverie_dreams.data.npc.NPCLikeInteractionEvent;
 import cc.thonly.reverie_dreams.data.npc.RoleType;
 import cc.thonly.reverie_dreams.data.skin.SkinType;
-import cc.thonly.reverie_dreams.entity.npc.container.FavorabilityContainer;
 import cc.thonly.reverie_dreams.entity.npc.container.NPCCustomerContainer;
-import cc.thonly.reverie_dreams.entity.npc.container.NPCFoodDataContainer;
 import cc.thonly.reverie_dreams.gui.entity.NPCGui;
 import cc.thonly.reverie_dreams.item.base.CustomSkinSelectorItem;
 import cc.thonly.reverie_dreams.item.prop.SoulCardItem;
@@ -56,7 +55,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
@@ -112,6 +110,7 @@ public class NPCLikeInteractionEvents {
             return NPCInteractResult.PASS;
         }
         if (stack.getItem() == RDItems.SOUL_CARD.asItem()) {
+            if (!entity.isAlive()) return NPCInteractResult.FAIL;
             if (stack.has(RDDataComponentTypes.ROLE_FOLLOWER_ARCHIVE.value())) {
                 return NPCInteractResult.PASS;
             }
@@ -183,6 +182,8 @@ public class NPCLikeInteractionEvents {
                 entity.setTame(true, true);
                 world.sendParticles(ParticleTypes.HEART, entity.getX(), entity.getY() + 1.0, entity.getZ(), 5, 0.5, 0.5, 0.5, 0.1);
                 SimpleTriggerFactory.create(SimpleTriggerKeys.MAKING_FRIEND).trigger(player);
+                if (entity instanceof NPCSimpleEntity companion)
+                    JourneyEvents.recruit(player, companion.getRoleType().identify());
             }
             entity.setHealth(entity.getHealth() + 5);
             stack.consume(1, player);
@@ -200,20 +201,7 @@ public class NPCLikeInteractionEvents {
             return NPCInteractResult.PASS;
         }
         if (entity.canFeed() && entity instanceof NPCSimpleEntity npc && (stack.getItem() == Items.POTION || stack.has(RDDataComponentTypes.DRINK_ITEM_TYPE.value()))) {
-            UseRemainder useRemainderComponent = stack.get(DataComponents.USE_REMAINDER);
-            npc.playSound(SoundEvents.GENERIC_DRINK.value(), 1.0f, 1.0f);
-            ItemStack result = stack.finishUsingItem(world, entity);
-            if (!player.hasInfiniteMaterials()) {
-                player.setItemInHand(hand, result);
-            }
-            if (useRemainderComponent != null && !player.hasInfiniteMaterials()) {
-                ItemStack itemStack = useRemainderComponent.convertIntoRemainder(stack, stack.getCount(), player.hasInfiniteMaterials(), player::handleExtraItemsCreatedOnUse);
-                player.setItemInHand(hand, itemStack);
-            }
-            FavorabilityContainer favorabilityContainer = npc.getFavorabilityContainer();
-            favorabilityContainer.add(player.getUUID(), npc.getRandom().nextInt(1, 8));
-            player.swing(hand);
-            return NPCInteractResult.SUCCESS;
+            return feedOne(world, player, stack, hand, npc);
         }
         return NPCInteractResult.PASS;
     });
@@ -228,20 +216,7 @@ public class NPCLikeInteractionEvents {
             return NPCInteractResult.PASS;
         }
         if ((((ItemStackExtension) (Object) stack).reverie_dreams$isFood() || stack.is(RDItemTags.ROLE_TAME_FOOD)) && entity.canFeed()) {
-            SoundEventPlayUtils.playSound(player, SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS, 1.0f, 1.0f);
-            FoodProperties food = stack.get(DataComponents.FOOD);
-            NPCFoodDataContainer foodData = npc.getFoodData();
-            if (food != null) {
-                foodData.eat(food);
-            }
-            ItemStack result = stack.finishUsingItem(world, entity);
-            if (!player.hasInfiniteMaterials()) {
-                player.setItemInHand(hand, result);
-            }
-            FavorabilityContainer favorabilityContainer = npc.getFavorabilityContainer();
-            favorabilityContainer.add(player.getUUID(), npc.getRandom().nextInt(1, 8));
-            player.swing(hand);
-            return NPCInteractResult.SUCCESS;
+            return feedOne(world, player, stack, hand, npc);
         }
         return NPCInteractResult.PASS;
     });
@@ -317,6 +292,35 @@ public class NPCLikeInteractionEvents {
 
     public static void bootstrap(RegistryProvider<NPCLikeInteractionEvent> registry) {
 
+    }
+
+    private static NPCInteractResult feedOne(ServerLevel world, ServerPlayer player, ItemStack stack,
+                                            InteractionHand hand, NPCSimpleEntity npc) {
+        // This reusable weapon replaces its drinker's held stack on completion.
+        if (stack.is(RDItems.IBUKIHO.asItem())) return NPCInteractResult.FAIL;
+        if (!player.isShiftKeyDown() && npc.isPassenger() && npc.getCustomerContainer().isCustomerMode())
+            return NPCInteractResult.FAIL;
+        ItemStack serving = stack.copyWithCount(1);
+        FoodProperties food = serving.get(DataComponents.FOOD);
+        ItemStack remainder;
+        if (serving.has(DataComponents.CONSUMABLE)) {
+            remainder = serving.finishUsingItem(world, npc);
+            if (remainder.getCount() >= 1 && ItemStack.isSameItemSameComponents(stack, remainder))
+                return NPCInteractResult.FAIL;
+        } else if (serving.is(RDItemTags.ROLE_TAME_FOOD)) {
+            // A placed cake is a gift, not a vanilla consumable. It still costs exactly one item.
+            remainder = ItemStack.EMPTY;
+        } else return NPCInteractResult.FAIL;
+
+        if (!player.hasInfiniteMaterials()) {
+            stack.shrink(1);
+            if (stack.isEmpty()) player.setItemInHand(hand, remainder);
+            else if (!remainder.isEmpty()) player.handleExtraItemsCreatedOnUse(remainder);
+            CompanionRelations.fed(player, npc);
+        }
+        if (food != null) npc.getFoodData().eat(food);
+        player.swing(hand);
+        return NPCInteractResult.SUCCESS;
     }
 
     public static InteractionResult emit(ServerLevel world, ServerPlayer player, InteractionHand hand, NPCSimpleEntity entity) {

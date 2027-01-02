@@ -6,11 +6,16 @@ import java.util.ArrayList;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoPreparationTest {
     @Test
@@ -71,7 +76,7 @@ class GensokyoPreparationTest {
             return result;
         });
         try {
-            var generations = new ArrayList<java.util.concurrent.Future<Object>>();
+            var generations = new ArrayList<Future<Object>>();
             for (int i = 0; i < workers; i++) {
                 generations.add(executor.submit(() -> {
                     entered.countDown();

@@ -18,7 +18,6 @@ import lombok.extern.slf4j.Slf4j;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
@@ -30,7 +29,13 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
 
 @Getter
 @SuppressWarnings({"unchecked", "rawtypes"})
@@ -48,6 +53,8 @@ public final class ServerPlayerComponentManager extends BasePlayerComponentManag
     private final Map<UUID, SaveRetry> saveRetries = new HashMap<>();
     private final Map<UUID, JsonObject> retainedRoots = new HashMap<>();
     private final Set<UUID> unreadablePlayers = new HashSet<>();
+    // World saves and disconnects can run between a mutation and the next network tick.
+    private final Set<UUID> pendingSync = new ObjectOpenHashSet<>();
     private long flushTick;
 
     private record SaveRetry(int failures, long nextAttempt) {
@@ -55,6 +62,25 @@ public final class ServerPlayerComponentManager extends BasePlayerComponentManag
 
     public static BasePlayerComponentManager serverAccess() {
         return SERVER_INSTANCE;
+    }
+
+    @Override
+    public void markDirty(UUID playerId) {
+        super.markDirty(playerId);
+        requestSync(playerId);
+    }
+
+    @Override
+    public void requestSync(UUID playerId) {
+        pendingSync.add(playerId);
+    }
+
+    @Override
+    public void saveOnDisconnect(UUID playerId) {
+        pendingSync.remove(playerId);
+        if (dataList.containsKey(playerId) || dirtyPlayers.contains(playerId)) {
+            saveAndTrack(playerId);
+        }
     }
 
     public static void tickByServer(MinecraftServer server) {
@@ -69,30 +95,35 @@ public final class ServerPlayerComponentManager extends BasePlayerComponentManag
         SERVER_INSTANCE.flushDirty();
     }
 
-    /**
-     * Rewrites and synchronizes every player that was marked dirty since the last tick.
-     */
     public void flushDirty() {
         this.flushTick++;
-        if (this.dirtyPlayers.isEmpty()) {
+        if (!dirtyPlayers.isEmpty()) {
+            for (UUID playerId : new ObjectOpenHashSet<>(dirtyPlayers)) {
+                SaveRetry retry = saveRetries.get(playerId);
+                if (retry == null || flushTick >= retry.nextAttempt()) {
+                    saveAndTrack(playerId);
+                }
+            }
+        }
+        flushSync(playerId -> {
+            ServerPlayer player = getOnlinePlayer(playerId);
+            if (player != null) {
+                sendPlayerData(player);
+            }
+        });
+    }
+
+    void flushSync(Consumer<UUID> send) {
+        if (pendingSync.isEmpty()) {
             return;
         }
-        Set<UUID> pending = new ObjectOpenHashSet<>(this.dirtyPlayers);
-        for (UUID playerId : pending) {
-            SaveRetry retry = this.saveRetries.get(playerId);
-            if (retry != null && this.flushTick < retry.nextAttempt()) {
-                continue;
-            }
+        for (UUID playerId : new ObjectOpenHashSet<>(pendingSync)) {
+            pendingSync.remove(playerId);
             try {
-                if (!this.saveAndTrack(playerId)) {
-                    continue;
-                }
-                ServerPlayer player = this.getOnlinePlayer(playerId);
-                if (player != null) {
-                    this.sendPlayerData(player);
-                }
-            } catch (Exception err) {
-                log.error("Failed to flush player component data for {}", playerId, err);
+                send.accept(playerId);
+            } catch (RuntimeException failure) {
+                pendingSync.add(playerId);
+                log.error("Failed to synchronize player components for {}", playerId, failure);
             }
         }
     }
@@ -198,6 +229,7 @@ public final class ServerPlayerComponentManager extends BasePlayerComponentManag
         }
         this.dataList.clear();
         this.saveRetries.clear();
+        this.pendingSync.clear();
         this.retainedRoots.clear();
         this.unreadablePlayers.clear();
         this.flushTick = 0;
@@ -208,6 +240,7 @@ public final class ServerPlayerComponentManager extends BasePlayerComponentManag
         if (playerList != null) {
             for (ServerPlayer player : playerList.getPlayers()) {
                 this.attachPlayer(player);
+                this.requestSync(player.getUUID());
             }
         }
     }

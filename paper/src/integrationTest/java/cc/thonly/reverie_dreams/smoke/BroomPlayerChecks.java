@@ -25,17 +25,25 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityPlaceEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
+import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 
 import java.util.List;
+import java.util.function.DoubleConsumer;
 
 import static cc.thonly.reverie_dreams.paper.specialweapons.SpecialWeaponsModule.id;
-import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.*;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.damage;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.item;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.max;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.plan;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.upgraded;
 import static io.papermc.paper.datacomponent.DataComponentTypes.DAMAGE;
-import static org.bukkit.persistence.PersistentDataType.*;
+import static org.bukkit.persistence.PersistentDataType.BYTE_ARRAY;
+import static org.bukkit.persistence.PersistentDataType.INTEGER;
+import static org.bukkit.persistence.PersistentDataType.STRING;
 
 /** Real player input controls the carrier. A second loopback client exercises the non-owner path. */
 final class BroomPlayerChecks implements Listener {
@@ -123,7 +131,7 @@ final class BroomPlayerChecks implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
-    public void guestAt(org.bukkit.event.player.PlayerInteractAtEntityEvent event) { guest(event); }
+    public void guestAt(PlayerInteractAtEntityEvent event) { guest(event); }
 
     private void melee(int distance, Runnable after) {
         var weapon = item("magic_broom");
@@ -251,7 +259,7 @@ final class BroomPlayerChecks implements Listener {
                 }))));
     }
 
-    private void sample(java.util.function.DoubleConsumer result) {
+    private void sample(DoubleConsumer result) {
         double z = pig.getZ();
         tests.next(5, () -> result.accept((pig.getZ() - z) / 5));
     }

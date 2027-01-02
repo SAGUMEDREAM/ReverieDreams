@@ -28,6 +28,7 @@ import net.minecraft.world.item.Items;
 import java.util.Objects;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntConsumer;
 
 public class StrengthTableRecipeType extends BaseRecipeType<StrengthTableRecipe> {
     private static StrengthTableRecipeType INSTANCE;
@@ -250,7 +251,7 @@ public class StrengthTableRecipeType extends BaseRecipeType<StrengthTableRecipe>
         }
 
         public boolean consume(ItemStack subject, ItemStack material, int available, boolean creative,
-                               java.util.function.IntConsumer changeLevels) {
+                               IntConsumer changeLevels) {
             if (subject.getCount() != 1 || subject.isEmpty() || material.isEmpty()
                     || material.getCount() < materialCount || !canAfford(available, creative)) {
                 return false;

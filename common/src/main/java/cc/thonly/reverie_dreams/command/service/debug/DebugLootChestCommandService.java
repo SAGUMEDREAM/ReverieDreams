@@ -10,6 +10,7 @@ import net.minecraft.commands.arguments.ResourceOrIdArgument;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +38,7 @@ public final class DebugLootChestCommandService implements CommandService {
                                 Holder<LootTable> holder = ResourceOrIdArgument.getLootTable(context, "loot_table");
                                 var key = holder.unwrapKey().orElse(null);
                                 if (key == null) {
-                                    source.sendFailure(net.minecraft.network.chat.Component.translatable("command.failed"));
+                                    source.sendFailure(Component.translatable("command.failed"));
                                     return 0;
                                 }
                                 ItemStack itemStack = Items.CHEST.getDefaultInstance();
@@ -46,7 +47,7 @@ public final class DebugLootChestCommandService implements CommandService {
                                 return 1;
                             } catch (Exception err) {
                                 log.error("Error: ", err);
-                                source.sendFailure(net.minecraft.network.chat.Component.translatable("command.failed"));
+                                source.sendFailure(Component.translatable("command.failed"));
                                 return 0;
                             }
                         }));

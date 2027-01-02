@@ -17,7 +17,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.PELLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.ticks;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.timeline;
 
 /**
  * TH11 stage07mboss.ecl (Kaenbyou Rin) and stage07boss.ecl (Komeiji Koishi),

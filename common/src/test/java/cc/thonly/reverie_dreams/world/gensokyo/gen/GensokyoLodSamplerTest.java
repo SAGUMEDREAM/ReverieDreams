@@ -19,11 +19,15 @@ import net.minecraft.world.ticks.ProtoChunkTicks;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoLodSamplerTest {
     @BeforeAll static void bootstrap() throws Exception { GensokyoOreGenerationTest.bootstrap(); }
@@ -70,7 +74,7 @@ class GensokyoLodSamplerTest {
                     int x = position.getMinBlockX() + localX;
                     int z = position.getMinBlockZ() + localZ;
                     var column = sampler.sample(x, z);
-                    var batch = new java.util.ArrayList<GensokyoLodSampler.Span>();
+                    var batch = new ArrayList<GensokyoLodSampler.Span>();
                     sampler.forEachSpan(x, z, cursor, (bottom, top, state) ->
                             batch.add(new GensokyoLodSampler.Span(bottom, top, state)));
                     assertEquals(column.spans(), batch);

@@ -3,7 +3,6 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseShrineBlocks;
 import cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoTreeProfile;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;

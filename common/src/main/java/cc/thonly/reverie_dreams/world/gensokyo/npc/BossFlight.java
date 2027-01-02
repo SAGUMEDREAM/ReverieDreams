@@ -201,6 +201,13 @@ final class BossFlight {
         return bounds.contains(point);
     }
 
+    // Intersect both ends with the same arena, retaining the direction of oblique sweeps.
+    Vec3 enter(Vec3 a, Vec3 b) {
+        var inner = bounds.deflate(.14);
+        if (inner.contains(a)) return a;
+        return inner.clip(a, b).orElse(null);
+    }
+
     private boolean step(Vec3 delta) {
         if (delta.lengthSqr() < .00001 || !clear(actor.getBoundingBox().expandTowards(delta))) return false;
         actor.setPos(actor.position().add(delta));

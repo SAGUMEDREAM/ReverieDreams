@@ -1,0 +1,28 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "reverie_dreams:item/kogasa_umbrella_open"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "reverie_dreams:item/kogasa_umbrella_clasp"
+            }
+          ]
+        },
+        "when": "none"
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "reverie_dreams:item/kogasa_umbrella_open"
+    },
+    "property": "minecraft:display_context"
+  }
+}

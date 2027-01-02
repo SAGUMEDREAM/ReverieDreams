@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.paper.danmaku;
 
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuMath.V;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** PapilioPatternFan.wingMotion, using acceleration before the projectile's per-step air or water factor. */
@@ -19,7 +20,7 @@ record PapilioArc(V initial, V acceleration, int ticks, double step, String colo
         V up = right.cross(forward).normal();
         int ticks = Math.clamp((int) Math.ceil(length / 1.45), 6, 23);
         double width = Math.min(3.8, length * .17);
-        var result = new java.util.ArrayList<PapilioArc>(COLOURS.size());
+        var result = new ArrayList<PapilioArc>(COLOURS.size());
         for (int i = 0; i < COLOURS.size(); i++) {
             double lane = (i - 3) / 3.0;
             V arch = right.scale(width * lane).add(up.scale(width * (.14 + .52 * Math.sin(Math.PI * Math.abs(lane)))));

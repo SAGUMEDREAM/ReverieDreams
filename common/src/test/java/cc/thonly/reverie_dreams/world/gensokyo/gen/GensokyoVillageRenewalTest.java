@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
@@ -9,9 +10,18 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoVillageRenewalTest {
     private static Identifier id(String path) { return Identifier.parse("reverie_dreams:" + path); }
@@ -76,7 +86,7 @@ class GensokyoVillageRenewalTest {
                 Map<List<Integer>, String> occupied = new HashMap<>();
                 Set<List<Integer>> upper = new HashSet<>();
                 for (var raw : template.getListOrEmpty("blocks")) {
-                    var block = (net.minecraft.nbt.CompoundTag) raw;
+                    var block = (CompoundTag) raw;
                     assertFalse(block.contains("nbt"), "Authored shells must not carry block-entity payloads");
                     var pos = block.getListOrEmpty("pos");
                     var xyz = List.of(pos.getIntOr(0,-1),pos.getIntOr(1,-1),pos.getIntOr(2,-1));
@@ -107,7 +117,7 @@ class GensokyoVillageRenewalTest {
                 }
                 Map<String, List<Integer>> slots = new HashMap<>();
                 for(var point:template.getCompoundOrEmpty("reverie_structure_metadata").getListOrEmpty("function_points")) {
-                    var slot = (net.minecraft.nbt.CompoundTag) point;
+                    var slot = (CompoundTag) point;
                     var p = slot.getListOrEmpty("pos");
                     var xyz = List.of(p.getIntOr(0,-1),p.getIntOr(1,-1),p.getIntOr(2,-1));
                     assertFalse(occupied.containsKey(xyz) || slots.containsValue(xyz), file + " obstructed slot " + xyz);

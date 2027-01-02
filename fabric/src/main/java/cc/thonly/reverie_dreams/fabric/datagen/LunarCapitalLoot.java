@@ -13,8 +13,12 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import java.util.function.BiConsumer;
 
 import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.supplies;
-import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.*;
-import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.*;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.bonus;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.book;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.cache;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.CACHE;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.SUPPLY;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.TREASURY;
 import static cc.thonly.reverie_dreams.fabric.datagen.VillageDailyLoot.handful;
 
 /** The city templates bind supplies and caches to barrels, and hidden rewards to chests. */
@@ -29,13 +33,13 @@ final class LunarCapitalLoot {
         output.accept(key("pharmacy"), handful(Items.GLASS_BOTTLE, RDWorkshopItems.DRIED_HERBS,
                 RDWorkshopItems.HERBAL_POWDER, Items.HONEY_BOTTLE));
         output.accept(key("rations"), handful(RDCuisineItems.MOCHI, Items.CARROT, Items.PAPER, Items.TORCH)
-                .withPool(supplies(RDItems.LUNAR_BULLET_STANDARD, 2, 5)));
+                .withPool(supplies(Items.GUNPOWDER, 2, 5)));
 
         output.accept(key("hangar"), cache(registries, CACHE, RDItems.LUNAR_POWER_CELL)
                 .withPool(supplies(RDItems.LUNAR_SIGNAL_COIL, 1, 2))
                 .withPool(bonus(RDItems.LUNAR_SIGNAL_CRYSTAL, 0.12F)));
         output.accept(key("gatehouse"), cache(registries, SUPPLY, RDItems.LUNAR_TYPE_2_MAGAZINE)
-                .withPool(supplies(RDItems.LUNAR_BULLET_STANDARD, 6, 10)));
+                .withPool(supplies(Items.GUNPOWDER, 3, 6)));
         output.accept(key("dispensary"), cache(registries, SUPPLY, RDWorkshopItems.HERBAL_POWDER)
                 .withPool(HouseOfEternityLoot.medicine())
                 .withPool(bonus(RDItems.UPGRADED_HEALTH_FRAGMENT, 0.08F)));
@@ -54,7 +58,7 @@ final class LunarCapitalLoot {
                 .withPool(book(registries, 14, 24)));
         output.accept(key("rabbit_burrow"), cache(registries, SUPPLY, RDCuisineItems.MOCHI)
                 .withPool(supplies(Items.GOLDEN_CARROT, 2, 4))
-                .withPool(supplies(RDItems.LUNAR_BULLET_STANDARD, 6, 12))
+                .withPool(supplies(RDItems.LUNAR_TYPE_1_MAGAZINE, 1, 1))
                 .withPool(bonus(RDItems.LOW_GRAVITY_BOOT, 0.03F)));
         output.accept(key("penance_mill"), cache(registries, SUPPLY, RDWorkshopItems.HERBAL_POWDER)
                 .withPool(supplies(RDCuisineItems.MOCHI, 3, 6))

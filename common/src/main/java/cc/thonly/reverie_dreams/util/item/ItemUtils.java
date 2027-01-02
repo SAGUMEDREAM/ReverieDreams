@@ -28,7 +28,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 import java.lang.reflect.Field;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 @SuppressWarnings("deprecation")

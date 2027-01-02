@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.polymer;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import eu.pb4.factorytools.api.block.model.generic.BlockStateModelManager;
 import eu.pb4.factorytools.api.resourcepack.ModelModifiers;
 import eu.pb4.polymer.resourcepack.api.AssetPaths;
@@ -11,6 +12,8 @@ import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import eu.pb4.polymer.resourcepack.api.ResourcePackBuilder;
 import eu.pb4.polymer.resourcepack.extras.api.format.atlas.AtlasAsset;
 import eu.pb4.polymer.resourcepack.extras.api.format.blockstate.StateModelVariant;
+import eu.pb4.polymer.resourcepack.extras.api.format.item.ItemAsset;
+import eu.pb4.polymer.resourcepack.extras.api.format.item.model.BasicItemModel;
 import eu.pb4.polymer.resourcepack.extras.api.format.model.ModelAsset;
 import eu.pb4.polymer.resourcepack.extras.api.format.model.ModelElement;
 import lombok.extern.slf4j.Slf4j;
@@ -22,10 +25,17 @@ import net.minecraft.world.phys.Vec3;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 @Slf4j
 public class ResourcePackGenerator {
+    // Keep pack utilities independent of ReverieDreams' block bootstrap.
+    public static final Identifier CAST_ROD = Identifier.fromNamespaceAndPath(ReverieDreams.MOD_ID, "heaven/fishing_rod_cast");
     private static final List<String> EXPANDABLE = List.of(
             "wall", "fence", "slab", "stairs", "pressure_plate", "button",
             "glass_pane", "lattice", "bars", "carpet", "chain", "lantern",
@@ -43,6 +53,12 @@ public class ResourcePackGenerator {
     public static void registerEvent() {
         PolymerResourcePackUtils.RESOURCE_PACK_AFTER_INITIAL_CREATION_EVENT.register(builder -> {
             builder.addResourceConverter(ResourcePackGenerator::convertSpellcardItemDefinition);
+            builder.addResourceConverter(ResourcePackGenerator::fixBilFrameTime);
+            builder.addResourceConverter(VanillaPackResources::convert);
+            if (!builder.addData(AssetPaths.itemAsset(CAST_ROD),
+                    new ItemAsset(new BasicItemModel(Identifier.withDefaultNamespace("item/fishing_rod_cast"))))) {
+                throw new IllegalStateException("Cannot register fishing rod display " + CAST_ROD);
+            }
             buildVanillaLike(builder);
             buildCustomHolder(builder);
             try (InputStream inputStream = ReverieDreams.class.getResourceAsStream("/assets/minecraft/font/default.json")) {
@@ -56,6 +72,24 @@ public class ResourcePackGenerator {
             }
 
         });
+    }
+
+    static PackResource fixBilFrameTime(String path, PackResource resource) {
+        if (!path.startsWith("assets/bil/textures/item/") || !path.endsWith(".png.mcmeta")) {
+            return resource;
+        }
+        // BIL writes zero when a Blockbench texture omits frame_time, even for a
+        // single square frame. Vanilla rejects the entire sprite. Use its default.
+        String json = resource.asString();
+        if (json == null) return resource;
+        var metadata = JsonParser.parseString(json);
+        if (metadata instanceof JsonObject root && root.get("animation") instanceof JsonObject animation
+                && animation.get("frametime") instanceof JsonPrimitive time
+                && time.isNumber() && time.getAsBigDecimal().signum() == 0) {
+            animation.remove("frametime");
+            return PackResource.fromJson(root);
+        }
+        return resource;
     }
 
     private static PackResource convertSpellcardItemDefinition(String path, PackResource resource) {

@@ -12,7 +12,15 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.laser;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.spread;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.ticks;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.timeline;
 
 /** TH12 stage01.ecl: Nazrin's spell-practice entries, Normal and Hard only. */
 final class Stage01 {

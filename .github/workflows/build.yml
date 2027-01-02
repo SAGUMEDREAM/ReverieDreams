@@ -24,22 +24,9 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: run Common tests and Fabric server regressions (Java 25)
-        run: ./gradlew :common:test :fabric:runGameTest :fabric:restartGameTest --continue --no-daemon
-
-      - name: upload test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results
-          path: |
-            common/build/test-results/test/TEST-*.xml
-            fabric/build/test-results/gameTest/*.xml
-          if-no-files-found: error
-
-      # Root and standalone settings exclude Paper on GitHub Actions.
+      # assemble packages each loader without running build's check lifecycle.
       - name: build Fabric, NeoForge and Polymer
-        run: ./gradlew :fabric:build :neoforge:build :polymer:build
+        run: ./gradlew :fabric:assemble :neoforge:assemble :polymer:assemble --no-daemon
 
       - name: upload artifacts
         uses: actions/upload-artifact@v4

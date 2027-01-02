@@ -4,6 +4,8 @@ import cc.thonly.reverie_dreams.paper.util.Ids;
 import io.papermc.paper.event.block.BlockPreDispenseEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
@@ -29,6 +31,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 
@@ -88,8 +91,8 @@ final class NPCSpawnEggs implements Listener {
         var pos = position(block);
         if (face == null || !face.isCartesian() || !level.mayInteract(handle, pos)
                 || !handle.mayUseItemAt(pos, Direction.valueOf(face.name()), handle.getItemInHand(
-                hand == org.bukkit.inventory.EquipmentSlot.HAND
-                        ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND))) return;
+                hand == EquipmentSlot.HAND
+                        ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND))) return;
         event.setCancelled(true);
         // Both hands and the air-use packet can follow one physical click on the neutral carrier.
         int now = Bukkit.getCurrentTick();
@@ -158,7 +161,7 @@ final class NPCSpawnEggs implements Listener {
         if (align) {
             // EntityType.getYOffset with the redirecting Mob's default dimensions, including lower slabs.
             var space = new AABB(pos).expandTowards(0, above ? -1 : 0, 0);
-            var box = net.minecraft.world.entity.EntityType.PLAYER.getDimensions()
+            var box = EntityType.PLAYER.getDimensions()
                     .makeBoundingBox(location.getX(), pos.getY() + 1, location.getZ());
             double delta = Shapes.collide(Direction.Axis.Y, box, level.getCollisions(null, space), above ? -2 : -1);
             location.add(0, 1 + delta, 0);

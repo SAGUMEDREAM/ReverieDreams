@@ -1,12 +1,13 @@
 package cc.thonly.reverie_dreams.networking;
 
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
+import cc.thonly.reverie_dreams.item.prop.TenguCameraItem;
 import cc.thonly.reverie_dreams.networking.payload.HelloPacket;
 import cc.thonly.reverie_dreams.networking.payload.PlayerJoinVersionPacket;
 import cc.thonly.reverie_dreams.networking.payload.PlayerMidiNotePacket;
 import cc.thonly.reverie_dreams.networking.payload.ScreenshotMapPacket;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.tag.RDItemTags;
-import cc.thonly.reverie_dreams.server.SessionManager;
 import cc.thonly.reverie_dreams.util.PlatformContext;
 import cc.thonly.reverie_dreams.world.settlement.tengu.ReporterCamera;
 import net.minecraft.core.Holder;
@@ -21,7 +22,11 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 @SuppressWarnings("resource")
 public class ServerNetworkingHandlers {
@@ -39,23 +44,7 @@ public class ServerNetworkingHandlers {
 
     public static void onReceiveScreenshotMapPacket(ServerPlayer player, ScreenshotMapPacket packet) {
         if (ReporterCamera.receive(player, packet)) return;
-        UUID clientSessionId = packet.sessionId();
-        UUID sessionId = SessionManager.getSession(player.getUUID());
-        if (!Objects.equals(clientSessionId, sessionId)) {
-            return;
-        }
-
-        SessionManager.clear(player.getUUID());
-        byte[] pixels = packet.pixels();
-
-        if (pixels.length == 0) {
-            return;
-        }
-        if (pixels.length != 128 * 128) {
-            return;
-        }
-
-        player.getInventory().add(photoMap(player.level(), pixels));
+        TenguCameraItem.develop(player, packet);
     }
 
     public static ItemStack photoMap(ServerLevel level, byte[] pixels) {
@@ -94,6 +83,7 @@ public class ServerNetworkingHandlers {
         ServerLevel level = player.level();
         float volume = packet.volume();
         int note = packet.note();
+        JourneyEvents.perform(player, itemStack);
         level.playSound(
                 null,
                 player.getX(),

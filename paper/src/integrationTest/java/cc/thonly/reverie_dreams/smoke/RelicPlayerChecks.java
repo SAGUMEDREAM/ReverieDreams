@@ -14,21 +14,28 @@ import org.bukkit.Difficulty;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
+import org.bukkit.entity.Ageable;
 import org.bukkit.entity.Husk;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Sheep;
+import org.bukkit.entity.Wither;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.List;
 import java.util.UUID;
 
-import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.*;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.damage;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.item;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.max;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.plan;
 
 /** Linked to the weapons fixture so all hand actions use the same ordered client receipts. */
 final class RelicPlayerChecks {
@@ -246,7 +253,7 @@ final class RelicPlayerChecks {
                 check(ShotEffect.Basic.ORDINARY.damage(28, player, true, "reverie_dreams:lunar_bullet_sniper") == 28 * .65f
                                 && ShotEffect.Basic.ORDINARY.damage(28, player, false, "reverie_dreams:lunar_bullet_sniper") == 28,
                         "player-to-player sniper scaling only");
-                var boss = player.getWorld().spawn(eye.clone().add(0, 8, 0), org.bukkit.entity.Wither.class,
+                var boss = player.getWorld().spawn(eye.clone().add(0, 8, 0), Wither.class,
                         entity -> entity.setAI(false));
                 try {
                     check(ShotEffect.Basic.FOCUSED.damage(2, boss, true, "reverie_dreams:amulet") == 2 * 1.15f
@@ -277,7 +284,7 @@ final class RelicPlayerChecks {
             mob.setAI(false);
             mob.setGravity(false);
             mob.setSilent(true);
-            if (mob instanceof org.bukkit.entity.Ageable ageable) ageable.setAdult();
+            if (mob instanceof Ageable ageable) ageable.setAdult();
             if (mob instanceof Husk husk) husk.setBaby(false);
             mob.getAttribute(Attribute.MAX_HEALTH).setBaseValue(60);
             mob.getAttribute(Attribute.ARMOR).setBaseValue(0);
@@ -287,8 +294,8 @@ final class RelicPlayerChecks {
     }
 
     private String state(ItemDisplay display) {
-        return display.getPersistentDataContainer().get(new org.bukkit.NamespacedKey("reverie_dreams", "danmaku_projectile"),
-                org.bukkit.persistence.PersistentDataType.STRING);
+        return display.getPersistentDataContainer().get(new NamespacedKey("reverie_dreams", "danmaku_projectile"),
+                PersistentDataType.STRING);
     }
 
     private ItemStack held() { return player.getInventory().getItemInMainHand(); }

@@ -5,6 +5,7 @@ import cc.thonly.reverie_dreams.api.registry.AliasManager;
 import cc.thonly.reverie_dreams.armor.*;
 import cc.thonly.reverie_dreams.component.BattleStickRecorder;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
+import cc.thonly.reverie_dreams.item.AncientIronEquipment;
 import cc.thonly.reverie_dreams.item.ItemTypeGroup;
 import cc.thonly.reverie_dreams.item.armor.*;
 import cc.thonly.reverie_dreams.item.base.*;
@@ -39,6 +40,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Unit;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -47,6 +50,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.*;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.block.Block;
@@ -58,6 +62,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import cc.thonly.reverie_dreams.item.weapon.LunarBulletItem;
+import cc.thonly.reverie_dreams.world.moon.travel.LunarLanderItem;
 
 @SuppressWarnings("Convert2MethodRef")
 public class RDItems {
@@ -110,7 +115,7 @@ public class RDItems {
     public static final ItemDelegate GOLD_COIN = registerItem("gold_coin", props -> new Item(props.stacksTo(96)), new Item.Properties());
     public static final ItemDelegate LANDER_PLANS = registerItem("lander_plans", Item::new, new Item.Properties());
     public static final ItemDelegate LUNAR_LANDER = registerItem("lunar_lander",
-            cc.thonly.reverie_dreams.world.moon.travel.LunarLanderItem::new, new Item.Properties().stacksTo(1));
+            LunarLanderItem::new, new Item.Properties().stacksTo(1));
     public static final ItemDelegate LUNAR_POWER_CELL = registerItem("lunar_power_cell", Item::new, new Item.Properties());
     public static final ItemDelegate LUNAR_SIGNAL_COIL = registerItem("lunar_signal_coil", Item::new, new Item.Properties());
     public static final ItemDelegate LUNAR_SIGNAL_CRYSTAL = registerItem("lunar_signal_crystal", Item::new, new Item.Properties());
@@ -174,6 +179,12 @@ public class RDItems {
     public static final ItemDelegate TENGU_CAMERA = registerItem("tengu_camera", props -> new TenguCameraItem(props.stacksTo(1).durability(250).repairable(ItemTags.REPAIRS_IRON_ARMOR)), new Item.Properties());
     public static final ItemDelegate HIMEKAIDOU_HATATES_PHONE = registerItem("himekaidou_hatates_phone", props -> new HimekaidouHatatesPhone(props.component(RDDataComponentTypes.FOV.value(), 75).stacksTo(1).durability(250).repairable(ItemTags.REPAIRS_IRON_ARMOR)), new Item.Properties());
     public static final ItemDelegate BAD_APPLE = registerItem("bad_apple", props -> new BadAppleItem(props.food(Foods.GOLDEN_APPLE).stacksTo(16).rarity(Rarity.EPIC)), new Item.Properties());
+    public static final ItemDelegate RAIJU_FANG = registerItem("raiju_fang", Item::new, new Item.Properties().rarity(Rarity.RARE));
+    public static final ItemDelegate CELESTIAL_PEACH = registerItem("celestial_peach", props -> new Item(props
+            .rarity(Rarity.UNCOMMON)
+            .food(new FoodProperties(4, 4.8F, false), Consumables.defaultFood()
+                    .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 20)))
+                    .build())), new Item.Properties());
     public static final ItemDelegate SCARECROW = registerItem("scarecrow", props -> new ScarecrowItem(props), new Item.Properties());
     public static final ItemDelegate EXORCISM_PAPER = registerItem("exorcism_paper", props -> new ExorcismPaperItem(props.stacksTo(64)), new Item.Properties());
     public static final ItemDelegate SPELLCARD = registerItem("spellcard", props -> new SpellcardItem(props.stacksTo(1).durability(3)
@@ -220,6 +231,8 @@ public class RDItems {
     public static final ItemDelegate PAPILIO_PATTERN_FAN = registerItem("papilio_pattern_fan", props -> new PapilioPatternFan(1f - 4f, 1f - 2.4f, props), new Item.Properties());
     public static final ItemDelegate HORAI_DAMA_NO_EDA = registerItem("horai-dama_no_eda", props -> new HoraiDamaNoEdaItem(0, 0, props), new Item.Properties());
     public static final ItemDelegate YUKA_FLOWER_UMBRELLA = registerItem("yuka_flower_umbrella", props -> new YukaFlowerUmbrella(1f, -2.4f, props), new Item.Properties());
+    public static final ItemDelegate KOGASA_UMBRELLA = registerItem("kogasa_umbrella", KogasaUmbrella::new, new Item.Properties());
+    public static final ItemDelegate KOGASA_UMBRELLA_OPEN = registerItem("kogasa_umbrella_open", KogasaUmbrella.Open::new, new Item.Properties());
     public static final ItemDelegate MAPLE_LEAF_FAN = registerItem("maple_leaf_fan", props -> new MapleLeafFan(1f, -2.4f, props), new Item.Properties());
     public static final ItemDelegate IBUKIHO = registerItem("ibukiho", props -> new Ibukiho(1f, -2.4f, props.useCooldown(130f).fireResistant().food(new FoodProperties.Builder().alwaysEdible().saturationModifier(-4f).build(), Consumable.builder().consumeSeconds(3f).soundAfterConsume(SoundEvents.GENERIC_DRINK).build())), new Item.Properties());
     public static final ItemDelegate SWORD_OF_HISOU = registerItem("sword_of_hisou", props -> new SwordOfHisou(2.5f, -2.4f, props), new Item.Properties());
@@ -315,8 +328,9 @@ public class RDItems {
         RDTenguItems.initialize();
         WingAccessory.initialize();
         Adornment.initialize();
+        Keepsake.initialize();
         RDGenbuItems.initialize();
-        cc.thonly.reverie_dreams.item.AncientIronEquipment.initialize();
+        AncientIronEquipment.initialize();
         RDWorkshopItems.initialize();
         RDMedicineItems.initialize();
         AliasManager.register(Registries.ITEM, ReverieDreams.id("danmaku_recipe_creator"), DANMAKU_SHAPE_CREATOR.getId());

@@ -25,6 +25,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -41,7 +42,7 @@ public final class BossMusicGameTest {
         data.position(49);
         data.putShort((short) 1).putShort((short) 1).put((byte) 0).put((byte) 45);
         data.putShort((short) 0).putShort((short) 0).putInt(0).put((byte) 100).put((byte) 0);
-        Files.write(file, java.util.Arrays.copyOf(data.array(), data.position()), StandardOpenOption.CREATE_NEW);
+        Files.write(file, Arrays.copyOf(data.array(), data.position()), StandardOpenOption.CREATE_NEW);
         try {
             var a = ChallengeCombatGameTest.connectClient(test, new GameProfile(UUID.randomUUID(), "BgmFirst"), 0);
             var b = ChallengeCombatGameTest.connectClient(test, new GameProfile(UUID.randomUUID(), "BgmSecond"), 1);

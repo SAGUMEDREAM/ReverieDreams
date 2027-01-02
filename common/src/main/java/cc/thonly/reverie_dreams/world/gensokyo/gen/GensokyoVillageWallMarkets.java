@@ -2,20 +2,33 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind;
 import cc.thonly.reverie_dreams.mixin.accessor.StructureTemplateAccessor;
-import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseSet2Blocks;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.region.Polygon2D;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeMap;
 
 /** Compact staffed pitches face an existing street, leaving a service gap along the inner wall. */
 public final class GensokyoVillageWallMarkets {

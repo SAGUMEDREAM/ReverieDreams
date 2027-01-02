@@ -6,7 +6,9 @@ import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.dream.DreamTravel;
 import com.mojang.logging.LogUtils;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -16,6 +18,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
@@ -55,10 +59,12 @@ final class ResidentArena {
     boolean transferring(ServerPlayer player) { return recovery.transferring(player); }
 
     private record Round(DanmakuPatternRuntime pattern, ArenaOpponent opponent, long end, boolean lost,
-                         ArenaPool.Lease lease, ArenaRequest.Visit visit, SpellChallenge boss, ChallengeStats stats) {
-        boolean preview() { return visit instanceof ArenaRequest.Preview; }
+                         ArenaPool.Lease lease, ArenaRequest.Visit visit, SpellChallenge boss, ChallengeStats stats,
+                         BossMatch match) {
+        boolean observing() { return !(visit instanceof ArenaRequest.Battle); }
 
         void close() {
+            if (match != null) match.close();
             if (boss != null) boss.close();
             else if (pattern != null) pattern.stopAndClear();
             if (opponent != null) opponent.discard();
@@ -79,6 +85,25 @@ final class ResidentArena {
         if (map == null || map.access() != ChallengeArenaMap.Access.RELEASED)
             return reject(player, message("arena.closed"));
         return request(player, new ArenaRequest.Practice(trial, map));
+    }
+
+    boolean startMatch(ServerPlayer player, Identifier arena, String first, String second) {
+        var a = BossRoster.entries().get(first);
+        var b = BossRoster.entries().get(second);
+        if (a == null || b == null)
+            return reject(player, message("book.unknown").append(ChallengeText.command(message("book.list"), "boss list")));
+        if (a == b) return reject(player, Component.literal("请选择两位不同的 Boss。"));
+        if (arena.getNamespace().equals("minecraft")) {
+            if (arena.getPath().equals("default"))
+                return request(player, new ArenaRequest.Match(a, b, null, Optional.empty(), null));
+            var host = BossRoster.entries().get(arena.getPath());
+            if (host != null)
+                return request(player, new ArenaRequest.Match(a, b, host.site(), Optional.empty(), host.site().map()));
+        }
+        var map = ResidentDefinition.arenas().get(arena);
+        if (map == null || map.access() != ChallengeArenaMap.Access.RELEASED)
+            return reject(player, message("arena.closed"));
+        return request(player, new ArenaRequest.Match(a, b, null, Optional.of(arena), map));
     }
 
     boolean preview(ServerPlayer player, Identifier id, boolean admin) {
@@ -212,6 +237,10 @@ final class ResidentArena {
                 && player.blockPosition().closerThan(origin.pos(), 8);
     }
 
+    private static boolean managedField(ArenaRequest request) {
+        return request instanceof ArenaRequest.Preview || request instanceof ArenaRequest.Warmup;
+    }
+
     private void buildPending() {
         if (pending.isEmpty()) return;
         int budget = 16384 / pending.size();
@@ -225,8 +254,8 @@ final class ResidentArena {
                         || !entry.request().allies().isEmpty() && (player.isSpectator()
                             || entry.request().allies().entrySet().stream().anyMatch(e -> !available(e.getKey(), e.getValue())))
                         || server.getTickCount() >= entry.deadline()
-                        || (entry.lease().field() != null && (entry.request() instanceof ArenaRequest.Battle
-                            ? player.isSpectator() : !BossMenu.canManage(player)))
+                        || (entry.lease().field() != null && (managedField(entry.request())
+                            ? !BossMenu.canManage(player) : player.isSpectator()))
                         || !entry.origin().dimension().equals(player.level().dimension())
                         || !player.blockPosition().closerThan(entry.origin().pos(), 8)
                         || (entry.lease().scene().site() == null && ResidentDefinition.arenas().values().stream()
@@ -288,7 +317,7 @@ final class ResidentArena {
         boolean entered = false;
         try {
             boolean field = lease.scene() != null && lease.scene().site() != null;
-            if (field && !(entry.request() instanceof ArenaRequest.Battle) && !BossMenu.canManage(player))
+            if (field && managedField(entry.request()) && !BossMenu.canManage(player))
                 return reject(player, message("arena.admin_preview"));
             if (!canEnter(player) || !safeSpawn(arena, lease.spawn(), field) || !safeSpawn(arena, lease.target(), field))
                 return reject(player, message("arena.spawn"));
@@ -298,7 +327,9 @@ final class ResidentArena {
                         .append(ChallengeText.command(message("arena.open"), "stage menu " + lease.scene().site().role())));
                 return true;
             }
-            spots.put(player, lease.spawn());
+            var spawn = visit instanceof ArenaRequest.Match ? BossMatch.viewpoint(arena, lease, player) : lease.spawn();
+            if (spawn == null) return reject(player, Component.literal("场内没有能看清双方的安全观战位，请换个场地。"));
+            spots.put(player, spawn);
             for (var ally : entry.request().allies().entrySet()) {
                 var member = server.getPlayerList().getPlayer(ally.getKey());
                 var spot = partySpawn(arena, lease, spots);
@@ -310,6 +341,7 @@ final class ResidentArena {
                 return reject(player, message("arena.return_failed"));
             saved = true;
             entered = switch (visit) {
+                case ArenaRequest.Match match -> enterMatch(player, arena, lease, spawn, match);
                 case ArenaRequest.Preview preview -> enterPreview(player, arena, lease, preview);
                 case ArenaRequest.Battle battle -> enterBattle(player, arena, lease, spots, battle);
             };
@@ -328,10 +360,19 @@ final class ResidentArena {
         }
     }
 
+    private boolean enterMatch(ServerPlayer player, ServerLevel arena, ArenaPool.Lease lease,
+                               BlockPos spawn, ArenaRequest.Match request) {
+        if (!recovery.teleport(player, arena, Vec3.atBottomCenterOf(spawn))) return false;
+        var match = new BossMatch(player, lease, request, spawn);
+        if (!match.open()) return reject(player, message("arena.spawn"));
+        active.put(player.getUUID(), new Round(null, null, 0, false, lease, request, null, null, match));
+        return true;
+    }
+
     private boolean enterPreview(ServerPlayer player, ServerLevel arena, ArenaPool.Lease lease, ArenaRequest.Preview preview) {
         if (!recovery.teleport(player, arena, Vec3.atBottomCenterOf(lease.spawn()))) return false;
         active.put(player.getUUID(), new Round(null, null, (long) server.getTickCount() + 12000,
-                false, lease, preview, null, null));
+                false, lease, preview, null, null, null));
         return true;
     }
 
@@ -352,7 +393,7 @@ final class ResidentArena {
                     Vec3.atBottomCenterOf(lease.spawn()));
         } else {
             if (trial.defeatTarget()) {
-                opponent.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(trial.targetHealth());
+                opponent.getAttribute(Attributes.MAX_HEALTH).setBaseValue(trial.targetHealth());
                 opponent.setHealth(trial.targetHealth());
             }
             opponent.setInvulnerable(!trial.defeatTarget());
@@ -375,7 +416,7 @@ final class ResidentArena {
             var stats = member == player ? firstStats : new ChallengeStats(member);
             if (fight != null) fight.join(member, stats);
             active.put(member.getUUID(), new Round(pattern, opponent, (long) now + trial.ticks(),
-                    false, lease, battle, fight, stats));
+                    false, lease, battle, fight, stats, null));
         }
         return true;
     }
@@ -383,11 +424,16 @@ final class ResidentArena {
     private void announce(ServerPlayer member, Round round) {
         var lease = round.lease();
         if (lease.scene() != null) lease.scene().map().syncEnvironment(member, false);
-        if (round.boss() != null || lease.scene() != null)
-            member.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
-                    round.preview() ? Vec3.atCenterOf(lease.target()) : round.opponent().getEyePosition());
-        if (lease.field() != null) BossEffects.arrive(member, lease, round.preview());
+        if (round.match() != null)
+            member.lookAt(EntityAnchorArgument.Anchor.EYES, round.match().center());
+        else if (round.boss() != null || lease.scene() != null)
+            member.lookAt(EntityAnchorArgument.Anchor.EYES,
+                    round.observing() ? Vec3.atCenterOf(lease.target()) : round.opponent().getEyePosition());
+        if (lease.field() != null) BossEffects.arrive(member, lease, round.observing());
         var message = switch (round.visit()) {
+            case ArenaRequest.Match match -> Component.literal("斗蛐蛐 · " + match.title() + "  ")
+                    .append(match.first().name()).append("  VS  ").append(match.second().name())
+                    .append("  ·  限时 " + BossMatch.SECONDS + " 秒，超时按剩余血量百分比决胜。");
             case ArenaRequest.Preview ignored -> message("arena.preview");
             case ArenaRequest.Battle battle -> {
                 var plan = battle.duel();
@@ -405,7 +451,7 @@ final class ResidentArena {
         if (field) return BossStageCopy.safe(level, pos);
         var floor = pos.below();
         var state = level.getBlockState(floor);
-        return state.isFaceSturdy(level, floor, net.minecraft.core.Direction.UP)
+        return state.isFaceSturdy(level, floor, Direction.UP)
                 && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
                 && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()
                 && level.getFluidState(pos).isEmpty() && level.getFluidState(pos.above()).isEmpty();
@@ -415,7 +461,7 @@ final class ResidentArena {
         if (!ArenaProtection.isArena(player.level())) return false;
         UUID id = player.getUUID();
         Round round = active.get(id);
-        if (round == null || round.preview() || round.lost()) return true;
+        if (round == null || round.observing() || round.lost()) return true;
         if (round.boss() != null && round.boss().loading()) return true;
         var box = round.lease().bounds().inflate(2);
         Entity attacker = source.getEntity();
@@ -428,16 +474,16 @@ final class ResidentArena {
     boolean preventDeath(ServerPlayer player) {
         UUID id = player.getUUID();
         Round round = active.get(id);
-        if (round == null || round.preview() || player.getHealth() > 0) return false;
+        if (round == null || round.observing() || player.getHealth() > 0) return false;
         if (!round.lost()) {
             active.put(id, new Round(round.pattern(), round.opponent(), round.end(), true,
-                    round.lease(), round.visit(), round.boss(), round.stats()));
+                    round.lease(), round.visit(), round.boss(), round.stats(), null));
         }
         player.setHealth(1.0F);
         return true;
     }
 
-    void damage(net.minecraft.world.entity.LivingEntity victim, DamageSource source, float health, float absorbed) {
+    void damage(LivingEntity victim, DamageSource source, float health, float absorbed) {
         if (victim instanceof ServerPlayer player) {
             var round = active.get(player.getUUID());
             if (round != null && round.stats() != null && !round.lost())
@@ -458,7 +504,9 @@ final class ResidentArena {
     }
 
     // A decoy can absorb a hit but must never become the lock, grant score or inflate boss DPS.
-    boolean canDamageTarget(ServerPlayer player, Entity target) {
+    boolean canDamageTarget(Entity attacker, Entity target) {
+        if (target instanceof ArenaOpponent actor && actor.inMatch()) return actor.fights(attacker);
+        if (!(attacker instanceof ServerPlayer player)) return false;
         if (ownsTarget(player, target)) return true;
         var round = active.get(player.getUUID());
         return round != null && !round.lost() && target.level() == player.level()
@@ -473,10 +521,11 @@ final class ResidentArena {
     boolean acceptsBullet(Entity owner, Vec3 position) {
         if (owner instanceof ServerPlayer player) {
             var round = active.get(player.getUUID());
-            return round != null && !round.preview() && round.lease().bounds().contains(position);
+            return round != null && !round.observing() && round.lease().bounds().contains(position);
         }
         for (Round round : active.values()) {
-            if (!round.preview() && owner != null && owner.level().dimension().equals(round.lease().dimension())
+            if (round.match() != null && round.match().owns(owner)) return round.lease().bounds().contains(position);
+            if (!round.observing() && owner != null && owner.level().dimension().equals(round.lease().dimension())
                     && (owner == round.opponent()
                     || round.lease().bounds().contains(owner.position())))
                 return round.lease().bounds().contains(position);
@@ -538,7 +587,7 @@ final class ResidentArena {
                     continue;
                 }
                 if (lease.scene() != null && lease.scene().site() != null) {
-                    if (round.boss() == null ? !BossMenu.canManage(player) : player.isSpectator()) {
+                    if (managedField(round.visit()) ? !BossMenu.canManage(player) : player.isSpectator()) {
                         finishRound(id, player, ResidentChallengeResult.Outcome.EXIT);
                         recovery.returnPlayer(player);
                         continue;
@@ -551,12 +600,16 @@ final class ResidentArena {
                         player.sendOverlayMessage(message("arena.boundary"));
                 }
                 if (!lease.bounds().contains(player.position())) {
-                    if (lease.scene() != null && recovery.teleport(player, arena, Vec3.atBottomCenterOf(lease.spawn()))) {
+                    var spawn = round.match() == null ? lease.spawn() : round.match().viewpoint();
+                    if (lease.scene() != null && recovery.teleport(player, arena, Vec3.atBottomCenterOf(spawn))) {
                         if (round.boss() != null) fights.putIfAbsent(round.boss(), player);
                         continue;
                     }
                     finishRound(id, player, ResidentChallengeResult.Outcome.EXIT);
-                } else if (round.preview()) {
+                } else if (round.match() != null) {
+                    if (round.match().tick()) continue;
+                    finishRound(id, player, ResidentChallengeResult.Outcome.EXIT);
+                } else if (round.observing()) {
                     if (server.getTickCount() < round.end()) continue;
                     finishRound(id, player, ResidentChallengeResult.Outcome.TIMEOUT);
                 } else if (round.boss() != null) {
@@ -617,10 +670,10 @@ final class ResidentArena {
         // Death wins over a leave packet, logout or server stop in the same tick.
         if (round.lost()) outcome = ResidentChallengeResult.Outcome.LOSS;
         try {
-            if (!round.preview()) recovery.complete(id, player, outcome, round.stats(), round.boss());
+            if (!round.observing()) recovery.complete(id, player, outcome, round.stats(), round.boss());
         } finally {
             // Snapshot combat health first. Each participant recovers once, even if the party keeps fighting.
-            if (!round.preview() && player != null && player.isAlive() && !player.hasDisconnected()
+            if (!round.observing() && player != null && player.isAlive() && !player.hasDisconnected()
                     && (outcome == ResidentChallengeResult.Outcome.WIN || outcome == ResidentChallengeResult.Outcome.LOSS
                     || outcome == ResidentChallengeResult.Outcome.TIMEOUT)) {
                 player.setHealth(player.getMaxHealth());
@@ -641,7 +694,7 @@ final class ResidentArena {
     boolean showStats(ServerPlayer player, int index) {
         var id = player.getUUID();
         var round = active.get(id);
-        if (index == 0 && round != null && !round.preview()) {
+        if (index == 0 && round != null && !round.observing()) {
             recovery.showCurrent(player, round.stats(), round.boss());
             return true;
         }

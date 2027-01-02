@@ -1,16 +1,20 @@
 package cc.thonly.reverie_dreams.client.compat.sparklemodern;
-import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
+import cc.thonly.reverie_dreams.client.compat.ysm.NPCActionClock;
+import cc.thonly.reverie_dreams.client.renderer.entity.NPCModelRendering;
+import cc.thonly.reverie_dreams.entity.npc.NPCSimpleEntity;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity;
 import com.micaftic.morpher.client.entity.LivingAnimatable;
 import com.micaftic.morpher.client.model.ModelAssembly;
 import com.micaftic.morpher.client.core.HostActionEvent;
-public abstract class NPCAnimatable extends LivingAnimatable<net.minecraft.world.entity.LivingEntity> {
-    protected NPCAnimatable(net.minecraft.world.entity.LivingEntity entity) { super(entity, false); }
+import net.minecraft.world.entity.LivingEntity;
+public abstract class NPCAnimatable extends LivingAnimatable<LivingEntity> {
+    protected NPCAnimatable(LivingEntity entity) { super(entity, false); }
     @Override public boolean shouldSkipAnimation(HostActionEvent<?> event) { return false; }
     @Override public boolean hasCustomTexture() { return true; }
     @Override public HostActionEvent<?> processAnimationImpl(float partialTick, int capturedTickCount, boolean firstPerson) {
         String action = "";
         double elapsed = 0;
-        if (getEntity() instanceof cc.thonly.reverie_dreams.entity.npc.NPCSimpleEntity companion) {
+        if (getEntity() instanceof NPCSimpleEntity companion) {
             action = companion.getYsmAction();
             var library = resolveAnimationLibrary();
             if (!action.isEmpty() && library != null && !library.hasClip(action)) {
@@ -19,7 +23,7 @@ public abstract class NPCAnimatable extends LivingAnimatable<net.minecraft.world
             }
             elapsed = (Math.max(0L, companion.level().getGameTime() - companion.getYsmActionStart()) + partialTick) / 20.0;
         }
-        try (var clock = cc.thonly.reverie_dreams.client.compat.ysm.NPCActionClock.open(action, elapsed)) {
+        try (var clock = NPCActionClock.open(action, elapsed)) {
             return super.processAnimationImpl(partialTick, capturedTickCount, firstPerson);
         }
     }
@@ -27,11 +31,11 @@ public abstract class NPCAnimatable extends LivingAnimatable<net.minecraft.world
         return new TexturedModelWrapper(assembly, active, false, true, 300);
     }
     @Override protected void refreshModel() {
-        if (!(getEntity() instanceof cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity resident)) {
+        if (!(getEntity() instanceof ResidentEntity resident)) {
             super.refreshModel();
             return;
         }
-        ModelAssembly assembly = (ModelAssembly) cc.thonly.reverie_dreams.client.renderer.entity.NPCModelRendering.resourceModel(resident.ysmModel());
+        ModelAssembly assembly = (ModelAssembly) NPCModelRendering.resourceModel(resident.ysmModel());
         if (assembly == null) {
             if (modelAssembly != null) clearModel();
             return;

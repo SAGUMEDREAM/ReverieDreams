@@ -6,7 +6,6 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuBulletSpec;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuEmitter;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuLaser;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
-import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuScatter;
 import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
 import cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.DanmakuMotion;

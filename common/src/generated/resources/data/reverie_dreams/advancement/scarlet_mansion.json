@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:misty_lake",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:scarlet_mansion"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.scarlet_mansion"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:red_nether_bricks"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.scarlet_mansion"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

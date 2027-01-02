@@ -1,19 +1,44 @@
 package cc.thonly.reverie_dreams.world.gensokyo.update;
 
+import cc.thonly.reverie_dreams.entity.MaidYousei;
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
-import com.google.gson.*;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.decoration.*;
-import net.minecraft.world.level.storage.*;
-import net.minecraft.world.phys.*;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.BlockAttachedEntity;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * Stable ownership; structural edits never deserialize template inventory over a live NPC.
@@ -290,8 +315,8 @@ public final class StructureActors {
             var created = EntityType.create(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), a.nbt().copy()), level, EntitySpawnReason.STRUCTURE);
             Entity entity = created.orElseThrow(() -> new IllegalStateException("Cannot create actor " + a.id()));
             entity.setUUID(a.uuid());
-            var rotation = net.minecraft.world.level.block.Rotation.valueOf(a.nbt().getStringOr("reverie_structure_rotation", "NONE"));
-            var mirror = net.minecraft.world.level.block.Mirror.valueOf(a.nbt().getStringOr("reverie_structure_mirror", "NONE"));
+            var rotation = Rotation.valueOf(a.nbt().getStringOr("reverie_structure_rotation", "NONE"));
+            var mirror = Mirror.valueOf(a.nbt().getStringOr("reverie_structure_mirror", "NONE"));
             float yaw = entity.rotate(rotation);
             yaw += entity.mirror(mirror) - entity.getYRot();
             entity.snapTo(a.pos().x, a.pos().y, a.pos().z, yaw, entity.getXRot());
@@ -343,7 +368,7 @@ public final class StructureActors {
                             e.snapTo(dest.x, dest.y, dest.z, e.getYRot(), e.getXRot());
                         }
                     }
-            boolean maid = e instanceof cc.thonly.reverie_dreams.entity.MaidYousei;
+            boolean maid = e instanceof MaidYousei;
             if (maid ? !level.noCollision(e) : !safe(e.position()))
                 throw new IllegalStateException("Captured NPC lost its safe floor/clearance: " + e.getUUID());
             if (e instanceof BaseNPCLikeEntity npc && old != null)

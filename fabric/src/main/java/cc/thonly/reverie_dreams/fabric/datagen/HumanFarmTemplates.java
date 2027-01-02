@@ -6,14 +6,37 @@ import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.*;
-import net.minecraft.world.level.block.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FurnaceBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /** Native block versions of the four Japanese farmhouses and two static timber windmills. */
 final class HumanFarmTemplates {
@@ -88,6 +111,30 @@ final class HumanFarmTemplates {
             set(x+a,y+rise,z+c,ridge?slab.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM):stair.defaultBlockState().setValue(StairBlock.FACING,facing));
             if(!hip&&(a==1||a==w-2))for(int yy=y;yy<y+rise;yy++)set(x+a,yy,z+c,Blocks.SPRUCE_PLANKS);
         }
+    }
+
+    // Resolve the exposed courses after the shed and crossing gables have overwritten their overlaps.
+    private BlockState joinRoof(BlockPos pos, BlockState tile) {
+        if (!(tile.is(Blocks.DEEPSLATE_TILE_STAIRS) || tile.is(RDWoodBlocks.GINKGO_BUNDLE.stairs().asBlock()))
+                || blocks.containsKey(pos.above())) return tile;
+        Direction facing = tile.getValue(StairBlock.FACING);
+        Direction front = roofFacing(pos.relative(facing), tile);
+        if (front != null && front.getAxis() != facing.getAxis()) {
+            return tile.setValue(StairBlock.SHAPE, front == facing.getCounterClockWise()
+                    ? StairsShape.OUTER_LEFT : StairsShape.OUTER_RIGHT);
+        }
+        Direction back = roofFacing(pos.relative(facing.getOpposite()), tile);
+        if (back != null && back.getAxis() != facing.getAxis() && roofFacing(pos.relative(back), tile) != facing) {
+            return tile.setValue(StairBlock.SHAPE, back == facing.getCounterClockWise()
+                    ? StairsShape.INNER_LEFT : StairsShape.INNER_RIGHT);
+        }
+        return tile;
+    }
+
+    private Direction roofFacing(BlockPos pos, BlockState tile) {
+        BlockState neighbor = blocks.get(pos);
+        return neighbor != null && neighbor.is(tile.getBlock()) && !blocks.containsKey(pos.above())
+                ? neighbor.getValue(StairBlock.FACING) : null;
     }
 
     private void shed(int x,int z,int w,int d) {
@@ -171,6 +218,7 @@ final class HumanFarmTemplates {
     private CompoundTag export(CompoundTag source) {
         // Finish intersecting walls first, then close the roof volumes over their shared seams.
         for(var roof:roofs)roofBlocks(roof.x(),roof.z(),roof.width(),roof.depth(),roof.y(),roof.warm(),roof.hip());
+        blocks.replaceAll(this::joinRoof);
         var result=new CompoundTag();var palette=new ListTag();var entries=new ListTag();var indices=new LinkedHashMap<BlockState,Integer>();
         blocks.forEach((p,state)->{
             int index=indices.computeIfAbsent(state,s->{palette.add(NbtUtils.writeBlockState(s));return indices.size();});
@@ -183,7 +231,9 @@ final class HumanFarmTemplates {
         });
         int h=blocks.keySet().stream().mapToInt(BlockPos::getY).max().orElseThrow()+1;
         result.putInt("DataVersion",source.getIntOr("DataVersion",0));result.put("size",pos(width,h,depth));result.put("palette",palette);result.put("blocks",entries);result.put("entities",new ListTag());
-        var metadata=source.getCompoundOrEmpty("reverie_structure_metadata").copy();metadata.put("size",pos(width,h,depth));metadata.putInt("content_version",farmhouse?3:2);
+        var metadata=source.getCompoundOrEmpty("reverie_structure_metadata").copy();metadata.put("size",pos(width,h,depth));
+        int version = farmhouse ? 3 : 2;
+        metadata.putInt("content_version", roofs.stream().anyMatch(Roof::hip) ? version + 1 : version);
         metadata.remove("content_sha256");metadata.remove("template_sha256");metadata.remove("function_points");metadata.remove("exterior_ground_columns");metadata.remove("cherry_roots");
         result.put("reverie_structure_metadata",metadata);return result;
     }

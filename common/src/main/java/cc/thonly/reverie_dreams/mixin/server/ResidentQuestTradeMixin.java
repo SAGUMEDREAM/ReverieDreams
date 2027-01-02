@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.mixin.server;
 
+import cc.thonly.reverie_dreams.entity.villager.AbstractSeller;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
@@ -13,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ResidentQuestTradeMixin {
     @Inject(method = "notifyTrade", at = @At("TAIL"))
     private void reverieDreams$traded(MerchantOffer offer, CallbackInfo callback) {
-        if (!((Object) this instanceof cc.thonly.reverie_dreams.entity.villager.AbstractSeller)
+        if (!((Object) this instanceof AbstractSeller)
                 && ((AbstractVillager) (Object) this).getTradingPlayer() instanceof ServerPlayer player)
             ResidentQuestEvents.traded(player, offer, 1);
     }

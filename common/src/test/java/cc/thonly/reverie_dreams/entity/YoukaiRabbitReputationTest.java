@@ -4,7 +4,7 @@ import cc.thonly.reverie_dreams.server.player.FactionReputationComponent;
 import com.mojang.serialization.JsonOps;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class YoukaiRabbitReputationTest {
     private FactionReputationComponent component() {

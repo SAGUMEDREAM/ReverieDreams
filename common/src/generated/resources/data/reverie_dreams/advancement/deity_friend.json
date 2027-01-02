@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:hello",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:deity_friend"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.deity_friend"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.deity_friend"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

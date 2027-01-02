@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:taking_photo",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:portraits"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.portraits"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:item_frame"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.portraits"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

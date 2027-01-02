@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.fabric.compat.jade;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import snownee.jade.api.BlockAccessor;

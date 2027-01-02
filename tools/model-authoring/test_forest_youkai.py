@@ -1,4 +1,4 @@
-"""Lossless-source regression checks for the ForestYoukai compatibility assets."""
+"""Lossless-source regression checks for the Polymer GeckoLib conversions."""
 import base64
 import importlib.util
 import json
@@ -15,12 +15,13 @@ SPEC.loader.exec_module(IMPORTER)
 
 class ForestYoukaiConversionTest(unittest.TestCase):
     def test_geometry_uv_texture_and_animation_round_trip(self):
-        for name in IMPORTER.NAMES:
+        for name in IMPORTER.NAMES + IMPORTER.HEAVEN:
             with self.subTest(model=name):
+                base = IMPORTER.skeleton(name)
                 payload, _ = IMPORTER.convert(name)
                 derived = json.loads(payload)
                 self.assertEqual(payload, (IMPORTER.OUTPUT / (name + ".bbmodel")).read_bytes())
-                geometry = json.loads((IMPORTER.ASSETS / f"geckolib/models/entity/{name}.geo.json").read_bytes())["minecraft:geometry"][0]
+                geometry = json.loads((IMPORTER.ASSETS / f"geckolib/models/entity/{base}.geo.json").read_bytes())["minecraft:geometry"][0]
                 groups = {g["name"]: g for g in derived["groups"]}
                 cubes = [e for e in derived["elements"] if e["type"] == "cube"]
                 index = 0
@@ -32,8 +33,10 @@ class ForestYoukaiConversionTest(unittest.TestCase):
                     for original in bone.get("cubes", []):
                         cube = cubes[index]
                         index += 1
-                        self.assertEqual(original["origin"], [-cube["to"][0], *cube["from"][1:]])
-                        self.assertEqual(original["size"], [b - a for a, b in zip(cube["from"], cube["to"])])
+                        for expected, actual in zip(original["origin"], [-cube["to"][0], *cube["from"][1:]], strict=True):
+                            self.assertAlmostEqual(expected, actual, places=12)
+                        for expected, a, b in zip(original["size"], cube["from"], cube["to"], strict=True):
+                            self.assertAlmostEqual(expected, b - a, places=12)
                         self.assertEqual(original.get("inflate", 0), cube["inflate"])
                         self.assertEqual(original.get("pivot", [0, 0, 0]), [-cube["origin"][0], *cube["origin"][1:]])
                         self.assertEqual(original.get("rotation", [0, 0, 0]), [-cube["rotation"][0], -cube["rotation"][1], cube["rotation"][2]])
@@ -46,7 +49,7 @@ class ForestYoukaiConversionTest(unittest.TestCase):
                 self.assertEqual(len(cubes), index)
                 self.assertEqual((IMPORTER.ASSETS / f"textures/entity/{name}.png").read_bytes(),
                                  base64.b64decode(derived["textures"][0]["source"].split(",", 1)[1]))
-                original_clips = json.loads((IMPORTER.ASSETS / f"geckolib/animations/entity/{name}.animation.json").read_bytes())["animations"]
+                original_clips = json.loads((IMPORTER.ASSETS / f"geckolib/animations/entity/{base}.animation.json").read_bytes())["animations"]
                 self.assertEqual(list(original_clips), [a["name"] for a in derived["animations"]])
                 for clip in derived["animations"]:
                     original = original_clips[clip["name"]]

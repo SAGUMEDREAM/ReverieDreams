@@ -6,7 +6,12 @@ import cc.thonly.reverie_dreams.recipe.type.StrengthTableRecipeType;
 import cc.thonly.reverie_dreams.recipe.view.StrengthTableExamples;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import lombok.*;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import net.minecraft.world.item.Items;
 
 import java.util.List;
 
@@ -35,7 +40,7 @@ public class StrengthTableRecipe extends BaseRecipe {
         var type = StrengthTableRecipeType.getInstance();
         // Client viewers may ask before the first recipe sync.
         var recipes = type.values();
-        return recipes.isEmpty() && net.minecraft.world.item.Items.IRON_SWORD.builtInRegistryHolder().areComponentsBound()
+        return recipes.isEmpty() && Items.IRON_SWORD.builtInRegistryHolder().areComponentsBound()
                 ? List.copyOf(StrengthTableExamples.create(type).values()) : recipes;
     }
 }

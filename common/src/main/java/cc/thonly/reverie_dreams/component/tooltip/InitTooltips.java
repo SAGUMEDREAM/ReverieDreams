@@ -10,7 +10,6 @@ import cc.thonly.reverie_dreams.data.FoodProperty;
 import cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType;
 import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.item.beverage.BeverageSpecialEffects;
-import cc.thonly.reverie_dreams.item.base.RoleCard;
 import cc.thonly.reverie_dreams.item.danmaku.AbstractDanmakuItem;
 import cc.thonly.reverie_dreams.item.danmaku.CombatTechniqueItem;
 import cc.thonly.reverie_dreams.item.danmaku.DanmakuItem;
@@ -33,10 +32,7 @@ import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpellCharacters;
 import cc.thonly.reverie_dreams.registry.content.danmaku.soku.SokuMoves;
-import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
-import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
-import cc.thonly.reverie_dreams.registry.content.item.RDItems;
-import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
+import cc.thonly.reverie_dreams.util.PlatformContext;
 import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
 import dev.architectury.event.Event;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -45,6 +41,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -52,10 +49,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.gamerules.GameRules;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
 
 @SuppressWarnings("resource")
@@ -175,12 +174,24 @@ public class InitTooltips {
         }
     }
 
+    private static boolean showDetails(Player player) {
+        // Polymer sends a fixed lore list. Hovering with Shift never sends an inventory event.
+        if (player instanceof ServerPlayer) return PlatformContext.hasPolymer();
+        return SafeClientAccess.safeClientAccess().isShiftDown();
+    }
+
+    private static boolean usesChinese(Player player) {
+        return player instanceof ServerPlayer viewer
+                ? viewer.clientInformation().language().startsWith("zh")
+                : SafeClientAccess.safeClientAccess().usesChinese();
+    }
+
     public static void appendItemDescriptionForDetail(ItemStack itemStack, Item.TooltipContext context, TooltipDisplay display, Player player, Consumer<Component> consumer, TooltipFlag flag) {
         List<String> list = ITEM_DESCRIPTION_FOR_DETAIL_RENDER_DATA.get(itemStack.getItem());
         if (list == null || list.isEmpty()) {
             return;
         }
-        if (!SafeClientAccess.safeClientAccess().isShiftDown()) {
+        if (!showDetails(player)) {
             consumer.accept(Component.translatable(DETAIL_HINT).withStyle(ChatFormatting.DARK_GRAY));
             return;
         }
@@ -194,8 +205,7 @@ public class InitTooltips {
         var bound = stack.get(RDDataComponentTypes.BOUND_DANMAKU.value());
         boolean weapon = WeaponMaintenance.canRepair(stack.getItem());
         if (bound == null && !weapon && !(stack.getItem() instanceof DanmakuItem)) return;
-        var client = SafeClientAccess.safeClientAccess();
-        boolean zh = client.usesChinese();
+        boolean zh = usesChinese(player);
         boolean urgent = false;
         if ((weapon || bound != null) && stack.isDamageableItem()) {
             lines.accept(remaining(stack, zh ? "本体耐久 " : "Durability "));
@@ -222,7 +232,7 @@ public class InitTooltips {
             StrengthTablePreview.ranks(lines, ammo, zh);
             if (bound != null) appendDanmakuTooltip(ammo, context, display, player, lines, flag);
         }
-        if (urgent || client.isShiftDown()) {
+        if (urgent || showDetails(player)) {
             lines.accept(RDBlocks.STRENGTH_TABLE.asBlock().getName().copy().withStyle(ChatFormatting.GOLD));
             StrengthTablePreview.hints(lines, stack, zh);
         } else if (ITEM_DESCRIPTION_FOR_DETAIL_RENDER_DATA.getOrDefault(stack.getItem(), List.of()).isEmpty()) {
@@ -246,7 +256,7 @@ public class InitTooltips {
             consumer.accept(Component.empty().append(Component.translatable("item.tooltip.damage")).append(String.format(Locale.ROOT, "%.2f", properties.damage())));
             consumer.accept(Component.empty().append(Component.translatable("item.tooltip.speed")).append(String.format(Locale.ROOT, "%.2f", properties.actualSpeed())));
             if (DanmakuUpgrades.of(itemStack).split() > 0) {
-                boolean zh = SafeClientAccess.safeClientAccess().usesChinese();
+                boolean zh = usesChinese(player);
                 consumer.accept(Component.literal((zh ? "弹束 " : "Lanes ") + properties.count()
                         + (zh ? " · 齐射基础威力 " : " · Base volley damage ")
                         + String.format(Locale.ROOT, "%.2f", properties.damage() * properties.count())));
@@ -285,7 +295,7 @@ public class InitTooltips {
         if (allProperties.isEmpty() && specialEffectKey == null) {
             return;
         }
-        if (!SafeClientAccess.safeClientAccess().isShiftDown()) {
+        if (!showDetails(player)) {
             consumer.accept(Component.translatable("item.tooltip.beverage.shift_hint").withStyle(ChatFormatting.DARK_GRAY));
             return;
         }
@@ -330,22 +340,12 @@ public class InitTooltips {
         if (!(itemStack.getItem() instanceof RoleCardItem roleCardItem)) {
             return;
         }
-        boolean renderDisabled = false;
-        Optional<RoleCard> roleCardComponent = roleCardItem.getRoleCardComponent(itemStack);
-        if (roleCardComponent.isEmpty() || roleCardComponent.get().isEmpty()) {
-            renderDisabled = true;
+        boolean assigned = roleCardItem.getRoleCardComponent(itemStack).filter(card -> !card.isEmpty()).isPresent();
+        boolean freeChoice = player != null && player.level() instanceof ServerLevel serverLevel
+                && serverLevel.getGameRules().get(RDBuiltInGameRules.FREE_CHOICE_OF_ROLE.value());
+        if (assigned || freeChoice) {
+            consumer.accept(Component.translatable("item.tooltip.use"));
         }
-        Level level = player.level();
-        if (level instanceof ServerLevel serverLevel) {
-            GameRules gameRules = serverLevel.getGameRules();
-            if (gameRules.get(RDBuiltInGameRules.FREE_CHOICE_OF_ROLE.value())) {
-                renderDisabled = false;
-            }
-        }
-        if (renderDisabled) {
-            consumer.accept(Component.translatable("item.disabled"));
-        }
-        consumer.accept(Component.translatable("item.tooltip.use"));
     }
 
     public static void appendDanmakuPropertiesTooltip(ItemStack itemStack, Item.TooltipContext context, TooltipDisplay display, Player player, Consumer<Component> consumer, TooltipFlag flag) {
@@ -382,7 +382,7 @@ public class InitTooltips {
         if (move == null) {
             return;
         }
-        if (!SafeClientAccess.safeClientAccess().isShiftDown()) {
+        if (!showDetails(player)) {
             consumer.accept(Component.translatable(DETAIL_HINT).withStyle(ChatFormatting.DARK_GRAY));
             return;
         }

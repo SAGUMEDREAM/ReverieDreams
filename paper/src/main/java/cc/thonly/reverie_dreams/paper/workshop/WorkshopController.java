@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.paper.workshop;
 
 import cc.thonly.reverie_dreams.paper.util.Ids;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
@@ -133,7 +134,7 @@ public final class WorkshopController extends BlockEntityController {
         if (!level.dimensionType().hasSkyLight()) return Conditions.LOW_LIGHT;
         if (level.isRaining()) return Conditions.RAIN;
         var pos = blockEntity.pos;
-        if (!level.canSeeSky(new net.minecraft.core.BlockPos(pos.x(), pos.y() + 1, pos.z()))) return Conditions.COVERED;
+        if (!level.canSeeSky(new BlockPos(pos.x(), pos.y() + 1, pos.z()))) return Conditions.COVERED;
         return level.isBrightOutside() ? Conditions.SUNNY : Conditions.LOW_LIGHT;
     }
 

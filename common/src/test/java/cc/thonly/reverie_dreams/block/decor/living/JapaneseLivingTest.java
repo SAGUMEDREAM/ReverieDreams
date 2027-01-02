@@ -39,7 +39,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.RenderShape;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JapaneseLivingTest {
     private static final String[] MODELS = {"shrine_bell", "bell_rope", "bell_rope_middle", "wind_chime", "oshiire", "oshiire_open",
@@ -168,7 +172,7 @@ class JapaneseLivingTest {
         var foot = model("futon_foot").getAsJsonArray("elements");
         // The blue panel borders cream at V=8 and wraps at V=0. Sample the
         // matching blue row inside that panel on both sides of the seam.
-        for (var half : java.util.List.of(head, foot)) for (var part : half) {
+        for (var half : List.of(head, foot)) for (var part : half) {
             var e = part.getAsJsonObject();
             if (e.getAsJsonArray("from").get(1).getAsInt() < 2 || !e.getAsJsonObject("faces").has("up")) continue;
             var uv = e.getAsJsonObject("faces").getAsJsonObject("up").getAsJsonArray("uv");

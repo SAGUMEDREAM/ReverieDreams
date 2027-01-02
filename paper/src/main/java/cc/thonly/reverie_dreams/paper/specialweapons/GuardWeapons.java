@@ -6,6 +6,7 @@ import cc.thonly.reverie_dreams.paper.util.Ids;
 import com.destroystokyo.paper.event.server.ServerTickEndEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -188,7 +189,7 @@ final class GuardWeapons implements Listener {
         wind(attacker, origin, random);
     }
 
-    private static void wind(LivingEntity attacker, org.bukkit.Location origin, RandomGenerator random) {
+    private static void wind(LivingEntity attacker, Location origin, RandomGenerator random) {
         var world = origin.getWorld();
         var motion = attacker.getVelocity();
         if (attacker.isOnGround()) motion.setY(0);

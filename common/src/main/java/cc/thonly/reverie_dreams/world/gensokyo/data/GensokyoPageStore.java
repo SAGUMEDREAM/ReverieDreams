@@ -1,11 +1,24 @@
 package cc.thonly.reverie_dreams.world.gensokyo.data;
 
-import java.io.*;
-import java.util.*;
-import java.util.concurrent.*;
+import java.io.BufferedInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.MAGIC;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.MAX_FRAME;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.Page;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.SIDE;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.decode;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.readChecked;
 
 /**
  * One shared cache per loaded map. Hot reads touch only the page table.

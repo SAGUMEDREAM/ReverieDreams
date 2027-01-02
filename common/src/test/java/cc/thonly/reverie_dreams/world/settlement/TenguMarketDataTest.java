@@ -4,15 +4,20 @@ import com.mojang.serialization.JsonOps;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TenguMarketDataTest {
     private static final UUID MERCHANT = new UUID(0, 1);
     @Test void restockingOnlyReopensTheCorrectRetailLine() {
         var data = new TenguMarketData();
-        for (var role : java.util.List.of(TenguResidentData.Role.TAVERN, TenguResidentData.Role.SHOPKEEPER)) {
+        for (var role : List.of(TenguResidentData.Role.TAVERN, TenguResidentData.Role.SHOPKEEPER)) {
             var seller = UUID.randomUUID();
             var old = data.open(seller, role, 2, 2, 12);
             var product = old.offers().getFirst().id();

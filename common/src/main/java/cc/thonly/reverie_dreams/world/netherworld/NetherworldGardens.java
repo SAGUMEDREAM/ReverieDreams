@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /** Single-palette art. Index once per level, then install only the current chunk during FEATURES. */
 final class NetherworldGardens {
@@ -70,7 +71,7 @@ final class NetherworldGardens {
         }
     }
 
-    static void forEachApproachBlock(ServerLevel level, java.util.function.Consumer<BlockPos> consumer) {
+    static void forEachApproachBlock(ServerLevel level, Consumer<BlockPos> consumer) {
         for (var info : blocks(level, APPROACH.name)) {
             if (!info.state().isAir()) consumer.accept(info.pos().offset(APPROACH.x, APPROACH.y, APPROACH.z));
         }

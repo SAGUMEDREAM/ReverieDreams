@@ -15,7 +15,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.material.FluidState;
@@ -25,6 +24,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -41,7 +41,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ZabutonSupportTest {
     private static Unsafe unsafe;
@@ -68,7 +72,7 @@ class ZabutonSupportTest {
         for (var support : ZabutonBlock.Support.values()) for (Direction facing : Direction.Plane.HORIZONTAL) {
             BlockState state = cushion.defaultBlockState().setValue(ZabutonBlock.SUPPORT, support)
                     .setValue(ZabutonBlock.FACING, facing);
-            var visual = state.getVisualShape(world, BlockPos.ZERO, net.minecraft.world.phys.shapes.CollisionContext.empty());
+            var visual = state.getVisualShape(world, BlockPos.ZERO, CollisionContext.empty());
             var collision = state.getCollisionShape(world, BlockPos.ZERO);
             assertEquals(support.offsetY(), collision.min(Direction.Axis.Y));
             assertEquals(cushion.seatHeight(state), collision.max(Direction.Axis.Y));
@@ -178,7 +182,7 @@ class ZabutonSupportTest {
     private static final class World extends ServerLevel {
         Map<BlockPos, BlockState> states; List<SeatEntity> seats; boolean client;
         private World() { super(null, null, null, null, null, null, false, 0, List.of(), false); }
-        @Override public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) { return null; }
+        @Override public BlockEntity getBlockEntity(BlockPos pos) { return null; }
         @Override public boolean isClientSide() { return client; }
         @Override public BlockState getBlockState(BlockPos pos) { return states.getOrDefault(pos, Blocks.AIR.defaultBlockState()); }
         @Override public boolean setBlock(BlockPos pos, BlockState state, int flags) { states.put(pos.immutable(), state); return true; }
@@ -189,7 +193,7 @@ class ZabutonSupportTest {
 
     private static final class ClipWorld implements BlockGetter {
         private final Map<BlockPos, BlockState> states = new HashMap<>();
-        @Override public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) { return null; }
+        @Override public BlockEntity getBlockEntity(BlockPos pos) { return null; }
         @Override public BlockState getBlockState(BlockPos pos) { return states.getOrDefault(pos, Blocks.AIR.defaultBlockState()); }
         @Override public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }
         @Override public int getHeight() { return 384; }

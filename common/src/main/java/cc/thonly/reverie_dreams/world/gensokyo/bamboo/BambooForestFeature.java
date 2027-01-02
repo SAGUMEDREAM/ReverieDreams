@@ -1,18 +1,26 @@
 package cc.thonly.reverie_dreams.world.gensokyo.bamboo;
 
-import cc.thonly.reverie_dreams.block.nature.*;
-import cc.thonly.reverie_dreams.registry.content.block.*;
+import cc.thonly.reverie_dreams.block.nature.BambooDebrisBlock;
+import cc.thonly.reverie_dreams.block.nature.BambooLeafClusterBlock;
+import cc.thonly.reverie_dreams.block.nature.LargeBambooBlock;
+import cc.thonly.reverie_dreams.block.nature.LargeBambooShootBlock;
+import cc.thonly.reverie_dreams.registry.content.block.RDBambooBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDBambooForestBlocks;
 import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryFeature;
 import com.mojang.serialization.Codec;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.level.block.state.properties.BambooLeaves;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.feature.*;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
 import java.util.LinkedHashMap;
 

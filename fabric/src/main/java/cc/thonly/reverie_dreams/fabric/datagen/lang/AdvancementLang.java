@@ -39,7 +39,7 @@ public interface AdvancementLang {
         addAdvancement(builder, RDBuiltInAdvancements.SERVING_DISHES_BY_THROWING, "料理投掷手", "向实体投掷料理");
         addAdvancement(builder, RDBuiltInAdvancements.TREASURES_BENEATH_THE_MOON, "月球的宝藏", "发现月球的宝藏箱子");
         addAdvancement(builder, RDBuiltInAdvancements.YOUKAI_SECRET_BREW, "妖怪秘酿", "学会酿造酒水");
-        addAdvancement(builder, RDBuiltInAdvancements.WAITER, "服务员", "给客人上菜");
+        addAdvancement(builder, RDBuiltInAdvancements.WAITER, "服务员", "成功完成一份顾客订单");
         addAdvancement(builder, RDBuiltInAdvancements.ASKING_FOR_MONEY, "讨数!", "海哥讨走了你的￥1500!");
     }
 

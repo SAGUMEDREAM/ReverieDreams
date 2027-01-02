@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.entity.variant;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
 
 public enum TenguAppearance {
@@ -43,7 +44,7 @@ public enum TenguAppearance {
         var outfit=female?resident(crow,role):null;
         return outfit!=null?outfit:of(crow,female,index);
     }
-    public static @org.jetbrains.annotations.Nullable TenguAppearance resident(boolean crow,String role){
+    public static @Nullable TenguAppearance resident(boolean crow,String role){
         return switch(role){
             case "guard" -> crow?null:WOLF_FEMALE_GUARD;
             case "tavern" -> crow?CROW_FEMALE_TAVERN:null;

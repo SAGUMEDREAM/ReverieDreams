@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ThreadLocalRandom;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.DyedItemColor;
 import java.io.IOException;
@@ -126,7 +127,7 @@ public final class DanmakuRules {
     }
     public ItemStack randomColour(String type) {
         var palette = List.copyOf(colours.keySet());
-        return create(type, palette.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(palette.size())));
+        return create(type, palette.get(ThreadLocalRandom.current().nextInt(palette.size())));
     }
 
     public ItemStack create(String type,String colour) {

@@ -7,7 +7,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RabbitUnitTacticsTest {
     private static boolean intersects(Vec3 velocity, double deviation, double ticks, AABB box) {

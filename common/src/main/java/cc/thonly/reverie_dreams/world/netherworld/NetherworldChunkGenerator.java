@@ -33,7 +33,17 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
-import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.*;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.BLEND;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.CORE_RADIUS;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.Column;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.GARDEN_SEED;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.HEIGHT;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.LANDING;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.MIN_Y;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.SEA;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.distance;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.hash;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.sample;
 
 public final class NetherworldChunkGenerator extends ChunkGenerator {
     public static final BlockPos ESTATE_ORIGIN = new BlockPos(-94, 140, -82);

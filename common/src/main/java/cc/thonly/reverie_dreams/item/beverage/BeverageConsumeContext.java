@@ -1,8 +1,10 @@
 package cc.thonly.reverie_dreams.item.beverage;
 
+import cc.thonly.reverie_dreams.data.accessory.AccessoryEffects;
 import cc.thonly.reverie_dreams.registry.content.effect.RDStatusEffects;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -329,6 +331,9 @@ public class BeverageConsumeContext {
         }
 
         // 5. 执行非药水特殊动作（回血、清冻伤、灭火、粒子、音效、脉冲等）
+        if (this.tipsyDelta > 0 && user instanceof ServerPlayer player) {
+            AccessoryEffects.drink(player);
+        }
         for (Runnable action : this.postActions) {
             action.run();
         }

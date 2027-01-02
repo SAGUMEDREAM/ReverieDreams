@@ -4,20 +4,156 @@ import cc.thonly.reverie_dreams.ReverieDreamsClient;
 import cc.thonly.reverie_dreams.mixin.client.DanmakuGlBufferAccessor;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import dev.architectury.platform.Platform;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.system.MemoryStack;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
 
-import static org.lwjgl.opengl.GL43.*;
+import static org.lwjgl.opengl.GL43.GL_ACTIVE_ATTRIBUTES;
+import static org.lwjgl.opengl.GL43.GL_ACTIVE_RESOURCES;
+import static org.lwjgl.opengl.GL43.GL_ACTIVE_UNIFORMS;
+import static org.lwjgl.opengl.GL43.GL_ACTIVE_UNIFORM_BLOCKS;
+import static org.lwjgl.opengl.GL43.GL_ARRAY_BUFFER;
+import static org.lwjgl.opengl.GL43.GL_ARRAY_BUFFER_BINDING;
+import static org.lwjgl.opengl.GL43.GL_ATTACHED_SHADERS;
+import static org.lwjgl.opengl.GL43.GL_BOOL_VEC2;
+import static org.lwjgl.opengl.GL43.GL_BOOL_VEC3;
+import static org.lwjgl.opengl.GL43.GL_BOOL_VEC4;
+import static org.lwjgl.opengl.GL43.GL_BUFFER_BINDING;
+import static org.lwjgl.opengl.GL43.GL_BYTE;
+import static org.lwjgl.opengl.GL43.GL_COMPILE_STATUS;
+import static org.lwjgl.opengl.GL43.GL_CURRENT_PROGRAM;
+import static org.lwjgl.opengl.GL43.GL_ELEMENT_ARRAY_BUFFER;
+import static org.lwjgl.opengl.GL43.GL_FALSE;
+import static org.lwjgl.opengl.GL43.GL_FLOAT;
+import static org.lwjgl.opengl.GL43.GL_FLOAT_MAT2;
+import static org.lwjgl.opengl.GL43.GL_FLOAT_MAT2x3;
+import static org.lwjgl.opengl.GL43.GL_FLOAT_MAT2x4;
+import static org.lwjgl.opengl.GL43.GL_FLOAT_MAT3;
+import static org.lwjgl.opengl.GL43.GL_FLOAT_MAT3x2;
+import static org.lwjgl.opengl.GL43.GL_FLOAT_MAT3x4;
+import static org.lwjgl.opengl.GL43.GL_FLOAT_MAT4;
+import static org.lwjgl.opengl.GL43.GL_FLOAT_MAT4x2;
+import static org.lwjgl.opengl.GL43.GL_FLOAT_MAT4x3;
+import static org.lwjgl.opengl.GL43.GL_FLOAT_VEC2;
+import static org.lwjgl.opengl.GL43.GL_FLOAT_VEC3;
+import static org.lwjgl.opengl.GL43.GL_FLOAT_VEC4;
+import static org.lwjgl.opengl.GL43.GL_INT;
+import static org.lwjgl.opengl.GL43.GL_INT_VEC2;
+import static org.lwjgl.opengl.GL43.GL_INT_VEC3;
+import static org.lwjgl.opengl.GL43.GL_INT_VEC4;
+import static org.lwjgl.opengl.GL43.GL_INVALID_INDEX;
+import static org.lwjgl.opengl.GL43.GL_LINK_STATUS;
+import static org.lwjgl.opengl.GL43.GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS;
+import static org.lwjgl.opengl.GL43.GL_PROGRAM_OUTPUT;
+import static org.lwjgl.opengl.GL43.GL_SHADER_STORAGE_BLOCK;
+import static org.lwjgl.opengl.GL43.GL_SHADER_STORAGE_BUFFER;
+import static org.lwjgl.opengl.GL43.GL_SHADER_STORAGE_BUFFER_BINDING;
+import static org.lwjgl.opengl.GL43.GL_SHADER_STORAGE_BUFFER_SIZE;
+import static org.lwjgl.opengl.GL43.GL_SHADER_STORAGE_BUFFER_START;
+import static org.lwjgl.opengl.GL43.GL_SHADER_TYPE;
+import static org.lwjgl.opengl.GL43.GL_SHORT;
+import static org.lwjgl.opengl.GL43.GL_TESS_CONTROL_SHADER;
+import static org.lwjgl.opengl.GL43.GL_TESS_EVALUATION_SHADER;
+import static org.lwjgl.opengl.GL43.GL_TRIANGLES;
+import static org.lwjgl.opengl.GL43.GL_UNIFORM_BLOCK_BINDING;
+import static org.lwjgl.opengl.GL43.GL_UNSIGNED_BYTE;
+import static org.lwjgl.opengl.GL43.GL_UNSIGNED_INT;
+import static org.lwjgl.opengl.GL43.GL_UNSIGNED_INT_VEC2;
+import static org.lwjgl.opengl.GL43.GL_UNSIGNED_INT_VEC3;
+import static org.lwjgl.opengl.GL43.GL_UNSIGNED_INT_VEC4;
+import static org.lwjgl.opengl.GL43.GL_UNSIGNED_SHORT;
+import static org.lwjgl.opengl.GL43.GL_VERTEX_ARRAY_BINDING;
+import static org.lwjgl.opengl.GL43.GL_VERTEX_SHADER;
+import static org.lwjgl.opengl.GL43.glAttachShader;
+import static org.lwjgl.opengl.GL43.glBindAttribLocation;
+import static org.lwjgl.opengl.GL43.glBindBuffer;
+import static org.lwjgl.opengl.GL43.glBindBufferBase;
+import static org.lwjgl.opengl.GL43.glBindBufferRange;
+import static org.lwjgl.opengl.GL43.glBindFragDataLocation;
+import static org.lwjgl.opengl.GL43.glBindVertexArray;
+import static org.lwjgl.opengl.GL43.glCompileShader;
+import static org.lwjgl.opengl.GL43.glCreateProgram;
+import static org.lwjgl.opengl.GL43.glCreateShader;
+import static org.lwjgl.opengl.GL43.glDeleteProgram;
+import static org.lwjgl.opengl.GL43.glDeleteShader;
+import static org.lwjgl.opengl.GL43.glDeleteVertexArrays;
+import static org.lwjgl.opengl.GL43.glDrawElementsInstanced;
+import static org.lwjgl.opengl.GL43.glEnableVertexAttribArray;
+import static org.lwjgl.opengl.GL43.glGenVertexArrays;
+import static org.lwjgl.opengl.GL43.glGetActiveAttrib;
+import static org.lwjgl.opengl.GL43.glGetActiveUniform;
+import static org.lwjgl.opengl.GL43.glGetActiveUniformBlockName;
+import static org.lwjgl.opengl.GL43.glGetActiveUniformBlocki;
+import static org.lwjgl.opengl.GL43.glGetAttachedShaders;
+import static org.lwjgl.opengl.GL43.glGetAttribLocation;
+import static org.lwjgl.opengl.GL43.glGetFragDataLocation;
+import static org.lwjgl.opengl.GL43.glGetInteger;
+import static org.lwjgl.opengl.GL43.glGetInteger64i;
+import static org.lwjgl.opengl.GL43.glGetIntegeri;
+import static org.lwjgl.opengl.GL43.glGetProgramInfoLog;
+import static org.lwjgl.opengl.GL43.glGetProgramInterfacei;
+import static org.lwjgl.opengl.GL43.glGetProgramResourceIndex;
+import static org.lwjgl.opengl.GL43.glGetProgramResourceName;
+import static org.lwjgl.opengl.GL43.glGetProgramResourceiv;
+import static org.lwjgl.opengl.GL43.glGetProgrami;
+import static org.lwjgl.opengl.GL43.glGetShaderInfoLog;
+import static org.lwjgl.opengl.GL43.glGetShaderSource;
+import static org.lwjgl.opengl.GL43.glGetShaderi;
+import static org.lwjgl.opengl.GL43.glGetUniformBlockIndex;
+import static org.lwjgl.opengl.GL43.glGetUniformLocation;
+import static org.lwjgl.opengl.GL43.glGetUniformfv;
+import static org.lwjgl.opengl.GL43.glGetUniformiv;
+import static org.lwjgl.opengl.GL43.glGetUniformuiv;
+import static org.lwjgl.opengl.GL43.glLinkProgram;
+import static org.lwjgl.opengl.GL43.glShaderSource;
+import static org.lwjgl.opengl.GL43.glShaderStorageBlockBinding;
+import static org.lwjgl.opengl.GL43.glUniform1fv;
+import static org.lwjgl.opengl.GL43.glUniform1iv;
+import static org.lwjgl.opengl.GL43.glUniform1uiv;
+import static org.lwjgl.opengl.GL43.glUniform2fv;
+import static org.lwjgl.opengl.GL43.glUniform2iv;
+import static org.lwjgl.opengl.GL43.glUniform2uiv;
+import static org.lwjgl.opengl.GL43.glUniform3fv;
+import static org.lwjgl.opengl.GL43.glUniform3iv;
+import static org.lwjgl.opengl.GL43.glUniform3uiv;
+import static org.lwjgl.opengl.GL43.glUniform4fv;
+import static org.lwjgl.opengl.GL43.glUniform4iv;
+import static org.lwjgl.opengl.GL43.glUniform4uiv;
+import static org.lwjgl.opengl.GL43.glUniformBlockBinding;
+import static org.lwjgl.opengl.GL43.glUniformMatrix2fv;
+import static org.lwjgl.opengl.GL43.glUniformMatrix2x3fv;
+import static org.lwjgl.opengl.GL43.glUniformMatrix2x4fv;
+import static org.lwjgl.opengl.GL43.glUniformMatrix3fv;
+import static org.lwjgl.opengl.GL43.glUniformMatrix3x2fv;
+import static org.lwjgl.opengl.GL43.glUniformMatrix3x4fv;
+import static org.lwjgl.opengl.GL43.glUniformMatrix4fv;
+import static org.lwjgl.opengl.GL43.glUniformMatrix4x2fv;
+import static org.lwjgl.opengl.GL43.glUniformMatrix4x3fv;
+import static org.lwjgl.opengl.GL43.glUseProgram;
+import static org.lwjgl.opengl.GL43.glVertexAttribIPointer;
+import static org.lwjgl.opengl.GL43.glVertexAttribPointer;
 
 /** Iris owns pass setup and material state; this bridge only replaces a draw's instance transforms.
  * Shader derivation and uniform copying adapted from Carbon (MIT, Copyright (c) 2026 FirstSight).
@@ -30,15 +166,17 @@ public final class IrisDanmakuBridge {
     private MethodHandle getLevel, setLevel, getShadow, getPipeline, getEntity, getBlock, getItem, setEntity, setBlock, setItem;
     private boolean checked, ready, blocked;
     private Object pipeline, worldSettings;
-    private java.lang.reflect.Method itemIds;
-    private java.lang.reflect.Constructor<?> namespacedId;
-    private final Map<net.minecraft.resources.Identifier, Integer> itemMaterials = new HashMap<>();
+    private Method itemIds;
+    private Constructor<?> namespacedId;
+    private final Map<Identifier, Integer> itemMaterials = new HashMap<>();
     private Draw current;
     private int shadowInstances;
 
     private IrisDanmakuBridge() {}
 
     public boolean available() {
+        // The public API may fail after initialization, even if the GL hooks are present.
+        if (IrisShaderStatus.shadowQuery() == null) return false;
         if (!checked) {
             checked = true;
             try {
@@ -46,8 +184,7 @@ public final class IrisDanmakuBridge {
                 Class<?> immediate = Class.forName("net.irisshaders.iris.vertices.ImmediateState");
                 getLevel = lookup.unreflectGetter(immediate.getField("isRenderingLevel"));
                 setLevel = lookup.unreflectSetter(immediate.getField("isRenderingLevel"));
-                Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-                getShadow = lookup.unreflect(api.getMethod("isRenderingShadowPass")).bindTo(api.getMethod("getInstance").invoke(null));
+                getShadow = IrisShaderStatus.shadowQuery();
                 Object manager = Class.forName("net.irisshaders.iris.Iris").getMethod("getPipelineManager").invoke(null);
                 getPipeline = lookup.unreflect(manager.getClass().getMethod("getPipelineNullable")).bindTo(manager);
                 Class<?> captured = Class.forName("net.irisshaders.iris.uniforms.CapturedRenderingState");
@@ -108,14 +245,14 @@ public final class IrisDanmakuBridge {
     }
 
     @SuppressWarnings("unchecked")
-    public long identifiers(net.minecraft.world.item.ItemStack stack) {
-        var id = stack.get(net.minecraft.core.component.DataComponents.ITEM_MODEL);
-        if (id == null) id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+    public long identifiers(ItemStack stack) {
+        var id = stack.get(DataComponents.ITEM_MODEL);
+        if (id == null) id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         Integer material = itemMaterials.get(id);
         if (material == null) {
             try {
                 Object mapping = itemIds.invoke(worldSettings);
-                material = mapping == null ? 0 : ((java.util.function.ToIntFunction<Object>) mapping)
+                material = mapping == null ? 0 : ((ToIntFunction<Object>) mapping)
                         .applyAsInt(namespacedId.newInstance(id.getNamespace(), id.getPath()));
                 itemMaterials.put(id, material);
             } catch (ReflectiveOperationException failure) { throw new IllegalStateException(failure); }
@@ -132,7 +269,7 @@ public final class IrisDanmakuBridge {
     }
 
     public void captureProgram(int program) {
-        if (!dev.architectury.platform.Platform.isModLoaded("iris")) return;
+        if (!Platform.isModLoaded("iris")) return;
         int[] attached = new int[glGetProgrami(program, GL_ATTACHED_SHADERS)];
         glGetAttachedShaders(program, new int[1], attached);
         List<Stage> stages = new ArrayList<>();

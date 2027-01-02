@@ -1,7 +1,6 @@
 package cc.thonly.reverie_dreams.client.renderer.entity;
 
 import cc.thonly.reverie_dreams.entity.projectile.ThrownTouhouTrident;
-import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;

@@ -1,0 +1,199 @@
+{
+  "format_version": "1.8.0",
+  "geckolib_format_version": 2,
+  "animations": {
+    "animation.idle": {
+      "loop": true,
+      "animation_length": 3.4,
+      "bones": {
+        "head": {
+          "rotation": {
+            "0.000": {
+              "vector": [
+                3,
+                10,
+                0
+              ]
+            },
+            "1.700": {
+              "vector": [
+                -3,
+                -10,
+                0
+              ]
+            },
+            "3.400": {
+              "vector": [
+                3,
+                10,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "animation.move": {
+      "loop": true,
+      "animation_length": 1.08,
+      "bones": {
+        "leg1_1": {
+          "rotation": {
+            "0.000": {
+              "vector": [
+                19,
+                0,
+                0
+              ]
+            },
+            "0.540": {
+              "vector": [
+                -19,
+                0,
+                0
+              ]
+            },
+            "1.080": {
+              "vector": [
+                19,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "leg-1_-1": {
+          "rotation": {
+            "0.000": {
+              "vector": [
+                19,
+                0,
+                0
+              ]
+            },
+            "0.540": {
+              "vector": [
+                -19,
+                0,
+                0
+              ]
+            },
+            "1.080": {
+              "vector": [
+                19,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "leg1_-1": {
+          "rotation": {
+            "0.000": {
+              "vector": [
+                -19,
+                0,
+                0
+              ]
+            },
+            "0.540": {
+              "vector": [
+                19,
+                0,
+                0
+              ]
+            },
+            "1.080": {
+              "vector": [
+                -19,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "leg-1_1": {
+          "rotation": {
+            "0.000": {
+              "vector": [
+                -19,
+                0,
+                0
+              ]
+            },
+            "0.540": {
+              "vector": [
+                19,
+                0,
+                0
+              ]
+            },
+            "1.080": {
+              "vector": [
+                -19,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.000": {
+              "vector": [
+                3,
+                0,
+                0
+              ]
+            },
+            "0.540": {
+              "vector": [
+                -3,
+                0,
+                0
+              ]
+            },
+            "1.080": {
+              "vector": [
+                3,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "animation.action": {
+      "loop": true,
+      "animation_length": 1.1,
+      "bones": {
+        "head": {
+          "rotation": {
+            "0.000": {
+              "vector": [
+                32,
+                0,
+                0
+              ]
+            },
+            "0.550": {
+              "vector": [
+                47,
+                0,
+                0
+              ]
+            },
+            "1.100": {
+              "vector": [
+                32,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

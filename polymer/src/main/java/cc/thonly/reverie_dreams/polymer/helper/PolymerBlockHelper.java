@@ -1,9 +1,17 @@
 package cc.thonly.reverie_dreams.polymer.helper;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.block.*;
-import cc.thonly.reverie_dreams.block.kitchen.*;
-import cc.thonly.reverie_dreams.block.props.*;
+import cc.thonly.reverie_dreams.block.PaddyFieldBlock;
+import cc.thonly.reverie_dreams.block.kitchen.BrewingBarrelBlock;
+import cc.thonly.reverie_dreams.block.kitchen.ChairBlock;
+import cc.thonly.reverie_dreams.block.kitchen.CuisineBlock;
+import cc.thonly.reverie_dreams.block.kitchen.CupboardBlock;
+import cc.thonly.reverie_dreams.block.kitchen.IceMakingMachine;
+import cc.thonly.reverie_dreams.block.kitchen.PlateBlock;
+import cc.thonly.reverie_dreams.block.kitchen.TableBlock;
+import cc.thonly.reverie_dreams.block.props.CashBoxBlock;
+import cc.thonly.reverie_dreams.block.props.GensokyoAltarBlock;
+import cc.thonly.reverie_dreams.block.props.PlacedOfudaBlock;
 import cc.thonly.reverie_dreams.block.dream.MirrorBridgeBlock;
 import cc.thonly.reverie_dreams.block.decor.ZabutonBlock;
 import cc.thonly.reverie_dreams.block.decor.TatamiBlock;
@@ -11,9 +19,33 @@ import cc.thonly.reverie_dreams.block.decor.ChabudaiBlock;
 import cc.thonly.reverie_dreams.block.decor.RecordPlayerBlock;
 import cc.thonly.reverie_dreams.block.decor.TeaSetBlock;
 import cc.thonly.reverie_dreams.block.decor.RakedGravelBlock;
-import cc.thonly.reverie_dreams.block.redstone.*;
+import cc.thonly.reverie_dreams.block.redstone.RailControllerBlock;
+import cc.thonly.reverie_dreams.block.redstone.RemoteClientBlock;
+import cc.thonly.reverie_dreams.block.redstone.RemoteServerBlock;
+import cc.thonly.reverie_dreams.block.redstone.SignalDelayerBlock;
+import cc.thonly.reverie_dreams.block.redstone.SignalRailBlock;
+import cc.thonly.reverie_dreams.block.redstone.SpeakerBlock;
 import cc.thonly.reverie_dreams.fabric.ReverieDreamsFabric;
-import cc.thonly.reverie_dreams.polymer.block.*;
+import cc.thonly.reverie_dreams.polymer.block.AbstractKitchenwareImpl;
+import cc.thonly.reverie_dreams.polymer.block.BaseFactoryBlock;
+import cc.thonly.reverie_dreams.polymer.block.CropHolderImpl;
+import cc.thonly.reverie_dreams.polymer.block.DoorPolymerBlock;
+import cc.thonly.reverie_dreams.polymer.block.FruitLeavesImpl;
+import cc.thonly.reverie_dreams.polymer.block.FumoImpl;
+import cc.thonly.reverie_dreams.polymer.block.GensokyoAltarImpl;
+import cc.thonly.reverie_dreams.polymer.block.HorizontalFacingImpl;
+import cc.thonly.reverie_dreams.polymer.block.ModelFactoryImpl;
+import cc.thonly.reverie_dreams.polymer.block.PlateImpl;
+import cc.thonly.reverie_dreams.polymer.block.PottedPlantPolymerBlock;
+import cc.thonly.reverie_dreams.polymer.block.RailPolymerBlock;
+import cc.thonly.reverie_dreams.polymer.block.RealSingleStatePolymerBlock;
+import cc.thonly.reverie_dreams.polymer.block.RestaurantImpl;
+import cc.thonly.reverie_dreams.polymer.block.SlabFactoryBlock;
+import cc.thonly.reverie_dreams.polymer.block.StateCopyFactoryBlock;
+import cc.thonly.reverie_dreams.polymer.block.StatePolymerBlock;
+import cc.thonly.reverie_dreams.polymer.block.TrapdoorPolymerBlock;
+import cc.thonly.reverie_dreams.polymer.block.WorkshopImpl;
+import cc.thonly.reverie_dreams.polymer.block.ZabutonImpl;
 import cc.thonly.reverie_dreams.block.base.AbstractCropBlock;
 import cc.thonly.reverie_dreams.block.base.BaseFumoBlock;
 import cc.thonly.reverie_dreams.block.base.FruitLeavesBlock;
@@ -28,11 +60,39 @@ import eu.pb4.polymer.common.api.PolymerCommonUtils;
 import eu.pb4.polymer.core.api.block.PolymerBlock;
 import eu.pb4.polymer.virtualentity.api.BlockWithElementHolder;
 import lombok.extern.slf4j.Slf4j;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.CarpetBlock;
+import net.minecraft.world.level.block.CeilingHangingSignBlock;
+import net.minecraft.world.level.block.ChainBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.PressurePlateBlock;
+import net.minecraft.world.level.block.RedstoneLampBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SignBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.VegetationBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.WallHangingSignBlock;
+import net.minecraft.world.level.block.WallSignBlock;
+import net.minecraft.world.level.block.WaterloggedTransparentBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import cc.thonly.reverie_dreams.block.decor.BoardGameBlock;
 import cc.thonly.reverie_dreams.block.decor.living.FoldedFutonBlock;
 import cc.thonly.reverie_dreams.block.decor.living.FutonBlock;
@@ -88,8 +148,8 @@ public class PolymerBlockHelper {
                     PolymerBlockResourceUtils.requestEmpty(BlockModelType.SLAB_TOP),
                     false, ShiftyBlockStateModel::longRange) {
                 @Override
-                public BlockState getPolymerBlockState(BlockState state, net.fabricmc.fabric.api.networking.v1.context.PacketContext context) {
-                    return clientState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED,
+                public BlockState getPolymerBlockState(BlockState state, PacketContext context) {
+                    return clientState().setValue(BlockStateProperties.WATERLOGGED,
                             state.getValue(MirrorBridgeBlock.WATERLOGGED));
                 }
             };

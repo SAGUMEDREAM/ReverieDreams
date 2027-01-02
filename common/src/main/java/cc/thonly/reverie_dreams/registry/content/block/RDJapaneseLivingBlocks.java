@@ -1,6 +1,11 @@
 package cc.thonly.reverie_dreams.registry.content.block;
 
-import cc.thonly.reverie_dreams.block.decor.living.*;
+import cc.thonly.reverie_dreams.block.decor.living.FoldedFutonBlock;
+import cc.thonly.reverie_dreams.block.decor.living.FutonBlock;
+import cc.thonly.reverie_dreams.block.decor.living.HangingOrnamentBlock;
+import cc.thonly.reverie_dreams.block.decor.living.IroriBlock;
+import cc.thonly.reverie_dreams.block.decor.living.LivingStorageBlock;
+import cc.thonly.reverie_dreams.block.decor.living.TimberWhiteWallBlock;
 import cc.thonly.reverie_dreams.registry.delegate.BlockDelegate;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;

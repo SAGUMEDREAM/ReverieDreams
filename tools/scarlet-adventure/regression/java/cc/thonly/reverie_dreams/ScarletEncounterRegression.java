@@ -8,7 +8,12 @@ import com.google.gson.GsonBuilder;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
 
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -98,7 +104,7 @@ public final class ScarletEncounterRegression implements FabricClientGameTest {
     }
 
     private void checkDhTicketOverlap() throws Exception {
-        var loader = net.fabricmc.loader.api.FabricLoader.getInstance();
+        var loader = FabricLoader.getInstance();
         check(loader.isModLoaded("c2me") && loader.isModLoaded("distanthorizons"), "DH and C2ME are loaded");
         Class<?> wrapperType = Class.forName("com.seibel.distanthorizons.common.wrappers.world.ServerLevelWrapper");
         Class<?> generatorType = Class.forName("com.seibel.distanthorizons.common.wrappers.worldGeneration.DhChunkGenerator");
@@ -153,7 +159,7 @@ public final class ScarletEncounterRegression implements FabricClientGameTest {
         }
     }
 
-    private static Object uncheckedGet(java.lang.reflect.Field field) {
+    private static Object uncheckedGet(Field field) {
         try { return field.get(null); }
         catch (IllegalAccessException e) { throw new IllegalStateException(e); }
     }
@@ -182,18 +188,18 @@ public final class ScarletEncounterRegression implements FabricClientGameTest {
         // DH and Fabric's test phase gate need the existing detached shutdown sequence.
         var server = world.getServer().computeOnServer(s -> s);
         context.runOnClient(client -> {
-            var field = net.minecraft.client.Minecraft.class.getDeclaredField("singleplayerServer");
+            var field = Minecraft.class.getDeclaredField("singleplayerServer");
             field.setAccessible(true);
             field.set(client, null);
-            var saving = net.minecraft.network.chat.Component.translatable("menu.savingLevel");
+            var saving = Component.translatable("menu.savingLevel");
             if (client.level != null) client.level.disconnect(saving);
-            client.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(saving), false);
-            client.setScreen(new net.minecraft.client.gui.screens.TitleScreen());
+            client.disconnect(new GenericMessageScreen(saving), false);
+            client.setScreen(new TitleScreen());
         });
         context.waitFor(client -> client.level == null, 1200);
         world.getServer().runOnServer(s -> s.halt(false));
         context.waitFor(client -> server.isShutdown(), 1200);
         context.waitTicks(2);
-        context.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+        context.setScreen(TitleScreen::new);
     }
 }

@@ -17,7 +17,11 @@ import java.util.Base64;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.Arrays;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TenguModelTest {
     private static final Path RESOURCES=Path.of(System.getProperty("reverie.tengu.commonResources","../common/src/main/resources"));

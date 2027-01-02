@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.settlement.TenguResidentData;
+import cc.thonly.reverie_dreams.world.settlement.TenguResidents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
@@ -11,7 +12,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TenguSettlementResidentsTest {
     @Test void visitorAreaIncludesReportedSlopeAndGateButNotMountainRoad() {
@@ -65,7 +68,7 @@ class TenguSettlementResidentsTest {
         var candidates = TenguSettlementResidents.plan(List.of(anchor("home", "tengu_house_a"), anchor("gate", "tengu_gate")));
         var house = candidates.stream().filter(c -> c.role() == TenguResidentData.Role.RESIDENT).findFirst().orElseThrow();
         var gate = candidates.stream().filter(c -> c.role() == TenguResidentData.Role.GUARD).findFirst().orElseThrow();
-        String prefix = cc.thonly.reverie_dreams.world.settlement.TenguResidents.SLOT_TAG;
+        String prefix = TenguResidents.SLOT_TAG;
         assertTrue(house.matchesTags(Set.of(prefix + house.id())));
         assertFalse(house.matchesTags(Set.of(prefix + gate.id())));
         assertTrue(gate.matchesTags(Set.of(gate.legacyTag())));

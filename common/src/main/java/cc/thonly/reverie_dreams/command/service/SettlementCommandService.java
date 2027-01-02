@@ -2,6 +2,8 @@ package cc.thonly.reverie_dreams.command.service;
 
 import cc.thonly.reverie_dreams.command.CommandService;
 import cc.thonly.reverie_dreams.util.command.PermissionPredicates;
+import cc.thonly.reverie_dreams.world.settlement.HumanEconomyCommands;
+import cc.thonly.reverie_dreams.world.settlement.HumanStreetCommands;
 import cc.thonly.reverie_dreams.world.settlement.SettlementLandmarkIntegration;
 import cc.thonly.reverie_dreams.world.settlement.SettlementNPCExchange;
 import cc.thonly.reverie_dreams.world.settlement.SettlementPilotData;
@@ -35,8 +37,8 @@ public final class SettlementCommandService implements CommandService {
     public LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("settlement")
                 .requires(PermissionPredicates.isGameMasters())
-                .then(cc.thonly.reverie_dreams.world.settlement.HumanEconomyCommands.build())
-                .then(cc.thonly.reverie_dreams.world.settlement.HumanStreetCommands.build())
+                .then(HumanEconomyCommands.build())
+                .then(HumanStreetCommands.build())
                 .then(Commands.literal("install")
                         .then(Commands.argument("landmark", IdentifierArgument.id())
                                 .then(Commands.argument("post", BlockPosArgument.blockPos())

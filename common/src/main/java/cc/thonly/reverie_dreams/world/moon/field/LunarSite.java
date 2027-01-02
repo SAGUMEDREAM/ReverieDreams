@@ -15,7 +15,12 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.world.moon.field.LunarSpread.*;
+import static cc.thonly.reverie_dreams.world.moon.field.LunarSpread.BASINS;
+import static cc.thonly.reverie_dreams.world.moon.field.LunarSpread.COMPLEXES;
+import static cc.thonly.reverie_dreams.world.moon.field.LunarSpread.REMNANTS;
+import static cc.thonly.reverie_dreams.world.moon.field.LunarSpread.SANCTUARIES;
+import static cc.thonly.reverie_dreams.world.moon.field.LunarSpread.STATIONS;
+import static cc.thonly.reverie_dreams.world.moon.field.LunarSpread.WAYPOINTS;
 
 /** Floor is the walkable foundation layer of the authored template, not the player's feet. */
 public enum LunarSite implements StringRepresentable {

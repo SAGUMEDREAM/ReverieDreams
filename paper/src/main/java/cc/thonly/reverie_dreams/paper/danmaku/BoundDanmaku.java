@@ -24,6 +24,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /** A single native stack, including its dye, upgrade history, trajectory, enchantments and custom name. */
 public final class BoundDanmaku implements Listener {
@@ -129,9 +130,9 @@ public final class BoundDanmaku implements Listener {
         var service = DanmakuModule.service();
         var ammo = read(host, service.rules());
         if (ammo == null || player.isDead() || player.getGameMode() == GameMode.SPECTATOR || WeaponMaintenance.disabled(host))
-            return new DanmakuService.FireResult(DanmakuService.FireStatus.INVALID_PROPERTIES, java.util.List.of(), 0);
+            return new DanmakuService.FireResult(DanmakuService.FireStatus.INVALID_PROPERTIES, List.of(), 0);
         if (player.hasCooldown(host))
-            return new DanmakuService.FireResult(DanmakuService.FireStatus.COOLDOWN, java.util.List.of(), player.getCooldown(host));
+            return new DanmakuService.FireResult(DanmakuService.FireStatus.COOLDOWN, List.of(), player.getCooldown(host));
         return service.fireBound(player, hand, host, ammo);
     }
 

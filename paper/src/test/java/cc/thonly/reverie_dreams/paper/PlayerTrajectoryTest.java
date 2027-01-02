@@ -12,8 +12,25 @@ import java.util.List;
 import java.util.Set;
 
 import static cc.thonly.reverie_dreams.paper.danmaku.DanmakuUpgrades.NONE;
-import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.BEAT_BURST;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.CORKSCREW_SHOT;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.IDS;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.LANE_SWEEP;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.LOB_SHOT;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.NEEDLE_PIERCE;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.PLUNGE_SHOT;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.PROXIMITY_SEED;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.RAMP_SHOT;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.RANGE_CONVERGENCE;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.RETURN_ARC;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.WALL_RICOCHET;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.WEAVE_SHOT;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.forChest;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.fromId;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlayerTrajectoryTest {
     private static final double EPS = 1e-6;

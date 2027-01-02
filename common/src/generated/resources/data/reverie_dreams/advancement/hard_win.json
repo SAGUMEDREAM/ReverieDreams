@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:first_win",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:hard_win"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.hard_win"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:diamond"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.hard_win"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

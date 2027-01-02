@@ -8,7 +8,6 @@ import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.Element;
 import snownee.jade.api.ui.JadeUI;
-import snownee.jade.impl.ui.TextElementImpl;
 
 import java.util.ArrayList;
 import java.util.List;

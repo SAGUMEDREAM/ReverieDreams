@@ -1,0 +1,201 @@
+{
+  "format": 1,
+  "converter": "tools/model-authoring/import-forest-youkai.py",
+  "models": [
+    {
+      "model": "heaven/cloud_crane",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/cloud_crane.geo.json": "484de2083ec9398720466b94aeab3d00ecc0175a334f699d915d03d45d890254",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/cloud_crane.animation.json": "d73778e1ee24b03414df5058996867a85d00a881dddf44c01b3fb7f4f029ad90",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/cloud_crane.png": "bdafdfff511da86eedea4c9b3279d6dd74806d40c3c48e441f3342aec63f23ad"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/cloud_crane.bbmodel",
+      "sha256": "9d61349c368824c2f0e060c708c6f7ddaec98d2d0079bec32291e393724f2334",
+      "bones": 8,
+      "cubes": 16,
+      "animations": 3
+    },
+    {
+      "model": "heaven/peach_hare",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/peach_hare.geo.json": "4847682373531196d63c98cd3ff218f0a8d57be9197e25379bc053a8f88ef4e0",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/peach_hare.animation.json": "11e93b7ebda3b6a6d3ddfcc14f644d5eef2a6e4311310cfecc1e70e02a5a34a3",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/peach_hare.png": "4943b394b835f61d978196756cd3d534d6ca79399fc8ed171393fd01ecca929e"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/peach_hare.bbmodel",
+      "sha256": "b38366d696a5695e58181c413f544e3a162dec191d341a509c15d36d1aa0c3b2",
+      "bones": 8,
+      "cubes": 11,
+      "animations": 3
+    },
+    {
+      "model": "heaven/cloud_sparrow",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/cloud_sparrow.geo.json": "9d02009cfb3035189af2ac31ca277a0f5d8709cc010dc65e0310f118aa8530e2",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/cloud_sparrow.animation.json": "d16b2ca5fe152223348921cacd15c2a613b925cfc478ef4ad32bb365d97d974b",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/cloud_sparrow.png": "df2342cd9a1f17a8ff1b681ae569a5725cf82c9ba139a2d1bcaf1a78266ce6b7"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/cloud_sparrow.bbmodel",
+      "sha256": "1c7c623fe785b2fda34707d2b3bfe6fb0f8be149c5f7bbbf941d58b90315d2b7",
+      "bones": 6,
+      "cubes": 9,
+      "animations": 3
+    },
+    {
+      "model": "heaven/mirror_koi",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/mirror_koi.geo.json": "839b64b7d7b2e42c13b20744e18b9b875a543aae1ffb85208eee4512db017e82",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/mirror_koi.animation.json": "16aa1d149aca62edffbe8f5f3e2dbaaceb0c576de8e1230afe0f2ba2ef7a5e84",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/mirror_koi.png": "f79af514b4f8a3319c56fb043f0999de9d6fcae477431d25e4aa9baf705ec143"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/mirror_koi.bbmodel",
+      "sha256": "229fc3d53e7ac614418dbe637459e25eb5c11833308d0be88edaf18fdcea53e7",
+      "bones": 4,
+      "cubes": 7,
+      "animations": 3
+    },
+    {
+      "model": "heaven/mirror_koi_1",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/mirror_koi.geo.json": "839b64b7d7b2e42c13b20744e18b9b875a543aae1ffb85208eee4512db017e82",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/mirror_koi.animation.json": "16aa1d149aca62edffbe8f5f3e2dbaaceb0c576de8e1230afe0f2ba2ef7a5e84",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/mirror_koi_1.png": "712f7f19d485e9ebb14aebeeaff8191c07d01ee2ab8c249055830baad1600635"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/mirror_koi_1.bbmodel",
+      "sha256": "a09c55d08b8cdb7f09dea47d9b5943bdf452ff5167c85dfc16ad982067d4a80f",
+      "bones": 4,
+      "cubes": 7,
+      "animations": 3
+    },
+    {
+      "model": "heaven/mirror_koi_2",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/mirror_koi.geo.json": "839b64b7d7b2e42c13b20744e18b9b875a543aae1ffb85208eee4512db017e82",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/mirror_koi.animation.json": "16aa1d149aca62edffbe8f5f3e2dbaaceb0c576de8e1230afe0f2ba2ef7a5e84",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/mirror_koi_2.png": "89b792c13284b849879230c8b3cefac96d04d6749e0816d8032e92ab139d2f07"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/mirror_koi_2.bbmodel",
+      "sha256": "abc88723e3872486a19cddeb56e9079bbda86ee08e39157289f86f6642f422cd",
+      "bones": 4,
+      "cubes": 7,
+      "animations": 3
+    },
+    {
+      "model": "heaven/scarlet_butterfly",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/scarlet_butterfly.geo.json": "73cc2bfdc3e26d8c185d8caa4c7050aba4d298c0059e6aa13997d538018ad56f",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/scarlet_butterfly.animation.json": "2456a21cbab04b29a5db3f4f31ad9ad489cd1ff1f73d49e2f4b1c9d41bcee04b",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/scarlet_butterfly.png": "316f523aae56153358393ce12f258bd196a4649688a23fdd5cd343445d13756a"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/scarlet_butterfly.bbmodel",
+      "sha256": "12dcd3897c99209e66aa92e505638247c1d7456cc0367b5b176603f8b35791d5",
+      "bones": 3,
+      "cubes": 6,
+      "animations": 3
+    },
+    {
+      "model": "heaven/cloud_swimmer",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/cloud_swimmer.geo.json": "232558f01b15f4b73437523042d42a41afc1432bb7f8d57e6270b1c4773f0ecb",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/cloud_swimmer.animation.json": "5d55bb03db5156b33c7ce517558dfe571565f148885a168854a43e1ebcfc2918",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/cloud_swimmer.png": "cbd286dd1f7f78bdcf4ce30447d9fffa07775f2eed6c327dfa248ef29995855e"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/cloud_swimmer.bbmodel",
+      "sha256": "57d3e019c9aec6c63fef0f05bffcc0a091dd2c238e8e05cfc220c55cc7a5d77d",
+      "bones": 4,
+      "cubes": 12,
+      "animations": 3
+    },
+    {
+      "model": "heaven/peach_stag",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/peach_stag.geo.json": "f65270e26c779895824c24e262719b1b7e5da99185c493d435a4e4e98f525d63",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/peach_stag.animation.json": "fd257c04898425e87a3e0dd939d96ab2c17ab1a862e32563a7e847efa6c52c8a",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/peach_stag.png": "b5a3bc6abf92734b1c171fcd4d11c41c203e0964a91c0e3fe00c2be0c6c0d430"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/peach_stag.bbmodel",
+      "sha256": "fa0487a89fb18c5d93dd50e52dbf11d4c87b60292f71e80bceb5a76aeeade1e4",
+      "bones": 6,
+      "cubes": 27,
+      "animations": 3
+    },
+    {
+      "model": "heaven/dragon_palace_envoy",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/dragon_palace_envoy.geo.json": "dac4948583ae54999ac5115bb40dde9037726ceb0619436bb1760309f74da3c7",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/dragon_palace_envoy.animation.json": "a8027eba2d1d729434781b8a75e5041630b9ac22e9ce1831ae83d891bffe2604",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/dragon_palace_envoy.png": "ddd78d862a9a5f3ca48adab2ac3de7f4375081f1f45f1668f13a943b3ecb22e2"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/dragon_palace_envoy.bbmodel",
+      "sha256": "a32d6f25a8480efd906d7cda6d07cfcd46d937ebae4e27770a74c0d7035330ad",
+      "bones": 8,
+      "cubes": 38,
+      "animations": 3
+    },
+    {
+      "model": "heaven/scarlet_cloud_fairy",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/scarlet_cloud_fairy.geo.json": "4a16909a74fca11d9aaa8db631e3dab6f1c0661629532d3218839d26b82df031",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/scarlet_cloud_fairy.animation.json": "1d55131e7ecad02bd70837a36ef18acb2a2185865f4115d3b130560701f7a66d",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/scarlet_cloud_fairy.png": "5064736b5d806573c09bf4a01f8956fabda4816bb56e5e00053d6567d2f2bef0"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/scarlet_cloud_fairy.bbmodel",
+      "sha256": "566378bb6e8b1417e4f0f7613b34af70243b343490abae33907c5733c6771047",
+      "bones": 8,
+      "cubes": 32,
+      "animations": 3
+    },
+    {
+      "model": "heaven/thunder_wisp",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/thunder_wisp.geo.json": "36d2332fbe2703cb2c0b823d50d570083c8e88d0a50d78f16aff16a9eb62f4db",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/thunder_wisp.animation.json": "7d27423f79a7e4192ab3a91bb3ca5387c47ab11747a446458bcf9f3fc643433c",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/thunder_wisp.png": "d964dab4c0fea1cfec46eac25e009fea06f9f8fca507d4a05e00fb641af05fd1"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/thunder_wisp.bbmodel",
+      "sha256": "905248e75393ddbba574a675b1b3d1316789c5b1bf0f7c27a2bd5978ca31fa6b",
+      "bones": 4,
+      "cubes": 9,
+      "animations": 3
+    },
+    {
+      "model": "heaven/floating_crag",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/floating_crag.geo.json": "56795c1a84c28156bdc31c5c195a0267557935fbb7f25daced127320b30b3430",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/floating_crag.animation.json": "cd831721e8e024f3548cc5bb58a6e598919b0f90ce5eb63de45dafb5e9b4c6f0",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/floating_crag.png": "8570163ec5d1deafb63fdc3f85cf1fcf412e13b5f325b8a3ee57f1417e6e5d50"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/floating_crag.bbmodel",
+      "sha256": "286493bfabd6acff6345f7320a34e712adcce67d3c66dba95f5bfea4cc4a673e",
+      "bones": 4,
+      "cubes": 10,
+      "animations": 3
+    },
+    {
+      "model": "heaven/temperament_spirit",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/temperament_spirit.geo.json": "50ffa14b4186218193757eca873d1daa57ffc76b33e90715d96952ea19e1d831",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/temperament_spirit.animation.json": "76e9e94395f93a311a3491793db8cbd762f1604c9b75874f2c2d34ff576d53d2",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/temperament_spirit.png": "24ebf60c6c09647fc8ec6637e762b975ac527675fce03ccd7ea16df3c08dd397"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/temperament_spirit.bbmodel",
+      "sha256": "c69da40751b3902ccc1a831d543a19bd572a5337ee6eb70b628932130c420544",
+      "bones": 2,
+      "cubes": 11,
+      "animations": 3
+    },
+    {
+      "model": "heaven/heaven_raiju",
+      "sources": {
+        "common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/heaven_raiju.geo.json": "380fa6d621925f41453338059b687792ad9a3fc3fbb6352a5263438eb2a20a40",
+        "common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/heaven_raiju.animation.json": "a2ab8d1e8016a308ca1fd38c4eeee4be8faf190bef3ef7b3fe7b2805232152c2",
+        "common/src/main/resources/assets/reverie_dreams/textures/entity/heaven/heaven_raiju.png": "b1920dba8fae92864a70176f8d95a830402103d1c614e583417c6ac3f8d0a61d"
+      },
+      "output": "polymer/src/main/resources/model/reverie_dreams/heaven/heaven_raiju.bbmodel",
+      "sha256": "107d6489969ea682c426750a7b790aecc5aa76726ae65046c323b30aa6bd681e",
+      "bones": 7,
+      "cubes": 29,
+      "animations": 3
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:first_win",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:three_wins"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.three_wins"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.three_wins"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

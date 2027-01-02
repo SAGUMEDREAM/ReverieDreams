@@ -1,6 +1,9 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
+import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.config.ConfigFiles;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
+import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader;
 import com.mojang.serialization.Lifecycle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -13,16 +16,27 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.chunk.*;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.PalettedContainer;
+import net.minecraft.world.level.chunk.PalettedContainerFactory;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.ticks.ProtoChunkTicks;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.Climate;
@@ -35,7 +49,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.concurrent.atomic.AtomicInteger;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoBorderGenerationTest {
     @BeforeAll static void bootstrap() throws Exception { GensokyoOreGenerationTest.bootstrap(); }
@@ -48,23 +67,23 @@ class GensokyoBorderGenerationTest {
     @Test void reopeningExistingWorldBindsSavedSettingsBeforeRegeneratingColumns() throws Exception {
         var map = GensokyoOreGenerationTest.map(1050, 0, Map.of());
         var id = GensokyoChunkGenerator.DEFAULT_MAP;
-        var configField = cc.thonly.reverie_dreams.ReverieDreams.class.getDeclaredField("configFiles");
+        var configField = ReverieDreams.class.getDeclaredField("configFiles");
         configField.setAccessible(true);
         var oldConfig = configField.get(null);
-        var cacheField = cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader.class.getDeclaredField("CACHE");
+        var cacheField = GensokyoMapLoader.class.getDeclaredField("CACHE");
         cacheField.setAccessible(true);
         @SuppressWarnings("unchecked")
         var cache = (Map<Identifier,GensokyoMapData>) cacheField.get(null);
         var oldMap = cache.put(id, map);
         Path dir = Files.createTempDirectory("farlands-reopen");
         try {
-            var files = new cc.thonly.reverie_dreams.config.ConfigFiles(dir);
+            var files = new ConfigFiles(dir);
             var active = files.deserialize();
             files.serialize(active);
             configField.set(null, files);
             // The generator already exists when the player changes the UI settings.
             var generator = new GensokyoChunkGenerator(new FixedBiomeSource(GensokyoOreGenerationTest.plains), id);
-            files.editFarLands(new cc.thonly.reverie_dreams.config.ConfigFiles.FarLands(true, 203));
+            files.editFarLands(new ConfigFiles.FarLands(true, 203));
             files.serialize(active);
             assertFalse(active.enableGensokyoFarLands);
             generator.createState(null, randomState(), 42L);
@@ -77,7 +96,7 @@ class GensokyoBorderGenerationTest {
             }
             assertTrue(changed > 0);
             int top = generator.getBaseHeight(203, 32, Heightmap.Types.WORLD_SURFACE_WG, accessor, null);
-            files.editFarLands(new cc.thonly.reverie_dreams.config.ConfigFiles.FarLands(false, 203));
+            files.editFarLands(new ConfigFiles.FarLands(false, 203));
             files.serialize(active);
             assertEquals(top, generator.getBaseHeight(203, 32, Heightmap.Types.WORLD_SURFACE_WG, accessor, null));
             // Reopening the same world picks up the saved change without restarting the game.
@@ -97,7 +116,7 @@ class GensokyoBorderGenerationTest {
         var map = GensokyoOreGenerationTest.map(1050, 0, Map.of());
         var generator = generator(map);
         // createState deliberately resolves the source map before seed-specific lot rotation.
-        var cacheField = cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader.class.getDeclaredField("CACHE");
+        var cacheField = GensokyoMapLoader.class.getDeclaredField("CACHE");
         cacheField.setAccessible(true);
         @SuppressWarnings("unchecked")
         var cache = (Map<Identifier,GensokyoMapData>) cacheField.get(null);

@@ -25,11 +25,12 @@ public class NightClarityFogMixin {
         if (camera.fogType != FogType.NONE || camera.entityRenderState.doesMobEffectBlockSky
                 || !client.level.getBiome(camera.blockPos).is(BambooForestBootstrap.BIOME)) return;
 
-        // Fade back to the biome's fog over the last two seconds. Keep the render distance cap.
+        // Remove the bamboo fog up to the normal render-distance fog, rather than
+        // replacing it with another short-range fog. Fade back over the last two seconds.
         float strength = effect.isInfiniteDuration() ? 1F : Math.clamp(effect.getDuration() / 40F, 0F, 1F);
         var fog = camera.fogData;
-        fog.environmentalStart += strength * Math.max(0F, 24F - fog.environmentalStart);
-        fog.environmentalEnd += strength * Math.max(0F, 96F - fog.environmentalEnd);
-        fog.skyEnd += strength * Math.max(0F, 128F - fog.skyEnd);
+        fog.environmentalStart += strength * Math.max(0F, fog.renderDistanceStart - fog.environmentalStart);
+        fog.environmentalEnd += strength * Math.max(0F, fog.renderDistanceEnd - fog.environmentalEnd);
+        fog.skyEnd += strength * Math.max(0F, fog.renderDistanceEnd - fog.skyEnd);
     }
 }

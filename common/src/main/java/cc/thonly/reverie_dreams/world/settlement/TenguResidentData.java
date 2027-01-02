@@ -12,6 +12,7 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -65,8 +66,8 @@ public final class TenguResidentData extends SavedData {
 
     public static final Codec<TenguResidentData> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.intRange(1, 1).optionalFieldOf("version", 1).forGetter(s -> 1),
-            Resident.CODEC.listOf().optionalFieldOf("residents", java.util.List.of())
-                    .forGetter(s -> java.util.List.copyOf(s.residents.values()))
+            Resident.CODEC.listOf().optionalFieldOf("residents", List.of())
+                    .forGetter(s -> List.copyOf(s.residents.values()))
     ).apply(i, (version, residents) -> new TenguResidentData(residents)));
     public static final SavedDataType<TenguResidentData> TYPE = new SavedDataType<>(
             Identifier.parse("reverie_dreams:tengu_residents"), TenguResidentData::new, CODEC, DataFixTypes.LEVEL);
@@ -74,7 +75,7 @@ public final class TenguResidentData extends SavedData {
     private final Map<Identifier, Resident> residents = new LinkedHashMap<>();
 
     public TenguResidentData() {}
-    private TenguResidentData(java.util.List<Resident> residents) {
+    private TenguResidentData(List<Resident> residents) {
         for (var resident : residents) {
             if (this.residents.size() >= MAX_POPULATION || this.residents.containsKey(resident.slot.id())
                     || this.residents.values().stream().anyMatch(r -> r.entity.equals(resident.entity))) {

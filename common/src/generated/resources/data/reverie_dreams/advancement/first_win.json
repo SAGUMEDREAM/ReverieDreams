@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:spell_rules",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:first_win"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.first_win"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:golden_sword"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.first_win"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

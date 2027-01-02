@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:spell_rules",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:unarmored"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.unarmored"
+        }
+      ],
+      "text": ""
+    },
+    "hidden": true,
+    "icon": {
+      "id": "minecraft:leather_chestplate"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.unarmored"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

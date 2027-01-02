@@ -17,7 +17,8 @@ import org.junit.jupiter.api.Test;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LivingStorageBlockEntityTest {
     @BeforeAll static void bootstrap() {

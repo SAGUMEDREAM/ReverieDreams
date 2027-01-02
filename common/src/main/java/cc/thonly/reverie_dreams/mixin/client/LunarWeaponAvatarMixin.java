@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.mixin.client;
 
+import cc.thonly.reverie_dreams.client.CombatEffects;
 import cc.thonly.reverie_dreams.client.scope.LunarWeaponPoseClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -18,8 +20,8 @@ public abstract class LunarWeaponAvatarMixin {
             at = @At("TAIL"))
     private void reverieDreams$holdGun(Avatar avatar, AvatarRenderState state, float partialTick, CallbackInfo ci) {
         // Use vanilla's translucent body pass, leaving remote players and real invisibility alone.
-        if (avatar == net.minecraft.client.Minecraft.getInstance().player && !state.isInvisible
-                && cc.thonly.reverie_dreams.client.CombatEffects.fadePlayer()) {
+        if (avatar == Minecraft.getInstance().player && !state.isInvisible
+                && CombatEffects.fadePlayer()) {
             state.isInvisible = true;
             state.isInvisibleToPlayer = false;
         }

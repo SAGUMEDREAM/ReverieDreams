@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.block.entity.GensokyoAltarBlockEntity;
 import cc.thonly.reverie_dreams.block.entity.KitchenwareBlockEntity;
 import cc.thonly.reverie_dreams.block.entity.StrengthenTableBlockEntity;
 import cc.thonly.reverie_dreams.block.props.GensokyoAltarBlock;
+import cc.thonly.reverie_dreams.compat.jei.JeiRecipeTypes;
 import cc.thonly.reverie_dreams.gui.block.GensokyoAltarGui;
 import cc.thonly.reverie_dreams.gui.block.KitchenBlockGui;
 import cc.thonly.reverie_dreams.gui.block.StrengthTableGui;
@@ -25,6 +26,8 @@ import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.gui.SimpleGui;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -32,13 +35,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -65,7 +70,7 @@ public final class WorkstationUiClientGameTest implements FabricClientGameTest {
             });
             context.waitFor(client -> reload.isDone() && client.getOverlay() == null, 1200);
             reload.join();
-            require(context.computeOnClient(client -> net.minecraft.client.resources.language.I18n.exists("gui.reverie_dreams.kitchen.start")),
+            require(context.computeOnClient(client -> I18n.exists("gui.reverie_dreams.kitchen.start")),
                     "Generated Chinese translations are loaded");
             if (!Boolean.getBoolean("reverie.workstation.strengthOnly")) {
                 this.testKitchen(context, world);
@@ -244,16 +249,16 @@ public final class WorkstationUiClientGameTest implements FabricClientGameTest {
                     .filter(r -> r.getOffItem().getItem() == Items.SHEARS).findFirst().orElseThrow()
                     .getMainItem().build().get(RDDataComponentTypes.BOUND_DANMAKU.value()).create();
             ammo.setDamageValue(ammo.getMaxDamage());
-            var lines = ammo.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(client.level), client.player,
-                    net.minecraft.world.item.TooltipFlag.NORMAL);
+            var lines = ammo.getTooltipLines(Item.TooltipContext.of(client.level), client.player,
+                    TooltipFlag.NORMAL);
             require(lines.stream().anyMatch(line -> line.getString().contains("弹幕耗尽"))
                     && lines.stream().anyMatch(line -> line.getString().contains("15%")), "Localized exhausted ammo tooltip");
         });
     }
 
     // Optional test-only JEI entrypoint. The regular workstation suite does not require JEI.
-    public static final class JeiProbe implements mezz.jei.api.IModPlugin {
-        private static volatile mezz.jei.api.runtime.IJeiRuntime runtime;
+    public static final class JeiProbe implements IModPlugin {
+        private static volatile IJeiRuntime runtime;
 
         @Override
         public Identifier getPluginUid() {
@@ -261,7 +266,7 @@ public final class WorkstationUiClientGameTest implements FabricClientGameTest {
         }
 
         @Override
-        public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime available) {
+        public void onRuntimeAvailable(IJeiRuntime available) {
             runtime = available;
         }
 
@@ -274,7 +279,7 @@ public final class WorkstationUiClientGameTest implements FabricClientGameTest {
             context.waitFor(client -> runtime != null, 600);
             context.runOnClient(client -> {
                 var manager = runtime.getRecipeManager();
-                var type = cc.thonly.reverie_dreams.compat.jei.JeiRecipeTypes.STRENGTH_TABLE;
+                var type = JeiRecipeTypes.STRENGTH_TABLE;
                 var rows = manager.createRecipeLookup(type).get().toList();
                 var detach = rows.stream().filter(row -> row.getOffItem().getItem() == Items.SHEARS).findFirst().orElseThrow();
                 var clear = rows.stream().filter(row -> row.getOffItem().getItem() == Items.MILK_BUCKET).findFirst().orElseThrow();

@@ -9,18 +9,20 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UseItemTriggerTest {
     @Test
     void serializedItemConditionRejectsDiamondSwordAndSurvivesRoundTrip() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        for (var item : new net.minecraft.world.item.Item[]{Items.APPLE, Items.DIAMOND_SWORD}) {
+        for (var item : new Item[]{Items.APPLE, Items.DIAMOND_SWORD}) {
             if (!item.builtInRegistryHolder().areComponentsBound()) {
                 item.builtInRegistryHolder().bindComponents(DataComponentMap.builder()
                         .set(DataComponents.MAX_STACK_SIZE, item == Items.APPLE ? 64 : 1).build());

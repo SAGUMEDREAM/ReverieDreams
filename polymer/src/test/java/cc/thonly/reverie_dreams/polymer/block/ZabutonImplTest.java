@@ -23,7 +23,8 @@ import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ZabutonImplTest {
     private static final Map<DyeColor, ZabutonBlock> CUSHIONS = new EnumMap<>(DyeColor.class);

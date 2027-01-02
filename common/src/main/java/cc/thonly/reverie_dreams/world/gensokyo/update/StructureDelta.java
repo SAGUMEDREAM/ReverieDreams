@@ -1,8 +1,13 @@
 package cc.thonly.reverie_dreams.world.gensokyo.update;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.*;
-import net.minecraft.nbt.*;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
@@ -20,7 +25,14 @@ import net.minecraft.world.phys.AABB;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Write-ahead, compressed changes for one chunk. Containers are never replaced across block types.
@@ -151,7 +163,7 @@ public final class StructureDelta {
             return false;
         String n = id.getPath();
         return Set.of("stone", "dirt", "grass_block", "gravel", "sand", "water", "snow", "snow_block", "andesite", "granite", "diorite", "tuff", "clay", "coarse_dirt", "podzol", "rooted_dirt", "short_grass", "tall_grass", "fern", "large_fern", "vine", "moss_block").contains(n)
-                || state.is(net.minecraft.tags.BlockTags.LOGS) || state.is(net.minecraft.tags.BlockTags.LEAVES) || state.is(net.minecraft.tags.BlockTags.FLOWERS) || state.is(net.minecraft.tags.BlockTags.REPLACEABLE);
+                || state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.is(BlockTags.FLOWERS) || state.is(BlockTags.REPLACEABLE);
     }
 
     public void apply(ServerLevel level, int index, boolean rollback) {

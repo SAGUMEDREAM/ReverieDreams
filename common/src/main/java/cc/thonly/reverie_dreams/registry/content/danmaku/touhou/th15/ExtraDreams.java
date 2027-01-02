@@ -7,8 +7,11 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.*;
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.BUTTERFLY;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.ORB;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.RICE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.SCALE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.speed;
 import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.extraCard;
 
 /** Doremy's Extra midboss, st07mbs.ecl MBossCard1–3. */

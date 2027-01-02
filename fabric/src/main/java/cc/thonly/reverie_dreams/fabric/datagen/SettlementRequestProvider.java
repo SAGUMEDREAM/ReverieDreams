@@ -13,6 +13,7 @@ import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
@@ -79,7 +80,7 @@ public final class SettlementRequestProvider extends AbstractCodecProvider<Resid
                 List.of(stack(RDItems.COPPER_COIN.asItem(), coins)), List.of(stack(item, count)));
     }
 
-    private ResidentQuest.Count checkIn(net.minecraft.resources.Identifier post) {
+    private ResidentQuest.Count checkIn(Identifier post) {
         return new ResidentQuest.Count(post, ResidentQuest.Event.DIALOGUE, post, false, 1);
     }
 

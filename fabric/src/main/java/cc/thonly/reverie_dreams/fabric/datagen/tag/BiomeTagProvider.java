@@ -1,7 +1,5 @@
 package cc.thonly.reverie_dreams.fabric.datagen.tag;
 
-import cc.thonly.reverie_dreams.world.netherworld.NetherworldBiomes;
-import cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain;
 
 import cc.thonly.reverie_dreams.api.registry.tag.ConventionalBiomeTags;
 import cc.thonly.reverie_dreams.entity.aquatic.AquaticSpecies;

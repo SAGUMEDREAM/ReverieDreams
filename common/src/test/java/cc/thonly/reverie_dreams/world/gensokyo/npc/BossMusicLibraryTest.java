@@ -3,7 +3,11 @@ package cc.thonly.reverie_dreams.world.gensokyo.npc;
 import cc.thonly.reverie_dreams.server.nota.model.Song;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -18,12 +22,12 @@ class BossMusicLibraryTest {
         var allField = BossThemes.class.getDeclaredField("ALL");
         allField.setAccessible(true);
         @SuppressWarnings("unchecked")
-        var all = (java.util.Map<String, BossThemes.Theme>) allField.get(null);
+        var all = (Map<String, BossThemes.Theme>) allField.get(null);
         assertEquals(98, all.size(), "duel count");
 
         int bundledHits = 0;
-        List<String> broken = new java.util.ArrayList<>();
-        java.util.Set<String> servedKeys = new java.util.HashSet<>();
+        List<String> broken = new ArrayList<>();
+        Set<String> servedKeys = new HashSet<>();
         for (BossThemes.Theme theme : all.values()) {
             Song song = null;
             try {
@@ -52,7 +56,7 @@ class BossMusicLibraryTest {
         var keyField = BossThemes.class.getDeclaredField("ALL");
         keyField.setAccessible(true);
         @SuppressWarnings("unchecked")
-        var all = (java.util.Map<String, BossThemes.Theme>) keyField.get(null);
+        var all = (Map<String, BossThemes.Theme>) keyField.get(null);
         // ALL is keyed by duel id; th07_18 belongs to the Yakumo duel.
         BossThemes.Theme first = all.get("yakumo_yukai");
         assertNotNull(first, "roster must contain the Yakumo duel");

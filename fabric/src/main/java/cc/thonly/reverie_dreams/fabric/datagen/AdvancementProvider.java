@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.advancement.AdvancementIcons;
 import cc.thonly.reverie_dreams.advancement.SimpleTrigger;
+import cc.thonly.reverie_dreams.advancement.JourneyGoal;
 import cc.thonly.reverie_dreams.advancement.UseItemTrigger;
 import cc.thonly.reverie_dreams.registry.content.FumoTypes;
 import cc.thonly.reverie_dreams.registry.content.advancement.RDBuiltInAdvancements;
@@ -25,6 +26,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricAdvancementProvider;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
+import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.DisplayInfo;
@@ -36,15 +38,18 @@ import net.minecraft.advancements.criterion.KilledTrigger;
 import net.minecraft.advancements.criterion.LocationPredicate;
 import net.minecraft.advancements.criterion.PlayerPredicate;
 import net.minecraft.advancements.criterion.PlayerTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -64,7 +69,11 @@ public class AdvancementProvider extends FabricAdvancementProvider {
 
     // Only ordered actions require the parent. Exploration and collections can start early.
     private static Criterion<SimpleTrigger.Condition> after(AdvancementHolder parent, Identifier event) {
-        var player = PlayerPredicate.Builder.player().checkAdvancementDone(parent.id(), true).build();
+        return after(parent.id(), event);
+    }
+
+    static Criterion<SimpleTrigger.Condition> after(Identifier parent, Identifier event) {
+        var player = PlayerPredicate.Builder.player().checkAdvancementDone(parent, true).build();
         var predicate = EntityPredicate.wrap(EntityPredicate.Builder.entity().subPredicate(player).build());
         return RDCriteriaTriggers.SIMPLE_TRIGGER.value().createCriterion(
                 new SimpleTrigger.Condition(event, Optional.of(predicate)));
@@ -159,7 +168,7 @@ public class AdvancementProvider extends FabricAdvancementProvider {
         );
 
         AdvancementHolder woodWithSpiritualPower = registerAdvancement(context, RDBuiltInAdvancements.WOOD_WITH_SPIRITUAL_POWER, Advancement.Builder.advancement()
-                .parent(rehabilitationExpert)
+                .parent(root)
                 .requirements(AdvancementRequirements.Strategy.OR)
                 .display(makeDisplayInfo(RDWoodBlocks.SPIRITUAL_BUNDLE.log(), RDBuiltInAdvancements.WOOD_WITH_SPIRITUAL_POWER, AdvancementType.TASK))
                 .addCriterion("get_spiritual_wood", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(itemLookup, RDWoodBlocks.SPIRITUAL_BUNDLE.log(), RDWoodBlocks.SPIRITUAL_BUNDLE.strippedLog(), RDWoodBlocks.BLESSED_SPIRITUAL_LOG)))
@@ -180,7 +189,7 @@ public class AdvancementProvider extends FabricAdvancementProvider {
                 WingAccessory.FLANDRE, AdvancementType.CHALLENGE, AdvancementRequirements.Strategy.AND, WingAccessory.ALL);
 
         AdvancementHolder laylaPrismriver = registerAdvancement(context, RDBuiltInAdvancements.LAYLA_PRISMRIVER, Advancement.Builder.advancement()
-                .parent(craftingInGensokyoAltar)
+                .parent(root)
                 .requirements(AdvancementRequirements.Strategy.OR)
                 .display(makeDisplayInfo(RDItems.TRUMPET, RDBuiltInAdvancements.LAYLA_PRISMRIVER, AdvancementType.TASK))
                 .addCriterion("get_musical_instruments", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(itemLookup, RDItemTags.MUSICAL_INSTRUMENTS)))
@@ -194,14 +203,14 @@ public class AdvancementProvider extends FabricAdvancementProvider {
         );
 
         AdvancementHolder takePhoto = registerAdvancement(context, RDBuiltInAdvancements.TAKING_PHOTO, Advancement.Builder.advancement()
-                .parent(craftingInGensokyoAltar)
+                .parent(root)
                 .requirements(AdvancementRequirements.Strategy.OR)
                 .display(makeDisplayInfo(RDItems.TENGU_CAMERA, RDBuiltInAdvancements.TAKING_PHOTO, AdvancementType.TASK))
-                .addCriterion("take_photo", UseItemTrigger.TriggerInstance.usedItem(itemLookup, RDItems.TENGU_CAMERA))
+                .addCriterion("take_photo", SimpleTrigger.of(RDBuiltInAdvancements.TAKING_PHOTO.identifier()))
         );
 
         AdvancementHolder makeFriend = registerAdvancement(context, RDBuiltInAdvancements.MAKE_FRIEND, Advancement.Builder.advancement()
-                .parent(craftingInGensokyoAltar)
+                .parent(JourneyGoal.HELLO.key.identifier())
                 .requirements(AdvancementRequirements.Strategy.OR)
                 .display(makeDisplayInfo(RDItems.ROLE_ICON, RDBuiltInAdvancements.MAKE_FRIEND, AdvancementType.TASK))
                 .addCriterion("make_friend", SimpleTriggerFactory.create(SimpleTriggerKeys.MAKING_FRIEND).createCriterion())
@@ -257,7 +266,7 @@ public class AdvancementProvider extends FabricAdvancementProvider {
         );
 
         AdvancementHolder fineWine = registerAdvancement(context, RDBuiltInAdvancements.FINE_WINE, Advancement.Builder.advancement()
-                .parent(touhouMystiasIzakaya)
+                .parent(RDBuiltInAdvancements.YOUKAI_SECRET_BREW.identifier())
                 .requirements(AdvancementRequirements.Strategy.OR)
                 .display(makeDisplayInfo(RDBeverageItems.BEER, RDBuiltInAdvancements.FINE_WINE, AdvancementType.TASK))
                 .addCriterion("having_drink", SimpleTriggerFactory.create(SimpleTriggerKeys.HAVING_DRINK).createCriterion())
@@ -288,7 +297,7 @@ public class AdvancementProvider extends FabricAdvancementProvider {
                 .parent(welcomeToTheMoonTour)
                 .requirements(AdvancementRequirements.Strategy.AND)
                 .display(makeDisplayInfo(Items.CHEST, RDBuiltInAdvancements.TREASURES_BENEATH_THE_MOON, AdvancementType.TASK))
-                .addCriterion("open_chest_on_moon", SimpleTriggerFactory.create(SimpleTriggerKeys.openChestOn(RDBuiltinLevels.getMoon())).createCriterion())
+                .addCriterion("open_chest_on_moon", SimpleTrigger.of(RDBuiltInAdvancements.TREASURES_BENEATH_THE_MOON.identifier()))
         );
 
         AdvancementHolder waiter = registerAdvancement(context, RDBuiltInAdvancements.WAITER, Advancement.Builder.advancement()
@@ -305,7 +314,22 @@ public class AdvancementProvider extends FabricAdvancementProvider {
                 .addCriterion("brewing_wine", SimpleTriggerFactory.create(SimpleTriggerKeys.YOUKAI_SECRET_BREW).createCriterion())
         );
 
-        this.generateHidedAdvancement(provider, context, root);
+        this.generateHidedAdvancement(provider, context, shinyCoins);
+        JourneyAdvancements.generate(context);
+        restaurantRecipe(context, RDBlocks.MENU_BOOK, Items.BOOK);
+        restaurantRecipe(context, RDBlocks.MYSTIA_BELL, Items.BELL);
+    }
+
+    // The restaurant recipes already exist in the built-in data pack.
+    private static void restaurantRecipe(Consumer<AdvancementHolder> context, ItemLike result, Item material) {
+        ResourceKey<Recipe<?>> recipe = ResourceKey.create(Registries.RECIPE, result.asItem().builtInRegistryHolder().key().identifier());
+        context.accept(Advancement.Builder.recipeAdvancement()
+                .parent(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT)
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipe))
+                .addCriterion("has_material", InventoryChangeTrigger.TriggerInstance.hasItems(material))
+                .requirements(AdvancementRequirements.Strategy.OR)
+                .rewards(AdvancementRewards.Builder.recipe(recipe))
+                .build(recipe.identifier().withPrefix("recipes/misc/")));
     }
 
     private static AdvancementHolder registerWingCollection(Consumer<AdvancementHolder> context, AdvancementHolder parent,
@@ -349,7 +373,9 @@ public class AdvancementProvider extends FabricAdvancementProvider {
                 type,
                 !isRoot,
                 !isRoot,
-                false
+                key.equals(RDBuiltInAdvancements.DARK_CUISINE)
+                        || key.equals(RDBuiltInAdvancements.SERVING_DISHES_BY_THROWING)
+                        || key.equals(RDBuiltInAdvancements.A_CELESTIAL_BEING_DESCENDED_TO_EARTH)
         );
     }
 

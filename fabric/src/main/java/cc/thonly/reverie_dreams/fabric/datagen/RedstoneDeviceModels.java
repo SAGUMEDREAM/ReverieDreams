@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
+import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel;
 import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Element;
 import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Face;
@@ -8,7 +9,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import static cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.coordinates;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /** Integer UV geometry: one texel per model unit, timber cabinets and copper/iron mechanisms. */
 final class RedstoneDeviceModels {
@@ -26,7 +32,7 @@ final class RedstoneDeviceModels {
         textures.put("dark", Identifier.withDefaultNamespace("block/polished_blackstone"));
         textures.put("dial", Identifier.withDefaultNamespace("block/quartz_block_side"));
         textures.put("indicator", Identifier.withDefaultNamespace(powered ? "block/redstone_block" : "block/red_nether_bricks"));
-        if (name != null) textures.put("rail", cc.thonly.reverie_dreams.ReverieDreams.id("block/" + name + (powered ? "_on" : "")));
+        if (name != null) textures.put("rail", ReverieDreams.id("block/" + name + (powered ? "_on" : "")));
         return textures;
     }
     private static void box(List<Element> out, String texture, double x, double y, double z, double xx, double yy, double zz) {

@@ -4,8 +4,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
@@ -45,8 +47,8 @@ public final class HumanDoorPassage {
         BlockPos node;
         if (shape.isEmpty()) {
             var support = level.getBlockState(feet.below());
-            if (support.getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock
-                    && support.getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN)) return null;
+            if (support.getBlock() instanceof TrapDoorBlock
+                    && support.getValue(TrapDoorBlock.OPEN)) return null;
             var floor = support.getCollisionShape(level, feet.below());
             if (floor.isEmpty() || floor.max(Direction.Axis.Y) > 1) return null;
             surface = supportSurface(level, feet.below());
@@ -86,6 +88,6 @@ public final class HumanDoorPassage {
             double surface = supportSurface(level, node);
             if (Double.isFinite(surface)) return surface;
         }
-        return net.minecraft.world.level.pathfinder.WalkNodeEvaluator.getFloorLevel(level, node);
+        return WalkNodeEvaluator.getFloorLevel(level, node);
     }
 }

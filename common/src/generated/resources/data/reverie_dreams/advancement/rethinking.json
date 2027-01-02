@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:muenzuka",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:rethinking"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.rethinking"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:poppy"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.rethinking"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

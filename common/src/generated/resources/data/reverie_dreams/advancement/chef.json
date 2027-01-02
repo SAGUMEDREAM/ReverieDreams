@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:banquet",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:chef"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.chef"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:cake"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.chef"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

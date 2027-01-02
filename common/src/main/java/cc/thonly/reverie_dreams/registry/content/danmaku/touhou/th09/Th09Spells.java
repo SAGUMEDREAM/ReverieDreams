@@ -8,6 +8,7 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
 import cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.DanmakuMotion;
+import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
@@ -17,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
  * TH09 (Phantasmagoria of Flower View) versus-game spell cards. PoFV has no boss ECL: the two
@@ -56,7 +58,7 @@ public final class Th09Spells {
     private Th09Spells() {}
 
     private static TouhouSpell spell(int player, int slot, String owner, String name,
-                                     java.util.function.Supplier<DanmakuPattern> pattern) {
+                                     Supplier<DanmakuPattern> pattern) {
         String path = String.format(Locale.ROOT, "touhou/th09/pl%02d_%03d_%s", player, slot, slot == 1 ? "normal" : "hard");
         return TouhouSpell.implemented(path, name, FRAMES, pattern)
                 .withCharacter(owner.startsWith("item.") ? owner : "entity.reverie_dreams." + owner);
@@ -232,7 +234,7 @@ public final class Th09Spells {
     private static DanmakuPattern lunaMegalopolis() {
         var emitters = new ArrayList<DanmakuEmitter>();
         var glimmer = shot(STAR, 0.2f, YELLOW, 150,
-                MotionSegment.split(ticks(16), new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+                MotionSegment.split(ticks(16), new MotionPayload(
                         STAR, ICE, 0.8f, 0.14f, 2, 30f, 100)));
         emitters.add(fire(EmitShape.ring(24, 0f, true), glimmer, 60));
         emitters.add(fire(EmitShape.ring(24, 0f, true), glimmer, 140));

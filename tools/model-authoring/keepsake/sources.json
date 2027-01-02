@@ -1,0 +1,264 @@
+{
+  "models": [
+    {
+      "source": "bound_keystone.bbmodel",
+      "model": "keepsake_models/bound_keystone.geo.json",
+      "texture": "textures/entity/keepsake/bound_keystone.png",
+      "sha256": {
+        "source": "e04bc14cba8f4d76b886252591e892d2ba2da89ca688b2bc007e79fbe027e11a",
+        "model": "5661e09f02b4149eff83f846a8d22fed8508163fe07e65a15e6df94979e33030",
+        "texture": "aae6ec68fd3d1afae425a28f6fbb8f5e3b5af2b3620a41619cc5609bdf7d32b9"
+      }
+    },
+    {
+      "source": "doll_spindle.bbmodel",
+      "model": "keepsake_models/doll_spindle.geo.json",
+      "texture": "textures/entity/keepsake/doll_spindle.png",
+      "sha256": {
+        "source": "e1bca2bce3fe91f44df582f3c2db0d91be051573c4e80cce33280cbbffefa8f5",
+        "model": "8986686d945c74eed62c1a4988891fce165cbba5120d681eeff54a12d55fdf4b",
+        "texture": "e8726f787f88df6d6acba59323cdc735c52da31c31c4264d73f4995bc0c85c59"
+      }
+    },
+    {
+      "source": "dowsing_pendant.bbmodel",
+      "model": "keepsake_models/dowsing_pendant.geo.json",
+      "texture": "textures/entity/keepsake/dowsing_pendant.png",
+      "sha256": {
+        "source": "3f3894db56f1d3cb5dd222d58245fafa5b5d87b8e0d12883028eb08441ff0b32",
+        "model": "6736f9f5d8bbf212bebced550f01a47b7d8c66f2c8cd751878d77abd583b3c4c",
+        "texture": "b4de2ad5e43783f01ab5f4ea677c30c40ba80abf3e06a63af9440ccb3b4bcd59"
+      }
+    },
+    {
+      "source": "dream_cushion.bbmodel",
+      "model": "keepsake_models/dream_cushion.geo.json",
+      "texture": "textures/entity/keepsake/dream_cushion.png",
+      "sha256": {
+        "source": "417a56e68d434697b60dfd9683e9c0d0d8739d7b06c30200d328ad0f12568bd8",
+        "model": "5d6abee86e37068bb6c8b63b6299b7b689269512605fb6b5c242dbcc6204f827",
+        "texture": "14582ca86b37e5c392cb4b9c389880991682873a78838b4e1473e049aae261ba"
+      }
+    },
+    {
+      "source": "ferry_coins.bbmodel",
+      "model": "keepsake_models/ferry_coins.geo.json",
+      "texture": "textures/entity/keepsake/ferry_coins.png",
+      "sha256": {
+        "source": "c912e6fcf58334a66664d9826bf97fe46ab5b23c21aa58e61bbd308e22565a5e",
+        "model": "412ce11b67c79f70f91ca8ac1bd9d01c46dab8ec151f3e8d480a635244745146",
+        "texture": "6010c40d67d3542e1a1f17ea7eedcb545b0e151c2e973a47d9c2c3fcfc85ff25"
+      }
+    },
+    {
+      "source": "field_notes.bbmodel",
+      "model": "keepsake_models/field_notes.geo.json",
+      "texture": "textures/entity/keepsake/field_notes.png",
+      "sha256": {
+        "source": "b583a9a8a1f699aa7b41a42d77bc4ef95e1b609f39ba66426bb60382387104e7",
+        "model": "3cb3f3feaf2ed1e1ae3e2aaa8d056921f31a1e23c5c2be7a42420b2678a0702d",
+        "texture": "2f139926830f7c476978d99ea841d9ba4c607c5908f6854f0acf5a2f04b3ecc4"
+      }
+    },
+    {
+      "source": "firefly_locket.bbmodel",
+      "model": "keepsake_models/firefly_locket.geo.json",
+      "texture": "textures/entity/keepsake/firefly_locket.png",
+      "sha256": {
+        "source": "7d06b811051d5d2be4fc513e83d6d7494eebb2ef79eed3c727c094fb6b3e1d39",
+        "model": "94eb9543f7a756b1db86c99c44c6d9c0480993e329b88c5b421f45c85b0f6ae0",
+        "texture": "235e24db352eea0b0679823457de98e3aaf54dc8d07276c48f950933443a8998"
+      }
+    },
+    {
+      "source": "frog_pin.bbmodel",
+      "model": "keepsake_models/frog_pin.geo.json",
+      "texture": "textures/entity/keepsake/frog_pin.png",
+      "sha256": {
+        "source": "2081c3cc8a264f763948e03f33c80e200005d529b94c9a21bdc93cd0203a1b0e",
+        "model": "069729215434e3711d8eb3e04f398acdfb1733131907355150a0847c304a12dd",
+        "texture": "1516f8cfaf996b415489140d8cba8a3e445da9e1ddf44114f90f5f35a6ba993b"
+      }
+    },
+    {
+      "source": "gap_brooch.bbmodel",
+      "model": "keepsake_models/gap_brooch.geo.json",
+      "texture": "textures/entity/keepsake/gap_brooch.png",
+      "sha256": {
+        "source": "ef01ec9493f91502d7784becc40d2dc869828d41ffdf48ab0efb8a7bd52ee03a",
+        "model": "654593d3e37a06144a6205c10bd792ccd339fc7dfd6bbb3f59ec94c97264b41f",
+        "texture": "c74b411574ac3de88f2202f7b877e18d2609062180febd84ff912c4d244af489"
+      }
+    },
+    {
+      "source": "golden_halo.bbmodel",
+      "model": "keepsake_models/golden_halo.geo.json",
+      "texture": "textures/entity/keepsake/golden_halo.png",
+      "sha256": {
+        "source": "1f925c2544d9cbcf6a4c420458ba3ad7a5d1eccdca056b4320ae2ad38cc0f016",
+        "model": "19b63ed62f1affe34afe2b97cacc02fd65eace4ad2c2d1067a5b912021ed4787",
+        "texture": "7fb43f06a23dbfe755e76de580375b727618450175c91809cafef97d744a36c9"
+      }
+    },
+    {
+      "source": "half_phantom.bbmodel",
+      "model": "keepsake_models/half_phantom.geo.json",
+      "texture": "textures/entity/keepsake/half_phantom.png",
+      "sha256": {
+        "source": "8dfa921a900ec54d8bc1cba6d62c5a334791fd246916ceec49b07040ef35d609",
+        "model": "58ad46d4eddfa45316dd32229d31f173962941d9a837fc7045f3ca07a28d5f89",
+        "texture": "49e9f3d9948175213f7c568b11643371ea67e058f18ff1b6ed12d24a13276232"
+      }
+    },
+    {
+      "source": "harvest_sprig.bbmodel",
+      "model": "keepsake_models/harvest_sprig.geo.json",
+      "texture": "textures/entity/keepsake/harvest_sprig.png",
+      "sha256": {
+        "source": "e9d4e50f3e13238b42afc7c28b3ab928f398e9fbcdea4cd974eb944fad710bd6",
+        "model": "16eaf9567eb87924c4d16718d40f48fbdaf7d3685825e2059cc4590c08104582",
+        "texture": "2fcad33929eba9d589300c50babc698188e58644565e7d457b5278023a0891fc"
+      }
+    },
+    {
+      "source": "immortal_plume.bbmodel",
+      "model": "keepsake_models/immortal_plume.geo.json",
+      "texture": "textures/entity/keepsake/immortal_plume.png",
+      "sha256": {
+        "source": "fb2034e6913bd7fef5edc6ca504ad1f79d16675044c557db6fd48918675bdc55",
+        "model": "79a0a2ed66442ec6b2f112427d1c00a4e549e2f109c4fb553af626d1465bd46b",
+        "texture": "c63271f3e9c58814d65b6872ce3140f9bcf67073c6d3b443fc96c649ba19032e"
+      }
+    },
+    {
+      "source": "kappa_rig.bbmodel",
+      "model": "keepsake_models/kappa_rig.geo.json",
+      "texture": "textures/entity/keepsake/kappa_rig.png",
+      "sha256": {
+        "source": "e757f155ff5f3580d5a10d906ce7cf28015af47b1e0662df9e6e1f5a43b28a8a",
+        "model": "2f0de7915468c6d32491d134c6411ddf66f8c5f3a081acb4d9531e78f6447de1",
+        "texture": "a4008ddea363d377dcca5e2429fcd3a01e7def19509b17f876a975f07e4f36a9"
+      }
+    },
+    {
+      "source": "medic_pouch.bbmodel",
+      "model": "keepsake_models/medic_pouch.geo.json",
+      "texture": "textures/entity/keepsake/medic_pouch.png",
+      "sha256": {
+        "source": "bc9bf81004f8efd08d40c86c38564dce0d26c7fa4844e1258ac48d76445de68e",
+        "model": "ca210640db60db466a2325a3ee6a4cf8f3f9435ce9bc5afea08715a910ad7ea0",
+        "texture": "7682cd8911854600d4fd5b812b0e085d6bf5055f97b2df9d849b16c8e4f37aa3"
+      }
+    },
+    {
+      "source": "ninth_crystal.bbmodel",
+      "model": "keepsake_models/ninth_crystal.geo.json",
+      "texture": "textures/entity/keepsake/ninth_crystal.png",
+      "sha256": {
+        "source": "c35c600ac4e89e5fc032d3f3a6971cb549a605ec9cd9e02e7b0c14392f52dcff",
+        "model": "36e3e0bc08da0f343f7140129df6b76727f4b052c2cf57dd2108f4498f925c44",
+        "texture": "39aa64146e6f67c462cfb422575514dc57d922e37d1b9a23be98b0cd6d6ce4d2"
+      }
+    },
+    {
+      "source": "paper_familiar.bbmodel",
+      "model": "keepsake_models/paper_familiar.geo.json",
+      "texture": "textures/entity/keepsake/paper_familiar.png",
+      "sha256": {
+        "source": "11dbe739e134d7d2959f365978452f2f0723576cefbf738b90d5332a14ab9d41",
+        "model": "ae838350d4cee35cf1653f6ec779edb30d83346f20fb4a77a015620b12bfd712",
+        "texture": "a326c78c353bb5f920826e78fbc3e600cde6fc7f8714a668f3b28398526263de"
+      }
+    },
+    {
+      "source": "prayer_ward.bbmodel",
+      "model": "keepsake_models/prayer_ward.geo.json",
+      "texture": "textures/entity/keepsake/prayer_ward.png",
+      "sha256": {
+        "source": "bf5737ba6b8a21fad890b2ff061c42eccc27f234f556a24a554b63b42e096ef1",
+        "model": "bbc6b708cafdeca8a380b879a23bebb80a5fdce59b82d1f266e269ac318078fe",
+        "texture": "ee463575973380b3ae6654816eedce91829c6c0fcbcfba7a30a820efdcd93fbe"
+      }
+    },
+    {
+      "source": "rear_portal.bbmodel",
+      "model": "keepsake_models/rear_portal.geo.json",
+      "texture": "textures/entity/keepsake/rear_portal.png",
+      "sha256": {
+        "source": "6d5b8922eae8f05c6dc22e70dc5a69504ee3f0e00175503eb92ada82300d57e6",
+        "model": "185238d561169fec2814cb9020638ef309f3a296119acd943c719a819bba820d",
+        "texture": "230dd48e354f2907b431a60d3b6dc019f55cb3fe5c3a14620b6bc1cd11b38733"
+      }
+    },
+    {
+      "source": "scarlet_shawl.bbmodel",
+      "model": "keepsake_models/scarlet_shawl.geo.json",
+      "texture": "textures/entity/keepsake/scarlet_shawl.png",
+      "sha256": {
+        "source": "fad5899c3fe5e3de61d84eec1a31b699ebeb7429b65ee123860852b3041ef4e1",
+        "model": "3a4fdfb034d3d42e03f96b8eb04ec1715c0bed415fdfaafd12fbdde31ce102e6",
+        "texture": "4ca804d17d51fa369b3a4a21f9aa233e6ff2f0dced2e47c33933bd6c81205d9f"
+      }
+    },
+    {
+      "source": "serving_apron.bbmodel",
+      "model": "keepsake_models/serving_apron.geo.json",
+      "texture": "textures/entity/keepsake/serving_apron.png",
+      "sha256": {
+        "source": "539278c1607b4a958d6ce5c87cd9ad37acb5c5a44bb12638f031f4416f915a5a",
+        "model": "bf7c16fa2741408892c06bbc4ad90042ffaa71c9c9ee92b718c4b7bcc48fdc57",
+        "texture": "de151f64dd8e1e1380f12bfa3f7e26704619f016ce0582d82ea086d01501f2ee"
+      }
+    },
+    {
+      "source": "shikigami_scroll.bbmodel",
+      "model": "keepsake_models/shikigami_scroll.geo.json",
+      "texture": "textures/entity/keepsake/shikigami_scroll.png",
+      "sha256": {
+        "source": "bec604e86847693fa8710ac2e763eb23abce8786a6e0325971fd794495092971",
+        "model": "5cf1504c3f8be188806a363316cd4709a7255a598356fb8d999c612287113771",
+        "texture": "fd9cd243b5056fc27bfc8390cc7a1c7512460862cb7369025d7f36dc3c98c71e"
+      }
+    },
+    {
+      "source": "silver_pocket_watch.bbmodel",
+      "model": "keepsake_models/silver_pocket_watch.geo.json",
+      "texture": "textures/entity/keepsake/silver_pocket_watch.png",
+      "sha256": {
+        "source": "f60dbbd8e93ec92a08e4f578d432dd48bdb8d814b167547460802698c1b4280b",
+        "model": "8dd864baeb4b9936bf5802b53270f3d86038a9e9ba747df5e4cd4ad72c47ecb3",
+        "texture": "7bc1def1640db28df2c3416e3e9285fb518e60895db24f2b6f8a4f453424f128"
+      }
+    },
+    {
+      "source": "spectral_shawl.bbmodel",
+      "model": "keepsake_models/spectral_shawl.geo.json",
+      "texture": "textures/entity/keepsake/spectral_shawl.png",
+      "sha256": {
+        "source": "607c4e7167934ee9f4dfb42d9902f93c83b89275ef26be12dbd01fcca240560c",
+        "model": "e86e1bee85bb1d0cff74a5edc47e20bc513fa7a686c102c4c6f0ef7329712b8e",
+        "texture": "bab27ba451c43172ddde68ddfa83519ff4da58dea9f0c7605f5d189097835915"
+      }
+    },
+    {
+      "source": "stardust_bookmark.bbmodel",
+      "model": "keepsake_models/stardust_bookmark.geo.json",
+      "texture": "textures/entity/keepsake/stardust_bookmark.png",
+      "sha256": {
+        "source": "975cde8840f08cb84691cd2e6a7e2a9ce90cb62d3a702ea4720d0a0343340baf",
+        "model": "b32b0f516c78b9ce1aba0153c03e8e71bee5819033a651982968fdf185d541a6",
+        "texture": "e65fa63545ec4cae4e14e49d279f7081a90558ee756954e8fbcb1331d2a96276"
+      }
+    },
+    {
+      "source": "thread_doll.bbmodel",
+      "model": "keepsake_models/thread_doll.geo.json",
+      "texture": "textures/entity/keepsake/thread_doll.png",
+      "sha256": {
+        "source": "c0378ba85a569fd70cd3122fcf185a62d3f9419321548173cfa0e51f31b54eb3",
+        "model": "86e03f3b0ec49e183b069873c31e054fb78888a5204b245898bdb80a21daf11d",
+        "texture": "84d727a5be73c8f3d34b03c148a33c35895ce4af7598eb8403887d73480310a5"
+      }
+    }
+  ]
+}

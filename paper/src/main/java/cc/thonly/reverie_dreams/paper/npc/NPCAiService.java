@@ -47,7 +47,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.EntityBlockFormEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.world.EntitiesUnloadEvent;
@@ -55,7 +54,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.util.BoundingBox;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 import com.google.gson.JsonArray;
 import java.util.Objects;
@@ -63,6 +62,7 @@ import org.bukkit.FluidCollisionMode;
 import org.bukkit.entity.Animals;
 import org.bukkit.entity.Sheep;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
 /** First source-derived AI cohort: bounded FARM, COMBAT guard, owner defense and retaliation. */
@@ -91,7 +91,7 @@ public final class NPCAiService implements Listener {
     final NPCStorageWork storage;
     final NPCHusbandry husbandry=new NPCHusbandry(this);
     private boolean enabled;
-    private org.bukkit.scheduler.BukkitTask nutritionTicker;
+    private BukkitTask nutritionTicker;
     public NPCAiService(JavaPlugin plugin, NPCService service, Consumer<UUID> refresh) {
         this.plugin = plugin; this.service = service; this.refresh = refresh;storage=new NPCStorageWork(plugin,this);
         settingsKey = new NamespacedKey(plugin, "npc/work_settings"); actionsKey = new NamespacedKey(plugin, "npc/work_actions");
@@ -416,7 +416,7 @@ public final class NPCAiService implements Listener {
         if (event.getEntity() instanceof Wolf wolf) forget(wolf);
     }
     @EventHandler(priority = EventPriority.MONITOR)
-    public void removed(org.bukkit.event.entity.EntityRemoveEvent event) {
+    public void removed(EntityRemoveEvent event) {
         if (!(event.getEntity() instanceof Wolf wolf)) return;
         switch (event.getCause()) {
             case PLUGIN, DISCARD, DESPAWN, OUT_OF_WORLD, TRANSFORMATION -> forget(wolf);

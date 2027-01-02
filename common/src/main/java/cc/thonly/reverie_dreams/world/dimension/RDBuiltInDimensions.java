@@ -1,13 +1,17 @@
 package cc.thonly.reverie_dreams.world.dimension;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.world.dream.DreamBiomeSource;
+import cc.thonly.reverie_dreams.world.dream.DreamChunkGenerator;
+import cc.thonly.reverie_dreams.world.gen.RDBuiltinBiomes;
+import cc.thonly.reverie_dreams.world.gen.RDBuiltinChunkGeneratorSettings;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoBiomeSource;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
-import cc.thonly.reverie_dreams.world.gen.RDBuiltinChunkGeneratorSettings;
-import cc.thonly.reverie_dreams.world.gen.RDBuiltinBiomes;
-import cc.thonly.reverie_dreams.world.moon.MoonBiomes;
+import cc.thonly.reverie_dreams.world.heaven.HeavenBiomeSource;
+import cc.thonly.reverie_dreams.world.heaven.HeavenChunkGenerator;
 import cc.thonly.reverie_dreams.world.moon.MoonBiomeSource;
+import cc.thonly.reverie_dreams.world.moon.MoonBiomes;
 import cc.thonly.reverie_dreams.world.moon.MoonChunkGenerator;
 import cc.thonly.reverie_dreams.world.netherworld.NetherworldBiomeSource;
 import cc.thonly.reverie_dreams.world.netherworld.NetherworldChunkGenerator;
@@ -20,12 +24,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
-import cc.thonly.reverie_dreams.world.dream.DreamBiomeSource;
-import cc.thonly.reverie_dreams.world.dream.DreamChunkGenerator;
 import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 
@@ -37,6 +39,7 @@ public class RDBuiltInDimensions {
     public static final ResourceKey<LevelStem> DREAM_WORLD = getOrCreateRegistryKey("dream_world");
     public static final ResourceKey<LevelStem> THE_MOON = getOrCreateRegistryKey("the_moon");
     public static final ResourceKey<LevelStem> NETHERWORLD = getOrCreateRegistryKey("netherworld");
+    public static final ResourceKey<LevelStem> HEAVEN = getOrCreateRegistryKey("heaven");
     public static final ResourceKey<LevelStem> GENSOKYO = getOrCreateRegistryKey("gensokyo");
     public static final ResourceKey<LevelStem> NPC_PROTOTYPE_ARENA = getOrCreateRegistryKey("npc_prototype_arena");
 
@@ -73,13 +76,15 @@ public class RDBuiltInDimensions {
                                 biomeLookup.getOrThrow(MoonBiomes.BASALT_MARE),
                                 biomeLookup.getOrThrow(MoonBiomes.SHADOW_ICE_CRATER),
                                 biomeLookup.getOrThrow(RDBuiltinBiomes.MOON_SEA),
-                                java.util.Optional.of(biomeLookup.getOrThrow(MoonBiomes.LUNAR_OCEAN))),
+                                Optional.of(biomeLookup.getOrThrow(MoonBiomes.LUNAR_OCEAN))),
                         chunkGeneratorSettingsLookup.getOrThrow(RDBuiltinChunkGeneratorSettings.MOON)
                 )
         ));
 
         context.register(NETHERWORLD, new LevelStem(dimensionTypeLookup.getOrThrow(RDBuiltInDimensionTypes.NETHERWORLD),
                 new NetherworldChunkGenerator(new NetherworldBiomeSource(biomeLookup))));
+        context.register(HEAVEN, new LevelStem(dimensionTypeLookup.getOrThrow(RDBuiltInDimensionTypes.HEAVEN),
+                new HeavenChunkGenerator(new HeavenBiomeSource(biomeLookup))));
         context.register(GENSOKYO, gensokyo(dimensionTypeLookup, biomeLookup, RDBuiltInDimensionTypes.GENSOKYO));
     }
 

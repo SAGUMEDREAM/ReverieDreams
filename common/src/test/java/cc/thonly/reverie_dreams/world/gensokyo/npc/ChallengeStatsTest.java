@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -225,7 +226,7 @@ class ChallengeStatsTest {
             assertEquals(json, codec.encodeStart(JsonOps.INSTANCE, old).getOrThrow());
         }
         var legacy = old.trial().orElseThrow();
-        var map = java.util.Optional.of(ReverieDreams.id("shared"));
+        var map = Optional.of(ReverieDreams.id("shared"));
         var a = new ResidentDefinition.Trial(legacy.pattern(), 120, ReverieDreams.id("a"), "normal", true, map, 80);
         var b = new ResidentDefinition.Trial(legacy.pattern(), 200, ReverieDreams.id("b"), "hard", true, map, 160);
         var first = new ResidentDefinition.ChallengeOption("A", a);

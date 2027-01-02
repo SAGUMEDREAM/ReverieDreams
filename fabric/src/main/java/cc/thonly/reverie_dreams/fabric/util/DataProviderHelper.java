@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.fabric.util;
 
 import com.google.common.hash.Hashing;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.stream.JsonWriter;
 import com.mojang.serialization.Codec;
@@ -32,7 +33,7 @@ public final class DataProviderHelper {
             return codec.parse(JsonOps.INSTANCE, JsonParser.parseReader(reader))
                     .mapError(error -> "Could not decode " + path + ": " + error)
                     .getOrThrow();
-        } catch (IOException | com.google.gson.JsonParseException error) {
+        } catch (IOException | JsonParseException error) {
             throw new IllegalStateException("Could not read datagen input " + path, error);
         }
     }

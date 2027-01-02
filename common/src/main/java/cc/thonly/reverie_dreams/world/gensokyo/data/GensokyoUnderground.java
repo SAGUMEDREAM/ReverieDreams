@@ -3,8 +3,14 @@ package cc.thonly.reverie_dreams.world.gensokyo.data;
 import com.github.luben.zstd.Zstd;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
-import java.io.*;
-import java.util.*;
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.util.AbstractList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.RandomAccess;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData.UndergroundBlock;
 
 /** Keep only four bytes per override plus one shared state palette. */

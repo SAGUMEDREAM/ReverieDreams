@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 final class ResidentQuestEnvironment {
@@ -67,7 +68,7 @@ final class ResidentQuestEnvironment {
         }
     }
     private void visit(ServerPlayer player, UUID domain, Identifier id, ResidentQuest quest, ResidentQuestProfile profile,
-                       ResidentQuestCheck.Snapshot snapshot, Map<Key, ResidentQuestCheck.Snapshot> prior, java.util.Set<Key> retained) {
+                       ResidentQuestCheck.Snapshot snapshot, Map<Key, ResidentQuestCheck.Snapshot> prior, Set<Key> retained) {
         var attempt = profile.journal().attempts().get(id);
         for (var site : ResidentStation.sites(player.level()).entrySet()) {
             var definition = ResidentDefinition.get(site.getValue().role()); if (definition == null) continue;
@@ -87,7 +88,7 @@ final class ResidentQuestEnvironment {
         }
     }
     private void sample(ServerPlayer player, UUID domain, Identifier id, ResidentQuest quest, ResidentQuestProfile profile,
-                        ResidentQuestCheck.Snapshot snapshot, Map<Key, ResidentQuestCheck.Snapshot> prior, java.util.Set<Key> retained) {
+                        ResidentQuestCheck.Snapshot snapshot, Map<Key, ResidentQuestCheck.Snapshot> prior, Set<Key> retained) {
         var context = ResidentQuestBook.Context.read(player, profile, profile.active().getOrDefault(id, Map.of())).at(snapshot);
         var attempt = profile.journal().attempts().get(id);
         quest.watch(profile, id, condition -> {

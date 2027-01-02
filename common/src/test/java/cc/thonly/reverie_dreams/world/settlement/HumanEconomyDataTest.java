@@ -5,8 +5,13 @@ import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
+import java.util.stream.LongStream;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HumanEconomyDataTest {
     private static UUID id(int n) { return new UUID(0, n); }
@@ -155,10 +160,10 @@ class HumanEconomyDataTest {
         assertFalse(loaded.ration(id(0), day + 1), "reload cannot issue the same day ration twice");
         assertTrue(loaded.ration(id(0), day + 2));
         assertFalse(loaded.ration(id(999), day), "unknown resident gets nothing");
-        long foods = java.util.stream.LongStream.range(0, 6)
+        long foods = LongStream.range(0, 6)
                 .mapToObj(d -> HumanEconomy.dailyFood(id(0), d)).distinct().count();
         assertTrue(foods > 1, "daily ration rotates through random foods");
-        assertTrue(java.util.stream.LongStream.range(0, 6)
+        assertTrue(LongStream.range(0, 6)
                 .map(d -> HumanEconomy.dailyMealTime(id(0), d)).distinct().count() > 1,
                 "daily meal time varies by day");
     }

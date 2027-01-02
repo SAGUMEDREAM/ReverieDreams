@@ -1,6 +1,11 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.DELAY;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.FLANK;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.LANCE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.PIN;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.PULSE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.TRAP;
 
 /** All clocks are combat ticks, including time spent in a combo, recovery or stagger. */
 final class BossTactics {

@@ -1,14 +1,23 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
 import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BossBrainTest {
     @BeforeAll static void bootstrap() {
@@ -84,13 +93,16 @@ class BossBrainTest {
             var scene = new ArenaPool.Scene(map, null, site);
             assertFalse(scene.matches(scene));
             var lease = new ArenaPool.Lease(0, UUID.randomUUID(), scene);
-            assertEquals(ArenaProtection.field(0), lease.dimension());
-            var center = new net.minecraft.core.BlockPos(17, 735, -23);
-            var bounds = BossStageCopy.bounds(center, -64, 1087);
-            assertEquals(128, bounds.getXsize());
-            assertEquals(128, bounds.getZsize());
+            boolean garden = Set.of("youmu", "yuyuko", "yakumo_yukai").contains(id);
+            assertEquals(garden, site.terrain() == BossSite.Terrain.NETHERWORLD);
+            assertEquals(garden, !ArenaProtection.field(0).equals(lease.dimension()));
+            assertEquals(site.radius(), map.radius());
+            var center = new BlockPos(17, 735, -23);
+            var bounds = BossStageCopy.bounds(center, -64, 1087, site.radius());
+            assertEquals(site.width(), bounds.getXsize());
+            assertEquals(site.width(), bounds.getZsize());
             assertEquals(1152, bounds.getYsize());
-            for (int edge : new int[]{-64, 63}) {
+            for (int edge : new int[]{-site.radius(), site.radius() - 1}) {
                 assertTrue(bounds.contains(center.offset(edge, 64, edge).getCenter()), id);
                 assertTrue(bounds.contains(center.offset(edge, -64, edge).getCenter()), id);
                 assertFalse(bounds.contains(center.offset(edge + Integer.signum(edge), 0, edge).getCenter()), id);

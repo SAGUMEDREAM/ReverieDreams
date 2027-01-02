@@ -2,7 +2,8 @@ package cc.thonly.reverie_dreams.entity.ai.goal.work;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.block.BeehiveBlockProxy;
-import cc.thonly.reverie_dreams.entity.ai.work.*;
+import cc.thonly.reverie_dreams.entity.ai.work.ScheduledWorkGoal;
+import cc.thonly.reverie_dreams.entity.ai.work.WorkWorld;
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.inventory.NPCWorkInventory;
 import cc.thonly.reverie_dreams.registry.content.NPCWorkModes;

@@ -11,7 +11,16 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.PELLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.laser;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.spread;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.ticks;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.timeline;
 
 /** The layered BossCard4 callbacks of TH12 stage06.ecl. */
 final class DemonRecitation {

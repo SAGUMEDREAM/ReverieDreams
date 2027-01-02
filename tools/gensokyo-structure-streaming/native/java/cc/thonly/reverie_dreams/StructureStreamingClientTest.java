@@ -1,15 +1,22 @@
 package cc.thonly.reverie_dreams;
 
-import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoStructureChunkState;
-import com.google.gson.*;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
-import net.fabricmc.fabric.api.client.gametest.v1.context.*;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.Container;
@@ -21,8 +28,18 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 
-import java.nio.file.*;
-import java.util.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** No whole-building forceload: examine first client chunk visibility and dependent decorations. */
@@ -148,15 +165,15 @@ public final class StructureStreamingClientTest implements FabricClientGameTest 
         // Reuse the existing DH test teardown: render-thread halt otherwise deadlocks on
         // Fabric GameTest's phase gate. This is a harness adaptation, not a game lifecycle hook.
         var server=world.getServer().computeOnServer(s->s);
-        context.runOnClient(mc->{var field=net.minecraft.client.Minecraft.class.getDeclaredField("singleplayerServer");field.setAccessible(true);field.set(mc,null);
-            var saving=net.minecraft.network.chat.Component.translatable("menu.savingLevel");
+        context.runOnClient(mc->{var field=Minecraft.class.getDeclaredField("singleplayerServer");field.setAccessible(true);field.set(mc,null);
+            var saving=Component.translatable("menu.savingLevel");
             if(mc.level!=null)mc.level.disconnect(saving);
-            mc.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(saving),false);
-            mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen());});
+            mc.disconnect(new GenericMessageScreen(saving),false);
+            mc.setScreen(new TitleScreen());});
         context.waitFor(mc->mc.level==null,1200);
         world.getServer().runOnServer(s->s.halt(false));
         context.waitFor(mc->server.isShutdown(),1200);context.waitTicks(2);
-        context.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);world=null;
+        context.setScreen(TitleScreen::new);world=null;
     }
     private void awaitNeighborhood(){context.waitFor(mc->{if(mc.player==null||mc.level==null)return false;var p=mc.player.chunkPosition();for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)if(mc.level.getChunk(p.x()+dx,p.z()+dz,ChunkStatus.FULL,false)==null)return false;return true;},4000);}
     private void command(String text){world.getServer().runCommand(text);}

@@ -3,32 +3,37 @@ package cc.thonly.reverie_dreams.world.gensokyo.npc;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.ToIntFunction;
 
 /** Frozen team membership and game-calendar world rounds, with personal reward claims. */
 final class ResidentSharedTasks {
-    private static final Codec<Map<UUID, ResidentSharedRound>> CODEC = Codec.unboundedMap(net.minecraft.core.UUIDUtil.STRING_CODEC, ResidentSharedRound.CODEC)
+    private static final Codec<Map<UUID, ResidentSharedRound>> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, ResidentSharedRound.CODEC)
             .validate(rounds -> rounds.size() <= 128 ? DataResult.success(rounds) : DataResult.error(() -> "shared round capacity exceeded"));
     private final Map<UUID, ResidentSharedRound> rounds = new HashMap<>();
-    private final Map<ResidentQuest.Event, Set<UUID>> subscriptions = new java.util.EnumMap<>(ResidentQuest.Event.class);
+    private final Map<ResidentQuest.Event, Set<UUID>> subscriptions = new EnumMap<>(ResidentQuest.Event.class);
     private final MinecraftServer server;
     private final ResidentQuestBook book;
     private boolean readable = true;
     private boolean dirty;
     ResidentSharedTasks(MinecraftServer server, ResidentQuestBook book) {
         this.server = server; this.book = book;
-        try { rounds.putAll(ResidentFiles.read(ResidentFiles.shared(server), CODEC, server.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE)).orElse(Map.of())); reindex(); }
+        try { rounds.putAll(ResidentFiles.read(ResidentFiles.shared(server), CODEC, server.registryAccess().createSerializationContext(JsonOps.INSTANCE)).orElse(Map.of())); reindex(); }
         catch (IOException failure) { readable = false; LogUtils.getLogger().error("Could not load resident shared tasks", failure); }
     }
     UUID createTeam(ServerPlayer player, Identifier activity, ResidentSharedTask definition) {
@@ -134,7 +139,7 @@ final class ResidentSharedTasks {
                 var snapshot = notice.snapshot().with(Map.of(ResidentQuestCounter.TARGET, gain.item().toString()), Map.of());
                 var context = ResidentQuestBook.Context.read(server, profile, Map.of()).at(snapshot);
                 profile = ResidentQuestBook.advance(profile, context, ResidentQuest.Event.OBTAIN, count ->
-                        count.matches(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(gain.item()).builtInRegistryHolder()) ? gain.amount() : 0, null,
+                        count.matches(BuiltInRegistries.ITEM.getValue(gain.item()).builtInRegistryHolder()) ? gain.amount() : 0, null,
                         Map.of(round.definition().quest(), round.quest()));
             }
             var next = profile.equals(round.progress()) ? round : round.advance(player, profile);
@@ -177,7 +182,7 @@ final class ResidentSharedTasks {
             round = rounds.get(id);
         }
         var key = claimKey(round);
-        var rewards = new java.util.ArrayList<>(round.quest().rewards()); var frozen = round;
+        var rewards = new ArrayList<>(round.quest().rewards()); var frozen = round;
         round.quest().flow().ifPresent(flow -> flow.bonuses().stream().filter(bonus -> bonus.objectives().test(ResidentQuestBook.Context.read(player, frozen.progress(), frozen.progress().active().get(frozen.definition().quest()))))
                 .forEach(bonus -> rewards.addAll(bonus.rewards())));
         if (!book.grant(player, key, rewards)) return false;
@@ -221,15 +226,15 @@ final class ResidentSharedTasks {
         rounds.remove(id); dirty = false; reindex(); return true;
     }
     private boolean write(Map<UUID, ResidentSharedRound> values) {
-        try { ResidentFiles.write(ResidentFiles.shared(server), CODEC, values, server.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE)); return true; }
+        try { ResidentFiles.write(ResidentFiles.shared(server), CODEC, values, server.registryAccess().createSerializationContext(JsonOps.INSTANCE)); return true; }
         catch (IOException | RuntimeException failure) { LogUtils.getLogger().error("Could not save resident shared tasks", failure); return false; }
     }
     private void reindex() {
         subscriptions.clear();
         for (var round : rounds.values()) if (round.started()) round.quest().watch(round.progress(), round.definition().quest(), node -> {
             if (node instanceof ResidentQuest.Count count) {
-                subscriptions.computeIfAbsent(count.event(), ignored -> new java.util.HashSet<>()).add(round.id());
-                count.counter().resetOn().forEach(event -> subscriptions.computeIfAbsent(event, ignored -> new java.util.HashSet<>()).add(round.id()));
+                subscriptions.computeIfAbsent(count.event(), ignored -> new HashSet<>()).add(round.id());
+                count.counter().resetOn().forEach(event -> subscriptions.computeIfAbsent(event, ignored -> new HashSet<>()).add(round.id()));
             }
         });
     }

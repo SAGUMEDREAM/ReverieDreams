@@ -4,16 +4,27 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuEmitter;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuFamiliar;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
+import cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming;
+import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.PELLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.RICE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.STAR;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.extraCard;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.ticks;
 
 /**
  * TH13 st07bs.ecl: Mamizou Futatsuiwa's Extra boss battle — the ten-round transformation duel.
@@ -50,7 +61,7 @@ final class Extra {
 
     /** The animal-spawn payload shared by the 弾幕変化 rounds: a slow aimed echo. */
     private static MotionSegment animalShot(int at) {
-        return MotionSegment.split(ticks(at), new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+        return MotionSegment.split(ticks(at), new MotionPayload(
                 PELLET, VIOLET, 0.8f, 0.1f, 1, 0f, 110));
     }
 
@@ -131,7 +142,7 @@ final class Extra {
         var cover = shot(RICE, 0.15f, MAGENTA, 160);
         emitters.add(fire(EmitShape.ring(12, 0f, true), cover, 240, 0, 1));
         return new DanmakuPattern(emitters).withFamiliars(familiars)
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(4200), ticks(120), ticks(200)));
     }
 
@@ -154,7 +165,7 @@ final class Extra {
         var cover = shot(RICE, 0.12f, LIME, 160);
         emitters.add(fire(EmitShape.ring(10, 0f, true), cover, 180, 0, 1));
         return new DanmakuPattern(emitters).withFamiliars(familiars)
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(4200), ticks(180), ticks(210)));
     }
 
@@ -178,7 +189,7 @@ final class Extra {
         var cover = shot(RICE, 0.14f, VIOLET, 170);
         emitters.add(fire(EmitShape.ring(14, 0f, true), cover, 120, 0, 1));
         return new DanmakuPattern(emitters).withFamiliars(familiars)
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(4200), ticks(120), ticks(overdrive ? 60 : 150)));
     }
 
@@ -221,7 +232,7 @@ final class Extra {
             emitters.add(fire(EmitShape.aim(), spark, 120 + v * 12, 0, 1).withAim(EmitAim.TARGET, 0, 0));
         }
         return new DanmakuPattern(emitters).withFamiliars(familiars)
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(4620), ticks(120), ticks(180)));
     }
 

@@ -7,8 +7,8 @@
   },
   "pattern": [
     "WWW",
-    "WSW",
-    "WWW"
+    "WWW",
+    "WSW"
   ],
   "result": {
     "count": 2,

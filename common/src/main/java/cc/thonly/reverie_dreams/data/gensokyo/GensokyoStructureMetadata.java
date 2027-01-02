@@ -3,7 +3,6 @@ package cc.thonly.reverie_dreams.data.gensokyo;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 public record GensokyoStructureMetadata(

@@ -20,10 +20,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -35,7 +37,22 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Locale;
 
-import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.*;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.BEAT_BURST;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.CORKSCREW_SHOT;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.GROUND_SKIMMER;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.INTERCEPT_SHOT;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.LANE_SWEEP;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.LOB_SHOT;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.NEEDLE_PIERCE;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.PLUNGE_SHOT;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.PROXIMITY_SEED;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.RAMP_SHOT;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.RANGE_CONVERGENCE;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.RETURN_ARC;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.SHORT_GUIDANCE;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.STAR_FORK;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.WALL_RICOCHET;
+import static cc.thonly.reverie_dreams.data.danmaku.trajectory.PlayerTrajectoryType.WEAVE_SHOT;
 
 public final class PlayerTrajectoryGameTest {
     @GameTest(structure = "reverie_dreams:player_trajectory_test_range", padding = 7, maxTicks = 55)
@@ -150,7 +167,7 @@ public final class PlayerTrajectoryGameTest {
     public void delayed_shots_cancel_on_swap(GameTestHelper h) {
         var owner = shooter(h, BEAT_BURST);
         one(h, owner);
-        owner.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         h.runAtTickTime(9, () -> {
             h.assertTrue(shots(h, owner).size() == 1, "swapping cancels the two outstanding shots, actual=" + shots(h, owner).size());
             pass(h, "delayed swap");
@@ -374,7 +391,7 @@ public final class PlayerTrajectoryGameTest {
 
     private static void fire(LivingEntity owner) {
         var held = owner.getItemInHand(InteractionHand.MAIN_HAND);
-        ((DanmakuItem) held.getItem()).shoot((net.minecraft.server.level.ServerLevel) owner.level(), owner, InteractionHand.MAIN_HAND);
+        ((DanmakuItem) held.getItem()).shoot((ServerLevel) owner.level(), owner, InteractionHand.MAIN_HAND);
     }
 
     private static LivingEntity enemy(GameTestHelper helper, Vec3 point) {

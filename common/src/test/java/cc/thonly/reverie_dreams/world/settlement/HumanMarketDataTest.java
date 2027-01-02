@@ -3,9 +3,13 @@ package cc.thonly.reverie_dreams.world.settlement;
 import com.mojang.serialization.JsonOps;
 import cc.thonly.reverie_dreams.loot.CoinLootTier;
 import org.junit.jupiter.api.Test;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.UUID;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HumanMarketDataTest {
     private static final UUID RESIDENT = new UUID(0, 1);
@@ -79,7 +83,7 @@ class HumanMarketDataTest {
                 assertTrue(offer.dailyLimit() > 0 && offer.dailyLimit() <= 8);
             }
         }
-        var all = java.util.Arrays.stream(HumanEconomyData.Profession.values())
+        var all = Arrays.stream(HumanEconomyData.Profession.values())
                 .flatMap(job -> HumanMarketCatalog.regular(job).stream()).toList();
         for (var buy : all) if (buy.buying()) for (var sell : all)
             if (!sell.buying() && buy.id().equals("buy/" + sell.id()))
@@ -116,13 +120,13 @@ class HumanMarketDataTest {
     }
 
     private static double retail(String id) {
-        return java.util.Arrays.stream(HumanEconomyData.Profession.values())
+        return Arrays.stream(HumanEconomyData.Profession.values())
                 .flatMap(job -> HumanMarketCatalog.regular(job).stream())
                 .filter(o -> !o.buying() && o.id().equals(id))
                 .mapToDouble(o -> o.coins() / (double) o.count()).min().orElseThrow();
     }
     private static double buyback(String id) {
-        return java.util.Arrays.stream(HumanEconomyData.Profession.values())
+        return Arrays.stream(HumanEconomyData.Profession.values())
                 .flatMap(job -> HumanMarketCatalog.regular(job).stream())
                 .filter(o -> o.buying() && o.id().equals(id))
                 .mapToDouble(o -> o.coins() / (double) o.count()).max().orElseThrow();

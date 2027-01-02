@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,11 +22,17 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Flow;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NPCSkinTest {
     private static final String SLIM = "slim";
@@ -129,9 +136,9 @@ class NPCSkinTest {
 
     private static String body(HttpRequest request) throws IOException {
         var subscriber = HttpResponse.BodySubscribers.ofString(StandardCharsets.ISO_8859_1);
-        request.bodyPublisher().orElseThrow().subscribe(new java.util.concurrent.Flow.Subscriber<>() {
-            public void onSubscribe(java.util.concurrent.Flow.Subscription subscription) { subscriber.onSubscribe(subscription); }
-            public void onNext(java.nio.ByteBuffer part) { subscriber.onNext(List.of(part)); }
+        request.bodyPublisher().orElseThrow().subscribe(new Flow.Subscriber<>() {
+            public void onSubscribe(Flow.Subscription subscription) { subscriber.onSubscribe(subscription); }
+            public void onNext(ByteBuffer part) { subscriber.onNext(List.of(part)); }
             public void onComplete() { subscriber.onComplete(); }
             public void onError(Throwable failure) { subscriber.onError(failure); }
         });

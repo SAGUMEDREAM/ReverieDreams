@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:gensokyo",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:lost_bamboo"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.lost_bamboo"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:bamboo"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.lost_bamboo"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

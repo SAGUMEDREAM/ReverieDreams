@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.fabric.gametest;
 
-import cc.thonly.reverie_dreams.entity.HumanEntity;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.world.settlement.SettlementPilotData;
 import cc.thonly.reverie_dreams.world.settlement.SettlementTask;
@@ -9,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -117,7 +117,7 @@ public final class SettlementTaskGameTest {
     private static void prepareFloor(GameTestHelper helper, int size) {
         for (int x = 0; x < size; x++) {
             for (int z = 0; z < size; z++) {
-                helper.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
             }
         }
     }

@@ -1,6 +1,27 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "reverie_dreams:item/yuka_flower_umbrella"
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "reverie_dreams:item/yuka_flower_umbrella_open"
+        },
+        "when": "gui"
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "reverie_dreams:item/yuka_flower_umbrella"
+      },
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "reverie_dreams:item/yuka_flower_umbrella_open"
+      },
+      "property": "minecraft:using_item"
+    },
+    "property": "minecraft:display_context"
   }
 }

@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:waiter",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:delighted"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.delighted"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.delighted"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

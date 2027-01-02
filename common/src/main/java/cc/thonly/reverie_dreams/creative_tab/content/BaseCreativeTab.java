@@ -5,11 +5,8 @@ import cc.thonly.reverie_dreams.item.base.AlbumItem;
 import cc.thonly.reverie_dreams.mixin.accessor.CreativeModeTabsAccessor;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
-import cc.thonly.reverie_dreams.registry.delegate.BlockDelegate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTab;
-
-import java.util.List;
 
 public class BaseCreativeTab implements ItemGroupContentHelper {
 
@@ -30,15 +27,7 @@ public class BaseCreativeTab implements ItemGroupContentHelper {
             }
         }
         if (CreativeModeTabsAccessor.getRedstoneBlocks().identifier().equals(tabId)) {
-            List<BlockDelegate> list = List.of(
-                    RDBlocks.RAIL_CONTROLLER_BLOCK,
-                    RDBlocks.SIGNAL_RAIL_BLOCK,
-                    RDBlocks.SIGNAL_DELAYER_BLOCK,
-                    RDBlocks.REMOTE_CLIENT,
-                    RDBlocks.REMOTE_SERVER,
-                    RDBlocks.SPEAKER
-            );
-            list.forEach(output::accept);
+            RDBlocks.REDSTONE_DEVICES.forEach(output::accept);
         }
     }
 }

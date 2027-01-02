@@ -1,9 +1,20 @@
 package cc.thonly.reverie_dreams.board;
 
 import org.junit.jupiter.api.Test;
-import java.util.*;
-import static org.junit.jupiter.api.Assertions.*;
-import static cc.thonly.reverie_dreams.board.BoardPosition.*;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static cc.thonly.reverie_dreams.board.BoardPosition.KING;
+import static cc.thonly.reverie_dreams.board.BoardPosition.Move;
+import static cc.thonly.reverie_dreams.board.BoardPosition.Phase;
+import static cc.thonly.reverie_dreams.board.BoardPosition.QUEEN;
+import static cc.thonly.reverie_dreams.board.BoardPosition.ROOK;
+import static cc.thonly.reverie_dreams.board.BoardPosition.Saved;
+import static cc.thonly.reverie_dreams.board.BoardPosition.restore;
 
 class BoardAiTest {
     BoardPosition setup(BoardKind kind,int... entries) {

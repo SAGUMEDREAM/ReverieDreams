@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.polymer.helper;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.data.skin.SkinType;
+import com.mojang.authlib.properties.Property;
 import cc.thonly.reverie_dreams.entity.aquatic.AquaticSpecies;
 import cc.thonly.reverie_dreams.registry.content.entity.RDAquaticEntities;
 import cc.thonly.reverie_dreams.entity.variant.GensokyoFairySkin;
@@ -12,7 +13,44 @@ import cc.thonly.reverie_dreams.entity.variant.RabbitUnitAppearance;
 import cc.thonly.reverie_dreams.entity.variant.YoukaiRabbitAppearance;
 import cc.thonly.reverie_dreams.entity.variant.YoukaiSpecies;
 import net.minecraft.resources.Identifier;
-import cc.thonly.reverie_dreams.polymer.entity.*;
+import cc.thonly.reverie_dreams.polymer.entity.BaguaFurnaceImpl;
+import cc.thonly.reverie_dreams.polymer.entity.CuisineAquaticImpl;
+import cc.thonly.reverie_dreams.polymer.entity.CursedDecoyImpl;
+import cc.thonly.reverie_dreams.polymer.entity.DanmakuImpl;
+import cc.thonly.reverie_dreams.polymer.entity.DreamCocoonImpl;
+import cc.thonly.reverie_dreams.polymer.entity.FamiliarImpl;
+import cc.thonly.reverie_dreams.polymer.entity.ForestYoukaiImpl;
+import cc.thonly.reverie_dreams.polymer.entity.ForestYoukaiPoseMixer;
+import cc.thonly.reverie_dreams.polymer.entity.GapPortalImpl;
+import cc.thonly.reverie_dreams.polymer.entity.HairballImpl;
+import cc.thonly.reverie_dreams.polymer.entity.HeavenFaunaImpl;
+import cc.thonly.reverie_dreams.polymer.entity.KappaImpl;
+import cc.thonly.reverie_dreams.polymer.entity.KappaModels;
+import cc.thonly.reverie_dreams.polymer.entity.KillerBeeImpl;
+import cc.thonly.reverie_dreams.polymer.entity.LaserImpl;
+import cc.thonly.reverie_dreams.polymer.entity.LunarLanderImpl;
+import cc.thonly.reverie_dreams.polymer.entity.LunarRabbitModels;
+import cc.thonly.reverie_dreams.polymer.entity.MagicBroomImpl;
+import cc.thonly.reverie_dreams.polymer.entity.MaidYouseiImpl;
+import cc.thonly.reverie_dreams.polymer.entity.MushroomMonsterImpl;
+import cc.thonly.reverie_dreams.polymer.entity.NPCImpl;
+import cc.thonly.reverie_dreams.polymer.entity.OniImpl;
+import cc.thonly.reverie_dreams.polymer.entity.OreEspImpl;
+import cc.thonly.reverie_dreams.polymer.entity.RabbitUnitImpl;
+import cc.thonly.reverie_dreams.polymer.entity.ResidentImpl;
+import cc.thonly.reverie_dreams.polymer.entity.RoleImpl;
+import cc.thonly.reverie_dreams.polymer.entity.RopewayCabinImpl;
+import cc.thonly.reverie_dreams.polymer.entity.ScarecrowImpl;
+import cc.thonly.reverie_dreams.polymer.entity.SunflowerYouseiImpl;
+import cc.thonly.reverie_dreams.polymer.entity.TenguImpl;
+import cc.thonly.reverie_dreams.polymer.entity.ThrownItemProjectileImpl;
+import cc.thonly.reverie_dreams.polymer.entity.UfoImpl;
+import cc.thonly.reverie_dreams.polymer.entity.VillagerImpl;
+import cc.thonly.reverie_dreams.polymer.entity.WashiKiteImpl;
+import cc.thonly.reverie_dreams.polymer.entity.WheelChairImpl;
+import cc.thonly.reverie_dreams.polymer.entity.WildPigImpl;
+import cc.thonly.reverie_dreams.polymer.entity.YoukaiRabbitImpl;
+import cc.thonly.reverie_dreams.polymer.entity.YouseiImpl;
 import cc.thonly.reverie_dreams.data.npc.NPCRoleType;
 import cc.thonly.reverie_dreams.polymer.entity.bridge.PolymerHolderEntity;
 import cc.thonly.reverie_dreams.polymer.entity.bridge.TickHolderEntity;
@@ -28,16 +66,23 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import eu.pb4.polymer.virtualentity.api.VirtualEntityUtils;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 
-import java.util.*;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.WeakHashMap;
 import java.util.function.Function;
 
 public class PolymerEntityHelper {
     public static final Map<EntityType<? extends Entity>, Function<? extends Entity, PolymerEntity>> ENTITY_TYPE_FUNCTION_MAP = new HashMap<>();
     public static final WeakHashMap<Entity, ItemDisplayElement> POLYMER_PLAYER_ELEMENTS = new WeakHashMap<>();
-    public static final WeakHashMap<Entity, SkinType> PLAYER_SKINS = new WeakHashMap<>();
+    public record PlayerSkin(SkinType type, Property texture) {}
+    public static final WeakHashMap<Entity, PlayerSkin> PLAYER_SKINS = new WeakHashMap<>();
     private static final ServerEntityHolderQueue HOLD_RENDER_QUEUE = new ServerEntityHolderQueue();
     public static final Model YOUSEI_WING_MODEL = ModelUtil.loadBBModel(ReverieDreams.id("yousei_wing"));
     public static final Model HAIRBALL_MODEL = ModelUtil.loadBBModel(ReverieDreams.id("hairball"));
@@ -146,6 +191,8 @@ public class PolymerEntityHelper {
         registerOverlay(RDEntityTypes.DREAM_COCOON.value(), DreamCocoonImpl::new);
         registerOverlay(RDEntityTypes.KAPPA.value(), KappaImpl::new);
         registerOverlay(RDEntityTypes.LUNAR_LANDER.value(), LunarLanderImpl::new);
+        registerOverlay(RDEntityTypes.ROPEWAY_CABIN.value(), RopewayCabinImpl::new);
+        RopewayCabinImpl.register();
         registerOverlay(RDEntityTypes.WASHI_KITE.value(), WashiKiteImpl::new);
         registerOverlay(RDEntityTypes.NIGHTMARE_GUARDIAN.value(), guardian -> context -> EntityType.SKELETON);
         registerOverlay(RDEntityTypes.GENSOKYO_NPC.value(), ResidentImpl::new);
@@ -194,8 +241,12 @@ public class PolymerEntityHelper {
         registerOverlay(RDEntityTypes.WILD_PIG.value(), WildPigImpl::new);
         registerOverlay(RDEntityTypes.WAGYU.value(), wagyu -> context -> EntityType.COW);
         registerOverlay(RDEntityTypes.HUMAN.value(), ResidentImpl::new);
+        registerOverlay(RDEntityTypes.MOONBOW_MERCHANT.value(), ResidentImpl::new);
         registerOverlay(RDEntityTypes.LUNARIAN.value(), ResidentImpl::new);
         registerOverlay(RDEntityTypes.OLD_CAPITAL_RESIDENT.value(), ResidentImpl::new);
+        registerOverlay(RDEntityTypes.HEAVEN_DWELLER.value(), ResidentImpl::new);
+        RDEntityTypes.HEAVEN_FAUNA.forEach((species, type) ->
+                registerOverlay(type.value(), HeavenFaunaImpl.factory(species)));
         registerOverlay(RDEntityTypes.TAVERN_VILLAGER.value(), VillagerImpl::new);
         registerOverlay(RDEntityTypes.SCARECROW.value(), ScarecrowImpl::new);
         registerOverlay(RDEntityTypes.UFO.value(), UfoImpl::new);
@@ -219,7 +270,7 @@ public class PolymerEntityHelper {
             TickHolderEntity.clear(server);
             HOLD_RENDER_QUEUE.clear(server);
             for (var entity : List.copyOf(POLYMER_PLAYER_ELEMENTS.keySet())) {
-                if (entity.level() instanceof net.minecraft.server.level.ServerLevel level && level.getServer() == server) {
+                if (entity.level() instanceof ServerLevel level && level.getServer() == server) {
                     releasePlayerElement(entity);
                 }
             }

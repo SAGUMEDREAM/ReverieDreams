@@ -11,22 +11,29 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.pathfinder.Node;
+import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 public final class HumanRoutineGameTest {
-    private void set(GameTestHelper helper, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+    private void set(GameTestHelper helper, BlockPos pos, BlockState state) {
         helper.getLevel().setBlock(helper.absolutePos(pos), state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
@@ -181,10 +188,10 @@ public final class HumanRoutineGameTest {
         HumanEntity[] human = {null};
         BlockPos origin = helper.absolutePos(new BlockPos(0, 80, 0));
         long[] readyAt = {0};
-        var ownedChunks = new ArrayList<net.minecraft.world.level.ChunkPos>();
+        var ownedChunks = new ArrayList<ChunkPos>();
         for (int x = (origin.getX() - 24) >> 4; x <= (origin.getX() + 76) >> 4; x++)
             for (int z = (origin.getZ() - 24) >> 4; z <= (origin.getZ() + 78) >> 4; z++)
-                if (level.setChunkForced(x, z, true)) ownedChunks.add(new net.minecraft.world.level.ChunkPos(x, z));
+                if (level.setChunkForced(x, z, true)) ownedChunks.add(new ChunkPos(x, z));
         helper.onEachTick(() -> {
             if (index[0] >= templates.size()) return;
             if (beds[0].isEmpty()) {
@@ -234,24 +241,24 @@ public final class HumanRoutineGameTest {
                 System.out.println("HUMAN_ROUTE_AUDIT " + row);
                 if (!success) failures.add(row);
                 if (!success && !posts[0].isEmpty()) {
-                    var evaluator = new net.minecraft.world.level.pathfinder.WalkNodeEvaluator();
+                    var evaluator = new WalkNodeEvaluator();
                     evaluator.setCanOpenDoors(true); evaluator.setCanPassDoors(true);
-                    var targets = new java.util.HashSet<BlockPos>();
+                    var targets = new HashSet<BlockPos>();
                     posts[0].forEach(site -> targets.add(site.position()));
-                    var ordinary = new net.minecraft.world.level.pathfinder.PathFinder(evaluator, 1536).findPath(
-                            new net.minecraft.world.level.PathNavigationRegion(level, origin.offset(-8, -8, -8), origin.offset(60, 32, 62)), human[0], targets, 64, 0, 1);
+                    var ordinary = new PathFinder(evaluator, 1536).findPath(
+                            new PathNavigationRegion(level, origin.offset(-8, -8, -8), origin.offset(60, 32, 62)), human[0], targets, 64, 0, 1);
                     System.out.println("HUMAN_VANILLA_COMPARE " + templates.get(index[0]) + " canReach=" + (ordinary != null && ordinary.canReach()));
                     if (bedIndex[0] == 0) {
                         var diagnostic = new HumanWalkNodeEvaluator();
                         diagnostic.setCanOpenDoors(true); diagnostic.setCanPassDoors(true);
-                        diagnostic.prepare(new net.minecraft.world.level.PathNavigationRegion(level, origin.offset(-8, -8, -8), origin.offset(60, 32, 62)), human[0]);
+                        diagnostic.prepare(new PathNavigationRegion(level, origin.offset(-8, -8, -8), origin.offset(60, 32, 62)), human[0]);
                         var template = level.getStructureManager().get(templates.get(index[0])).orElseThrow();
                         var blocks = ((StructureTemplateAccessor) template).reverie$getPalettes().getFirst().blocks();
                         for (var block : blocks) if (block.state().getBlock() instanceof StairBlock) {
                             BlockPos pos = origin.offset(block.pos()).above();
                             diagnostic.searchStart = pos;
                             var node = diagnostic.getStart();
-                            var neighbors = new net.minecraft.world.level.pathfinder.Node[32];
+                            var neighbors = new Node[32];
                             int count = diagnostic.getNeighbors(neighbors, node);
                             var adjacent = new ArrayList<BlockPos>();
                             for (int i = 0; i < count; i++) adjacent.add(new BlockPos(neighbors[i].x, neighbors[i].y, neighbors[i].z).subtract(origin));
@@ -261,7 +268,7 @@ public final class HumanRoutineGameTest {
                             BlockPos pos = origin.offset(x, 7, z);
                             diagnostic.searchStart = pos;
                             var node = diagnostic.getStart();
-                            var neighbors = new net.minecraft.world.level.pathfinder.Node[32];
+                            var neighbors = new Node[32];
                             int count = diagnostic.getNeighbors(neighbors, node);
                             var adjacent = new ArrayList<BlockPos>();
                             for (int i = 0; i < count; i++) adjacent.add(new BlockPos(neighbors[i].x, neighbors[i].y, neighbors[i].z).subtract(origin));

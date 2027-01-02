@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.util;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.item.prop.BombItem;
 import cc.thonly.reverie_dreams.networking.payload.CombatVisuals;
+import dev.architectury.networking.NetworkManager;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import cc.thonly.reverie_dreams.entity.misc.BaseDanmakuEntity;
@@ -74,7 +75,7 @@ public final class GrazeHandler {
         }
 
         LAST_GRAZE_SOUND.put(player.getUUID(), now);
-        if (dev.architectury.networking.NetworkManager.canPlayerReceive(player, CombatVisuals.Impact.TYPE)) {
+        if (NetworkManager.canPlayerReceive(player, CombatVisuals.Impact.TYPE)) {
             CombatVisuals.send(player, new CombatVisuals.Impact(CombatVisuals.Kind.GRAZE, near));
         } else {
             SoundEventPlayUtils.playUISound(player, RDSoundEvents.GRAZE.value(), .45f, 1.3f);

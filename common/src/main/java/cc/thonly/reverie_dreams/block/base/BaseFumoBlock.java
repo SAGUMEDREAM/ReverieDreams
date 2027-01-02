@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.block.base;
 
+import cc.thonly.reverie_dreams.advancement.JourneyGoal;
 import cc.thonly.reverie_dreams.registry.content.sound.RDSoundEvents;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlockStateTemplates;
 import cc.thonly.reverie_dreams.block.entity.FumoBlockEntity;
@@ -8,6 +9,7 @@ import cc.thonly.reverie_dreams.util.FumoGrowth;
 import cc.thonly.reverie_dreams.util.FumoCultivation;
 import cc.thonly.reverie_dreams.registry.content.block.entity.RDBlockEntityTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.mojang.serialization.MapCodec;
@@ -32,6 +34,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
+import java.util.HashSet;
 import java.util.List;
 
 import net.minecraft.world.level.block.Block;
@@ -213,6 +216,17 @@ public class BaseFumoBlock extends HorizontalDirectionalBlock implements EntityB
             world.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.5f, 1);
         }
         super.setPlacedBy(world, pos, state, placer, itemStack);
+        if (placer instanceof ServerPlayer player) {
+            var types = new HashSet<Block>();
+            for (var point : BlockPos.betweenClosed(pos.offset(-4, -2, -4), pos.offset(4, 2, 4))) {
+                if (!world.hasChunkAt(point)) continue;
+                var block = world.getBlockState(point).getBlock();
+                if (block instanceof BaseFumoBlock && types.add(block) && types.size() == 8) {
+                    JourneyGoal.PLUSH_CIRCLE.grant(player);
+                    break;
+                }
+            }
+        }
     }
 
     @Override

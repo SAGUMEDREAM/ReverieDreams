@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.block.BedBlock;
@@ -72,7 +73,7 @@ public final class HumanResidenceGameTest {
         helper.assertTrue(serialized.getListOrEmpty("reverie_dreams:gensokyo_structures").stream()
                 .anyMatch(t -> t.asString().orElse("").equals(bed.marker())), "real chunk write includes resident marker");
         var parsed = SerializableChunkData.parse(level, level.palettedContainerFactory(), serialized);
-        var restored = new net.minecraft.nbt.CompoundTag();
+        var restored = new CompoundTag();
         GensokyoStructureChunkState.write(parsed, restored);
         helper.assertTrue(restored.getListOrEmpty("reverie_dreams:gensokyo_structures").equals(
                 serialized.getListOrEmpty("reverie_dreams:gensokyo_structures")), "chunk parse retains marker for reload");

@@ -17,7 +17,15 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 import java.util.function.BiConsumer;
 
-import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.*;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.MOON_BUILDING_CHEST_A;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.MOON_BUILDING_CHEST_B;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.MOON_BUILDING_CHEST_C;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.MOON_BUILDING_CHEST_LEFT_A;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.MOON_BUILDING_CHEST_LEFT_B;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.MOON_EMPTY_BUILDING_A;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.MOON_EMPTY_BUILDING_B;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.MOON_EMPTY_BUILDING_C;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.getKey;
 
 final class MoonSettlementLoot {
     static void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output, HolderLookup.Provider registries) {

@@ -5,12 +5,12 @@ import cc.thonly.reverie_dreams.api.proxy.SafeClientAccess;
 import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.util.item.ItemUtils;
 import com.google.common.collect.ImmutableList;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -18,12 +18,22 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.InteractGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.LookAtTradingPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.ai.goal.TradeWithPlayerGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.monster.Zoglin;
@@ -40,11 +50,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.BiFunction;
 
 @SuppressWarnings("resource")
 @Slf4j
@@ -58,8 +74,9 @@ public abstract class AbstractSeller extends WanderingTrader {
     @Getter
     private @Nullable VillagerData villagerDataCache = null;
     protected VillagerData prev;
+    private @Nullable CompoundTag originalVillager;
     protected final Set<SellerGui> sessions = new HashSet<>();
-    protected SellInfo sellInfo = new SellInfo(new Object2ObjectOpenHashMap<>());
+    protected SellInfo sellInfo = new SellInfo();
     protected int level = 0;
     protected int exp = 0;
 
@@ -121,7 +138,6 @@ public abstract class AbstractSeller extends WanderingTrader {
     }
 
     public void trade(IngredientStack wrapper) {
-        Level world = this.level();
         this.exp += ReverieDreams.RD.nextInt(9, 25);
         this.makeSound(SoundEvents.EXPERIENCE_ORB_PICKUP);
         this.sellInfo.sell(this.getVillagerSeed(), wrapper);
@@ -177,23 +193,14 @@ public abstract class AbstractSeller extends WanderingTrader {
         if (ItemUtils.shouldPass(player, hand)) {
             return InteractionResult.PASS;
         }
-        if (!baseWorld.isClientSide() && baseWorld instanceof ServerLevel world) {
+        if (baseWorld instanceof ServerLevel && player instanceof ServerPlayer serverPlayer) {
             if (stack.getItem() instanceof ShovelItem && player.isShiftKeyDown() && this.canReset()) {
-                boolean canceled = this.cancel();
-                if (canceled && !player.hasInfiniteMaterials()) {
-                    stack.hurtWithoutBreaking(1, player);
-                }
+                if (!this.cancel()) return InteractionResult.FAIL;
+                stack.hurtAndBreak(1, player, hand);
                 player.swing(hand);
                 return InteractionResult.SUCCESS_SERVER;
             }
-            Iterator<SellerGui> iterator = this.sessions.iterator();
-            while (iterator.hasNext()) {
-                SellerGui next = iterator.next();
-                next.close();
-                iterator.remove();
-            }
-            ServerPlayer serverPlayer = (ServerPlayer) player;
-
+            if (!this.sessions.isEmpty()) return InteractionResult.FAIL;
             this.lookAt(EntityAnchorArgument.Anchor.EYES, player.position().add(0, 1, 0));
             this.getNavigation().stop();
 
@@ -214,37 +221,86 @@ public abstract class AbstractSeller extends WanderingTrader {
         super.aiStep();
     }
 
-    public boolean cancel() {
-        Level world = this.level();
-        if (this.prev != null) {
-            Villager villager = new Villager(EntityType.VILLAGER, this.level());
-            villager.setVillagerData(this.prev);
-            villager.setPosRaw(this.getX(), this.getY(), this.getZ());
-            this.makeSound(SoundEvents.BOOK_PAGE_TURN);
-            this.discard();
-            world.addFreshEntity(villager);
-            return true;
+    private static boolean available(Mob mob) {
+        return mob.isAlive() && !mob.isBaby() && !mob.isSleeping() && !mob.isVehicle()
+                && !mob.isPassenger() && !mob.isLeashed();
+    }
+
+    public static InteractionResult convert(Villager villager, Player player, InteractionHand hand, ItemStack cost,
+                                            BiFunction<VillagerData, Level, AbstractSeller> factory) {
+        if (villager.getType() != EntityType.VILLAGER || !available(villager) || villager.isTrading()
+                || player.level() != villager.level() || player.isSpectator() || cost.isEmpty()) return InteractionResult.FAIL;
+        if (!(villager.level() instanceof ServerLevel world)) return InteractionResult.SUCCESS;
+
+        // Preserve vanilla data, including the UUID, gossip, offers, experience and inventory.
+        var problems = new ProblemReporter.Collector(villager.problemPath());
+        var output = TagValueOutput.createWithContext(problems, world.registryAccess());
+        villager.saveWithoutId(output);
+        if (!problems.isEmpty()) {
+            log.error("Cannot preserve villager {}: {}", villager.getUUID(), problems.getReport());
+            return InteractionResult.FAIL;
         }
-        return false;
+        AbstractSeller seller = factory.apply(villager.getVillagerData(), world);
+        seller.originalVillager = output.buildResult();
+        copyState(villager, seller);
+        if (!world.addFreshEntity(seller)) return InteractionResult.FAIL;
+        villager.discard();
+        cost.consume(1, player);
+        world.playSound(null, seller.blockPosition(), SoundEvents.ANVIL_FALL, SoundSource.PLAYERS);
+        player.swing(hand);
+        return InteractionResult.SUCCESS_SERVER;
+    }
+
+    private static void copyState(Mob from, Mob to) {
+        to.copyPosition(from);
+        to.setCustomName(from.getCustomName());
+        to.setCustomNameVisible(from.isCustomNameVisible());
+        to.setHealth(Math.min(from.getHealth(), to.getMaxHealth()));
+        to.setNoAi(from.isNoAi());
+        to.setSilent(from.isSilent());
+        to.setInvulnerable(from.isInvulnerable());
+        if (from.isPersistenceRequired()) to.setPersistenceRequired();
+    }
+
+    public boolean cancel() {
+        if (!(level() instanceof ServerLevel world) || !available(this) || isTrading() || !sessions.isEmpty()
+                || !canReset() || prev == null) return false;
+        Villager villager = new Villager(EntityType.VILLAGER, world);
+        if (originalVillager == null) {
+            // Before snapshots were introduced, only type, profession and level were saved.
+            villager.setVillagerData(prev);
+        } else {
+            var problems = new ProblemReporter.Collector(problemPath());
+            villager.load(TagValueInput.create(problems, world.registryAccess(), originalVillager));
+            if (!problems.isEmpty()) {
+                log.error("Cannot restore original villager for seller {}: {}", getUUID(), problems.getReport());
+                return false;
+            }
+        }
+        copyState(this, villager);
+        if (!world.addFreshEntity(villager)) return false;
+        this.makeSound(SoundEvents.BOOK_PAGE_TURN);
+        this.discard();
+        return true;
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput view) {
         super.readAdditionalSaveData(view);
-        view.read("PrevVillagerData", VillagerData.CODEC).ifPresent(villagerData -> {
-            this.prev = villagerData;
-        });
-        this.level = view.getIntOr("Level", 0);
-        view.read("SellInfoData", SellInfo.CODEC).ifPresent(value -> {
-            this.sellInfo = value;
-        });
+        this.prev = view.read("PrevVillagerData", VillagerData.CODEC).orElse(null);
+        this.originalVillager = view.read("OriginalVillager", CompoundTag.CODEC).orElse(null);
+        this.level = Math.clamp(view.getIntOr("Level", 0), 0, MAX_LEVEL);
+        this.exp = Math.clamp(view.getIntOr("SellerExp", 0), 0, EXPS[MAX_LEVEL - 1]);
+        this.sellInfo = view.read("SellInfoData", SellInfo.CODEC).orElseGet(SellInfo::new);
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput view) {
         super.addAdditionalSaveData(view);
         view.storeNullable("PrevVillagerData", VillagerData.CODEC, this.prev);
+        view.storeNullable("OriginalVillager", CompoundTag.CODEC, this.originalVillager);
         view.putInt("Level", this.level);
+        view.putInt("SellerExp", this.exp);
         view.storeNullable("SellInfoData", SellInfo.CODEC, this.sellInfo);
     }
 

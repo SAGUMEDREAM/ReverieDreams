@@ -2,12 +2,29 @@ package cc.thonly.reverie_dreams.world.gensokyo.data;
 
 import com.github.luben.zstd.Zstd;
 import com.google.gson.Gson;
-import java.io.*;
-import java.nio.file.*;
-import java.util.*;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.zip.GZIPInputStream;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.MAGIC;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.Page;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.SIDE;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.checksum;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.decode;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.encode;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.writeChecked;
 
 /** Build-only transform of the editor's authored inputs. Never shipped in the mod. */
 public final class GensokyoMapCompiler {
@@ -21,7 +38,7 @@ public final class GensokyoMapCompiler {
         Path dir = Path.of(args[0]), output = Path.of(args[1]);
         Gson gson = new Gson();
         byte[] metadata = Files.readAllBytes(dir.resolve("map.json"));
-        Header h = gson.fromJson(new String(metadata, java.nio.charset.StandardCharsets.UTF_8), Header.class);
+        Header h = gson.fromJson(new String(metadata, StandardCharsets.UTF_8), Header.class);
         if (!new Layers("heightmap.delta.gz", "biomes.bin.gz", "surfaces.bin.gz").equals(h.layers)
                 || !"underground.json".equals(h.underground))
             throw new IOException("Unexpected editor layer names. Update packaging inputs together.");

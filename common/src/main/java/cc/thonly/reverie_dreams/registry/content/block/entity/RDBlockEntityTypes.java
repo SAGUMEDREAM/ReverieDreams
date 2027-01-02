@@ -1,6 +1,29 @@
 package cc.thonly.reverie_dreams.registry.content.block.entity;
 
-import cc.thonly.reverie_dreams.block.entity.*;
+import cc.thonly.reverie_dreams.block.entity.BoardGameBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.BrewingBarrelBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.CupboardBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.CustomChestBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.DanmakuCraftingTableBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.FumoBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.GensokyoAltarBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.GomokuBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.IceMakingMachineBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.KitchenwareBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.LivingStorageBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.MusicBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.PlacedOfudaBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.PlateBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.ReactorBeaconBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.RecordPlayerBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.RemoteBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.RestaurantBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.SignalDelayerBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.SignalRailBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.SpeakerBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.StrengthenTableBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.WorkshopStationBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.WorkshopStorageBlockEntity;
 import cc.thonly.reverie_dreams.registry.content.FumoTypes;
 import cc.thonly.reverie_dreams.data.FumoType;
 import cc.thonly.reverie_dreams.mixin.accessor.BlockEntityTypeAccessor;
@@ -27,15 +50,16 @@ import cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks;
 import cc.thonly.reverie_dreams.world.settlement.tengu.TenguStationEntity;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseLivingBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseSet2Blocks;
+import cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems;
 
 @SuppressWarnings("unchecked")
 public class RDBlockEntityTypes {
     @SuppressWarnings("rawtypes")
     public static final List<Holder<BlockEntityType>> ENTITIES = new ArrayList<>();
     public static final RegistrySupplier<BlockEntityType<PlacedOfudaBlockEntity>> PLACED_OFUDA = registerBlockEntity("placed_ofuda", PlacedOfudaBlockEntity::new,
-            cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.WARD_OFUDA,
-            cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.ALARM_OFUDA,
-            cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.GUIDANCE_OFUDA);
+            RDOfudaItems.WARD_OFUDA,
+            RDOfudaItems.ALARM_OFUDA,
+            RDOfudaItems.GUIDANCE_OFUDA);
     public static final RegistrySupplier<BlockEntityType<RestaurantBlockEntity>> RESTAURANT = registerBlockEntity("restaurant", RestaurantBlockEntity::new, RDBlocks.MYSTIA_BELL, RDBlocks.MENU_BOOK);
     public static final RegistrySupplier<BlockEntityType<BoardGameBlockEntity>> BOARD_GAME = registerBlockEntity("board_game", BoardGameBlockEntity::new,
             RDBlocks.XIANGQI_BOARD, RDBlocks.CHESS_BOARD, RDBlocks.GO_BOARD, RDBlocks.CHABUDAI);

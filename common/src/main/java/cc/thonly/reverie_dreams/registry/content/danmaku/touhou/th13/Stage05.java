@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuEmitter;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuFamiliar;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
+import cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
@@ -13,7 +14,18 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.ARROWHEAD;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.FIREBALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.RICE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.extraCard;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.ticks;
 
 /**
  * TH13 st05mbs/st05bs.ecl: Soga no Tojiko's mausoleum-gate cameo and Mononobe no Futo's stage-5
@@ -102,7 +114,7 @@ final class Stage05 {
         var drift = DanmakuFamiliar.of(new Vec3(-8.5, 0.2, 2), DanmakuPattern.of())
                 .withOrbit(8.5f, 0.4f, 0f).withDelay(ticks(90)).withDuration(ticks(2700));
         return new DanmakuPattern(emitters).withFamiliars(List.of(ship, drift))
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(3300), ticks(120), ticks(120)));
     }
 
@@ -165,7 +177,7 @@ final class Stage05 {
                 DanmakuPattern.of(fire(EmitShape.ring(overdrive ? 5 : 3, 0f, true), rain, 0, 20, 6)))
                 .withOrbit(3.4f, 0.5f, 0f).withDelay(ticks(120)).withDuration(ticks(3200));
         return new DanmakuPattern(emitters).withFamiliars(List.of(ship))
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(3600), ticks(120), ticks(180)));
     }
 }

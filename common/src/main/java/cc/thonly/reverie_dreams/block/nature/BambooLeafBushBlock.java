@@ -5,7 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.shapes.*;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class BambooLeafBushBlock extends VegetationBlock {
     public static final MapCodec<BambooLeafBushBlock> CODEC = simpleCodec(BambooLeafBushBlock::new);

@@ -7,8 +7,35 @@ import cc.thonly.reverie_dreams.api.entity.type.ChatAIEntity;
 import cc.thonly.reverie_dreams.data.npc.NPCRoleType;
 import cc.thonly.reverie_dreams.data.npc.RoleType;
 import cc.thonly.reverie_dreams.data.skin.SkinType;
-import cc.thonly.reverie_dreams.entity.ai.goal.*;
-import cc.thonly.reverie_dreams.entity.ai.goal.work.*;
+import cc.thonly.reverie_dreams.entity.ai.goal.NPCAttackWithOwnerGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.NPCChatMoveGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.NPCEatPlateGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.NPCFollowOwnerGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.NPCHurtByTargetGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.NPCInventoryEatGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.NPCLookAroundGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.NPCLookAtEntityGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.NPCOpenDoorGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.NPCOpenSilverChestGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.NPCTemptGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.NPCTrackOwnerAttackerGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.NPCWanderAroundFarGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.SleepAtNightGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCBreedGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCChestClassificationGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCCleanMonsterGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCCookingGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCCustomerGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCFarmGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCFishingGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCGuardPatrolGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCHoneycombHarvestingGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCMusicGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCServingGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCSheepShearGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCSmeltGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCWorkCollectGoal;
+import cc.thonly.reverie_dreams.entity.ai.goal.work.NPCWorkLogisticsGoal;
 import cc.thonly.reverie_dreams.entity.npc.container.ChatAIContainer;
 import cc.thonly.reverie_dreams.entity.npc.container.FavorabilityContainer;
 import cc.thonly.reverie_dreams.entity.npc.container.NPCCustomerContainer;
@@ -45,7 +72,12 @@ import net.minecraft.util.Tuple;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Leashable;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -55,7 +87,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -95,6 +132,9 @@ public class NPCSimpleEntity extends BaseNPCLikeEntity implements Leashable, Cha
 
     private final NPCCustomerContainer customerContainer;
     private final FavorabilityContainer favorabilityContainer;
+    private final Map<UUID, Long> lastFavorabilityDamageTicks = new HashMap<>();
+    private DamageSource pendingFavorabilityDamage;
+    private boolean favorabilityDamageRecorded;
     //    private final FishingContainer fishingContainer;
     private final ChatAIContainer chatAIContainer;
     private NPCChestClassificationGoal chestClassificationGoal;
@@ -492,12 +532,40 @@ public class NPCSimpleEntity extends BaseNPCLikeEntity implements Leashable, Cha
             this.setLastHurtByMob(null);
             return false;
         }
-        if (attacker instanceof Player player) {
-            FavorabilityContainer favorabilityContainer = this.getFavorabilityContainer();
-            favorabilityContainer.add(player.getUUID(), -(this.getRandom().nextInt(3, 15)));
-            this.memory.event(player.getUUID(), "hurt_by_player", "This player hurt this NPC.", this.level().getGameTime());
+        DamageSource previous = pendingFavorabilityDamage;
+        boolean recorded = favorabilityDamageRecorded;
+        pendingFavorabilityDamage = amount > 0 ? source : null;
+        favorabilityDamageRecorded = false;
+        try {
+            boolean accepted = super.hurtServer(world, source, amount);
+            if (accepted && amount > 0 && !favorabilityDamageRecorded) recordFavorabilityDamage(source, false);
+            return accepted;
+        } finally {
+            pendingFavorabilityDamage = previous;
+            favorabilityDamageRecorded = recorded;
         }
-        return super.hurtServer(world, source, amount);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        // die() archives the NPC inside super.hurtServer, before that method can return success.
+        if (pendingFavorabilityDamage != null && !favorabilityDamageRecorded) {
+            recordFavorabilityDamage(pendingFavorabilityDamage, true);
+            favorabilityDamageRecorded = true;
+        }
+        super.die(source);
+    }
+
+    private void recordFavorabilityDamage(DamageSource source, boolean lethal) {
+        Entity attacker = source.getEntity();
+        if (attacker instanceof TamableAnimal pet) attacker = pet.getOwner();
+        if (!(attacker instanceof Player player)) return;
+        long now = level().getGameTime();
+        lastFavorabilityDamageTicks.entrySet().removeIf(entry -> now - entry.getValue() >= 20);
+        if (!lethal && lastFavorabilityDamageTicks.containsKey(player.getUUID())) return;
+        lastFavorabilityDamageTicks.put(player.getUUID(), now);
+        favorabilityContainer.add(player.getUUID(), -getRandom().nextInt(3, 15));
+        memory.event(player.getUUID(), "hurt_by_player", "This player hurt this NPC.", now);
     }
 
     @Override

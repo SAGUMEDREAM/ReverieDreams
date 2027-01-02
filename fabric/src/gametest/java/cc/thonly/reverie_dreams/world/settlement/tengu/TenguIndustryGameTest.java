@@ -2,27 +2,51 @@ package cc.thonly.reverie_dreams.world.settlement.tengu;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.block.entity.BrewingBarrelBlockEntity;
+import cc.thonly.reverie_dreams.entity.CrowTengu;
+import cc.thonly.reverie_dreams.entity.WashiKite;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
-import cc.thonly.reverie_dreams.registry.content.item.*;
+import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDTenguItems;
 import cc.thonly.reverie_dreams.registry.delegate.BlockDelegate;
-import cc.thonly.reverie_dreams.world.settlement.*;
-import eu.pb4.trinkets.api.*;
+import cc.thonly.reverie_dreams.world.settlement.TenguMarketData;
+import cc.thonly.reverie_dreams.world.settlement.TenguResidentData;
+import cc.thonly.reverie_dreams.world.settlement.TenguResidents;
+import eu.pb4.trinkets.api.DefaultTrinketSlots;
+import eu.pb4.trinkets.api.TrinketsApi;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.network.Filterable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.phys.Vec3;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
-import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.*;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.BELL;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.MAIL;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.NEWSSTAND;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.PRESS;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.RACK;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.SHOGI;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.VAT;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.VENT;
 
 public final class TenguIndustryGameTest {
     private static TenguStationEntity place(GameTestHelper test, BlockDelegate block, int x) {
@@ -112,10 +136,10 @@ public final class TenguIndustryGameTest {
         byte[] pixels = new byte[128 * 128];
         test.assertTrue(!ReporterCamera.validImage(pixels) && !ReporterCamera.validImage(new byte[4]), "blank and incomplete exposures rejected");
         for (int i = 0; i < pixels.length; i++) pixels[i] = (byte)(4 + (i % 211));
-        var photo = ReporterCamera.createPrint(level, pixels, net.minecraft.network.chat.Component.literal("Subject"));
+        var photo = ReporterCamera.createPrint(level, pixels, Component.literal("Subject"));
         var id = photo.get(DataComponents.MAP_ID);
         var data = level.getMapData(id);
-        test.assertTrue(data != null && data.locked && java.util.Arrays.equals(data.colors, pixels)
+        test.assertTrue(data != null && data.locked && Arrays.equals(data.colors, pixels)
                 && photo.getHoverName().getString().contains("Subject"), "map preserves the reporter's exposure");
         pixels[0] = 0;
         test.assertTrue(data.colors[0] == 4, "map owns an independent copy");
@@ -187,10 +211,10 @@ public final class TenguIndustryGameTest {
         var level = test.getLevel();
         var press = place(test, PRESS, 1);
         var story = new ItemStack(Items.WRITTEN_BOOK);
-        var title = net.minecraft.server.network.Filterable.passThrough("Field notes");
-        var text = net.minecraft.network.chat.Component.literal("A bamboo shoot");
+        var title = Filterable.passThrough("Field notes");
+        var text = Component.literal("A bamboo shoot");
         story.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(title,"Dev",0,
-                java.util.List.of(net.minecraft.server.network.Filterable.passThrough(text)),true));
+                List.of(Filterable.passThrough(text)),true));
         byte[] pixels = new byte[16384];
         for (int i = 0; i < pixels.length; i++) pixels[i] = (byte)(4 + i % 209);
         var photo = ReporterCamera.createPrint(level, pixels, text);
@@ -216,7 +240,7 @@ public final class TenguIndustryGameTest {
         var open = market.current(store);
         test.assertTrue(ItemStack.isSameItemSameComponents(open.result(open.offers().getLast()),issue)
                 && market.complete(store,open,"press/0") && !market.complete(store,open,"press/0"), "exact sale, stale quote rejected");
-        var ops = level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+        var ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         var saved = TenguMarketData.CODEC.encodeStart(ops, market).getOrThrow();
         var restored = TenguMarketData.CODEC.parse(ops, saved).getOrThrow();
         var next = restored.open(store,role,2,-1,0);
@@ -249,8 +273,8 @@ public final class TenguIndustryGameTest {
         source.address(depot.getBlockPos());
         source.initializeDepot(null,false,true);
         record Worker(String name, TenguResidentData.Role role, int x) {}
-        var staff = new java.util.ArrayList<cc.thonly.reverie_dreams.entity.CrowTengu>();
-        for (var worker : java.util.List.of(
+        var staff = new ArrayList<CrowTengu>();
+        for (var worker : List.of(
                 new Worker("tengu_paper_test",TenguResidentData.Role.SHOPKEEPER,2),
                 new Worker("tengu_flight_test",TenguResidentData.Role.RESIDENT,1),
                 new Worker("tengu_press_test",TenguResidentData.Role.REPORTER,4),
@@ -351,7 +375,7 @@ public final class TenguIndustryGameTest {
         var first = desk.compose(level, ItemStack.EMPTY, ItemStack.EMPTY, false);
         var pixels = new byte[16384];
         for (int i = 0; i < pixels.length; i++) pixels[i] = (byte)(4 + (i % 200));
-        var photo = ReporterCamera.createPrint(level, pixels, net.minecraft.network.chat.Component.literal("Street"));
+        var photo = ReporterCamera.createPrint(level, pixels, Component.literal("Street"));
         var second = desk.compose(level, ItemStack.EMPTY, photo, false);
         test.assertTrue(!Newsstand.file(stand, new ItemStack(Items.PAPER)) && Newsstand.file(stand, first)
                 && Newsstand.file(stand, second), "post real issues");
@@ -372,12 +396,12 @@ public final class TenguIndustryGameTest {
     public void kiteCatchesWindAndReelsIn(GameTestHelper test) {
         var player = test.makeMockPlayer(GameType.SURVIVAL);
         var level = test.getLevel();
-        player.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(test.absolutePos(new BlockPos(3,1,1))));
+        player.setPos(Vec3.atBottomCenterOf(test.absolutePos(new BlockPos(3,1,1))));
         player.setYRot(0);
         var spool = RDTenguItems.KITE.createStack();
         player.setItemInHand(InteractionHand.MAIN_HAND, spool);
         spool.getItem().use(level, player, InteractionHand.MAIN_HAND);
-        var kites = level.getEntitiesOfClass(cc.thonly.reverie_dreams.entity.WashiKite.class,
+        var kites = level.getEntitiesOfClass(WashiKite.class,
                 player.getBoundingBox().inflate(4), k -> k.owner() == player);
         test.assertTrue(kites.size() == 1 && player.isUsingItem(), "one tethered kite");
         var kite = kites.getFirst();

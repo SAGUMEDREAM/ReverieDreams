@@ -14,7 +14,12 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.laser;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.timeline;
 
 /** TH15 st05bs.ecl: Clownpiece's Normal and Hard spell-practice entries. */
 final class Stage05 {

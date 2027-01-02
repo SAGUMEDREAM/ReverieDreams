@@ -10,6 +10,7 @@ import cc.thonly.reverie_dreams.registry.content.block.entity.RDBlockEntityTypes
 import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerFactory;
 import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerKeys;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentBonds;
 import com.mojang.serialization.MapCodec;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
@@ -38,6 +39,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 @Getter
 public class GensokyoAltarBlock extends BaseEntityBlock {
@@ -72,15 +74,11 @@ public class GensokyoAltarBlock extends BaseEntityBlock {
                     return InteractionResult.SUCCESS_SERVER;
                 }
                 SimpleContainer inventory = blockEntity.getInventory();
-                GensokyoAltarRecipe craft = this.tryCraft(inventory, pos);
-                if (craft != null) {
-                    consumeRecipe(inventory, craft, serverPlayer);
+                if (craftFor(serverPlayer, inventory, pos)) {
                     playCraftEffect(serverWorld, pos, inventory.getItem(8));
                     world.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS);
                     blockEntity.setChanged();
                     SimpleTriggerFactory.create(SimpleTriggerKeys.GENSOKYO_ALTAR_CRAFTING).trigger(serverPlayer);
-                } else {
-                    serverPlayer.sendSystemMessage(Component.translatable("message.gensokyo_altar.miss_recipe"), false);
                 }
             } else {
                 GensokyoAltarGui gui = new GensokyoAltarGui(serverPlayer, state, world, pos);
@@ -127,7 +125,19 @@ public class GensokyoAltarBlock extends BaseEntityBlock {
         }
     }
 
-    private static void consumeRecipe(SimpleContainer inventory, GensokyoAltarRecipe recipe, ServerPlayer player) {
+    public boolean craftFor(ServerPlayer player, SimpleContainer inventory, BlockPos pos) {
+        var craft = tryCraft(inventory, pos);
+        if (craft == null) {
+            player.sendSystemMessage(Component.translatable("message.gensokyo_altar.miss_recipe"), false);
+            return false;
+        }
+        ItemStack result = craft.getOutput().getLazyStack().copy();
+        if (!ResidentBonds.prepareAltarResult(player, result)) return false;
+        consumeRecipe(inventory, craft, player, result);
+        return true;
+    }
+
+    private static void consumeRecipe(SimpleContainer inventory, GensokyoAltarRecipe recipe, ServerPlayer player, ItemStack result) {
         for (int i = 0; i < 8; i++) {
             IngredientStack required = recipe.getSlots().get(i);
             if (required.isEmpty()) {
@@ -152,7 +162,7 @@ public class GensokyoAltarBlock extends BaseEntityBlock {
         }
 
         // 输出槽与核心槽共用 slot 8：先取出剩余的 core，再放入结果。
-        inventory.setItem(8, recipe.getOutput().getLazyStack().copy());
+        inventory.setItem(8, result);
     }
 
     protected GensokyoAltarRecipe tryCraft(SimpleContainer inventory, BlockPos pos) {
@@ -164,7 +174,7 @@ public class GensokyoAltarBlock extends BaseEntityBlock {
     }
 
     public static List<IngredientStack> readIngredients(SimpleContainer inventory) {
-        return java.util.stream.IntStream.range(0, 9)
+        return IntStream.range(0, 9)
                 .mapToObj(slot -> new IngredientStack(inventory.getItem(slot).copy()))
                 .toList();
     }

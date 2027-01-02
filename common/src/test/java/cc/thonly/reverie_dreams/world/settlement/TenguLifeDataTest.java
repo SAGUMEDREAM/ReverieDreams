@@ -2,11 +2,16 @@ package cc.thonly.reverie_dreams.world.settlement;
 
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TenguLifeDataTest {
     private static final UUID FIRST = new UUID(0, 1), SECOND = new UUID(0, 2);
@@ -36,13 +41,13 @@ class TenguLifeDataTest {
     @Test void adjacentShopCannotStealAHouseholdsBeds() {
         var house = resident("house", BlockPos.ZERO, FIRST);
         var shop = resident("shop", new BlockPos(6, 0, 0), SECOND);
-        var population = java.util.List.of(house, shop);
+        var population = List.of(house, shop);
         assertTrue(TenguLife.belongsToBuilding(population, house, new BlockPos(1, 0, 0)));
         assertFalse(TenguLife.belongsToBuilding(population, shop, new BlockPos(1, 0, 0)));
         assertTrue(TenguLife.belongsToBuilding(population, shop, new BlockPos(5, 0, 0)));
     }
     private static TenguResidentData.Resident resident(String building, BlockPos home, UUID entity) {
-        var id = net.minecraft.resources.Identifier.parse("reverie_dreams:" + building);
+        var id = Identifier.parse("reverie_dreams:" + building);
         return new TenguResidentData.Resident(new TenguResidentData.Slot(id, id, TenguResidentData.Role.RESIDENT,
                 true, home, home, home), entity, -1, Long.MIN_VALUE);
     }

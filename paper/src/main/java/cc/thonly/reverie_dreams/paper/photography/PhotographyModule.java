@@ -1,9 +1,11 @@
 package cc.thonly.reverie_dreams.paper.photography;
 
 import cc.thonly.reverie_dreams.paper.util.Ids;
+import net.minecraft.world.InteractionHand;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Material;
 import org.bukkit.SoundCategory;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
@@ -55,7 +57,7 @@ public final class PhotographyModule implements Listener {
 
     // Use a shulker base for native non-nesting while preventing the carrier from becoming a real block.
     private static boolean album(ItemStack stack) {
-        return stack.getType() == org.bukkit.Material.SHULKER_BOX
+        return stack.getType() == Material.SHULKER_BOX
                 && Ids.key("photo_album").equals(CraftEngineItems.getCustomItemId(stack));
     }
 
@@ -92,7 +94,7 @@ public final class PhotographyModule implements Listener {
         int tick = Bukkit.getCurrentTick();
         if (lastUse.getOrDefault(player, -1) == tick) return;
         var hand = slot == EquipmentSlot.HAND
-                ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND;
+                ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         boolean consumed = switch (id) {
             case "tengu_camera" -> camera.use(player, slot);
             case "photo_album" -> PhotoAlbum.use(player.getHandle(), hand);

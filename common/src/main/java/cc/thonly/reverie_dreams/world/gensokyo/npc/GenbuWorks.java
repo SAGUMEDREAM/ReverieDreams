@@ -16,8 +16,25 @@ import net.minecraft.world.level.gamerules.GameRules;
 
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.entity.KappaProfession.*;
-import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.*;
+import static cc.thonly.reverie_dreams.entity.KappaProfession.COOK;
+import static cc.thonly.reverie_dreams.entity.KappaProfession.ENGINEER;
+import static cc.thonly.reverie_dreams.entity.KappaProfession.GUARD;
+import static cc.thonly.reverie_dreams.entity.KappaProfession.MERCHANT;
+import static cc.thonly.reverie_dreams.entity.KappaProfession.OPTICAL;
+import static cc.thonly.reverie_dreams.entity.KappaProfession.SALVAGER;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.AERIAL;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.ARM;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.AXLE;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.BELT;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.FIELD;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.GUILD;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.HOOK;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.PICKUP;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.PRESS;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.STORE;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.installed;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.matches;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.powered;
 import static cc.thonly.reverie_dreams.world.gensokyo.npc.GenbuIndustry.Occasion;
 
 /** Shift work is bounded by the existing roster. No area scans or chunk tickets. */

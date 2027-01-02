@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.client.renderer;
 import cc.thonly.reverie_dreams.data.npc.NPCSpeechStyle;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.TextDisplayEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -60,7 +61,7 @@ public final class NPCSpeechRenderer {
             for (var line : cached.lines()) {
                 font.submitText(poses, NPCSpeechStyle.PADDING, y, line.contents(),
                         (text.flags() & Display.TextDisplay.FLAG_SHADOW) != 0,
-                        net.minecraft.client.gui.Font.DisplayMode.POLYGON_OFFSET,
+                        Font.DisplayMode.POLYGON_OFFSET,
                         light, color(0xFFFFFF, opacity), 0, 0);
                 y += NPCSpeechStyle.LINE_HEIGHT;
             }

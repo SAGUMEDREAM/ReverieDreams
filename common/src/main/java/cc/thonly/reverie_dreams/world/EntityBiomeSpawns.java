@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.world;
 
-import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.world.gen.RDBuiltinBiomes;
 import cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoForestBootstrap;
@@ -20,7 +19,32 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.*;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.GOBLIN_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.HAIR_BALL_PRIMARY_HABITAT;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.HAIR_BALL_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.ICE_ELEMENTAL_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.KILLER_BEE_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.MAID_YOUSEI_PRIMARY_HABITAT;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.MAID_YOUSEI_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.MUSHROOM_MONSTER_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.NORMAL_YOUSEI_PRIMARY_HABITAT;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.NORMAL_YOUSEI_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.ONI_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.SUNFLOWER_YOUSEI_PRIMARY_HABITAT;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.SUNFLOWER_YOUSEI_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.TENGU_PRIMARY_HABITAT;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.TENGU_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.UFO_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.WILD_PIG_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.YOUKAI_CAT_PRIMARY_HABITAT;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.YOUKAI_CAT_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.YOUKAI_FOX_PRIMARY_HABITAT;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.YOUKAI_FOX_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.YOUKAI_RABBIT_PRIMARY_HABITAT;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.YOUKAI_RABBIT_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.YOUKAI_TANUKI_PRIMARY_HABITAT;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.YOUKAI_TANUKI_SPAWN_AREA;
+import static cc.thonly.reverie_dreams.registry.tag.RDBiomeTags.YOUSEI_LOW_DENSITY_SPAWN_AREA;
 
 /**
  * Biome additions for land mobs. Primary habitats replace the ordinary entry for tag-based rules.

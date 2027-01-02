@@ -5,6 +5,7 @@ import cc.thonly.reverie_dreams.paper.danmaku.DanmakuModule;
 import cc.thonly.reverie_dreams.paper.specialweapons.WeaponMaintenance;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuUpgrades;
 import cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType;
+import com.google.gson.JsonParseException;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -44,7 +45,7 @@ final class StrengthPreview {
             }
             icon.lore(lines);
             return icon;
-        } catch (IllegalArgumentException | com.google.gson.JsonParseException invalid) {
+        } catch (IllegalArgumentException | JsonParseException invalid) {
             return null;
         }
     }

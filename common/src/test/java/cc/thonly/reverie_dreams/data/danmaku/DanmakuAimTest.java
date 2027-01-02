@@ -3,8 +3,12 @@ package cc.thonly.reverie_dreams.data.danmaku;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-import static cc.thonly.reverie_dreams.data.danmaku.DanmakuAim.Search.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.data.danmaku.DanmakuAim.Search.ASSIST;
+import static cc.thonly.reverie_dreams.data.danmaku.DanmakuAim.Search.LOCK;
+import static cc.thonly.reverie_dreams.data.danmaku.DanmakuAim.Search.SWITCH;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DanmakuAimTest {
     @Test void lockedPredictionAccountsForClosingSpeedAndRejectsTeleports() {

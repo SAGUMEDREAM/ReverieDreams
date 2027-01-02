@@ -1,8 +1,11 @@
 package cc.thonly.reverie_dreams.fabric.gametest;
 
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
-import cc.thonly.reverie_dreams.world.dimension.RDBuiltInDimensions;
-import cc.thonly.reverie_dreams.world.dream.*;
+import cc.thonly.reverie_dreams.world.dream.DreamArchipelagoLayout;
+import cc.thonly.reverie_dreams.world.dream.DreamChunkGenerator;
+import cc.thonly.reverie_dreams.world.dream.DreamGeneratorUpgrade;
+import cc.thonly.reverie_dreams.world.dream.DreamNightmareRegions;
+import cc.thonly.reverie_dreams.world.dream.DreamTerrainLayout;
 import cc.thonly.reverie_dreams.world.dream.scene.DreamNightmareScene;
 import cc.thonly.reverie_dreams.world.gen.RDBuiltinBiomes;
 import com.mojang.serialization.JsonOps;
@@ -11,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
@@ -86,7 +90,7 @@ public final class DreamNightmareWorldGameTest {
         h.succeed();
     }
     private static long column(int x,int z){return (long)x<<32 ^ (z&0xffffffffL);}
-    private static void clear(GameTestHelper h,Map<BlockPos,net.minecraft.world.level.block.state.BlockState> blocks,BlockPos floor){
+    private static void clear(GameTestHelper h,Map<BlockPos,BlockState> blocks,BlockPos floor){
         h.assertTrue(blocks.containsKey(floor)&&!blocks.get(floor).isAir(),"supported route "+floor);
         for(int dy=1;dy<=2;dy++){var state=blocks.get(floor.above(dy));h.assertTrue(state==null||state.isAir(),"body clearance "+floor.above(dy));}
     }

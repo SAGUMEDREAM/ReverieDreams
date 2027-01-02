@@ -3,15 +3,23 @@ package cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuEmitter;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
+import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
-import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.PELLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.extraCard;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.ticks;
 
 /**
  * TH13 st07mbs.ecl: Nue Houjuu, the Extra midboss. Her three "Unknown" cards fire wobbling
@@ -66,7 +74,7 @@ final class ExtraMidboss {
     }
 
     private static MotionSegment splitRise(float speed, int at) {
-        return MotionSegment.split(ticks(16) * at, new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+        return MotionSegment.split(ticks(16) * at, new MotionPayload(
                 BULLET, GOLD, 0.85f, speed, 1, 12f, 110));
     }
 
@@ -76,7 +84,7 @@ final class ExtraMidboss {
     private static DanmakuPattern unknownSphere() {
         var emitters = new ArrayList<DanmakuEmitter>();
         var orb = shot(BALL, 0.22f, RED, 220,
-                MotionSegment.split(ticks(16), new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+                MotionSegment.split(ticks(16), new MotionPayload(
                         PELLET, PALE_VIOLET, 0.7f, 0.14f, 6, 360f, 90)));
         for (int v = 0; v < 24; v++) {
             float yaw = -180f + 15f * v;

@@ -2,18 +2,17 @@ package cc.thonly.reverie_dreams.util.network;
 
 import cc.thonly.reverie_dreams.util.PlatformContext;
 import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
+import net.minecraft.SharedConstants;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URI;
-import java.net.URL;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 public class ModrinthAPI {
@@ -94,46 +93,44 @@ public class ModrinthAPI {
 
 
     public static Entry get() {
-        try {
-            URI uri = new URI(API);
-            URL url = uri.toURL();
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("GET");
-            conn.setRequestProperty("User-Agent", USER_AGENT);
-            conn.setRequestProperty("Accept", "application/json");
-
-            if (conn.getResponseCode() != 200) {
-                throw new RuntimeException("Failed to fetch data: HTTP " + conn.getResponseCode());
+        Request request = new Request.Builder().url(API)
+                .header("User-Agent", USER_AGENT)
+                .header("Accept", "application/json")
+                .build();
+        try (Response response = Http.CLIENT.newCall(request).execute()) {
+            if (!response.isSuccessful() || response.body() == null) {
+                log.warn("Modrinth update check returned HTTP {}", response.code());
+                return null;
             }
+            Entry[] entries = new Gson().fromJson(response.body().charStream(), Entry[].class);
+            String loader = PlatformContext.isFabric() ? "fabric" : "neoforge";
+            return selectCompatible(entries, getMinecraftVersion(), loader);
+        } catch (IOException | RuntimeException failure) {
+            log.warn("Could not read Modrinth versions", failure);
+            return null;
+        }
+    }
 
-            BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
-            JsonArray jsonArray = JsonParser.parseReader(reader).getAsJsonArray();
-            reader.close();
-            conn.disconnect();
+    private static final class Http {
+        static final OkHttpClient CLIENT = new OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).build();
+    }
 
-            if (!jsonArray.isEmpty()) {
-                String minecraftVersion = getMinecraftVersion();
-                for (JsonElement element : jsonArray) {
-                    Entry entry = new Gson().fromJson(element, Entry.class);
-                    if (entry.game_versions != null) {
-                        for (String gameVersion : entry.game_versions) {
-                            if (!gameVersion.startsWith(minecraftVersion)) {
-                                continue;
-                            }
-                            return entry;
-                        }
-                    }
-                }
-                return new Gson().fromJson(jsonArray.get(0), Entry.class);
+    static Entry selectCompatible(Entry[] entries, String minecraftVersion, String loader) {
+        if (entries == null) {
+            return null;
+        }
+        for (Entry entry : entries) {
+            if (entry != null && entry.version_number != null && !entry.version_number.isBlank()
+                    && entry.game_versions != null && Arrays.asList(entry.game_versions).contains(minecraftVersion)
+                    && entry.loaders != null && Arrays.asList(entry.loaders).contains(loader)) {
+                return entry;
             }
-        } catch (Exception e) {
-            log.error("Can't get new version");
         }
         return null;
     }
 
     public static String getMinecraftVersion() {
-        return PlatformContext.VERSION.get();
+        return SharedConstants.getCurrentVersion().name();
     }
 
     @Getter
@@ -145,6 +142,7 @@ public class ModrinthAPI {
         String changelog;
         String date_published;
         String[] game_versions;
+        String[] loaders;
         int downloads;
 
         FileInfo[] files;

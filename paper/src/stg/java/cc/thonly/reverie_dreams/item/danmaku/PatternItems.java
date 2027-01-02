@@ -15,6 +15,7 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.momirealms.craftengine.core.entity.player.InteractionResult;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.NamespacedKey;
+import org.bukkit.SoundCategory;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -83,7 +84,7 @@ public final class PatternItems {
             if (!player.hasInfiniteMaterials()) source.setDamageValue(source.getDamageValue() + 1);
             var owner = player.getBukkitEntity();
             owner.getWorld().playSound(owner.getEyeLocation(), "reverie_dreams:spell_card",
-                    org.bukkit.SoundCategory.PLAYERS, 1, 1);
+                    SoundCategory.PLAYERS, 1, 1);
         }
         return InteractionResult.SUCCESS_AND_CANCEL;
     }

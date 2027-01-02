@@ -11,6 +11,8 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 public abstract class AbstractPaletteProvider implements DataProvider {
@@ -31,7 +33,7 @@ public abstract class AbstractPaletteProvider implements DataProvider {
 
     protected final class PaletteOutput {
         private final CachedOutput cache;
-        private final java.util.Set<Identifier> written = new java.util.HashSet<>();
+        private final Set<Identifier> written = new HashSet<>();
 
         private PaletteOutput(CachedOutput cache) {
             this.cache = cache;

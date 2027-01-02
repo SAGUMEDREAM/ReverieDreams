@@ -1,7 +1,12 @@
 package cc.thonly.reverie_dreams.compat.rei;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.compat.rei.display.*;
+import cc.thonly.reverie_dreams.compat.rei.display.BrewingBarrelDisplay;
+import cc.thonly.reverie_dreams.compat.rei.display.DanmakuCraftingTableDisplay;
+import cc.thonly.reverie_dreams.compat.rei.display.DanmakuShapeDrawDisplay;
+import cc.thonly.reverie_dreams.compat.rei.display.GensokyoAltarRecipeDisplay;
+import cc.thonly.reverie_dreams.compat.rei.display.KitchenDisplay;
+import cc.thonly.reverie_dreams.compat.rei.display.StrengthTableDisplay;
 import cc.thonly.reverie_dreams.compat.rei.impl.DisplayImpls;
 import me.shedaniel.rei.api.common.display.DisplaySerializerRegistry;
 import me.shedaniel.rei.api.common.plugins.REICommonPlugin;

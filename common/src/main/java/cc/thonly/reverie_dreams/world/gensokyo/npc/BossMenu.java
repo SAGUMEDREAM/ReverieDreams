@@ -47,13 +47,20 @@ public final class BossMenu extends SimpleGui {
         return PermissionPredicates.isGameMasters().test(player.createCommandSourceStack());
     }
 
+    private static boolean nearbyResident(ServerPlayer player, Mob npc) {
+        if (!(npc instanceof ResidentEntity resident) || !resident.isCharacter()
+                || !player.level().getGameRules().get(RDBuiltInGameRules.DO_GENSOKYO_NPCS.value())
+                || !ResidentPrototype.canInteract(player, resident) || !player.hasLineOfSight(resident)) return false;
+        var character = ResidentCharacters.get(resident.roleId());
+        return character != null && ResidentCharacters.belongsTo(player.level(), character);
+    }
+
     private static BossRoster.Entry nearbyRole(ServerPlayer player, Mob npc) {
         if (!player.isAlive() || player.isSpectator() || !npc.isAlive() || npc.isRemoved()
                 || player.level() != npc.level() || !player.isWithinEntityInteractionRange(npc, 0.0)
                 || player.level().getEntity(npc.getUUID()) != npc) return null;
         if (npc instanceof ResidentEntity resident) {
-            if (!resident.isCharacter() || !player.level().getGameRules().get(RDBuiltInGameRules.DO_GENSOKYO_NPCS.value())
-                    || !ResidentPrototype.canInteract(player, resident)) return null;
+            if (!nearbyResident(player, resident)) return null;
             var character = ResidentCharacters.get(resident.roleId());
             return character == null ? null : BossRoster.byRole(character.character().identifier());
         }
@@ -79,20 +86,29 @@ public final class BossMenu extends SimpleGui {
         }
 
         void open(ServerPlayer player) {
-            var layout = new ResidentDialogLayout(opponent == null ? role.name() : opponent.name());
+            var layout = new ResidentDialogLayout(opponent == null ? role == null ? npc.getName() : role.name() : opponent.name());
             if (opponent == null) {
                 if (npc instanceof ResidentEntity resident) {
                     var character = ResidentCharacters.get(resident.roleId());
                     if (character != null) {
                         layout.identity(Component.translatableWithFallback(
-                                character.anchor().toLanguageKey("landmark"), role.site().title()));
+                                character.anchor().toLanguageKey("landmark"), role == null ? "会面与资料" : role.site().title()));
                     }
                 }
                 layout.speech(message("menu.choose"));
                 if (chat != null) layout.choice(message("menu.talk").withStyle(ChatFormatting.AQUA),
                         message("menu.talk_hint"), ChallengeText.prompt(token, "talk"));
-                layout.choice(message("menu.challenge").withStyle(ChatFormatting.GOLD),
+                if (role != null) layout.choice(message("menu.challenge").withStyle(ChatFormatting.GOLD),
                         message("menu.challenge_hint"), ChallengeText.prompt(token, "challenge"));
+                if (npc instanceof ResidentEntity resident && ResidentArchiveDialog.canOpen(player, resident)) {
+                    layout.choice(Component.literal("人物档案与参考图录").withStyle(ChatFormatting.AQUA),
+                            Component.literal("阅览相关人物记录、身份说明与资料来源"), ChallengeText.prompt(token, "archives"));
+                }
+                if (npc instanceof ResidentEntity resident && ResidentMeetingDialog.canOffer(player, resident)) {
+                    for (var meeting : ResidentMeetingDialog.offers(resident))
+                        layout.choice(ResidentMeetingDialog.label(player, meeting), Component.literal("查看时限、地点与再次会面条件"),
+                                ChallengeText.prompt(token, "meeting_" + meeting.getSerializedName()));
+                }
                 layout.footer(message("menu.close"), message("menu.close_hint"), ChallengeText.prompt(token, "close"));
             } else {
                 var plan = BossTuning.field(opponent, difficulty);
@@ -117,13 +133,19 @@ public final class BossMenu extends SimpleGui {
             if (action.equals("close")) {
                 return;
             }
-            if (player.level().getServer().getTickCount() >= expires || nearbyRole(player, npc) != role) {
+            boolean valid = role != null ? nearbyRole(player, npc) == role : nearbyResident(player, npc);
+            if (player.level().getServer().getTickCount() >= expires || !valid) {
                 player.sendSystemMessage(message("menu.ended"));
                 return;
             }
             if (opponent == null) {
                 if (action.equals("talk") && chat != null) chat.run();
-                else if (action.equals("challenge")) present(player, npc, role, chat, role);
+                else if (action.equals("challenge") && role != null) present(player, npc, role, chat, role);
+                else if (action.equals("archives") && npc instanceof ResidentEntity resident) ResidentArchiveDialog.open(player, resident);
+                else if (npc instanceof ResidentEntity resident && ResidentMeetingDialog.canOffer(player, resident)) {
+                    for (var meeting : ResidentMeetingDialog.offers(resident))
+                        if (action.equals("meeting_" + meeting.getSerializedName())) ResidentMeetingDialog.invite(player, resident, meeting);
+                }
                 return;
             }
             if (action.equals("back")) {
@@ -148,7 +170,7 @@ public final class BossMenu extends SimpleGui {
 
     public static boolean openNpc(ServerPlayer player, Mob npc, Runnable chat) {
         var entry = nearbyRole(player, npc);
-        if (entry == null) return false;
+        if (entry == null && !nearbyResident(player, npc)) return false;
         Prompt.present(player, npc, entry, chat, null);
         return true;
     }
@@ -368,7 +390,7 @@ public final class BossMenu extends SimpleGui {
                 text(message("menu.eligible"))), () -> {});
         if (canManage(owner)) {
             button(29, Items.MAP, label(message("menu.preview", site.title())),
-                    List.of(text(message("menu.area", BossSite.WIDTH, BossSite.WIDTH))),
+                    List.of(text(message("menu.area", site.width(), site.width()))),
                     () -> {
                         close();
                         arena.stage(owner, role, d, true);

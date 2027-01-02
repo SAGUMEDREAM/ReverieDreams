@@ -1,6 +1,14 @@
 package cc.thonly.reverie_dreams.mixin.entity;
 
 import net.minecraft.world.damagesource.DamageTypes;
+import cc.thonly.reverie_dreams.data.accessory.AccessoryCombat;
+import cc.thonly.reverie_dreams.data.accessory.KeepsakeCombat;
+import cc.thonly.reverie_dreams.data.accessory.AccessoryEffects;
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
+import cc.thonly.reverie_dreams.registry.content.item.Adornment;
+import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import com.mojang.serialization.Codec;
@@ -18,6 +26,7 @@ import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.dream.DreamStationAccess;
 import cc.thonly.reverie_dreams.world.dream.DreamSleepAnchor;
 import cc.thonly.reverie_dreams.world.dream.DreamTravel;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -41,12 +50,16 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BedBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -71,7 +84,10 @@ import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 public abstract class LivingEntityMixin extends Entity implements LivingEntityDataModifier {
     @ModifyArg(method = "travelInWater", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V"), index = 0)
-    private float reverie_dreams$nueTridentSwimSpeed(float speed) {
+    private float reverie_dreams$swimSpeed(float speed) {
+        if ((Object) this instanceof Player player && AccessoryEffects.wearing(player, Adornment.DRAGON)) {
+            speed *= 1.25F;
+        }
         if ((Object) this instanceof Player player && player.isInWater() && player.isSprinting()
                 && (player.getMainHandItem().getItem() instanceof NueTrident
                 || player.getOffhandItem().getItem() instanceof NueTrident)) {
@@ -159,7 +175,7 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
     @Inject(method = "rideTick", at = @At("HEAD"), cancellable = true)
     private void reverie_dreams$tickInsideCocoon(CallbackInfo ci) {
         if (this.getVehicle() instanceof DreamCocoonEntity cocoon) {
-            this.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            this.setDeltaMovement(Vec3.ZERO);
             cocoon.positionRider(this);
             ci.cancel();
         }
@@ -290,7 +306,8 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
     }
 
     @ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private float reverie_dreams$silverMeleeDamage(float amount, ServerLevel level, DamageSource source, float original) {
+    private float reverie_dreams$equipmentDamage(float amount, ServerLevel level, DamageSource source, float original) {
+        amount = AccessoryCombat.damage((LivingEntity) (Object) this, source, amount);
         if (amount > 0 && ((LivingEntity)(Object)this).is(EntityTypeTags.UNDEAD)
                 && reverie_dreams$isMelee(source)
                 && source.getWeaponItem() != null && source.getWeaponItem().has(
@@ -300,13 +317,43 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
         return amount;
     }
 
+    @WrapOperation(method = "hurtServer", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/LivingEntity;actuallyHurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)V"))
+    private void reverieDreams$accessoryHit(LivingEntity entity, ServerLevel level, DamageSource source,
+                                            float damage, Operation<Void> original) {
+        float before = entity.getHealth() + entity.getAbsorptionAmount();
+        original.call(entity, level, source, damage);
+        float loss = before - entity.getHealth() - entity.getAbsorptionAmount();
+        if (loss > 0) {
+            AccessoryCombat.hit(entity, source);
+            KeepsakeCombat.hit(entity, source, loss);
+        }
+    }
+
+    @ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private float reverieDreams$spring(float heal) {
+        return heal > 0 && (Object) this instanceof ServerPlayer player && AccessoryEffects.wearing(player, WingAccessory.LILY_WHITE)
+                ? heal * 1.12F : heal;
+    }
+
+    @Inject(method = "getVisibilityPercent", at = @At("RETURN"), cancellable = true)
+    private void reverieDreams$unidentified(Entity observer, CallbackInfoReturnable<Double> result) {
+        if ((Object) this instanceof ServerPlayer player && player.isShiftKeyDown()
+                && observer instanceof Enemy
+                && !(observer instanceof EnderDragon)
+                && !(observer instanceof WitherBoss)
+                && AccessoryEffects.wearing(player, WingAccessory.NUE)) {
+            result.setReturnValue(result.getReturnValue() * .75);
+        }
+    }
+
     @Unique private long reverie_dreams$nextScytheDrain;
 
     @Inject(method = "actuallyHurt", at = @At("HEAD"))
     private void reverie_dreams$beforeSpellDamage(ServerLevel level, DamageSource source, float amount, CallbackInfo ci,
             @Share("spellHealth") LocalFloatRef before, @Share("spellShield") LocalFloatRef shield) {
         if (source.getEntity() instanceof ServerPlayer && !((Object) this instanceof ServerPlayer)) {
-            var victim = (net.minecraft.world.entity.LivingEntity) (Object) this;
+            var victim = (LivingEntity) (Object) this;
             before.set(victim.getHealth());
             shield.set(victim.getAbsorptionAmount());
         }
@@ -316,8 +363,8 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
     private void reverie_dreams$afterSpellDamage(ServerLevel level, DamageSource source, float amount, CallbackInfo ci,
             @Share("spellHealth") LocalFloatRef before, @Share("spellShield") LocalFloatRef shield) {
         if (before.get() > 0) {
-            var victim = (net.minecraft.world.entity.LivingEntity) (Object) this;
-            cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat.damage(victim, source,
+            var victim = (LivingEntity) (Object) this;
+            DanmakuCombat.damage(victim, source,
                     before.get() - victim.getHealth(), shield.get() - victim.getAbsorptionAmount());
         }
     }
@@ -349,6 +396,10 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
             cir.setReturnValue(false);
             return;
         }
+        if ((Object) this instanceof ServerPlayer player && KeepsakeCombat.immune(player, source)) {
+            cir.setReturnValue(false);
+            return;
+        }
         if (YoumuSwordCombat.tryParry((LivingEntity) (Object) this, source, damage)) {
             cir.setReturnValue(false);
             return;
@@ -367,8 +418,9 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityDa
     @Inject(method = "checkTotemDeathProtection", at = @At("RETURN"), cancellable = true)
     private void reverie_dreams$trialOrDreamDefeat(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValueZ() && (Object) this instanceof ServerPlayer player
-                && (DreamTravel.awakenOnDeath(player)
-                || cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype.preventTrialDeath(player))) {
+                && (KeepsakeCombat.preventDeath(player, source)
+                || DreamTravel.awakenOnDeath(player)
+                || ResidentPrototype.preventTrialDeath(player))) {
             cir.setReturnValue(true);
         }
     }

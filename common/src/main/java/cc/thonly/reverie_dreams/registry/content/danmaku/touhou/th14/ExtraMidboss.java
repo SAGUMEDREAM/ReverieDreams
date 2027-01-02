@@ -10,7 +10,12 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.NOTE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.extraCard;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.timeline;
 
 /**
  * TH14 st07mbs.ecl (Tsukumo sisters, Extra midboss). The research catalog carries only

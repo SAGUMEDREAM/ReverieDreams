@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:ten_wins",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:champion"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.champion"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:netherite_sword"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.champion"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

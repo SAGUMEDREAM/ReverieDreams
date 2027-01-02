@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.server.dialog.video;
 
+import cc.thonly.reverie_dreams.util.command.FilteredSuggestions;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.google.gson.JsonArray;
@@ -21,14 +22,17 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Future;
 import java.util.stream.Collectors;
 import java.util.zip.GZIPInputStream;
 
@@ -54,7 +58,7 @@ public class DialogFiles {
             try {
                 List<String> files = getFileNames(PATH);
                 for (String file : files) {
-                    cc.thonly.reverie_dreams.util.command.FilteredSuggestions.file(builder,file);
+                    FilteredSuggestions.file(builder,file);
                 }
             } catch (Exception err) {
                 log.error("Can't get file suggestions", err);
@@ -67,7 +71,7 @@ public class DialogFiles {
                 List<String> files = stream
                         .filter(Files::isRegularFile)
                         .map(path -> path.getFileName().toString())
-                        .collect(Collectors.toCollection(java.util.ArrayList::new));
+                        .collect(Collectors.toCollection(ArrayList::new));
                 if (dir.equals(PATH) && !files.contains(BadAppleVideo.NAME)) files.add(BadAppleVideo.NAME);
                 return files;
             }
@@ -81,13 +85,13 @@ public class DialogFiles {
             try {
                 return BadAppleVideo.load();
             } catch (IOException e) {
-                throw new java.io.UncheckedIOException(e);
+                throw new UncheckedIOException(e);
             }
         });
     }
 
     static boolean badAppleReady() {
-        return BuiltIn.VIDEO.state() == java.util.concurrent.Future.State.SUCCESS;
+        return BuiltIn.VIDEO.state() == Future.State.SUCCESS;
     }
 
     public static void preloadBadApple() {

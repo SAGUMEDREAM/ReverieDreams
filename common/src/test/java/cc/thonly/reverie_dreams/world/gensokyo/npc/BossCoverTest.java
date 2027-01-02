@@ -7,8 +7,13 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossTimeline.State.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossTimeline.State.BREAK;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossTimeline.State.EXPIRED;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossTimeline.State.FAILED;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossTimeline.State.SPELL;
 
 class BossCoverTest {
     @BeforeAll static void init() {

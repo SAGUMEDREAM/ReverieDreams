@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:taking_photo",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:photographer"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.photographer"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "reverie_dreams:tengu_camera"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.photographer"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

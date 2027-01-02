@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
+import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.block.base.AbstractCropBlock;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDCropBlocks;
@@ -8,18 +9,39 @@ import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoFarmlandTerrain;
 import cc.thonly.reverie_dreams.world.gensokyo.data.FarmlandCompiler;
 import cc.thonly.reverie_dreams.world.gensokyo.data.FarmlandPlan;
+import com.google.common.hash.Hashing;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
-import java.io.*;
-import java.util.*;
+import java.io.BufferedInputStream;
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.lang.ref.SoftReference;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.BitSet;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
 /**
@@ -50,7 +72,7 @@ final class GensokyoFarmlands {
     private record Cached(String key, Layout layout) {
     }
 
-    private static java.lang.ref.SoftReference<Cached> cachedLayout = new java.lang.ref.SoftReference<>(null);
+    private static SoftReference<Cached> cachedLayout = new SoftReference<>(null);
 
     private static synchronized Layout layout(ServerLevel level, GensokyoMapData map) throws IOException {
         byte[] bytes;
@@ -68,17 +90,17 @@ final class GensokyoFarmlands {
             try {
                 byte[] repaired = compileCurrentPlan(map);
                 Layout layout = decode(repaired, map);
-                cc.thonly.reverie_dreams.ReverieDreams.LOGGER.warn(
+                ReverieDreams.LOGGER.warn(
                         "Rebuilt stale human farmland data in memory for map version {}; no world or resource files were changed",
                         map.mapVersion());
-                cachedLayout = new java.lang.ref.SoftReference<>(new Cached(cacheKey(bytes, map), layout));
+                cachedLayout = new SoftReference<>(new Cached(cacheKey(bytes, map), layout));
                 return layout;
             } catch (IOException unsafeToRepair) {
-                cc.thonly.reverie_dreams.ReverieDreams.LOGGER.error(
+                ReverieDreams.LOGGER.error(
                         "Human farmland data is stale for map version {} and cannot be repaired safely; farmland generation is disabled for this session. Regenerate the farmland resource after reviewing its terrain survey.",
                         map.mapVersion(), unsafeToRepair);
                 Layout unavailable = new Layout(0, 0, 0, 0, new byte[0], new short[0], new short[0], List.of());
-                cachedLayout = new java.lang.ref.SoftReference<>(new Cached(cacheKey(bytes, map), unavailable));
+                cachedLayout = new SoftReference<>(new Cached(cacheKey(bytes, map), unavailable));
                 return unavailable;
             }
         }
@@ -90,12 +112,12 @@ final class GensokyoFarmlands {
         if (cached != null && cached.key().equals(key))
             return cached.layout();
         Layout result = decode(bytes, map);
-        cachedLayout = new java.lang.ref.SoftReference<>(new Cached(key, result));
+        cachedLayout = new SoftReference<>(new Cached(key, result));
         return result;
     }
 
     private static String cacheKey(byte[] bytes, GensokyoMapData map) {
-        return com.google.common.hash.Hashing.sha256().hashBytes(bytes) + "|" + map.mapVersion() + "|"
+        return Hashing.sha256().hashBytes(bytes) + "|" + map.mapVersion() + "|"
                 + map.originX() + "|" + map.originZ() + "|" + map.width() + "|" + map.depth() + "|"
                 + map.worldHeight() + "|" + map.minY() + "|" + map.seaLevel();
     }
@@ -104,7 +126,7 @@ final class GensokyoFarmlands {
         try (var stream = GensokyoFarmlands.class.getResourceAsStream("/datagen/human-farmland-plan.json.gz")) {
             if (stream == null)
                 throw new IOException("Missing bundled human farmland authoring plan");
-            try (var reader = new InputStreamReader(new GZIPInputStream(stream), java.nio.charset.StandardCharsets.UTF_8)) {
+            try (var reader = new InputStreamReader(new GZIPInputStream(stream), StandardCharsets.UTF_8)) {
                 var plan = FarmlandPlan.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(reader))
                         .getOrThrow(IOException::new);
                 return FarmlandCompiler.compile(plan, map);
@@ -203,7 +225,7 @@ final class GensokyoFarmlands {
                 for (int cx = -3; cx <= 3; cx++)
                     for (int cz = -3; cz <= 3; cz++)
                         if (cx * cx + cz * cz <= 10)
-                            orchardChunks.add(net.minecraft.world.level.ChunkPos.pack(
+                            orchardChunks.add(ChunkPos.pack(
                                     (center.getX() >> 4) + cx, (center.getZ() >> 4) + cz));
             }
             proposed.add(new GensokyoMapData.Anchor(Identifier.parse("reverie_dreams:" + b.id()), "template",

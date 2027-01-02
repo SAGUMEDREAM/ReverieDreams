@@ -18,7 +18,14 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 import java.util.function.BiConsumer;
 
-import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.*;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.ABANDONED_ALTAR_CHEST;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.BAMBOO_FOREST_BBQ_CHEST;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.DREAM_CHEST;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.MINI_BAR_CHEST;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.OUTER_SHRINE_CHEST;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.SAKURAZUKA_CHEST;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.getKey;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.supplies;
 
 final class ExplorationChestLoot {
     static void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output, HolderLookup.Provider registries) {

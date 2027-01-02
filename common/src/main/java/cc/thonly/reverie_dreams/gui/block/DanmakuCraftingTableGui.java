@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.gui.block;
 
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.advancement.SimpleTrigger;
 import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerKeys;
@@ -152,6 +153,7 @@ public class DanmakuCraftingTableGui extends SimpleGui implements GuiCommon {
                         DanmakuCraftingTableGui.this.blockEntity.setChanged();
                         DanmakuCraftingTableGui.this.player.getInventory().placeItemBackInInventory(itemStack.copy());
                         SimpleTrigger.trigger(DanmakuCraftingTableGui.this.player, SimpleTriggerKeys.DANMAKU_CRAFTED);
+                        JourneyEvents.crafted(DanmakuCraftingTableGui.this.player, itemStack);
                         DanmakuCraftingTableGui.this.setSlot(DanmakuCraftingTableGui.this.resultSlot, new GuiElementBuilder()
                                 .setItem(RDGuiPlaceholderItems.PROGRESS_TO_RESULT.asItem())
                         );

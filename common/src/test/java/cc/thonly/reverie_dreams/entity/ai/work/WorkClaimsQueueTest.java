@@ -5,7 +5,9 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.UUID;
 import cc.thonly.reverie_dreams.entity.ai.goal.util.EntityTargetUtil;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WorkClaimsQueueTest {
     @Test void anOwnerWithNoAttackerDoesNotCrashTargetSelection() {

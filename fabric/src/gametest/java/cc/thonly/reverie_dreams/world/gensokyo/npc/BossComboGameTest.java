@@ -6,6 +6,7 @@ import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -78,7 +79,7 @@ public final class BossComboGameTest {
             client.channel().flush();
             var markers = client.channel().outboundMessages().stream()
                     .filter(p -> p instanceof ClientboundLevelParticlesPacket packet && packet.getCount() == 4
-                            && packet.getParticle() instanceof net.minecraft.core.particles.DustParticleOptions)
+                            && packet.getParticle() instanceof DustParticleOptions)
                     .map(ClientboundLevelParticlesPacket.class::cast).toList();
             test.assertTrue(markers.size() == 2, "missing destination cue");
             var marker = markers.getFirst();

@@ -2,7 +2,12 @@ package cc.thonly.reverie_dreams.server;
 
 import cc.thonly.reverie_dreams.block.entity.RemoteBlockEntity;
 import net.minecraft.server.MinecraftServer;
-import java.util.*;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /** Only loaded endpoints participate; saved signal levels cannot keep an absent sender on. */
 public final class RemoteSignalManager {

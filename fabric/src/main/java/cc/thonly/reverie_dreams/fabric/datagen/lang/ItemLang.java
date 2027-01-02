@@ -152,6 +152,8 @@ public interface ItemLang {
         builder.add(RDItems.UPGRADED_HEALTH.asItem(), "残机");
         builder.add(RDItems.BOMB.asItem(), "Bomb");
         builder.add(RDItems.HORAI_DAMA_NO_EDA.asItem(), "蓬莱玉枝");
+        builder.add(RDItems.KOGASA_UMBRELLA.asItem(), "多多良小伞的伞（收起）");
+        builder.add(RDItems.KOGASA_UMBRELLA_OPEN.asItem(), "多多良小伞的伞（撑开）");
         builder.add(RDItems.YUKA_FLOWER_UMBRELLA.asItem(), "花洋伞");
         builder.add(RDItems.CROSSING_CHISEL.asItem(), "穿墙之凿");
         builder.add(RDItems.GAP_BALL.asItem(), "隙间之球");

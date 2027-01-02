@@ -7,9 +7,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -505,7 +507,7 @@ public final class HumanResidenceGoal extends Goal {
 
     private boolean claimed(ServerLevel level, BlockPos post) {
         if (HumanVillageStreet.reserved(level, this.human.getUUID(), post)) return true;
-        return !level.getEntitiesOfClass(HumanEntity.class, new net.minecraft.world.phys.AABB(post).inflate(48, 20, 48),
+        return !level.getEntitiesOfClass(HumanEntity.class, new AABB(post).inflate(48, 20, 48),
                 other -> other != this.human && other.isAlive()
                         && (other.residencePost() != null && post.distSqr(other.residencePost()) < 4
                         || other.residenceLeisure() != null && post.distSqr(other.residenceLeisure()) < 4)).isEmpty();
@@ -552,13 +554,13 @@ public final class HumanResidenceGoal extends Goal {
     private static boolean workstationMatches(BlockState state, HumanEconomyData.Profession profession) {
         var block = state.getBlock();
         return switch (profession) {
-            case BAKER, TOFU_MAKER, TANNER, FISHER -> block == net.minecraft.world.level.block.Blocks.SMOKER
-                    || block == net.minecraft.world.level.block.Blocks.FURNACE;
-            case FORESTER, PAPERMAKER, BAMBOO_CUTTER -> block == net.minecraft.world.level.block.Blocks.CRAFTING_TABLE;
-            case SCRIBE -> block == net.minecraft.world.level.block.Blocks.LECTERN;
-            case CHARCOAL_BURNER -> block == net.minecraft.world.level.block.Blocks.FURNACE;
-            case HUNTER -> block == net.minecraft.world.level.block.Blocks.FLETCHING_TABLE;
-            case SHEPHERD, SPINNER -> block == net.minecraft.world.level.block.Blocks.LOOM;
+            case BAKER, TOFU_MAKER, TANNER, FISHER -> block == Blocks.SMOKER
+                    || block == Blocks.FURNACE;
+            case FORESTER, PAPERMAKER, BAMBOO_CUTTER -> block == Blocks.CRAFTING_TABLE;
+            case SCRIBE -> block == Blocks.LECTERN;
+            case CHARCOAL_BURNER -> block == Blocks.FURNACE;
+            case HUNTER -> block == Blocks.FLETCHING_TABLE;
+            case SHEPHERD, SPINNER -> block == Blocks.LOOM;
             default -> false;
         };
     }

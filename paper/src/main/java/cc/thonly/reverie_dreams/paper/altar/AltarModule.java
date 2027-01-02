@@ -43,6 +43,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import cc.thonly.reverie_dreams.paper.ReverieDreamsPlugin;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -91,7 +92,7 @@ public final class AltarModule implements Listener {
     static void crafted(AltarController controller, String recipeId, ItemStack[] previous) {
         if (instance == null) return;
         try {
-            ReverieDreamsPlugin.getMod().getWardrobe().ritual(controller.location(), recipeId, java.util.Arrays.asList(previous));
+            ReverieDreamsPlugin.getMod().getWardrobe().ritual(controller.location(), recipeId, Arrays.asList(previous));
         } catch (RuntimeException failure) {
             instance.plugin.getLogger().warning("Altar visual unavailable for " + recipeId + " (" + failure.getClass().getSimpleName() + ")");
         }

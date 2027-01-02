@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.mixin.entity;
 
 import cc.thonly.reverie_dreams.api.entity.PlayerEntityDataModifier;
+import cc.thonly.reverie_dreams.data.accessory.KeepsakeTimers;
 // import cc.thonly.reverie_dreams.entity.Ghost;
 // import cc.thonly.reverie_dreams.entity.ai.goal.GhostStatusEffectTargetGoal;
 import cc.thonly.reverie_dreams.item.WingType;
@@ -35,6 +36,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @SuppressWarnings("resource")
 @Mixin(Player.class)
 public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEntityDataModifier {
+    @Inject(method = "getBaseExperienceReward", at = @At("RETURN"), cancellable = true)
+    private void reverieDreams$remainingExperience(ServerLevel level, CallbackInfoReturnable<Integer> cir) {
+        if ((Object) this instanceof ServerPlayer player) {
+            cir.setReturnValue(KeepsakeTimers.of(player).limitDrop(cir.getReturnValueI()));
+        }
+    }
+
 
     @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
     private void reverie_dreams$stopBrokenWeaponAttack(CallbackInfo ci) {

@@ -5,7 +5,6 @@ import cc.thonly.reverie_dreams.registry.content.block.RDKitchenBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDMagicForestBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
-import cc.thonly.reverie_dreams.registry.content.item.*;
 import cc.thonly.reverie_dreams.block.kitchen.PlateBlock;
 import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel;
 import cc.thonly.reverie_dreams.fabric.util.DataProviderHelper;
@@ -14,8 +13,8 @@ import net.minecraft.client.data.models.blockstates.PropertyDispatch;
 import net.minecraft.world.level.block.Block;
 import java.util.List;
 import net.minecraft.client.data.models.BlockModelGenerators;
-import net.minecraft.client.data.models.model.*;
-import static net.minecraft.client.data.models.BlockModelGenerators.*;
+import net.minecraft.client.data.models.model.ModelLocationUtils;
+import static net.minecraft.client.data.models.BlockModelGenerators.plainVariant;
 
 final class KitchenBlockModels {
     private KitchenBlockModels() {}

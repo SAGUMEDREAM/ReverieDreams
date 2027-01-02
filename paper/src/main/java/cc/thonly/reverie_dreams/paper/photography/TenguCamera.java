@@ -14,6 +14,7 @@ import net.minecraft.world.level.material.MapColor.Brightness;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
@@ -120,7 +121,7 @@ final class TenguCamera {
             var subjects = new ArrayList<Viewfinder.Subject>();
             eye.getWorld().getNearbyLivingEntities(eye, Viewfinder.RANGE).stream()
                     .filter(body -> body != viewer && !body.isDead() && !body.isInvisible() && viewer.canSee(body)
-                            && !(body instanceof Player player && player.getGameMode() == org.bukkit.GameMode.SPECTATOR))
+                            && !(body instanceof Player player && player.getGameMode() == GameMode.SPECTATOR))
                     .sorted(Comparator.comparingDouble(body -> body.getLocation().distanceSquared(eye)))
                     .limit(32).forEach(body -> subject(eye, body, subjects));
             var sky = level.isDarkOutside() ? MapColor.COLOR_BLACK.getPackedId(Brightness.NORMAL)

@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.paper.util.Ids;
 
 import com.google.gson.JsonParser;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.DyedItemColor;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.text.Component;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -115,8 +117,8 @@ public final class NPCInteraction implements Listener {
         String group = groupId.contains(":") ? groupId : Ids.MOD_ID + ":" + groupId;
         if (!cards.containsKey(group)) throw new IllegalArgumentException("Unknown role card group: " + groupId);
         var item = customItem(Ids.MOD_ID + ":role_card");
-        item.setData(DataComponentTypes.DYED_COLOR, io.papermc.paper.datacomponent.item.DyedItemColor.dyedItemColor(
-                org.bukkit.Color.fromRGB(cardColours.get(group))));
+        item.setData(DataComponentTypes.DYED_COLOR, DyedItemColor.dyedItemColor(
+                Color.fromRGB(cardColours.get(group))));
         item.setData(DataComponentTypes.ITEM_NAME, Component.translatable(group.replace(':', '.') + "_role_card"));
         item.editMeta(meta -> meta.getPersistentDataContainer().set(cardGroupKey, PersistentDataType.STRING, group));
         return item;

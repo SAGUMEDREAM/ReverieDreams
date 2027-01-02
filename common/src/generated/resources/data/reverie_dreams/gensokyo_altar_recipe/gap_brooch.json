@@ -1,0 +1,44 @@
+{
+  "core": {
+    "count": 1,
+    "id": "reverie_dreams:omamori"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:gap_brooch"
+  },
+  "slots": [
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:ender_pearl"
+    },
+    {
+      "count": 1,
+      "id": "reverie_dreams:fairy_dust"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:purple_dye"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:gold_ingot"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:string"
+    },
+    {
+      "count": 8,
+      "id": "reverie_dreams:power"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:string"
+    }
+  ]
+}

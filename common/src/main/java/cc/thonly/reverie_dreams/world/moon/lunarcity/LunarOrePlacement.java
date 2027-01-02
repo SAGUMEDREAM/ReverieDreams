@@ -1,6 +1,11 @@
 package cc.thonly.reverie_dreams.world.moon.lunarcity;
 
-import static cc.thonly.reverie_dreams.world.gen.RDBuiltinPlacedFeatures.*;
+import static cc.thonly.reverie_dreams.world.gen.RDBuiltinPlacedFeatures.MOON_DIAMOND_ORE_KEY;
+import static cc.thonly.reverie_dreams.world.gen.RDBuiltinPlacedFeatures.MOON_DIORITE_PLACED_KEY;
+import static cc.thonly.reverie_dreams.world.gen.RDBuiltinPlacedFeatures.MOON_GOLD_ORE_KEY;
+import static cc.thonly.reverie_dreams.world.gen.RDBuiltinPlacedFeatures.MOON_GRAVEL_PLACED_KEY;
+import static cc.thonly.reverie_dreams.world.gen.RDBuiltinPlacedFeatures.MOON_IRON_ORE_KEY;
+import static cc.thonly.reverie_dreams.world.gen.RDBuiltinPlacedFeatures.MOON_QUARTZ_ORE_KEY;
 
 import cc.thonly.reverie_dreams.world.moon.MoonChunkGenerator;
 import cc.thonly.reverie_dreams.world.moon.MoonTerrain;

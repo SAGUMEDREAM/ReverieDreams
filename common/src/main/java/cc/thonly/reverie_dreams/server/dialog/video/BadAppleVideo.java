@@ -1,6 +1,10 @@
 package cc.thonly.reverie_dreams.server.dialog.video;
 
-import java.io.*;
+import java.io.BufferedInputStream;
+import java.io.DataInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.AbstractList;
 import java.util.LinkedList;
 import java.util.Objects;

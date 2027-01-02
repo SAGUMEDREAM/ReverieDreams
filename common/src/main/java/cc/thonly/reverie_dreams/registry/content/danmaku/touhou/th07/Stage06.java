@@ -14,6 +14,7 @@ import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell.catalogOnly;
@@ -85,7 +86,7 @@ final class Stage06 {
     // Sub52 starts with eight butterflies. EX16 fires eight reverse five-shot fans;
     // only the transition to the moving Sub53/54 emitters is simplified here.
     private static DanmakuPattern swallowtail(boolean hard) {
-        List<MotionSegment> motion = new java.util.ArrayList<>();
+        List<MotionSegment> motion = new ArrayList<>();
         for (int pulse = 0; pulse < 8; pulse++) {
             int at = SpellTiming.framesToTicks(pulse * 10);
             motion.add(MotionSegment.turn(at, 180, new Vec3(0, 1, 0)));

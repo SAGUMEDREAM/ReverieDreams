@@ -3,9 +3,9 @@ package cc.thonly.reverie_dreams.world.gensokyo.npc;
 import cc.thonly.reverie_dreams.data.danmaku.stg.OrientedBoxVolume;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -19,6 +19,12 @@ import java.util.UUID;
 final class BossSkillField {
     private record Contact(UUID player, int pulse) {}
     private final Set<Contact> contacts = new HashSet<>();
+    private final Set<UUID> wounded = new HashSet<>();
+
+    boolean wounded(LivingEntity player) { return wounded.contains(player.getUUID()); }
+    private LivingEntity ward;
+
+    void shieldOnce(LivingEntity player) { ward = player; }
     final ArenaOpponent boss;
     final BossFlight flight;
     final ServerLevel level;
@@ -59,26 +65,34 @@ final class BossSkillField {
         return hit.getType() == HitResult.Type.MISS ? end : hit.getLocation().lerp(from, .01);
     }
 
-    boolean eligible(ServerPlayer p) {
-        return p.level() == level && p.isAlive() && !p.isRemoved() && !p.isCreative()
-                && !p.isSpectator() && !p.getAbilities().invulnerable && flight.contains(p.position());
+    boolean eligible(LivingEntity p) {
+        if (p.level() != level || !p.isAlive() || p.isRemoved() || !flight.contains(p.position())) return false;
+        if (p instanceof ArenaOpponent actor) return actor.fights(boss);
+        return p instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator()
+                && !player.getAbilities().invulnerable;
     }
 
     boolean clear(Vec3 from, Vec3 to) {
         return clip(from, to).distanceToSqr(to) < 1e-6;
     }
 
-    private boolean damage(ServerPlayer p, Vec3 from, int pulse, float base) {
+    private boolean damage(LivingEntity p, Vec3 from, int pulse, float base) {
         if (!eligible(p) || !clear(from, p.getBoundingBox().getCenter())
                 || !contacts.add(new Contact(p.getUUID(), pulse))) return false;
+        if (p == ward) {
+            ward = null;
+            DuelSound.BLOCK.play(boss);
+            return false;
+        }
         float amount = plan.stage() ? BossTuning.forTier(plan.difficulty()).damage(base)
                 : base * (.7f + plan.difficulty().ordinal() * .13f);
         if (!p.hurtServer(level, boss.damageSources().mobAttack(boss), amount)) return false;
+        wounded.add(p.getUUID());
         DuelSound.CRACK.play(boss);
         return true;
     }
 
-    void disk(List<ServerPlayer> fighters, Vec3 center, double radius, int pulse, float amount, boolean repel) {
+    void disk(List<? extends LivingEntity> fighters, Vec3 center, double radius, int pulse, float amount, boolean repel) {
         if (!flight.open(center)) return;
         for (var p : fighters) {
             var body = p.getBoundingBox();
@@ -101,7 +115,7 @@ final class BossSkillField {
                 across, axis.cross(across), axis);
     }
 
-    boolean strike(List<ServerPlayer> fighters, Vec3 a, Vec3 b, double width, int pulse, float amount) {
+    boolean strike(List<? extends LivingEntity> fighters, Vec3 a, Vec3 b, double width, int pulse, float amount) {
         if (!flight.open(a)) return false;
         Vec3 end = clip(a, b);
         if (a.distanceToSqr(end) < .0001) return false;

@@ -5,9 +5,11 @@ import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseSet2Blocks;
 import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopDeskBlock;
 import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.*;
-import net.minecraft.world.level.block.*;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 

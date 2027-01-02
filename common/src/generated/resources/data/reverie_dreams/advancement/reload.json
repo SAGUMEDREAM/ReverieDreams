@@ -1,0 +1,52 @@
+{
+  "parent": "reverie_dreams:lunar_gun",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "reverie_dreams:lunar_gun": true
+                }
+              }
+            }
+          }
+        ],
+        "trigger": "reverie_dreams:reload"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.reload"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "reverie_dreams:lunar_type_1_magazine"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.reload"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

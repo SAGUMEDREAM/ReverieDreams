@@ -26,8 +26,8 @@ public final class JapaneseDecorRecipes extends AbstractRecipeDefinitions {
         Item planks = RDWoodBlocks.IROHA_MAPLE_BUNDLE.planks().asItem();
 
         shaped(RecipeCategory.DECORATIONS, RDBlocks.TATAMI.asItem(), 2)
-                .pattern("XX")
-                .pattern("XX")
+                .pattern("XXX")
+                .pattern(" X ")
                 .define('X', Items.WHEAT)
                 .unlockedBy("has_wheat", has(Items.WHEAT))
                 .save(output, getSimpleRecipeName(RDBlocks.TATAMI.asItem()));
@@ -50,8 +50,8 @@ public final class JapaneseDecorRecipes extends AbstractRecipeDefinitions {
                 .unlockedBy("has_tatami", has(RDBlocks.TATAMI.asItem()))
                 .save(output, "tatami_corner_from_tatami");
         shaped(RecipeCategory.DECORATIONS, RDBlocks.TATAMI_CORNER.asItem(), 1)
-                .pattern("XX")
-                .pattern("XX")
+                .pattern("X  ")
+                .pattern("XXX")
                 .define('X', Items.WHEAT)
                 .unlockedBy("has_wheat", has(Items.WHEAT))
                 .save(output, getSimpleRecipeName(RDBlocks.TATAMI_CORNER.asItem()));
@@ -62,8 +62,8 @@ public final class JapaneseDecorRecipes extends AbstractRecipeDefinitions {
                 .unlockedBy("has_paper", has(Items.PAPER))
                 .save(output, getSimpleRecipeName(RDBlocks.SHOJI_PANE.asItem()));
         shaped(RecipeCategory.REDSTONE, RDBlocks.FUSUMA_DOOR.asItem(), 1)
-                .pattern("##")
-                .pattern("PP")
+                .pattern("#P")
+                .pattern("#P")
                 .pattern("##")
                 .define('#', planks)
                 .define('P', Items.PAPER)
@@ -102,8 +102,8 @@ public final class JapaneseDecorRecipes extends AbstractRecipeDefinitions {
                 .save(output, getSimpleRecipeName(RDBlocks.CHOCHIN.asItem()));
         shaped(RecipeCategory.DECORATIONS, RDBlocks.ZABUTON.asItem(), 2)
                 .pattern("WWW")
-                .pattern("WSW")
                 .pattern("WWW")
+                .pattern("WSW")
                 .define('W', Items.WHITE_WOOL)
                 .define('S', Items.STRING)
                 .unlockedBy("has_wool", has(Items.WHITE_WOOL))
@@ -174,8 +174,8 @@ public final class JapaneseDecorRecipes extends AbstractRecipeDefinitions {
             Item wool = wools[i];
             Item result = noren[i];
             shaped(RecipeCategory.DECORATIONS, result, 2)
-                    .pattern("WWW")
                     .pattern("WSW")
+                    .pattern("WWW")
                     .pattern("WWW")
                     .define('W', wool)
                     .define('S', Items.STRING)
@@ -237,8 +237,8 @@ public final class JapaneseDecorRecipes extends AbstractRecipeDefinitions {
                 .unlockedBy("has_shikkui", has(RDBlocks.SHIKKUI_BLOCK.asItem()))
                 .save(output, getSimpleRecipeName(RDBlocks.SHIKKUI_WALL.asItem()));
         shaped(RecipeCategory.BUILDING_BLOCKS, RDBlocks.KAWARA_TILES.asItem(), 4)
-                .pattern("BB")
-                .pattern("BB")
+                .pattern("BB ")
+                .pattern(" BB")
                 .define('B', Items.BRICK)
                 .unlockedBy("has_brick", has(Items.BRICK))
                 .save(output, getSimpleRecipeName(RDBlocks.KAWARA_TILES.asItem()));
@@ -269,7 +269,8 @@ public final class JapaneseDecorRecipes extends AbstractRecipeDefinitions {
                 .unlockedBy("has_cobblestone", has(Items.COBBLESTONE))
                 .save(output, getSimpleRecipeName(RDBlocks.TSUKUBAI.asItem()));
         shaped(RecipeCategory.DECORATIONS, RDBlocks.STEPPING_STONE.asItem(), 4)
-                .pattern("SS")
+                .pattern("S ")
+                .pattern(" S")
                 .define('S', Items.STONE)
                 .unlockedBy("has_stone", has(Items.STONE))
                 .save(output, getSimpleRecipeName(RDBlocks.STEPPING_STONE.asItem()));

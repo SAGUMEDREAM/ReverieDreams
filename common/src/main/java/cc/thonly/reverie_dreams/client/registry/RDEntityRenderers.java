@@ -1,6 +1,46 @@
 package cc.thonly.reverie_dreams.client.registry;
 
-import cc.thonly.reverie_dreams.client.renderer.entity.*;
+import cc.thonly.reverie_dreams.client.renderer.entity.ArenaOpponentRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.BaguaFurnaceRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.BaseNPCLikeEntityRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.CuisineAquaticRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.CursedDecoyRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.DanmakuFamiliarRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.DanmakuLaserRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.DanmakuLikeRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.DreamCocoonRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.EmptyRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.ForestYoukaiRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.GapPortalRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.GensokyoFairyRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.HairballRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.HeavenDwellerRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.HeavenFaunaRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.HumanEntityRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.IceFairyLikeEntityRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.KappaRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.LunarLanderRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.LunarianRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.MagicBroomRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.MushroomMonsterRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.NPCFishingHookRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.NetherSpiritRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.OldCapitalResidentRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.OniRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.OreEspRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.RabbitUnitRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.ResidentRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.RopewayCabinRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.ScarecrowRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.TenguRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.ThrownGungnirRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.ThrownNueTridentRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.UfoRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.VillagerSellerRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.WashiKiteRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.WheelchairRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.WildPigRenderer;
+import cc.thonly.reverie_dreams.client.renderer.entity.YoukaiRabbitRenderer;
 import cc.thonly.reverie_dreams.data.npc.NPCRoleType;
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.entity.aquatic.AquaticSpecies;
@@ -72,7 +112,8 @@ public class RDEntityRenderers {
         EntityRendererRegistry.register(RDEntityTypes.DREAM_COCOON, DreamCocoonRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.CURSED_DECOY, CursedDecoyRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.LUNAR_LANDER,
-                cc.thonly.reverie_dreams.client.renderer.entity.LunarLanderRenderer::new);
+                LunarLanderRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.ROPEWAY_CABIN, RopewayCabinRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.MAGIC_BROOM, MagicBroomRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.WHEEL_CHAIR, WheelchairRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.SEAT, EmptyRenderer::new);
@@ -82,8 +123,8 @@ public class RDEntityRenderers {
         EntityRendererProvider<BaseNPCLikeEntity> slimNPCLikeRendererProvider = context -> new BaseNPCLikeEntityRenderer<>(context, true);
         EntityRendererProvider<BaseNPCLikeEntity> wideNPCLikeRendererProvider = context -> new BaseNPCLikeEntityRenderer<>(context, false);
         EntityRendererRegistry.register(RDEntityTypes.NPC_SIMPLE_ENTITY, slimNPCLikeRendererProvider);
-        EntityRendererRegistry.register(RDEntityTypes.HUMAN, cc.thonly.reverie_dreams.client.renderer.entity.HumanEntityRenderer::new);
-        EntityRendererRegistry.register(RDEntityTypes.MOONBOW_MERCHANT, cc.thonly.reverie_dreams.client.renderer.entity.HumanEntityRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.HUMAN, HumanEntityRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.MOONBOW_MERCHANT, HumanEntityRenderer::new);
         // EntityRendererRegistry.register(RDEntityTypes.GHOST, slimNPCLikeRendererProvider);
         EntityRendererRegistry.register(RDEntityTypes.GARDEN_WISP, NetherSpiritRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.RETURNING_BUTTERFLY, NetherSpiritRenderer::new);
@@ -97,6 +138,9 @@ public class RDEntityRenderers {
         EntityRendererRegistry.register(RDEntityTypes.RABBIT_UNIT, RabbitUnitRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.LUNAR_RABBIT, RabbitUnitRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.KAPPA, KappaRenderer::new);
+        EntityRendererRegistry.register(RDEntityTypes.HEAVEN_DWELLER, HeavenDwellerRenderer::new);
+        RDEntityTypes.HEAVEN_FAUNA.forEach((species, type) -> EntityRendererRegistry.register(type,
+                context -> new HeavenFaunaRenderer<>(context, species)));
         EntityRendererRegistry.register(RDEntityTypes.LUNARIAN, LunarianRenderer::new);
         EntityRendererRegistry.register(RDEntityTypes.WATER_ELEMENTAL, wideNPCLikeRendererProvider);
         EntityRendererRegistry.register(RDEntityTypes.FIRE_ELEMENTAL, wideNPCLikeRendererProvider);

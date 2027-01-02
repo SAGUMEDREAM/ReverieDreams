@@ -7,10 +7,12 @@ import cc.thonly.reverie_dreams.world.settlement.HumanEconomy;
 import cc.thonly.reverie_dreams.world.settlement.HumanFamily;
 import cc.thonly.reverie_dreams.world.settlement.SettlementBed;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -27,10 +29,10 @@ public final class HumanResidenceChildren {
                 throw new IllegalArgumentException("Invalid child household plan");
         }
         String marker(int child) { return "human_child_v1:" + home.getX() + "," + home.getY() + "," + home.getZ() + ":" + child; }
-        public UUID familyId(long seed, net.minecraft.resources.Identifier dimension) {
+        public UUID familyId(long seed, Identifier dimension) {
             return UUID.nameUUIDFromBytes((seed + "|" + dimension + "|human_family|" + home.asLong()).getBytes(StandardCharsets.UTF_8));
         }
-        public UUID childId(long seed, net.minecraft.resources.Identifier dimension, int index) {
+        public UUID childId(long seed, Identifier dimension, int index) {
             return UUID.nameUUIDFromBytes((familyId(seed, dimension) + "|child|" + index).getBytes(StandardCharsets.UTF_8));
         }
     }
@@ -89,7 +91,7 @@ public final class HumanResidenceChildren {
             for (int j = 0; j < approaches.size(); j++) {
                 BlockPos at = approaches.get((i + j) % approaches.size());
                 if (!level.isPositionEntityTicking(at) || !level.getFluidState(at).isEmpty()) continue;
-                double floor = net.minecraft.world.level.pathfinder.WalkNodeEvaluator.getFloorLevel(level, at);
+                double floor = WalkNodeEvaluator.getFloorLevel(level, at);
                 child.snapTo(at.getX() + .5, floor, at.getZ() + .5, bed.facing().toYRot(), 0);
                 if (!level.noCollision(child) || !level.getEntities(child, child.getBoundingBox()).isEmpty()) continue;
                 placed = true; break;

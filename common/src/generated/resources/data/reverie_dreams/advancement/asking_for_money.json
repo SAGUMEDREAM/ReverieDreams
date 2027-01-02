@@ -1,5 +1,5 @@
 {
-  "parent": "reverie_dreams:journey",
+  "parent": "reverie_dreams:shiny_coins",
   "criteria": {
     "pay_1500": {
       "conditions": {

@@ -1,6 +1,10 @@
 package cc.thonly.reverie_dreams.world.gensokyo.tree;
 
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.RainbowMine;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.TenjoPlateau;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.WaterfallCave;
+import cc.thonly.reverie_dreams.world.gensokyo.ropeway.RopewayClearance;
 import cc.thonly.reverie_dreams.world.gensokyo.road.GensokyoRoadProtection;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
@@ -69,6 +73,8 @@ public final class GensokyoTreeFeature extends Feature<GensokyoTreeConfiguration
         for (int dx = 0; dx < settings.trunkWidth(); dx++) {
             for (int dz = 0; dz < settings.trunkWidth(); dz++) {
                 BlockPos soil = origin.offset(dx, -1, dz);
+                if (TenjoPlateau.reserves(level, soil) || RainbowMine.reserves(level, soil)
+                        || allowRock && WaterfallCave.reservesEntrance(soil)) return false;
                 // In 26.1, dirt excludes grass_block, podzol and mycelium.
                 if (level.isOutsideBuildHeight(soil) || !level.ensureCanWrite(soil) || GensokyoRoadProtection.reserved(level, soil)
                         || !(level.getBlockState(soil).is(BlockTags.SUBSTRATE_OVERWORLD)
@@ -88,6 +94,9 @@ public final class GensokyoTreeFeature extends Feature<GensokyoTreeConfiguration
         boolean checkRoots = grown || settings.crownStyle() == GensokyoTreeShape.CrownStyle.JUNGLE_CANOPY;
         for (GensokyoTreeShape.Voxel voxel : tree.voxels()) {
             BlockPos pos = position(origin, voxel.point());
+            if (TenjoPlateau.reserves(level, pos) || RainbowMine.reserves(level, pos)
+                    || RopewayClearance.reserves(level, pos)
+                    || allowRock && WaterfallCave.reservesEntrance(pos)) return false;
             if (checkRoots && voxel.log() && voxel.point().y() == 0
                     && (!level.ensureCanWrite(pos.below())
                     || !level.getBlockState(pos.below()).is(BlockTags.SUBSTRATE_OVERWORLD)))

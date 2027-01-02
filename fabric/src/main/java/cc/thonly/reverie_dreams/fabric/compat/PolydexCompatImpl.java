@@ -1,7 +1,17 @@
 package cc.thonly.reverie_dreams.fabric.compat;
 
-import cc.thonly.reverie_dreams.fabric.compat.polydex.page.*;
-import cc.thonly.reverie_dreams.recipe.type.*;
+import cc.thonly.reverie_dreams.fabric.compat.polydex.page.BrewingBarrelPage;
+import cc.thonly.reverie_dreams.fabric.compat.polydex.page.DanmakuPage;
+import cc.thonly.reverie_dreams.fabric.compat.polydex.page.DanmakuShapePage;
+import cc.thonly.reverie_dreams.fabric.compat.polydex.page.GensokyoAltarPage;
+import cc.thonly.reverie_dreams.fabric.compat.polydex.page.KitchenPage;
+import cc.thonly.reverie_dreams.fabric.compat.polydex.page.StrengthTablePage;
+import cc.thonly.reverie_dreams.recipe.type.BrewingBarrelRecipeType;
+import cc.thonly.reverie_dreams.recipe.type.DanmakuRecipeType;
+import cc.thonly.reverie_dreams.recipe.type.DanmakuShapeDrawRecipeType;
+import cc.thonly.reverie_dreams.recipe.type.GensokyoAltarRecipeType;
+import cc.thonly.reverie_dreams.recipe.type.KitchenRecipeType;
+import cc.thonly.reverie_dreams.recipe.type.StrengthTableRecipeType;
 import eu.pb4.polydex.api.v1.recipe.PolydexEntry;
 import eu.pb4.polydex.api.v1.recipe.PolydexPage;
 import net.minecraft.resources.Identifier;

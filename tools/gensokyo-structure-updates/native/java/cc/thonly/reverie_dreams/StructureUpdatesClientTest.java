@@ -1,32 +1,62 @@
 package cc.thonly.reverie_dreams;
 
 import cc.thonly.reverie_dreams.util.command.FilteredSuggestions;
-import cc.thonly.reverie_dreams.world.gensokyo.update.*;
-import com.google.gson.*;
+import cc.thonly.reverie_dreams.world.gensokyo.update.StructureBlueprint;
+import cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateGate;
+import cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateProtection;
+import cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateService;
+import cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateTargets;
+import com.google.gson.GsonBuilder;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import dev.architectury.platform.Platform;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
-import net.fabricmc.fabric.api.client.gametest.v1.context.*;
-import net.minecraft.core.*;
-import net.minecraft.core.registries.*;
-import net.minecraft.nbt.*;
-import net.minecraft.resources.*;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.*;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.decoration.*;
-import net.minecraft.world.item.*;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.*;
-import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.phys.Vec3;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 /** Real server chunks/entities, disk backups, engine unload/reload and full world reopen. */
 @SuppressWarnings("UnstableApiUsage")
@@ -44,17 +74,17 @@ public final class StructureUpdatesClientTest implements FabricClientGameTest {
     private final BlockPos chest=ORIGIN.offset(1,1,1),edited=ORIGIN.offset(1,0,2),changed=ORIGIN.offset(2,0,2);
     private void check(boolean ok,String text){if(!ok)throw new AssertionError(text);checks.add(text);}
     private ServerLevel level(MinecraftServer server){return Objects.requireNonNull(server.getLevel(DIM));}
-    private void on(java.util.function.Consumer<MinecraftServer> action){world.getServer().runOnServer(server->action.accept(server));}
+    private void on(Consumer<MinecraftServer> action){world.getServer().runOnServer(server->action.accept(server));}
     private void command(String text){world.getServer().runCommand(text);}
     private void closeWorld()throws ReflectiveOperationException {
-        if(!dev.architectury.platform.Platform.isModLoaded("distanthorizons")){world.close();world=null;return;}
+        if(!Platform.isModLoaded("distanthorizons")){world.close();world=null;return;}
         // Existing structure-streaming harness adaptation: let the server stop while the
         // client keeps rendering, rather than blocking both Fabric GameTest phase gates.
         var server=world.getServer().computeOnServer(s->s);
-        context.runOnClient(mc->{var field=net.minecraft.client.Minecraft.class.getDeclaredField("singleplayerServer");field.setAccessible(true);field.set(mc,null);
-            var saving=net.minecraft.network.chat.Component.translatable("menu.savingLevel");if(mc.level!=null)mc.level.disconnect(saving);
-            mc.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(saving),false);mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen());});
-        context.waitFor(mc->mc.level==null,1200);world.getServer().runOnServer(s->s.halt(false));context.waitFor(mc->server.isShutdown(),1200);context.waitTicks(2);context.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);world=null;
+        context.runOnClient(mc->{var field=Minecraft.class.getDeclaredField("singleplayerServer");field.setAccessible(true);field.set(mc,null);
+            var saving=Component.translatable("menu.savingLevel");if(mc.level!=null)mc.level.disconnect(saving);
+            mc.disconnect(new GenericMessageScreen(saving),false);mc.setScreen(new TitleScreen());});
+        context.waitFor(mc->mc.level==null,1200);world.getServer().runOnServer(s->s.halt(false));context.waitFor(mc->server.isShutdown(),1200);context.waitTicks(2);context.setScreen(TitleScreen::new);world=null;
     }
     private static UUID stable(String actor){return UUID.nameUUIDFromBytes((ID+"|"+actor).getBytes(StandardCharsets.UTF_8));}
     private final class Catalogue implements StructureUpdateTargets {
@@ -72,7 +102,7 @@ public final class StructureUpdatesClientTest implements FabricClientGameTest {
         for(int x=0;x<6;x++)for(int z=0;z<6;z++)for(int y=0;y<5;y++){
             BlockPos p=ORIGIN.offset(x,y,z);BlockState b=y==0?(version==1?Blocks.STONE:Blocks.STONE_BRICKS).defaultBlockState():Blocks.AIR.defaultBlockState();
             if(z==0&&y>0)b=Blocks.STONE_BRICKS.defaultBlockState();if(p.equals(chest))b=Blocks.CHEST.defaultBlockState();
-            states.put(p,b);positions.computeIfAbsent(new net.minecraft.world.level.ChunkPos(p.getX()>>4,p.getZ()>>4).pack(),k->new ArrayList<>()).add(p);
+            states.put(p,b);positions.computeIfAbsent(new ChunkPos(p.getX()>>4,p.getZ()>>4).pack(),k->new ArrayList<>()).add(p);
         }
         Map<Long,StructureBlueprint.Slice> slices=new TreeMap<>();positions.forEach((key,ps)->slices.put(key,new StructureBlueprint.Slice(ps.stream().mapToInt(StructureBlueprint::pack).toArray(),ps.stream().map(states::get).toArray(BlockState[]::new),Map.of())));
         return new StructureBlueprint(ID.toString(),version,String.valueOf(version).repeat(64),new BoundingBox(ORIGIN.getX(),ORIGIN.getY(),ORIGIN.getZ(),ORIGIN.getX()+5,ORIGIN.getY()+4,ORIGIN.getZ()+5),Map.copyOf(slices),List.copyOf(actors),Map.of("work",ORIGIN.offset(4,1,4)));
@@ -94,7 +124,7 @@ public final class StructureUpdatesClientTest implements FabricClientGameTest {
         for(int n=0;n<1000;n++){boolean[] ready={false};on(s->ready[0]=catalogue.current.neighborhood().stream().allMatch(k->level(s).areEntitiesLoaded(k)));if(ready[0]){context.waitTicks(3);return;}context.waitTicks(1);}throw new AssertionError("Inspection chunks did not load entities");
     }
     private void verifyLod(UUID job)throws Exception {
-        if(!dev.architectury.platform.Platform.isModLoaded("distanthorizons"))return;
+        if(!Platform.isModLoaded("distanthorizons"))return;
         check(state(job).contains("QUEUED"),"DH accepts the changed chunks through its terrain API");
         Class<?> delayed=Class.forName("com.seibel.distanthorizons.api.DhApi$Delayed"),wrapperType=Class.forName("com.seibel.distanthorizons.api.interfaces.world.IDhApiLevelWrapper"),cacheType=Class.forName("com.seibel.distanthorizons.api.interfaces.data.IDhApiTerrainDataCache");
         Object repo=delayed.getField("terrainRepo").get(null);var query=repo.getClass().getMethod("getSingleDataPointAtBlockPos",wrapperType,int.class,int.class,int.class,cacheType);
@@ -111,7 +141,7 @@ public final class StructureUpdatesClientTest implements FabricClientGameTest {
             if(!observed[0])context.waitTicks(40);
         }
         check(observed[0],"DH queried terrain contains the upgraded building block at its actual height");
-        check(dev.architectury.platform.Platform.isModLoaded("c2me"),"combined validation actually has C2ME loaded");
+        check(Platform.isModLoaded("c2me"),"combined validation actually has C2ME loaded");
     }
     @Override public void runTest(ClientGameTestContext context){
         this.context=context;Throwable failure=null;
@@ -153,7 +183,7 @@ public final class StructureUpdatesClientTest implements FabricClientGameTest {
             // External tickets must block unloading; no code may remove their ownership.
             on(s->ReverieDreams.config().gensokyoStructureUnloadTimeoutTicks=100);
             UUID ticket=enqueue(true);command("execute in reverie_dreams:gensokyo run forceload add 8976 8976 8991 8991");waitFor(ticket,"BLOCKED");
-            on(s->{var l=level(s);check(l.getForceLoadedChunks().contains(new net.minecraft.world.level.ChunkPos(561,561).pack()),"foreign force-load ticket remains after blocked unload");check(!StructureUpdateGate.blocks(l,new net.minecraft.world.level.ChunkPos(561,561).pack()),"pre-write failure releases publication gate");});
+            on(s->{var l=level(s);check(l.getForceLoadedChunks().contains(new ChunkPos(561,561).pack()),"foreign force-load ticket remains after blocked unload");check(!StructureUpdateGate.blocks(l,new ChunkPos(561,561).pack()),"pre-write failure releases publication gate");});
             load();on(s->{var l=level(s);check(((ChestBlockEntity)l.getBlockEntity(chest)).getItem(0).getCount()==3,"blocked unload did not mutate inventory");ReverieDreams.config().gensokyoStructureUnloadTimeoutTicks=1200;});
             command("execute in reverie_dreams:gensokyo run forceload remove all");
             AutoCloseable guard=StructureUpdateProtection.register((l,id,bounds)->{if(id.equals(ID.toString()))throw new IllegalStateException("QA protected claim");});

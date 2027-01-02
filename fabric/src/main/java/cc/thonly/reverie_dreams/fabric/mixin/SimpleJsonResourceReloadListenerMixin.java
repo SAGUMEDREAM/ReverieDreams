@@ -4,7 +4,6 @@ import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.ReverieDreamsConfiguration;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.resources.FileToIdConverter;
@@ -20,7 +19,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.io.Reader;
 import java.util.Map;
-import java.util.Optional;
 
 @Slf4j
 @Mixin(SimpleJsonResourceReloadListener.class)

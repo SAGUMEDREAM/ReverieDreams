@@ -48,7 +48,7 @@ final class Stage03 {
     // translation is adapted to two/three 120-degree formations moving around the cast.
     private static DanmakuPattern firstPyramid(int groups) {
         boolean hard = groups == 3;
-        List<DanmakuFamiliar> familiars = new java.util.ArrayList<>();
+        List<DanmakuFamiliar> familiars = new ArrayList<>();
         float[] phase = {-90, 90, 180};
         float[] radii = {2.5f, 4, 5.5f};
         float[] rotations = {-3f, 3f, -3f};

@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -84,7 +85,7 @@ public final class PlacedOfudaBlockEntity extends BlockEntity {
             level.sendParticles(ParticleTypes.FLAME, center.x, center.y, center.z, 8, 0.15, 0.15, 0.15, 0.01);
         } else for (Mob mob : targets) {
             mob.setTarget(null);
-            Vec3 escape = mob instanceof net.minecraft.world.entity.PathfinderMob walker
+            Vec3 escape = mob instanceof PathfinderMob walker
                     ? DefaultRandomPos.getPosAway(walker, 12, 5, center) : null;
             if (escape != null) mob.getNavigation().moveTo(escape.x, escape.y, escape.z, 1.25);
         }

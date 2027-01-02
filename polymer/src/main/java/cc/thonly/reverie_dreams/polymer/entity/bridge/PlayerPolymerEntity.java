@@ -28,7 +28,10 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.Avatar;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
@@ -49,9 +52,6 @@ public interface PlayerPolymerEntity extends PolymerEntity, PolymerHolderEntity 
             return;
         }
         PolymerEntityHelper.releasePlayerElement(entity);
-        if (entity instanceof BaseNPCLikeEntity npc) {
-            PolymerEntityHelper.PLAYER_SKINS.put(npc, npc.getSkinType());
-        }
         var element = new ItemDisplayElement();
         var holder = new ElementHolder();
         element.setInvisible(true);
@@ -80,7 +80,11 @@ public interface PlayerPolymerEntity extends PolymerEntity, PolymerHolderEntity 
     @Override
     default void onBeforeSpawnPacket(ServerPlayer player, Consumer<Packet<?>> packetConsumer) {
         var packet = PolymerEntityUtils.createMutablePlayerInfoUpdatePacket(EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER));
-        var profile = new GameProfile((this.getEntity()).getUUID(), "", new PropertyMap(ImmutableMultimap.of("textures", this.getSkin())));
+        Property texture = getSkin();
+        if (getEntity() instanceof BaseNPCLikeEntity npc) {
+            PolymerEntityHelper.PLAYER_SKINS.putIfAbsent(npc, new PolymerEntityHelper.PlayerSkin(npc.getSkinType(), texture));
+        }
+        var profile = new GameProfile(getEntity().getUUID(), "", new PropertyMap(ImmutableMultimap.of("textures", texture)));
         packet.entries().add(new ClientboundPlayerInfoUpdatePacket.Entry(
                 profile.id(),
                 profile,
@@ -135,8 +139,13 @@ public interface PlayerPolymerEntity extends PolymerEntity, PolymerHolderEntity 
         PolymerEntity.super.onEntityTrackerTick(listeners);
         if (!listeners.isEmpty() && getEntity() instanceof BaseNPCLikeEntity npc) {
             // Only spawn profiles carry the skin. Re-pair once per change, not once per viewer.
-            var previous = PolymerEntityHelper.PLAYER_SKINS.put(npc, npc.getSkinType());
-            if (previous != null && previous != npc.getSkinType()) sendRefreshPacket();
+            var previous = PolymerEntityHelper.PLAYER_SKINS.get(npc);
+            var type = npc.getSkinType();
+            var texture = npc.getSkin();
+            if (previous == null || previous.type() != type || previous.texture() != texture) {
+                PolymerEntityHelper.PLAYER_SKINS.put(npc, new PolymerEntityHelper.PlayerSkin(type, texture));
+                sendRefreshPacket();
+            }
         }
     }
 

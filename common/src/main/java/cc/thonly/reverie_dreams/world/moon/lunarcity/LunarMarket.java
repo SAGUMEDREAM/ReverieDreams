@@ -2,7 +2,12 @@ package cc.thonly.reverie_dreams.world.moon.lunarcity;
 
 import cc.thonly.reverie_dreams.entity.LunarRabbit;
 import cc.thonly.reverie_dreams.entity.Lunarian;
-import cc.thonly.reverie_dreams.registry.content.item.*;
+import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDMedicineItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDWorkshopItems;
 import cc.thonly.reverie_dreams.world.moon.MoonChunkGenerator;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;

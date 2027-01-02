@@ -18,7 +18,14 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 
-import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.*;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.BEAT_BURST;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.GROUND_SKIMMER;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.INTERCEPT_SHOT;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.NEEDLE_PIERCE;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.PROXIMITY_SEED;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.RANGE_CONVERGENCE;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.SHORT_GUIDANCE;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.WALL_RICOCHET;
 
 /** Isolated lanes above the other smoke fixtures. Only the disposable smoke world is touched. */
 final class TrajectorySmokeChecks {

@@ -5,6 +5,7 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuFamiliar;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuLaser;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
+import cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
@@ -13,7 +14,19 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.BACILLUS;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.PELLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.RICE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.extraCard;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.laser;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.ticks;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.timeline;
 
 /** TH13 st03mbs/st03bs.ecl: Kogasa's graveyard cameo and Yoshika's stage-3 boss cards. */
 final class Stage03 {
@@ -90,7 +103,7 @@ final class Stage03 {
                     .withDelay(ticks(150) + k * ticks(40)).withDuration(ticks(1500)));
         }
         return new DanmakuPattern(emitters).withFamiliars(familiars)
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(1800), ticks(150), ticks(540)));
     }
 
@@ -118,7 +131,7 @@ final class Stage03 {
         var cover = shot(PELLET, 0.12f, MAGENTA, 160);
         emitters.add(fire(EmitShape.ring(12, 0f, true), cover, 90, 0, 1));
         var pattern = new DanmakuPattern(emitters).withFamiliars(familiars)
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(3000), ticks(60), ticks(378)));
         return pattern;
     }

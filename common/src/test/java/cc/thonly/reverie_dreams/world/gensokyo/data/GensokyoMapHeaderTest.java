@@ -5,7 +5,9 @@ import com.google.gson.JsonParser;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoMapHeaderTest {
     private JsonObject header() {

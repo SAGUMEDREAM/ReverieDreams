@@ -4,8 +4,12 @@ import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions;
 import org.junit.jupiter.api.Test;
 
 import static cc.thonly.reverie_dreams.client.DanmakuCombatClient.followStep;
-import static cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions.LockCamera.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions.LockCamera.FREE;
+import static cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions.LockCamera.SOFT;
+import static cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions.LockCamera.TRACK;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DanmakuCameraTest {
     private static final double HALF = Math.toRadians(35);

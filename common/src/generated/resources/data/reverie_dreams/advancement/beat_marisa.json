@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:first_win",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:beat_marisa"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.beat_marisa"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:blaze_rod"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.beat_marisa"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

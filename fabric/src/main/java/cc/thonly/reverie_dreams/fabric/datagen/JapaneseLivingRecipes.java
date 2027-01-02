@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
-import cc.thonly.reverie_dreams.registry.content.block.*;
+import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseLivingBlocks;
 import cc.thonly.reverie_dreams.registry.content.recipe.RDJapaneseRecipeKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -117,14 +118,14 @@ public final class JapaneseLivingRecipes extends AbstractRecipeDefinitions {
         shapeless(RecipeCategory.DECORATIONS, RDJapaneseLivingBlocks.TIMBER_WHITE_WALL_HORIZONTAL.asItem(), 1)
                 .requires(RDJapaneseLivingBlocks.TIMBER_WHITE_WALL.asItem())
                 .unlockedBy("has_material", has(RDJapaneseLivingBlocks.TIMBER_WHITE_WALL.asItem()))
-                .save(RecipeUnlocks.withoutAdvancement(output), RDJapaneseRecipeKeys.TIMBER_WHITE_WALL_HORIZONTAL_FROM_TIMBER_WHITE_WALL);
+                .save(output, RDJapaneseRecipeKeys.TIMBER_WHITE_WALL_HORIZONTAL_FROM_TIMBER_WHITE_WALL);
         shapeless(RecipeCategory.DECORATIONS, RDJapaneseLivingBlocks.TIMBER_WHITE_WALL_CROSS.asItem(), 1)
                 .requires(RDJapaneseLivingBlocks.TIMBER_WHITE_WALL_HORIZONTAL.asItem())
                 .unlockedBy("has_material", has(RDJapaneseLivingBlocks.TIMBER_WHITE_WALL_HORIZONTAL.asItem()))
-                .save(RecipeUnlocks.withoutAdvancement(output), RDJapaneseRecipeKeys.TIMBER_WHITE_WALL_CROSS_FROM_TIMBER_WHITE_WALL_HORIZONTAL);
+                .save(output, RDJapaneseRecipeKeys.TIMBER_WHITE_WALL_CROSS_FROM_TIMBER_WHITE_WALL_HORIZONTAL);
         shapeless(RecipeCategory.DECORATIONS, RDJapaneseLivingBlocks.TIMBER_WHITE_WALL.asItem(), 1)
                 .requires(RDJapaneseLivingBlocks.TIMBER_WHITE_WALL_CROSS.asItem())
                 .unlockedBy("has_material", has(RDJapaneseLivingBlocks.TIMBER_WHITE_WALL_CROSS.asItem()))
-                .save(RecipeUnlocks.withoutAdvancement(output), RDJapaneseRecipeKeys.TIMBER_WHITE_WALL_FROM_TIMBER_WHITE_WALL_CROSS);
+                .save(output, RDJapaneseRecipeKeys.TIMBER_WHITE_WALL_FROM_TIMBER_WHITE_WALL_CROSS);
     }
 }

@@ -1,27 +1,43 @@
 package cc.thonly.reverie_dreams.board;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.block.decor.*;
+import cc.thonly.reverie_dreams.block.decor.BoardGameBlock;
+import cc.thonly.reverie_dreams.block.decor.ChabudaiBlock;
 import cc.thonly.reverie_dreams.block.entity.BoardGameBlockEntity;
 import cc.thonly.reverie_dreams.server.dialog.DialogBuilder;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.dialog.*;
+import net.minecraft.server.dialog.Dialog;
+import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.action.StaticAction;
-import net.minecraft.server.level.*;
-import net.minecraft.world.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.BlockHitResult;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 import net.minecraft.network.protocol.common.ClientboundClearDialogPacket;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
@@ -85,6 +101,13 @@ public final class BoardGames {
         return player != null && player.isAlive() && !player.hasDisconnected() && !be.isRemoved() && be.game() != null && player.level() == be.getLevel()
                 && player.distanceToSqr(be.getBlockPos().getCenter()) <= 64 && be.getLevel().hasChunkAt(be.getBlockPos())
                 && be.getLevel().getBlockEntity(be.getBlockPos()) == be;
+    }
+
+    public static boolean hasViewer(BoardGameBlockEntity be) {
+        for (var view : VIEWS.values())
+            if (view.host == be)
+                return true;
+        return false;
     }
 
     public static boolean available(BoardGameBlockEntity be) {

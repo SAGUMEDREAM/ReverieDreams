@@ -33,6 +33,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.Item;
@@ -197,7 +198,7 @@ public final class DebugRestaurantCommandService implements CommandService {
         return 1;
     }
 
-    private static List<Item> taggedItems(net.minecraft.tags.TagKey<Item> tag) {
+    private static List<Item> taggedItems(TagKey<Item> tag) {
         return BuiltInRegistries.ITEM.stream().filter(item -> item.builtInRegistryHolder().is(tag)).toList();
     }
 

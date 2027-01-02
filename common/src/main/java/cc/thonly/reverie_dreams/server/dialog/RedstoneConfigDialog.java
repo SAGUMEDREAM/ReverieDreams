@@ -1,9 +1,14 @@
 package cc.thonly.reverie_dreams.server.dialog;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.block.entity.*;
-import cc.thonly.reverie_dreams.block.redstone.*;
-import cc.thonly.reverie_dreams.server.RemoteSignalManager;
+import cc.thonly.reverie_dreams.block.entity.RemoteBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.SignalDelayerBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.SignalRailBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.SpeakerBlockEntity;
+import cc.thonly.reverie_dreams.block.redstone.RailControllerBlock;
+import cc.thonly.reverie_dreams.block.redstone.RedstoneSettings;
+import cc.thonly.reverie_dreams.block.redstone.RemoteClientBlock;
+import cc.thonly.reverie_dreams.block.redstone.SignalRailBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -16,7 +21,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import java.lang.ref.WeakReference;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.WeakHashMap;
 
 /** One explicit-save dialog flow for the six station components. Esc/cancel never saves. */
 public final class RedstoneConfigDialog {

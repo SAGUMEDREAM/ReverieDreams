@@ -5,6 +5,7 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuFamiliar;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuLaser;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
+import cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
@@ -13,7 +14,21 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.ARROWHEAD;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.BUBBLE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.PELLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.STAR;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.extraCard;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.laser;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.ticks;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th13.Th13PatternSupport.timeline;
 
 /** TH13 st06mbs/st06bs.ecl: Tojiko's mausoleum gate and Toyosatomimi no Miko's finale. */
 final class Stage06 {
@@ -93,7 +108,7 @@ final class Stage06 {
             }
         }
         return new DanmakuPattern(emitters).withFamiliars(familiars)
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(3300), ticks(170), ticks(190)));
     }
 
@@ -136,7 +151,7 @@ final class Stage06 {
         var cover = shot(PELLET, 0.12f, GOLD, 150);
         emitters.add(fire(EmitShape.ring(12, 0f, true), cover, 180, 0, 1));
         return new DanmakuPattern(emitters).withFamiliars(familiars)
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(3900), ticks(180), ticks(200)));
     }
 
@@ -236,7 +251,7 @@ final class Stage06 {
                     .withDelay(ticks(120) + k * ticks(30)).withDuration(ticks(1000)));
         }
         return new DanmakuPattern(emitters).withFamiliars(familiars)
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(7200), ticks(120), ticks(window)));
     }
 }

@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:hello",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:human_friend"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.human_friend"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:wheat"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.human_friend"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

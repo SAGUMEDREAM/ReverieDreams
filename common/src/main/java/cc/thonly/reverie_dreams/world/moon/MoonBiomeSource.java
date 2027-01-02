@@ -6,11 +6,16 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -22,7 +27,7 @@ public final class MoonBiomeSource extends BiomeSource {
             Biome.CODEC.fieldOf("ice_crater").forGetter(s -> s.ice),
             Biome.CODEC.fieldOf("sea_boundary").forGetter(s -> s.sea),
             Biome.CODEC.optionalFieldOf("lunar_ocean").forGetter(s -> s.ocean),
-            net.minecraft.resources.RegistryOps.<Biome, MoonBiomeSource>retrieveGetter(net.minecraft.core.registries.Registries.BIOME)
+            RegistryOps.<Biome, MoonBiomeSource>retrieveGetter(Registries.BIOME)
     ).apply(i, (high, basalt, ice, sea, ocean, lookup) -> new MoonBiomeSource(high, basalt, ice, sea,
             ocean.or(() -> lookup.get(MoonBiomes.LUNAR_OCEAN).map(holder -> holder)))));
     private final Holder<Biome> highlands, basalt, ice, sea;
@@ -37,7 +42,7 @@ public final class MoonBiomeSource extends BiomeSource {
         long seed;
         LunarCoast coast;
         final long[] keys = new long[64];
-        final java.util.List<Holder<Biome>> values = new java.util.ArrayList<>(java.util.Collections.nCopies(64, null));
+        final List<Holder<Biome>> values = new ArrayList<>(Collections.nCopies(64, null));
     }
 
     public boolean coastalGeneration() { return ocean.isPresent(); }
@@ -113,7 +118,7 @@ public final class MoonBiomeSource extends BiomeSource {
         long worldSeed = seed;
         var site = coast;
         if (worldSeed != cache.seed || site != cache.coast) {
-            java.util.Collections.fill(cache.values, null);
+            Collections.fill(cache.values, null);
             cache.seed = worldSeed;
             cache.coast = site;
         }

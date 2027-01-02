@@ -10,6 +10,8 @@
     "MannequinDataAccessor",
     "PolymerBlockUtilsMixin",
     "PolymerNetworkingMixin",
+    "RopewayMovementMixin",
+    "RopewayPassengersMixin",
     "item.CameraItemMixin",
     "item.IngredientStackMixin",
     "item.ItemUtilsMixin"

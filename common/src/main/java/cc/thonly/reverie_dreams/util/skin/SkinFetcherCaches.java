@@ -14,7 +14,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class SkinFetcherCaches {
-    private static final SkinCacheStore STORE = SkinCacheStore.defaultStore();
+    // SkinCacheStore builds its codec from CODEC_MAP, so construct the store only after class initialization.
+    private static final class Storage {
+        static final SkinCacheStore INSTANCE = SkinCacheStore.defaultStore();
+    }
+
     public static final Codec<Map<String, Entry>> CODEC_MAP = Codec.unboundedMap(Codec.STRING, Entry.CODEC);
     public static final Map<String, Entry> MD5_CACHED = Collections.synchronizedMap(new Object2ObjectLinkedOpenHashMap<>());
     private static boolean loaded;
@@ -40,7 +44,7 @@ public class SkinFetcherCaches {
         }
         loaded = true;
         MD5_CACHED.clear();
-        MD5_CACHED.putAll(STORE.load());
+        MD5_CACHED.putAll(Storage.INSTANCE.load());
     }
 
     public static synchronized void save() {
@@ -49,7 +53,7 @@ public class SkinFetcherCaches {
         synchronized (MD5_CACHED) {
             snapshot = new LinkedHashMap<>(MD5_CACHED);
         }
-        STORE.save(snapshot);
+        Storage.INSTANCE.save(snapshot);
     }
 
     // 从输入流计算MD5

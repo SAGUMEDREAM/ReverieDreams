@@ -18,6 +18,8 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -30,14 +32,38 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import static cc.thonly.reverie_dreams.entity.KappaProfession.*;
+import static cc.thonly.reverie_dreams.entity.KappaProfession.COOK;
+import static cc.thonly.reverie_dreams.entity.KappaProfession.ENGINEER;
+import static cc.thonly.reverie_dreams.entity.KappaProfession.GUARD;
+import static cc.thonly.reverie_dreams.entity.KappaProfession.MERCHANT;
+import static cc.thonly.reverie_dreams.entity.KappaProfession.OPTICAL;
+import static cc.thonly.reverie_dreams.entity.KappaProfession.SALVAGER;
 
-/** Genbu's river crews. A slot survives unloading and is released only by its own occupant dying. */
+/** River and waterfall crews. A slot survives unloading and is released only by its own occupant dying. */
 public final class KappaSettlement extends SavedData {
-    record Post(String name, KappaProfession job, BlockPos anchor, boolean needsFloorPlate) {
+    record Post(String name, KappaProfession job, BlockPos anchor, boolean needsFloorPlate, @Nullable Block caveFloor) {
         Post(String name, KappaProfession job, int x, int y, int z) {
-            this(name, job, new BlockPos(x, y, z), false);
+            this(name, job, new BlockPos(x, y, z), false, null);
         }
+
+        static Post cave(String name, KappaProfession job, int x, int z, Block floor) {
+            return new Post("waterfall/" + name, job, new BlockPos(x, 731, z), false, floor);
+        }
+    }
+
+    // Exact dry cells between the cushions and beside the freight and nursery aisles.
+    // Do not search up through the ceiling or sideways onto the tracks in older chunks.
+    static final List<Post> CAVE_POSTS = List.of(
+            Post.cave("mechanic", ENGINEER, 5359, 4973, Blocks.BAMBOO_MOSAIC),
+            Post.cave("watch", GUARD, 5365, 4973, Blocks.BAMBOO_MOSAIC),
+            Post.cave("cook", COOK, 5360, 4976, Blocks.BAMBOO_MOSAIC),
+            Post.cave("surveyor", OPTICAL, 5364, 4976, Blocks.BAMBOO_MOSAIC),
+            Post.cave("freight", ENGINEER, 5376, 4955, Blocks.STONE_BRICKS),
+            Post.cave("nursery", COOK, 5383, 4959, Blocks.TUFF_BRICKS));
+
+    public static boolean isCavePost(BlockPos home) {
+        for (var post : CAVE_POSTS) if (post.anchor.equals(home)) return true;
+        return false;
     }
 
     // Workers follow the stepped courts on map 63. Only the salvagers have stations in the two streams.
@@ -79,7 +105,7 @@ public final class KappaSettlement extends SavedData {
                     case "spares", "instrument_trade", "purser", "pickle_trade", "sorting", "porter", "shipper", "sundries" -> MERCHANT;
                     default -> null;
                 };
-                if (job != null) posts.add(new Post(name, job, site.pos().offset(point.pos()), true));
+                if (job != null) posts.add(new Post(name, job, site.pos().offset(point.pos()), true, null));
             }
         }
         return List.copyOf(posts);
@@ -131,12 +157,20 @@ public final class KappaSettlement extends SavedData {
         if (server.getTickCount() % 5 != 0) return;
         var level = server.getLevel(RDBuiltinLevels.GENSOKYO);
         if (level == null || !(level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator generator)
-                || !GensokyoChunkGenerator.DEFAULT_MAP.equals(generator.mapId())
-                || level.players().stream().noneMatch(p -> Math.abs(p.getX() - GenbuWorkplaces.CENTER.getX()) < 112
+                || !GensokyoChunkGenerator.DEFAULT_MAP.equals(generator.mapId())) return;
+        boolean checkPosts = server.getTickCount() % 60 == 0;
+        if (checkPosts && level.players().stream().anyMatch(p -> nearCave(p.getX(), p.getY(), p.getZ()))) {
+            level.getDataStorage().computeIfAbsent(TYPE).staff(level, CAVE_POSTS);
+        }
+        if (level.players().stream().noneMatch(p -> Math.abs(p.getX() - GenbuWorkplaces.CENTER.getX()) < 112
                 && Math.abs(p.getZ() - GenbuWorkplaces.CENTER.getZ()) < 112)) return;
-        if (server.getTickCount() % 60 == 0) level.getDataStorage().computeIfAbsent(TYPE).populate(level, generator);
+        if (checkPosts) level.getDataStorage().computeIfAbsent(TYPE).populate(level, generator);
         if (level.players().stream().anyMatch(p -> GenbuWorkplaces.MILL.pos().offset(15, 4, 10)
                 .closerToCenterThan(p.position(), 28))) GenbuLaboratory.tick(level);
+    }
+
+    static boolean nearCave(double x, double y, double z) {
+        return Math.abs(y - 731) < 24 && Math.abs(x - 5365) < 64 && Math.abs(z - 4980) < 56;
     }
 
     private void populate(ServerLevel level, GensokyoChunkGenerator generator) {
@@ -148,25 +182,31 @@ public final class KappaSettlement extends SavedData {
         if (mill != null) {
             mill.tick(level);
             var present = new ArrayList<Kappa>();
-            for (var slot : slots.values()) {
-                if (slot.replaceAt == Long.MAX_VALUE && level.getEntity(slot.occupant) instanceof Kappa worker) {
+            for (var post : roster) {
+                var slot = slots.get(post.name);
+                if (slot != null && slot.replaceAt == Long.MAX_VALUE && level.getEntity(slot.occupant) instanceof Kappa worker) {
                     present.add(worker);
                 }
             }
             works.shift(level, present);
         }
+        staff(level, roster);
+    }
+
+    private void staff(ServerLevel level, List<Post> posts) {
         int budget = 4;
-        for (int index = 0; index < roster.size(); index++) {
-            var post = roster.get(index);
+        for (int index = 0; index < posts.size(); index++) {
+            var post = posts.get(index);
             if (!due(post, level.getGameTime()) || !level.hasChunkAt(post.anchor())
-                    || !level.isPositionEntityTicking(post.anchor())) continue;
+                    || !level.isPositionEntityTicking(post.anchor()) || !level.areEntitiesLoaded(ChunkPos.pack(post.anchor()))) continue;
             if (post.needsFloorPlate && !level.getBlockState(post.anchor.below()).is(Blocks.WAXED_CHISELED_COPPER)) continue;
             var pos = stand(level, post);
             if (pos == null) continue;
             var kappa = RDEntityTypes.KAPPA.value().create(level, EntitySpawnReason.STRUCTURE);
             if (kappa == null) continue;
             kappa.station(post.job, pos, index + (int)level.getSeed());
-            kappa.snapTo(pos.getX()+.5, pos.getY(), pos.getZ()+.5, post.anchor.getX() < GenbuWorkplaces.CENTER.getX() ? -90 : 90, 0);
+            int center = post.caveFloor != null ? 5362 : GenbuWorkplaces.CENTER.getX();
+            kappa.snapTo(pos.getX()+.5, pos.getY(), pos.getZ()+.5, post.anchor.getX() < center ? -90 : 90, 0);
             if (level.addFreshEntity(kappa)) fill(post, kappa.getUUID());
             if (--budget == 0) break;
         }
@@ -174,7 +214,10 @@ public final class KappaSettlement extends SavedData {
 
     private static @Nullable BlockPos stand(ServerLevel level, Post post) {
         boolean aquatic = post.job == SALVAGER;
-        for (var p : BlockPos.withinManhattan(post.anchor(), 3, 4, 3)) {
+        if (post.caveFloor != null && (!level.getBlockState(post.anchor.below()).is(post.caveFloor)
+                || !level.isEmptyBlock(post.anchor) || !level.isEmptyBlock(post.anchor.above()))) return null;
+        Iterable<BlockPos> candidates = post.caveFloor != null ? List.of(post.anchor) : BlockPos.withinManhattan(post.anchor(), 3, 4, 3);
+        for (var p : candidates) {
             if (!level.hasChunkAt(p) || !level.isPositionEntityTicking(p) || !level.getWorldBorder().isWithinBounds(p)) continue;
             if (aquatic) {
                 if (!level.getFluidState(p).is(FluidTags.WATER) || !level.getFluidState(p.above()).is(FluidTags.WATER)) continue;

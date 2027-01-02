@@ -4,6 +4,7 @@ import com.google.gson.JsonParser;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 
@@ -241,7 +242,7 @@ public final class GensokyoBorderTerrain {
                     count++;
                 }
             }
-            java.util.Arrays.fill(spans, start, end + 1, new Mouth(start, end, sum / count));
+            Arrays.fill(spans, start, end + 1, new Mouth(start, end, sum / count));
             start = end + 1;
         }
         // Keep the nearest span for adjacent dry columns too, so the bank

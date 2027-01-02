@@ -14,6 +14,8 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Set;
 
 /** One registered Mod potion carried by a normal drinkable potion on vanilla clients. */
@@ -28,7 +30,7 @@ public final class KanjuPotion {
         if (!output.keySet().equals(Set.of("id", "count", "components"))
                 || !output.get("id").isJsonPrimitive() || !"minecraft:potion".equals(output.get("id").getAsString())
                 || !output.get("count").isJsonPrimitive() || !output.getAsJsonPrimitive("count").isNumber()
-                || output.get("count").getAsBigDecimal().compareTo(java.math.BigDecimal.ONE) != 0
+                || output.get("count").getAsBigDecimal().compareTo(BigDecimal.ONE) != 0
                 || !output.get("components").isJsonObject()) return false;
         var components = output.getAsJsonObject("components");
         if (!components.keySet().equals(Set.of("minecraft:potion_contents"))
@@ -43,7 +45,7 @@ public final class KanjuPotion {
         potion.editMeta(meta -> {
             meta.itemName(Component.translatable("item.minecraft.potion.effect.kanju_kusuri").fallback("绀珠药"));
             var effect = Component.translatable("effect.reverie_dreams.kanju_kansuri").fallback("绀珠");
-            meta.lore(java.util.List.of(effect.append(Component.text(" (3:00)"))
+            meta.lore(List.of(effect.append(Component.text(" (3:00)"))
                     .color(NamedTextColor.BLUE).decoration(TextDecoration.ITALIC, false)));
             meta.getPersistentDataContainer().set(POTION, PersistentDataType.STRING, ID);
         });

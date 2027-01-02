@@ -31,12 +31,18 @@ public class DefaultBookPages {
     public static final Identifier BASIC_BEVERAGE = key("basic/beverage");
     public static final Identifier OTHER_COMPAT = key("other/compat");
     public static final Identifier ALTAR_CRAFTING = key("basic/altar_crafting");
+    public static final Identifier SUPPLIES = key("basic/supplies");
+    public static final Identifier ACCESSORIES = key("basic/accessories");
     public static final Identifier DANMAKU_STRENGTHENING = key("basic/danmaku_strengthening");
+    public static final Identifier COMBAT = key("basic/combat");
     public static final Identifier WEAPONS = key("basic/weapons");
+    public static final Identifier CHALLENGES = key("basic/challenges");
+    public static final Identifier BONDS = key("basic/bonds");
     public static final Identifier NPC_WORK = key("basic/npc_work");
     public static final Identifier NPC_LOGISTICS = key("basic/npc_logistics");
     public static final Identifier NPC_STORAGE = key("basic/npc_storage");
     public static final Identifier CROPS = key("basic/crops");
+    public static final Identifier COUNTERS = key("basic/counters");
     public static final Identifier RESTAURANT = key("basic/restaurant");
     public static final Identifier RESTAURANT_ORDERS = key("basic/restaurant_orders");
     public static final Identifier EXPLORATION = key("basic/exploration");
@@ -46,18 +52,25 @@ public class DefaultBookPages {
     public static final Identifier WORKSHOP = key("basic/workshop");
     public static final Identifier RESTAURANT_STAFF = key("basic/restaurant_staff");
     public static final Identifier GENSOKYO_ROUTE = key("basic/gensokyo_route");
+    public static final Identifier MOUNTAIN = key("basic/mountain");
+    public static final Identifier ROPEWAY = key("basic/ropeway");
+    public static final Identifier HEAVEN = key("basic/heaven");
+    public static final Identifier NETHERWORLD = key("basic/netherworld");
+    public static final Identifier PHOTOGRAPHY = key("basic/photography");
+    public static final Identifier NEWSPAPER = key("basic/newspaper");
+    public static final Identifier DECOR = key("basic/decor");
     public static final Identifier AUTHORIZED = key("other/authorized");
 
     // Keep existing IDs valid for guide items, addons and saved clickable links.
     public static final List<Chapter> CHAPTERS = List.of(
             new Chapter(BASIC_GETTING_STARTED, List.of()),
-            new Chapter(BASIC_GENSOKYO_ALTAR, List.of(ALTAR_CRAFTING)),
-            new Chapter(BASIC_DANMAKU_TUTORIAL, List.of(DANMAKU_STRENGTHENING, WEAPONS)),
-            new Chapter(BASIC_ROLE_AND_PARTNER, List.of(NPC_WORK, NPC_LOGISTICS, NPC_STORAGE)),
-            new Chapter(BASIC_TOUHOU_MYSTIA, List.of(CROPS, BASIC_BEVERAGE, WORKSHOP)),
+            new Chapter(BASIC_GENSOKYO_ALTAR, List.of(ALTAR_CRAFTING, SUPPLIES, ACCESSORIES)),
+            new Chapter(BASIC_DANMAKU_TUTORIAL, List.of(DANMAKU_STRENGTHENING, COMBAT, WEAPONS, CHALLENGES)),
+            new Chapter(BASIC_ROLE_AND_PARTNER, List.of(BONDS, NPC_WORK, NPC_LOGISTICS, NPC_STORAGE)),
+            new Chapter(BASIC_TOUHOU_MYSTIA, List.of(CROPS, BASIC_BEVERAGE, COUNTERS, WORKSHOP)),
             new Chapter(RESTAURANT, List.of(RESTAURANT_ORDERS, RESTAURANT_STAFF)),
-            new Chapter(EXPLORATION, List.of(GENSOKYO_ROUTE, DREAM_ROUTE, MOON)),
-            new Chapter(BASIC_FUMO_TUTORIAL, List.of(OTHER_COMPAT, TROUBLESHOOTING)),
+            new Chapter(EXPLORATION, List.of(GENSOKYO_ROUTE, MOUNTAIN, ROPEWAY, HEAVEN, NETHERWORLD, DREAM_ROUTE, MOON)),
+            new Chapter(BASIC_FUMO_TUTORIAL, List.of(PHOTOGRAPHY, NEWSPAPER, DECOR, OTHER_COMPAT, TROUBLESHOOTING)),
             new Chapter(AUTHORIZED, List.of())
     );
 
@@ -116,7 +129,7 @@ public class DefaultBookPages {
     private static List<GuidebookCanvas.Link> links(Identifier id, Chapter chapter) {
         var links = new ArrayList<GuidebookCanvas.Link>();
         if (id.equals(BASIC_GETTING_STARTED)) {
-            for (Identifier target : List.of(BASIC_GENSOKYO_ALTAR, BASIC_ROLE_AND_PARTNER, BASIC_TOUHOU_MYSTIA,
+            for (Identifier target : List.of(BASIC_GENSOKYO_ALTAR, CHALLENGES, BASIC_ROLE_AND_PARTNER, BASIC_TOUHOU_MYSTIA,
                     RESTAURANT, EXPLORATION, TROUBLESHOOTING)) {
                 links.add(readLink(target, "read"));
             }

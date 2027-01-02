@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.creative_tab.content;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.registry.content.item.Adornment;
+import cc.thonly.reverie_dreams.registry.content.item.Keepsake;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDTenguItems;
 import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
@@ -32,8 +33,10 @@ public final class AccessoryCreativeTab implements ItemGroupContentHelper {
         items.add(RDItems.TENGU_CHARM.asItem());
         items.add(RDItems.GRAZE_BELL.asItem());
         items.add(RDTenguItems.MANTLE.asItem());
+        items.add(RDItems.KOGASA_UMBRELLA_OPEN.asItem());
         WingAccessory.ALL.forEach(wing -> items.add(wing.item().asItem()));
         Adornment.ALL.forEach(piece -> items.add(piece.item.asItem()));
+        Keepsake.ALL.forEach(piece -> items.add(piece.item.asItem()));
         return items;
     }
 }

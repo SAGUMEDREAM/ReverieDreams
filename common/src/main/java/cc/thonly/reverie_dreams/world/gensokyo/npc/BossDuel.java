@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
+import cc.thonly.reverie_dreams.advancement.JourneyGoal;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.data.danmaku.SpellScore;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.BossTimeline.State;
@@ -28,6 +29,7 @@ final class BossDuel {
     private final BossRoster.Entry entry;
     private final ArenaOpponent boss;
     private final BossFlight flight;
+    private final BossPageant pageant;
     private final UUID session;
     private BossAttacks attacks;
     private DanmakuPatternRuntime pattern;
@@ -41,6 +43,7 @@ final class BossDuel {
     private boolean opened;
 
     void join(ServerPlayer player, ChallengeStats stats) {
+        JourneyGoal.SPELL_RULES.grant(player);
         fighters.put(player.getUUID(), new Fighter(player, new SpellScore(), stats, new BossCover()));
         updateTargets();
     }
@@ -107,12 +110,20 @@ final class BossDuel {
         this.boss = boss;
         this.session = session;
         this.flight = new BossFlight(boss, bounds, spawn);
+        this.pageant = new BossPageant(entry, boss, flight);
         flight.face(spawn.add(0, 1, 0));
         boss.fieldBounds(plan.stage() ? bounds : null);
     }
 
+    boolean prepare(int elapsed, int total) {
+        if (elapsed >= 10 && !party.isEmpty() && party.stream().allMatch(ServerPlayer::isShiftKeyDown)) return true;
+        pageant.entrance(party, elapsed, total);
+        return false;
+    }
+
     @Nullable Outcome tick(int now, ServerBossEvent bar) {
         if (fighters.isEmpty() || clock.state() == State.CLOSED) return Outcome.INTERRUPTED;
+        for (var member : fighters.values()) member.stats.observeEquipment(member.player);
         State prior = clock.state();
         boolean held = false;
         if (plan.stage() && clock.active() && !boss.broken()) {
@@ -171,6 +182,8 @@ final class BossDuel {
                     .append(plan.bars().get(clock.index()).spell() ? "  符卡准备" : "  " + normalTitle() + " 准备"));
         }
         if (!clock.active()) {
+            pageant.change(party, plan.difficulty().pause - clock.remaining(now),
+                    plan.difficulty().pause, clock.index() == plan.bars().size() - 1);
             if (state == State.DECLARE && prior != State.DECLARE) {
                 BossEffects.declare(boss);
                 bar.setName(Component.literal("符卡宣言  ").append(BossDeck.title(plan.bars().get(clock.index()).card())));
@@ -187,6 +200,7 @@ final class BossDuel {
         var phase = plan.bars().get(clock.index());
         var card = phase.card();
         if (attacks == null) {
+            pageant.clear(party);
             if (plan.stage()) {
                 coverField = new BossSkillField(plan, boss, flight, player.position());
                 for (var member : fighters.values()) member.cover.reset();
@@ -240,6 +254,7 @@ final class BossDuel {
         int age = clock.age(now);
         if (age % 12 == 0) BossEffects.aura(player, boss, entry, age, phase.spell(), clock.index());
         attacks.tick(age);
+        pageant.active(party, attacks.abilities(), age, clock.index() == plan.bars().size() - 1);
         if (plan.stage()) for (var member : fighters.values())
             member.cover.cast(coverField, member.player, party, attacks, age);
         sample();
@@ -282,6 +297,7 @@ final class BossDuel {
     }
 
     private void clearBar() {
+        pageant.clear(party);
         if (attacks != null) attacks.clear();
         if (pattern != null) pattern.stopAndClear();
         if (endCue != null) endCue.run();

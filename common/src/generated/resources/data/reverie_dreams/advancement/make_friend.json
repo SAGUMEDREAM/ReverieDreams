@@ -1,5 +1,5 @@
 {
-  "parent": "reverie_dreams:gensokyo_altar_crafting",
+  "parent": "reverie_dreams:hello",
   "criteria": {
     "make_friend": {
       "conditions": {

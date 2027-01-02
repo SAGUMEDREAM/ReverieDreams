@@ -6,8 +6,8 @@
     "W": "minecraft:black_wool"
   },
   "pattern": [
-    "WWW",
     "WSW",
+    "WWW",
     "WWW"
   ],
   "result": {

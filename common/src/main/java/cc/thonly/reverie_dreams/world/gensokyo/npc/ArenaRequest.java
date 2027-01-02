@@ -23,6 +23,22 @@ sealed interface ArenaRequest {
 
     sealed interface Visit extends ArenaRequest {}
 
+    // A spectator needs a return ticket, but never a challenge session or its rewards.
+    record Match(BossRoster.Entry first, BossRoster.Entry second, BossSite site,
+                 Optional<Identifier> arena, ChallengeArenaMap map) implements Visit {
+        public Match {
+            if (Objects.requireNonNull(first) == Objects.requireNonNull(second))
+                throw new IllegalArgumentException("Expected two different opponents");
+            if (site == null) requireReleased(arena, map);
+            else if (arena.isPresent() || !site.map().equals(map) || BossRoster.require(site.role()).site() != site)
+                throw new IllegalArgumentException("Mismatched match site");
+        }
+
+        String title() {
+            return site != null ? site.title() : arena.map(Identifier::toString).orElse("训练台");
+        }
+    }
+
     record Preview(ChallengeArenaMap map, BossSite site) implements Visit {
         Preview(ChallengeArenaMap map) { this(map, null); }
         Preview(BossSite site) { this(site.map(), site); }

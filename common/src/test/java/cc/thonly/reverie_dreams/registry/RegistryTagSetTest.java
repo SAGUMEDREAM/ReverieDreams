@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.registry;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.Lifecycle;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
@@ -14,7 +15,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RegistryTagSetTest {
     private RegistryTagSet parse(String json) {
@@ -28,7 +31,7 @@ class RegistryTagSetTest {
         var tag = RegistryTagSet.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
         assertEquals(json, RegistryTagSet.CODEC.encodeStart(JsonOps.INSTANCE, tag).getOrThrow());
         ResourceKey<Registry<String>> key = ResourceKey.createRegistryKey(Identifier.parse("test:registry"));
-        var registry = new MappedRegistry<String>(key, com.mojang.serialization.Lifecycle.stable());
+        var registry = new MappedRegistry<String>(key, Lifecycle.stable());
         assertEquals(json, RegistryTagSet.CODEC.encodeStart(JsonOps.INSTANCE, tag.result(registry).builder()).getOrThrow());
         assertTrue(parse("{}").entries().isEmpty());
     }

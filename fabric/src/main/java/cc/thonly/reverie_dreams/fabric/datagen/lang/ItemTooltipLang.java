@@ -26,7 +26,7 @@ public interface ItemTooltipLang {
         builder.add(ItemPropDescriptionConsts.TIME_STOP_CLOCK_DESCRIPTION_0, "以施法点为中心，向各方向 64 格内时停 5 秒。");
         builder.add(ItemPropDescriptionConsts.TIME_STOP_CLOCK_DESCRIPTION_1, "玩家可行动；多人使用由服主配置。");
         builder.add(ItemPropDescriptionConsts.TIME_STOP_CLOCK_DESCRIPTION_2, "冷却 30 秒。");
-        builder.add(ItemPropDescriptionConsts.FUMO_LICENSE_DESCRIPTION_0, "对村民右键，将其变为 Fumo 商人。");
+        builder.add(ItemPropDescriptionConsts.FUMO_LICENSE_DESCRIPTION_0, "右键空闲的成年村民，将其变为 Fumo 商人。");
         builder.add(ItemPropDescriptionConsts.FUMO_LICENSE_DESCRIPTION_1, "使用后消耗。");
         builder.add(ItemPropDescriptionConsts.CURSED_DECOY_DOLL_DESCRIPTION_0, "右键方块放出替身。");
         builder.add(ItemPropDescriptionConsts.CURSED_DECOY_DOLL_DESCRIPTION_1, "短暂隐身并加速，便于脱身。");
@@ -45,9 +45,6 @@ public interface ItemTooltipLang {
         builder.add("message.reverie_dreams.resonance.order","共鸣散去了。试着从最低的晶柱到最高的晶柱。");
         builder.add("message.reverie_dreams.resonance.note","第%s音已亮起，沿着晶柱高度继续。");
         builder.add("message.reverie_dreams.resonance.hint","共鸣指向远方的黯梦岛群：约 X=%s，Z=%s。深紫岩体和苍白枝体标示危险；可以绕行。已亮晶柱不会再次产出物资。");
-        builder.add(ItemPropDescriptionConsts.TENGU_CHARM_DESCRIPTION, "披风栏。锁定后冲刺冷却缩短至1.5秒，每次腾空可冲刺两次。");
-        builder.add(ItemPropDescriptionConsts.GRAZE_BELL_DESCRIPTION, "披风栏。锁定后每次擦弹恢复4点灵力，精准冲刺返还15点灵力。");
-        builder.add(ItemPropDescriptionConsts.HAKUREI_RIBBON_DESCRIPTION, "装备在披风栏。手持弹幕武器，Alt＋左键锁定后，在空中按住跳跃上升，配合潜行缓降。每秒消耗15点灵力，累计最多3秒，落地恢复。仍需留意摔落。");
         builder.add(ItemPropDescriptionConsts.DREAM_STEP_DESCRIPTION, "腾空时右键向前上方借力一次，落到实地后恢复；梦境之外也能使用。不能叠加飞行、滑翔、骑乘、游泳或攀爬，仍需留意摔落。");
         builder.add(ItemPropDescriptionConsts.DIRECTED_DREAM_STEP_DESCRIPTION, "借力时把侧向惯性收向视线方向；与普通踏梦结共用每次腾空的一次机会，升高和耐久相同，仍需留意摔落。");
         builder.add(ItemPropDescriptionConsts.NIGHTMARE_CRYSTAL_DESCRIPTION, "锻造台：紫水晶碎片作模板、踏梦结作基底、魇晶作添加物，可得到定向踏梦结。保留原有损伤与附魔。");
@@ -62,10 +59,10 @@ public interface ItemTooltipLang {
         builder.add("message.reverie_dreams.dream_spool.blocked", "上次睡觉的地方附近没有安全落脚点。");
         builder.add("message.reverie_dreams.dream_spool.destination", "上次入睡的地方");
         builder.add(ItemPropDescriptionConsts.TENGU_SHIELD_DESCRIPTION_0, "按住右键举盾，0.35 秒后可格挡正面攻击。");
-        builder.add(ItemPropDescriptionConsts.TENGU_CAMERA_DESCRIPTION_0, "右键拍照，需要携带空白照片。");
-        builder.add(ItemPropDescriptionConsts.TENGU_CAMERA_DESCRIPTION_1, "潜行右键调整视野。");
-        builder.add(ItemPropDescriptionConsts.HIMEKAIDOU_HATATES_PHONE_DESCRIPTION_0, "拍摄时清除附近的敌方弹幕。");
-        builder.add(ItemPropDescriptionConsts.HIMEKAIDOU_HATATES_PHONE_DESCRIPTION_1, "非友方生物短暂失明并发光，冷却 6 秒。");
+        builder.add(ItemPropDescriptionConsts.TENGU_CAMERA_DESCRIPTION_0, "右键拍照，冷却 1 秒。生存模式下每张消耗 1 张空照片和 1 点耐久。");
+        builder.add(ItemPropDescriptionConsts.TENGU_CAMERA_DESCRIPTION_1, "潜行右键扩大视野，潜行左击方块缩小视野。");
+        builder.add(ItemPropDescriptionConsts.HIMEKAIDOU_HATATES_PHONE_DESCRIPTION_0, "清除附近敌弹，使非友方生物短暂失明并发光。");
+        builder.add(ItemPropDescriptionConsts.HIMEKAIDOU_HATATES_PHONE_DESCRIPTION_1, "自己短暂失明，获得 3 秒夜视。冷却 6 秒。");
         builder.add(ItemPropDescriptionConsts.BAD_APPLE_DESCRIPTION_0, "吃下后播放 Bad Apple。");
         builder.add(ItemPropDescriptionConsts.SCARECROW_DESCRIPTION_0, "右键放置，用来测试伤害。");
         builder.add(ItemPropDescriptionConsts.SCARECROW_DESCRIPTION_1, "潜行空手攻击三次可收回。");
@@ -131,8 +128,12 @@ public interface ItemTooltipLang {
         builder.add(ItemPropDescriptionConsts.PAPILIO_PATTERN_FAN_DESCRIPTION_0, "右键放出七枚彩蝶，在准星所指处合拢。可辅助瞄准敌怪，射程 32 格，冷却 3 秒。");
         builder.add(ItemPropDescriptionConsts.HORAI_DAMA_NO_EDA_DESCRIPTION_0, "右键连续发射三路火弹。");
         builder.add(ItemPropDescriptionConsts.HORAI_DAMA_NO_EDA_DESCRIPTION_1, "命中后点燃目标。");
-        builder.add(ItemPropDescriptionConsts.YUKA_FLOWER_UMBRELLA_DESCRIPTION_0, "按住右键撑伞，获得速度与抗性。");
-        builder.add(ItemPropDescriptionConsts.YUKA_FLOWER_UMBRELLA_DESCRIPTION_1, "消除正面弹幕，并反弹普通投射物。");
+        builder.add(ItemPropDescriptionConsts.KOGASA_UMBRELLA_DESCRIPTION, "潜行时右键开合。收起可作武器，撑开可装备到背部饰品槽。");
+        builder.add(ItemPropDescriptionConsts.YUKA_FLOWER_UMBRELLA_DESCRIPTION_0, "左键突刺，按住右键格挡正面来弹。手持时可在阳光下修复。");
+        builder.add(ItemPropDescriptionConsts.YUKA_FLOWER_UMBRELLA_DESCRIPTION_1, "前0.25秒反射弹幕。每挡一发蓄一层，三层起反射伤害提高。");
+        builder.add(ItemPropDescriptionConsts.YUKA_FLOWER_UMBRELLA_DESCRIPTION_2, "六层时潜行右键消耗全部花之能量，绽放三轮弹幕。");
+        builder.add("item.reverie_dreams.yuka_flower_umbrella.charge", "花之能量 %s/%s");
+        builder.add("item.reverie_dreams.yuka_flower_umbrella.spell", "花符「幻想乡的开花」");
         builder.add(ItemPropDescriptionConsts.MAPLE_LEAF_FAN_DESCRIPTION_0, "右键扇出风弹。");
         builder.add(ItemPropDescriptionConsts.IBUKIHO_DESCRIPTION_0, "按住右键饮酒，获得力量、速度与跳跃。");
         builder.add(ItemPropDescriptionConsts.IBUKIHO_DESCRIPTION_1, "醉酒也会带来反胃。");
@@ -153,7 +154,7 @@ public interface ItemTooltipLang {
         builder.add(ItemPropDescriptionConsts.MUSICAL_INSTRUMENT_DESCRIPTION_0, "右键演奏，潜行右键选择曲目。");
         builder.add(ItemPropDescriptionConsts.MUSICAL_INSTRUMENT_DESCRIPTION_1, "副手持音符弹时，可发射音符弹幕。");
         builder.add(ItemPropDescriptionConsts.DANMAKU_SHAPE_CREATOR_DESCRIPTION_0, "右键编辑弹幕形状。");
-        builder.add(ItemPropDescriptionConsts.ROLE_CARD_DESCRIPTION_0, "右键方块，召唤卡片对应的角色。");
+        builder.add(ItemPropDescriptionConsts.ROLE_CARD_DESCRIPTION_0, "空白卡可在幻想乡祭坛制成分组角色卡。用分组卡右键方块选择角色。");
         builder.add(ItemPropDescriptionConsts.ROLE_ARCHIVE_DESCRIPTION_0, "在幻想乡祭坛中修复后可复活伙伴。");
         builder.add(ItemPropDescriptionConsts.ROLE_ARCHIVE_DESCRIPTION_1, "由原主人右键方块使用。");
         builder.add(ItemPropDescriptionConsts.SOUL_CARD_DESCRIPTION_0, "右键自己的伙伴，将其收入卡中。");

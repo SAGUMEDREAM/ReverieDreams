@@ -1,7 +1,13 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
-import cc.thonly.reverie_dreams.world.gensokyo.npc.*;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentDefinition;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentDialogue;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuest;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestCheck;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestFlow;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentSharedTask;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentTaskActivity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import java.util.List;

@@ -12,7 +12,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FarmingDropsTest {
     private static final String NS = "reverie_dreams:";

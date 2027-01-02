@@ -1,15 +1,28 @@
 package cc.thonly.reverie_dreams.registry;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.data.*;
+import cc.thonly.reverie_dreams.data.BeverageProperty;
+import cc.thonly.reverie_dreams.data.CraftingConflict;
+import cc.thonly.reverie_dreams.data.CustomSkinLoader;
+import cc.thonly.reverie_dreams.data.Customer;
+import cc.thonly.reverie_dreams.data.FoodProperty;
+import cc.thonly.reverie_dreams.data.FumoType;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuShape;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuTrajectory;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuType;
 import cc.thonly.reverie_dreams.data.danmaku.spellcard.SpellCardFrameConfig;
 import cc.thonly.reverie_dreams.data.danmaku.spellcard.SpellCardFrameConfigs;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
-import cc.thonly.reverie_dreams.data.gensokyo.*;
-import cc.thonly.reverie_dreams.data.npc.*;
+import cc.thonly.reverie_dreams.data.gensokyo.GensokyoAdventure;
+import cc.thonly.reverie_dreams.data.gensokyo.GensokyoLandmark;
+import cc.thonly.reverie_dreams.data.gensokyo.GensokyoStructureMetadata;
+import cc.thonly.reverie_dreams.data.npc.NPCLikeInteractionEvent;
+import cc.thonly.reverie_dreams.data.npc.NPCMenuType;
+import cc.thonly.reverie_dreams.data.npc.NPCRoleType;
+import cc.thonly.reverie_dreams.data.npc.NPCSimpleRoleType;
+import cc.thonly.reverie_dreams.data.npc.NPCState;
+import cc.thonly.reverie_dreams.data.npc.NPCWorkMode;
+import cc.thonly.reverie_dreams.data.npc.RoleType;
 import cc.thonly.reverie_dreams.data.skin.CustomType;
 import cc.thonly.reverie_dreams.data.skin.SkinConfig;
 import cc.thonly.reverie_dreams.data.skin.NPCSkinSet;
@@ -19,14 +32,27 @@ import cc.thonly.reverie_dreams.engine.JavaScriptManager;
 import cc.thonly.reverie_dreams.entity.npc.NPCLikeInteractionEvents;
 import cc.thonly.reverie_dreams.entity.skill.Skill;
 import cc.thonly.reverie_dreams.entity.skill.Skills;
-import cc.thonly.reverie_dreams.entity.variant.*;
+import cc.thonly.reverie_dreams.entity.variant.OniVariant;
+import cc.thonly.reverie_dreams.entity.variant.RabbitUnitVariant;
+import cc.thonly.reverie_dreams.entity.variant.YouseiVariant;
 import cc.thonly.reverie_dreams.item.base.RoleCard;
 import cc.thonly.reverie_dreams.networking.payload.CustomRegistrySyncPacket;
 import cc.thonly.reverie_dreams.api.proxy.MergeRegistryProviderFactory;
 import cc.thonly.reverie_dreams.api.proxy.RegistryProviderFactory;
 import cc.thonly.reverie_dreams.proxy.PlatformProxies;
 import cc.thonly.reverie_dreams.recipe.BaseRecipeType;
-import cc.thonly.reverie_dreams.registry.content.*;
+import cc.thonly.reverie_dreams.registry.content.BeverageProperties;
+import cc.thonly.reverie_dreams.registry.content.Customers;
+import cc.thonly.reverie_dreams.registry.content.FoodProperties;
+import cc.thonly.reverie_dreams.registry.content.FumoTypes;
+import cc.thonly.reverie_dreams.registry.content.GensokyoAdventureRegistry;
+import cc.thonly.reverie_dreams.registry.content.GensokyoLandmarks;
+import cc.thonly.reverie_dreams.registry.content.GensokyoStructureMetadataRegistry;
+import cc.thonly.reverie_dreams.registry.content.NPCMenuTypes;
+import cc.thonly.reverie_dreams.registry.content.NPCRoleTypes;
+import cc.thonly.reverie_dreams.registry.content.NPCStates;
+import cc.thonly.reverie_dreams.registry.content.NPCWorkModes;
+import cc.thonly.reverie_dreams.registry.content.RoleCards;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuShapes;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTrajectories;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
@@ -42,6 +68,7 @@ import cc.thonly.reverie_dreams.registry.impl.MergeRegistry;
 import cc.thonly.reverie_dreams.registry.impl.RegistryProvider;
 import cc.thonly.reverie_dreams.registry.impl.RegistrySyncer;
 import cc.thonly.reverie_dreams.util.FinalReference;
+import cc.thonly.reverie_dreams.util.command.FilteredSuggestions;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import dev.architectury.networking.NetworkManager;
@@ -61,7 +88,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -389,7 +421,7 @@ public class BuiltInRegistryProviders {
                 .argument("registry_key", IdentifierArgument.id())
                 .suggests((context, builder) -> {
                     for (ResourceKey<? extends Registry<?>> registryKey : BuiltInRegistryProviders.ROOT.keySet()) {
-                        cc.thonly.reverie_dreams.util.command.FilteredSuggestions.resource(builder,registryKey.identifier());
+                        FilteredSuggestions.resource(builder,registryKey.identifier());
                     }
                     return builder.buildFuture();
                 })
@@ -405,7 +437,7 @@ public class BuiltInRegistryProviders {
 
                             RegistryProvider<?> registry = BuiltInRegistryProviders.ROOT.get(registryKey);
                             for (Identifier key : registry.keys()) {
-                                cc.thonly.reverie_dreams.util.command.FilteredSuggestions.resource(builder,key);
+                                FilteredSuggestions.resource(builder,key);
                             }
 
                             return builder.buildFuture();
@@ -421,7 +453,7 @@ public class BuiltInRegistryProviders {
                 .argument("registry_key", IdentifierArgument.id())
                 .suggests((context, builder) -> {
                     for (ResourceKey<? extends Registry<?>> registryKey : BuiltInRegistryProviders.ROOT.keySet()) {
-                        cc.thonly.reverie_dreams.util.command.FilteredSuggestions.resource(builder,registryKey.identifier());
+                        FilteredSuggestions.resource(builder,registryKey.identifier());
                     }
                     return builder.buildFuture();
                 })
@@ -439,7 +471,7 @@ public class BuiltInRegistryProviders {
                             Stream<? extends HolderSet.Named<?>> namedStream = registry.listTags();
                             namedStream.forEach((Consumer<HolderSet.Named<?>>) holders -> {
                                 TagKey<?> key = holders.key();
-                                cc.thonly.reverie_dreams.util.command.FilteredSuggestions.resource(builder,key.location());
+                                FilteredSuggestions.resource(builder,key.location());
                             });
 
                             return builder.buildFuture();
@@ -460,7 +492,7 @@ public class BuiltInRegistryProviders {
                         return builder.buildFuture();
                     }
                     for (Identifier key : registry.keys()) {
-                        cc.thonly.reverie_dreams.util.command.FilteredSuggestions.resource(builder,key);
+                        FilteredSuggestions.resource(builder,key);
                     }
                     return builder.buildFuture();
                 })

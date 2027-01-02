@@ -1,20 +1,33 @@
 package cc.thonly.reverie_dreams.world.settlement.tengu;
 
+import cc.thonly.reverie_dreams.block.entity.BrewingBarrelBlockEntity;
 import cc.thonly.reverie_dreams.block.entity.LivingStorageBlockEntity;
 import cc.thonly.reverie_dreams.registry.content.block.entity.RDBlockEntityTypes;
-import cc.thonly.reverie_dreams.registry.content.item.*;
-import net.minecraft.core.*;
+import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDTenguItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.*;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.WorldlyContainer;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.BookCloningRecipe;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.storage.*;
-import java.util.*;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
@@ -141,7 +154,7 @@ public final class TenguStationEntity extends LivingStorageBlockEntity implement
                 int slot = find(false, s -> s.is(RDTenguItems.WET_PAPER.asItem()));
                 if (slot < 0) { reset(); return; }
                 // Height is updated synchronously, unlike skylight just after placing a roof.
-                boolean exposed = server.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                boolean exposed = server.getHeight(Heightmap.Types.MOTION_BLOCKING,
                         worldPosition.getX(), worldPosition.getZ()) <= worldPosition.getY() + 1;
                 if (exposed && server.isRainingAt(worldPosition.above())) return;
                 int seconds = exposed && server.canSeeSky(worldPosition.above()) && server.isBrightOutside() ? 6 : 15;
@@ -178,7 +191,7 @@ public final class TenguStationEntity extends LivingStorageBlockEntity implement
                     NewspaperDelivery.request(server, this);
                 if (destination != null) TenguPost.dispatch(server, this);
                 else if (owner != null && server.getBlockEntity(worldPosition.above())
-                        instanceof cc.thonly.reverie_dreams.block.entity.BrewingBarrelBlockEntity barrel) brew(barrel);
+                        instanceof BrewingBarrelBlockEntity barrel) brew(barrel);
             }
             case NEWSSTAND -> Newsstand.update(server, this);
             case SHOGI -> { }
@@ -187,7 +200,7 @@ public final class TenguStationEntity extends LivingStorageBlockEntity implement
 
     // An unlinked, player-built mailbox under the barrel is its feed and bottling tray.
     // The real barrel remains authoritative for recipes, time, effects and servings.
-    private void brew(cc.thonly.reverie_dreams.block.entity.BrewingBarrelBlockEntity barrel) {
+    private void brew(BrewingBarrelBlockEntity barrel) {
         if (barrel.isBrewing()) return;
         if (barrel.hasOutput()) {
             int bottle = find(false, s -> s.is(Items.GLASS_BOTTLE));
@@ -230,12 +243,12 @@ public final class TenguStationEntity extends LivingStorageBlockEntity implement
     private void reset() {
         if (progress != 0) { progress = 0; setChanged(); }
     }
-    @Override public net.minecraft.nbt.CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return stand == null ? super.getUpdateTag(registries) : stand.tag();
     }
 
-    @Override public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return stand == null ? null : net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return stand == null ? null : ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override protected void saveAdditional(ValueOutput out) {

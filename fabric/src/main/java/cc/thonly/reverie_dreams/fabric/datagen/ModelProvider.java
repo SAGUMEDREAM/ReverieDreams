@@ -12,10 +12,12 @@ import cc.thonly.reverie_dreams.mixin.accessor.BlockModelGeneratorsAccessor;
 import cc.thonly.reverie_dreams.registry.content.FumoTypes;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlockStateTemplates;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDGensokyoSaplings;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
 import cc.thonly.reverie_dreams.registry.content.item.*;
 import lombok.extern.slf4j.Slf4j;
 import cc.thonly.reverie_dreams.fabric.datagen.generator.AbstractModelProvider;
+import cc.thonly.reverie_dreams.fabric.datagen.model.AuthoredModels;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -25,6 +27,7 @@ import net.minecraft.client.data.models.blockstates.PropertyDispatch;
 import net.minecraft.client.data.models.model.*;
 import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -39,6 +42,7 @@ import java.util.Set;
 import java.util.LinkedHashMap;
 import java.util.TreeSet;
 import cc.thonly.reverie_dreams.api.registry.block.CuisineBlockBindings;
+import cc.thonly.reverie_dreams.world.sapling.GensokyoSaplings;
 import java.util.Locale;
 
 import static net.minecraft.client.data.models.BlockModelGenerators.*;
@@ -112,8 +116,8 @@ public class ModelProvider extends AbstractModelProvider {
         blockStateModelGenerator.registerSimpleItemModel(beacon, ModelLocationUtils.getModelLocation(Blocks.BEACON));
         WoodFamilyModels.registerWoolFamilies(blockStateModelGenerator);
         MagicMushroomModels.generate(blockStateModelGenerator);
-        for (var entry : cc.thonly.reverie_dreams.world.sapling.GensokyoSaplings.entries()) {
-            var sapling = cc.thonly.reverie_dreams.registry.content.block.RDGensokyoSaplings.SAPLINGS.get(entry.forest()).asBlock();
+        for (var entry : GensokyoSaplings.entries()) {
+            var sapling = RDGensokyoSaplings.SAPLINGS.get(entry.forest()).asBlock();
             // Both stages use the vanilla block model and its resource-pack-aware textures.
             blockStateModelGenerator.blockStateOutput.accept(MultiVariantGenerator.dispatch(sapling,
                     plainVariant(ModelLocationUtils.getModelLocation(entry.appearance()))));
@@ -167,6 +171,8 @@ public class ModelProvider extends AbstractModelProvider {
                 blockStateModelGenerator.modelOutput);
         blockStateModelGenerator.blockStateOutput.accept(createSimpleBlock(cloud, plainVariant(cloudModel)));
         blockStateModelGenerator.registerSimpleItemModel(cloud, cloudModel);
+        blockStateModelGenerator.family(RDBlocks.CLOUDSTONE.asBlock());
+        blockStateModelGenerator.family(RDBlocks.CLOUDSTONE_BRICKS.asBlock());
         blockStateModelGenerator.family(RDBlocks.POINT_BLOCK.asBlock());
         blockStateModelGenerator.family(RDBlocks.POWER_BLOCK.asBlock());
         blockStateModelGenerator.family(RDBlocks.SILVER_ORE.asBlock());
@@ -233,13 +239,13 @@ public class ModelProvider extends AbstractModelProvider {
                 })));
         blockStateModelGenerator.registerSimpleItemModel(recordPlayer, ReverieDreams.id("item/decoration/record_player"));
 
-        cc.thonly.reverie_dreams.fabric.datagen.model.AuthoredModels.upload(blockStateModelGenerator, ReverieDreams.id("block/lunar_lander"));
-        cc.thonly.reverie_dreams.fabric.datagen.model.AuthoredModels.upload(blockStateModelGenerator, ReverieDreams.id("item/lunar_lander"));
+        AuthoredModels.upload(blockStateModelGenerator, ReverieDreams.id("block/lunar_lander"));
+        AuthoredModels.upload(blockStateModelGenerator, ReverieDreams.id("item/lunar_lander"));
         DreamBlockModels.generate(blockStateModelGenerator);
         blockStateModelGenerator.blockStateOutput.accept(MultiVariantGenerator.dispatch(RDBlocks.NETHERWORLD_BARRIER.asBlock())
                 .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_AXIS)
-                        .select(net.minecraft.core.Direction.Axis.X, plainVariant(Identifier.withDefaultNamespace("block/nether_portal_ns")))
-                        .select(net.minecraft.core.Direction.Axis.Z, plainVariant(Identifier.withDefaultNamespace("block/nether_portal_ew")))));
+                        .select(Direction.Axis.X, plainVariant(Identifier.withDefaultNamespace("block/nether_portal_ns")))
+                        .select(Direction.Axis.Z, plainVariant(Identifier.withDefaultNamespace("block/nether_portal_ew")))));
         blockStateModelGenerator.registerSimpleItemModel(RDBlocks.NETHERWORLD_BARRIER.asBlock(),
                 Identifier.withDefaultNamespace("block/nether_portal_ns"));
         CropModels.generateCropBlockModel(blockStateModelGenerator);
@@ -247,6 +253,9 @@ public class ModelProvider extends AbstractModelProvider {
         JapaneseDecorModels.generateJapaneseDecorBlockAsset(blockStateModelGenerator);
         JapaneseExteriorModels.generateJapaneseExteriorBlockAsset(blockStateModelGenerator);
         JapaneseShrineModels.generate(blockStateModelGenerator);
+        AuthoredModels.upload(blockStateModelGenerator, ReverieDreams.id("item/kogasa_umbrella"));
+        AuthoredModels.upload(blockStateModelGenerator, ReverieDreams.id("item/kogasa_umbrella_open"));
+        AuthoredModels.upload(blockStateModelGenerator, ReverieDreams.id("item/kogasa_umbrella_clasp"));
         JapaneseHomeModels.generate(blockStateModelGenerator);
         TenguBlockModels.generate(blockStateModelGenerator);
         JapaneseLivingModels.generate(blockStateModelGenerator);

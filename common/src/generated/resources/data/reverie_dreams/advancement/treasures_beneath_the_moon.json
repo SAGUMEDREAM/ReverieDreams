@@ -3,7 +3,7 @@
   "criteria": {
     "open_chest_on_moon": {
       "conditions": {
-        "trigger": "reverie_dreams:reverie_dreams_the_moonopen_chest"
+        "trigger": "reverie_dreams:treasures_beneath_the_moon"
       },
       "trigger": "reverie_dreams:simple_trigger"
     }

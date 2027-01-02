@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:fifty_cards",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:card_album"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.card_album"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.card_album"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

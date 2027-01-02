@@ -9,8 +9,10 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.ArrayList;
@@ -21,7 +23,10 @@ import java.util.Base64;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Actual JNI calls. Everything encrypted by this test is synthetic and stays in memory. */
 @EnabledIfSystemProperty(named = "pak.test.native.resources", matches = ".+")
@@ -128,7 +133,7 @@ class NativePakIntegrationTest {
     @Test void nativeClientRunsWithoutTheJavaAuthorCodecOrRawKeyApis() throws Exception {
         String javaExecutable = Path.of(System.getProperty("java.home"), "bin", System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java").toString();
         String tests = Path.of(NativeClientProbe.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toString();
-        String classpath = System.getProperty("pak.test.client.runtime.classes") + java.io.File.pathSeparator + tests;
+        String classpath = System.getProperty("pak.test.client.runtime.classes") + File.pathSeparator + tests;
         Process process = new ProcessBuilder(javaExecutable, "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni",
                 "-Djava.io.tmpdir=" + System.getProperty("java.io.tmpdir"), "-cp", classpath,
                 NativeClientProbe.class.getName(), System.getProperty("pak.test.native.resources"))
@@ -136,7 +141,7 @@ class NativePakIntegrationTest {
         try {
             try (var input = process.getOutputStream()) { input.write(Base64.getEncoder().encode(encrypted())); }
             assertTrue(process.waitFor(30, TimeUnit.SECONDS), "Native client probe did not exit");
-            String actual = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.US_ASCII);
+            String actual = new String(process.getInputStream().readAllBytes(), StandardCharsets.US_ASCII);
             assertEquals(0, process.exitValue());
             assertEquals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(png())), actual);
         } finally {
@@ -148,7 +153,7 @@ class NativePakIntegrationTest {
         var nativeCode = backend();
         var asset = new PakAsset("reverie_dreams", "reverie_dreams:skin-cache/cache.json", "machine-v1");
         byte[] original = "{\"namespace\":\"reverie_dreams:skin-cache/v1\",\"entries\":{}}"
-                .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                .getBytes(StandardCharsets.UTF_8);
         byte[] salt = new byte[16], nonce = new byte[12];
         Arrays.fill(salt, (byte)7); Arrays.fill(nonce, (byte)11);
         byte[] encoded = nativeCode.sealCache(original, asset, salt, nonce);

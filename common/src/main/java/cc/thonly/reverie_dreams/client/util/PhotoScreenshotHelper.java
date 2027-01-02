@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.client.util;
 
+import cc.thonly.reverie_dreams.item.prop.TenguCameraItem;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
@@ -16,72 +17,46 @@ public class PhotoScreenshotHelper {
         CompletableFuture<NativeImage> future = new CompletableFuture<>();
 
         mc.execute(() -> {
-            Screenshot.takeScreenshot(target, 1, future::complete);
+            try {
+                Screenshot.takeScreenshot(target, 1, image -> {
+                    if (!future.complete(image)) {
+                        image.close();
+                    }
+                });
+            } catch (RuntimeException failure) {
+                future.completeExceptionally(failure);
+            }
         });
 
         return future;
     }
 
-    public static NativeImage resizeImage(NativeImage original) {
-        int srcW = original.getWidth();
-        int srcH = original.getHeight();
-
-        int size = Math.min(srcW, srcH);
-
-        int startX = (srcW - size) / 2;
-        int startY = (srcH - size) / 2;
-
-        NativeImage resized = new NativeImage(128, 128, false);
-
-        for (int y = 0; y < 128; y++) {
-            for (int x = 0; x < 128; x++) {
-
-                int srcX = startX + x * size / 128;
-                int srcY = startY + y * size / 128;
-
-                int color = original.getPixel(srcX, srcY);
-                resized.setPixel(x, y, color);
-            }
-        }
-
-        return resized;
+    public static NativeImage rescaleImage(NativeImage original, int fov) {
+        return cropSquare(original, cropSize(Math.min(original.getWidth(), original.getHeight()), fov));
     }
 
-    public static NativeImage rescaleImage(NativeImage original, int fov) {
-        int srcW = original.getWidth();
-        int srcH = original.getHeight();
+    // The widest setting takes the whole square. Crop before scaling down to map resolution.
+    static int cropSize(int size, int fov) {
+        int angle = Math.clamp(fov, TenguCameraItem.MIN_FOV, TenguCameraItem.MAX_FOV);
+        double scale = Math.tan(Math.toRadians(angle * .5)) / Math.tan(Math.toRadians(TenguCameraItem.MAX_FOV * .5));
+        return Math.max(1, (int) Math.round(size * scale));
+    }
 
-        final double defaultFov = 75.0;
-
-        double fovRad = Math.toRadians(fov);
-        double defaultRad = Math.toRadians(defaultFov);
-
-        double scale = Math.tan(fovRad / 2.0) / Math.tan(defaultRad / 2.0);
-
-        scale = Math.max(0.1, Math.min(scale, 3.0));
-
-        int baseSize = Math.min(srcW, srcH);
-        int cropSize = (int) (baseSize / scale);
-
-        cropSize = Math.max(1, Math.min(cropSize, baseSize));
-
-        int startX = (srcW - cropSize) / 2;
-        int startY = (srcH - cropSize) / 2;
-
-        NativeImage resized = new NativeImage(128, 128, false);
-
-        for (int y = 0; y < 128; y++) {
-            for (int x = 0; x < 128; x++) {
-
-                int srcX = startX + x * cropSize / 128;
-                int srcY = startY + y * cropSize / 128;
-
-                int color = original.getPixel(srcX, srcY);
-                resized.setPixel(x, y, color);
+    private static NativeImage cropSquare(NativeImage source, int size) {
+        int startX = (source.getWidth() - size) / 2;
+        int startY = (source.getHeight() - size) / 2;
+        NativeImage result = new NativeImage(128, 128, false);
+        try {
+            for (int y = 0; y < 128; y++) {
+                for (int x = 0; x < 128; x++) {
+                    result.setPixel(x, y, source.getPixel(startX + x * size / 128, startY + y * size / 128));
+                }
             }
+            return result;
+        } catch (RuntimeException | Error failure) {
+            result.close();
+            throw failure;
         }
-
-        return resized;
     }
 
     public static byte[] getImageBytes(NativeImage image) {

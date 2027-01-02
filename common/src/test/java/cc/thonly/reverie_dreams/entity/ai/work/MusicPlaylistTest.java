@@ -2,7 +2,8 @@ package cc.thonly.reverie_dreams.entity.ai.work;
 
 import org.junit.jupiter.api.Test;
 import java.util.List;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class MusicPlaylistTest {
     private final List<String> files = List.of("a.nbs", "b.nbs", "c.nbs");

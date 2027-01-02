@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuEmitter;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuFamiliar;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
+import cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
@@ -12,7 +13,16 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.AMULET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.PELLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.ticks;
 
 /** TH16 st04bs.ecl: Yatadera Narumi's stage-4 cards. */
 final class Stage04 {
@@ -61,7 +71,7 @@ final class Stage04 {
         var cover = shot(BULLET, 0.16f, CYAN, 150);
         emitters.add(fire(EmitShape.ring(10, 0f, true), cover, 120, 0, 1).withAim(EmitAim.TARGET, 0, 0));
         return new DanmakuPattern(emitters).withFamiliars(familiars)
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(2280), ticks(120), ticks(210)));
     }
 

@@ -24,6 +24,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * A repeatable ordinary move using the shared pattern executor and per-pattern cooldown.
@@ -54,7 +55,7 @@ public final class CombatTechniqueItem extends Item {
         var move = SokuMoves.find(stack.get(RDDataComponentTypes.DANMAKU_PATTERN.value()));
         // Retire only this item's old generated lore; keep player-authored lines and styles.
         if (move != null && lore.equals(new ItemLore(List.of(Component.translatable(move.characterKey()),
-                Component.literal(move.game().toUpperCase(java.util.Locale.ROOT) + " · " + move.action()))))) {
+                Component.literal(move.game().toUpperCase(Locale.ROOT) + " · " + move.action()))))) {
             stack.remove(DataComponents.LORE);
         }
     }

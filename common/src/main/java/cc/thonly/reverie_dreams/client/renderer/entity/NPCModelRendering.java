@@ -15,15 +15,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 /** Client boundary: optional model implementations never link into server NPC definitions. */
 public final class NPCModelRendering {
     private static final Logger LOG = LoggerFactory.getLogger(NPCModelRendering.class);
     private static final Map<String, Optional<Object>> RESIDENT_MODELS = new HashMap<>();
-    private static final java.util.Set<String> RENDER_FAILURES = new java.util.HashSet<>();
+    private static final Set<String> RENDER_FAILURES = new HashSet<>();
     private static Backend backend;
     private static boolean registered;
     private NPCModelRendering() {}

@@ -6,7 +6,11 @@ import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoMapInstaller;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import eu.pb4.sgui.impl.virtual.merchant.VirtualMerchantScreenHandler;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,23 +20,40 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.HashedStack;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.PathNavigationRegion;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.storage.DerivedLevelData;
+import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 
 /** Generated-map enrollment and real inventories, without register/install fixture shortcuts. */
 public final class HumanStreetSuccessionGameTest {
@@ -44,7 +65,7 @@ public final class HumanStreetSuccessionGameTest {
         var prepared = generator.prepareAuthoredStructures(level);
         // This runner advances thousands of ticks/second; world preparation uses wall-clock I/O.
         // Complete fixture setup before counting the behaviour deadline.
-        prepared.orTimeout(90, java.util.concurrent.TimeUnit.SECONDS).join();
+        prepared.orTimeout(90, TimeUnit.SECONDS).join();
         var clock = level.dimensionType().defaultClock().orElseThrow();
         level.getServer().clockManager().setTotalTicks(clock, 6000);
         HumanEntity[] owner = {null}, carrier = {null};
@@ -52,8 +73,8 @@ public final class HumanStreetSuccessionGameTest {
         CompoundTag[] unloadedNeighbour = {null};
         BlockPos[] supply = {null};
         HumanVillageShop.Locations[] shop = {null};
-        var forced = new ArrayList<net.minecraft.world.level.ChunkPos>();
-        net.minecraft.server.level.ServerPlayer[] visitor = {null};
+        var forced = new ArrayList<ChunkPos>();
+        ServerPlayer[] visitor = {null};
         helper.onEachTick(() -> {
             level.getServer().clockManager().setTotalTicks(clock, 6000);
             if (level.getGameTime() % 2000 == 0) {
@@ -69,7 +90,7 @@ public final class HumanStreetSuccessionGameTest {
                 .thenExecute(() -> {
                     var structures = prepared.join();
                     var homes = structures.bounds().values().stream().map(box -> structures.humanResidence(box.getCenter()).orElse(null))
-                            .filter(java.util.Objects::nonNull).distinct().toList();
+                            .filter(Objects::nonNull).distinct().toList();
                     var chosen = homes.stream().filter(a -> HumanVillageShop.locations(a).isPresent())
                             .max(Comparator.comparingLong(a -> homes.stream().filter(h -> h.pos().distSqr(a.pos()) < 32 * 32).count())).orElseThrow();
                     BlockPos center = HumanVillageShop.locations(chosen).orElseThrow().post();
@@ -77,12 +98,12 @@ public final class HumanStreetSuccessionGameTest {
                     for (int x = (center.getX() - 64) >> 4; x <= (center.getX() + 64) >> 4; x++)
                         for (int z = (center.getZ() - 64) >> 4; z <= (center.getZ() + 64) >> 4; z++) {
                             level.setChunkForced(x, z, true); level.getChunk(x, z);
-                            forced.add(new net.minecraft.world.level.ChunkPos(x, z));
+                            forced.add(new ChunkPos(x, z));
                         }
                     System.out.println("GENERATED_STREET_LOCATION anchor=" + chosen.id() + " center=" + center);
                     visitor[0] = helper.makeMockServerPlayerInLevel();
-                    visitor[0].teleportTo(level, center.getX() + 12.5, center.getY() + 2, center.getZ() + .5, java.util.Set.of(), 0, 0, false);
-                    cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoMapInstaller.refresh(level.getServer());
+                    visitor[0].teleportTo(level, center.getX() + 12.5, center.getY() + 2, center.getZ() + .5, Set.of(), 0, 0, false);
+                    GensokyoMapInstaller.refresh(level.getServer());
                 }).thenWaitUntil(() -> {
                     var street = HumanVillageStreet.existing(level);
                     helper.assertTrue(street != null && street.residents().size() == 6, "six ordinary generated residents enroll naturally: "
@@ -103,10 +124,10 @@ public final class HumanStreetSuccessionGameTest {
                     for (int x = (center.getX() - 64) >> 4; x <= (center.getX() + 64) >> 4; x++)
                         for (int z = (center.getZ() - 64) >> 4; z <= (center.getZ() + 64) >> 4; z++) {
                             level.setChunkForced(x, z, true); level.getChunk(x, z);
-                            var chunk = new net.minecraft.world.level.ChunkPos(x, z);
+                            var chunk = new ChunkPos(x, z);
                             if (!forced.contains(chunk)) forced.add(chunk);
                         }
-                    visitor[0].teleportTo(level, center.getX() + 12.5, center.getY() + 2, center.getZ() + .5, java.util.Set.of(), 0, 0, false);
+                    visitor[0].teleportTo(level, center.getX() + 12.5, center.getY() + 2, center.getZ() + .5, Set.of(), 0, 0, false);
                     System.out.println("GENERATED_ACTUAL_SHOP center=" + center);
                 }).thenWaitUntil(() -> {
                     var street = HumanVillageStreet.existing(level);
@@ -177,12 +198,12 @@ public final class HumanStreetSuccessionGameTest {
                 }).thenWaitUntil(() -> helper.assertTrue(near(owner[0], shop[0].post()), "new owner physically walks from perimeter to original counter"))
                 .thenExecute(() -> {
                     var player = visitor[0];
-                    player.teleportTo(level, shop[0].post().getX() + .5, shop[0].post().getY(), shop[0].post().getZ() - .5, java.util.Set.of(), 0, 0, false);
+                    player.teleportTo(level, shop[0].post().getX() + .5, shop[0].post().getY(), shop[0].post().getZ() - .5, Set.of(), 0, 0, false);
                     helper.assertTrue(owner[0].settlementTradeSession().open(owner[0], player), "new owner opens the existing player trade");
                     var menu = (VirtualMerchantScreenHandler) player.containerMenu;
                     menu.getSlot(0).setByPlayer(new ItemStack(RDItems.COPPER_COIN.asItem(), 13));
                     player.connection.handleContainerClick(new ServerboundContainerClickPacket(menu.containerId, menu.getStateId(), (short) 2, (byte) 0,
-                            ContainerInput.PICKUP, new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<HashedStack>(), HashedStack.EMPTY));
+                            ContainerInput.PICKUP, new Int2ObjectOpenHashMap<HashedStack>(), HashedStack.EMPTY));
                     helper.assertTrue(menu.getCarried().is(Items.BOOK) && box(level, shop[0].goods()).getItem(0).getCount() == 1
                             && box(level, shop[0].till()).getItem(0).getCount() == 24, "replacement sells exactly one book for thirteen real coins");
                     menu.setCarried(ItemStack.EMPTY); owner[0].settlementTradeSession().close();
@@ -280,8 +301,8 @@ public final class HumanStreetSuccessionGameTest {
         BlockPos max = new BlockPos(Math.max(from.getX(), human.getBlockX()) + 8, Math.max(from.getY(), human.getBlockY()) + 8, Math.max(from.getZ(), human.getBlockZ()) + 8);
         min = new BlockPos(Math.min(min.getX(), to.getX() - 8), Math.min(min.getY(), to.getY() - 8), Math.min(min.getZ(), to.getZ() - 8));
         max = new BlockPos(Math.max(max.getX(), to.getX() + 8), Math.max(max.getY(), to.getY() + 8), Math.max(max.getZ(), to.getZ() + 8));
-        var path = new net.minecraft.world.level.pathfinder.PathFinder(evaluator, 512).findPath(
-                new net.minecraft.world.level.PathNavigationRegion(level, min, max), human, java.util.Set.of(to), 64, 0, 1);
+        var path = new PathFinder(evaluator, 512).findPath(
+                new PathNavigationRegion(level, min, max), human, Set.of(to), 64, 0, 1);
         System.out.println("GENERATED_ROUTE_DIAGNOSTIC from=" + from + " to=" + to + " path="
                 + (path == null ? "null" : "reaches=" + path.canReach() + ",end=" + path.getEndNode() + ",nodes=" + path.getNodeCount()));
         return path != null && path.canReach();
@@ -294,21 +315,21 @@ public final class HumanStreetSuccessionGameTest {
         var existing = server.getLevel(RDBuiltinLevels.GENSOKYO);
         if (existing != null) return existing;
         try (var reader = server.getResourceManager().getResourceOrThrow(Identifier.parse("reverie_dreams:dimension/gensokyo.json")).openAsReader()) {
-            var stem = net.minecraft.world.level.dimension.LevelStem.CODEC.parse(
-                    server.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE),
-                    com.google.gson.JsonParser.parseReader(reader)).getOrThrow();
-            var storage = net.minecraft.server.MinecraftServer.class.getDeclaredField("storageSource"); storage.setAccessible(true);
-            var executor = net.minecraft.server.MinecraftServer.class.getDeclaredField("executor"); executor.setAccessible(true);
-            var levels = net.minecraft.server.MinecraftServer.class.getDeclaredField("levels"); levels.setAccessible(true);
+            var stem = LevelStem.CODEC.parse(
+                    server.registryAccess().createSerializationContext(JsonOps.INSTANCE),
+                    JsonParser.parseReader(reader)).getOrThrow();
+            var storage = MinecraftServer.class.getDeclaredField("storageSource"); storage.setAccessible(true);
+            var executor = MinecraftServer.class.getDeclaredField("executor"); executor.setAccessible(true);
+            var levels = MinecraftServer.class.getDeclaredField("levels"); levels.setAccessible(true);
             var world = server.getWorldData();
-            var level = new ServerLevel(server, (java.util.concurrent.Executor) executor.get(server),
-                    (net.minecraft.world.level.storage.LevelStorageSource.LevelStorageAccess) storage.get(server),
-                    new net.minecraft.world.level.storage.DerivedLevelData(world, world.overworldData()), RDBuiltinLevels.GENSOKYO,
-                    stem, false, net.minecraft.world.level.biome.BiomeManager.obfuscateSeed(server.getWorldGenSettings().options().seed()), List.of(), false);
-            ((java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, ServerLevel>) levels.get(server)).put(RDBuiltinLevels.GENSOKYO, level);
+            var level = new ServerLevel(server, (Executor) executor.get(server),
+                    (LevelStorageSource.LevelStorageAccess) storage.get(server),
+                    new DerivedLevelData(world, world.overworldData()), RDBuiltinLevels.GENSOKYO,
+                    stem, false, BiomeManager.obfuscateSeed(server.getWorldGenSettings().options().seed()), List.of(), false);
+            ((Map<ResourceKey<Level>, ServerLevel>) levels.get(server)).put(RDBuiltinLevels.GENSOKYO, level);
             server.getPlayerList().addWorldborderListener(level);
             return level;
-        } catch (ReflectiveOperationException | java.io.IOException error) {
+        } catch (ReflectiveOperationException | IOException error) {
             throw new IllegalStateException("Cannot initialize disposable generated dimension", error);
         }
     }

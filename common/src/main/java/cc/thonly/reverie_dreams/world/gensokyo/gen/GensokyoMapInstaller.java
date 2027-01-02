@@ -2,7 +2,6 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.server.DelayedTask;
-import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader;
 import net.minecraft.core.BlockPos;
@@ -13,18 +12,17 @@ import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
+import java.lang.ref.WeakReference;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
@@ -258,9 +256,9 @@ public final class GensokyoMapInstaller {
     }
 
     private static final class InstallQueue {
-        private final java.lang.ref.WeakReference<MinecraftServer> server;
+        private final WeakReference<MinecraftServer> server;
         private boolean finished;
-        private final Map<java.util.UUID, BlockPos> lastPositions = new HashMap<>();
+        private final Map<UUID, BlockPos> lastPositions = new HashMap<>();
         private int sampleTick;
 
         // Sample motion twice per second. No synchronous map reads on the tick thread.
@@ -276,7 +274,7 @@ public final class GensokyoMapInstaller {
         }
 
         private InstallQueue(MinecraftServer server) {
-            this.server = new java.lang.ref.WeakReference<>(server);
+            this.server = new WeakReference<>(server);
         }
 
         private void tick() {

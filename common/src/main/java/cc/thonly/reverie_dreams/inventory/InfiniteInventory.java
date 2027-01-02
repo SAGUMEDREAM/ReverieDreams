@@ -164,19 +164,8 @@ public class InfiniteInventory implements Container, StackedContentsCompatible {
 
         ItemStack source = optional.get();
 
-        int removed = Math.min(
-                count,
-                entry.count()
-        );
-
-        ItemStack result = source.copy();
-
-        result.setCount(
-                Math.min(
-                        removed,
-                        result.getMaxStackSize()
-                )
-        );
+        int removed = Math.min(Math.min(count, entry.count()), source.getMaxStackSize());
+        ItemStack result = source.copyWithCount(removed);
 
         int remaining = entry.count() - removed;
 
@@ -296,13 +285,9 @@ public class InfiniteInventory implements Container, StackedContentsCompatible {
                 continue;
             }
 
-            this.setEntry(
-                    i,
-                    stored,
-                    entry.count() + remaining
-            );
-
-            remaining = 0;
+            int amount = Math.min(remaining, Integer.MAX_VALUE - entry.count());
+            this.setEntry(i, stored, entry.count() + amount);
+            remaining -= amount;
         }
 
         for (int i = 0; i < this.maxSize && remaining > 0; i++) {
@@ -331,60 +316,7 @@ public class InfiniteInventory implements Container, StackedContentsCompatible {
     }
 
     public void addItem(ItemStack itemStack) {
-        if (itemStack == null || itemStack.isEmpty()) {
-            return;
-        }
-
-        int remaining = itemStack.getCount();
-
-        for (int i = 0; i < this.maxSize && remaining > 0; i++) {
-            Entry entry = this.getEntry(i);
-
-            if (entry == null) {
-                continue;
-            }
-
-            Optional<ItemStack> optional = entry.itemStack();
-
-            if (optional.isEmpty()) {
-                continue;
-            }
-
-            ItemStack stored = optional.get();
-
-            if (!ItemStack.isSameItemSameComponents(
-                    stored,
-                    itemStack
-            )) {
-                continue;
-            }
-
-            this.setEntry(
-                    i,
-                    stored.copyWithCount(1),
-                    entry.count() + remaining
-            );
-
-            remaining = 0;
-        }
-
-        for (int i = 0; i < this.maxSize && remaining > 0; i++) {
-            Entry entry = this.getEntry(i);
-
-            if (entry != null && entry.itemStack().isPresent()) {
-                continue;
-            }
-
-            this.setEntry(
-                    i,
-                    itemStack.copyWithCount(1),
-                    remaining
-            );
-
-            remaining = 0;
-        }
-
-        this.setChanged();
+        addItemAndGetInserted(itemStack);
     }
 
     public boolean contains(ItemStack itemStack) {

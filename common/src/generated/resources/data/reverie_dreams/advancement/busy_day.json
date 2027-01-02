@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:finish_quest",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:busy_day"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.busy_day"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:clock"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.busy_day"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

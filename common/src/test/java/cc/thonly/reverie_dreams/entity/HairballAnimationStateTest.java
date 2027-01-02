@@ -2,8 +2,15 @@ package cc.thonly.reverie_dreams.entity;
 
 import cc.thonly.reverie_dreams.entity.variant.HairballAnimationState;
 import org.junit.jupiter.api.Test;
-import static cc.thonly.reverie_dreams.entity.variant.HairballAnimationState.Clip.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.entity.variant.HairballAnimationState.Clip.ATTACK;
+import static cc.thonly.reverie_dreams.entity.variant.HairballAnimationState.Clip.FALL;
+import static cc.thonly.reverie_dreams.entity.variant.HairballAnimationState.Clip.HURT;
+import static cc.thonly.reverie_dreams.entity.variant.HairballAnimationState.Clip.IDLE;
+import static cc.thonly.reverie_dreams.entity.variant.HairballAnimationState.Clip.JUMP;
+import static cc.thonly.reverie_dreams.entity.variant.HairballAnimationState.Clip.LAND;
+import static cc.thonly.reverie_dreams.entity.variant.HairballAnimationState.Clip.WALK;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HairballAnimationStateTest {
     @Test void jumpFollowsRealVerticalMotionAndLandingOnlyRunsOnce() {

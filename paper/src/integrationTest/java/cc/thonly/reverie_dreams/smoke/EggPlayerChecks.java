@@ -5,6 +5,7 @@ import cc.thonly.reverie_dreams.paper.npc.NPCMode;
 import cc.thonly.reverie_dreams.paper.npc.NPCService;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Bukkit;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -164,7 +165,7 @@ final class EggPlayerChecks implements Listener {
                 water.getRelative(side).setType(Material.GLASS, false);
             water.setType(Material.WATER, false);
             actions.steer("idle", 0, 17, 3, () -> {
-                var source = player.rayTraceBlocks(4.5, org.bukkit.FluidCollisionMode.SOURCE_ONLY);
+                var source = player.rayTraceBlocks(4.5, FluidCollisionMode.SOURCE_ONLY);
                 var solid = player.rayTraceBlocks(4.5);
                 check(source != null && water.equals(source.getHitBlock()) && solid != null
                         && water.getRelative(BlockFace.SOUTH).equals(solid.getHitBlock()),

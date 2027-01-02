@@ -20,8 +20,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TouhouCatalogTest {
     @BeforeAll
@@ -129,7 +134,7 @@ class TouhouCatalogTest {
         TouhouSpells.register(patterns::put);
         var ids = patterns.keySet().stream().map(Identifier::toString).toList();
         var phantasm = ids.stream().filter(id -> id.contains("touhou/th07/s08_")).toList();
-        var expected = java.util.stream.IntStream.rangeClosed(1, 13)
+        var expected = IntStream.rangeClosed(1, 13)
                 .mapToObj(i -> "reverie_dreams:touhou/th07/s08_%03d_phantasm".formatted(i))
                 .toList();
         assertEquals(expected, phantasm);

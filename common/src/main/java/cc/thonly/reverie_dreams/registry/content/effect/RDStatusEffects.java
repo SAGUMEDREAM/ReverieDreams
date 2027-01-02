@@ -1,6 +1,14 @@
 package cc.thonly.reverie_dreams.registry.content.effect;
 
-import cc.thonly.reverie_dreams.effect.*;
+import cc.thonly.reverie_dreams.effect.AntiAlcohol;
+import cc.thonly.reverie_dreams.effect.BackOfLifeEffect;
+import cc.thonly.reverie_dreams.effect.ElixirOfLifeEffect;
+import cc.thonly.reverie_dreams.effect.EmptyEffect;
+import cc.thonly.reverie_dreams.effect.KanjuKusuriEffect;
+import cc.thonly.reverie_dreams.effect.MentalDisorder;
+import cc.thonly.reverie_dreams.effect.NightClarityEffect;
+import cc.thonly.reverie_dreams.effect.OfudaSealEffect;
+import cc.thonly.reverie_dreams.effect.TipsyEffect;
 import cc.thonly.reverie_dreams.registry.MCBuiltInRegistries;
 import cc.thonly.reverie_dreams.registry.delegate.MobEffectDelegate;
 import dev.architectury.registry.registries.RegistrySupplier;

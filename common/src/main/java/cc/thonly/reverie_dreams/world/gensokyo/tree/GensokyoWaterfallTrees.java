@@ -48,6 +48,7 @@ public final class GensokyoWaterfallTrees {
         if (!map.id().equals(MAP) || minX + 15 < CENTER_X - RADIUS || minX > CENTER_X + RADIUS
                 || minZ + 15 < CENTER_Z - RADIUS || minZ > CENTER_Z + RADIUS)
             return 0;
+        WaterfallRocks.placeShoulders(level, chunk, map);
         int occupied = plantShelves(level, chunk, map);
         int placed = Integer.bitCount(occupied);
         if (placed >= 3 || minZ + 15 < 4998 || minZ > 5110 || minX + 15 < 5300 || minX > 5513)
@@ -59,7 +60,7 @@ public final class GensokyoWaterfallTrees {
             var random = new Random(level.getSeed() ^ x0 * 341873128712L ^ z0 * 132897987541L ^ 0x434C494646L);
             int x = x0 + 2 + random.nextInt(4), z = z0 + 2 + random.nextInt(4);
             if (!inGrove(x, z) || !map.contains(x, z) || !map.surfaceStateAt(x, z).is(Blocks.STONE)) continue;
-            int y = map.heightAt(x, z);
+            int y = WaterfallRocks.cliffY(map, x, z);
             if (y < map.seaLevel() + 54 || y > map.seaLevel() + 122) continue;
             var soil = new BlockPos(x, y, z);
             var direction = downhill(map, soil);
@@ -90,7 +91,7 @@ public final class GensokyoWaterfallTrees {
                 if (random.nextDouble() >= coverage || !map.contains(x, z)
                         || !map.surfaceStateAt(x, z).is(Blocks.STONE))
                     continue;
-                int y = map.heightAt(x, z);
+                int y = WaterfallRocks.cliffY(map, x, z);
                 var soil = new BlockPos(x, y, z);
                 if (y < map.seaLevel() || !level.getBlockState(soil).is(Blocks.STONE))
                     continue;
@@ -149,6 +150,6 @@ public final class GensokyoWaterfallTrees {
 
     private static int drop(GensokyoMapData map, BlockPos soil, Direction dir) {
         BlockPos end = soil.relative(dir, 4);
-        return map.contains(end.getX(), end.getZ()) ? soil.getY() - map.heightAt(end.getX(), end.getZ()) : 0;
+        return map.contains(end.getX(), end.getZ()) ? soil.getY() - WaterfallRocks.cliffY(map, end.getX(), end.getZ()) : 0;
     }
 }

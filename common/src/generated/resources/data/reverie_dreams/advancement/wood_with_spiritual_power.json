@@ -1,5 +1,5 @@
 {
-  "parent": "reverie_dreams:rehabilitation_expert",
+  "parent": "reverie_dreams:journey",
   "criteria": {
     "get_spiritual_wood": {
       "conditions": {

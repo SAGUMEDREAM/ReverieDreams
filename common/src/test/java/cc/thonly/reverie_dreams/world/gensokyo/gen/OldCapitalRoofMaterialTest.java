@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import org.junit.jupiter.api.Test;
@@ -13,7 +14,10 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OldCapitalRoofMaterialTest {
     @Test void generatedRoofsUseVanillaTilesWithoutDirectionalSlabProperties() throws Exception {
@@ -28,7 +32,7 @@ class OldCapitalRoofMaterialTest {
                 var template = NbtIo.readCompressed(file, NbtAccounter.create(16L * 1024 * 1024));
                 boolean tiled = false;
                 for (var raw : template.getListOrEmpty("palette")) {
-                    var state = (net.minecraft.nbt.CompoundTag) raw;
+                    var state = (CompoundTag) raw;
                     String name = state.getStringOr("Name", "");
                     assertFalse(name.startsWith("reverie_dreams:kawara_tiles"), relative);
                     if (!name.startsWith("minecraft:deepslate_tile")) continue;

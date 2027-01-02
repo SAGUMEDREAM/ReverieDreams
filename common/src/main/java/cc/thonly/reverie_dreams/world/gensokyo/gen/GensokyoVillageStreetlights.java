@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /** Sparse roadside fixtures reuse existing blocks, the yard reservation plan and atomic placement. */
@@ -25,7 +26,7 @@ final class GensokyoVillageStreetlights {
             List<GensokyoMapData.Anchor> houses, Map<Identifier, BoundingBox> bounds,
             Set<Long> occupied, Set<Long> passages, long seed) {
         if (houses.isEmpty()) return List.of();
-        var boxes = houses.stream().map(a -> bounds.get(a.id())).filter(java.util.Objects::nonNull).toList();
+        var boxes = houses.stream().map(a -> bounds.get(a.id())).filter(Objects::nonNull).toList();
         if (boxes.isEmpty()) return List.of();
         int minX = boxes.stream().mapToInt(BoundingBox::minX).min().orElseThrow() - 24;
         int maxX = boxes.stream().mapToInt(BoundingBox::maxX).max().orElseThrow() + 24;

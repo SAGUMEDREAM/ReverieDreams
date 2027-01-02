@@ -1,16 +1,58 @@
 package cc.thonly.reverie_dreams.registry.content.entity;
 
+import cc.thonly.reverie_dreams.world.heaven.HeavenDweller;
+import cc.thonly.reverie_dreams.world.heaven.HeavenFauna;
+import cc.thonly.reverie_dreams.world.heaven.HeavenSpecies;
+import cc.thonly.reverie_dreams.world.gensokyo.ropeway.RopewayCabin;
 import cc.thonly.reverie_dreams.world.moon.travel.LunarLander;
 import cc.thonly.reverie_dreams.world.netherworld.NetherSpirit;
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.entity.*;
+import cc.thonly.reverie_dreams.entity.CrowTengu;
+import cc.thonly.reverie_dreams.entity.CushionSeatEntity;
+import cc.thonly.reverie_dreams.entity.ForestYoukai;
+import cc.thonly.reverie_dreams.entity.Goblin;
+import cc.thonly.reverie_dreams.entity.Hairball;
+import cc.thonly.reverie_dreams.entity.HumanEntity;
+import cc.thonly.reverie_dreams.entity.IceFairy;
+import cc.thonly.reverie_dreams.entity.Kappa;
+import cc.thonly.reverie_dreams.entity.KillerBee;
+import cc.thonly.reverie_dreams.entity.LunarRabbit;
+import cc.thonly.reverie_dreams.entity.Lunarian;
+import cc.thonly.reverie_dreams.entity.MaidYousei;
+import cc.thonly.reverie_dreams.entity.MoonbowMerchant;
+import cc.thonly.reverie_dreams.entity.MushroomMonster;
+import cc.thonly.reverie_dreams.entity.NPCFishingHook;
+import cc.thonly.reverie_dreams.entity.OldCapitalResident;
+import cc.thonly.reverie_dreams.entity.Oni;
+import cc.thonly.reverie_dreams.entity.RabbitUnit;
+import cc.thonly.reverie_dreams.entity.Scarecrow;
+import cc.thonly.reverie_dreams.entity.SeatEntity;
+import cc.thonly.reverie_dreams.entity.SunflowerYousei;
+import cc.thonly.reverie_dreams.entity.ThrownCuisineItem;
+import cc.thonly.reverie_dreams.entity.UFO;
+import cc.thonly.reverie_dreams.entity.Wagyu;
+import cc.thonly.reverie_dreams.entity.WashiKite;
+import cc.thonly.reverie_dreams.entity.WhiteWolfTengu;
+import cc.thonly.reverie_dreams.entity.WildPig;
+import cc.thonly.reverie_dreams.entity.YoukaiRabbit;
+import cc.thonly.reverie_dreams.entity.Yousei;
 import cc.thonly.reverie_dreams.entity.monster.NightmareGuardian;
 import cc.thonly.reverie_dreams.entity.aquatic.AquaticSpecies;
 import cc.thonly.reverie_dreams.entity.aquatic.CuisineAquaticEntity;
 import cc.thonly.reverie_dreams.entity.elemental.FireElementalEntity;
 import cc.thonly.reverie_dreams.entity.elemental.IceElementalEntity;
 import cc.thonly.reverie_dreams.entity.elemental.WaterElementalEntity;
-import cc.thonly.reverie_dreams.entity.misc.*;
+import cc.thonly.reverie_dreams.entity.misc.BaguaFurnaceEntity;
+import cc.thonly.reverie_dreams.entity.misc.CursedDecoyEntity;
+import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
+import cc.thonly.reverie_dreams.entity.misc.DanmakuFamiliarEntity;
+import cc.thonly.reverie_dreams.entity.misc.DanmakuLaserEntity;
+import cc.thonly.reverie_dreams.entity.misc.DreamCocoonEntity;
+import cc.thonly.reverie_dreams.entity.misc.GapPortalEntity;
+import cc.thonly.reverie_dreams.entity.misc.KnifeEntity;
+import cc.thonly.reverie_dreams.entity.misc.MagicBroom;
+import cc.thonly.reverie_dreams.entity.misc.OreEspEntity;
+import cc.thonly.reverie_dreams.entity.misc.Wheelchair;
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.entity.npc.NPCCompanionEntity;
 import cc.thonly.reverie_dreams.entity.projectile.BaguaFireball;
@@ -22,7 +64,6 @@ import cc.thonly.reverie_dreams.entity.projectile.ThrownTouhouTrident;
 import cc.thonly.reverie_dreams.entity.villager.FumoSeller;
 import cc.thonly.reverie_dreams.entity.villager.TavernVillager;
 import cc.thonly.reverie_dreams.item.base.ColoredSpawnEggItem;
-import cc.thonly.reverie_dreams.mixin.accessor.PigVariantAccessor;
 import cc.thonly.reverie_dreams.registry.MCBuiltInRegistries;
 import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
 import cc.thonly.reverie_dreams.registry.delegate.ItemDelegate;
@@ -32,23 +73,29 @@ import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity;
 import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.registries.RegistrySupplier;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.minecraft.core.ClientAsset;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.animal.pig.PigVariant;
-import net.minecraft.world.entity.variant.ModelAndTexture;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 import cc.thonly.reverie_dreams.entity.variant.HumanoidModelDimensions;
 import cc.thonly.reverie_dreams.entity.variant.YoukaiSpecies;
@@ -107,6 +154,10 @@ public class RDEntityTypes {
             () -> EntityType.Builder.of(OreEspEntity::new, MobCategory.MISC)
                     .sized(0.0F, 0.0F)
                     .noSave());
+    public static final RegistrySupplier<EntityType<RopewayCabin>> ROPEWAY_CABIN = registerEntity("ropeway_cabin",
+            () -> EntityType.Builder.<RopewayCabin>of(RopewayCabin::new, MobCategory.MISC)
+                    .noLootTable().noSummon().fireImmune()
+                    .sized(2.6F, 2.5F).clientTrackingRange(10).updateInterval(1));
     public static final RegistrySupplier<EntityType<LunarLander>> LUNAR_LANDER = registerEntity("lunar_lander",
             () -> EntityType.Builder.<LunarLander>of(LunarLander::new, MobCategory.MISC)
                     .noLootTable().sized(1.5F, 3.75F).clientTrackingRange(10).updateInterval(1));
@@ -171,15 +222,15 @@ public class RDEntityTypes {
                     .add(Attributes.SCALE, 1.5f)
     );
     public static final RegistrySupplier<EntityType<ForestYoukai>> YOUKAI_CAT = registerEntityWithSpawnEgg("youkai_cat", 0x536E87,
-            () -> EntityType.Builder.of((EntityType<ForestYoukai> type, net.minecraft.world.level.Level level) ->
+            () -> EntityType.Builder.of((EntityType<ForestYoukai> type, Level level) ->
                     new ForestYoukai(type, level, YoukaiSpecies.CAT), MobCategory.MONSTER).sized(.6F, 1.8F).eyeHeight(1.62F),
             YoukaiSpecies.CAT::attributes);
     public static final RegistrySupplier<EntityType<ForestYoukai>> YOUKAI_TANUKI = registerEntityWithSpawnEgg("youkai_tanuki", 0x706449,
-            () -> EntityType.Builder.of((EntityType<ForestYoukai> type, net.minecraft.world.level.Level level) ->
+            () -> EntityType.Builder.of((EntityType<ForestYoukai> type, Level level) ->
                     new ForestYoukai(type, level, YoukaiSpecies.TANUKI), MobCategory.MONSTER).sized(.6F, 1.8F).eyeHeight(1.62F),
             YoukaiSpecies.TANUKI::attributes);
     public static final RegistrySupplier<EntityType<ForestYoukai>> YOUKAI_FOX = registerEntityWithSpawnEgg("youkai_fox", 0xB28E54,
-            () -> EntityType.Builder.of((EntityType<ForestYoukai> type, net.minecraft.world.level.Level level) ->
+            () -> EntityType.Builder.of((EntityType<ForestYoukai> type, Level level) ->
                     new ForestYoukai(type, level, YoukaiSpecies.FOX), MobCategory.MONSTER).sized(.6F, 1.8F).eyeHeight(1.62F),
             YoukaiSpecies.FOX::attributes);
     public static final RegistrySupplier<EntityType<YoukaiRabbit>> YOUKAI_RABBIT = registerEntityWithSpawnEgg("youkai_rabbit", YOUKAI_RABBIT_EGG_COLOR,
@@ -296,6 +347,24 @@ public class RDEntityTypes {
             () -> EntityType.Builder.of(Kappa::new, MobCategory.MISC)
                     .sized(.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10).noLootTable(), Kappa::attributes);
     public static final ItemDelegate KAPPA_EGG = registerSpawnEggItem("kappa_spawn_egg", KAPPA, 0x33958B);
+
+    public static final RegistrySupplier<EntityType<HeavenDweller>> HEAVEN_DWELLER = registerEntity("heaven_dweller",
+            () -> EntityType.Builder.of(HeavenDweller::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(8).noSave().noSummon().noLootTable(),
+            HeavenDweller::attributes);
+    public static final Map<HeavenSpecies, RegistrySupplier<EntityType<HeavenFauna>>> HEAVEN_FAUNA = registerFauna();
+
+    private static Map<HeavenSpecies, RegistrySupplier<EntityType<HeavenFauna>>> registerFauna() {
+        var types = new EnumMap<HeavenSpecies, RegistrySupplier<EntityType<HeavenFauna>>>(HeavenSpecies.class);
+        for (var species : HeavenSpecies.values()) {
+            types.put(species, registerEntity(species.id,
+                    () -> EntityType.Builder.<HeavenFauna>of(
+                                    (type, level) -> new HeavenFauna(type, level, species), species.category())
+                            .sized(species.width, species.height).clientTrackingRange(7).updateInterval(2),
+                    () -> HeavenFauna.attributes(species)));
+        }
+        return Map.copyOf(types);
+    }
 
     public static final RegistrySupplier<EntityType<Lunarian>> LUNARIAN = registerEntity("lunarian",
             () -> EntityType.Builder.of(Lunarian::new, MobCategory.MISC)

@@ -27,8 +27,20 @@ import java.util.List;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 
-import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.*;
-import static io.papermc.paper.datacomponent.DataComponentTypes.*;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.damage;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.item;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.max;
+import static io.papermc.paper.datacomponent.DataComponentTypes.ATTACK_RANGE;
+import static io.papermc.paper.datacomponent.DataComponentTypes.BLOCKS_ATTACKS;
+import static io.papermc.paper.datacomponent.DataComponentTypes.CONSUMABLE;
+import static io.papermc.paper.datacomponent.DataComponentTypes.DAMAGE;
+import static io.papermc.paper.datacomponent.DataComponentTypes.DAMAGE_RESISTANT;
+import static io.papermc.paper.datacomponent.DataComponentTypes.EQUIPPABLE;
+import static io.papermc.paper.datacomponent.DataComponentTypes.FOOD;
+import static io.papermc.paper.datacomponent.DataComponentTypes.KINETIC_WEAPON;
+import static io.papermc.paper.datacomponent.DataComponentTypes.PIERCING_WEAPON;
+import static io.papermc.paper.datacomponent.DataComponentTypes.SWING_ANIMATION;
+import static io.papermc.paper.datacomponent.DataComponentTypes.USE_COOLDOWN;
 
 final class GuardPlayerChecks {
     private final PlayerSmokeChecks tests;

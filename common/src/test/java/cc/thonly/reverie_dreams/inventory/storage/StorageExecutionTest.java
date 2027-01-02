@@ -12,8 +12,15 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.food.FoodProperties;
-import static cc.thonly.reverie_dreams.inventory.storage.StoragePlannerTest.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.inventory.storage.StoragePlannerTest.SETTINGS;
+import static cc.thonly.reverie_dreams.inventory.storage.StoragePlannerTest.auto;
+import static cc.thonly.reverie_dreams.inventory.storage.StoragePlannerTest.cargo;
+import static cc.thonly.reverie_dreams.inventory.storage.StoragePlannerTest.frame;
+import static cc.thonly.reverie_dreams.inventory.storage.StoragePlannerTest.store;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StorageExecutionTest {
     @BeforeAll static void bootstrap() { StorageTestItems.bootstrap(); }

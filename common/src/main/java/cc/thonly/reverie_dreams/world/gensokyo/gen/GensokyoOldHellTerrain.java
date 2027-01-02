@@ -1,23 +1,36 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
+import com.google.gson.Gson;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DripstoneThickness;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeSet;
+import java.util.stream.Stream;
 
 /**
  * Local TH11 terrain prototype: Wind Cave, Deep Road, former capital reserve,
@@ -36,10 +49,10 @@ public final class GensokyoOldHellTerrain {
         static Layout load() {
             String path = "/data/reverie_dreams/gensokyo/old-hell-layout.json";
             try (var stream = Objects.requireNonNull(Layout.class.getResourceAsStream(path), path);
-                 var reader = new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8)) {
-                return new com.google.gson.Gson().fromJson(reader, Layout.class);
-            } catch (java.io.IOException e) {
-                throw new java.io.UncheckedIOException(e);
+                 var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+                return new Gson().fromJson(reader, Layout.class);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
             }
         }
     }
@@ -53,7 +66,7 @@ public final class GensokyoOldHellTerrain {
     private static final List<Chamber> CHAMBERS = List.of(CAPITAL, PALACE, PRISON, FURNACE);
     static final Node CITY_GATE = LAYOUT.palaceRoad.getFirst();
     static final List<Node> ARRIVAL = List.copyOf(LAYOUT.arrival);
-    static final List<Node> MAIN = java.util.stream.Stream.of(LAYOUT.approach, ARRIVAL, LAYOUT.palaceRoad)
+    static final List<Node> MAIN = Stream.of(LAYOUT.approach, ARRIVAL, LAYOUT.palaceRoad)
             .flatMap(List::stream).toList();
     static final List<Node> DESCENT = List.copyOf(LAYOUT.descent);
     // Empty vanilla chunk sections read back as AIR, including fully carved sections.
@@ -610,12 +623,12 @@ public final class GensokyoOldHellTerrain {
         }
         OldCapitalQuayside.initializeFixtures(chunk, map.seaLevel() - 400);
         var cache=new BlockPos(3430,map.seaLevel()+13,8580);
-        if(chunk.getPos().equals(net.minecraft.world.level.ChunkPos.containing(cache))
+        if(chunk.getPos().equals(ChunkPos.containing(cache))
                 &&chunk.getBlockState(cache).is(Blocks.BARREL)&&chunk.getBlockEntity(cache)==null) {
-            var barrel=new net.minecraft.world.level.block.entity.BarrelBlockEntity(cache,chunk.getBlockState(cache));
-            barrel.setLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
-                    net.minecraft.resources.Identifier.parse("reverie_dreams:chest/gensokyo/old_hell_supplies")));
-            barrel.setLootTableSeed(net.minecraft.util.Mth.getSeed(cache.getX(),1024+13,cache.getZ()));
+            var barrel=new BarrelBlockEntity(cache,chunk.getBlockState(cache));
+            barrel.setLootTable(ResourceKey.create(Registries.LOOT_TABLE,
+                    Identifier.parse("reverie_dreams:chest/gensokyo/old_hell_supplies")));
+            barrel.setLootTableSeed(Mth.getSeed(cache.getX(),1024+13,cache.getZ()));
             chunk.setBlockEntity(barrel);
         }
     }
@@ -627,7 +640,7 @@ public final class GensokyoOldHellTerrain {
     static GensokyoChunkGenerator.ColumnSpanSink overlay(GensokyoMapData map,int x,int z,GensokyoChunkGenerator.ColumnSpanSink sink) {
         var spans=column(map,x,z);if(spans.isEmpty())return sink;
         return (bottom,top,state)-> {
-            var cuts=new java.util.TreeSet<Integer>();cuts.add(bottom);cuts.add(top);
+            var cuts=new TreeSet<Integer>();cuts.add(bottom);cuts.add(top);
             for(var s:spans){if(s.bottom>bottom&&s.bottom<top)cuts.add(s.bottom);if(s.top>bottom&&s.top<top)cuts.add(s.top);}
             Integer start=null;
             for(int end:cuts){if(start!=null){var selected=state;for(var s:spans)if(start>=s.bottom&&start<s.top)selected=s.state;sink.span(start,end,selected);}start=end;}

@@ -15,7 +15,11 @@ import cc.thonly.reverie_dreams.registry.content.block.entity.RDBlockEntityTypes
 import cc.thonly.reverie_dreams.creative_tab.content.ItemGroupContentHelper;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuType;
 import cc.thonly.reverie_dreams.fabric.ReverieDreamsFabric;
-import cc.thonly.reverie_dreams.polymer.helper.*;
+import cc.thonly.reverie_dreams.polymer.helper.PolymerBlockHelper;
+import cc.thonly.reverie_dreams.polymer.helper.PolymerEntityHelper;
+import cc.thonly.reverie_dreams.polymer.helper.PolymerItemHelper;
+import cc.thonly.reverie_dreams.polymer.helper.PolymerStatusEffectHelper;
+import cc.thonly.reverie_dreams.polymer.helper.PolymerVillagerProfessionHelper;
 import cc.thonly.reverie_dreams.registry.content.villager.RDPointOfInterestTypes;
 import cc.thonly.reverie_dreams.polymer.item.PolymerTHGuideBookItem;
 import cc.thonly.reverie_dreams.item.base.ColoredSpawnEggItem;
@@ -29,7 +33,6 @@ import cc.thonly.reverie_dreams.registry.content.effect.RDStatusEffects;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.registry.content.item.RDGuiPlaceholderItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
-import cc.thonly.reverie_dreams.registry.content.sound.RDSoundEvents;
 import com.geckolib.GeckoLibConstants;
 import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
 import eu.pb4.polymer.core.api.entity.PolymerEntity;
@@ -41,6 +44,8 @@ import eu.pb4.polymer.core.api.other.PolymerSoundEvent;
 import eu.pb4.polymer.core.api.utils.PolymerUtils;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import eu.pb4.polymer.resourcepack.extras.api.ResourcePackExtras;
+import eu.pb4.polymer.resourcepack.extras.api.format.item.ItemAsset;
+import eu.pb4.polymer.resourcepack.extras.api.format.item.model.BasicItemModel;
 import eu.pb4.polymer.rsm.api.RegistrySyncUtils;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.advancements.CriterionTrigger;
@@ -50,7 +55,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.CreativeModeTab;
@@ -85,6 +89,7 @@ public class PolymerInitializer {
     @SuppressWarnings("rawtypes")
     public static void polymerify() {
         PolymerEntityGetterCallback.EVENT.register(PolymerEntity::get);
+        SpiritBar.register();
         Set<Block> blocks = new LinkedHashSet<>();
         RDBlocks.HOLDERS.forEach(holder -> blocks.add(holder.value()));
         // Some technical blocks (for example the temporary mirror bridge) have no item
@@ -112,9 +117,13 @@ public class PolymerInitializer {
         for (DanmakuType danmakuType : BuiltInRegistryProviders.DANMAKU_TYPE) {
             PolymerItemHelper.registerOverlay(danmakuType.getItemHolder().asItem());
         }
-        for (Holder<SoundEvent> soundEvent : RDSoundEvents.SOUND_EVENTS) {
-            PolymerSoundEvent.registerOverlay(soundEvent.value());
-        }
+        // Block sound types can register outside the datagen list. One unmapped event
+        // makes Fabric require registry sync before a vanilla client can join.
+        BuiltInRegistries.SOUND_EVENT.forEach(sound -> {
+            if (BuiltInRegistries.SOUND_EVENT.getKey(sound).getNamespace().equals(ReverieDreams.MOD_ID)) {
+                PolymerSoundEvent.registerOverlay(sound);
+            }
+        });
         for (Holder<BlockEntityType> entity : RDBlockEntityTypes.ENTITIES) {
             PolymerBlockUtils.registerBlockEntity(entity.value());
         }
@@ -174,19 +183,20 @@ public class PolymerInitializer {
         PolymerResourcePackUtils.addModAssets(ReverieDreams.MOD_ID);
         PolymerResourcePackUtils.addModAssets(POLYMER_MOD_ID);
         PolymerResourcePackUtils.markAsRequired();
+        // Parent models rely on texture variables supplied by their children. They must
+        // remain in models/, but cannot be baked as stand-alone display items. The
+        // *_polymerify namespace likewise contains only expanded or UV-locked parents.
+        ResourcePackExtras.forDefault().addBridgedModelsFolder(ReverieDreams.id("block"),
+                (id, builder) -> switch (id.getPath()) {
+                    case "block/noren_cloth", "block/zabuton_colored",
+                         "block/deadwood/split_0", "block/deadwood/split_1", "block/deadwood/split_2" -> null;
+                    default -> new ItemAsset(new BasicItemModel(id));
+                });
         ResourcePackExtras.forDefault().addBridgedModelsFolder(
-                ReverieDreams.id("block"),
                 ReverieDreams.id("item"),
                 ReverieDreams.id("entity"),
                 ReverieDreams.id("font"),
                 ReverieDreams.id("mob_effect")
-        );
-        ResourcePackExtras.forDefault().addBridgedModelsFolder(
-                polymerifyId("block"),
-                polymerifyId("item"),
-                polymerifyId("entity"),
-                polymerifyId("font"),
-                polymerifyId("mob_effect")
         );
         ResourcePackGenerator.registerEvent();
     }

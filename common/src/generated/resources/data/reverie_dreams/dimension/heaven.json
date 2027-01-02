@@ -1,0 +1,15 @@
+{
+  "type": "reverie_dreams:heaven",
+  "generator": {
+    "type": "reverie_dreams:heaven",
+    "biome_source": {
+      "cloud_sea": "reverie_dreams:heaven/cloud_sea",
+      "floating_rocks": "reverie_dreams:heaven/floating_rocks",
+      "flower_meadow": "reverie_dreams:heaven/flower_meadow",
+      "mirror_lake": "reverie_dreams:heaven/mirror_lake",
+      "peach_grove": "reverie_dreams:heaven/peach_grove",
+      "peaks": "reverie_dreams:heaven/peaks",
+      "thunderhead": "reverie_dreams:heaven/thunderhead"
+    }
+  }
+}

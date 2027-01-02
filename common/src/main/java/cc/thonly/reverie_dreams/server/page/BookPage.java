@@ -1,7 +1,11 @@
 package cc.thonly.reverie_dreams.server.page;
 
 import cc.thonly.reverie_dreams.server.CustomClickActionRegistry;
-import cc.thonly.reverie_dreams.server.dialog.*;
+import cc.thonly.reverie_dreams.server.dialog.ActionBuilder;
+import cc.thonly.reverie_dreams.server.dialog.ActionButtonBuilder;
+import cc.thonly.reverie_dreams.server.dialog.CommonDialogDataBuilder;
+import cc.thonly.reverie_dreams.server.dialog.DialogBuilder;
+import cc.thonly.reverie_dreams.server.dialog.DialogEntry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;

@@ -1,7 +1,8 @@
 package cc.thonly.reverie_dreams.mixin.client;
 
 import cc.thonly.reverie_dreams.client.audio.radio.RadioAudioClient;
-import net.minecraft.client.sounds.*;
+import net.minecraft.client.sounds.AudioStream;
+import net.minecraft.client.sounds.SoundBufferLibrary;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

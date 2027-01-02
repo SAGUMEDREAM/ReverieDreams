@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "#minecraft:flowers"
+            "items": "reverie_dreams:black_salt_block"
           }
         ]
       },

@@ -7,3 +7,9 @@
 # These are Windows script files and should use crlf
 *.bat           text eol=crlf
 
+# Byte-exact inputs and exported models in heaven-fauna-sources.json
+/common/src/main/resources/assets/reverie_dreams/geckolib/models/entity/heaven/*.geo.json text eol=lf
+/common/src/main/resources/assets/reverie_dreams/geckolib/animations/entity/heaven/*.animation.json text eol=lf
+/polymer/src/main/resources/model/reverie_dreams/heaven/*.bbmodel text eol=lf
+/tools/model-authoring/heaven-fauna-sources.json text eol=lf
+

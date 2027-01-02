@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:gensokyo",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:village"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.village"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:oak_door"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.village"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

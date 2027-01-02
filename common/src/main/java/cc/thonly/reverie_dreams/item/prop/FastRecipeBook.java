@@ -2,7 +2,7 @@ package cc.thonly.reverie_dreams.item.prop;
 
 import cc.thonly.reverie_dreams.block.entity.KitchenwareBlockEntity;
 import cc.thonly.reverie_dreams.gui.item.FastRecipeBookGui;
-import cc.thonly.reverie_dreams.item.IngredientStack;
+import cc.thonly.reverie_dreams.recipe.RecipeManager;
 import cc.thonly.reverie_dreams.recipe.entry.KitchenRecipe;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.tag.RDBlockTags;
@@ -15,7 +15,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +24,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
-import java.util.Objects;
 
 public class FastRecipeBook extends Item {
     public FastRecipeBook(Properties properties) {
@@ -70,31 +68,17 @@ public class FastRecipeBook extends Item {
         if (!(be instanceof KitchenwareBlockEntity blockEntity)) {
             return;
         }
-        if (blockEntity.getTickLeft() > 1.0) {
-            return;
-        }
         InteractionHand hand = context.getHand();
         ItemStack stack = player.getItemInHand(hand);
         KitchenRecipe.IdEntry recipeIdEntry = stack.get(RDDataComponentTypes.RECIPE_MEMORY.value());
         if (recipeIdEntry == null) {
             return;
         }
-        recipeIdEntry.map((key, recipe) -> {
-            if (!Objects.equals(blockEntity.getTypeInstance(), recipe.getTypeInstance())) {
+        recipeIdEntry.key().ifPresent(key -> {
+            var recipe = RecipeManager.KITCHEN_TYPE.getRecipeById(key);
+            if (recipe == null || blockEntity.startCooking(recipe, true, player).isEmpty()) {
                 return;
             }
-            SimpleContainer inventory = blockEntity.getInventory();
-            if (!blockEntity.testIngredients(recipe, List.of(
-                    IngredientStack.of(inventory.getItem(0)),
-                    IngredientStack.of(inventory.getItem(1)),
-                    IngredientStack.of(inventory.getItem(2)),
-                    IngredientStack.of(inventory.getItem(3)),
-                    IngredientStack.of(inventory.getItem(4))
-            ))) {
-                return;
-            }
-            blockEntity.consume(recipe.getIngredients());
-            blockEntity.setOutput(recipe.getOutput().copy(), recipe.getCostTime() * 20.0 + 20 * 0.25 * recipe.getIngredients().size());
             List<ServerPlayer> nearbyPlayers = PlayerHelper.getNearbyPlayers((ServerLevel) level, blockEntity.getBlockPos(), 16);
             for (ServerPlayer serverPlayer : nearbyPlayers) {
                 SoundEventPlayUtils.playUISound(serverPlayer, SoundEvents.NOTE_BLOCK_PLING.value(), 1.0f, 1.0f);

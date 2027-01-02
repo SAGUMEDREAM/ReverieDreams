@@ -11,15 +11,19 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.entity.EntitySection;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 import java.util.Optional;
@@ -91,6 +95,17 @@ record ResidentQuestSettlement(UUID id, Identifier quest, ResidentQuestProfile.S
         return new ResidentQuestSettlement(id, quest, stamp, slots, origin, position, drops, gains, Optional.of(resident));
     }
 
+    /** Freeze one exact selected stack in the existing durable inventory-delivery transaction. */
+    ResidentQuestSettlement consumingSlot(int slot, ItemStack expected) {
+        if (slot < 0 || slot >= 36 || expected.isEmpty()) throw new IllegalArgumentException("Invalid gift slot");
+        var stack = slots.get(slot);
+        if (stack.isEmpty() || !ItemStack.isSameItemSameComponents(stack, expected))
+            throw new IllegalStateException("Gift changed before settlement");
+        var changed = new ArrayList<>(slots);
+        var remaining = stack.copy(); remaining.shrink(1); changed.set(slot, remaining);
+        return new ResidentQuestSettlement(id, quest, stamp, List.copyOf(changed), origin, position, drops, gains, merchant);
+    }
+
     boolean deliver(ServerPlayer player) throws IOException {
         var receipt = (ResidentQuestReceipt) player;
         if (!receipt.reverieDreams$questReceipt().equals(id.toString())) {
@@ -128,7 +143,7 @@ record ResidentQuestSettlement(UUID id, Identifier quest, ResidentQuestProfile.S
         var readback = entityStorage.loadEntities(chunk);
         // Entity deserialization uses the server executor; flush drains that queue before joining.
         entityStorage.flush(true);
-        var persisted = new java.util.HashMap<UUID, ItemEntity>();
+        var persisted = new HashMap<UUID, ItemEntity>();
         readback.join().getEntities().forEach(entity -> {
             if (entity instanceof ItemEntity item) persisted.put(item.getUUID(), item);
         });
@@ -142,11 +157,11 @@ record ResidentQuestSettlement(UUID id, Identifier quest, ResidentQuestProfile.S
         return true;
     }
 
-    static net.minecraft.world.entity.Entity findDrop(net.minecraft.server.level.ServerLevel level, ChunkPos chunk, UUID id) {
+    static Entity findDrop(ServerLevel level, ChunkPos chunk, UUID id) {
         var manager = ((ResidentQuestLevelAccessor) level).reverieDreams$questEntityManager();
         // Hidden sections are loaded before player tracking exposes them through ServerLevel.getEntity.
         return ((ResidentQuestStorageAccessor) manager).reverieDreams$questSections().getExistingSectionsInChunk(chunk.pack())
-                .flatMap(net.minecraft.world.level.entity.EntitySection::getEntities)
+                .flatMap(EntitySection::getEntities)
                 .filter(entity -> entity.getUUID().equals(id)).findFirst().orElse(null);
     }
 

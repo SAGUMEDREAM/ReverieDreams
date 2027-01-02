@@ -12,6 +12,7 @@ import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
@@ -19,17 +20,23 @@ import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
+import java.util.Optional;
 import java.util.UUID;
 
 public final class ChallengeCombatGameTest {
@@ -92,7 +99,7 @@ public final class ChallengeCombatGameTest {
         player.setItemInHand(InteractionHand.MAIN_HAND, Items.SHIELD.getDefaultInstance());
         player.startUsingItem(InteractionHand.MAIN_HAND);
         // EmbeddedChannel is not ticked by the server's network listener. Advance vanilla use time explicitly.
-        var shield = player.getMainHandItem().get(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS);
+        var shield = player.getMainHandItem().get(DataComponents.BLOCKS_ATTACKS);
         for (int i = 0; i < shield.blockDelayTicks(); i++) player.doTick();
         player.setHealth(3);
         var shot = bullet(arena, player);
@@ -102,8 +109,8 @@ public final class ChallengeCombatGameTest {
         test.assertTrue(shot.applyDamage(player, null) == 0 && player.getHealth() == 3, "full shield block");
         player.stopUsingItem();
         player.invulnerableTime = 0;
-        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                net.minecraft.world.effect.MobEffects.RESISTANCE, 100, 1));
+        player.addEffect(new MobEffectInstance(
+                MobEffects.RESISTANCE, 100, 1));
         test.assertTrue(Math.abs(shot.applyDamage(player, null) - 2.4F) < .001, "resistance II");
         test.assertTrue(Math.abs(player.getHealth() - .6F) < .001, "survives resisted hit");
         test.assertTrue(pool.leave(player), "guard returns");
@@ -124,7 +131,7 @@ public final class ChallengeCombatGameTest {
         var arena = server.getLevel(RDBuiltinLevels.NPC_PROTOTYPE_ARENA);
         var pool = ResidentPrototype.get(server).arena();
         var practice = ResidentDefinition.prototype().trial().orElseThrow();
-        var trial = new ResidentDefinition.Trial(practice.pattern(), 120, ReverieDreams.id("damage_test"), "normal", true, java.util.Optional.empty(), 80);
+        var trial = new ResidentDefinition.Trial(practice.pattern(), 120, ReverieDreams.id("damage_test"), "normal", true, Optional.empty(), 80);
         var low = connect(test, "TrialLow", 0);
         var fighter = connect(test, "TrialStrike", 2);
         var rescued = connect(test, "TrialTotem", 4);
@@ -203,9 +210,9 @@ public final class ChallengeCombatGameTest {
         var pool = ResidentPrototype.get(server).arena();
         var pattern = ResidentDefinition.prototype().trial().orElseThrow().pattern();
         var weak = new ResidentDefinition.Trial(pattern, 120, ReverieDreams.id("weak"), "normal", true,
-                java.util.Optional.empty(), 3);
+                Optional.empty(), 3);
         var strong = new ResidentDefinition.Trial(pattern, 120, ReverieDreams.id("strong"), "hard", true,
-                java.util.Optional.empty(), 50);
+                Optional.empty(), 50);
         var a = connect(test, "TrialA", 0);
         var b = connect(test, "TrialB", 2);
         test.assertTrue(pool.start(a, weak) && pool.start(b, strong), "concurrent trials");
@@ -277,9 +284,9 @@ public final class ChallengeCombatGameTest {
         var connection = new Connection(PacketFlow.SERVERBOUND);
         var channel = new EmbeddedChannel(connection);
         var player = new ServerPlayer(level.getServer(), level, profile, cookie.clientInformation());
-        level.getServer().getPlayerList().loadPlayerData(new net.minecraft.server.players.NameAndId(profile))
-                .ifPresent(tag -> player.load(net.minecraft.world.level.storage.TagValueInput.create(
-                        net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), tag)));
+        level.getServer().getPlayerList().loadPlayerData(new NameAndId(profile))
+                .ifPresent(tag -> player.load(TagValueInput.create(
+                        ProblemReporter.DISCARDING, level.registryAccess(), tag)));
         level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
         player.setGameMode(GameType.SURVIVAL);
         player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());

@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
+import org.bukkit.entity.Display.Brightness;
 import org.jetbrains.annotations.Nullable;
 
 /** Each projectile is its actual vanilla display. No proxy mob, second position or saved chunk entity. */
@@ -22,7 +23,7 @@ public abstract class SpellDisplay extends Display.ItemDisplay {
         display.setTeleportDuration(1);
         display.setInterpolationDuration(1);
         display.setViewRange(2);
-        display.setBrightness(new org.bukkit.entity.Display.Brightness(15, 15));
+        display.setBrightness(new Brightness(15, 15));
     }
 
     public final org.bukkit.entity.ItemDisplay display() { return (org.bukkit.entity.ItemDisplay) getBukkitEntity(); }

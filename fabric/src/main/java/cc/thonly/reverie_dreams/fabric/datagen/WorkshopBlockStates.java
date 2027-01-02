@@ -1,7 +1,11 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.block.decor.workshop.*;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopBridgeBlock;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopConnections;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopDeskBlock;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopRackBlock;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseSet2Blocks;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.blockstates.ConditionBuilder;
@@ -14,7 +18,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import static net.minecraft.client.data.models.BlockModelGenerators.plainVariant;
-import static net.minecraft.world.level.block.state.properties.BlockStateProperties.*;
+import static net.minecraft.world.level.block.state.properties.BlockStateProperties.EAST;
+import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+import static net.minecraft.world.level.block.state.properties.BlockStateProperties.NORTH;
+import static net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN;
+import static net.minecraft.world.level.block.state.properties.BlockStateProperties.SOUTH;
+import static net.minecraft.world.level.block.state.properties.BlockStateProperties.WEST;
 
 /** Native selectors for workshop originals, using the same properties and connection mask as runtime. */
 final class WorkshopBlockStates {

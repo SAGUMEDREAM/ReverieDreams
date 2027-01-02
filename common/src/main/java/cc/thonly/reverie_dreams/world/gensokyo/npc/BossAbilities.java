@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.data.danmaku.SpellScore;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.phys.Vec3;
@@ -11,7 +12,15 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayDeque;
 import java.util.function.Consumer;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Passive.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Passive.ABSORB;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Passive.ASSIST;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Passive.BLADE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Passive.ECHO;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Passive.ESCAPE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Passive.FURY;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Passive.MANA;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Passive.PARRY;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Passive.RESONANCE;
 
 /** Per non-spell only. The actor delegates damage here after ownership and invulnerability checks. */
 final class BossAbilities {
@@ -24,6 +33,8 @@ final class BossAbilities {
     private final ArrayDeque<Vec3> trail = new ArrayDeque<>();
     private Consumer<ServerPlayer> reward = ignored -> {};
     private BossSkillCast cast;
+    private BossArtFrame performance;
+    private int nextArt, cycle;
     private int now, started, recoverUntil, nextBlock, nextEscape, nextEcho, energy, element;
     private int lastHit = -1000, streak, lastMelee = -1000, lastRanged = -1000, resonance;
     private int priorHits = -1;
@@ -40,17 +51,20 @@ final class BossAbilities {
         kit = BossKit.forRole(plan.entry().id());
         tactics = new BossTactics(kit);
         element = index / 2;
+        cycle = index / 2;
     }
 
     void onInterrupt(Consumer<ServerPlayer> handler) { reward = handler; }
     boolean has(BossKit.Passive passive) { return kit.passives().contains(passive); }
     BossSkillCast cast() { return cast; }
+    BossArtFrame performance() { return performance; }
     boolean stunned() { return tactics.staggered(now) || now < recoverUntil; }
 
     String status() {
         if (tactics.staggered(now)) return "  破防 +20%";
         if (now < recoverUntil) return "  " + recovery;
         String pose = tactics.protectedAt(now) ? "稳固" : "韧 " + tactics.poise();
+        if (performance != null) return "  " + pose + " · " + performance.status();
         if (cast != null) return "  " + pose + " · " + cast.status(now - started);
         if (escape) return "  " + pose + " · 脱身";
         if (energy >= 3 || resonance >= 2) return "  " + pose + " · 蓄满";
@@ -71,6 +85,15 @@ final class BossAbilities {
         if (has(RESONANCE) && priorHits >= 0 && score.hits() > priorHits)
             resonance = Math.min(2, resonance + score.hits() - priorHits);
         priorHits = score.hits();
+        if (performance != null) {
+            int elapsed = now - started;
+            if (elapsed < performance.duration()) {
+                performance.tick(elapsed, travel, score, dashes);
+                if (performance.countered() != null) recover(performance.countered(), 30);
+                return true;
+            }
+            finishCast();
+        }
         if (cast != null) {
             int t = now - started;
             if (t < cast.skill.duration()) {
@@ -104,6 +127,22 @@ final class BossAbilities {
         }
     }
 
+    boolean tryArt(ServerPlayer player, Vec3 travel, SpellScore score, int dashes) {
+        if (now < nextArt || cast != null || performance != null || stunned()) return false;
+        started = now;
+        nextArt = now + switch (plan.difficulty()) {
+            case EASY -> 420;
+            case NORMAL -> 360;
+            case HARD -> 310;
+            case LUNATIC -> 270;
+        };
+        var field = new BossSkillField(plan, boss, flight, player.getBoundingBox().getCenter());
+        attacks.clearShots();
+        performance = new BossArtFrame(field, attacks, player, travel, score, dashes, cycle++, reward);
+        performance.tick(0, travel, score, dashes);
+        return true;
+    }
+
     boolean tryStart(ServerPlayer player, Vec3 travel, SpellScore score) {
         var skill = tactics.choose(now, boss.getRandom().nextFloat());
         if (skill == null) return false;
@@ -129,13 +168,13 @@ final class BossAbilities {
         if (amount <= 0) return;
         healing += amount;
         boss.setHealth(boss.getHealth() + amount);
-        ((net.minecraft.server.level.ServerLevel) boss.level()).sendParticles(ParticleTypes.HEART,
+        ((ServerLevel) boss.level()).sendParticles(ParticleTypes.HEART,
                 boss.getX(), boss.getEyeY(), boss.getZ(), 2, .15, .15, .15, 0);
     }
 
     // Carry a completed elemental cast into ordinary fire, excluding authored combo volleys.
     void infuse(DanmakuEntity shot, int lane) {
-        if (infusion < 0 || cast != null || !attacks.ordinaryFire()) return;
+        if (infusion < 0 || cast != null || performance != null || !attacks.ordinaryFire()) return;
         var velocity = shot.getDanmakuMotion().velocity();
         switch (infusion) {
             case 0 -> shot.redirect(velocity.scale(1.06));
@@ -148,6 +187,7 @@ final class BossAbilities {
 
     float incoming(DamageSource source, float amount) {
         if (tactics.staggered(now)) return amount * 1.2f;
+        if (amount > 0 && performance != null && performance.absorbs()) return 0;
         if (cast == null || !cast.winding(now - started)) return amount;
         Vec3 point = source.getSourcePosition();
         if (point == null || point.subtract(boss.position()).multiply(1, 0, 1).dot(cast.field.forward) <= 0)
@@ -158,6 +198,7 @@ final class BossAbilities {
 
     void damaged(ServerPlayer player, DamageSource source, float amount) {
         if (amount <= 0 || stunned()) return;
+        if (performance != null) performance.recordHit(player);
         boolean melee = source.getDirectEntity() == player;
         if (melee) lastMelee = now;
         else lastRanged = now;
@@ -168,8 +209,8 @@ final class BossAbilities {
             nextEscape = now + 160;
             streak = 0;
         }
-        boolean interrupted = cast != null && cast.winding(now - started)
-                && cast.takeHit(player, melee, amount);
+        boolean interrupted = performance != null ? performance.interrupt(amount)
+                : cast != null && cast.winding(now - started) && cast.takeHit(player, melee, amount);
         if (interrupted) reward.accept(player);
         if (tactics.hit(now, amount, boss.barMaximum())) recover("破防", 40);
         else if (interrupted) recover("蓄力打断", 24);
@@ -204,6 +245,8 @@ final class BossAbilities {
     }
 
     private void finishCast() {
+        if (performance != null) performance.close();
+        performance = null;
         if (cast != null && cast.skill == BossKit.Skill.ELEMENT && now - started >= cast.skill.windup) {
             infusion = element++ % 5;
         }

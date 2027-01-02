@@ -4,10 +4,15 @@ import cc.thonly.reverie_dreams.ai.AIMessage;
 import cc.thonly.reverie_dreams.entity.npc.container.ChatAIContainer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeAll;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.UUID;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChatAIHistoryBoundsTest {
     @BeforeAll static void bootstrap() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }

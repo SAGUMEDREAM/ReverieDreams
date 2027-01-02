@@ -4,7 +4,9 @@ import org.junit.jupiter.api.Test;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class ServerSaveEventTest {
     @Test void saveEventsSurroundTheVanillaMethodRatherThanSharingItsHead() throws Exception {

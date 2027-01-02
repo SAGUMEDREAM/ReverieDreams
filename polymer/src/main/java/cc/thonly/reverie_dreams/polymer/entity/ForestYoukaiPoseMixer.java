@@ -13,9 +13,15 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 
 /** Shared baked local poses; combines only channels actually authored by each controller. */
 public final class ForestYoukaiPoseMixer {
@@ -45,7 +51,7 @@ public final class ForestYoukaiPoseMixer {
                 }
                 this.channels.put(name, Map.copyOf(mask));
             });
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
             throw new IllegalStateException("Cannot load native animation channels: " + id, e);
         }
         model.animations().forEach((name, animation) -> {

@@ -20,8 +20,14 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.*;
-import static io.papermc.paper.datacomponent.DataComponentTypes.*;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.damage;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.item;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.max;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.plan;
+import static io.papermc.paper.datacomponent.DataComponentTypes.DAMAGE;
+import static io.papermc.paper.datacomponent.DataComponentTypes.REPAIRABLE;
+import static io.papermc.paper.datacomponent.DataComponentTypes.TOOL;
+import static io.papermc.paper.datacomponent.DataComponentTypes.WEAPON;
 
 final class MalletDecoyChecks implements Listener {
     private final PlayerSmokeChecks tests;

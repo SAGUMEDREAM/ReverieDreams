@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.world.gen;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.registry.content.block.RDMagicForestBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
+import cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration;
 import cc.thonly.reverie_dreams.world.gensokyo.rock.GensokyoRockBootstrap;
 import cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoForestBootstrap;
 import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryBootstrap;
@@ -19,7 +20,16 @@ import net.minecraft.util.valueproviders.TrapezoidInt;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
-import net.minecraft.world.level.levelgen.placement.*;
+import net.minecraft.world.level.levelgen.placement.BiomeFilter;
+import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
+import net.minecraft.world.level.levelgen.placement.CountPlacement;
+import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
+import net.minecraft.world.level.levelgen.placement.HeightmapPlacement;
+import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.placement.PlacementModifier;
+import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
+import net.minecraft.world.level.levelgen.placement.RarityFilter;
 
 import java.util.List;
 
@@ -78,7 +88,7 @@ public class RDBuiltinPlacedFeatures {
     public static final ResourceKey<PlacedFeature> OUTER_SHRINE = getOrCreateRegistryKey("outer_shrine");
 
     public static void bootstrap(BootstrapContext<PlacedFeature> context) {
-        cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration.placed(context);
+        GensokyoJungleDecoration.placed(context);
         DreamWorldBootstrap.placed(context);
         LargeBambooGeneration.placed(context);
         BambooForestBootstrap.placed(context);

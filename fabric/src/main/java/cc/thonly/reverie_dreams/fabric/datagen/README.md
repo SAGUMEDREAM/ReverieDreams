@@ -25,6 +25,24 @@ KitchenRecipe loaded = RecipeManager.KITCHEN_TYPE.getRecipeByKey(addonKey);
 
 `GensokyoLandmarkKeys` 提供地标键。原版物品、方块、标签直接引用注册对象、原版 ResourceKey 或 TagKey。模型、音效文件等普通资源路径使用 `Identifier`，不要虚构不存在的注册表。submod 在自己的 Fabric datagen 入口登记 Provider/贡献者，输出到自己的命名空间；本项目不会自动发现任意类。
 
+## 语言数据
+
+在 `fabric/src/main/resources/reverie_dreams/datagen/lang/<语言代码>/` 维护译文。先选语言，再按功能找文件。每个文件是 UTF-8 字符串映射，保留格式占位符、空格和换行。以命令帮助为例，`zh_cn/commands.json` 的 `help.description.about` 由生成器加上 `command.touhou.`，最终键为 `command.touhou.help.description.about`。
+
+| 输入 | 维护内容 |
+|---|---|
+| `commands.json`、`challenge.json` | 命令帮助、生成诊断和挑战 |
+| `journey.json`、`world.json` | 进度标题和说明、世界规则、群系与维度 |
+| `settlement.json`、`relationships.json` | 聚落、商店、角色关系和寄语 |
+| `accessories.json`、`keepsakes.json`、`interface.json` | 翼饰和角尾、信物、月面勘察及其他界面文字 |
+| `catalog.json` | 原有的独立译文，使用完整翻译键。简中既有注册对象和动态条目仍由 `SimplifiedChinese` 组合领域贡献者 |
+
+`zh_cn`、`en_us`、`ja_jp`、`zh_tw` 各有一套基础词表。新增共享业务键时同步维护这四套的对应文件。涉及注册表时，在 `lang/` 下的领域类中用注册对象绑定，例如 `builder.add(WingAccessory.BLANK.asItem(), text.get("wing.blank"))`。仅需固定前缀的文案可直接沿用 `addGroup`。各语言原有的 `catalog.json` 覆盖范围不同，旧命令帮助和已由世界词表接管的键不再从这里读取。
+
+`zh_hk` 复用完整的 `zh_tw` 生成流程，包括动态生成的进度和物品名。只在 `zh_hk/overrides.json` 中填写有地区差异的**最终翻译键**。例如 `reverie_dreams.radio.title` 可单独改为「網絡電台」。未知覆盖键会使生成失败。
+
+`BundledLanguage` 是生成入口、服务端指南和 NPC 物品名共用的语言列表。每种语言由一个 `LocalizedLangProvider` 经 Fabric 的 `TranslationBuilder` 输出。新领域需要在该 Provider 中显式登记，新增文件不会被自动发现。`TranslationTableTest` 对照共享词表的键集，根 `datagen` 检查绑定和最终输出。生成结果位于 `common/src/generated/resources/assets/reverie_dreams/lang/`。
+
 ## 原稿与几何边界
 
 现有日式家居/神社的原稿在 `tools/model-authoring`，其 README 说明原生 Blockbench 导出工作流。几何、逐面 UV 和物品展示姿态由原稿维护，`AuthoredModels` 只读取、校验、交给模型 Provider 输出。普通 datagen 不分配、重排图集。

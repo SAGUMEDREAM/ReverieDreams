@@ -2,7 +2,13 @@ package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.data.CustomerBudget;
 import cc.thonly.reverie_dreams.data.CustomerEvaluation;
-import cc.thonly.reverie_dreams.registry.content.*;
+import cc.thonly.reverie_dreams.registry.content.BeverageProperties;
+import cc.thonly.reverie_dreams.registry.content.CustomerEvaluationConsts;
+import cc.thonly.reverie_dreams.registry.content.CustomerOrderConsts;
+import cc.thonly.reverie_dreams.registry.content.FoodProperties;
+import cc.thonly.reverie_dreams.registry.content.NPCRoleTypes;
+import cc.thonly.reverie_dreams.registry.content.RoleChatConsts;
+import cc.thonly.reverie_dreams.registry.content.RoleDescriptionConsts;
 import java.util.List;
 import cc.thonly.reverie_dreams.fabric.datagen.generator.AbstractCustomerProvider;
 

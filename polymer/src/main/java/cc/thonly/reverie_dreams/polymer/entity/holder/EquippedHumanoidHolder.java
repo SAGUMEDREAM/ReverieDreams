@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.polymer.entity.holder;
 
-import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.entity.Oni;
 import cc.thonly.reverie_dreams.entity.variant.OniEquipment;
 import de.tomalbrc.bil.api.AnimatedEntity;
@@ -20,7 +19,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;

@@ -9,7 +9,8 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.GZIPInputStream;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /** Pure resource contract; the real registry/terrain compilation is exercised by FarmlandRecoveryGameTest. */
 class FarmlandAutoRepairTest {

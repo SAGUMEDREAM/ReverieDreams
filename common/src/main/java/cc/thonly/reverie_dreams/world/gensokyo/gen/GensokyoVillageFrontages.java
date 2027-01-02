@@ -12,14 +12,26 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 /** Whole-village uses follow actual entrances and nearby trades, rather than random street litter. */
 final class GensokyoVillageFrontages {
@@ -145,7 +157,7 @@ final class GensokyoVillageFrontages {
         var served = new HashSet<Identifier>();
         for (var group : plan.groups()) served.add(group.house());
         var candidates = new ArrayList<>(plan.entrances());
-        candidates.sort(Comparator.comparingLong(e -> net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(
+        candidates.sort(Comparator.comparingLong(e -> RandomSupport.mixStafford13(
                 seed ^ GensokyoVillageHeight.seedPosition(map,e.door).asLong())));
         var result = new ArrayList<GensokyoVillageDecorations.Group>();
         for (var e : candidates) {

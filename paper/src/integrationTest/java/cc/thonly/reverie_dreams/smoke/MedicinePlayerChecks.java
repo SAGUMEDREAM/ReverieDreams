@@ -31,7 +31,12 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.paper.food.HerbalMedicine.*;
+import static cc.thonly.reverie_dreams.paper.food.HerbalMedicine.ANTIDOTE;
+import static cc.thonly.reverie_dreams.paper.food.HerbalMedicine.CLARITY;
+import static cc.thonly.reverie_dreams.paper.food.HerbalMedicine.COOLING;
+import static cc.thonly.reverie_dreams.paper.food.HerbalMedicine.DIVING;
+import static cc.thonly.reverie_dreams.paper.food.HerbalMedicine.SALVE;
+import static cc.thonly.reverie_dreams.paper.food.HerbalMedicine.WARMING;
 import static cc.thonly.reverie_dreams.smoke.SmokeProbe.matches;
 
 /** A real native consumer and ticks on the server. Only the fixture prepares injuries and ingredients. */

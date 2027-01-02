@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:gensokyo",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:sunflowers"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.sunflowers"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:sunflower"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.sunflowers"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

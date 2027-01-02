@@ -5,6 +5,8 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuFamiliar;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuLaser;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
+import cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming;
+import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
@@ -13,7 +15,16 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.laser;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.ticks;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.timeline;
 
 /** TH16 st03mbs/st03bs.ecl: Larva's spring cameo and Komano Aunn's stage-3 cards. */
 final class Stage03 {
@@ -62,9 +73,9 @@ final class Stage03 {
     private static DanmakuPattern strayDogWalk(int forks) {
         var emitters = new ArrayList<DanmakuEmitter>();
         var dog = shot(BULLET, 0.15f, MAGENTA, 200,
-                MotionSegment.split(ticks(16), new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+                MotionSegment.split(ticks(16), new MotionPayload(
                         BULLET, MAGENTA, 0.85f, 0.15f, forks, 30f, 110)),
-                MotionSegment.split(ticks(32), new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+                MotionSegment.split(ticks(32), new MotionPayload(
                         BULLET, WHITE, 0.85f, 0.17f, forks, 30f, 110)));
         for (int v = 0; v < 20; v++) {
             emitters.add(fire(EmitShape.aim(), dog, 90 + v * 10, 0, 1).withAim(EmitAim.TARGET, 0, 0));
@@ -72,7 +83,7 @@ final class Stage03 {
         var rover = DanmakuFamiliar.of(new Vec3(0, 0.2, -3), DanmakuPattern.of())
                 .withOrbit(3f, 1.2f, 0f).withDelay(ticks(90)).withDuration(ticks(840));
         return new DanmakuPattern(emitters).withFamiliars(List.of(rover))
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(1920), ticks(90), ticks(100)));
     }
 
@@ -118,7 +129,7 @@ final class Stage03 {
         var emitters = new ArrayList<DanmakuEmitter>();
         var inner = shot(BALL, 0.11f, CYAN, 210);
         var outer = shot(BULLET, 0.15f, RED, 210,
-                MotionSegment.split(ticks(16), new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+                MotionSegment.split(ticks(16), new MotionPayload(
                         BULLET, RED, 0.8f, 0.15f, 1, 25f, 110)));
         int volleys = 40;
         for (int v = 0; v < volleys; v++) {

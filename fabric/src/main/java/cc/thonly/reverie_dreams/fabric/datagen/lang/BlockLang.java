@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.registry.content.block.RDBambooBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDBambooForestBlocks;
 import cc.thonly.reverie_dreams.registry.content.FumoTypes;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDGensokyoSaplings;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseSet2Blocks;
 import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind;
 import cc.thonly.reverie_dreams.registry.content.block.RDCropBlocks;
@@ -14,17 +15,19 @@ import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseShrineBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDKitchenBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDLandmarkBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDMagicForestBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoolBlocks;
+import cc.thonly.reverie_dreams.world.sapling.GensokyoSaplings;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider.TranslationBuilder;
 
 public interface BlockLang {
     static void add(TranslationBuilder builder) {
         builder.add(RDBlocks.DREAM_RESONANCE.asBlock(),"共鸣梦晶");
         builder.add(RDBlocks.NIGHTMARE_KNOT.asBlock(), "噩梦结");
-        builder.add(cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks.SULFUR.asBlock(), "硫磺");
-        builder.add(cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks.POTENT_SULFUR.asBlock(), "活性硫磺");
-        builder.add(cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks.SULFUR_SPIKE.asBlock(), "硫磺尖锥");
+        builder.add(RDSulfurBlocks.SULFUR.asBlock(), "硫磺");
+        builder.add(RDSulfurBlocks.POTENT_SULFUR.asBlock(), "活性硫磺");
+        builder.add(RDSulfurBlocks.SULFUR_SPIKE.asBlock(), "硫磺尖锥");
         for (RDWoolBlocks.Family wool : RDWoolBlocks.FAMILIES) {
             String color = switch (wool.color()) {
                 case WHITE -> "白";
@@ -47,7 +50,7 @@ public interface BlockLang {
             builder.add(wool.slab().asBlock(), color + "色羊毛台阶");
             builder.add(wool.stairs().asBlock(), color + "色羊毛楼梯");
         }
-        for (var entry : cc.thonly.reverie_dreams.world.sapling.GensokyoSaplings.entries()) {
+        for (var entry : GensokyoSaplings.entries()) {
             String name = switch (entry.forest()) {
                 case FOREST -> "幻想乡森林树苗";
                 case BIRCH_FOREST -> "幻想乡白桦林树苗";
@@ -58,7 +61,7 @@ public interface BlockLang {
                 case MAPLE_FOREST -> "幻想乡枫林树苗";
                 case JUNGLE -> "幻想乡丛林树苗";
             };
-            builder.add(cc.thonly.reverie_dreams.registry.content.block.RDGensokyoSaplings.SAPLINGS.get(entry.forest()).asBlock(), name);
+            builder.add(RDGensokyoSaplings.SAPLINGS.get(entry.forest()).asBlock(), name);
         }
         builder.add(RDKitchenBlocks.COOKING_POT.asBlock(), "煮锅");
         builder.add(RDKitchenBlocks.CUTTING_BOARD.asBlock(), "料理台");
@@ -355,7 +358,6 @@ public interface BlockLang {
         builder.add(RDWoodBlocks.HAUCHIWA_MAPLE_BUNDLE.fenceGate().asBlock(), "羽团扇枫栅栏门");
         builder.add(RDWoodBlocks.HAUCHIWA_MAPLE_BUNDLE.button().asBlock(), "羽团扇枫按钮");
         builder.add(RDWoodBlocks.HAUCHIWA_MAPLE_BUNDLE.pressurePlate().asBlock(), "羽团扇枫压力板");
-        builder.add(RDBlocks.DIRT_PATH_SLAB.asBlock(), "草径台阶");
         builder.add(RDBlocks.PADDY_FIELD.asBlock(), "稻田方块");
         builder.add(RDBlocks.XIANGQI_BOARD.asBlock(), "象棋盘");
         builder.add(RDBlocks.CHESS_BOARD.asBlock(), "国际象棋盘");

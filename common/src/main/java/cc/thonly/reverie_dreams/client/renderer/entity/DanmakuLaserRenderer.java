@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.client.renderer.entity;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions;
 import cc.thonly.reverie_dreams.client.renderer.entity.state.DanmakuLaserRenderState;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuLaserEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -91,7 +92,7 @@ public class DanmakuLaserRenderer extends EntityRenderer<DanmakuLaserEntity, Dan
                     strip(pose, vertices, x - thickness, x + thickness, 0, length, guide, 176);
                 }
                 float gap = .52f * Math.clamp((remaining - 3) / 9, 0, 1);
-                int warning = remaining < 3 && cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions.current().flashes
+                int warning = remaining < 3 && DanmakuRenderOptions.current().flashes
                         ? 0xffffff : guide;
                 float stride = Math.max(1, length / 96);
                 for (float z = 0; z < length; z += stride) {

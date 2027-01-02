@@ -8,6 +8,10 @@ import cc.thonly.reverie_dreams.world.gensokyo.GensokyoFeature;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoRegenerator;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapLoader;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoWorldLayoutGuard;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaProtection;
+import cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateGate;
+import cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateService;
 import dev.architectury.platform.Platform;
 import net.minecraft.core.Registry;
 import net.minecraft.core.BlockPos;
@@ -24,10 +28,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Mixin(MinecraftServer.class)
@@ -43,20 +50,20 @@ public class MinecraftServerMixin {
     }
 
     @Inject(method = "reloadResources", at = @At("RETURN"))
-    private void reverie$reloadStructureVersions(java.util.Collection<String> packs, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<java.util.concurrent.CompletableFuture<Void>> ci) {
+    private void reverie$reloadStructureVersions(Collection<String> packs, CallbackInfoReturnable<CompletableFuture<Void>> ci) {
         var server = (MinecraftServer) (Object) this;
-        ci.getReturnValue().thenRun(() -> server.execute(() -> cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateService.reloaded(server)));
+        ci.getReturnValue().thenRun(() -> server.execute(() -> StructureUpdateService.reloaded(server)));
     }
 
     @Inject(method = "saveEverything", at = @At("HEAD"))
-    private void reverie$flushStructureLedger(boolean suppressLogs, boolean flush, boolean force, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> ci) {
-        cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateService.flush((MinecraftServer) (Object) this);
+    private void reverie$flushStructureLedger(boolean suppressLogs, boolean flush, boolean force, CallbackInfoReturnable<Boolean> ci) {
+        StructureUpdateService.flush((MinecraftServer) (Object) this);
     }
 
     @Inject(method = "saveEverything", at = @At("RETURN"))
-    private void reverie$acknowledgeThawedActors(boolean suppressLogs, boolean flush, boolean force, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> ci) {
+    private void reverie$acknowledgeThawedActors(boolean suppressLogs, boolean flush, boolean force, CallbackInfoReturnable<Boolean> ci) {
         if (flush && ci.getReturnValueZ())
-            cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateService.saved((MinecraftServer) (Object) this);
+            StructureUpdateService.saved((MinecraftServer) (Object) this);
     }
 
     /**
@@ -69,9 +76,9 @@ public class MinecraftServerMixin {
         GensokyoMapLoader.configureSharedCache(Platform.getGameFolder(), server.getWorldPath(LevelResource.ROOT));
         if (GensokyoWorlds.isOverworld(server) && !GensokyoFeature.isEnabled())
             throw new IllegalStateException("The Gensokyo world preset requires GensokyoFeature.ENABLED");
-        cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoWorldLayoutGuard.beforeLevels(server);
+        GensokyoWorldLayoutGuard.beforeLevels(server);
         GensokyoRegenerator.processPending(server);
-        cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateGate.restore(server);
+        StructureUpdateGate.restore(server);
     }
 
     /**
@@ -106,7 +113,7 @@ public class MinecraftServerMixin {
         Set<Map.Entry<ResourceKey<LevelStem>, LevelStem>> entries = DreamGeneratorUpgrade.entries(
                 registry.entrySet(), ((MinecraftServer) (Object) this).registryAccess().lookupOrThrow(Registries.BIOME));
         if (GensokyoFeature.isEnabled())
-            entries = cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaProtection.instances(entries);
+            entries = ArenaProtection.instances(entries);
         if (GensokyoFeature.isEnabled() && !GensokyoWorlds.isOverworld((MinecraftServer) (Object) this)) {
             return entries;
         }

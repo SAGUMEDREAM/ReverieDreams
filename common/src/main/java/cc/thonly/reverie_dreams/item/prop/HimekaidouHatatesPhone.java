@@ -13,7 +13,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -27,6 +26,7 @@ public class HimekaidouHatatesPhone extends Item {
     @Override
     public InteractionResult use(Level world, Player user, InteractionHand hand) {
         ItemStack itemStack = user.getItemInHand(hand);
+        if (itemStack.isBroken() || user.getCooldowns().isOnCooldown(itemStack)) return InteractionResult.FAIL;
         if (!world.isClientSide() && world instanceof ServerLevel serverWorld && user instanceof ServerPlayer player) {
             var center = user.blockPosition();
             var entities = serverWorld.getEntitiesOfClass(
@@ -50,15 +50,8 @@ public class HimekaidouHatatesPhone extends Item {
             }
             world.playSound(null, player.blockPosition(), RDSoundEvents.PHOTO.value(), SoundSource.PLAYERS);
 
-            ItemCooldowns itemCooldownManager = user.getCooldowns();
-            itemCooldownManager.addCooldown(itemStack, 120);
-
-            if (!user.hasInfiniteMaterials()) {
-                itemStack.hurtWithoutBreaking(1, user);
-            }
-            if (itemStack.isDamageableItem() && itemStack.getDamageValue() >= itemStack.getMaxDamage()) {
-                itemStack.shrink(1);
-            }
+            user.getCooldowns().addCooldown(itemStack, 120);
+            itemStack.hurtAndBreak(1, user, hand);
             return InteractionResult.SUCCESS_SERVER;
         }
         return InteractionResult.SUCCESS;

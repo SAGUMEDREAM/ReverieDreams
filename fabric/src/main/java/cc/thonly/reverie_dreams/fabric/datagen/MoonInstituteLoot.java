@@ -15,7 +15,10 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 import java.util.function.BiConsumer;
 
-import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.*;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.ABANDONED_SPACESHIP_CHEST;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.MOON_INSTITUTE_INCARCERATION;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.MOON_INSTITUTE_OFFICE;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.MOON_INSTITUTE_OUTER;
 
 final class MoonInstituteLoot {
     static void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output, HolderLookup.Provider registries) {

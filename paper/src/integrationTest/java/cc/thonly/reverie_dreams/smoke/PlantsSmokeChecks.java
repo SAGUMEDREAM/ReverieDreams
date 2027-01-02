@@ -10,7 +10,6 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Item;
 import java.nio.file.Path;
-import java.util.Set;
 import java.util.function.BiConsumer;
 import cc.thonly.reverie_dreams.paper.specialitems2.SpecialItemsExpansion;
 import net.momirealms.craftengine.core.block.property.Property;

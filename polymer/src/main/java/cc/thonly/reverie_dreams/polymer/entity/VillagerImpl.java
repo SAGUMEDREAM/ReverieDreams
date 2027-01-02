@@ -4,7 +4,6 @@ import cc.thonly.reverie_dreams.entity.villager.AbstractSeller;
 import cc.thonly.reverie_dreams.mixin.accessor.VillagerEntityAccessor;
 import eu.pb4.polymer.core.api.entity.PolymerEntity;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.villager.VillagerData;

@@ -16,7 +16,31 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.BUTTERFLY;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.CUT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.DARK;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.DELAY;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.DRAIN;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.ELEMENT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.EMBER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.FLANK;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.GUARD;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.HUSH;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.ICE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.KNIVES;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.LANCE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.LASER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.MARK;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.MIRAGE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.ORB;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.PIN;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.PORTAL;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.PULSE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.READ;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.RING;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.THREAD;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.TRAP;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.WIND;
 
 /** One skill from telegraph through recovery. All delayed work lives here, never on the server scheduler. */
 final class BossSkillCast {

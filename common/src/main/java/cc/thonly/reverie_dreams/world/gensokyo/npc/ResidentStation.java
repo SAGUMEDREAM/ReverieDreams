@@ -17,8 +17,11 @@ import net.minecraft.world.phys.Vec3;
 
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public final class ResidentStation extends SavedData {
@@ -32,7 +35,7 @@ public final class ResidentStation extends SavedData {
     private static final Codec<ResidentStation> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             BlockPos.CODEC.optionalFieldOf("site").forGetter(station -> Optional.<BlockPos>empty()),
             Codec.unboundedMap(Identifier.CODEC, Site.CODEC).optionalFieldOf("sites", Map.of()).forGetter(station -> station.sites),
-            Identifier.CODEC.listOf().optionalFieldOf("disabled_characters", java.util.List.of()).forGetter(station -> station.disabled.stream().sorted().toList())
+            Identifier.CODEC.listOf().optionalFieldOf("disabled_characters", List.of()).forGetter(station -> station.disabled.stream().sorted().toList())
     ).apply(instance, (legacy, sites, disabled) -> {
         var station = new ResidentStation();
         station.sites.putAll(sites);
@@ -45,7 +48,7 @@ public final class ResidentStation extends SavedData {
     private final Map<Identifier, Site> sites = new HashMap<>();
     // Loaded, temporary destinations only. The saved station map stays authoritative at home.
     private final Map<Identifier, Site> visits = new HashMap<>();
-    private final java.util.Set<Identifier> disabled = new java.util.HashSet<>();
+    private final Set<Identifier> disabled = new HashSet<>();
 
     static boolean disabled(ServerLevel level, Identifier id) {
         var data = level.getDataStorage().get(TYPE);
@@ -64,7 +67,8 @@ public final class ResidentStation extends SavedData {
                 if (level.getEntity(instanceId(level, id)) instanceof ResidentEntity entity) {
                     entity.getNavigation().stop();
                     entity.setDeltaMovement(Vec3.ZERO);
-                    entity.setPos(Vec3.atBottomCenterOf(position));
+                    var character = ResidentCharacters.get(id);
+                    entity.setPos(character == null ? Vec3.atBottomCenterOf(position) : ResidentCharacters.position(character, position));
                 }
             }
             return;
@@ -154,7 +158,8 @@ public final class ResidentStation extends SavedData {
         var definition = ResidentDefinition.get(site.role());
         var character = ResidentCharacters.get(site.role());
         if ((definition == null && character == null) || level.getEntity(instanceId(level, id)) != null) return;
-        if (character != null && !ResidentCharacters.belongsTo(level, character)) return;
+        if (character != null && (!ResidentCharacters.belongsTo(level, character)
+                || !character.availability().active(level))) return;
         int radius = (character != null ? character.walkRadius() : definition.walkRadius()) + 1;
         var home = site.position();
         for (int x = (home.getX() - radius) >> 4; x <= (home.getX() + radius) >> 4; x++) {
@@ -163,7 +168,8 @@ public final class ResidentStation extends SavedData {
                 if (chunk == null || !level.areEntitiesLoaded(chunk.getPos().pack())) return;
             }
         }
-        Vec3 position = character != null ? (ResidentCharacters.safe(level, home) ? Vec3.atBottomCenterOf(home) : null) : landing(level, home);
+        Vec3 position = character != null ? (ResidentCharacters.safe(level, character, home, null)
+                ? ResidentCharacters.position(character, home) : null) : landing(level, home);
         if (position == null) return;
         var entity = RDEntityTypes.GENSOKYO_NPC.get().create(level, EntitySpawnReason.MOB_SUMMONED);
         if (entity == null) return;

@@ -3,9 +3,12 @@ package cc.thonly.reverie_dreams.restaurant;
 import cc.thonly.reverie_dreams.block.entity.RestaurantBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.storage.*;
-import java.util.*;
-import java.util.function.*;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 /** An accepted order retains its menu even after the owner edits the catalogue. */
 public record RestaurantTicket(BlockPos bellPos, UUID bellId, BlockPos bookPos, UUID bookId,

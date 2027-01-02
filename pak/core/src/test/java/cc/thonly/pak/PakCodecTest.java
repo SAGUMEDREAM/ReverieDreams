@@ -8,7 +8,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
-import java.security.SecureRandom;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HexFormat;
 import javax.crypto.AEADBadTagException;
@@ -16,7 +16,12 @@ import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PakCodecTest {
     private final PakAsset asset = new PakAsset("example", "example:textures/skin/test.png", "slot-a");
@@ -36,7 +41,7 @@ class PakCodecTest {
         assertEquals(original.length, header.plainLength());
         assertEquals(PakLimits.HEADER_BYTES, header.authenticatedBytes().length);
         byte[] headerBytes = Arrays.copyOf(encrypted, PakLimits.HEADER_BYTES);
-        assertFalse(new String(headerBytes, java.nio.charset.StandardCharsets.US_ASCII).contains("test.png"));
+        assertFalse(new String(headerBytes, StandardCharsets.US_ASCII).contains("test.png"));
         assertNotEquals(HexFormat.of().formatHex(original), HexFormat.of().formatHex(encrypted));
     }
 
@@ -44,7 +49,7 @@ class PakCodecTest {
         for (String path : new String[]{"example:models/item/test.json", "example:sounds/ambient/test.ogg",
                 "example:lang/en_us.json", "example:pak/catalog.json"}) {
             PakAsset arbitrary = new PakAsset("example", path, "slot-a");
-            byte[] original = path.endsWith(".png") ? png() : "{\"test\":true}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            byte[] original = path.endsWith(".png") ? png() : "{\"test\":true}".getBytes(StandardCharsets.UTF_8);
             byte[] encrypted = PakCodec.encrypt(original, arbitrary, keys);
             assertArrayEquals(original, PakCodec.decrypt(input(encrypted), arbitrary, keys));
         }

@@ -5,12 +5,14 @@ import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopCounterBlock;
 import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopConnections;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.region.Polygon2D;
+import cc.thonly.reverie_dreams.world.settlement.HumanDoorPassage;
 import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -25,14 +27,26 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 /** Seeded outdoor groups, planned once from the selected houses and written after authored blocks. */
 final class GensokyoVillageDecorations {
@@ -196,7 +210,7 @@ final class GensokyoVillageDecorations {
             // The clear space inside the gate also serves yards without a bench.
             if(result.isEmpty()){
                 var stop=site.entrance().getFirst().relative(site.gateFacing().getOpposite(),2);
-                if(cc.thonly.reverie_dreams.world.settlement.HumanDoorPassage.standable(level,stop))result.put(stop,yard.supports().getFirst().pos());
+                if(HumanDoorPassage.standable(level,stop))result.put(stop,yard.supports().getFirst().pos());
             }
         }return Map.copyOf(result);
     }
@@ -214,7 +228,7 @@ final class GensokyoVillageDecorations {
             var fixture = visit.getValue();
             var chunk = level.getChunkSource().getChunkNow(fixture.pos().getX() >> 4, fixture.pos().getZ() >> 4);
             if (chunk != null && chunk.getBlockState(fixture.pos()).is(fixture.state().getBlock())
-                    && cc.thonly.reverie_dreams.world.settlement.HumanDoorPassage.standable(level, visit.getKey()))
+                    && HumanDoorPassage.standable(level, visit.getKey()))
                 result.put(visit.getKey(), fixture.pos());
         }
         for (var space : commons) for (var visit : space.visits().entrySet()) {
@@ -289,7 +303,7 @@ final class GensokyoVillageDecorations {
         for(var yard:local){
             if(yard.supports().stream().anyMatch(p->!chunk.getBlockState(p.pos()).is(p.state().getBlock()))
                     ||yard.additions().stream().anyMatch(p->!chunk.getBlockState(p.pos()).isAir())
-                    ||yard.site().entrance().stream().anyMatch(p->!cc.thonly.reverie_dreams.world.settlement.HumanDoorPassage.standable(chunk,p)))continue;
+                    ||yard.site().entrance().stream().anyMatch(p->!HumanDoorPassage.standable(chunk,p)))continue;
             for(var p:yard.additions())chunk.setBlockState(p.pos(),p.state(),Block.UPDATE_NONE);
         }
         GensokyoStructureChunkState.mark(chunk,marker);chunk.markUnsaved();
@@ -298,7 +312,7 @@ final class GensokyoVillageDecorations {
     private void stock(Group group, Prop prop, Container container) {
         var table = VillageSupplies.table(group, prop);
         if (table == null) return;
-        long seed = (level.getSeed() ^ net.minecraft.util.Mth.getSeed(prop.pos())) | 1L;
+        long seed = (level.getSeed() ^ Mth.getSeed(prop.pos())) | 1L;
         if (container instanceof RandomizableContainerBlockEntity barrel) {
             barrel.setLootTable(table, seed);
         } else {

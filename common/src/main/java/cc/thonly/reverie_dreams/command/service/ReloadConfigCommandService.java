@@ -13,12 +13,14 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
+import java.util.Locale;
+
 public final class ReloadConfigCommandService implements CommandService {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> build() {
         var reload = Commands.literal("reload").executes(ctx -> reload(ctx.getSource(), Scope.ALL));
         for (var scope : Scope.values()) {
-            if (scope != Scope.ALL) reload.then(Commands.literal(scope.name().toLowerCase(java.util.Locale.ROOT))
+            if (scope != Scope.ALL) reload.then(Commands.literal(scope.name().toLowerCase(Locale.ROOT))
                     .executes(ctx -> reload(ctx.getSource(), scope)));
         }
         return Commands.literal("config").requires(PermissionPredicates.isGameMasters())

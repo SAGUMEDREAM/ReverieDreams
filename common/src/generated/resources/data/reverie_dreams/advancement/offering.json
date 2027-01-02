@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:shrine",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:offering"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.offering"
+        }
+      ],
+      "text": ""
+    },
+    "hidden": true,
+    "icon": {
+      "id": "reverie_dreams:copper_coin"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.offering"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

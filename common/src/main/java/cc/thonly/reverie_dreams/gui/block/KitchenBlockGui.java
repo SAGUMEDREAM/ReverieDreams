@@ -1,17 +1,16 @@
 package cc.thonly.reverie_dreams.gui.block;
 
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.block.entity.KitchenwareBlockEntity;
 import cc.thonly.reverie_dreams.block.cooking.AbstractKitchenwareBlock;
-import cc.thonly.reverie_dreams.data.CraftingConflict;
+import cc.thonly.reverie_dreams.block.entity.KitchenSupplies;
+import cc.thonly.reverie_dreams.block.entity.KitchenwareBlockEntity;
 import cc.thonly.reverie_dreams.gui.GuiCommon;
-import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.recipe.BaseRecipe;
 import cc.thonly.reverie_dreams.recipe.BaseRecipeType;
 import cc.thonly.reverie_dreams.recipe.RecipeManager;
 import cc.thonly.reverie_dreams.recipe.entry.KitchenRecipe;
 import cc.thonly.reverie_dreams.recipe.type.KitchenRecipeType;
-import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.content.FoodProperties;
 import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDGuiPlaceholderItems;
@@ -23,21 +22,22 @@ import cc.thonly.reverie_dreams.util.sound.SoundEventPlayUtils;
 import eu.pb4.sgui.api.elements.GuiElementBuilder;
 import eu.pb4.sgui.api.gui.SimpleGui;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Containers;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.level.block.Block;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 public class KitchenBlockGui<R extends BaseRecipe> extends SimpleGui implements GuiCommon {
     public static final String[][] GRID = new String[][]{
@@ -116,29 +116,23 @@ public class KitchenBlockGui<R extends BaseRecipe> extends SimpleGui implements 
         }
     }
 
-    private void handleCrafting(ItemStack output, List<IngredientStack> inputs, KitchenRecipe recipe) {
+    private void handleCrafting(KitchenRecipe recipe) {
         if (!this.blockEntity.acceptsQuestCooking()) {
             this.player.sendSystemMessage(Component.literal("上一批料理正在登记，请稍后再试。"));
             return;
         }
-        SoundEventPlayUtils.playUISound(this.player, 1.0f, 1.0f);
-        SimpleContainer inventory = this.blockEntity.getInventory();
-        for (int i = 0; i < 5; i++) {
-            ItemStack stack = inventory.getItem(i);
-            if (!stack.isEmpty()) {
-                UseRemainder useRemainderComponent = stack.get(DataComponents.USE_REMAINDER);
-                if (useRemainderComponent != null) {
-                    ItemStack itemStack = useRemainderComponent.convertInto().create();
-                    var pos = this.blockEntity.getBlockPos();
-                    Containers.dropItemStack(this.blockEntity.getLevel(), pos.getX(), pos.getY(), pos.getZ(), itemStack);
-                }
-                stack.shrink(1);
-            }
+        ItemStack output = this.blockEntity.startCooking(recipe, false, this.player);
+        if (output.isEmpty()) {
+            this.onTick();
+            return;
         }
-        this.blockEntity.setOutput(new IngredientStack(output.copy()), recipe.getCostTime() * 20.0 + 20 * 0.25 * inputs.size());
         this.blockEntity.setQuestCooker(this.player.getUUID());
+        SoundEventPlayUtils.playUISound(this.player, 1.0f, 1.0f);
         // A first dish can also satisfy a child criterion in the same interaction.
         SimpleTriggerFactory.create(SimpleTriggerKeys.KITCHEN_COOKING).trigger(this.player);
+        if (!output.is(RDCuisineItems.DARK_CUISINE.asItem())) {
+            JourneyEvents.cook(this.player, new ItemStack(this.blockEntity.getBlockState().getBlock()), output);
+        }
         if (output.is(RDCuisineItems.DARK_CUISINE.asItem())) {
             SimpleTriggerFactory.create(SimpleTriggerKeys.KITCHEN_DARK_CUISINE).trigger(this.player);
         } else if (FoodProperties.get(output).size() >= 5) {
@@ -162,14 +156,17 @@ public class KitchenBlockGui<R extends BaseRecipe> extends SimpleGui implements 
             return;
         }
 
-        List<IngredientStack> inputs = this.readInputs();
-        List<KitchenRecipe> matches = this.getRecipeTypeInstance().getMatches(this.recipeType, inputs).stream()
-                .sorted(Comparator.comparing(KitchenRecipe::getId))
+        var supplies = new KitchenSupplies(this.blockEntity, this.player);
+        List<KitchenSupplies.Dish> matches = this.getRecipeTypeInstance().getRecipeView(this.recipeType).values().stream()
+                .map(supplies::preview)
+                .flatMap(Optional::stream)
+                .sorted(Comparator.comparing(dish -> dish.recipe().getId()))
                 .toList();
         int recipesPerPage = this.displayIndexes.size();
         this.maxPage = Math.max(0, (matches.size() - 1) / recipesPerPage);
         this.page = Math.min(this.page, this.maxPage);
-        List<KitchenRecipe> pageRecipes = getRecipesForCurrentPage(matches, recipesPerPage);
+        int start = this.page * recipesPerPage;
+        var pageRecipes = matches.subList(start, Math.min(matches.size(), start + recipesPerPage));
 
         for (int index = 0; index < recipesPerPage; index++) {
             int slot = this.displayIndexes.get(index);
@@ -177,23 +174,33 @@ public class KitchenBlockGui<R extends BaseRecipe> extends SimpleGui implements 
                 this.clearSlot(slot);
                 continue;
             }
-            KitchenRecipe recipe = pageRecipes.get(index);
-            ItemStack preview = ItemUtils.buildFoodTags(recipe, new IngredientStack(recipe.getOutput().build()), inputs).build();
+            var dish = pageRecipes.get(index);
+            KitchenRecipe recipe = dish.recipe();
+            ItemStack preview = ItemUtils.buildFoodTags(recipe, recipe.getOutput(), dish.inputs()).build();
             GuiElementBuilder builder = new GuiElementBuilder(preview)
                     .addLoreLine(Component.translatableWithFallback("gui.reverie_dreams.kitchen.start", "Click to start cooking"))
                     .addLoreLine(Component.translatableWithFallback("gui.reverie_dreams.kitchen.consume", "Uses one item from each occupied ingredient slot"))
                     .setCallback((slotIndex, clickType, input, slotBasedGui) -> this.startCooking(recipe));
+            for (ItemStack item : dish.fromCounters()) {
+                builder.addLoreLine(Component.translatable("block.reverie_dreams.connected_counter")
+                        .append(" · ").append(item.getHoverName()).append(" ×" + item.getCount()));
+            }
             this.setSlot(slot, builder);
         }
 
-        this.setSlot(STATUS_SLOT, new GuiElementBuilder(matches.isEmpty() ? Items.PAPER : Items.BOOK)
+        var status = new GuiElementBuilder(matches.isEmpty() ? Items.PAPER : Items.BOOK)
                 .setName(matches.isEmpty()
                         ? Component.translatableWithFallback("gui.reverie_dreams.kitchen.no_matches", "No dishes match these ingredients")
                         : Component.translatableWithFallback("gui.reverie_dreams.kitchen.page", "Dishes %s/%s · %s available",
                                 this.page + 1, this.maxPage + 1, matches.size()))
                 .addLoreLine(Component.translatableWithFallback("gui.reverie_dreams.kitchen.help",
                         "Place ingredients below and select a dish above"))
-                .setCallback(() -> SoundEventPlayUtils.playUISound(this.player, 1.0f, 1.0f)));
+                .setCallback(() -> SoundEventPlayUtils.playUISound(this.player, 1.0f, 1.0f));
+        if (supplies.counterCount() > 0) {
+            status.addLoreLine(Component.translatable("block.reverie_dreams.connected_counter")
+                    .append(" ×" + supplies.counterCount()).withStyle(ChatFormatting.GREEN));
+        }
+        this.setSlot(STATUS_SLOT, status);
         this.setPageControl(PREVIOUS_SLOT, -1);
         this.setPageControl(NEXT_SLOT, 1);
     }
@@ -203,14 +210,6 @@ public class KitchenBlockGui<R extends BaseRecipe> extends SimpleGui implements 
         return level != null && level.getBlockEntity(this.blockEntity.getBlockPos()) == this.blockEntity
                 && level.getBlockState(this.blockEntity.getBlockPos()).getBlock() instanceof AbstractKitchenwareBlock
                 && (this.blockEntity.getPreOutput() == null || this.blockEntity.getPreOutput().isEmpty());
-    }
-
-    private List<IngredientStack> readInputs() {
-        List<IngredientStack> inputs = new ArrayList<>(5);
-        for (int slot = 0; slot < 5; slot++) {
-            inputs.add(new IngredientStack(this.blockEntity.getInventory().getItem(slot).copy()));
-        }
-        return inputs;
     }
 
     private void setPageControl(int slot, int step) {
@@ -231,26 +230,12 @@ public class KitchenBlockGui<R extends BaseRecipe> extends SimpleGui implements 
             this.close();
             return;
         }
-        List<IngredientStack> inputs = this.readInputs();
         KitchenRecipe recipe = this.getRecipeTypeInstance().getRecipeView(this.recipeType).get(selected.getId());
-        if (recipe == null || !this.getRecipeTypeInstance().isMatches(recipe, inputs)) {
+        if (recipe == null) {
             this.onTick();
             return;
         }
-        ItemStack preview = ItemUtils.buildFoodTags(recipe, new IngredientStack(recipe.getOutput().build()), inputs).build();
-        ItemStack output = preview;
-        for (CraftingConflict conflict : BuiltInRegistryProviders.CRAFTING_CONFLICT.values()) {
-            if (conflict.test(preview)) {
-                output = RDCuisineItems.DARK_CUISINE.createStack();
-                break;
-            }
-        }
-        this.handleCrafting(output, inputs, recipe);
-    }
-
-    private List<KitchenRecipe> getRecipesForCurrentPage(List<KitchenRecipe> all, int pageSize) {
-        int start = this.page * pageSize;
-        return all.stream().skip(start).limit(pageSize).toList();
+        this.handleCrafting(recipe);
     }
 
     public KitchenRecipeType getRecipeTypeInstance() {

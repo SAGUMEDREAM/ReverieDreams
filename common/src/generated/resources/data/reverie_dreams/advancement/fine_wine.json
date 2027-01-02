@@ -1,5 +1,5 @@
 {
-  "parent": "reverie_dreams:touhou_mystias_izakaya",
+  "parent": "reverie_dreams:youkai_secret_brew",
   "criteria": {
     "having_drink": {
       "conditions": {

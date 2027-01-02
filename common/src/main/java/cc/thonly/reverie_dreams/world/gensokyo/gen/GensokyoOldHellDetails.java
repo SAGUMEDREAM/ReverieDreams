@@ -2,12 +2,25 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WallSide;
-import java.util.*;
-import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.ARRIVAL;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.CITY_GATE;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.DESCENT;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.MAIN;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.Node;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.Span;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.basinRoof;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.chamberGround;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.rockNoise;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.routeSample;
 
 /** Rocky former prison, deeper lava basin, and Minecraft walking aids. */
 final class GensokyoOldHellDetails {
@@ -103,7 +116,7 @@ final class GensokyoOldHellDetails {
         guard(spans,map,x,z,DESCENT);
         int cacheFloor=map.seaLevel()+12;
         if(x==3430&&z==8580)spans.add(new Span(cacheFloor+1,cacheFloor+2,Blocks.BARREL.defaultBlockState()
-                .setValue(net.minecraft.world.level.block.BarrelBlock.FACING,net.minecraft.core.Direction.WEST)));
+                .setValue(BarrelBlock.FACING,Direction.WEST)));
         if(x==3430&&z==8581) {
             spans.add(new Span(cacheFloor,cacheFloor+2,Blocks.MOSSY_COBBLESTONE.defaultBlockState()));
             spans.add(new Span(cacheFloor+2,cacheFloor+3,Blocks.LANTERN.defaultBlockState()));

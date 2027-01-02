@@ -1,12 +1,15 @@
 package cc.thonly.reverie_dreams.world.settlement;
 
+import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TenguRelationsDataTest {
     private static final UUID PLAYER = new UUID(0, 1);
@@ -52,7 +55,7 @@ class TenguRelationsDataTest {
         assertFalse(TenguSecurity.withinDefense(BlockPos.ZERO, BlockPos.ZERO, BlockPos.ZERO, new BlockPos(25, 0, 0)));
     }
     @Test void oldEmptySaveLoadsWithNeutralStandingAndNoAlerts() {
-        var data = TenguRelationsData.CODEC.parse(JsonOps.INSTANCE, new com.google.gson.JsonObject()).getOrThrow();
+        var data = TenguRelationsData.CODEC.parse(JsonOps.INSTANCE, new JsonObject()).getOrThrow();
         assertEquals(0, data.standing(PLAYER).value()); assertFalse(data.refuses(PLAYER)); assertTrue(data.alerts().isEmpty());
     }
 }

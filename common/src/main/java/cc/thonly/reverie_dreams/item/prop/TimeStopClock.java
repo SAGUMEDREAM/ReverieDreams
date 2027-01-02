@@ -1,7 +1,6 @@
 package cc.thonly.reverie_dreams.item.prop;
 
 import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
-import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.world.time.TimeFields;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;

@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.client.pak;
 import cc.thonly.pak.PakAsset;
 import cc.thonly.pak.PakCodec;
 import cc.thonly.pak.KeyRegistry;
+import cc.thonly.pak.PakException;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.SharedConstants;
@@ -36,7 +37,14 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 class PakSkinPackTest {
     private static final String SKIN_PATH = "textures/entity/player/skin/reimu.png";
@@ -290,7 +298,7 @@ class PakSkinPackTest {
         missing.listResources(PackType.CLIENT_RESOURCES, "reverie_dreams", "textures", (id, supplier) -> fail(id.toString()));
         var broken = new PakSkinPack(location("test/broken"),
                 path -> new ByteArrayInputStream(new byte[]{(byte)0xff}),
-                (input, expected) -> { throw new cc.thonly.pak.PakException("broken catalog"); });
+                (input, expected) -> { throw new PakException("broken catalog"); });
         assertNull(broken.getResource(PackType.CLIENT_RESOURCES, PNG));
     }
 

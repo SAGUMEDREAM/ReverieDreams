@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.smoke;
 
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
+import net.momirealms.craftengine.core.block.property.Property;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -146,7 +147,7 @@ final class WoolPlayerChecks implements Listener {
             throw new AssertionError("Missing " + key + ", got " + block.getBlockData() + " / " + state);
         var result = new TreeMap<String, String>();
         state.propertyEntries().forEach((property, value) -> result.put(property.name(),
-                net.momirealms.craftengine.core.block.property.Property.formatValue(property, value)));
+                Property.formatValue(property, value)));
         return result;
     }
 

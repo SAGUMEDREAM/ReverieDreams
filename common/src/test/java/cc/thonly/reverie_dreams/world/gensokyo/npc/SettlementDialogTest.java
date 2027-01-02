@@ -1,17 +1,67 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
 import cc.thonly.reverie_dreams.world.settlement.HumanEconomyData.Profession;
+import cc.thonly.reverie_dreams.world.settlement.TenguResidentData.Role;
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.*;
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.Choice.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.Page;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.State;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.choices;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.humanRequest;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.messageTarget;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.needsMessage;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.Choice.ACCEPT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.Choice.BACK;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.Choice.CHAT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.Choice.CONFIRM;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.Choice.DIRECTIONS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.Choice.DROP;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.Choice.JOURNAL;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.Choice.OFFER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.Choice.READY;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.Choice.SUBMIT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementDialog.Choice.TRADE;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SettlementDialogTest {
+    @BeforeAll static void bootstrap() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
+    @Test void messagesRequireAnAcceptedRequestAndOnlyOfferTheMissingRole() {
+        for (var role : Role.values()) {
+            assertFalse(needsMessage(null, role));
+            assertFalse(needsMessage(ResidentQuestProfile.EMPTY, role));
+        }
+        var accepted = ResidentQuestProfile.EMPTY.withActive(SettlementRequest.ROUNDS.id(), Map.of());
+        for (var role : Role.values())
+            assertEquals(role == Role.REPORTER || role == Role.SHOPKEEPER, needsMessage(accepted, role));
+
+        // Existing save counters and either collection order retain their meaning.
+        for (var first : List.of(Role.REPORTER, Role.SHOPKEEPER)) {
+            var progress = accepted.withActive(SettlementRequest.ROUNDS.id(), Map.of(messageTarget(first), 1));
+            assertFalse(needsMessage(progress, first));
+            var other = first == Role.REPORTER ? Role.SHOPKEEPER : Role.REPORTER;
+            assertTrue(needsMessage(progress, other));
+            var ready = progress.withActive(SettlementRequest.ROUNDS.id(), Map.of(messageTarget(first), 1, messageTarget(other), 1));
+            for (var role : Role.values()) assertFalse(needsMessage(ready, role));
+            var abandoned = progress.withActive(SettlementRequest.ROUNDS.id(), null);
+            assertFalse(needsMessage(abandoned, other));
+        }
+    }
+
     @Test void calendarsStayStableAndPricesNeverDiscountBuybackOrReachZero() {
-        var days = new java.util.HashSet<Integer>();
+        var days = new HashSet<Integer>();
         for (long day = 0; day < 100; day++) {
             int event = SettlementOccasion.roll(42, day, "oni");
             assertEquals(event, SettlementOccasion.roll(42, day, "oni"));

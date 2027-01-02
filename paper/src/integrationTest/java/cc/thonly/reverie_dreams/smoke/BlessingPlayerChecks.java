@@ -28,8 +28,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
-import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.*;
-import static io.papermc.paper.datacomponent.DataComponentTypes.*;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.damage;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.item;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.max;
+import static io.papermc.paper.datacomponent.DataComponentTypes.CONSUMABLE;
+import static io.papermc.paper.datacomponent.DataComponentTypes.DAMAGE;
+import static io.papermc.paper.datacomponent.DataComponentTypes.DYED_COLOR;
+import static io.papermc.paper.datacomponent.DataComponentTypes.USE_COOLDOWN;
 
 final class BlessingPlayerChecks {
     private static final String CANE = "wind_blessing_cane";

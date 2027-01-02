@@ -1,6 +1,9 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
+import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.data.danmaku.SpellScore;
+import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
@@ -12,8 +15,10 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.architectury.event.EventResult;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
@@ -24,14 +29,21 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
+import java.util.stream.Collectors;
 
 import static cc.thonly.reverie_dreams.util.command.PermissionPredicates.isGameMasters;
 import static cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentDefinition.PROTOTYPE;
@@ -45,6 +57,7 @@ public final class ResidentPrototype {
     private final ResidentQuestEnvironment environment;
     private final ResidentDialogueSession stories;
     private final SettlementDialog settlements;
+    private final ResidentBondDialog bonds;
     private final ResidentTaskActivity activities;
     private final ResidentSharedTasks shared;
     private final Map<UUID, Menu> menus = new HashMap<>();
@@ -72,6 +85,7 @@ public final class ResidentPrototype {
         environment = new ResidentQuestEnvironment(quests, shared);
         stories = new ResidentDialogueSession(this, quests);
         settlements = new SettlementDialog(quests);
+        bonds = new ResidentBondDialog(quests);
         activities = new ResidentTaskActivity(server, this);
         arena = new ResidentArena(server, this);
         arena.load();
@@ -95,6 +109,7 @@ public final class ResidentPrototype {
         if (server.getTickCount() % 5 == 0) runtime.settlements.tick(server);
         if (server.getTickCount() % 20 != 0) return;
         runtime.stories.expire(server.getTickCount());
+        runtime.bonds.expire(server.getTickCount());
         runtime.menus.values().removeIf(menu -> menu.expires() < server.getTickCount());
         runtime.bossPrompts.values().removeIf(prompt -> prompt.expires() <= server.getTickCount());
         for (ServerLevel level : server.getAllLevels()) ResidentStation.ensureResident(level);
@@ -119,9 +134,10 @@ public final class ResidentPrototype {
         runtime.quests.load(player);
         runtime.quests.recover(player);
         var profile = runtime.quests.load(player);
-        if (profile != null) for (var receipt : java.util.Set.copyOf(profile.journal().receipts()))
+        if (profile != null) for (var receipt : Set.copyOf(profile.journal().receipts()))
             if (!runtime.arena.ownsReceipt(receipt) && !runtime.activities.ownsReceipt(receipt)) runtime.acknowledge(player.getUUID(), receipt);
         runtime.inventory.reconcile(player);
+        JourneyHistory.restore(player, profile);
     }
 
     public static boolean pendingReward(MinecraftServer server, UUID player, UUID settlement) {
@@ -132,11 +148,11 @@ public final class ResidentPrototype {
         if (current != null) current.inventory.forget(player);
     }
 
-    public static boolean lockedReward(net.minecraft.world.entity.item.ItemEntity entity) {
+    public static boolean lockedReward(ItemEntity entity) {
         return ResidentQuestSettlement.locked(entity);
     }
 
-    public static void releaseReward(net.minecraft.world.entity.item.ItemEntity entity) {
+    public static void releaseReward(ItemEntity entity) {
         ResidentQuestSettlement.release(entity);
     }
 
@@ -149,6 +165,7 @@ public final class ResidentPrototype {
         current.activities.disconnect(player);
         current.stories.forget(player);
         current.settlements.forget(player);
+        current.bonds.forget(player);
         current.shared.record(player.getUUID(), Event.DISCONNECT, ResidentQuestCheck.Snapshot.capture(player), ignored -> 0);
         current.shared.flush();
         current.quests.disconnect(player);
@@ -168,29 +185,57 @@ public final class ResidentPrototype {
                 && victim instanceof LivingEntity living && living != player && living.isDeadOrDying()) {
             SettlementOccasion.defended(player, living);
             current.record(player, Event.KILL, ResidentQuestCheck.Snapshot.capture(player).with(Map.of(ResidentQuestCounter.TARGET,
-                    net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString()), Map.of()), count -> count.matches(victim.getType()) ? 1 : 0);
+                    BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString()), Map.of()), count -> count.matches(victim.getType()) ? 1 : 0);
         }
     }
 
     void record(ServerPlayer player, Event event, ResidentQuestCheck.Snapshot snapshot,
-                java.util.function.ToIntFunction<ResidentQuest.Count> amount) {
+                ToIntFunction<ResidentQuest.Count> amount) {
         quests.record(player, event, snapshot, amount);
         shared.record(player.getUUID(), event, snapshot, amount);
     }
     boolean recordOffline(UUID owner, Event event, ResidentQuestCheck.Snapshot snapshot,
-                          java.util.function.ToIntFunction<ResidentQuest.Count> amount) {
+                          ToIntFunction<ResidentQuest.Count> amount) {
         if (!quests.recordOffline(owner, event, snapshot, amount)) return false;
         shared.record(owner, event, snapshot, amount);
         shared.flush(); return true;
     }
     boolean recordOnce(UUID owner, UUID receipt, Event event, Identifier target, ResidentQuestCheck.Snapshot snapshot) { return quests.recordOnce(owner, receipt, event, target, snapshot) && shared.recordOnce(owner, receipt, event, target, snapshot); }
     void acknowledge(UUID owner, UUID receipt) { quests.acknowledge(owner, receipt); shared.acknowledgeNotice(receipt); }
-    void acknowledge(UUID owner, java.util.Set<UUID> receipts) { quests.acknowledge(owner, receipts); shared.acknowledgeNotices(receipts); }
+    void acknowledge(UUID owner, Set<UUID> receipts) { quests.acknowledge(owner, receipts); shared.acknowledgeNotices(receipts); }
     public static void died(ServerPlayer player) { get(player.level().getServer()).record(player, Event.DEATH, ResidentQuestCheck.Snapshot.capture(player), ignored -> 0); }
     ResidentSharedTasks sharedTasks() { return shared; }
+    /** Field notes only read the journal. Never open a menu or reserve a quest during a scan. */
+    public static void readNotes(ServerPlayer player) {
+        var runtime = get(player.level().getServer());
+        var profile = runtime.quests.load(player);
+        if (profile == null || profile.pending().isPresent()) return;
+        var nearby = player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(12),
+                mob -> mob.isAlive() && !mob.isInvisibleTo(player) && player.hasLineOfSight(mob));
+        nearby.sort(Comparator.comparingDouble(mob -> player.distanceToSqr(mob)));
+        Component face = null;
+        Component request = null;
+        for (var mob : nearby) {
+            if (face == null && mob instanceof ResidentEntity npc && npc.isCharacter()
+                    && !profile.journal().facts().containsKey(npc.roleId().withPrefix("met/"))) {
+                var entry = ResidentCharacters.get(npc.roleId());
+                if (entry != null && profile.journal().bond(entry.character()).points() == 0) {
+                    face = Component.translatable("keepsake.reverie_dreams.face", npc.getName());
+                }
+            }
+            if (request == null && runtime.settlements.hasOffer(player, mob, profile)) {
+                request = Component.translatable("keepsake.reverie_dreams.job", mob.getName());
+            }
+            if (face != null && request != null) break;
+        }
+        if (face != null && request != null) player.sendOverlayMessage(face.copy().append("  ").append(request));
+        else if (face != null || request != null) player.sendOverlayMessage(face == null ? request : face);
+    }
+
     ResidentQuestBook questBook() { return quests; }
     ResidentTaskActivity taskActivities() { return activities; }
     ResidentQuestProfile questProfile(ServerPlayer player) { return quests.load(player); }
+    ResidentBondDialog bondDialog() { return bonds; }
 
     private static boolean inArena(LivingEntity entity) {
         return current != null && ArenaProtection.isArena(entity.level()) && entity.level() instanceof ServerLevel level
@@ -221,9 +266,9 @@ public final class ResidentPrototype {
 
     public static EventResult hurt(LivingEntity entity, DamageSource source, float amount) {
         if (ArenaProtection.isArena(entity.level())
-                && entity.getType() == cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes.NPC_PROTOTYPE_TARGET.get()
-                && (!(source.getEntity() instanceof ServerPlayer owner) || current == null
-                || !current.arena.canDamageTarget(owner, entity))) return EventResult.interruptFalse();
+                && entity.getType() == RDEntityTypes.NPC_PROTOTYPE_TARGET.get()
+                && (current == null || !current.arena.canDamageTarget(source.getEntity(), entity)))
+            return EventResult.interruptFalse();
         if (current != null && entity instanceof ServerPlayer player
                 && current.server == player.level().getServer() && current.arena.blocksDamage(player, source)) {
             return EventResult.interruptFalse();
@@ -231,9 +276,10 @@ public final class ResidentPrototype {
         return EventResult.pass();
     }
 
-    public static boolean talk(ServerPlayer player, net.minecraft.world.entity.Mob resident, Component greeting) {
+    public static boolean talk(ServerPlayer player, Mob resident, Component greeting) {
         var runtime = get(player.level().getServer());
         if (!runtime.settlements.open(player, resident, greeting)) return false;
+        JourneyEvents.talk(player, resident);
         runtime.stories.forget(player);
         runtime.menus.remove(player.getUUID());
         return true;
@@ -255,6 +301,7 @@ public final class ResidentPrototype {
             return;
         }
         if (tag.getBooleanOr("graph", false)) { runtime.stories.handle(player, tag); return; }
+        if (tag.getBooleanOr("bond", false)) { runtime.bonds.handle(player, tag); return; }
         if (tag.getBooleanOr("settlement", false)) { runtime.settlements.handle(player, tag); return; }
         Menu menu = runtime.menus.get(player.getUUID());
         if (menu == null || !menu.token().toString().equals(tag.getStringOr("session", ""))) return;
@@ -275,6 +322,7 @@ public final class ResidentPrototype {
         if (definition == null || !canInteract(player, entity)) return;
         settlements.forget(player);
         record(player, Event.INTERACT, ResidentQuestCheck.Snapshot.capture(player).with(Map.of(ResidentQuestCounter.TARGET, entity.roleId().toString()), Map.of()), count -> count.matches(entity.roleId()) ? 1 : 0);
+        JourneyEvents.talk(player, entity);
         if (!stories.open(player, entity)) open(player, entity);
     }
 
@@ -353,7 +401,7 @@ public final class ResidentPrototype {
             if (quest.flow().isPresent() && attempt != null) layout.status(Component.literal("阶段 " + attempt.stage() + (attempt.failure().isEmpty() ? "" : " · 失败: " + attempt.failure())));
             if (!text.isEmpty()) layout.status(Component.literal(quest.title() + " " + String.join(" · ", text)));
             if (!quest.costs().isEmpty()) layout.status(Component.literal("交付材料 " + quest.costs().stream()
-                    .map(cost -> cost.item() + " × " + cost.amount()).collect(java.util.stream.Collectors.joining("、"))));
+                    .map(cost -> cost.item() + " × " + cost.amount()).collect(Collectors.joining("、"))));
             var selected = profile.choices().get(entry.getKey());
             if (selected != null) layout.status(Component.literal("已选择 " + quest.branches().getOrDefault(selected, selected.toString())));
         }
@@ -476,14 +524,14 @@ public final class ResidentPrototype {
                 }))
                 .then(Commands.literal("remove").requires(isGameMasters()).executes(context ->
                         ResidentStation.remove(context.getSource().getLevel()) ? 1 : 0)
-                        .then(Commands.argument("site", net.minecraft.commands.arguments.IdentifierArgument.id()).executes(context ->
+                        .then(Commands.argument("site", IdentifierArgument.id()).executes(context ->
                                 ResidentStation.remove(context.getSource().getLevel(),
-                                        net.minecraft.commands.arguments.IdentifierArgument.getId(context, "site")) ? 1 : 0)))
-                .then(Commands.literal("station").then(Commands.argument("site", net.minecraft.commands.arguments.IdentifierArgument.id())
-                        .then(Commands.argument("role", net.minecraft.commands.arguments.IdentifierArgument.id()).executes(context -> {
+                                        IdentifierArgument.getId(context, "site")) ? 1 : 0)))
+                .then(Commands.literal("station").then(Commands.argument("site", IdentifierArgument.id())
+                        .then(Commands.argument("role", IdentifierArgument.id()).executes(context -> {
                             var player = context.getSource().getPlayerOrException();
-                            return ResidentStation.place(player.level(), net.minecraft.commands.arguments.IdentifierArgument.getId(context, "site"),
-                                    net.minecraft.commands.arguments.IdentifierArgument.getId(context, "role"), player.blockPosition()) ? 1 : 0;
+                            return ResidentStation.place(player.level(), IdentifierArgument.getId(context, "site"),
+                                    IdentifierArgument.getId(context, "role"), player.blockPosition()) ? 1 : 0;
                         }))));
     }
 
@@ -491,7 +539,7 @@ public final class ResidentPrototype {
         return current != null && current.arena.transferring(player);
     }
 
-    public static boolean acceptsBullet(net.minecraft.world.entity.projectile.Projectile projectile) {
+    public static boolean acceptsBullet(Projectile projectile) {
         return current != null && current.arena.acceptsBullet(projectile.getOwner(), projectile.position());
     }
 
@@ -504,6 +552,7 @@ public final class ResidentPrototype {
 
     public static LiteralArgumentBuilder<CommandSourceStack> challengeCommand() {
         return Commands.literal("challenge")
+                .then(BossCommands.versus())
                 .then(BossCommands.balance())
                 .then(BossCommands.stage())
                 .then(BossCommands.book())
@@ -527,7 +576,7 @@ public final class ResidentPrototype {
                             var source = context.getSource();
                             var player = source.getPlayerOrException();
                             var admin = isGameMasters().test(source);
-                            return net.minecraft.commands.SharedSuggestionProvider.suggestResource(
+                            return SharedSuggestionProvider.suggestResource(
                                     ResidentDefinition.arenas().entrySet().stream()
                                             .filter(e -> e.getValue().canPreview(player.getUUID(), admin))
                                             .map(Map.Entry::getKey), builder);
@@ -544,7 +593,7 @@ public final class ResidentPrototype {
                                         .executes(context -> BossRoster.list(context.getSource().getPlayerOrException(),
                                                 IntegerArgumentType.getInteger(context, "page")))))
                         .then(Commands.argument("character", StringArgumentType.word())
-                                .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider
+                                .suggests((context, builder) -> SharedSuggestionProvider
                                         .suggest(BossRoster.entries().keySet(), builder))
                                 .executes(context -> challengeBoss(context.getSource().getPlayerOrException(),
                                         StringArgumentType.getString(context, "character")))
@@ -562,7 +611,7 @@ public final class ResidentPrototype {
                     .append(ChallengeText.command(ChallengeText.message("book.list"), "boss list")));
             return 0;
         }
-        if (entry == null && !cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat.armed(player)) {
+        if (entry == null && !DanmakuCombat.armed(player)) {
             player.sendSystemMessage(ChallengeText.message("arena.arm"));
             return 0;
         }

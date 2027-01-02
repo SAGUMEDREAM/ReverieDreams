@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.engine;
 
-import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.impl.RegistryProvider;
 import lombok.extern.slf4j.Slf4j;

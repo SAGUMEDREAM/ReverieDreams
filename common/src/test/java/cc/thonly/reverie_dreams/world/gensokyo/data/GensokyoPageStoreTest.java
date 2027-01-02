@@ -1,17 +1,41 @@
 package cc.thonly.reverie_dreams.world.gensokyo.data;
 
+import com.google.gson.JsonParser;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.io.*;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
 import java.nio.channels.FileChannel;
-import java.nio.file.*;
-import java.util.*;
-import java.util.concurrent.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.CELLS;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.MAGIC;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.Page;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.SIDE;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.checksum;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.decode;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.encode;
+import static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoPageCodec.writeChecked;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoPageStoreTest {
     @Test void mixedPalettesAndFullShortRange() throws IOException {
@@ -86,7 +110,7 @@ class GensokyoPageStoreTest {
              var workers = Executors.newFixedThreadPool(8)) {
             assertNotNull(input);
             var header = metadata.readAllBytes();
-            var json = com.google.gson.JsonParser.parseString(new String(header, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            var json = JsonParser.parseString(new String(header, StandardCharsets.UTF_8)).getAsJsonObject();
             int w = json.get("width").getAsInt(), h = json.get("depth").getAsInt();
             var store = GensokyoPageStore.read(input, checksum(header), w, h).store();
             assertEquals(0, store.residentPages());
@@ -107,7 +131,7 @@ class GensokyoPageStoreTest {
         try (var metadata = getClass().getResourceAsStream(path + "map.json");
              var input = getClass().getResourceAsStream(path + "map.pages")) {
             byte[] header = metadata.readAllBytes();
-            var json = com.google.gson.JsonParser.parseString(new String(header, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            var json = JsonParser.parseString(new String(header, StandardCharsets.UTF_8)).getAsJsonObject();
             int w = json.get("width").getAsInt(), h = json.get("depth").getAsInt();
             var store = GensokyoPageStore.read(input, checksum(header), w, h).store();
             store.prefetch(-1, 0);

@@ -2,23 +2,43 @@ package cc.thonly.reverie_dreams.world.settlement.tengu;
 
 import cc.thonly.reverie_dreams.entity.CrowTengu;
 import cc.thonly.reverie_dreams.entity.Tengu;
-import cc.thonly.reverie_dreams.registry.content.item.*;
-import cc.thonly.reverie_dreams.world.settlement.*;
+import cc.thonly.reverie_dreams.registry.content.block.RDKitchenBlocks;
+import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDTenguItems;
+import cc.thonly.reverie_dreams.world.settlement.TenguLife;
+import cc.thonly.reverie_dreams.world.settlement.TenguMarketData;
+import cc.thonly.reverie_dreams.world.settlement.TenguResidentData;
+import cc.thonly.reverie_dreams.world.settlement.TenguResidents;
+import cc.thonly.reverie_dreams.world.settlement.TenguSecurity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.*;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
 
-import static cc.thonly.reverie_dreams.world.settlement.tengu.TenguStation.Job.*;
+import static cc.thonly.reverie_dreams.world.settlement.tengu.TenguStation.Job.DRY;
+import static cc.thonly.reverie_dreams.world.settlement.tengu.TenguStation.Job.NEWSSTAND;
+import static cc.thonly.reverie_dreams.world.settlement.tengu.TenguStation.Job.POST;
+import static cc.thonly.reverie_dreams.world.settlement.tengu.TenguStation.Job.PRINT;
+import static cc.thonly.reverie_dreams.world.settlement.tengu.TenguStation.Job.PULP;
+import static cc.thonly.reverie_dreams.world.settlement.tengu.TenguStation.Job.SHOGI;
 
 /** Settlement jobs only inspect loaded public workstations. A player's boxes never feed the market. */
 public final class TenguWork {
@@ -79,7 +99,7 @@ public final class TenguWork {
                 var table = stations(level, actor.blockPosition(), 16).stream()
                         .filter(b -> b.job == POST && (b.tavern() || slot.role() == TenguResidentData.Role.TAVERN
                                 && b.destination() == null && level.getBlockState(b.getBlockPos().above())
-                                .is(cc.thonly.reverie_dreams.registry.content.block.RDKitchenBlocks.CUTTING_BOARD.asBlock())))
+                                .is(RDKitchenBlocks.CUTTING_BOARD.asBlock())))
                         .findFirst().orElse(null);
                 if (table != null && !table.tavern())
                     table.initializeDepot(null, true, false);
@@ -110,7 +130,7 @@ public final class TenguWork {
                 actor.heal(drink ? 1 : 2);
                 level.playSound(null, actor.blockPosition(), drink ? SoundEvents.GENERIC_DRINK.value() : SoundEvents.GENERIC_EAT.value(),
                         SoundSource.NEUTRAL, .7f, 1);
-                level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, food.getItem()),
+                level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, food.getItem()),
                         actor.getX(), actor.getEyeY() - .2, actor.getZ(), 5, .15, .1, .15, .03);
             }
         }
@@ -123,7 +143,7 @@ public final class TenguWork {
             for (var p : BlockPos.withinManhattan(table.getBlockPos(), 3, 1, 3)) {
                 if (p.getY() > table.getBlockPos().getY() || p.distSqr(table.getBlockPos()) > 10
                         || !level.isPositionEntityTicking(p)
-                        || !level.getBlockState(p.below()).isFaceSturdy(level,p.below(),net.minecraft.core.Direction.UP)
+                        || !level.getBlockState(p.below()).isFaceSturdy(level,p.below(),Direction.UP)
                         || !level.getBlockState(p).getCollisionShape(level,p).isEmpty()
                         || !level.getBlockState(p.above()).getCollisionShape(level,p.above()).isEmpty()
                         || !level.getFluidState(p).isEmpty()) continue;

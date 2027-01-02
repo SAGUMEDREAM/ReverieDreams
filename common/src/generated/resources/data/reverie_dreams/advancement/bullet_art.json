@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:danmaku_wars",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:bullet_art"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.bullet_art"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "reverie_dreams:danmaku"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.bullet_art"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

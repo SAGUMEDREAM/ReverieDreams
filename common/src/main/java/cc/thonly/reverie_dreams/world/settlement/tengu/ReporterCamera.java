@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.world.settlement.tengu;
 
 import cc.thonly.reverie_dreams.entity.CrowTengu;
+import cc.thonly.reverie_dreams.networking.ServerNetworkingHandlers;
 import cc.thonly.reverie_dreams.networking.payload.ReporterPhotoPacket;
 import cc.thonly.reverie_dreams.networking.payload.ScreenshotMapPacket;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
@@ -10,10 +11,12 @@ import cc.thonly.reverie_dreams.world.settlement.TenguResidentData;
 import cc.thonly.reverie_dreams.world.settlement.TenguResidents;
 import cc.thonly.reverie_dreams.world.settlement.TenguSecurity;
 import dev.architectury.networking.NetworkManager;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -38,13 +41,13 @@ public final class ReporterCamera {
     // The negative references the same locked map. Claiming a street print does not cancel filing it.
     private MapId negative;
     private Component caption;
-    private net.minecraft.core.BlockPos scene;
+    private BlockPos scene;
 
     public void load(ValueInput in) {
         lastEdition = in.getLongOr("ReporterDay", Long.MIN_VALUE);
         print = in.read("ReporterPrint", MapId.CODEC).orElse(null);
-        caption = in.read("NewsCaption", net.minecraft.network.chat.ComponentSerialization.CODEC).orElse(null);
-        scene = in.read("NewsScene", net.minecraft.core.BlockPos.CODEC).orElse(null);
+        caption = in.read("NewsCaption", ComponentSerialization.CODEC).orElse(null);
+        scene = in.read("NewsScene", BlockPos.CODEC).orElse(null);
         negative = caption != null && scene != null ? in.read("Negative", MapId.CODEC).orElse(null) : null;
     }
 
@@ -53,8 +56,8 @@ public final class ReporterCamera {
         if (print != null) out.store("ReporterPrint", MapId.CODEC, print);
         if (negative != null) {
             out.store("Negative", MapId.CODEC, negative);
-            out.store("NewsCaption", net.minecraft.network.chat.ComponentSerialization.CODEC, caption);
-            out.store("NewsScene", net.minecraft.core.BlockPos.CODEC, scene);
+            out.store("NewsCaption", ComponentSerialization.CODEC, caption);
+            out.store("NewsScene", BlockPos.CODEC, scene);
         }
     }
 
@@ -174,7 +177,7 @@ public final class ReporterCamera {
     }
 
     static ItemStack createPrint(ServerLevel level, byte[] pixels, Component subject) {
-        var photo = cc.thonly.reverie_dreams.networking.ServerNetworkingHandlers.photoMap(level, pixels);
+        var photo = ServerNetworkingHandlers.photoMap(level, pixels);
         photo.set(DataComponents.CUSTOM_NAME, RDItems.TENGU_CAMERA.createStack().getHoverName().copy().append(" · ").append(subject));
         return photo;
     }

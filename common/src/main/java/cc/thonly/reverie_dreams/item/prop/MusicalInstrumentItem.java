@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.prop;
 
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
@@ -135,6 +136,7 @@ public class MusicalInstrumentItem extends Item {
                 }
                 if (user instanceof ServerPlayer player) {
                     SimpleTriggerFactory.create(SimpleTriggerKeys.USE_MUSICAL_INSTRUMENTS).trigger(player);
+                    JourneyEvents.perform(player, itemStack);
                 }
             }
         }

@@ -13,7 +13,6 @@ import cc.thonly.reverie_dreams.api.recipe.RecipeIngredientItems;
 import cc.thonly.reverie_dreams.recipe.RecipeManager;
 import cc.thonly.reverie_dreams.recipe.entry.KitchenRecipe;
 import cc.thonly.reverie_dreams.registry.content.FoodProperties;
-import cc.thonly.reverie_dreams.registry.content.ItemDescriptionConsts;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -21,7 +20,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import vectorwing.farmersdelight.common.registry.ModItems;
 import vectorwing.farmersdelight.common.registry.ModRecipeTypes;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 @SuppressWarnings({"deprecation", "ALL"})
 public class FarmersdelightCompatImpl {

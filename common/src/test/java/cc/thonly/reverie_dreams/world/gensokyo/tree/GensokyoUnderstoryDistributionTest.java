@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.world.gensokyo.tree;
 
-import cc.thonly.reverie_dreams.world.gensokyo.understory.*;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryBootstrap;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryDistribution;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryFeature;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
@@ -8,8 +10,13 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import java.util.EnumMap;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryConfiguration.Kind.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryConfiguration.Kind.FLOOR_PATCH;
+import static cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryConfiguration.Kind.LEAF_PATCH;
+import static cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryConfiguration.Kind.SHRUB;
+import static cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryConfiguration.Kind.THICKET;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoUnderstoryDistributionTest {
     @BeforeAll static void setup() { GensokyoForestPreviewExporter.registries(); VanillaTreeTags.bind(); }

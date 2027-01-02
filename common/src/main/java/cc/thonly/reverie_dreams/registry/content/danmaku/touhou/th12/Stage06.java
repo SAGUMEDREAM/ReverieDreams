@@ -14,7 +14,15 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.laser;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.ticks;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.timeline;
 
 /** TH12 stage06.ecl: Hijiri Byakuren's Normal and Hard spell-practice entries. */
 final class Stage06 {

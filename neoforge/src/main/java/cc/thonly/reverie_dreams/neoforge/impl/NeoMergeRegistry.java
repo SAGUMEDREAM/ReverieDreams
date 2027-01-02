@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.neoforge.impl;
 
 import cc.thonly.reverie_dreams.registry.impl.MergeRegistry;
+import lombok.extern.slf4j.Slf4j;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -9,6 +10,7 @@ import net.neoforged.neoforge.registries.datamaps.DataMapType;
 
 import java.util.*;
 
+@Slf4j
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class NeoMergeRegistry<T> extends MergeRegistry<T> {
 
@@ -121,8 +123,8 @@ public class NeoMergeRegistry<T> extends MergeRegistry<T> {
             try {
                 Map map = registry.getDataMap(type);
                 result.putAll(map);
-            } catch (Throwable ignored) {
-
+            } catch (Throwable failure) {
+                log.error("Failed to merge data map {} from registry {}", type, registry.key(), failure);
             }
         }
 

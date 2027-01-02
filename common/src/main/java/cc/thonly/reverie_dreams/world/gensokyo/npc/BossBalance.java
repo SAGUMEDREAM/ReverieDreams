@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.world.gensokyo.npc;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.TreeMap;
 
@@ -35,7 +36,7 @@ final class BossBalance {
                 .copy().append(ChallengeText.command(message("book.report"), "balance report " + plan.entry().id())));
     }
 
-    static final java.util.List<BossTuning.Loadout> PRESETS = java.util.List.of(
+    static final List<BossTuning.Loadout> PRESETS = List.of(
             new BossTuning.Loadout("入门", 5, 36, 14, .70),
             new BossTuning.Loadout("标准", 6.5, 40, 16, .76),
             new BossTuning.Loadout("进阶", 8, 45, 17, .78),

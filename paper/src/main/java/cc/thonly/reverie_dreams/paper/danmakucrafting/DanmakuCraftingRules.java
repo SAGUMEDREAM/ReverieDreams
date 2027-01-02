@@ -28,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.List;
 import java.util.UUID;
@@ -259,7 +260,7 @@ public final class DanmakuCraftingRules {
                 .withSpeed(next.actualSpeed(base.actualSpeed()), 1);
         var result = reconfigure(ammo, properties, config);
         rules.setUpgrades(result, next);
-        return new Plan(Ids.MOD_ID + ":strengthen/" + upgrade.stat().name().toLowerCase(java.util.Locale.ROOT),
+        return new Plan(Ids.MOD_ID + ":strengthen/" + upgrade.stat().name().toLowerCase(Locale.ROOT),
                 result, new int[]{1, upgrade.material().amount()}, upgrade.levels(), List.of());
     }
 

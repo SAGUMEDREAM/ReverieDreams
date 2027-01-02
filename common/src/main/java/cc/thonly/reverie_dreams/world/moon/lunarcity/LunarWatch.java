@@ -3,11 +3,13 @@ package cc.thonly.reverie_dreams.world.moon.lunarcity;
 import cc.thonly.reverie_dreams.entity.LunarRabbit;
 import cc.thonly.reverie_dreams.entity.Lunarian;
 import cc.thonly.reverie_dreams.entity.RabbitUnit;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife;
 import cc.thonly.reverie_dreams.world.moon.MoonChunkGenerator;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.HashMap;
@@ -54,8 +56,8 @@ public final class LunarWatch {
                 || culprit == victim || !culprit.isAlive()
                 || culprit instanceof Player p && (p.isCreative() || p.isSpectator())) return;
         boolean local = victim instanceof LunarResident || inside(victim) || inside(culprit);
-        if (victim instanceof LunarResident && victim instanceof net.minecraft.world.entity.Mob mob)
-            cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife.hurt(mob, damage);
+        if (victim instanceof LunarResident && victim instanceof Mob mob)
+            SettlementLife.hurt(mob, damage);
         if (victim instanceof RabbitUnit unit && culprit instanceof Player)
             unit.watch().remember(culprit.getUUID(), level.getGameTime());
         if (!local) return;

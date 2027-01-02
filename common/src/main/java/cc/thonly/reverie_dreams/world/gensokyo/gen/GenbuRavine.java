@@ -8,7 +8,15 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Arrays;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuRavineRelief.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuRavineRelief.EAST;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuRavineRelief.Joint;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuRavineRelief.NORTH;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuRavineRelief.SIZE;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuRavineRelief.SOUTH;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuRavineRelief.WEST;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuRavineRelief.contains;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuRavineRelief.index;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuRavineRelief.strength;
 import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoRiverbed.noise;
 
 /** The two tributaries below the kappa works and their common gorge. One immutable view per level. */

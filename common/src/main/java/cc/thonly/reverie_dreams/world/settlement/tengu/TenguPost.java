@@ -1,23 +1,36 @@
 package cc.thonly.reverie_dreams.world.settlement.tengu;
 
 import cc.thonly.reverie_dreams.entity.CrowTengu;
-import cc.thonly.reverie_dreams.world.settlement.*;
+import cc.thonly.reverie_dreams.world.settlement.TenguResidentData;
+import cc.thonly.reverie_dreams.world.settlement.TenguResidents;
+import cc.thonly.reverie_dreams.world.settlement.TenguSecurity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.*;
-import net.minecraft.sounds.*;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.item.*;
-import net.minecraft.world.phys.*;
-import java.util.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.Objects;
+import java.util.WeakHashMap;
 
 /** The parcel stays in the outbox until touchdown. No chunk tickets, inventory snapshots
  * for delivery, or item-bearing entities that can be duplicated on unload. */
 public final class TenguPost extends Goal {
     private static final int RANGE = 64;
     private static final Map<ServerPlayer, Address> LINKS = new WeakHashMap<>();
-    private record Address(BlockPos pos, long expires, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level) {}
+    private record Address(BlockPos pos, long expires, ResourceKey<Level> level) {}
     private final CrowTengu crow;
     private TenguStationEntity from, to;
     private ItemStack sample = ItemStack.EMPTY;
@@ -139,7 +152,7 @@ public final class TenguPost extends Goal {
             for (var column : BlockPos.betweenClosed(BlockPos.containing(p.x-margin,p.y,p.z-margin),
                     BlockPos.containing(p.x+margin,p.y,p.z+margin))) {
                 if (!level.hasChunkAt(column)) return false;
-                var roof = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                var roof = level.getHeight(Heightmap.Types.MOTION_BLOCKING,
                         column.getX(), column.getZ());
                 cruise = Math.max(cruise, roof + 2);
             }
@@ -153,14 +166,14 @@ public final class TenguPost extends Goal {
         Vec3 pickup = Vec3.atBottomCenterOf(from.getBlockPos().above());
         Vec3 landing = Vec3.atBottomCenterOf(to.getBlockPos().above());
         var target = switch (leg) {
-            case -2 -> home.with(net.minecraft.core.Direction.Axis.Y, cruise);
-            case -1 -> pickup.with(net.minecraft.core.Direction.Axis.Y, cruise);
+            case -2 -> home.with(Direction.Axis.Y, cruise);
+            case -1 -> pickup.with(Direction.Axis.Y, cruise);
             case 0 -> pickup;
-            case 1 -> pickup.with(net.minecraft.core.Direction.Axis.Y, cruise);
-            case 2 -> landing.with(net.minecraft.core.Direction.Axis.Y, cruise);
+            case 1 -> pickup.with(Direction.Axis.Y, cruise);
+            case 2 -> landing.with(Direction.Axis.Y, cruise);
             case 3 -> landing;
-            case 4 -> landing.with(net.minecraft.core.Direction.Axis.Y, cruise);
-            case 5 -> home.with(net.minecraft.core.Direction.Axis.Y, cruise);
+            case 4 -> landing.with(Direction.Axis.Y, cruise);
+            case 5 -> home.with(Direction.Axis.Y, cruise);
             default -> home;
         };
         var delta = target.subtract(crow.position());

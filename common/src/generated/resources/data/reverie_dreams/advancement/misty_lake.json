@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:gensokyo",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:misty_lake"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.misty_lake"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:ice"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.misty_lake"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

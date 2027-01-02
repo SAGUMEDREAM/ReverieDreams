@@ -8,8 +8,13 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.*;
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.DROP;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.RED_FLAME;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.RICE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.curve;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.pause;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.speed;
 import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th17.Th17Spells.variants;
 
 /** Kutaka, st03bs.ecl BossCard1–3. Extra has its own patterns. */

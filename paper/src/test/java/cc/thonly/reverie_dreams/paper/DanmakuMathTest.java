@@ -2,7 +2,8 @@ package cc.thonly.reverie_dreams.paper;
 
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuMath;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class DanmakuMathTest {
     @Test

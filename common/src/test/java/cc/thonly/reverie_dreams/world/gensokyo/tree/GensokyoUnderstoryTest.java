@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.world.gensokyo.tree;
 
-import cc.thonly.reverie_dreams.world.gensokyo.understory.*;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryBootstrap;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryConfiguration;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryFeature;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,7 +19,10 @@ import com.google.gson.JsonArray;
 import java.util.List;
 import net.minecraft.tags.BlockTags;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoUnderstoryTest {
     private static final BlockPos ORIGIN = new BlockPos(0, 64, 0);

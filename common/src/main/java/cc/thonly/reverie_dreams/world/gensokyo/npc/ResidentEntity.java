@@ -1,7 +1,9 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
+import cc.thonly.reverie_dreams.server.dialog.NPCSpeech;
 import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
-import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.MineSurvey;
+import cc.thonly.reverie_dreams.world.moon.travel.LaunchResearch;
 import cc.thonly.reverie_dreams.data.skin.SkinType;
 import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
 import net.minecraft.core.BlockPos;
@@ -60,6 +62,7 @@ public final class ResidentEntity extends PathfinderMob {
     }
 
     private void updateCharacter(ResidentCharacter character) {
+        setNoGravity(ResidentWaterSites.matches(character.anchor()));
         entityData.set(CHARACTER, true);
         entityData.set(YSM_MODEL, character.ysmModel());
         entityData.set(SKIN, character.role().getSkinType());
@@ -130,6 +133,7 @@ public final class ResidentEntity extends PathfinderMob {
                 // An old entity chunk can load after its station has moved. Never load the new
                 // district from here. The station recreates the same UUID once it is active.
                 if (!ResidentCharacters.belongsTo(level, character)
+                        || !character.availability().active(level)
                         || (!ResidentStation.contains(home, blockPosition(), character.walkRadius())
                         && !ResidentCharacters.loaded(level, home, character.walkRadius() + 1))) {
                     discard();
@@ -152,6 +156,19 @@ public final class ResidentEntity extends PathfinderMob {
 
     private void moveWithin(ServerLevel level, BlockPos home, int radius) {
         var character = isCharacter() ? ResidentCharacters.get(roleId()) : null;
+        if (character != null && ResidentWaterSites.matches(character.anchor())) {
+            getNavigation().stop();
+            setNoGravity(true);
+            setDeltaMovement(Vec3.ZERO);
+            if (!ResidentCharacters.safe(level, character, home, this)) {
+                discard();
+            } else {
+                var position = ResidentCharacters.position(character, home);
+                if (distanceToSqr(position) > .0001) setPos(position);
+                fallDistance = 0;
+            }
+            return;
+        }
         var extent = character != null ? ResidentCharacters.extent(level, character) : new BlockPos(radius, 0, radius);
         if (!(character != null ? ResidentCharacters.contains(level, character, home, blockPosition()) : ResidentStation.contains(home, blockPosition(), radius)) || radius == 0
                 || (isCharacter() && !ResidentCharacters.safe(level, blockPosition()))) {
@@ -185,14 +202,19 @@ public final class ResidentEntity extends PathfinderMob {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (isCharacter()) {
             if (player instanceof ServerPlayer visitor) {
+                ResidentPrototype.get(visitor.level().getServer()).questBook().recordMeeting(visitor, roleId());
                 if (MuenzukaVisits.interact(visitor, this)) return InteractionResult.SUCCESS;
+                if (MineSurvey.appraise(visitor, stationId)) return InteractionResult.SUCCESS;
                 var role = ResidentCharacters.get(roleId());
-                if (role != null && !cc.thonly.reverie_dreams.world.moon.travel.LaunchResearch
+                if (role != null && !LaunchResearch
                         .interact(visitor, role.character().identifier(), role.anchor())) {
                     var lines = role.role().getCustomer().chats();
-                    BossMenu.openNpc(visitor, this, lines.isEmpty() ? null : () ->
-                            cc.thonly.reverie_dreams.server.dialog.NPCSpeech.sayTo(this, visitor,
-                                    lines.get(getRandom().nextInt(lines.size()))));
+                    boolean social = ResidentBonds.profile(this) != null;
+                    BossMenu.openNpc(visitor, this, !social && lines.isEmpty() ? null : () -> {
+                        if (social) ResidentPrototype.get(visitor.level().getServer()).bondDialog().open(visitor, this);
+                        else NPCSpeech.sayTo(this, visitor,
+                                lines.get(getRandom().nextInt(lines.size())));
+                    });
                 }
             }
             return InteractionResult.SUCCESS;

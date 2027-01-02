@@ -19,6 +19,7 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -132,7 +133,7 @@ final class CombatPlayerChecks implements Listener {
         check(aimsAt(service.projectileAim(player, 1), foe) && aimsAt(service.firearmAim(player, false), foe)
                 && aimsAt(combat.directAim(player), foe), "locked projectile, gun and direct aim");
         check(Math.abs(service.firearmAim(player, true).getDirection().getX()) < .001, "manual sniper unchanged");
-        var result = service.fire(player, org.bukkit.inventory.EquipmentSlot.HAND);
+        var result = service.fire(player, EquipmentSlot.HAND);
         check(result.status() == DanmakuService.FireStatus.FIRED && !result.bullets().isEmpty(), "fire real projectile");
         var shot = service.snapshots().stream().filter(it -> result.bullets().contains(it.id())).findFirst().orElseThrow();
         check(shot.velocity().getX() > 0 && shot.velocity().normalize().dot(combat.directAim(player).getDirection()) > .97,

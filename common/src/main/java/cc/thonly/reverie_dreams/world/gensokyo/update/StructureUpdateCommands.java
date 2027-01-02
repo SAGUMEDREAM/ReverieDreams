@@ -2,18 +2,19 @@ package cc.thonly.reverie_dreams.world.gensokyo.update;
 
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.util.command.FilteredSuggestions;
-import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoMapInstaller;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
-import net.minecraft.commands.*;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-import java.util.*;
+import java.util.List;
+import java.util.UUID;
 
 /**
  * Operator commands; wildcard expands registered structure landmarks, never the entire dimension.

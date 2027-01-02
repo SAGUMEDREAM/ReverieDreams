@@ -24,6 +24,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -342,7 +343,7 @@ public class NPCCookingGoal extends ScheduledWorkGoal {
         return pool;
     }
 
-    private void appendPool(List<ItemStack> pool, net.minecraft.world.Container container) {
+    private void appendPool(List<ItemStack> pool, Container container) {
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
             ItemStack stack = container.getItem(slot);
             if (!stack.isEmpty())
@@ -509,8 +510,11 @@ public class NPCCookingGoal extends ScheduledWorkGoal {
             npc.getInventory().setItem(cargoSlot, source.getCount() > 1 ? source.copyWithCount(source.getCount() - 1) : ItemStack.EMPTY);
             kitchenSlot++;
         }
-        live.consume(recipe.getIngredients());
-        live.setOutput(recipe.getOutput(), recipe.getCostTime() * 20.0 + 20 * 0.25 * KITCHEN_SLOTS);
+        if (live.startCooking(recipe, false).isEmpty()) {
+            live.setChanged();
+            finish("kitchen_busy", 20);
+            return;
+        }
         npc.swing(InteractionHand.MAIN_HAND);
         work().action();
         expectedOutputAt = level.getGameTime() + (long) Math.ceil(live.getTickLeft());

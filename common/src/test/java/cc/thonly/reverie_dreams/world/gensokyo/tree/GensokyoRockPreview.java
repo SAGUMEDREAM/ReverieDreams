@@ -1,7 +1,12 @@
 package cc.thonly.reverie_dreams.world.gensokyo.tree;
 
-import cc.thonly.reverie_dreams.world.gensokyo.rock.*;
-import com.google.gson.*;
+import cc.thonly.reverie_dreams.world.gensokyo.rock.GensokyoRockBootstrap;
+import cc.thonly.reverie_dreams.world.gensokyo.rock.GensokyoRockConfiguration;
+import cc.thonly.reverie_dreams.world.gensokyo.rock.GensokyoRockFeature;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;

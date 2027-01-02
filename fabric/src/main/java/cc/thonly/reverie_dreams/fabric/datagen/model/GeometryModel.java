@@ -4,9 +4,11 @@ import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.client.resources.model.cuboid.CuboidModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 
+import java.io.StringReader;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +31,7 @@ public record GeometryModel(Optional<Identifier> parent, Map<String, Identifier>
 
     public JsonElement toJson() {
         JsonElement model = CODEC.encodeStart(JsonOps.INSTANCE, this).getOrThrow();
-        net.minecraft.client.resources.model.cuboid.CuboidModel.fromStream(new java.io.StringReader(model.toString()));
+        CuboidModel.fromStream(new StringReader(model.toString()));
         return model;
     }
 

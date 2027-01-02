@@ -14,6 +14,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonObject;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.potion.PotionEffectType;
 import java.io.IOException;
@@ -23,6 +24,7 @@ import cc.thonly.reverie_dreams.paper.danmaku.DanmakuMath;
 import cc.thonly.reverie_dreams.paper.danmaku.DanmakuRules;
 import cc.thonly.reverie_dreams.paper.danmakucrafting.DanmakuCraftingRules;
 import cc.thonly.reverie_dreams.paper.danmakucrafting.DanmakuCraftingModule;
+import net.minecraft.core.component.DataComponents;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.api.CraftEngineFurniture;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
@@ -44,7 +46,6 @@ import cc.thonly.reverie_dreams.paper.npc.NPCMode;
 import org.bukkit.inventory.CookingRecipe;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.RecipeChoice;
-import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.StonecuttingRecipe;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -701,8 +702,8 @@ public final class SmokeProbe extends JavaPlugin {
             var color = stack.getData(DataComponentTypes.DYED_COLOR);
             require(matches(stack, id, 1) && stack.getMaxStackSize() == 64 && color != null
                     && color.color().asRGB() == items.get(id).getInt("data.components.minecraft:dyed_color")
-                    && !org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(stack)
-                            .has(net.minecraft.core.component.DataComponents.ENTITY_DATA), "NPC egg identity and colour: " + id);
+                    && !CraftItemStack.asNMSCopy(stack)
+                            .has(DataComponents.ENTITY_DATA), "NPC egg identity and colour: " + id);
         }
         require(service.roles().stream().filter(candidate -> candidate.outfits().size() > 1).count() == 36
                         && service.roles().stream().mapToInt(candidate -> candidate.outfits().size()).sum() == 280,
@@ -1058,7 +1059,7 @@ public final class SmokeProbe extends JavaPlugin {
                 var npc = ReverieDreamsPlugin.getMod().getNPC().interaction();
                 var restored = ItemStack.deserializeBytes(actual.serializeAsBytes());
                 require(matches(actual, "reverie_dreams:role_card", 1)
-                        && actual.getData(io.papermc.paper.datacomponent.DataComponentTypes.DYED_COLOR).color().asRGB()
+                        && actual.getData(DataComponentTypes.DYED_COLOR).color().asRGB()
                             == components.get("minecraft:dyed_color").getAsInt()
                         && !npc.choices(restored).isEmpty() && npc.choices(restored).stream().allMatch(
                                 key -> ReverieDreamsPlugin.getMod().getNPC().service().roles().stream().anyMatch(role -> role.id().equals(key)))

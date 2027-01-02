@@ -17,11 +17,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LecternBlock;
 
 import java.util.Locale;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.*;
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.GenbuIndustry.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.GUILD;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.RESEARCH;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.installed;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.matches;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.powered;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.GenbuIndustry.Occasion;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.GenbuIndustry.get;
 
 public final class GenbuStation {
     private GenbuStation() {}
@@ -40,7 +46,7 @@ public final class GenbuStation {
         if (!guild && !RESEARCH.equals(pos)) return InteractionResult.PASS;
         if (!matches(user.level(), pos, Blocks.LECTERN)
                 || !matches(user.level(), pos.below(), guild ? Blocks.SPRUCE_PLANKS : Blocks.WAXED_CHISELED_COPPER)
-                || user.level().getBlockState(pos).getValue(net.minecraft.world.level.block.LecternBlock.HAS_BOOK)) return InteractionResult.PASS;
+                || user.level().getBlockState(pos).getValue(LecternBlock.HAS_BOOK)) return InteractionResult.PASS;
         if (!(user instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
         var level = p.level();
         if (!pos.closerToCenterThan(p.position(), 6) || !level.mayInteract(p, pos)

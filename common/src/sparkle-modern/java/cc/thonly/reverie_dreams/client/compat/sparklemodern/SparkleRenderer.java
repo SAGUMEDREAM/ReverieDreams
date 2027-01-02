@@ -1,6 +1,6 @@
 package cc.thonly.reverie_dreams.client.compat.sparklemodern;
 
-import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity;
 
 import com.micaftic.morpher.client.renderer.SpmReplacedEntityRenderer;
 
@@ -45,7 +45,7 @@ public class SparkleRenderer extends SpmReplacedEntityRenderer<LivingEntity, NPC
 
     @Override
     public boolean shouldShowName(LivingEntity entity, double distanceToCameraSq) {
-        return !(entity instanceof cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity) && entity.hasCustomName() && entity == Minecraft.getInstance().crosshairPickEntity;
+        return !(entity instanceof ResidentEntity) && entity.hasCustomName() && entity == Minecraft.getInstance().crosshairPickEntity;
     }
 
     @Override

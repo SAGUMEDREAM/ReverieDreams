@@ -1,10 +1,11 @@
 package cc.thonly.reverie_dreams.event;
 
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
+import cc.thonly.reverie_dreams.advancement.JourneyGoal;
 import cc.thonly.reverie_dreams.effect.NightClarityEffect;
 
 import cc.thonly.reverie_dreams.data.BeverageProperty;
 import cc.thonly.reverie_dreams.data.FoodProperty;
-import cc.thonly.reverie_dreams.entity.misc.BaseDanmakuEntity;
 import cc.thonly.reverie_dreams.entity.npc.NPCSimpleEntity;
 import cc.thonly.reverie_dreams.item.prop.MusicalInstrumentItem;
 import cc.thonly.reverie_dreams.item.prop.TenguCameraItem;
@@ -15,6 +16,7 @@ import cc.thonly.reverie_dreams.registry.content.BeverageProperties;
 import cc.thonly.reverie_dreams.registry.content.FoodProperties;
 import cc.thonly.reverie_dreams.registry.content.RDEnchantments;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
+import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.tag.RDDamageTypeTags;
@@ -27,9 +29,12 @@ import cc.thonly.reverie_dreams.util.entity.EntityHelper;
 import cc.thonly.reverie_dreams.util.item.ItemUtils;
 import cc.thonly.reverie_dreams.util.sound.SoundEventPlayUtils;
 import dev.architectury.event.EventResult;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -42,11 +47,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -58,7 +60,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -201,19 +202,7 @@ public class CommonEventHandlers {
             return InteractionResult.PASS;
         }
         if (!world.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-            int fov = stack.getOrDefault(RDDataComponentTypes.FOV.value(), 75);
-            int newFov = fov - 1;
-            if (newFov < 30)
-                newFov = 30;
-            if (newFov > 110)
-                newFov = 110;
-
-            stack.set(RDDataComponentTypes.FOV.value(), newFov);
-
-            serverPlayer.sendSystemMessage(
-                    Component.literal("§aFOV: " + newFov),
-                    true
-            );
+            TenguCameraItem.adjustFov(serverPlayer, stack, -1);
             return InteractionResult.SUCCESS_SERVER;
         }
         return InteractionResult.SUCCESS;
@@ -264,10 +253,6 @@ public class CommonEventHandlers {
 //        return entity.hasEffect(RDStatusEffects.ELIXIR_OF_LIFE) ? EventResult.interruptFalse() : EventResult.pass();
 //    }
 
-    private static final int YUKA_GUARD_DEFLECT_LIMIT = 8;
-    private static final double YUKA_GUARD_RADIUS = 3.0;
-    private static final double YUKA_GUARD_FRONT_DOT = 0.15;
-
     public static EventResult onUseYukaFlowerUmbrella(Player player) {
         if (!(player.level() instanceof ServerLevel level) || !player.isUsingItem()) {
             return EventResult.pass();
@@ -285,56 +270,8 @@ public class CommonEventHandlers {
         }
         player.addEffect(new MobEffectInstance(MobEffects.SPEED, 1, 2, false, false, true));
         player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 1, 1));
-        deflectYukaProjectiles(level, player);
+        YukaFlowerUmbrella.guard(level, player, using);
         return EventResult.pass();
-    }
-
-    /**
-     * Flower Parasol guard: destroy nearby danmaku and reflect conventional
-     * projectiles that are approaching the player from the front.
-     */
-    private static void deflectYukaProjectiles(ServerLevel level, Player player) {
-        Vec3 eye = player.getEyePosition();
-        Vec3 look = player.getLookAngle();
-        int deflected = 0;
-        for (Projectile projectile : level.getEntitiesOfClass(Projectile.class,
-                player.getBoundingBox().inflate(YUKA_GUARD_RADIUS),
-                projectile -> projectile.isAlive() && projectile.getOwner() != player)) {
-            if (deflected >= YUKA_GUARD_DEFLECT_LIMIT) {
-                break;
-            }
-
-            Vec3 toPlayer = eye.subtract(projectile.position());
-            if (toPlayer.lengthSqr() < 1.0E-4) {
-                continue;
-            }
-            Vec3 motion = projectile.getDeltaMovement();
-            if (motion.lengthSqr() < 1.0E-4 || motion.dot(toPlayer) <= 0.0) {
-                continue;
-            }
-
-            Vec3 toProjectile = projectile.position().subtract(eye);
-            if (toProjectile.lengthSqr() < 1.0E-4
-                    || look.dot(toProjectile.normalize()) < YUKA_GUARD_FRONT_DOT) {
-                continue;
-            }
-            if (!player.hasLineOfSight(projectile)) {
-                continue;
-            }
-
-            double x = projectile.getX();
-            double y = projectile.getY();
-            double z = projectile.getZ();
-            if (projectile instanceof BaseDanmakuEntity) {
-                projectile.discard();
-            } else {
-                projectile.deflect(ProjectileDeflection.REVERSE, player, EntityReference.of(player), false);
-            }
-            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, x, y, z, 4, 0.2, 0.2, 0.2, 0.01);
-            level.playSound(null, BlockPos.containing(x, y, z), SoundEvents.SHIELD_BLOCK.value(),
-                    SoundSource.PLAYERS, 0.5f, 1.3f);
-            deflected++;
-        }
     }
 
     public static EventResult onLivingEntityDeathByDanmaku(LivingEntity entity, DamageSource damageSource) {
@@ -348,6 +285,8 @@ public class CommonEventHandlers {
     // 食用物品回调
     public static EventResult onFinishUseItem(ItemStack itemStack, Level level, LivingEntity entity, CallbackInfoReturnable<ItemStack> cir) {
         onFinishAnyGoldenApple(itemStack, level, entity, cir);
+        if (entity instanceof ServerPlayer player && itemStack.is(RDCuisineItems.DARK_CUISINE.asItem()))
+            JourneyGoal.EAT_DARK.grant(player);
         onFinishFoodItem(itemStack, level, entity, cir);
         onFinishBeverageItem(itemStack, level, entity, cir);
         return EventResult.pass();
@@ -405,6 +344,7 @@ public class CommonEventHandlers {
 
         if (livingEntity instanceof ServerPlayer serverPlayer && !drinkProperties.contains(BeverageProperties.ALCOHOL_FREE)) {
             SimpleTriggerFactory.create(SimpleTriggerKeys.HAVING_DRINK).trigger(serverPlayer);
+            JourneyEvents.drank(serverPlayer, itemStack);
         }
     }
 

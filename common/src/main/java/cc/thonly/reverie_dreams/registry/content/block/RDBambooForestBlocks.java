@@ -1,8 +1,12 @@
 package cc.thonly.reverie_dreams.registry.content.block;
 
-import cc.thonly.reverie_dreams.block.nature.*;
+import cc.thonly.reverie_dreams.block.nature.BambooDebrisBlock;
+import cc.thonly.reverie_dreams.block.nature.BambooLeafBushBlock;
+import cc.thonly.reverie_dreams.block.nature.BambooLeafClusterBlock;
 import cc.thonly.reverie_dreams.registry.delegate.BlockDelegate;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeafLitterBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import java.util.List;

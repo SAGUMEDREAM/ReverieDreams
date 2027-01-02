@@ -2,11 +2,14 @@ package cc.thonly.reverie_dreams.entity;
 
 import net.minecraft.core.BlockPos;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife;
 import cc.thonly.reverie_dreams.util.item.ItemUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -51,9 +54,9 @@ public final class OldCapitalResident extends Oni {
     }
 
     @Override
-    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (!super.hurtServer(level, source, amount)) return false;
-        if (amount > 0) cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife.hurt(this, source);
+        if (amount > 0) SettlementLife.hurt(this, source);
         return true;
     }
 

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "reverie_dreams:cloudstone",
+  "result": {
+    "id": "reverie_dreams:cloudstone_bricks"
+  }
+}

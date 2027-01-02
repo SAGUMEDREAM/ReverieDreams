@@ -6,7 +6,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Volley;
 
 /** Locked launchers for one ranged step. The same points drive the warning and the shots. */
 final class BossVolley {

@@ -1,13 +1,17 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
+import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.block.bundle.CropBlockBundle;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.level.ItemLike;
@@ -26,6 +30,10 @@ public final class IngredientRecipes extends AbstractRecipeDefinitions {
     }
 
     public void buildIngredient() {
+        shapeless(RecipeCategory.FOOD, RDIngredientItems.PEACH)
+                .requires(RDItems.CELESTIAL_PEACH)
+                .unlockedBy("has_celestial_peach", has(RDItems.CELESTIAL_PEACH))
+                .save(output, ResourceKey.create(Registries.RECIPE, ReverieDreams.id("peach_from_celestial_peach")));
         shaped(RecipeCategory.FOOD, RDIngredientItems.CHEESE, 2)
                 .pattern("##")
                 .pattern("##")

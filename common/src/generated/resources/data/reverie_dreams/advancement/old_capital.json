@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:underground",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:old_capital"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.old_capital"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:lantern"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.old_capital"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

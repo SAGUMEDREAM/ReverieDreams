@@ -8,7 +8,14 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.BitSet;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NaturalSpawnRegionsTest {
     @Test
@@ -135,7 +142,7 @@ class NaturalSpawnRegionsTest {
     }
 
     @Test void interiorMaskSurvivesCodecAndHeightTranslationWithoutProtectingAdjacentCells() {
-        var bits = new java.util.BitSet();
+        var bits = new BitSet();
         bits.set(2 * 12 + 4 + 3);
         var volume = new SpawnVolume(-5, 10, 4, 3, bits);
         bits.clear();
@@ -150,10 +157,10 @@ class NaturalSpawnRegionsTest {
         assertTrue(SpawnVolume.CODEC.parse(JsonOps.INSTANCE, encoded).error().isPresent());
     }
 
-    @Test void generatedHomesIncludeAtticButDoNotChangeTheMansion() throws java.io.IOException {
+    @Test void generatedHomesIncludeAtticButDoNotChangeTheMansion() throws IOException {
         try (var input = getClass().getResourceAsStream("/data/reverie_dreams/regions.json")) {
             assertNotNull(input);
-            var defaults = JsonParser.parseString(new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+            var defaults = JsonParser.parseString(new String(input.readAllBytes(), StandardCharsets.UTF_8));
             var regions = NaturalSpawnRegions.parse(defaults.getAsJsonObject());
             var home = regions.stream().filter(r -> r.id().equals("aki_sisters_residence")).findFirst().orElseThrow();
             var level = Identifier.parse("reverie_dreams:gensokyo");

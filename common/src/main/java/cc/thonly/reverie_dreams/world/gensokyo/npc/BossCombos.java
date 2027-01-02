@@ -5,9 +5,36 @@ import net.minecraft.core.particles.SimpleParticleType;
 
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Blow.*;
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.*;
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Blow.DASH;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Blow.DIVE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Blow.LIFT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Blow.PALM;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Blow.SLASH;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Blow.STOMP;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Blow.THRUST;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.CHORD;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.COLUMN;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.CROSS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.ECHO;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.GATE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.MINE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.ORBIT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.PETALS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.RAIN;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.REVERSE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.RING;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.SCISSORS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.SPIRAL;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.STASIS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.STREAM;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.TRACE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.WAVE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation.WINGS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Blow;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Step;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Strike;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Volley;
 
 /** Non-spell sequences. The two kinds of step share timing but never share a hit check. */
 final class BossCombos {

@@ -28,6 +28,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.logging.Level;
 
 /** Optional, disposable loopback client. Menu events originate on the server against a real open view. */
 final class PlayerSmokeChecks implements Listener {
@@ -314,7 +315,7 @@ final class PlayerSmokeChecks implements Listener {
         result.set("checks", checks);
         if (error != null) {
             result.set("failure", error.toString());
-            plugin.getLogger().log(java.util.logging.Level.SEVERE, "Player probe failed", error);
+            plugin.getLogger().log(Level.SEVERE, "Player probe failed", error);
         }
         var target = Path.of("probe-player-" + (restart ? "restart" : "initial") + ".yml");
         var pending = target.resolveSibling(target.getFileName() + ".tmp");
@@ -322,7 +323,7 @@ final class PlayerSmokeChecks implements Listener {
             result.save(pending.toFile());
             Files.move(pending, target, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException write) {
-            plugin.getLogger().log(java.util.logging.Level.SEVERE, "Unable to write player marker", write);
+            plugin.getLogger().log(Level.SEVERE, "Unable to write player marker", write);
         }
     }
 }

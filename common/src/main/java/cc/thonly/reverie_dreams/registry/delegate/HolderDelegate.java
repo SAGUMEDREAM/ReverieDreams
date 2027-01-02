@@ -4,12 +4,9 @@ import dev.architectury.impl.RegistrySupplierImpl;
 import dev.architectury.registry.registries.Registrar;
 import dev.architectury.registry.registries.RegistrarManager;
 import dev.architectury.registry.registries.RegistrySupplier;
-import lombok.experimental.Delegate;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.Item;
-import org.jetbrains.annotations.Nullable;
 
 @SuppressWarnings({"UnstableApiUsage", "PatternVariableHidesField", "rawtypes", "unchecked"})
 public class HolderDelegate<T> implements Holder<T>, RegistrySupplierImpl<T> {

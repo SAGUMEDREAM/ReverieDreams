@@ -1,8 +1,11 @@
 package cc.thonly.reverie_dreams.mixin.server;
 
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoBoundary;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaProtection;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,8 +20,8 @@ public abstract class ServerLevelSpawnBoundaryMixin {
     private void reverie_dreams$refuseMobOutsideMap(Entity entity, CallbackInfoReturnable<Boolean> cir) {
         ServerLevel level = (ServerLevel) (Object) this;
         if (GensokyoBoundary.refuseMobSpawn(level, entity)
-                || cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaProtection.isField(level)
-                && (entity instanceof net.minecraft.world.Container || entity instanceof net.minecraft.world.entity.Mob)) {
+                || ArenaProtection.isField(level)
+                && (entity instanceof Container || entity instanceof Mob)) {
             cir.setReturnValue(false);
         }
     }

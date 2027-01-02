@@ -20,6 +20,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -86,7 +87,7 @@ public final class RideableVehicleGameTest {
                 @Override public boolean isClientAuthoritative() { return false; }
             };
             var floor = test.absolutePos(new BlockPos(1, 1, 1));
-            level.setBlockAndUpdate(floor, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
             var start = Vec3.atBottomCenterOf(floor.above());
             chair.setPos(start);
             test.assertTrue(rider.startRiding(chair), "chair pilot");

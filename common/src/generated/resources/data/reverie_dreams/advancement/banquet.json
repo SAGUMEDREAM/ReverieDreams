@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:menu",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:banquet"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.banquet"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:cooked_beef"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.banquet"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

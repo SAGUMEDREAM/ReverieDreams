@@ -12,8 +12,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Blow;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Formation;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Step;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Strike;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Volley;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BossComboTest {
     @BeforeAll static void bootstrap() {

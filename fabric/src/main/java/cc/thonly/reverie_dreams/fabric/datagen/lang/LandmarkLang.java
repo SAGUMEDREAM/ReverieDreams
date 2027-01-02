@@ -47,8 +47,8 @@ public interface LandmarkLang {
         builder.add("landmark.reverie_dreams.nine_heaven_waterfall", "九天瀑布");
         builder.add("landmark.reverie_dreams.nine_heaven_waterfall.note", "从妖怪之山倾泻而下的两级壮阔瀑布。");
 
-        builder.add("landmark.reverie_dreams.tenjo_roof", "天棚");
-        builder.add("landmark.reverie_dreams.tenjo_roof.note", "妖怪之山高处的山顶岩台，毗邻秘天崖。");
+        builder.add("landmark.reverie_dreams.tenjo_roof", "伪天棚");
+        builder.add("landmark.reverie_dreams.tenjo_roof.note", "秘天崖上的开阔草甸。北边旧屋檐下挂出龙形烟管时，可空手右键红色骰桌。");
 
         builder.add("landmark.reverie_dreams.rainbow_dragon_cave", "虹龙洞");
         builder.add("landmark.reverie_dreams.rainbow_dragon_cave.note", "妖怪之山深处回荡着龙脉灵气的矿洞。");

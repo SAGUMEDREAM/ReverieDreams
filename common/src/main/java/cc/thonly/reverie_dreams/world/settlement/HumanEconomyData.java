@@ -15,6 +15,7 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 /** One authoritative save contains both sides of each transfer, inventory and the village treasury. */
@@ -182,7 +183,7 @@ public final class HumanEconomyData extends SavedData {
 
     /** Authored farm families choose a crop job once; re-enrolment never changes an existing estate. */
     public Account enroll(UUID id, BlockPos home, long now, Profession job) {
-        java.util.Objects.requireNonNull(job);
+        Objects.requireNonNull(job);
         var existing = this.accounts.get(id);
         if (existing != null) return existing;
         int grant = (int) Math.min(24, this.treasury);

@@ -233,7 +233,7 @@ final class Stage03 {
      */
     private static DanmakuPattern rainbowWindChime(int midCount) {
         int[] counts = {2, midCount, midCount + 1, 2, midCount + 1, midCount, 2};
-        List<DanmakuEmitter> emitters = new java.util.ArrayList<>();
+        List<DanmakuEmitter> emitters = new ArrayList<>();
         for (int i = 0; i < counts.length; i++) {
             emitters.add(stream(EmitShape.ring(counts[i], 0f, true),
                     bulletRandomColor(BALL, 2.6f, 40), 0, 150, 5,

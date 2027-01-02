@@ -11,13 +11,16 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EquipmentSlot;
 
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /** Read-only predicates shared by live conditions and event snapshots. */
 public record ResidentQuestCheck(Probe probe, Optional<Identifier> target, Optional<Identifier> dimension,
@@ -63,15 +66,15 @@ public record ResidentQuestCheck(Probe probe, Optional<Identifier> target, Optio
         public static Snapshot capture(ServerPlayer player) {
             return capture(player.level(), player.blockPosition());
         }
-        public static Snapshot capture(net.minecraft.server.level.ServerLevel level, BlockPos position) {
+        public static Snapshot capture(ServerLevel level, BlockPos position) {
             long time = level.getDefaultClockTime();
             return new Snapshot(level.dimension().identifier(), level.getBiome(position).unwrapKey().orElseThrow().identifier(),
                     position, Math.floorMod(time, 24000), (int) Math.floorMod(Math.floorDiv(time, 24000), 8),
                     level.dimensionType().hasSkyLight() && level.dimensionType().defaultClock().isPresent(), level.isRaining(), level.isThundering(), Map.of(), Map.of());
         }
         public Snapshot with(Map<Identifier, String> attributes, Map<Identifier, Double> metrics) {
-            var addedAttributes = new java.util.HashMap<>(this.attributes); addedAttributes.putAll(attributes);
-            var addedMetrics = new java.util.HashMap<>(this.metrics); addedMetrics.putAll(metrics);
+            var addedAttributes = new HashMap<>(this.attributes); addedAttributes.putAll(attributes);
+            var addedMetrics = new HashMap<>(this.metrics); addedMetrics.putAll(metrics);
             return new Snapshot(dimension, biome, position, time, moon, sky, rain, thunder, addedAttributes, addedMetrics);
         }
     }
@@ -93,10 +96,10 @@ public record ResidentQuestCheck(Probe probe, Optional<Identifier> target, Optio
         };
         if (check.target.isPresent()) {
             var id = check.target.get();
-            if (java.util.Set.of(Probe.HAS_ITEM, Probe.HELD, Probe.EQUIPPED).contains(check.probe) && !BuiltInRegistries.ITEM.containsKey(id))
+            if (Set.of(Probe.HAS_ITEM, Probe.HELD, Probe.EQUIPPED).contains(check.probe) && !BuiltInRegistries.ITEM.containsKey(id))
                 return DataResult.error(() -> "unknown predicate item " + id);
             if (check.probe == Probe.EFFECT && !BuiltInRegistries.MOB_EFFECT.containsKey(id)) return DataResult.error(() -> "unknown effect " + id);
-            if (check.probe == Probe.REPUTATION && (!id.getNamespace().equals("reverie_dreams") || !java.util.Set.of("human", "fairy", "yokai", "deity", "oni", "immortal", "celestial", "lunarian", "house_of_eternity").contains(id.getPath())))
+            if (check.probe == Probe.REPUTATION && (!id.getNamespace().equals("reverie_dreams") || !Set.of("human", "fairy", "yokai", "deity", "oni", "immortal", "celestial", "lunarian", "house_of_eternity").contains(id.getPath())))
                 return DataResult.error(() -> "unknown reputation " + id);
         }
         if (needsTarget && check.target.isEmpty()) return DataResult.error(() -> "predicate needs target: " + check.probe);

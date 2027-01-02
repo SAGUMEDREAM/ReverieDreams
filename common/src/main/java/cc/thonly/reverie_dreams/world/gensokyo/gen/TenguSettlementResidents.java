@@ -12,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -82,7 +83,7 @@ final class TenguSettlementResidents {
             if (!level.noCollision(entity) || !level.getEntities(entity, entity.getBoundingBox()).isEmpty()) continue;
             entity.finalizeSpawn(level, level.getCurrentDifficultyAt(slot.home()), EntitySpawnReason.STRUCTURE, null);
             if (candidate.crow() && candidate.role() != Role.REPORTER)
-                entity.getInventory().setMainHand(net.minecraft.world.item.ItemStack.EMPTY);
+                entity.getInventory().setMainHand(ItemStack.EMPTY);
             entity.setPersistenceRequired();
             // Commit the reservation only after insertion succeeds. A failed insert cannot consume a slot.
             if (!level.addFreshEntity(entity)) continue;

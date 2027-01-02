@@ -9,8 +9,15 @@ import org.junit.jupiter.api.Test;
 import java.util.EnumSet;
 import java.util.Set;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.FLANK;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.LANCE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.LASER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.TRAP;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BossKitTest {
     @BeforeAll static void bootstrap() {

@@ -1,6 +1,10 @@
 package cc.thonly.reverie_dreams.openai;
 
-import cc.thonly.reverie_dreams.ai.*;
+import cc.thonly.reverie_dreams.ai.AIHttpTransport;
+import cc.thonly.reverie_dreams.ai.AIMessage;
+import cc.thonly.reverie_dreams.ai.AIRequestContext;
+import cc.thonly.reverie_dreams.ai.AIUsageBudget;
+import cc.thonly.reverie_dreams.ai.ChatProvider;
 import cc.thonly.reverie_dreams.api.entity.type.ChatAIEntity;
 import cc.thonly.reverie_dreams.ai.provider.OpenAIProvider;
 import com.google.gson.JsonObject;
@@ -13,13 +17,23 @@ import org.junit.jupiter.api.Timeout;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.concurrent.*;
-import java.util.concurrent.atomic.*;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import cc.thonly.reverie_dreams.ai.provider.ClaudeProvider;
 import cc.thonly.reverie_dreams.ai.provider.GeminiProvider;
 import java.util.UUID;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Uses an actual HTTP conversation against a loopback fixture; no external provider/config/credentials. */
 @Timeout(15)

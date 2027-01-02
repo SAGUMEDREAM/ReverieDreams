@@ -5,7 +5,6 @@ import cc.thonly.reverie_dreams.block.base.AbstractCropBlock;
 import cc.thonly.reverie_dreams.entity.ai.work.FarmTransaction;
 import cc.thonly.reverie_dreams.entity.ai.work.ScheduledWorkGoal;
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
-import cc.thonly.reverie_dreams.inventory.NPCWorkInventory;
 import cc.thonly.reverie_dreams.registry.content.NPCWorkModes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

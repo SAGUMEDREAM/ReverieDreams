@@ -22,6 +22,16 @@ public interface PlayerComponentManager {
      */
     void markDirty(UUID playerId);
 
+    /** Existing managers can continue to synchronize through their dirty-player mechanism. */
+    default void requestSync(UUID playerId) {
+        markDirty(playerId);
+    }
+
+    /** Managers with per-player persistence should flush only the departing player. */
+    default void saveOnDisconnect(UUID playerId) {
+        saveAll();
+    }
+
     void loadAll();
 
     void saveAll();

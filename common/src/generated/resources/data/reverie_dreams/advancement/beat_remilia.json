@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:beat_sakuya",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:beat_remilia"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.beat_remilia"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:redstone"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.beat_remilia"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

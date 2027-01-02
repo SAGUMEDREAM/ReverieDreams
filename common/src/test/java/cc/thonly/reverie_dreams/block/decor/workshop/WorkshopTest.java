@@ -23,7 +23,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -45,9 +44,11 @@ import org.junit.jupiter.api.Test;
 import sun.misc.Unsafe;
 
 import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,7 +60,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Real block handlers and Minecraft voxel math; only world/player plumbing is replaced. */
 class WorkshopTest {
@@ -157,7 +162,7 @@ class WorkshopTest {
 
     @Test void everyVisibleFaceUsesOneOpaqueTexelPerUnit() throws Exception {
         var manifest = json("data/reverie_dreams/japanese_set2_shapes.json");
-        var textures = new java.util.HashMap<String, java.awt.image.BufferedImage>();
+        var textures = new HashMap<String, BufferedImage>();
         int faces = 0;
         for (String id : manifest.keySet()) {
             var model = json("assets/reverie_dreams/models/block/set2/" + id + ".json");

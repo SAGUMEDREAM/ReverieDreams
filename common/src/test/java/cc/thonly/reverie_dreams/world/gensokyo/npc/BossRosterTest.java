@@ -6,15 +6,23 @@ import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpells;
 import net.minecraft.SharedConstants;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BossRosterTest {
     @BeforeAll static void bootstrap() {
@@ -23,8 +31,8 @@ class BossRosterTest {
     }
 
     @Test void duelCardsHaveDistinctTrajectoriesAndCues() {
-        var trajectories = new HashSet<java.util.List<DuelPatterns.Shot>>();
-        var muzzles = new HashSet<java.util.List<net.minecraft.world.phys.Vec3>>();
+        var trajectories = new HashSet<List<DuelPatterns.Shot>>();
+        var muzzles = new HashSet<List<Vec3>>();
         var cues = new HashSet<Identifier>();
         for (var entry : BossRoster.entries().values()) {
             for (var spell : entry.deck().repertoire()) {
@@ -33,8 +41,8 @@ class BossRosterTest {
                 var card = DuelPatterns.require(spell.id());
                 assertTrue(cues.add(card.sound()), label);
                 assertEquals("duel/" + spell.id().getPath(), card.sound().getPath());
-                var sequence = new java.util.ArrayList<DuelPatterns.Shot>();
-                var shape = new java.util.ArrayList<net.minecraft.world.phys.Vec3>();
+                var sequence = new ArrayList<DuelPatterns.Shot>();
+                var shape = new ArrayList<Vec3>();
                 for (int beat = 0; beat < 24; beat++) {
                     assertTrue(card.interval(beat) >= 6, label);
                     int count = sequence.size();
@@ -49,7 +57,7 @@ class BossRosterTest {
                             assertTrue(segment.at() >= 0 && segment.at() < 70 && Float.isFinite(segment.value()), label);
                         }
                         sequence.add(shot);
-                        shape.add(new net.minecraft.world.phys.Vec3(shot.x(), shot.y(), shot.z()));
+                        shape.add(new Vec3(shot.x(), shot.y(), shot.z()));
                     }
                     assertTrue(sequence.size() > count, label);
                 }

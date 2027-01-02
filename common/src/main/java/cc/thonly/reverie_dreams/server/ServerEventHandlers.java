@@ -11,6 +11,8 @@ import cc.thonly.reverie_dreams.data.danmaku.spellcard.LegacySpellcardRuntime;
 import cc.thonly.reverie_dreams.data.danmaku.stg.runtime.DanmakuDirector;
 import cc.thonly.reverie_dreams.item.template.RoleCardItem;
 import cc.thonly.reverie_dreams.networking.ServerNetworkingHandlers;
+import cc.thonly.reverie_dreams.networking.payload.CustomRegistrySyncPacket;
+import cc.thonly.reverie_dreams.networking.payload.RecipeManagerSyncPacket;
 import cc.thonly.reverie_dreams.recipe.RecipeManager;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.content.PlayerComponentRegistry;
@@ -18,15 +20,14 @@ import cc.thonly.reverie_dreams.server.dialog.video.DialogPlayerManager;
 import cc.thonly.reverie_dreams.api.player.PlayerComponentKey;
 import cc.thonly.reverie_dreams.util.PlatformContext;
 import cc.thonly.reverie_dreams.util.nbs.NotaUtils;
-import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoMapInstaller;
+import dev.architectury.networking.NetworkManager;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.Level;
@@ -44,11 +45,23 @@ public class ServerEventHandlers {
         for (PlayerComponentKey<?> key : PlayerComponentRegistry.components()) {
             componentManager.getOrCreatePlayerComponent(player, (Class) key.type());
         }
+        componentManager.requestSync(player.getUUID());
     }
 
     public static void onPlayerJoinBySync(ServerPlayer player) {
-        BuiltInRegistryProviders.startSyncRegistry(List.of(player));
-        RecipeManager.startSyncRecipe(List.of(player));
+        syncContent(List.of(player));
+    }
+
+    private static void syncContent(List<ServerPlayer> players) {
+        // Filter before building the snapshots. A vanilla connection on a Polymer
+        // server understands neither channel, even if it accepted the resource pack.
+        boolean polymer = PlatformContext.hasPolymer();
+        BuiltInRegistryProviders.startSyncRegistry(polymer ? players.stream()
+                .filter(player -> NetworkManager.canPlayerReceive(player, CustomRegistrySyncPacket.PACKET_ID))
+                .toList() : players);
+        RecipeManager.startSyncRecipe(polymer ? players.stream()
+                .filter(player -> NetworkManager.canPlayerReceive(player, RecipeManagerSyncPacket.PACKET_ID))
+                .toList() : players);
     }
 
     /**
@@ -105,8 +118,7 @@ public class ServerEventHandlers {
     }
 
     public static void onPlayerDisconnectionBySavingComponent(ServerPlayer player) {
-        PlayerComponentManager playerComponentManager = PlayerComponentManager.serverAccess();
-        playerComponentManager.saveAll();
+        PlayerComponentManager.serverAccess().saveOnDisconnect(player.getUUID());
         SessionManager.clear(player.getUUID());
         RoleCardItem.clearUsingDataFor(player);
     }
@@ -159,17 +171,11 @@ public class ServerEventHandlers {
         RemoteSignalManager.access().saveAll(server);
     }
 
-    public static void onServerReloading(MinecraftServer server, ReloadableServerResources resources) {
-        server.execute(() -> {
-        });
-    }
-
     public static void onServerReloaded(MinecraftServer server) {
         server.execute(() -> {
             PlayerComponentManager playerComponentManager = PlayerComponentManager.serverAccess();
             playerComponentManager.onLoad(server);
-            BuiltInRegistryProviders.startSyncRegistry(server.getPlayerList().getPlayers());
-            RecipeManager.startSyncRecipe(server.getPlayerList().getPlayers());
+            syncContent(server.getPlayerList().getPlayers());
         });
     }
 

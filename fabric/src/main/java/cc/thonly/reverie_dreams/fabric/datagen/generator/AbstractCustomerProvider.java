@@ -1,6 +1,10 @@
 package cc.thonly.reverie_dreams.fabric.datagen.generator;
 
-import cc.thonly.reverie_dreams.data.*;
+import cc.thonly.reverie_dreams.data.BeverageProperty;
+import cc.thonly.reverie_dreams.data.Customer;
+import cc.thonly.reverie_dreams.data.CustomerBudget;
+import cc.thonly.reverie_dreams.data.CustomerEvaluation;
+import cc.thonly.reverie_dreams.data.FoodProperty;
 import cc.thonly.reverie_dreams.data.npc.RoleType;
 import cc.thonly.reverie_dreams.fabric.util.DataProviderHelper;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;

@@ -294,7 +294,6 @@ public interface DialogLang {
         builder.add("moon_signal.target.institute", "研究所");
         builder.add("moon_signal.target.supply", "补给遗址");
         builder.add("moon_signal.target.anomaly", "异常隔离设施");
-        LunarFieldLang.add(builder, "zh_cn");
         builder.add("moon_signal.install", "装入本阶段零件");
         builder.add("moon_signal.refresh", "刷新扫描状态");
         builder.add("moon_signal.scan", "扫描附近信号");
@@ -315,7 +314,7 @@ public interface DialogLang {
         builder.add("item.action.click.cashbox.success", "§f你受到了神社的祝福，信仰值+%s");
         builder.add("item.action.click.cashbox.fails.coin", "§f缺少钱币物品");
         builder.add("item.action.click.cashbox.fails.used", "§c你今天已经被祝福过了哦");
-        builder.add("item.action.click.cashbox.fails.full", "§c你的信仰值已超过了%s哦");
+        builder.add("item.action.click.cashbox.fails.full", "§c信仰值已满（%s）");
         builder.add("item.action.click.upgraded_health.max_full", "§c你的最大生命值已超过了%s§c哦");
         builder.add(RecipeTypeCategoryManager.DANMAKU_TABLE_ICON.toLanguageKey(), "弹幕工作台");
         builder.add(RecipeTypeCategoryManager.DANMAKU_SHAPE_ICON.toLanguageKey(), "弹幕形状图纸");

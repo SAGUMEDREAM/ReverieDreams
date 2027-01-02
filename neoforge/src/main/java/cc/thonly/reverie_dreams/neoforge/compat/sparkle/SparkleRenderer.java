@@ -1,6 +1,6 @@
 package cc.thonly.reverie_dreams.neoforge.compat.sparkle;
 
-import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity;
 import com.micaftic.morpher.geckolib3.geo.GeoReplacedEntityRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -43,7 +43,7 @@ public class SparkleRenderer extends GeoReplacedEntityRenderer<LivingEntity, NPC
 
     @Override
     public boolean shouldShowName(LivingEntity entity, double distanceToCameraSq) {
-        return !(entity instanceof cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity) && entity.hasCustomName() && entity == Minecraft.getInstance().crosshairPickEntity;
+        return !(entity instanceof ResidentEntity) && entity.hasCustomName() && entity == Minecraft.getInstance().crosshairPickEntity;
     }
 
     @Override

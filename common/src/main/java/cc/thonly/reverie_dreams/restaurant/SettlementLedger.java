@@ -1,8 +1,7 @@
 package cc.thonly.reverie_dreams.restaurant;
 
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
 import cc.thonly.reverie_dreams.server.dialog.NPCSpeech;
-import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerFactory;
-import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerKeys;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -77,7 +76,7 @@ public final class SettlementLedger {
         if (experience > 0) {
             player.giveExperiencePoints(experience);
         }
-        SimpleTriggerFactory.create(SimpleTriggerKeys.WAITER).trigger(player);
+        for (var settlement : owned) JourneyEvents.order(player, speaker, settlement);
         SettlementRewards.playOutcome(player, outcome);
         NPCSpeech.sayTo(speaker, player, Component.translatable(
                 "gui.reverie_dreams.settlement.claimed", owned.size(), coins, experience));

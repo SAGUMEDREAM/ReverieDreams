@@ -101,5 +101,5 @@ Only the following command groups are supported. Legacy flat commands and rename
 - /touhou help all [page]: list every available executable usage.
 - /touhou help search "<query>" [page]: search command paths and argument names, including quoted phrases.
 - Click navigation to browse; click a command to suggest it without executing it. Console users can enter the same page commands.
-- Descriptions, navigation, tooltips and errors support Simplified Chinese, Traditional Chinese, English and Japanese.
-- Contributors: help follows the registered tree and permissions automatically. Add descriptions to CommandHelpLang; missing descriptions inherit their category text. Other translations are kept in Fabric datagen/lang inputs, then generated through root datagen.
+- Descriptions, navigation, tooltips and errors support Simplified Chinese, Traditional Chinese (Taiwan and Hong Kong), English and Japanese.
+- Help follows the registered command tree and permissions. Add descriptions to each base language’s `commands.json` and run the root `datagen` task. Missing descriptions inherit their category text. See [language inputs](fabric/src/main/java/cc/thonly/reverie_dreams/fabric/datagen/README.md#语言数据).

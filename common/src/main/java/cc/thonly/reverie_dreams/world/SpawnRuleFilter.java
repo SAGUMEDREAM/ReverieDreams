@@ -2,13 +2,13 @@ package cc.thonly.reverie_dreams.world;
 
 import cc.thonly.reverie_dreams.entity.aquatic.AquaticSpecies;
 import cc.thonly.reverie_dreams.registry.content.entity.RDAquaticEntities;
-import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.gamerules.GameRules;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -32,7 +32,7 @@ public final class SpawnRuleFilter {
         var entries = original.unwrap();
         for (int i = 0; i < entries.size(); i++) {
             if (disabled(entries.get(i).value().type(), aquatic, fairy)) {
-                var allowed = new java.util.ArrayList<>(entries);
+                var allowed = new ArrayList<>(entries);
                 allowed.removeIf(entry -> disabled(entry.value().type(), aquatic, fairy));
                 return WeightedList.of(allowed);
             }

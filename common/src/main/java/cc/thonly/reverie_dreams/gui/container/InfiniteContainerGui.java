@@ -2,7 +2,6 @@ package cc.thonly.reverie_dreams.gui.container;
 
 import cc.thonly.reverie_dreams.gui.GuiCommon;
 import cc.thonly.reverie_dreams.inventory.InfiniteInventory;
-import cc.thonly.reverie_dreams.util.DistributedTickTask;
 import cc.thonly.reverie_dreams.util.InfiniteInventoryBlockEntity;
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.elements.GuiElement;
@@ -27,9 +26,7 @@ public abstract class InfiniteContainerGui extends SimpleGui implements GuiCommo
     public static final int MAX_SLOT_SIZE = 9 * 4;
 
     private final InfiniteInventoryBlockEntity blockEntity;
-    private final BlockState state;
     private final BlockPos pos;
-    private final DistributedTickTask closeCheckTickTask;
 
     private final GuiElementBuilder[] slots = new GuiElementBuilder[MAX_SLOT_SIZE];
 
@@ -41,28 +38,16 @@ public abstract class InfiniteContainerGui extends SimpleGui implements GuiCommo
     ) {
         super(MenuType.GENERIC_9x4, player, false);
 
-        this.state = state;
         this.blockEntity = (InfiniteInventoryBlockEntity) world.getBlockEntity(pos);
         this.pos = pos;
-
-        this.closeCheckTickTask = DistributedTickTask.createTickTask(() -> {
-            if (this.blockEntity == null) {
-                return;
-            }
-
-            Level level = this.blockEntity.asBlockEntity().getLevel();
-
-            if (level == null) {
-                this.close();
-                return;
-            }
-
-            if (level.getBlockState(this.pos).getBlock() != this.getSupportBlock()) {
-                this.close();
-            }
-
-        }, 3);
         this.init();
+    }
+
+    private boolean isAvailable() {
+        if (blockEntity == null) return false;
+        var entity = blockEntity.asBlockEntity();
+        return !entity.isRemoved() && entity.getLevel() == player.level() && player.level().hasChunkAt(pos)
+                && player.level().getBlockEntity(pos) == entity && entity.getBlockState().is(getSupportBlock());
     }
 
     public abstract Block getSupportBlock();
@@ -88,11 +73,11 @@ public abstract class InfiniteContainerGui extends SimpleGui implements GuiCommo
     public ItemStack quickMove(int index) {
         AbstractContainerMenu menu = this.player.containerMenu;
 
-        if (menu == null || this.blockEntity == null) {
+        if (menu == null || !isAvailable()) {
             return ItemStack.EMPTY;
         }
 
-        if (index < 0 || index >= menu.slots.size()) {
+        if (index < MAX_SLOT_SIZE || index >= menu.slots.size()) {
             return ItemStack.EMPTY;
         }
 
@@ -125,8 +110,8 @@ public abstract class InfiniteContainerGui extends SimpleGui implements GuiCommo
     @Override
     public boolean onClick(int containerIndex, ClickType type, ContainerInput action, GuiElement element) {
         AbstractContainerMenu containerMenu = this.player.containerMenu;
-        if (containerMenu == null || this.blockEntity == null) {
-            return super.onClick(containerIndex, type, action, element);
+        if (containerMenu == null || !isAvailable()) {
+            return false;
         }
 
         if (containerIndex < 0 || containerIndex >= MAX_SLOT_SIZE) {
@@ -271,9 +256,9 @@ public abstract class InfiniteContainerGui extends SimpleGui implements GuiCommo
         ItemStack insert =
                 carried.copyWithCount(amount);
 
-        inventory.addItem(insert);
-
-        carried.shrink(amount);
+        int inserted = inventory.addItemAndGetInserted(insert);
+        if (inserted == 0) return;
+        carried.shrink(inserted);
 
         if (carried.isEmpty()) {
             containerMenu.setCarried(ItemStack.EMPTY);
@@ -332,7 +317,7 @@ public abstract class InfiniteContainerGui extends SimpleGui implements GuiCommo
     public void onTick() {
         super.onTick();
 
-        if (this.blockEntity == null) {
+        if (!isAvailable()) {
             this.close();
             return;
         }
@@ -359,7 +344,5 @@ public abstract class InfiniteContainerGui extends SimpleGui implements GuiCommo
             this.slots[i] = builder;
             this.setSlot(i, builder);
         }
-
-        this.closeCheckTickTask.tick();
     }
 }

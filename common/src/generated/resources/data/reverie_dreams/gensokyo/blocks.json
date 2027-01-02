@@ -4829,6 +4829,14 @@
       "id": "reverie_dreams:cloud_block"
     },
     {
+      "color": "#dcdcdc",
+      "id": "reverie_dreams:cloudstone"
+    },
+    {
+      "color": "#dcdcdc",
+      "id": "reverie_dreams:cloudstone_bricks"
+    },
+    {
       "color": "#006a00",
       "id": "reverie_dreams:clover_patch"
     },

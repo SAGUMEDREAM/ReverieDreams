@@ -22,10 +22,11 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 import java.util.Objects;
-import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 
 @Slf4j
@@ -55,11 +56,11 @@ public class SkinType implements SerializableProvider<SkinType>, RegistryEntryOw
     @Setter
     @Getter
     protected Identifier id;
-    @Setter
-    private Property property;
-    @Setter
+    private volatile Property property;
     @Getter
-    private SkinConfig config;
+    private volatile SkinConfig config;
+    private CompletableFuture<Boolean> pending;
+    private long generation;
     @Getter
     @Setter
     @ToString.Exclude
@@ -87,35 +88,69 @@ public class SkinType implements SerializableProvider<SkinType>, RegistryEntryOw
     }
 
     public Property getProperty() {
-        if (this.config == null) {
-            if (ReverieDreams.getServer() != null) {
-                log.warn("Unable to get skin properties until data pack is loaded");
-            }
+        if (config == null) {
             return PLACEHOLDER;
         }
         if (!PlatformContext.hasPolymer()) {
             return new Property("builtin", "builtin", "builtin");
         }
-        if (this.property == null) {
-            Optional<Property> skinFromNPCSkin = SkinFetcher.getSkinFromNPCSkin(this.config);
-            if (skinFromNPCSkin.isPresent()) {
-                log.debug("Fetching {} skin from networking", this.id);
-                this.setProperty(skinFromNPCSkin.get());
-            } else {
-                log.warn("Unable to resolve skin {}; using placeholder", this.id);
-                this.setProperty(PLACEHOLDER);
-            }
+        Property current = property;
+        if (current != null) {
+            return current;
         }
-        return this.property;
+        MinecraftServer server = ReverieDreams.getServer();
+        if (server != null && server.isSameThread()) {
+            cacheProperty(server);
+        }
+        return PLACEHOLDER;
+    }
+
+    /** Called on the server thread. Concurrent viewers share one request per binding. */
+    public synchronized CompletableFuture<Boolean> cacheProperty(MinecraftServer server) {
+        if (config == null) {
+            return CompletableFuture.completedFuture(false);
+        }
+        if (property != null && property != PLACEHOLDER) {
+            return CompletableFuture.completedFuture(true);
+        }
+        if (pending != null && !pending.isDone()) {
+            return pending;
+        }
+        long expected = generation;
+        pending = SkinFetcher.request(config).handleAsync((resolved, failure) -> {
+            synchronized (this) {
+                if (generation != expected || ReverieDreams.getServer() != server) {
+                    return false;
+                }
+                if (failure != null) {
+                    log.error("Cannot cache skin {}", id, failure);
+                    property = PLACEHOLDER;
+                } else {
+                    property = resolved.orElse(PLACEHOLDER);
+                }
+                return property != PLACEHOLDER;
+            }
+        }, server);
+        return pending;
+    }
+
+    public synchronized void setProperty(Property value) {
+        generation++;
+        pending = null;
+        property = value;
+    }
+
+    public synchronized void setConfig(SkinConfig config) {
+        this.config = config;
+        setProperty(null);
     }
 
     public void bindConfig(SkinConfig config) {
-        this.config = config;
+        setConfig(config);
     }
 
     public void unbind() {
-        this.config = null;
-        this.property = null;
+        setConfig(null);
     }
 
     public boolean is(SkinType skinType) {

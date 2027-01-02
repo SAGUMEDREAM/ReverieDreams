@@ -1,8 +1,27 @@
 import cc.thonly.reverie_dreams.client.compat.ysm.NPCActionClock;
-import dev.spm.core.api.*;
-import dev.spm.core.api.ModelDocument.*;
-import dev.spm.core.scene.*;
-import java.util.*;
+import dev.spm.core.api.BonePose;
+import dev.spm.core.api.CancellationToken;
+import dev.spm.core.api.Skeleton;
+import dev.spm.core.api.ModelDocument.JsonArray;
+import dev.spm.core.api.ModelDocument.JsonBoolean;
+import dev.spm.core.api.ModelDocument.JsonNumber;
+import dev.spm.core.api.ModelDocument.JsonObject;
+import dev.spm.core.api.ModelDocument.JsonString;
+import dev.spm.core.api.ModelDocument.JsonValue;
+import dev.spm.core.scene.CodedAnimationCollection;
+import dev.spm.core.scene.CodedControllerCommand;
+import dev.spm.core.scene.CodedControllerDefinition;
+import dev.spm.core.scene.CodedLoopMode;
+import dev.spm.core.scene.CodedPlayDecision;
+import dev.spm.core.scene.CodedPoseFrame;
+import dev.spm.core.scene.MolangBindings;
+import dev.spm.core.scene.MolangContext;
+import dev.spm.core.scene.PoseAnimationLibrary;
+import dev.spm.core.scene.SceneInputs;
+import dev.spm.core.scene.ScriptBudget;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public final class ClockRegression {
     static int checks;

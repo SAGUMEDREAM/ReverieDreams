@@ -5,7 +5,8 @@
     "S": "minecraft:stone"
   },
   "pattern": [
-    "SS"
+    "S ",
+    " S"
   ],
   "result": {
     "count": 4,

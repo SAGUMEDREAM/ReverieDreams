@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 
-import java.util.List;
+import java.util.Arrays;
 
 public class RDBuiltinStructureSets {
 
@@ -77,7 +77,7 @@ public class RDBuiltinStructureSets {
                         new RandomSpreadStructurePlacement(40, 10, RandomSpreadType.LINEAR, 319980603)));
 
         for (var group : LunarSpread.values()) {
-            var entries = java.util.Arrays.stream(LunarSite.values()).filter(site -> site.spread == group)
+            var entries = Arrays.stream(LunarSite.values()).filter(site -> site.spread == group)
                     .map(site -> StructureSet.entry(structureLookup.getOrThrow(site.key), 1)).toList();
             context.register(group.key, new StructureSet(entries, group.placement));
         }

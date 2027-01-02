@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:hello",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:oni_friend"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.oni_friend"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:glass_bottle"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.oni_friend"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -11,8 +11,20 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.*;
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.BLUE_FLAME;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.GLOW_ORB;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.HEART;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.KUNAI;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.LASER_FRAGMENT;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.MOON;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.OVAL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.RED_FLAME;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.STAR;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.curve;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.pause;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.speed;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.ticks;
 import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.extraCard;
 
 /** st07bs.ecl BossCard1–10 and the companion's last-card streams in st07bs2.ecl. */

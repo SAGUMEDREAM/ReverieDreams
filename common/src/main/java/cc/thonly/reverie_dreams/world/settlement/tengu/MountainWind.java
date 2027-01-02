@@ -6,16 +6,22 @@ import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import eu.pb4.trinkets.api.TrinketsApi;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.*;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.*;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public final class MountainWind {
     private MountainWind() {}
@@ -42,7 +48,7 @@ public final class MountainWind {
             return;
         }
         if (player.onGround() || !player.getLastClientInput().jump() || player.isShiftKeyDown()
-                || player.getItemBySlot(EquipmentSlot.CHEST).has(net.minecraft.core.component.DataComponents.GLIDER)) return;
+                || player.getItemBySlot(EquipmentSlot.CHEST).has(DataComponents.GLIDER)) return;
         var slot = TrinketsApi.getAttachment(player).findFirst(RDTenguItems.MANTLE.asItem(), true).orElse(null);
         if (slot == null || slot.get().getDamageValue() >= slot.get().getMaxDamage() - 1) return;
         Vec3 motion = player.getKnownMovement();

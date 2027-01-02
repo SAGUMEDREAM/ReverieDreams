@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
+import org.jetbrains.annotations.Nullable;
 
 @SuppressWarnings("UnusedReturnValue")
 public record RoleFollowerArchive(Component name, float maxHealth, CompoundTag nbt) {
@@ -30,9 +31,31 @@ public record RoleFollowerArchive(Component name, float maxHealth, CompoundTag n
             CompoundTag.CODEC.fieldOf("Nbt").forGetter(RoleFollowerArchive::nbt)
     ).apply(instance, RoleFollowerArchive::new));
 
-    public BaseNPCLikeEntity respawn(ServerLevel world, BlockPos pos, HolderLookup.Provider registries) {
+    public enum Recovery { RELEASE, REVIVE }
+
+    public boolean restoreFromCard(ServerLevel world, BlockPos pos, Player player, Recovery recovery) {
+        if (!isOwnedBy(player)) {
+            player.sendSystemMessage(Component.translatable("message.reverie_dreams.role_archive.not_owner"));
+            return false;
+        }
+        BaseNPCLikeEntity restored = restore(world, pos, world.registryAccess(), recovery);
+        if (restored == null) return false;
+        // Older soul cards without an owner still belong to the player releasing them.
+        if (recovery == Recovery.RELEASE && restored.getNPCOwner().isEmpty()) {
+            restored.setOwner(player);
+        }
+        return true;
+    }
+
+    public @Nullable BaseNPCLikeEntity respawn(ServerLevel world, BlockPos pos, HolderLookup.Provider registries) {
+        return restore(world, pos, registries, Recovery.REVIVE);
+    }
+
+    private @Nullable BaseNPCLikeEntity restore(ServerLevel world, BlockPos pos, HolderLookup.Provider registries,
+                                               Recovery recovery) {
+        if (!world.isInWorldBounds(pos) || !world.isLoaded(pos)) return null;
         NPCSimpleEntity npcLikeEntity = new NPCCompanionEntity(RDEntityTypes.NPC_SIMPLE_ENTITY.value(), world);
-        npcLikeEntity.setPosRaw(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        npcLikeEntity.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         npcLikeEntity.setCustomName(this.name);
         npcLikeEntity.setOwner((LivingEntity) null);
         try (ProblemReporter.ScopedCollector logging = new ProblemReporter.ScopedCollector(npcLikeEntity.problemPath(), LogUtils.getLogger())) {
@@ -44,9 +67,13 @@ public record RoleFollowerArchive(Component name, float maxHealth, CompoundTag n
         if (attributeInstance != null) {
             attributeInstance.setBaseValue(this.maxHealth);
         }
-        npcLikeEntity.setHealth(npcLikeEntity.getMaxHealth());
-        world.addFreshEntity(npcLikeEntity);
-        return npcLikeEntity;
+        if (recovery == Recovery.REVIVE) {
+            npcLikeEntity.setHealth(npcLikeEntity.getMaxHealth());
+        }
+        var box = npcLikeEntity.getBoundingBox();
+        if (!npcLikeEntity.isAlive() || !world.getWorldBorder().isWithinBounds(box)
+                || !world.noBlockCollision(npcLikeEntity, box)) return null;
+        return world.addFreshEntity(npcLikeEntity) ? npcLikeEntity : null;
     }
 
     /**
@@ -55,6 +82,6 @@ public record RoleFollowerArchive(Component name, float maxHealth, CompoundTag n
     public boolean isOwnedBy(Player player) {
         String owner = this.nbt.getStringOr("NPCOwner",
                 this.nbt.getStringOr("NpcOwner", this.nbt.getStringOr("Owner", "")));
-        return owner.isEmpty() || owner.equals(player.getStringUUID());
+        return owner.isEmpty() || owner.equalsIgnoreCase(player.getStringUUID());
     }
 }

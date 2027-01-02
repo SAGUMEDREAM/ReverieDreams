@@ -28,15 +28,5 @@ final class RecipeUnlocks {
         };
     }
 
-    static RecipeOutput withoutAdvancement(RecipeOutput delegate) {
-        return new RecipeOutput() {
-            @Override public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, AdvancementHolder ignored) {
-                delegate.accept(id, recipe, null);
-            }
-            @Override public Advancement.Builder advancement() { return delegate.advancement(); }
-            @Override public void includeRootAdvancement() { delegate.includeRootAdvancement(); }
-        };
-    }
-
     private RecipeUnlocks() {}
 }

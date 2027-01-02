@@ -2,11 +2,15 @@ package cc.thonly.reverie_dreams.fabric.compat.jade;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import snownee.jade.api.*;
-import snownee.jade.api.config.*;
+import snownee.jade.api.BlockAccessor;
+import snownee.jade.api.IBlockComponentProvider;
+import snownee.jade.api.ITooltip;
+import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.Element;
-import snownee.jade.api.ui.*;
-import snownee.jade.api.view.*;
+import snownee.jade.api.ui.BoxStyle;
+import snownee.jade.api.ui.JadeUI;
+import snownee.jade.api.ui.ResizeableElement;
+import snownee.jade.api.view.ProgressView;
 
 import java.util.Optional;
 

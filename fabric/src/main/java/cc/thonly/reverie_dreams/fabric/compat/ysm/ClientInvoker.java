@@ -2,23 +2,38 @@ package cc.thonly.reverie_dreams.fabric.compat.ysm;
 
 import cc.thonly.reverie_dreams.client.compat.ysm.LunarGunAnimation;
 import cc.thonly.reverie_dreams.client.compat.ysm.LunarGunPlacement;
+import cc.thonly.reverie_dreams.client.renderer.entity.NPCModelRendering;
+import cc.thonly.reverie_dreams.client.renderer.entity.state.NPCAvatarRenderState;
 import cc.thonly.reverie_dreams.client.wing.SparkleWingRenderer;
 import cc.thonly.reverie_dreams.client.gui.NPCActionWheelScreen;
 import cc.thonly.reverie_dreams.compat.ysm.NPCAnimationActions;
 import cc.thonly.reverie_dreams.compat.ysm.NPCModelSelection;
 import cc.thonly.reverie_dreams.entity.npc.NPCSimpleEntity;
 import cc.thonly.reverie_dreams.fabric.compat.sparkle.NPCActionCatalog;
+import cc.thonly.reverie_dreams.fabric.compat.sparkle.SparkleClient;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentYsmModel;
 import com.micaftic.morpher.client.ClientModelManager;
 import com.micaftic.morpher.client.animation.IAnimationPredicate;
 import com.micaftic.morpher.client.entity.CustomPlayerEntity;
+import com.micaftic.morpher.core.security.YsmCrypt;
 import com.micaftic.morpher.geckolib3.geo.animated.AnimatedGeoModel;
 import com.micaftic.morpher.geckolib3.util.RenderUtils;
 import com.micaftic.morpher.geckolib3.core.event.predicate.AnimationEvent;
 import com.micaftic.morpher.client.gui.ModernPlayerModelScreen;
+import com.micaftic.morpher.client.model.ModelAssembly;
+import com.micaftic.morpher.client.model.ModelAssemblyFactory;
+import com.micaftic.morpher.legacy.compat.LegacyCompatModelFormat;
+import com.micaftic.morpher.resource.YSMBinaryDeserializer;
+import com.micaftic.morpher.resource.YSMFolderDeserializer;
+import com.micaftic.morpher.resource.bundle.ClientModelBundleAssembler;
+import com.micaftic.morpher.resource.pojo.RawYsmModel;
+import com.mojang.blaze3d.vertex.PoseStack;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
 
 public final class ClientInvoker {
     private ClientInvoker() {
@@ -39,40 +54,40 @@ public final class ClientInvoker {
             });
             return name == null ? null : IAnimationPredicate.predicate(event, name);
         });
-        cc.thonly.reverie_dreams.client.renderer.entity.NPCModelRendering.install(
-                new cc.thonly.reverie_dreams.client.renderer.entity.NPCModelRendering.Backend() {
-                    public boolean render(cc.thonly.reverie_dreams.client.renderer.entity.state.NPCAvatarRenderState state,
-                            float yaw, float tick, com.mojang.blaze3d.vertex.PoseStack pose,
-                            net.minecraft.client.renderer.SubmitNodeCollector collector) {
-                        return cc.thonly.reverie_dreams.fabric.compat.sparkle.SparkleClient.render(state, yaw, tick, pose, collector);
+        NPCModelRendering.install(
+                new NPCModelRendering.Backend() {
+                    public boolean render(NPCAvatarRenderState state,
+                            float yaw, float tick, PoseStack pose,
+                            SubmitNodeCollector collector) {
+                        return SparkleClient.render(state, yaw, tick, pose, collector);
                     }
-                    public void remove(net.minecraft.world.entity.LivingEntity entity) {
-                        cc.thonly.reverie_dreams.fabric.compat.sparkle.SparkleClient.remove(entity);
+                    public void remove(LivingEntity entity) {
+                        SparkleClient.remove(entity);
                     }
                     public Object loadResourceModel(String id, byte[] data) throws Exception {
-                        com.micaftic.morpher.resource.pojo.RawYsmModel raw;
-                        int version = com.micaftic.morpher.legacy.compat.LegacyCompatModelFormat.detectCryptoVersion(data);
+                        RawYsmModel raw;
+                        int version = LegacyCompatModelFormat.detectCryptoVersion(data);
                         if (version == 1 || version == 2) {
-                            try (var reader = new com.micaftic.morpher.resource.YSMFolderDeserializer(
-                                    com.micaftic.morpher.legacy.compat.LegacyCompatModelFormat.read(data))) {
+                            try (var reader = new YSMFolderDeserializer(
+                                    LegacyCompatModelFormat.read(data))) {
                                 raw = reader.deserialize();
                             }
                         } else {
-                            try (var reader = new com.micaftic.morpher.resource.YSMBinaryDeserializer(
-                                    com.micaftic.morpher.core.security.YsmCrypt.decryptYsmFile(data))) {
+                            try (var reader = new YSMBinaryDeserializer(
+                                    YsmCrypt.decryptYsmFile(data))) {
                                 raw = reader.deserializeKeepOpen();
                                 reader.parseYSMFooter(raw);
                             }
                         }
-                        var bundle = com.micaftic.morpher.resource.bundle.ClientModelBundleAssembler.buildParsedBundle(
-                                raw, cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentYsmModel.runtimeId(id));
-                        return com.micaftic.morpher.client.model.ModelAssemblyFactory.buildAssembly(bundle, false, false);
+                        var bundle = ClientModelBundleAssembler.buildParsedBundle(
+                                raw, ResidentYsmModel.runtimeId(id));
+                        return ModelAssemblyFactory.buildAssembly(bundle, false, false);
                     }
                     public void releaseResourceModel(Object model) {
-                        ((com.micaftic.morpher.client.model.ModelAssembly) model).close();
+                        ((ModelAssembly) model).close();
                     }
                     public void pruneResidents(boolean all) {
-                        cc.thonly.reverie_dreams.fabric.compat.sparkle.SparkleClient.pruneResidents(all);
+                        SparkleClient.pruneResidents(all);
                     }
                 });
         boolean clientCatalog = NPCModelSelection.usesSparkleClientCatalog();

@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.SplittableRandom;
 
@@ -341,7 +342,7 @@ public final class TenguSettlementPlan {
         // Close loops between lane ends that are neighbours on the ground but far apart on foot.
         var ends = new ArrayList<int[]>();
         for (var road : roads) if (road.kind() == Kind.LANE) ends.add(new int[]{road.x()[0], road.z()[0], roads.indexOf(road)});
-        Collections.shuffle(ends, new java.util.Random(random.nextLong()));
+        Collections.shuffle(ends, new Random(random.nextLong()));
         int loops = 0;
         for (int[] end : ends) if (loops < 6 && loop(end[0], end[1], end[2])) loops++;
     }
@@ -610,7 +611,7 @@ public final class TenguSettlementPlan {
         var homes = new ArrayList<Template>();
         for (var t : templates.values()) if (t.role == Role.HOME || t.role == Role.SHOP || t.role == Role.CLIFF) homes.add(t);
         homes.sort((a, b) -> a.name.compareTo(b.name));
-        var random = new java.util.Random(this.random.nextLong());
+        var random = new Random(this.random.nextLong());
         int target = 50 + random.nextInt(7), built = 0;
         // Fill the street fronts first, then the lanes; each pass accepts more earthwork than the last.
         for (double limit : new double[]{1.2, 2.2, 3.2, 4.2}) {

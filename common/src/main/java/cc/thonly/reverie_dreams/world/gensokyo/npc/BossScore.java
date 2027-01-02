@@ -1,6 +1,23 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.AMBUSH;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.BLOOM;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.CHASE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.CROSS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.DIVE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.GATE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.HALT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.LATTICE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.MIRROR;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.ORBIT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.PINCER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.RAIN;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.REWIND;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.STREAM;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.SWEEP;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.TWIN;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.VORTEX;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossScore.Figure.WHEEL;
 
 /** Ordered attack pairs. The second phrase answers the first from a different formation. */
 record BossScore(Figure lead, Figure answer) {

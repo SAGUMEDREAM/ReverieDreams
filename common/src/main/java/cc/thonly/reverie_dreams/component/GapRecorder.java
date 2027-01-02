@@ -2,14 +2,10 @@ package cc.thonly.reverie_dreams.component;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.core.BlockPos;
 
 import java.util.List;
-import java.util.Objects;
 
 @Builder(toBuilder = true)
 public record GapRecorder(String name, String world, BlockPos value, boolean enable) {

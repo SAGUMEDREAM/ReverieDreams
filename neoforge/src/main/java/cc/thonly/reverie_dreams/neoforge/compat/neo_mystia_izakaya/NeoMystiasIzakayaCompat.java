@@ -1,8 +1,6 @@
 package cc.thonly.reverie_dreams.neoforge.compat.neo_mystia_izakaya;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.util.item.ReverieDreamsConsts;
-import cc.thonly.reverie_dreams.util.item.NeoMystiasIzakayaConsts;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;

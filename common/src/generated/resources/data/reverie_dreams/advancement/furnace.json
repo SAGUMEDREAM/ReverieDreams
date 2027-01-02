@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:chireiden",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:furnace"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.furnace"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:magma_block"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.furnace"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -4,10 +4,11 @@ import cc.thonly.reverie_dreams.block.entity.RestaurantBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.*;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.shapes.*;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class MenuBookBlock extends RestaurantBlock {
     public static final MapCodec<MenuBookBlock> CODEC = simpleCodec(MenuBookBlock::new);

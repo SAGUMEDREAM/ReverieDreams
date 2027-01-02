@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:rehabilitation_expert",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:exorcist"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.exorcist"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:diamond_sword"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.exorcist"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -15,11 +15,15 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 public record ResidentDefinition(String name, int walkRadius, BlockPos visitOffset, String reward,
                                  Map<Progress, Dialogue> dialogue, Optional<Trial> trial,
@@ -89,7 +93,7 @@ public record ResidentDefinition(String name, int walkRadius, BlockPos visitOffs
     public Set<Identifier> offered() { return access.map(Access::accept).orElse(quests.keySet()); }
     public Set<Identifier> accepted() { return access.map(Access::turnIn).orElse(quests.keySet()); }
     public Set<Identifier> visibleQuests() {
-        var ids = new java.util.HashSet<>(offered());
+        var ids = new HashSet<>(offered());
         ids.addAll(accepted());
         return Set.copyOf(ids);
     }
@@ -106,7 +110,7 @@ public record ResidentDefinition(String name, int walkRadius, BlockPos visitOffs
                 if (progress.name().equalsIgnoreCase(key)) return DataResult.success(progress);
             }
             return DataResult.error(() -> "Unknown resident progress: " + key);
-        }, progress -> progress.name().toLowerCase(java.util.Locale.ROOT));
+        }, progress -> progress.name().toLowerCase(Locale.ROOT));
     }
 
     public record Dialogue(String text, Optional<String> action) {
@@ -146,8 +150,8 @@ public record ResidentDefinition(String name, int walkRadius, BlockPos visitOffs
         ).apply(instance, ChallengeOption::new));
     }
 
-    public java.util.stream.Stream<Trial> trials() {
-        return java.util.stream.Stream.concat(trial.stream(), challenges.stream().map(ChallengeOption::trial));
+    public Stream<Trial> trials() {
+        return Stream.concat(trial.stream(), challenges.stream().map(ChallengeOption::trial));
     }
 
     public Optional<Trial> trialFor(Identifier challenge) {
@@ -181,7 +185,7 @@ public record ResidentDefinition(String name, int walkRadius, BlockPos visitOffs
         if (quests.size() > 512) return DataResult.error(() -> "Resident supports up to 512 quest definitions");
         if (challenges.stream().anyMatch(option -> option.title().isBlank()))
             return DataResult.error(() -> "Empty challenge title");
-        var challengeIds = new java.util.HashSet<Identifier>();
+        var challengeIds = new HashSet<Identifier>();
         for (var value : trials().toList()) {
             if (!challengeIds.add(value.challenge()))
                 return DataResult.error(() -> "Duplicate challenge " + value.challenge());
@@ -262,7 +266,7 @@ public record ResidentDefinition(String name, int walkRadius, BlockPos visitOffs
         for (var entry : quests.entrySet()) {
             entry.getValue().validateReferences(quests.keySet()).getOrThrow();
             entry.getValue().validateRewardCapacity();
-            java.util.function.Consumer<ResidentQuest.Condition> check = node -> {
+            Consumer<ResidentQuest.Condition> check = node -> {
                 if (node instanceof ResidentQuest.Branch branch && !quests.get(branch.quest()).branches().containsKey(branch.value()))
                     throw new IllegalArgumentException("Unknown branch in " + entry.getKey() + ": " + branch.value());
             };

@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:beat_remilia",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:beat_flandre"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.beat_flandre"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:amethyst_cluster"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.beat_flandre"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -13,6 +13,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
 
@@ -55,7 +56,7 @@ public final class TimeFieldRenderer {
                 float fade = Math.clamp(Math.min(now - field.start() + partialTick, field.end() - now - partialTick) / 10f, 0f, 1f);
                 if (fade <= 0) continue;
                 var center = field.center();
-                if (!camera.cullFrustum.isVisible(new net.minecraft.world.phys.AABB(center).inflate(TimeFields.RADIUS))) continue;
+                if (!camera.cullFrustum.isVisible(new AABB(center).inflate(TimeFields.RADIUS))) continue;
                 params.putFloat(64, (float)(center.getX() + 0.5 - camera.pos.x));
                 params.putFloat(68, (float)(center.getY() + 0.5 - camera.pos.y));
                 params.putFloat(72, (float)(center.getZ() + 0.5 - camera.pos.z));

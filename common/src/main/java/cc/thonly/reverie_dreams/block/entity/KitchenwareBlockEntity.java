@@ -2,15 +2,22 @@ package cc.thonly.reverie_dreams.block.entity;
 
 import cc.thonly.reverie_dreams.block.KitchenBlockType;
 import cc.thonly.reverie_dreams.block.cooking.AbstractKitchenwareBlock;
+import cc.thonly.reverie_dreams.data.CraftingConflict;
 import cc.thonly.reverie_dreams.gui.block.KitchenBlockGui;
 import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.recipe.entry.KitchenRecipe;
 import cc.thonly.reverie_dreams.recipe.type.KitchenRecipeType;
+import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.content.block.entity.RDBlockEntityTypes;
 import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
 import cc.thonly.reverie_dreams.util.entity.PlayerHelper;
+import cc.thonly.reverie_dreams.util.item.ItemUtils;
 import cc.thonly.reverie_dreams.util.sound.SoundEventPlayUtils;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestCheck;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestEvents;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,7 +26,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -30,13 +37,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.WorldlyContainer;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -46,7 +51,13 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.DoubleUnaryOperator;
 import java.util.function.Supplier;
 
@@ -56,8 +67,9 @@ import java.util.function.Supplier;
 public class KitchenwareBlockEntity extends BlockEntity implements WorldlyContainer {
     public static final Supplier<IngredientStack> DEFAULT_WRAPPER_FACTORY = IngredientStack::empty;
     public static final Map<UUID, Set<KitchenBlockGui<?>>> SESSIONS = new Object2ObjectOpenHashMap<>();
-    public static final int OUTPUT_SLOT = 5;
-    private SimpleContainer inventory = new SimpleContainer(6);
+    private static final int INPUT_SLOTS = 5;
+    public static final int OUTPUT_SLOT = INPUT_SLOTS;
+    private SimpleContainer inventory = new SimpleContainer(INPUT_SLOTS + 1);
     @Nullable
     private KitchenRecipeType.TypeInstance recipeType;
     private IngredientStack preOutput = DEFAULT_WRAPPER_FACTORY.get();
@@ -69,11 +81,11 @@ public class KitchenwareBlockEntity extends BlockEntity implements WorldlyContai
     private WorkingState workingState = WorkingState.NONE;
     @Nullable private UUID questCooker;
     private final List<CookCredit> questCredits = new ArrayList<>();
-    private record CookCredit(UUID owner, ItemStack output, cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestCheck.Snapshot snapshot) {
-        static final com.mojang.serialization.Codec<CookCredit> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(instance -> instance.group(
-                net.minecraft.core.UUIDUtil.STRING_CODEC.fieldOf("owner").forGetter(CookCredit::owner),
+    private record CookCredit(UUID owner, ItemStack output, ResidentQuestCheck.Snapshot snapshot) {
+        static final Codec<CookCredit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                UUIDUtil.STRING_CODEC.fieldOf("owner").forGetter(CookCredit::owner),
                 ItemStack.CODEC.fieldOf("output").forGetter(CookCredit::output),
-                cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestCheck.Snapshot.CODEC.fieldOf("snapshot").forGetter(CookCredit::snapshot)
+                ResidentQuestCheck.Snapshot.CODEC.fieldOf("snapshot").forGetter(CookCredit::snapshot)
         ).apply(instance, CookCredit::new));
     }
     public boolean acceptsQuestCooking() { return questCredits.size() < 16; }
@@ -119,24 +131,40 @@ public class KitchenwareBlockEntity extends BlockEntity implements WorldlyContai
         }
     }
 
-    public boolean testIngredients(KitchenRecipe recipe, List<IngredientStack> ingredients) {
-        KitchenRecipeType recipeType = KitchenRecipeType.getInstance();
-        return recipeType.isMatches(recipe, ingredients);
+    public List<IngredientStack> readInputs() {
+        List<IngredientStack> inputs = new ArrayList<>(INPUT_SLOTS);
+        for (int slot = 0; slot < INPUT_SLOTS; slot++) {
+            inputs.add(IngredientStack.of(inventory.getItem(slot)));
+        }
+        return inputs;
     }
 
-    public void consume(List<IngredientStack> ingredients) {
-        SimpleContainer inventory = this.getInventory();
-        for (int i = 0; i < 5; i++) {
-            ItemStack stack = inventory.getItem(i);
-            if (!stack.isEmpty()) {
-                UseRemainder useRemainderComponent = stack.get(DataComponents.USE_REMAINDER);
-                if (useRemainderComponent != null) {
-                    ItemStack itemStack = useRemainderComponent.convertInto().create();
-                    this.throwItem((ServerLevel) this.getLevel(), itemStack);
-                }
-                stack.shrink(1);
+    public ItemStack startCooking(KitchenRecipe recipe, boolean fastBook) {
+        // NPCs already transfer their own ingredients into the kitchen.
+        return startCooking(recipe, fastBook, null);
+    }
+
+    public ItemStack startCooking(KitchenRecipe recipe, boolean fastBook, @Nullable Player player) {
+        if (!(level instanceof ServerLevel server) || isRemoved() || !preOutput.isEmpty()
+                || recipe.getTypeInstance() == null || !recipe.getTypeInstance().equals(getTypeInstance())) {
+            return ItemStack.EMPTY;
+        }
+        var match = new KitchenSupplies(this, player).plan(recipe);
+        if (match.isEmpty()) return ItemStack.EMPTY;
+        var plan = match.get();
+        ItemStack result = ItemUtils.buildFoodTags(recipe, recipe.getOutput(), plan.inputs()).build();
+        if (result.isEmpty()) return ItemStack.EMPTY;
+        for (CraftingConflict conflict : BuiltInRegistryProviders.CRAFTING_CONFLICT.values()) {
+            if (conflict.test(result)) {
+                result = RDCuisineItems.DARK_CUISINE.createStack();
+                break;
             }
         }
+        plan.consume(server, this);
+        // The fast recipe book only charges preparation time for the required slots.
+        int prepSlots = fastBook ? recipe.getIngredients().size() : INPUT_SLOTS;
+        setOutput(result, recipe.getCostTime() * 20.0 + 5 * prepSlots);
+        return result;
     }
 
     public void setOutput(ItemStack itemStack, Double time) {
@@ -152,76 +180,32 @@ public class KitchenwareBlockEntity extends BlockEntity implements WorldlyContai
     }
 
     public void handleOutput() {
-        KitchenwareBlockEntity blockEntity = this;
-        if (this.level == null || this.level.isClientSide()) {
-            return;
+        if (!(level instanceof ServerLevel server) || isWorking() || tickLeft > 0 || preOutput.isEmpty()) return;
+        ItemStack result = block.isWillBeFailure(server) ? RDCuisineItems.DARK_CUISINE.createStack() : preOutput.build();
+        ItemStack previous = inventory.getItem(OUTPUT_SLOT);
+        if (ItemStack.isSameItemSameComponents(previous, result)
+                && result.getCount() <= inventory.getMaxStackSize(previous) - previous.getCount()) {
+            previous.grow(result.getCount());
+        } else {
+            inventory.setItem(OUTPUT_SLOT, result.copy());
+            if (!previous.isEmpty()) {
+                Containers.dropItemStack(server, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), previous);
+            }
         }
-        ServerLevel serverWorld = (ServerLevel) this.getLevel();
-        BlockPos blockPos = this.getBlockPos();
-
-        if (blockEntity.isWorking()) {
-            blockEntity.tickLeft -= blockEntity.bonusOperator.applyAsDouble(1.0);
-            if (serverWorld != null) {
-                serverWorld.sendParticles(
-                        ParticleTypes.SNOWFLAKE,
-                        blockPos.getX(),
-                        blockPos.getY(),
-                        blockPos.getZ(),
-                        1,
-                        0,
-                        0.5,
-                        0,
-                        0.1
-                );
-            }
-            blockEntity.setChanged();
-        } else if (!blockEntity.isWorking() && !blockEntity.preOutput.getLazyStack().isEmpty()) {
-            ItemStack prevStack = blockEntity.inventory.getItem(OUTPUT_SLOT);
-            if (!prevStack.isEmpty()) {
-                Item item = prevStack.getItem();
-                if (item != blockEntity.preOutput.getLazyStack().getItem()) {
-                    blockEntity.throwItem(serverWorld, prevStack);
-                }
-                if (!ItemStack.isSameItemSameComponents(blockEntity.preOutput.getLazyStack(), prevStack)) {
-                    blockEntity.throwItem(serverWorld, prevStack);
-                }
-            }
-            if (ItemStack.isSameItemSameComponents(blockEntity.preOutput.getLazyStack(), prevStack)) {
-                if (prevStack.getCount() < prevStack.getMaxStackSize()) {
-                    prevStack.setCount(prevStack.getCount() + 1);
-                } else {
-                    blockEntity.throwItem(serverWorld, prevStack);
-                    prevStack.setCount(prevStack.getCount() + 1);
-                }
-
-            } else {
-                blockEntity.inventory.setItem(OUTPUT_SLOT, blockEntity.preOutput.getLazyStack().copy());
-                if (this.getLevel() != null && blockEntity.block.isWillBeFailure(this.getLevel())) {
-                    blockEntity.inventory.setItem(OUTPUT_SLOT, RDCuisineItems.DARK_CUISINE.createStack().copy());
-                }
-            }
-            if (questCooker != null) {
-                int produced = ItemStack.isSameItemSameComponents(prevStack, blockEntity.preOutput.getLazyStack())
-                        ? 1 : blockEntity.inventory.getItem(OUTPUT_SLOT).getCount();
-                questCredits.add(new CookCredit(questCooker, blockEntity.inventory.getItem(OUTPUT_SLOT).copyWithCount(produced),
-                        cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestCheck.Snapshot.capture(serverWorld, blockPos)));
-                questCooker = null;
-                flushQuestCredits(serverWorld);
-            }
-            blockEntity.preOutput = DEFAULT_WRAPPER_FACTORY.get();
-
-            List<ServerPlayer> nearbyPlayers = PlayerHelper.getNearbyPlayers(serverWorld, blockEntity.worldPosition, 16);
-            for (ServerPlayer player : nearbyPlayers) {
-                SoundEventPlayUtils.playUISound(player, SoundEvents.NOTE_BLOCK_PLING.value(), 1.0f, 1.0f);
-            }
-
-            blockEntity.setChanged();
+        preOutput = DEFAULT_WRAPPER_FACTORY.get();
+        if (questCooker != null) {
+            questCredits.add(new CookCredit(questCooker, result, ResidentQuestCheck.Snapshot.capture(server, worldPosition)));
+            questCooker = null;
+            flushQuestCredits(server);
         }
-
+        setChanged();
+        for (ServerPlayer player : PlayerHelper.getNearbyPlayers(server, worldPosition, 16)) {
+            SoundEventPlayUtils.playUISound(player, SoundEvents.NOTE_BLOCK_PLING.value(), 1.0f, 1.0f);
+        }
     }
 
     private void flushQuestCredits(ServerLevel level) {
-        boolean changed = questCredits.removeIf(credit -> cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestEvents.cooked(
+        boolean changed = questCredits.removeIf(credit -> ResidentQuestEvents.cooked(
                 level.getServer(), credit.owner(), credit.output(), credit.snapshot()));
         if (changed) setChanged();
     }
@@ -237,12 +221,6 @@ public class KitchenwareBlockEntity extends BlockEntity implements WorldlyContai
             return this.recipeType;
         }
         return null;
-    }
-
-    public void throwItem(ServerLevel world, ItemStack prevItem) {
-        ItemEntity itemEntity = new ItemEntity(world, this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(), prevItem.copy());
-        world.addFreshEntity(itemEntity);
-        this.inventory.setItem(OUTPUT_SLOT, ItemStack.EMPTY);
     }
 
     public boolean isWorking() {
@@ -265,17 +243,17 @@ public class KitchenwareBlockEntity extends BlockEntity implements WorldlyContai
         view.putDouble("TickLeft", this.tickLeft);
         view.putInt("WorkingState", this.workingState.getId());
         view.storeNullable("PreOutput", IngredientStack.CODEC, this.preOutput);
-        view.storeNullable("QuestCooker", net.minecraft.core.UUIDUtil.STRING_CODEC, questCooker);
+        view.storeNullable("QuestCooker", UUIDUtil.STRING_CODEC, questCooker);
         view.store("QuestCookCredits", CookCredit.CODEC.listOf(0, 16), questCredits);
     }
 
     @Override
     protected void loadAdditional(ValueInput view) {
         super.loadAdditional(view);
-        questCooker = view.read("QuestCooker", net.minecraft.core.UUIDUtil.STRING_CODEC).orElse(null);
+        questCooker = view.read("QuestCooker", UUIDUtil.STRING_CODEC).orElse(null);
         questCredits.clear();
         questCredits.addAll(view.read("QuestCookCredits", CookCredit.CODEC.listOf(0, 16)).orElse(List.of()));
-        SimpleContainer inventory = new SimpleContainer(6);
+        SimpleContainer inventory = new SimpleContainer(INPUT_SLOTS + 1);
         ContainerHelper.loadAllItems(view, inventory.getItems());
         this.inventory = inventory;
         this.tickMax = view.getDoubleOr("TickMax", view.getIntOr("TotalCookingTime", 0));
@@ -296,17 +274,22 @@ public class KitchenwareBlockEntity extends BlockEntity implements WorldlyContai
 
     @Override
     public int[] getSlotsForFace(Direction side) {
-        return new int[]{OUTPUT_SLOT};
+        return side == Direction.DOWN ? new int[]{OUTPUT_SLOT} : new int[0];
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot >= 0 && slot < INPUT_SLOTS;
     }
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction dir) {
-        return true;
+        return false;
     }
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction dir) {
-        return dir == Direction.DOWN;
+        return slot == OUTPUT_SLOT && dir == Direction.DOWN;
     }
 
     @Override

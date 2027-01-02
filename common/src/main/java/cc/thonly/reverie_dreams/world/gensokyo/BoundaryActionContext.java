@@ -1,5 +1,8 @@
 package cc.thonly.reverie_dreams.world.gensokyo;
 
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+
 /**
  * Marks the current server thread as executing a player block interaction, so
  * the Level.setBlock guard can distinguish player-caused writes from world
@@ -10,9 +13,9 @@ public final class BoundaryActionContext {
 
     private static final ThreadLocal<Boolean> PLACING = new ThreadLocal<>();
 
-    public static void enterUse(net.minecraft.world.item.ItemStack stack) {
+    public static void enterUse(ItemStack stack) {
         enter();
-        PLACING.set(stack.getItem() instanceof net.minecraft.world.item.BlockItem);
+        PLACING.set(stack.getItem() instanceof BlockItem);
     }
 
     public static boolean placing() {

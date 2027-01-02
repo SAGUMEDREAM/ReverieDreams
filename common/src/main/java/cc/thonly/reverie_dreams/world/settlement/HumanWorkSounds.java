@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
 
 /** Quiet, independently staggered tool sounds; walking, resting and failed harvests stay silent. */
 public final class HumanWorkSounds {
@@ -16,7 +17,7 @@ public final class HumanWorkSounds {
     public void tick(){
         if(!ready()||!(human.residenceActivity().equals("at_workstation")
                 ||human.residenceActivity().equals("job_processing"))||!human.residencePostIsWorkstation())return;
-        var post=human.residencePost();if(post==null||human.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(post))>2.25)return;
+        var post=human.residencePost();if(post==null||human.distanceToSqr(Vec3.atBottomCenterOf(post))>2.25)return;
         var level=(ServerLevel)human.level();boolean fixture=false;
         for(var side:Direction.Plane.HORIZONTAL)for(int dy=-1;dy<=1;dy++){
             var p=post.relative(side).above(dy);var chunk=level.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4);

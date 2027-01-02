@@ -7,7 +7,6 @@ import eu.pb4.trinkets.api.TrinketsApi;
 import eu.pb4.trinkets.api.client.TrinketRendererRegistry;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -47,7 +46,7 @@ public final class WingRenderer {
                         var baked = model.get();
                         submit.submitModel(baked, frame, pose, texture, light, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
                         WingParticles.emit(player, wing, baked, frame, pose,
-                                (transform, particles) -> submit.submitCustomGeometry(transform, RenderTypes.debugQuads(), particles));
+                                (transform, particles) -> submit.submitCustomGeometry(transform, WingParticles.layer(), particles));
                     });
                 };
             });

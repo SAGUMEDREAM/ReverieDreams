@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.world.gensokyo.tree;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.gensokyo.data.WaterfallTerrainFixture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -48,6 +50,20 @@ class GensokyoWaterfallTreesTest {
             assertTrue(GensokyoTreeFeature.placeOnRock(world.level, new BlockPos(5480, y, 5100), config, 42),
                     "Rejected a clear rock shelf at elevation " + y);
         }
+    }
+
+    @Test
+    void cliffTreesKeepTheirRootsAndOverhangingBranchesOffTheCaveRoof() {
+        var config = GensokyoForestBootstrap.configuration(GensokyoTreeProfile.YOUNG_IROHA_MAPLE);
+        var roof = world();
+        roof.terrain = (x, z) -> 737;
+        assertFalse(GensokyoTreeFeature.placeOnRock(roof.level, new BlockPos(5319, 738, 5019), config, 42));
+        assertEquals(0, roof.writes);
+        var ledge = world();
+        ledge.terrain = (x, z) -> x >= 5323 ? 733 : 722;
+        assertFalse(GensokyoTreeFeature.placeCliff(ledge.level, new BlockPos(5323, 734, 5019), config, 12, -1, 0, 11));
+        assertEquals(0, ledge.writes);
+        assertTrue(GensokyoTreeFeature.placeCliff(ledge.level, new BlockPos(5323, 734, 5040), config, 12, -1, 0, 11));
     }
 
     @Test
@@ -104,15 +120,64 @@ class GensokyoWaterfallTreesTest {
         }
         var roots = world.states.entrySet().stream()
                 .filter(e -> e.getValue().hasProperty(RotatedPillarBlock.AXIS)
-                        && e.getKey().getY() == map.heightAt(e.getKey().getX(), e.getKey().getZ()) + 1)
+                        && e.getKey().getY() == WaterfallRocks.cliffY(map, e.getKey().getX(), e.getKey().getZ()) + 1
+                        && world.state(e.getKey().below()).is(Blocks.STONE))
                 .map(Map.Entry::getKey).toList();
         assertTrue(count >= 10, "Insufficient plantable authored shelves: " + count);
+        assertTrue(roots.stream().anyMatch(root -> root.getY() > map.heightAt(root.getX(), root.getZ()) + 1),
+                "No trees rooted on new ledges");
         assertTrue(roots.stream().map(BlockPos::getY).distinct().count() >= 5,
                 "Trees should occupy multiple heights on the real gorge terrain");
         System.out.println("AUTHORED_WATERFALL_TREES=" + count + "; elevations="
                 + roots.stream().map(BlockPos::getY).distinct().sorted().toList());
+        checkShoulders(map);
         compareCliffGroves(map, 1L);
         compareCliffGroves(map, 20261105L);
+    }
+
+    private static void checkShoulders(GensokyoMapData map) {
+        var rock = world();
+        rock.terrain = map::heightAt;
+        for (int cx = 332; cx < 342; cx++) {
+            for (int cz = 310; cz < 316; cz++) {
+                var chunk = new ChunkPos(cx, cz);
+                rock.writable = p -> chunk.equals(ChunkPos.containing(p));
+                WaterfallRocks.placeShoulders(rock.level, chunk, map);
+            }
+        }
+        for (var cap : List.of(new BlockPos(5332, 742, 5005), new BlockPos(5329, 722, 5037),
+                new BlockPos(5441, 744, 4969), new BlockPos(5448, 705, 4996))) {
+            assertEquals(Blocks.STONE.defaultBlockState(), rock.states.get(cap), "Missing cap at " + cap);
+            assertTrue(rock.state(cap.above()).isAir());
+        }
+        for (var p : rock.states.keySet()) {
+            int x = p.getX(), z = p.getZ();
+            assertTrue(x < 5346 || x > 5420, "Inside the water curtain at " + p);
+            assertTrue(map.surfaceStateAt(x, z).is(Blocks.STONE));
+            assertTrue(p.getY() > map.heightAt(x, z) && p.getY() <= WaterfallRocks.cliffY(map, x, z));
+            assertFalse(rock.state(p.below()).isAir(), "Unsupported rock at " + p);
+        }
+    }
+
+    @Test
+    void rockShouldersOnlyUseClearDryWritableColumns() {
+        var map = map(5312, 4992, Blocks.STONE.defaultBlockState(), "gensokyo", 731);
+        var world = world();
+        world.terrain = map::heightAt;
+        var trunk = new BlockPos(5332, 736, 5005);
+        var water = trunk.east();
+        var blocked = trunk.west();
+        world.states.put(trunk, Blocks.OAK_LOG.defaultBlockState());
+        world.states.put(water, Blocks.WATER.defaultBlockState());
+        world.writable = p -> !p.equals(blocked);
+        WaterfallRocks.placeShoulders(world.level, ChunkPos.containing(trunk), map);
+        assertTrue(world.state(trunk).is(Blocks.OAK_LOG));
+        assertTrue(world.state(water).is(Blocks.WATER));
+        for (var pos : List.of(trunk, water, blocked)) {
+            assertTrue(world.state(pos.below()).isAir());
+            assertTrue(world.state(pos.above()).isAir());
+        }
+        assertTrue(world.writes > 0);
     }
 
     private static void compareCliffGroves(GensokyoMapData map, long seed) {
@@ -125,6 +190,7 @@ class GensokyoWaterfallTreesTest {
             for (int z = 312; z <= 319; z++) {
                 var chunk = new ChunkPos(x, z);
                 int side = chunk.getMiddleBlockX() < 5400 ? 0 : 1;
+                WaterfallRocks.placeShoulders(before.level, chunk, map);
                 original[side] += Integer.bitCount(GensokyoWaterfallTrees.plantShelves(before.level, chunk, map));
                 revised[side] += GensokyoWaterfallTrees.place(after.level, chunk, map);
             }
@@ -166,16 +232,16 @@ class GensokyoWaterfallTreesTest {
         var shelf = map(5440, 5056, Blocks.STONE.defaultBlockState(), "gensokyo");
         assertNull(GensokyoWaterfallTrees.downhill(shelf, ORIGIN.below()));
         boolean dips = false;
-        for (var dir : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+        for (var dir : Direction.Plane.HORIZONTAL) {
             int dx = dir.getStepX(), dz = dir.getStepZ();
             for (int seed = 0; seed < 40; seed++) {
                 var tree = GensokyoTreeShape.cliff(config.settings(), new Random(seed), dx, dz, 6);
-                var connected = new java.util.HashSet<GensokyoTreeShape.Point>();
+                var connected = new HashSet<GensokyoTreeShape.Point>();
                 connected.add(new GensokyoTreeShape.Point(0, 0, 0));
                 int farthest = 0;
                 for (var voxel : tree.voxels()) {
                     var p = voxel.point();
-                    assertTrue(Arrays.stream(net.minecraft.core.Direction.values()).anyMatch(d ->
+                    assertTrue(Arrays.stream(Direction.values()).anyMatch(d ->
                             connected.contains(p.offset(d.getStepX(), d.getStepY(), d.getStepZ())))
                             || connected.contains(p));
                     connected.add(p);

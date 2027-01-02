@@ -7,12 +7,32 @@ import cc.thonly.reverie_dreams.registry.MCBuiltInRegistries;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDMagicForestBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
-import cc.thonly.reverie_dreams.world.gen.feature.*;
+import cc.thonly.reverie_dreams.world.gen.feature.CraterFeature;
+import cc.thonly.reverie_dreams.world.gen.feature.CraterFeatureConfig;
+import cc.thonly.reverie_dreams.world.gen.feature.DreamGridFeature;
+import cc.thonly.reverie_dreams.world.gen.feature.DreamGridFeatureConfig;
+import cc.thonly.reverie_dreams.world.gen.feature.DreamTrialRoom;
+import cc.thonly.reverie_dreams.world.gen.feature.DreamTrialRoomConfig;
+import cc.thonly.reverie_dreams.world.gen.feature.FicusGrowthFeature;
+import cc.thonly.reverie_dreams.world.gen.feature.FloatingIslandFeature;
+import cc.thonly.reverie_dreams.world.gen.feature.FloatingSphereFeature;
+import cc.thonly.reverie_dreams.world.gen.feature.FloatingSphereFeatureConfig;
+import cc.thonly.reverie_dreams.world.gen.feature.LakeFeature;
+import cc.thonly.reverie_dreams.world.gen.feature.LargeBambooShootFeature;
+import cc.thonly.reverie_dreams.world.gen.feature.TremellaFeature;
+import cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration;
 import cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoForestBootstrap;
 import cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoTreeConfiguration;
 import cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoTreeFeature;
-import cc.thonly.reverie_dreams.world.gensokyo.understory.*;
-import cc.thonly.reverie_dreams.world.gensokyo.rock.*;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryBootstrap;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryConfiguration;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryFeature;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.MagicForestFungiFeature;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.MagicHugeMushroomFeature;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.MagicMushroomBootstrap;
+import cc.thonly.reverie_dreams.world.gensokyo.rock.GensokyoRockBootstrap;
+import cc.thonly.reverie_dreams.world.gensokyo.rock.GensokyoRockConfiguration;
+import cc.thonly.reverie_dreams.world.gensokyo.rock.GensokyoRockFeature;
 import com.mojang.serialization.Codec;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.Direction;
@@ -34,7 +54,12 @@ import net.minecraft.world.level.block.SegmentableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.configurations.*;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.featuresize.TwoLayersFeatureSize;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.BlobFoliagePlacer;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.PineFoliagePlacer;
@@ -68,10 +93,10 @@ import cc.thonly.reverie_dreams.world.gensokyo.landmark.MuenzukaFindFeature;
 
 public class RDBuiltinConfigurationFeatures {
     private static final RegistrySupplier<Feature<NoneFeatureConfiguration>> JUNGLE_VINES = registerFeature(
-            "gensokyo_jungle_vines", codec -> new cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration(codec, false),
+            "gensokyo_jungle_vines", codec -> new GensokyoJungleDecoration(codec, false),
             NoneFeatureConfiguration.CODEC);
     private static final RegistrySupplier<Feature<NoneFeatureConfiguration>> JUNGLE_FALLEN_LOG = registerFeature(
-            "gensokyo_jungle_fallen_log", codec -> new cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration(codec, true),
+            "gensokyo_jungle_fallen_log", codec -> new GensokyoJungleDecoration(codec, true),
             NoneFeatureConfiguration.CODEC);
     private static final RegistrySupplier<Feature<SimpleBlockConfiguration>> TREMELLA =
             registerFeature("tremella", TremellaFeature::new, SimpleBlockConfiguration.CODEC);
@@ -219,7 +244,7 @@ public class RDBuiltinConfigurationFeatures {
             registerFeature("orb_ore", OrbOreFeature::new, OreConfiguration.CODEC);
 
     public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> context) {
-        cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration.configured(context, JUNGLE_VINES.value(), JUNGLE_FALLEN_LOG.value());
+        GensokyoJungleDecoration.configured(context, JUNGLE_VINES.value(), JUNGLE_FALLEN_LOG.value());
         DreamWorldBootstrap.configured(context, DREAM_ARCHIPELAGO.value());
         BambooForestBootstrap.configured(context, BAMBOO_FOREST.value());
         LargeBambooGeneration.configured(context, LARGE_BAMBOO_SHOOTS.value());

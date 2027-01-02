@@ -3,7 +3,6 @@ package cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuEmitter;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
-import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
 import net.minecraft.resources.Identifier;
@@ -12,7 +11,11 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th15.Th15PatternSupport.timeline;
 
 /** TH15 st01bs.ecl: Seiran's Normal and Hard spell-practice entries. */
 final class Stage01 {

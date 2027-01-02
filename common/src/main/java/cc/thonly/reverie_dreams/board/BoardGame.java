@@ -2,7 +2,11 @@ package cc.thonly.reverie_dreams.board;
 
 import com.google.gson.Gson;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Persistent match state. UI selections and callbacks deliberately live elsewhere.

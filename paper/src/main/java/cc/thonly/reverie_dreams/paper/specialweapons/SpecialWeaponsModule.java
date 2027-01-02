@@ -38,6 +38,7 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.Objects;
 import java.util.WeakHashMap;
+import java.util.random.RandomGenerator;
 import net.momirealms.craftengine.core.world.World;
 
 /** Route CE use events only after checking breakage and a possible bound-danmaku override. */
@@ -107,7 +108,7 @@ public final class SpecialWeaponsModule implements Listener {
     public MagazineService magazines(){return magazines;}
     public GunsService guns(){return guns;}
     /** Melee procs for scripted attacks that do not produce a native ENTITY_ATTACK event. */
-    public void weaponStrike(LivingEntity attacker, LivingEntity target, java.util.random.RandomGenerator random) {
+    public void weaponStrike(LivingEntity attacker, LivingEntity target, RandomGenerator random) {
         thread();
         guard.strike(attacker, target, random);
     }

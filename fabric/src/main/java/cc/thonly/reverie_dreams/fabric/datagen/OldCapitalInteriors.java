@@ -10,8 +10,16 @@ import net.minecraft.server.network.Filterable;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.*;
-import net.minecraft.world.level.block.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BrewingStandBlock;
+import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.List;
@@ -125,7 +133,7 @@ final class OldCapitalInteriors {
                 Filterable.passThrough(Component.literal("旧都\n\n主街与南街相通，东侧的石路通往地灵殿。茶间有食物，作业间可磨粉；储物间有行路物资。")),
                 Filterable.passThrough(Component.literal("继续下行\n\n从地灵殿大厅的下行口进入地下，经过灼热地狱遗址，沿有护栏的路抵达炉区。炉区外接步道通向原炉体的下层平台。")),
                 Filterable.passThrough(Component.literal("此处街屋用途、物资与步道为 Minecraft 游玩适配；并非原作中具名的店铺或剧情。"))),true);
-        building.set(building.width-5,1,6,Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.HAS_BOOK,true));
+        building.set(building.width-5,1,6,Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK,true));
         var lectern=new CompoundTag();lectern.putString("id","minecraft:lectern");
         // Datagen runs before item component binding, so encode the component without constructing an ItemStack.
         var book=new CompoundTag();book.putString("id","minecraft:written_book");book.putInt("count",1);

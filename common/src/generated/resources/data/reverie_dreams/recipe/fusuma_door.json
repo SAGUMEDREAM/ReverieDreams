@@ -6,8 +6,8 @@
     "P": "minecraft:paper"
   },
   "pattern": [
-    "##",
-    "PP",
+    "#P",
+    "#P",
     "##"
   ],
   "result": {

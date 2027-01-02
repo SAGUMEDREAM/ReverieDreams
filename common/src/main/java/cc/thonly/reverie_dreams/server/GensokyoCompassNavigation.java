@@ -5,7 +5,6 @@ import cc.thonly.reverie_dreams.data.gensokyo.GensokyoLandmark;
 import cc.thonly.reverie_dreams.item.prop.GensokyoCompassItem;
 import cc.thonly.reverie_dreams.registry.content.GensokyoLandmarks;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
-import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;

@@ -6,10 +6,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Rotation;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.SplittableRandom;
+import java.util.function.ToIntFunction;
 
 /**
  * Terraced town houses. Narrow fronts share party walls and stand on the street line,
@@ -49,7 +51,7 @@ final class OldCapitalRows {
     private OldCapitalRows() {}
 
     /** Replaces the lots listed above and appends the new streets. The other lots are returned unchanged. */
-    static List<Anchor> build(List<Anchor> plan,SplittableRandom random,java.util.function.ToIntFunction<Anchor> width) {
+    static List<Anchor> build(List<Anchor> plan,SplittableRandom random,ToIntFunction<Anchor> width) {
         var result=new ArrayList<Anchor>();
         for (var lot:plan) {
             String number=number(lot);
@@ -106,7 +108,7 @@ final class OldCapitalRows {
 
     /** The seeded lots leave a different gap each time, so the widest front that fits stands against the next lot. */
     private static void infill(List<Anchor> result,Identifier ids,Plot plot,int y,SplittableRandom random,
-                               List<String> corners,java.util.function.ToIntFunction<Anchor> width) {
+                               List<String> corners,ToIntFunction<Anchor> width) {
         var facing=plot.side<0 ? Rotation.CLOCKWISE_180 : Rotation.NONE;
         int line=line(plot.street,plot.side), gap=Integer.MAX_VALUE;
         String neighbour="";
@@ -155,7 +157,7 @@ final class OldCapitalRows {
      */
     private static List<String> row(List<Anchor> result,Identifier prefix,Rotation facing,int start,int line,int y,
                                     int[] fronts,SplittableRandom random,List<String> corners,List<String> opposite) {
-        var previous=new java.util.HashMap<Integer,String>();
+        var previous=new HashMap<Integer,String>();
         var kinds=new ArrayList<String>();
         int at=start, corner=0;
         for (int w:fronts) {

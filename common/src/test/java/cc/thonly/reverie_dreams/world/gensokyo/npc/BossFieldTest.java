@@ -3,16 +3,32 @@ package cc.thonly.reverie_dreams.world.gensokyo.npc;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.SharedConstants;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.Difficulty;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BossFieldTest {
     @BeforeAll static void bootstrap() {
@@ -21,10 +37,10 @@ class BossFieldTest {
     }
 
     @Test void npcDifficultyMapsAllWorldLevelsInOrder() {
-        assertEquals(BossPlan.Difficulty.EASY, BossPlan.Difficulty.fromWorld(net.minecraft.world.Difficulty.PEACEFUL));
-        assertEquals(BossPlan.Difficulty.NORMAL, BossPlan.Difficulty.fromWorld(net.minecraft.world.Difficulty.EASY));
-        assertEquals(BossPlan.Difficulty.HARD, BossPlan.Difficulty.fromWorld(net.minecraft.world.Difficulty.NORMAL));
-        assertEquals(BossPlan.Difficulty.LUNATIC, BossPlan.Difficulty.fromWorld(net.minecraft.world.Difficulty.HARD));
+        assertEquals(BossPlan.Difficulty.EASY, BossPlan.Difficulty.fromWorld(Difficulty.PEACEFUL));
+        assertEquals(BossPlan.Difficulty.NORMAL, BossPlan.Difficulty.fromWorld(Difficulty.EASY));
+        assertEquals(BossPlan.Difficulty.HARD, BossPlan.Difficulty.fromWorld(Difficulty.NORMAL));
+        assertEquals(BossPlan.Difficulty.LUNATIC, BossPlan.Difficulty.fromWorld(Difficulty.HARD));
     }
 
     @Test void partyHealthScalesFromSoloAndCapsAtTripleForEveryStage() {
@@ -66,7 +82,7 @@ class BossFieldTest {
         assertEquals(98, reachable.size());
         assertNull(BossRoster.byRole(null));
         assertNull(BossRoster.byRole(ReverieDreams.id("not_a_boss")));
-        assertNull(BossRoster.byRole(net.minecraft.resources.Identifier.parse("other:reimu")));
+        assertNull(BossRoster.byRole(Identifier.parse("other:reimu")));
     }
 
     @Test void stagePreservesOriginalCardsAndSupportsAllFourLoadouts() throws IOException {
@@ -99,7 +115,7 @@ class BossFieldTest {
                 var counter = BossCounter.rule(plan.signature().technique(), 0);
                 rules.add(counter);
                 var row = new StringBuilder(String.format(Locale.ROOT, "%s\t%s\t%d\t%s\t%s\t%d\t%.2f\t%.1f",
-                        entry.id(), d.id, BossSite.WIDTH, plan.signature().name(), counter.hint,
+                        entry.id(), d.id, entry.site().width(), plan.signature().name(), counter.hint,
                         plan.totalHp(), plan.requiredDps(), plan.simulatedTicks(tuning.sustainedDps()) / 20.0));
                 for (var gear : BossBalance.PRESETS) {
                     var result = BossTuning.project(plan, gear);

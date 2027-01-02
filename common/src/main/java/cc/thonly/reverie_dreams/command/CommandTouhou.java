@@ -4,11 +4,13 @@ import cc.thonly.reverie_dreams.command.service.AboutCommandService;
 import cc.thonly.reverie_dreams.command.service.CacheSkinsCommandService;
 import cc.thonly.reverie_dreams.command.service.CastPatternCommandService;
 import cc.thonly.reverie_dreams.command.service.DreamGridCommandService;
+import cc.thonly.reverie_dreams.command.service.GensokyoPregenerateCommandService;
 import cc.thonly.reverie_dreams.command.service.GetPatternCardCommandService;
 import cc.thonly.reverie_dreams.command.service.GetSpellcardWithConfigCommandService;
 import cc.thonly.reverie_dreams.command.service.HelpCommandService;
 import cc.thonly.reverie_dreams.command.service.LoadRootGuidePageCommandService;
 import cc.thonly.reverie_dreams.command.service.LunarCityCommand;
+import cc.thonly.reverie_dreams.command.service.NetherworldCommand;
 import cc.thonly.reverie_dreams.command.service.ParseMidiCommandService;
 import cc.thonly.reverie_dreams.command.service.RecipeCommandService;
 import cc.thonly.reverie_dreams.command.service.RegistryCommandService;
@@ -18,6 +20,7 @@ import cc.thonly.reverie_dreams.command.service.SetMusicCommandService;
 import cc.thonly.reverie_dreams.command.service.SettlementCommandService;
 import cc.thonly.reverie_dreams.command.service.TeleportLandmarkCommandService;
 import cc.thonly.reverie_dreams.command.service.ItemPropertyCommandService;
+import cc.thonly.reverie_dreams.command.service.YoukaiSpawnCommandService;
 import cc.thonly.reverie_dreams.command.service.debug.DebugCraftEngineCommandService;
 import cc.thonly.reverie_dreams.command.service.debug.DebugLootChestCommandService;
 import cc.thonly.reverie_dreams.command.service.debug.DebugRecipeBlockCommandService;
@@ -31,6 +34,7 @@ import cc.thonly.reverie_dreams.util.command.PermissionPredicates;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoFeature;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoRegenerator;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestCommands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.architectury.platform.Platform;
@@ -72,17 +76,18 @@ public final class CommandTouhou {
 
         var world = Commands.literal("world").requires(PermissionPredicates.isGameMasters())
                 .then(LunarCityCommand.build())
+                .then(NetherworldCommand.build())
                 .then(Commands.literal("dream").then(new DreamGridCommandService().build()));
         if (availability.gensokyo()) {
             world.then(GensokyoRegenerator.command()
                     .then(new SettlementCommandService(registryAccess).build())
                     .then(new TeleportLandmarkCommandService().build())
-                    .then(new cc.thonly.reverie_dreams.command.service.GensokyoPregenerateCommandService().build()));
+                    .then(new GensokyoPregenerateCommandService().build()));
         }
         commands.then(world);
         if (availability.gensokyo()) {
             commands.then(ResidentPrototype.challengeCommand());
-            commands.then(cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestCommands.playerCommand());
+            commands.then(ResidentQuestCommands.playerCommand());
         }
 
         var admin = Commands.literal("admin").requires(PermissionPredicates.isGameMasters())
@@ -96,7 +101,7 @@ public final class CommandTouhou {
                         .then(new RegistryTagCommandService().build()))
                 .then(Commands.literal("guidebook").then(new LoadRootGuidePageCommandService().build()))
                 .then(Commands.literal("diagnostics")
-                        .then(new cc.thonly.reverie_dreams.command.service.YoukaiSpawnCommandService().build())
+                        .then(new YoukaiSpawnCommandService().build())
                         .then(Commands.literal("blockstate").then(GensokyoRegenerator.blockStateCheck())));
         if (availability.polymer()) {
             admin.then(Commands.literal("polymer").then(Commands.literal("skins")

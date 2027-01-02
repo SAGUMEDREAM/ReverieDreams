@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.item.weapon;
 
+import cc.thonly.reverie_dreams.advancement.JourneyGoal;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuAim;
 import cc.thonly.reverie_dreams.component.DanmakuProperties;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuEntity;
@@ -28,7 +29,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.UseCooldown;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
@@ -381,6 +384,7 @@ public class WeaponOfTheMoon extends Item {
                 player.drop(returned, false);
         }
         player.getCooldowns().addCooldown(weapon, getWeaponType().reloadTicks());
+        if (player instanceof ServerPlayer shooter) JourneyGoal.RELOAD.grant(shooter);
         if (player instanceof ServerPlayer serverPlayer)
             LunarReloadPosePacket.send(serverPlayer, hand, getWeaponType().number());
         player.level().playSound(null,

@@ -2,6 +2,7 @@
   "parent": "minecraft:block/block",
   "gui_light": "front",
   "textures": {
+    "particle": "#copper",
     "metal": "minecraft:block/iron_block",
     "copper": "minecraft:block/copper_block",
     "dark": "minecraft:block/polished_blackstone",

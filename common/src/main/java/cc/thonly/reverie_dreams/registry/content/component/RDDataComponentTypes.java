@@ -162,6 +162,9 @@ public class RDDataComponentTypes {
     public static final RegistrySupplier<DataComponentType<Unit>> LUNAR_TRIGGER_HELD =
             registerTransientDataComponentType("lunar_trigger_held", Unit.CODEC);
 
+    public static final RegistrySupplier<DataComponentType<Integer>> FLOWER_CHARGE =
+            registerDataComponentType("flower_charge", Codec.intRange(0, 6));
+
     @Deprecated
     public static final RegistrySupplier<DataComponentType<List<BeverageProperty>>> DRINK_PROPERTIES = BEVERAGE_PROPERTIES;
 

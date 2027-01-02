@@ -6,6 +6,7 @@ import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -21,7 +22,7 @@ class ItemColorBootstrapTest {
                 Items.GRAY_DYE, Items.LIGHT_GRAY_DYE, Items.CYAN_DYE, Items.PURPLE_DYE,
                 Items.BLUE_DYE, Items.BROWN_DYE, Items.GREEN_DYE, Items.RED_DYE, Items.BLACK_DYE);
         assertEquals(expectedDyes, BuiltInBiRegistryProviders.ITEM_COLOR.keysStream()
-                .map(holder -> holder.value()).collect(java.util.stream.Collectors.toSet()));
+                .map(holder -> holder.value()).collect(Collectors.toSet()));
         assertEquals(16, BuiltInBiRegistryProviders.ITEM_COLOR.values().size());
 
         BuiltInBiRegistryProviders.bootstrap();

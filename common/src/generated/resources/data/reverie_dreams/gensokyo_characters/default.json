@@ -37,6 +37,17 @@
     "walk_radius": 2,
     "yaw": 0.0
   },
+  "reverie_dreams:character/anxious_villager": {
+    "anchor": "reverie_dreams:human_village_geidontei",
+    "character": "reverie_dreams:anxious_villager",
+    "offset": [
+      3,
+      1,
+      1
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/aya": {
     "anchor": "reverie_dreams:tengu_press_1",
     "character": "reverie_dreams:aya",
@@ -46,6 +57,18 @@
       10
     ],
     "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/bairin_fairy": {
+    "anchor": "reverie_dreams:kourindou",
+    "availability": "roof_story",
+    "character": "reverie_dreams:bairin_fairy",
+    "offset": [
+      27,
+      1,
+      8
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/chen": {
@@ -64,6 +87,17 @@
     "walk_radius": 2,
     "yaw": 0.0
   },
+  "reverie_dreams:character/chirizuka_ubame": {
+    "anchor": "reverie_dreams:resident_sites/chirizuka_ubame",
+    "character": "reverie_dreams:chirizuka_ubame",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/cirno": {
     "anchor": "reverie_dreams:cirno_house",
     "character": "reverie_dreams:cirno",
@@ -75,6 +109,17 @@
     "walk_radius": 1,
     "yaw": 0.0
   },
+  "reverie_dreams:character/clownpiece": {
+    "anchor": "reverie_dreams:hakurei_shrine",
+    "character": "reverie_dreams:clownpiece",
+    "offset": [
+      25,
+      1,
+      28
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/daiyousei": {
     "anchor": "reverie_dreams:cirno_house",
     "character": "reverie_dreams:daiyousei",
@@ -84,6 +129,29 @@
       5
     ],
     "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/doremy_sweet": {
+    "anchor": "reverie_dreams:dream/huaian_station",
+    "character": "reverie_dreams:doremy_sweet",
+    "dimension": "reverie_dreams:dream_world",
+    "offset": [
+      1,
+      1,
+      -8
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/ebisu_eika": {
+    "anchor": "reverie_dreams:resident_sites/ebisu_eika",
+    "character": "reverie_dreams:ebisu_eika",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/erin": {
@@ -117,6 +185,40 @@
       128
     ],
     "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/goutokuzi_mike": {
+    "anchor": "reverie_dreams:resident_sites/goutokuzi_mike",
+    "character": "reverie_dreams:goutokuzi_mike",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/hata_no_kokoro": {
+    "anchor": "reverie_dreams:human_village_gentouza",
+    "character": "reverie_dreams:hata_no_kokoro",
+    "offset": [
+      5,
+      1,
+      6
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/hecatia_lapislazuli": {
+    "anchor": "reverie_dreams:hakurei_shrine",
+    "availability": "hell_visitor",
+    "character": "reverie_dreams:hecatia_lapislazuli",
+    "offset": [
+      29,
+      1,
+      35
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/hieda_no_akyuu": {
@@ -157,6 +259,33 @@
     "walk_radius": 1,
     "yaw": 0.0
   },
+  "reverie_dreams:character/himemushi_momoyo": {
+    "anchor": "reverie_dreams:resident_sites/himemushi_momoyo",
+    "character": "reverie_dreams:himemushi_momoyo",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/horikawa_raiko": {
+    "anchor": "reverie_dreams:sunflower_stage",
+    "character": "reverie_dreams:horikawa_raiko",
+    "offset": [
+      14,
+      3,
+      7
+    ],
+    "walk_extents": [
+      1,
+      0,
+      0
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/hoshiguma_yugi": {
     "anchor": "reverie_dreams:old_capital_house_6",
     "character": "reverie_dreams:hoshiguma_yugi",
@@ -171,6 +300,17 @@
       0
     ],
     "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/houju_chimi": {
+    "anchor": "reverie_dreams:resident_sites/houju_chimi",
+    "character": "reverie_dreams:houju_chimi",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/houjuu_nue": {
@@ -204,6 +344,17 @@
       219
     ],
     "walk_radius": 3,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/huziwara_no_mokou": {
+    "anchor": "reverie_dreams:resident_sites/huziwara_no_mokou",
+    "character": "reverie_dreams:huziwara_no_mokou",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/ibaraki_kasen": {
@@ -244,6 +395,17 @@
     "walk_radius": 1,
     "yaw": 0.0
   },
+  "reverie_dreams:character/imaizumi_kagerou": {
+    "anchor": "reverie_dreams:resident_sites/imaizumi_kagerou",
+    "character": "reverie_dreams:imaizumi_kagerou",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/inaba_tewi": {
     "anchor": "reverie_dreams:house_of_eternity",
     "character": "reverie_dreams:inaba_tewi",
@@ -271,6 +433,17 @@
     "walk_radius": 1,
     "yaw": 0.0
   },
+  "reverie_dreams:character/iwanaga_ariya": {
+    "anchor": "reverie_dreams:sacred_asanagi_mountain",
+    "character": "reverie_dreams:iwanaga_ariya",
+    "offset": [
+      128,
+      14,
+      107
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/kaenbyou_rin": {
     "anchor": "reverie_dreams:chireiden",
     "character": "reverie_dreams:kaenbyou_rin",
@@ -280,6 +453,17 @@
       64
     ],
     "walk_radius": 3,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/kagiyama_hina": {
+    "anchor": "reverie_dreams:resident_sites/kagiyama_hina",
+    "character": "reverie_dreams:kagiyama_hina",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/kaku_seiga": {
@@ -315,20 +499,48 @@
     "walk_radius": 1,
     "yaw": 0.0
   },
-  "reverie_dreams:character/kazami_yuka": {
-    "anchor": "reverie_dreams:human_village_yuuka_florist",
-    "character": "reverie_dreams:kazami_yuka",
+  "reverie_dreams:character/kawasiro_nitori": {
+    "anchor": "reverie_dreams:genbu_boardwalk",
+    "character": "reverie_dreams:kawasiro_nitori",
     "offset": [
-      16,
-      2,
-      9
+      12,
+      8,
+      18
     ],
     "walk_extents": [
       1,
       0,
+      0
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/kazami_yuka": {
+    "anchor": "reverie_dreams:sunflower_stage",
+    "character": "reverie_dreams:kazami_yuka",
+    "offset": [
+      22,
+      3,
+      9
+    ],
+    "walk_extents": [
+      0,
+      0,
       1
     ],
     "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/kijin_seijia": {
+    "anchor": "reverie_dreams:shining_needle_castle",
+    "availability": "castle_meeting",
+    "character": "reverie_dreams:kijin_seijia",
+    "offset": [
+      139,
+      100,
+      164
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/kisin_sagume": {
@@ -341,6 +553,17 @@
       10
     ],
     "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/kisume": {
+    "anchor": "reverie_dreams:old_hell/wind_cave",
+    "character": "reverie_dreams:kisume",
+    "offset": [
+      -6,
+      0,
+      0
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/koakuma": {
@@ -420,6 +643,41 @@
     "walk_radius": 1,
     "yaw": 0.0
   },
+  "reverie_dreams:character/kurodani_yamame": {
+    "anchor": "reverie_dreams:old_hell/deep_road_bridge",
+    "character": "reverie_dreams:kurodani_yamame",
+    "offset": [
+      23,
+      0,
+      2
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/letty_whiterock": {
+    "anchor": "reverie_dreams:resident_sites/letty_whiterock",
+    "availability": "cold_meeting",
+    "character": "reverie_dreams:letty_whiterock",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/lily_white": {
+    "anchor": "reverie_dreams:resident_sites/lily_white",
+    "availability": "spring_meeting",
+    "character": "reverie_dreams:lily_white",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/lunar": {
     "anchor": "reverie_dreams:three_fairies_new_house",
     "character": "reverie_dreams:lunar",
@@ -436,6 +694,38 @@
     "walk_radius": 2,
     "yaw": 0.0
   },
+  "reverie_dreams:character/lunasa_prismriver": {
+    "anchor": "reverie_dreams:ghost_mansion",
+    "character": "reverie_dreams:lunasa_prismriver",
+    "offset": [
+      18,
+      7,
+      25
+    ],
+    "walk_extents": [
+      1,
+      0,
+      0
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/lyrica_prismriver": {
+    "anchor": "reverie_dreams:ghost_mansion",
+    "character": "reverie_dreams:lyrica_prismriver",
+    "offset": [
+      23,
+      7,
+      31
+    ],
+    "walk_extents": [
+      1,
+      0,
+      0
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/marisa": {
     "anchor": "reverie_dreams:kirisame_residence",
     "character": "reverie_dreams:marisa",
@@ -447,6 +737,17 @@
     "walk_radius": 2,
     "yaw": 0.0
   },
+  "reverie_dreams:character/medicine_melancholy": {
+    "anchor": "reverie_dreams:resident_sites/medicine_melancholy",
+    "character": "reverie_dreams:medicine_melancholy",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/meirin": {
     "anchor": "reverie_dreams:scarlet_devil_mansion",
     "character": "reverie_dreams:meirin",
@@ -456,6 +757,56 @@
       98
     ],
     "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/merlin_prismriver": {
+    "anchor": "reverie_dreams:ghost_mansion",
+    "character": "reverie_dreams:merlin_prismriver",
+    "offset": [
+      22,
+      7,
+      22
+    ],
+    "walk_extents": [
+      1,
+      0,
+      0
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/michigami_nareko": {
+    "anchor": "reverie_dreams:sacred_asanagi_mountain",
+    "character": "reverie_dreams:michigami_nareko",
+    "offset": [
+      113,
+      14,
+      96
+    ],
+    "walk_radius": 0,
+    "yaw": -55.0
+  },
+  "reverie_dreams:character/mitsugashira_enoko": {
+    "anchor": "reverie_dreams:resident_sites/mitsugashira_enoko",
+    "character": "reverie_dreams:mitsugashira_enoko",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/miyadeguchi_mizuchi": {
+    "anchor": "reverie_dreams:hakurei_shrine",
+    "availability": "day",
+    "character": "reverie_dreams:miyadeguchi_mizuchi",
+    "offset": [
+      26,
+      1,
+      19
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/miyako_yoshika": {
@@ -478,6 +829,17 @@
       120
     ],
     "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/mizuhashi_parsee": {
+    "anchor": "reverie_dreams:old_hell/deep_road_bridge",
+    "character": "reverie_dreams:mizuhashi_parsee",
+    "offset": [
+      -26,
+      0,
+      -2
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/mononobe_no_futo": {
@@ -550,6 +912,18 @@
     "walk_radius": 2,
     "yaw": 0.0
   },
+  "reverie_dreams:character/nagae_iku": {
+    "anchor": "reverie_dreams:heaven/cloud_court",
+    "character": "reverie_dreams:nagae_iku",
+    "dimension": "reverie_dreams:heaven",
+    "offset": [
+      0,
+      0,
+      2
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/nazrin": {
     "anchor": "reverie_dreams:myouren_temple",
     "character": "reverie_dreams:nazrin",
@@ -559,6 +933,18 @@
       26
     ],
     "walk_radius": 3,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/niwatari_kutaka": {
+    "anchor": "reverie_dreams:resident_sites/niwatari_kutaka",
+    "availability": "day",
+    "character": "reverie_dreams:niwatari_kutaka",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/okunoda_miyoi": {
@@ -575,6 +961,17 @@
       1
     ],
     "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/onozuka_komachi": {
+    "anchor": "reverie_dreams:resident_sites/onozuka_komachi",
+    "character": "reverie_dreams:onozuka_komachi",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/patchouli": {
@@ -687,6 +1084,17 @@
     "walk_radius": 2,
     "yaw": 0.0
   },
+  "reverie_dreams:character/sakata_nemuno": {
+    "anchor": "reverie_dreams:resident_sites/sakata_nemuno",
+    "character": "reverie_dreams:sakata_nemuno",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/sakuya": {
     "anchor": "reverie_dreams:scarlet_devil_mansion",
     "character": "reverie_dreams:sakuya",
@@ -730,6 +1138,17 @@
     "walk_radius": 2,
     "yaw": 0.0
   },
+  "reverie_dreams:character/shikieiki_yamaxanadu": {
+    "anchor": "reverie_dreams:resident_sites/shikieiki_yamaxanadu",
+    "character": "reverie_dreams:shikieiki_yamaxanadu",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/soga_no_toziko": {
     "anchor": "reverie_dreams:shinreibyou",
     "character": "reverie_dreams:soga_no_toziko",
@@ -739,6 +1158,17 @@
       80
     ],
     "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/son_biten": {
+    "anchor": "reverie_dreams:resident_sites/son_biten",
+    "character": "reverie_dreams:son_biten",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/star": {
@@ -805,6 +1235,18 @@
     "walk_radius": 2,
     "yaw": 0.0
   },
+  "reverie_dreams:character/tamatsukuri_misumaru": {
+    "anchor": "reverie_dreams:resident_sites/tamatsukuri_misumaru",
+    "availability": "evening",
+    "character": "reverie_dreams:tamatsukuri_misumaru",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/tatara_kogasa": {
     "anchor": "reverie_dreams:human_village_kogasa_smithy",
     "character": "reverie_dreams:tatara_kogasa",
@@ -821,6 +1263,51 @@
     "walk_radius": 1,
     "yaw": 0.0
   },
+  "reverie_dreams:character/tenkajin_chiyari": {
+    "anchor": "reverie_dreams:old_hell/blood_pond_pier",
+    "character": "reverie_dreams:tenkajin_chiyari",
+    "offset": [
+      1,
+      0,
+      3
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/tenkyu_chimata": {
+    "anchor": "reverie_dreams:lunar_rainbow_market",
+    "character": "reverie_dreams:tenkyu_chimata",
+    "offset": [
+      48,
+      14,
+      48
+    ],
+    "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/tenshi": {
+    "anchor": "reverie_dreams:heaven/peach_pavilion",
+    "character": "reverie_dreams:tenshi",
+    "dimension": "reverie_dreams:heaven",
+    "offset": [
+      -2,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/tokiko": {
+    "anchor": "reverie_dreams:kourindou",
+    "character": "reverie_dreams:tokiko",
+    "offset": [
+      25,
+      2,
+      16
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/toramaru_shou": {
     "anchor": "reverie_dreams:myouren_temple",
     "character": "reverie_dreams:toramaru_shou",
@@ -832,6 +1319,17 @@
     "walk_radius": 1,
     "yaw": 0.0
   },
+  "reverie_dreams:character/toutetsu_yuuma": {
+    "anchor": "reverie_dreams:old_hell/blood_pond_pier",
+    "character": "reverie_dreams:toutetsu_yuuma",
+    "offset": [
+      -1,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/toyosatomimi_no_miko": {
     "anchor": "reverie_dreams:shinreibyou",
     "character": "reverie_dreams:toyosatomimi_no_miko",
@@ -841,6 +1339,84 @@
       100
     ],
     "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/tsukumo_benben": {
+    "anchor": "reverie_dreams:sunflower_stage",
+    "character": "reverie_dreams:tsukumo_benben",
+    "offset": [
+      9,
+      3,
+      7
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/tsukumo_yatsuhashi": {
+    "anchor": "reverie_dreams:sunflower_stage",
+    "character": "reverie_dreams:tsukumo_yatsuhashi",
+    "offset": [
+      19,
+      3,
+      7
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/unzan": {
+    "anchor": "reverie_dreams:myouren_temple",
+    "character": "reverie_dreams:unzan",
+    "offset": [
+      130,
+      6,
+      117
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/usami_sumireko": {
+    "anchor": "reverie_dreams:hakurei_shrine",
+    "availability": "evening",
+    "character": "reverie_dreams:usami_sumireko",
+    "offset": [
+      21,
+      1,
+      30
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/ushizaki_urumi": {
+    "anchor": "reverie_dreams:resident_sites/ushizaki_urumi",
+    "character": "reverie_dreams:ushizaki_urumi",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/wakasagihime": {
+    "anchor": "reverie_dreams:resident_sites/wakasagihime",
+    "character": "reverie_dreams:wakasagihime",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/watari_nina": {
+    "anchor": "reverie_dreams:sacred_asanagi_mountain",
+    "character": "reverie_dreams:watari_nina",
+    "offset": [
+      81,
+      17,
+      110
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/watatsuki_toyohime": {
@@ -883,6 +1459,29 @@
     "walk_radius": 2,
     "yaw": 0.0
   },
+  "reverie_dreams:character/yakumo_yukai": {
+    "anchor": "reverie_dreams:hakurei_shrine",
+    "availability": "night",
+    "character": "reverie_dreams:yakumo_yukai",
+    "offset": [
+      22,
+      1,
+      22
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/yamashiro_takane": {
+    "anchor": "reverie_dreams:resident_sites/yamashiro_takane",
+    "character": "reverie_dreams:yamashiro_takane",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
   "reverie_dreams:character/yasaka_kanako": {
     "anchor": "reverie_dreams:moriya_shrine",
     "character": "reverie_dreams:yasaka_kanako",
@@ -892,6 +1491,53 @@
       15
     ],
     "walk_radius": 1,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/yatadera_narumi": {
+    "anchor": "reverie_dreams:resident_sites/yatadera_narumi",
+    "character": "reverie_dreams:yatadera_narumi",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/yomotsu_hisami": {
+    "anchor": "reverie_dreams:resident_sites/yomotsu_hisami",
+    "availability": "night",
+    "character": "reverie_dreams:yomotsu_hisami",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/yorigami_joon": {
+    "anchor": "reverie_dreams:myouren_temple",
+    "availability": "day",
+    "character": "reverie_dreams:yorigami_joon",
+    "offset": [
+      122,
+      8,
+      119
+    ],
+    "walk_radius": 0,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/yorigami_shion": {
+    "anchor": "reverie_dreams:hakurei_shrine",
+    "availability": "day",
+    "character": "reverie_dreams:yorigami_shion",
+    "offset": [
+      29,
+      1,
+      28
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/youmu": {
@@ -909,6 +1555,17 @@
       2
     ],
     "walk_radius": 2,
+    "yaw": 0.0
+  },
+  "reverie_dreams:character/yuiman_asama": {
+    "anchor": "reverie_dreams:sacred_asanagi_mountain",
+    "character": "reverie_dreams:yuiman_asama",
+    "offset": [
+      103,
+      14,
+      103
+    ],
+    "walk_radius": 0,
     "yaw": 0.0
   },
   "reverie_dreams:character/yuyuko": {

@@ -26,6 +26,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,7 +36,10 @@ import java.util.function.Predicate;
 import java.util.Random;
 import java.util.function.ToIntBiFunction;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoTreeFeatureTest {
     private static final BlockPos ORIGIN = new BlockPos(0, 64, 0);
@@ -161,7 +165,7 @@ class GensokyoTreeFeatureTest {
         var type = GensokyoForestType.FOREST;
         var base = GensokyoTreeProfile.FOREST_OAK.settings();
         var flat = new short[17 * 17];
-        java.util.Arrays.fill(flat, (short) 63);
+        Arrays.fill(flat, (short) 63);
         var surface = new short[flat.length];
         var map = new GensokyoMapData(1, 1, GensokyoForestBootstrap.id("gensokyo"), 17, 17, -8, -8,
                 0, 256, 60, 3, 0, null, List.of(type.biomeId()),

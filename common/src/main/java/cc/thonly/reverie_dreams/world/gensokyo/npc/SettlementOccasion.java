@@ -24,7 +24,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.BANQUET;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.DEFENCE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.DRILL;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.GROVE_GOODS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.GUARD;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.MOON_GOODS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.MOUNTAIN_GOODS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.NIGHT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.ONI_GOODS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.PAPER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.PRANK;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.VENDOR;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.VILLAGE_GOODS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.WATCH;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest.WINE;
 
 /** A regional calendar needs no timers, forced chunks or per-NPC random rolls. */
 final class SettlementOccasion {

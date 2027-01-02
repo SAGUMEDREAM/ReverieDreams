@@ -1,8 +1,30 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossRoster.Style.*;
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Path.*;
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Aim.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossRoster.Style.BEAT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossRoster.Style.BLOOM;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossRoster.Style.PINCER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossRoster.Style.RIPOSTE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossRoster.Style.RUSH;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossRoster.Style.SNIPE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossRoster.Style.STEP;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossRoster.Style.WHEEL;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Path.ANCHOR;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Path.BASE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Path.BREAK_AWAY;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Path.CHASE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Path.CROSS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Path.DIVE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Path.DRIFT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Path.FLANK;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Path.MIRROR;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Path.REWIND;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Path.SWEEP;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Path.WEAVE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Aim.CENTER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Aim.CUT_OFF;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Aim.ECHO;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Aim.LEAD;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossBrain.Aim.LOCK;
 
 /**
  * A brain belongs to a single duel, not a roster entry or an arena slot. Decisions are

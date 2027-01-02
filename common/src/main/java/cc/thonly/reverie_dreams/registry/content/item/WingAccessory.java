@@ -72,6 +72,10 @@ public enum WingAccessory {
         }
     }
 
+    public String descriptionKey() {
+        return "item.reverie_dreams." + item.getId().getPath() + ".description";
+    }
+
     public ItemDelegate item() {
         return item;
     }

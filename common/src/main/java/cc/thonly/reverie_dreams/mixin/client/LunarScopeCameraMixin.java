@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.mixin.client;
 
+import cc.thonly.reverie_dreams.client.CombatEffects;
 import cc.thonly.reverie_dreams.client.scope.LunarScopeClient;
 import net.minecraft.client.Camera;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,6 +20,6 @@ public abstract class LunarScopeCameraMixin {
     private void reverie_dreams$lunarScopeFov(float partialTick, CallbackInfoReturnable<Float> cir) {
         float dynamic = oldFovModifier + (fovModifier - oldFovModifier) * partialTick;
         float scoped = LunarScopeClient.modifyFov(cir.getReturnValue(), dynamic);
-        cir.setReturnValue(cc.thonly.reverie_dreams.client.CombatEffects.fov(scoped, partialTick));
+        cir.setReturnValue(CombatEffects.fov(scoped, partialTick));
     }
 }

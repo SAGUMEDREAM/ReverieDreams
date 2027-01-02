@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.world.gensokyo.tree;
 import cc.thonly.reverie_dreams.ReverieDreams;
 
 import net.minecraft.core.Holder;
+import cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration;
 import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryBootstrap;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.core.registries.Registries;
@@ -173,9 +174,9 @@ public final class GensokyoForestBootstrap {
             }
             if (type == GensokyoForestType.JUNGLE) {
                 generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION.ordinal(),
-                        features.getOrThrow(cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration.VINES));
+                        features.getOrThrow(GensokyoJungleDecoration.VINES));
                 generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION.ordinal(),
-                        features.getOrThrow(cc.thonly.reverie_dreams.world.gensokyo.jungle.GensokyoJungleDecoration.FALLEN_LOG));
+                        features.getOrThrow(GensokyoJungleDecoration.FALLEN_LOG));
             }
             BiomeSpecialEffects effects = switch (type) {
                 case JUNGLE -> new BiomeSpecialEffects.Builder().waterColor(0x426E78)

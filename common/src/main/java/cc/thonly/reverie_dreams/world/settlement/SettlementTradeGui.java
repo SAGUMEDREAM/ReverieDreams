@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.settlement;
 
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestEvents;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife;
 import eu.pb4.sgui.api.ClickType;
@@ -85,6 +86,7 @@ final class SettlementTradeGui<E> extends MerchantGui {
             throw new IllegalStateException("Settlement trade changed during payment");
         }
         source.complete(entry, before, payment, customer);
+        JourneyEvents.merchant(customer, source.seller, offer);
         ResidentQuestEvents.traded(customer, offer, 1, source.questOffer(entry));
         if (source.physicalStock()) {
             refreshStock();

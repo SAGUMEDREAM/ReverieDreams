@@ -29,6 +29,8 @@ public abstract class DreamTravelTestServerMixin {
         dimensions.register(RDBuiltInDimensions.THE_MOON, available.getValueOrThrow(RDBuiltInDimensions.THE_MOON), info);
         dimensions.register(RDBuiltInDimensions.DREAM_WORLD, available.getValueOrThrow(RDBuiltInDimensions.DREAM_WORLD), info);
         dimensions.register(RDBuiltInDimensions.GENSOKYO, available.getValueOrThrow(RDBuiltInDimensions.GENSOKYO), info);
+        dimensions.register(RDBuiltInDimensions.NETHERWORLD, available.getValueOrThrow(RDBuiltInDimensions.NETHERWORLD), info);
+        dimensions.register(RDBuiltInDimensions.HEAVEN, available.getValueOrThrow(RDBuiltInDimensions.HEAVEN), info);
         dimensions.register(RDBuiltInDimensions.NPC_PROTOTYPE_ARENA,
                 available.getValueOrThrow(RDBuiltInDimensions.NPC_PROTOTYPE_ARENA), info);
         return dimensions.freeze();

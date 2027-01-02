@@ -4,9 +4,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import java.util.*;
-import java.util.concurrent.*;
-import static org.junit.jupiter.api.Assertions.*;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Random;
+import java.util.concurrent.Executors;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoFarLandsTest {
     @BeforeAll static void bootstrap() throws Exception { GensokyoOreGenerationTest.bootstrap(); }
@@ -28,7 +35,7 @@ class GensokyoFarLandsTest {
     @Test void matchesOriginalBeta173NoiseSamples() throws Exception {
         try (var stream=getClass().getResourceAsStream("/data/reverie_dreams/gensokyo/farlands-beta173-perlin.csv")) {
             assertNotNull(stream);
-            var lines=new String(stream.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8).lines().filter(l->!l.startsWith("#")&&!l.isBlank()).toList();
+            var lines=new String(stream.readAllBytes(),StandardCharsets.UTF_8).lines().filter(l->!l.startsWith("#")&&!l.isBlank()).toList();
             assertEquals(81,lines.size());
             for(var line:lines) {
                 var parts=line.split(",");

@@ -1,9 +1,7 @@
 package cc.thonly.reverie_dreams.fabric.compat.sparkle;
 
-import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity;
 
-import com.micaftic.morpher.client.entity.LivingAnimatable;
-import com.micaftic.morpher.core.compat.touhoulittlemaid.MaidCapability;
 import com.micaftic.morpher.geckolib3.geo.GeoReplacedEntityRenderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -14,7 +12,6 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
-import org.jetbrains.annotations.NotNull;
 
 public class SparkleRenderer extends GeoReplacedEntityRenderer<LivingEntity, NPCAnimatable> {
 
@@ -48,7 +45,7 @@ public class SparkleRenderer extends GeoReplacedEntityRenderer<LivingEntity, NPC
 
     @Override
     public boolean shouldShowName(LivingEntity entity, double distanceToCameraSq) {
-        return !(entity instanceof cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity) && entity.hasCustomName() && entity == Minecraft.getInstance().crosshairPickEntity;
+        return !(entity instanceof ResidentEntity) && entity.hasCustomName() && entity == Minecraft.getInstance().crosshairPickEntity;
     }
 
     @Override

@@ -17,8 +17,12 @@ import net.minecraft.world.level.storage.loot.functions.SetEnchantmentsFunction;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.supplies;
-import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.*;
-import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.*;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.bonus;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.book;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.cache;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.CACHE;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.SUPPLY;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.TREASURY;
 
 /** Stock and discoveries are exploration rewards, not a replacement for a future shop system. */
 final class IceAndCuriosLoot {

@@ -12,7 +12,9 @@ import org.jetbrains.annotations.Nullable;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.UnsupportedAudioFileException;
+import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -45,14 +47,14 @@ public final class DuelAudio {
         if (override != null && override.isBlank()) return null;
         try {
             if (override != null) return Path.of(override);
-            if (java.io.File.separatorChar != '\\') return null;
+            if (File.separatorChar != '\\') return null;
             Path root = Path.of("E:/Game/THProject");
             if (!Files.isDirectory(root)) return null;
             try (var dirs = Files.list(root)) {
                 return dirs.filter(p -> p.getFileName().toString().startsWith("[th15]"))
                         .sorted().map(p -> p.resolve("data")).filter(Files::isDirectory).findFirst().orElse(null);
             }
-        } catch (IOException | InvalidPathException | SecurityException | java.io.UncheckedIOException ex) {
+        } catch (IOException | InvalidPathException | SecurityException | UncheckedIOException ex) {
             ReverieDreams.LOGGER.warn("Cannot locate local duel sounds: {}", ex.getMessage());
             return null;
         }

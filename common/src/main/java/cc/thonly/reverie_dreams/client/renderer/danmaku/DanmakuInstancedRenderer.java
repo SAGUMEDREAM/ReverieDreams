@@ -8,7 +8,13 @@ import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
@@ -19,10 +25,17 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL43;
 import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
-import java.util.*;
+import java.util.Arrays;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
 
 /**
  * Static billboard meshes, with one compact transform per visible projectile.
@@ -214,7 +227,7 @@ public final class DanmakuInstancedRenderer {
         long bytes = 0;
         int alignment = RenderSystem.getDevice().getUniformOffsetAlignment();
         if (frame.iris)
-            alignment = Math.max(alignment, org.lwjgl.opengl.GL43.glGetInteger(org.lwjgl.opengl.GL43.GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT));
+            alignment = Math.max(alignment, GL43.glGetInteger(GL43.GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT));
         int blockStride = ((BLOCK_BYTES + alignment - 1) / alignment) * alignment;
         int blocks = frame.batches.values().stream().mapToInt(r -> (r.count + CHUNK - 1) / CHUNK).sum();
         int required = Math.multiplyExact(blocks, blockStride);
@@ -283,12 +296,12 @@ public final class DanmakuInstancedRenderer {
                             if (!frame.iris)
                                 pass.setUniform("DanmakuInstances", instances.slice(offset, BLOCK_BYTES));
                             pass.bindTexture("Sampler0", atlas.getTextureView(), atlas.getSampler());
-                            pass.bindTexture("Sampler2", lightmap, RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.LINEAR));
+                            pass.bindTexture("Sampler2", lightmap, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                             pass.setVertexBuffer(0, mesh.vertices);
                             pass.setIndexBuffer(indexBuffer, indices.type());
                             if (frame.iris)
                                 IrisDanmakuBridge.INSTANCE.begin(mesh.vertices, indexBuffer, mesh.format,
-                                        indices.type() == VertexFormat.IndexType.SHORT ? org.lwjgl.opengl.GL11.GL_UNSIGNED_SHORT : org.lwjgl.opengl.GL11.GL_UNSIGNED_INT,
+                                        indices.type() == VertexFormat.IndexType.SHORT ? GL11.GL_UNSIGNED_SHORT : GL11.GL_UNSIGNED_INT,
                                         mesh.indexCount, count, instances, offset, BLOCK_BYTES);
                             try {
                                 pass.drawIndexed(0, 0, mesh.indexCount, count);

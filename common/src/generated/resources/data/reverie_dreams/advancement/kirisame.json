@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:magic_forest",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:kirisame"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.kirisame"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:brewing_stand"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.kirisame"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

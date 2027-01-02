@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
-import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -8,54 +7,51 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossSite.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossSite.CHUNK_RADIUS;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossSite.Terrain;
 
 /** One world per occupied slot. Resolve the arena and find two facing start positions. */
 final class BossStageCopy {
     private static final int RINGS = 24;
     private static final int[] SPANS = {6, 5, 4, 3, 2};
     private final BossSite site;
-    private final boolean cloudFloor;
     private BlockPos center, player, opponent;
-    private int loaded, supported, ring;
+    private int loaded, inspected, ring;
     private int best = Integer.MAX_VALUE;
     private int minY, maxY;
 
     BossStageCopy(BossSite site) {
         this.site = site;
-        cloudFloor = site.role().equals("youmu");
     }
 
-    int chunkRadius() { return cloudFloor ? HALF / 16 : CHUNK_RADIUS; }
+    int chunkRadius() { return CHUNK_RADIUS; }
 
     void prepare(ServerLevel level) {
-        if (!ArenaProtection.isField(level)
-                || !(level.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator gen))
-            throw new IllegalStateException("Boss instance unavailable");
-        center = site.resolve(gen.mapData());
-        minY = level.getMinY();
+        if (!ArenaProtection.isField(level)) throw new IllegalStateException("Boss instance unavailable");
+        center = site.resolve(level);
+        minY = site.terrain() == Terrain.NETHERWORLD ? center.getY() : level.getMinY();
         maxY = level.getMaxY();
         var border = level.getWorldBorder();
         border.setCenter(center.getX(), center.getZ());
-        border.setSize(WIDTH);
+        border.setSize(site.width());
         border.setWarningBlocks(4);
-        ArenaProtection.begin(level);
     }
 
     BlockPos center() { return center; }
     BlockPos spawn() { return player; }
     BlockPos target() { return opponent; }
-    AABB bounds() { return bounds(center, minY, maxY); }
+    AABB bounds() { return bounds(center, minY, maxY, site.radius()); }
 
-    static AABB bounds(BlockPos center, int minY, int maxY) {
-        return new AABB(center.getX() - HALF, minY, center.getZ() - HALF,
-                center.getX() + HALF, maxY + 1, center.getZ() + HALF);
+    static AABB bounds(BlockPos center, int minY, int maxY, int radius) {
+        return new AABB(center.getX() - radius, minY, center.getZ() - radius,
+                center.getX() + radius, maxY + 1, center.getZ() + radius);
     }
 
     int progress() {
         int chunks = 2 * chunkRadius() + 1;
-        int loading = cloudFloor ? 50 : 75;
-        return loading * loaded / (chunks * chunks) + supported * 25 / (WIDTH * WIDTH) + ring;
+        int progress = 75 * loaded / (chunks * chunks);
+        return progress + (site.terrain() == Terrain.NETHERWORLD
+                ? 25 * inspected / (site.width() * site.width()) : ring);
     }
 
     boolean step(ServerLevel level, long deadline) {
@@ -67,13 +63,22 @@ final class BossStageCopy {
             if (level.getChunkSource().getChunkNow(x, z) == null) return false;
             loaded++;
         }
-        // The glass clouds at the stairway are discontinuous. Support the entire border
-        // before admitting anyone, recording each gap for normal release or cancellation.
-        while (cloudFloor && supported < WIDTH * WIDTH) {
-            var floor = center.offset(supported % WIDTH - HALF, -1, supported / WIDTH - HALF);
-            ArenaProtection.supportCloudGap(level, floor);
-            supported++;
-            if ((supported & 63) == 0 && System.nanoTime() >= deadline) return false;
+        if (site.terrain() == Terrain.NETHERWORLD) {
+            // Reject a changed garden before teleporting anyone. Never patch the map or search outside the court.
+            int width = site.width();
+            while (inspected < width * width) {
+                var feet = center.offset(inspected % width - site.radius(), 0, inspected / width - site.radius());
+                var floor = feet.below();
+                var state = level.getBlockState(floor);
+                if (!state.isCollisionShapeFullBlock(level, floor) || !state.getFluidState().isEmpty()
+                        || !safe(level, feet) || !open(level, feet.above(2)) || !open(level, feet.above(3)))
+                    throw new IllegalStateException("Unsafe " + site.role() + " court at " + feet);
+                inspected++;
+                if ((inspected & 31) == 0 && System.nanoTime() >= deadline) return false;
+            }
+            player = center.relative(site.facing().getOpposite(), 6);
+            opponent = center.relative(site.facing(), 6);
+            return true;
         }
         // Search nearest dry ground first, with a penalty for other orientations and shorter sightlines.
         // At most 24 + 6 blocks from the anchor, within the preloaded chunks.

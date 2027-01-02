@@ -6,8 +6,13 @@ import cc.thonly.reverie_dreams.data.npc.NPCRoleType;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviderKeys;
 import cc.thonly.reverie_dreams.registry.content.NPCRoleTypes;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
+import cc.thonly.reverie_dreams.world.gensokyo.AsanagiMeetings;
+import cc.thonly.reverie_dreams.world.dream.DreamResidentSites;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentCharacter;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentAvailability;
+import cc.thonly.reverie_dreams.world.heaven.HeavenResidentSites;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentCharacters;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoResidentSites;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.data.PackOutput;
@@ -36,6 +41,14 @@ public final class ResidentCharactersProvider extends AbstractCodecProvider<Map<
         add(entries, NPCRoleTypes.CIRNO, "cirno_house", 15, 1, 3, 1);
         // 《红魔乡》二面雾之湖。借用临湖的屋外雪地定位。
         add(entries, NPCRoleTypes.DAIYOUSEI, "cirno_house", 8, 1, 5, 1);
+        // The authored mansion is their ordinary meeting place; concerts use the same identities.
+        add(entries, NPCRoleTypes.LUNASA_PRISMRIVER, "ghost_mansion", 18, 7, 25, 1, 1, 0);
+        add(entries, NPCRoleTypes.MERLIN_PRISMRIVER, "ghost_mansion", 22, 7, 22, 1, 1, 0);
+        add(entries, NPCRoleTypes.LYRICA_PRISMRIVER, "ghost_mansion", 23, 7, 31, 1, 1, 0);
+        // Raiko performs with the sisters in the flower-field stage depicted in AoCF.
+        add(entries, NPCRoleTypes.HORIKAWA_RAIKO, "sunflower_stage", 14, 3, 7, 1, 1, 0);
+        add(entries, NPCRoleTypes.TENKYU_CHIMATA, "lunar_rainbow_market", 48, 14, 48, 1);
+        add(entries, NPCRoleTypes.KAWASIRO_NITORI, "genbu_boardwalk", 12, 8, 18, 1, 1, 0);
         add(entries, NPCRoleTypes.KAMISHIRASAWA_KEINE, "human_village_terakoya", 25, 5, 32, 1);
         add(entries, NPCRoleTypes.MEIRIN, "scarlet_devil_mansion", 215, 52, 98, 2);
         add(entries, NPCRoleTypes.PATCHOULI, "scarlet_devil_mansion", 96, 1, 98, 2);
@@ -109,8 +122,8 @@ public final class ResidentCharactersProvider extends AbstractCodecProvider<Map<
         add(entries, NPCRoleTypes.CHEN, "lost_house", 49, 6, 18, 2, 2, 0);
         // 《求闻史纪》中蓝与紫同住。这里是蓝来访时的茶间会面点。
         add(entries, NPCRoleTypes.RAN, "lost_house", 49, 6, 15, 1);
-        // A flower-shop visit, not a claim that Yuuka owns the shop or lives here.
-        add(entries, NPCRoleTypes.KAZAMI_YUKA, "human_village_yuuka_florist", 16, 2, 9, 1, 1, 1);
+        // Her principal meeting point is the flower field; the village shop is an occasional visit.
+        add(entries, NPCRoleTypes.KAZAMI_YUKA, "sunflower_stage", 22, 3, 9, 1, 0, 1);
         add(entries, NPCRoleTypes.SEIRAN, "human_village_seiran_ringo", 12, 1, 2, 1, 1, 1);
         add(entries, NPCRoleTypes.RINGO, "human_village_seiran_ringo", 10, 1, 22, 1, 1, 1);
         add(entries, NPCRoleTypes.SEKIBANKI, "human_village_curio_shop", 15, 1, 11, 2, 0, 2);
@@ -123,6 +136,109 @@ public final class ResidentCharactersProvider extends AbstractCodecProvider<Map<
         add(entries, NPCRoleTypes.MOTOORI_KOSUZU, "human_village_suzunaan", 9, 1, 10, 1, 1, 1);
         add(entries, NPCRoleTypes.HIEDA_NO_AKYUU, "human_village_hieda", 26, 2, 28, 1, 1, 1);
         add(entries, NPCRoleTypes.MORICHIKA_RINNOSUKE, "kourindou", 33, 2, 17, 1, 1, 1);
+        // Existing TH11 scenery: keep the central path and both bridge approaches clear.
+        add(entries, NPCRoleTypes.KISUME, RDBuiltinLevels.GENSOKYO,
+                GensokyoResidentSites.WIND_CAVE, new BlockPos(-6, 0, 0), 0, Optional.empty());
+        add(entries, NPCRoleTypes.MIZUHASHI_PARSEE, RDBuiltinLevels.GENSOKYO,
+                GensokyoResidentSites.DEEP_ROAD_BRIDGE, new BlockPos(-26, 0, -2), 0, Optional.empty());
+        add(entries, NPCRoleTypes.KURODANI_YAMAME, RDBuiltinLevels.GENSOKYO,
+                GensokyoResidentSites.DEEP_ROAD_BRIDGE, new BlockPos(23, 0, 2), 0, Optional.empty());
+        // The former Blood Pond and its pier already exist. These are work/meeting places.
+        add(entries, NPCRoleTypes.TOUTETSU_YUUMA, RDBuiltinLevels.GENSOKYO,
+                GensokyoResidentSites.BLOOD_POND_PIER, new BlockPos(-1, 0, 0), 0, Optional.empty());
+        add(entries, NPCRoleTypes.TENKAJIN_CHIYARI, RDBuiltinLevels.GENSOKYO,
+                GensokyoResidentSites.BLOOD_POND_PIER, new BlockPos(1, 0, 3), 0, Optional.empty());
+        // Work and guest meeting points, not assertions about undocumented homes.
+        add(entries, NPCRoleTypes.UNZAN, "myouren_temple", 130, 6, 117, 0);
+        add(entries, NPCRoleTypes.TSUKUMO_BENBEN, "sunflower_stage", 9, 3, 7, 0);
+        add(entries, NPCRoleTypes.TSUKUMO_YATSUHASHI, "sunflower_stage", 19, 3, 7, 0);
+        add(entries, NPCRoleTypes.HATA_NO_KOKORO, "human_village_gentouza", 5, 1, 6, 0);
+        add(entries, NPCRoleTypes.TOKIKO, "kourindou", 25, 2, 16, 0);
+        add(entries, NPCRoleTypes.ANXIOUS_VILLAGER, "human_village_geidontei", 3, 1, 1, 0);
+        // Region meeting places follow documented habitats; these do not claim newly built homes.
+        add(entries, NPCRoleTypes.HUZIWARA_NO_MOKOU, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("huziwara_no_mokou"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.IMAIZUMI_KAGEROU, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("imaizumi_kagerou"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.KAGIYAMA_HINA, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("kagiyama_hina"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.YAMASHIRO_TAKANE, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("yamashiro_takane"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.MEDICINE_MELANCHOLY, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("medicine_melancholy"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.SAKUTA_NEMUNO, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("sakata_nemuno"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.YATADERA_NARUMI, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("yatadera_narumi"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.SHIKIEIKI_YAMAXANADU, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("shikieiki_yamaxanadu"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.ONOZUKA_KOMACHI, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("onozuka_komachi"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.EBISU_EIKA, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("ebisu_eika"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.USHIZAKI_URUMI, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("ushizaki_urumi"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.GOUTOKUZI_MIKE, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("goutokuzi_mike"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.HIMEMUSHI_MOMOYO, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("himemushi_momoyo"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.SON_BITEN, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("son_biten"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.MITSUGASHIRA_ENOKO, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("mitsugashira_enoko"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.CHIRIZUKA_UBAME, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("chirizuka_ubame"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.HOUJU_CHIMI, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("houju_chimi"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.NIWATARI_KUTAKA, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("niwatari_kutaka"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.DAY);
+        add(entries, NPCRoleTypes.YOMOTSU_HISAMI, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("yomotsu_hisami"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.NIGHT);
+        add(entries, NPCRoleTypes.TAMATSUKURI_MISUMARU, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("tamatsukuri_misumaru"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.EVENING);
+        // Appointment windows are project meeting hours, not canonical daily schedules.
+        add(entries, NPCRoleTypes.YUKARI, RDBuiltinLevels.GENSOKYO, ReverieDreams.id("hakurei_shrine"),
+                new BlockPos(22, 1, 22), 0, Optional.empty(), ResidentAvailability.NIGHT);
+        add(entries, NPCRoleTypes.CLOWNPIECE, RDBuiltinLevels.GENSOKYO, ReverieDreams.id("hakurei_shrine"),
+                new BlockPos(25, 1, 28), 0, Optional.empty(), ResidentAvailability.ALWAYS);
+        add(entries, NPCRoleTypes.USAMI_SUMIREKO, RDBuiltinLevels.GENSOKYO, ReverieDreams.id("hakurei_shrine"),
+                new BlockPos(21, 1, 30), 0, Optional.empty(), ResidentAvailability.EVENING);
+        add(entries, NPCRoleTypes.MIYADEGUCHI_MIZUCHI, RDBuiltinLevels.GENSOKYO, ReverieDreams.id("hakurei_shrine"),
+                new BlockPos(26, 1, 19), 0, Optional.empty(), ResidentAvailability.DAY);
+        add(entries, NPCRoleTypes.YORIGAMI_SHION, RDBuiltinLevels.GENSOKYO, ReverieDreams.id("hakurei_shrine"),
+                new BlockPos(29, 1, 28), 0, Optional.empty(), ResidentAvailability.DAY);
+        add(entries, NPCRoleTypes.YORIGAMI_JOON, RDBuiltinLevels.GENSOKYO, ReverieDreams.id("myouren_temple"),
+                new BlockPos(122, 8, 119), 0, Optional.empty(), ResidentAvailability.DAY);
+        add(entries, NPCRoleTypes.TENSHI, RDBuiltinLevels.HEAVEN, HeavenResidentSites.PAVILION,
+                new BlockPos(-2, 0, 0), 0, Optional.empty());
+        add(entries, NPCRoleTypes.NAGAE_IKU, RDBuiltinLevels.HEAVEN, HeavenResidentSites.CLOUD_COURT,
+                new BlockPos(0, 0, 2), 0, Optional.empty());
+        // Independent misty-lake bay, with a dry conversational bank; no shared Cirno residence.
+        add(entries, NPCRoleTypes.WAKASAGIHIME, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.MISTY_LAKE_BAY,
+                BlockPos.ZERO, 0, Optional.empty());
+        // Dream management reception in the existing station, not a claim about her canonical home.
+        add(entries, NPCRoleTypes.DOREMY_SWEET, RDBuiltinLevels.DREAM_WORLD, DreamResidentSites.STATION,
+                new BlockPos(1, 1, -8), 0, Optional.empty());
+        // Existing underground scenery: inward-facing guardian, shaft, shrine and fossil meetings.
+        add(entries, NPCRoleTypes.MICHIGAMI_NAREKO, RDBuiltinLevels.GENSOKYO, AsanagiMeetings.ANCHOR,
+                AsanagiMeetings.NAREKO, 0, Optional.empty(), ResidentAvailability.ALWAYS, -55);
+        add(entries, NPCRoleTypes.YUIMAN_ASAMA, RDBuiltinLevels.GENSOKYO, AsanagiMeetings.ANCHOR,
+                AsanagiMeetings.YUIMAN, 0, Optional.empty());
+        add(entries, NPCRoleTypes.IWANAGA_ARIYA, RDBuiltinLevels.GENSOKYO, AsanagiMeetings.ANCHOR,
+                AsanagiMeetings.ARIYA, 0, Optional.empty());
+        add(entries, NPCRoleTypes.WATARI_NINA, RDBuiltinLevels.GENSOKYO, AsanagiMeetings.ANCHOR,
+                AsanagiMeetings.NINA, 0, Optional.empty());
+        // Explicit player-requested windows: themes and short visits, never a fake season calendar.
+        add(entries, NPCRoleTypes.LETTY_WHITEROCK, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("letty_whiterock"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.COLD_MEETING);
+        add(entries, NPCRoleTypes.LILY_WHITE, RDBuiltinLevels.GENSOKYO, GensokyoResidentSites.surfaceAnchor("lily_white"),
+                BlockPos.ZERO, 0, Optional.empty(), ResidentAvailability.SPRING_MEETING);
+        add(entries, NPCRoleTypes.KIJIN_SEIJIA, RDBuiltinLevels.GENSOKYO, ReverieDreams.id("shining_needle_castle"),
+                new BlockPos(139, 100, 164), 0, Optional.empty(), ResidentAvailability.CASTLE_MEETING);
+        add(entries, NPCRoleTypes.HECATIA_LAPISLAZULI, RDBuiltinLevels.GENSOKYO, ReverieDreams.id("hakurei_shrine"),
+                new BlockPos(29, 1, 35), 0, Optional.empty(), ResidentAvailability.HELL_VISITOR);
+        add(entries, NPCRoleTypes.BAIRIN_FAIRY, RDBuiltinLevels.GENSOKYO, ReverieDreams.id("kourindou"),
+                new BlockPos(27, 1, 8), 0, Optional.empty(), ResidentAvailability.ROOF_STORY);
         return entries;
     }
 
@@ -139,9 +255,21 @@ public final class ResidentCharactersProvider extends AbstractCodecProvider<Map<
 
     private static void add(Map<Identifier, ResidentCharacter> entries, NPCRoleType role, ResourceKey<Level> dimension,
                             Identifier anchor, BlockPos offset, int radius, Optional<BlockPos> extents) {
+        add(entries, role, dimension, anchor, offset, radius, extents, ResidentAvailability.ALWAYS);
+    }
+
+    private static void add(Map<Identifier, ResidentCharacter> entries, NPCRoleType role, ResourceKey<Level> dimension,
+                            Identifier anchor, BlockPos offset, int radius, Optional<BlockPos> extents,
+                            ResidentAvailability availability) {
+        add(entries, role, dimension, anchor, offset, radius, extents, availability, 0);
+    }
+
+    private static void add(Map<Identifier, ResidentCharacter> entries, NPCRoleType role, ResourceKey<Level> dimension,
+                            Identifier anchor, BlockPos offset, int radius, Optional<BlockPos> extents,
+                            ResidentAvailability availability, float yaw) {
         Identifier id = role.getId().withPrefix("character/");
         var value = new ResidentCharacter(ResourceKey.create(BuiltInRegistryProviderKeys.NPC_ROLE_TYPE, role.getId()),
-                anchor, offset, radius, 0, extents, "", dimension);
+                anchor, offset, radius, yaw, extents, "", dimension, availability);
         if (entries.putIfAbsent(id, value) != null) throw new IllegalArgumentException("Duplicate character " + id);
     }
 

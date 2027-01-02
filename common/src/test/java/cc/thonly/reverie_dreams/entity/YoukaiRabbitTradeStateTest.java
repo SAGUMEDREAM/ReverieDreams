@@ -6,8 +6,15 @@ import org.junit.jupiter.api.Test;
 import java.util.HashSet;
 import java.util.UUID;
 
-import static cc.thonly.reverie_dreams.entity.variant.YoukaiRabbitTradeState.Offer.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.entity.variant.YoukaiRabbitTradeState.Offer.BAMBOO;
+import static cc.thonly.reverie_dreams.entity.variant.YoukaiRabbitTradeState.Offer.BAMBOO_SHOOTS;
+import static cc.thonly.reverie_dreams.entity.variant.YoukaiRabbitTradeState.Offer.CARROT;
+import static cc.thonly.reverie_dreams.entity.variant.YoukaiRabbitTradeState.Offer.MELON_SLICE;
+import static cc.thonly.reverie_dreams.entity.variant.YoukaiRabbitTradeState.Offer.UDUMBARA_FLOWER;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class YoukaiRabbitTradeStateTest {
     @Test void everyDayChangesAndAllEightSaleGoodsAppearWithinFifteenDays() {

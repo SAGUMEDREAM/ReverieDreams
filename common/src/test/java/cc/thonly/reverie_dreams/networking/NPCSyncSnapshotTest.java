@@ -5,7 +5,9 @@ import net.minecraft.core.HolderLookup;
 import org.junit.jupiter.api.Test;
 import java.util.UUID;
 import java.util.stream.Stream;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class NPCSyncSnapshotTest {
     private final HolderLookup.Provider registries = HolderLookup.Provider.create(Stream.empty());

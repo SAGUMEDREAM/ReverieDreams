@@ -4,19 +4,24 @@ import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.command.CommandService;
 import cc.thonly.reverie_dreams.registry.content.GensokyoLandmarks;
 import cc.thonly.reverie_dreams.server.DelayedTask;
+import cc.thonly.reverie_dreams.util.command.FilteredSuggestions;
 import cc.thonly.reverie_dreams.util.command.PermissionPredicates;
-import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkLoads;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.commands.*;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-import java.util.*;
+import org.slf4j.LoggerFactory;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
 
 /** Bounded, cancellable landmark warmup; never repaints or resets existing chunks. */
@@ -40,7 +45,7 @@ public final class GensokyoPregenerateCommandService implements CommandService {
                     return job == null ? 0 : 1;
                 }))
                 .then(Commands.literal("start").then(Commands.argument("id", IdentifierArgument.id()).suggests((context,builder) -> {
-                    for(var entry:GensokyoLandmarks.sortedEntries()) cc.thonly.reverie_dreams.util.command.FilteredSuggestions.resource(builder,entry.getKey());
+                    for(var entry:GensokyoLandmarks.sortedEntries()) FilteredSuggestions.resource(builder,entry.getKey());
                     return builder.buildFuture();
                 }).then(Commands.argument("radius", IntegerArgumentType.integer(1,16)).executes(context -> {
                     var source=context.getSource();
@@ -108,7 +113,7 @@ public final class GensokyoPregenerateCommandService implements CommandService {
                 DelayedTask.create(source.getServer(),1,this::poll);
             }catch(Exception failure){
                 source.sendFailure(Component.translatable("command.touhou.pregenerate.failed",completed,total));
-                org.slf4j.LoggerFactory.getLogger(GensokyoPregenerateCommandService.class).warn("Landmark warmup failed",failure);
+                LoggerFactory.getLogger(GensokyoPregenerateCommandService.class).warn("Landmark warmup failed",failure);
                 close();
             }
         }

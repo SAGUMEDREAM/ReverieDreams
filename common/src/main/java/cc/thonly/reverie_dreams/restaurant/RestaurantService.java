@@ -10,8 +10,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.*;
-import java.util.*;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Predicate;
 import cc.thonly.reverie_dreams.entity.ai.work.WorkArea;
 

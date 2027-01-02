@@ -16,7 +16,10 @@ import java.util.Locale;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.ticks;
 
 /** Japanese TH18 st07mbs.ecl and st07bs.ecl. */
 final class Extra {

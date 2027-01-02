@@ -1,6 +1,13 @@
 package cc.thonly.reverie_dreams.registry.content.armor;
 
-import cc.thonly.reverie_dreams.armor.*;
+import cc.thonly.reverie_dreams.armor.CrownOfTheUnderworldArmorMaterial;
+import cc.thonly.reverie_dreams.armor.DreamArmorMaterial;
+import cc.thonly.reverie_dreams.armor.EarphoneArmorMaterial;
+import cc.thonly.reverie_dreams.armor.KoishiHatArmorMaterial;
+import cc.thonly.reverie_dreams.armor.LowGravityBootArmorMaterial;
+import cc.thonly.reverie_dreams.armor.MagicIceArmorMaterial;
+import cc.thonly.reverie_dreams.armor.MaidArmorMaterial;
+import cc.thonly.reverie_dreams.armor.SilverArmorMaterial;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

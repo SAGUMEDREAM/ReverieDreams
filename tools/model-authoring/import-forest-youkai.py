@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild Polymer ForestYoukai models from the checked-in Common GeckoLib assets.
+"""Rebuild Polymer forest youkai or heaven fauna from the Common GeckoLib assets.
 
 This is an asset-format conversion, not datagen or an art generator. Coordinate
 and face-UV conversion follows Blockbench's Bedrock import codec. Unsupported
@@ -17,6 +17,10 @@ ASSETS = ROOT / "common/src/main/resources/assets/reverie_dreams"
 OUTPUT = ROOT / "polymer/src/main/resources/model/reverie_dreams"
 NAMES = [f"youkai_{species}_female_0{variant}"
          for species in ("cat", "tanuki", "fox") for variant in range(1, 4)]
+HEAVEN = ["heaven/" + species for species in (
+    "cloud_crane", "peach_hare", "cloud_sparrow", "mirror_koi", "mirror_koi_1", "mirror_koi_2",
+    "scarlet_butterfly", "cloud_swimmer", "peach_stag", "dragon_palace_envoy", "scarlet_cloud_fairy",
+    "thunder_wisp", "floating_crag", "temperament_spirit", "heaven_raiju")]
 
 
 def uid(name):
@@ -31,9 +35,14 @@ def vector(value, signs=(1, 1, 1)):
     return [x * s if x else 0 for x, s in zip(value, signs)]
 
 
+def skeleton(name):
+    return "heaven/mirror_koi" if name in ("heaven/mirror_koi_1", "heaven/mirror_koi_2") else name
+
+
 def convert(name):
-    sources = [ASSETS / f"geckolib/models/entity/{name}.geo.json",
-               ASSETS / f"geckolib/animations/entity/{name}.animation.json",
+    base = skeleton(name)
+    sources = [ASSETS / f"geckolib/models/entity/{base}.geo.json",
+               ASSETS / f"geckolib/animations/entity/{base}.animation.json",
                ASSETS / f"textures/entity/{name}.png"]
     geometry = json.loads(sources[0].read_bytes())["minecraft:geometry"]
     if len(geometry) != 1:
@@ -135,10 +144,14 @@ def convert(name):
     result = dict(meta=dict(format_version="5.0", model_format="geckolib_model", box_uv=False),
                   name=name, model_identifier=name, geckolib_modid="reverie_dreams", geckolib_model_type="entity",
                   resolution=dict(width=width, height=height), elements=elements, groups=groups, outliner=roots,
-                  textures=[dict(name=name + ".png", path=name + ".png", id="0", uuid=uid(name + "/texture"),
+                  textures=[dict(name=sources[2].name, path=sources[2].name, id="0", uuid=uid(name + "/texture"),
                                  width=width, height=height, uv_width=width, uv_height=height,
                                  source="data:image/png;base64," + base64.b64encode(png).decode("ascii"))],
                   animations=clips)
+    if name in HEAVEN:
+        if set(animations) != {"animation.idle", "animation.move", "animation.action"}:
+            raise ValueError(f"{name}: unexpected heaven animation set")
+        result["textures"][0]["frame_time"] = 1
     payload = (json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     record = dict(model=name, sources={str(p.relative_to(ROOT)).replace("\\", "/"): hashlib.sha256(p.read_bytes()).hexdigest()
                                      for p in sources}, output=f"polymer/src/main/resources/model/reverie_dreams/{name}.bbmodel",
@@ -150,19 +163,23 @@ def convert(name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check committed derived assets without writing")
+    parser.add_argument("--heaven", action="store_true", help="Select the heaven fauna and all three koi patterns")
     args = parser.parse_args()
-    converted = [(name, *convert(name)) for name in NAMES]
+    converted = [(name, *convert(name)) for name in (HEAVEN if args.heaven else NAMES)]
     manifest = (json.dumps(dict(format=1, converter="tools/model-authoring/import-forest-youkai.py",
                                models=[r for _, _, r in converted]), indent=2) + "\n").encode()
     files = [(OUTPUT / (name + ".bbmodel"), data) for name, data, _ in converted]
-    files.append((Path(__file__).with_name("forest-youkai-sources.json"), manifest))
+    files.append((Path(__file__).with_name("heaven-fauna-sources.json" if args.heaven else "forest-youkai-sources.json"), manifest))
     for path, data in files:
         if args.check:
             if not path.is_file() or path.read_bytes() != data:
                 raise SystemExit(f"Derived asset differs; rerun converter: {path}")
         else:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-    print(f"{'Checked' if args.check else 'Converted'} {len(converted)} models: 300 cubes, 81 animations; PNG bytes preserved")
+    print(f"{'Checked' if args.check else 'Converted'} {len(converted)} models: "
+          f"{sum(r['cubes'] for _, _, r in converted)} cubes, "
+          f"{sum(r['animations'] for _, _, r in converted)} animations; PNG bytes preserved")
 
 
 if __name__ == "__main__":

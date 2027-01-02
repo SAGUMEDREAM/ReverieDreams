@@ -3,17 +3,31 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.*;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.PalettedContainer;
+import net.minecraft.world.level.chunk.PalettedContainerFactory;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.ticks.ProtoChunkTicks;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import java.util.*;
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.IntStream;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoOldHellTerrainTest {
     @BeforeAll static void bootstrap() throws Exception { GensokyoOreGenerationTest.bootstrap(); }
@@ -67,8 +81,8 @@ class GensokyoOldHellTerrainTest {
 
     @Test void reactorAxisFollowsTheSameRotatedAndMirroredAnchorsAsTheTemplates() {
         // Mirror X and rotate 180 degrees. The resulting transform negates local Z.
-        var furnace = net.minecraft.resources.Identifier.parse("reverie_dreams:gensokyo/nuclear_fusion_furnace");
-        var palace = net.minecraft.resources.Identifier.parse("reverie_dreams:gensokyo/chireiden");
+        var furnace = Identifier.parse("reverie_dreams:gensokyo/nuclear_fusion_furnace");
+        var palace = Identifier.parse("reverie_dreams:gensokyo/chireiden");
         var map = map(640, List.of(
                 new GensokyoMapData.Anchor(furnace, "template", furnace, null, new BlockPos(100,48,100),
                         "180","front_back",1,1),
@@ -310,7 +324,7 @@ class GensokyoOldHellTerrainTest {
     @Test void formerPrisonAndLavaBasinHaveDifferentFloorsAndTheLavaHasASolidBottom() {
         var map=map(1024);
         var prison=GensokyoOldHellTerrain.column(map,4190,7750);
-        int rockFloor=java.util.stream.IntStream.range(505,541).filter(y->!at(prison,y).isAir()).max().orElseThrow();
+        int rockFloor=IntStream.range(505,541).filter(y->!at(prison,y).isAir()).max().orElseThrow();
         assertTrue(at(prison,rockFloor).is(Blocks.BASALT)||at(prison,rockFloor).is(Blocks.TUFF)||at(prison,rockFloor).is(Blocks.MAGMA_BLOCK));
         var furnace=GensokyoOldHellTerrain.column(map,3920,7650);
         assertTrue(at(furnace,424).is(Blocks.BLACKSTONE));
@@ -378,7 +392,7 @@ class GensokyoOldHellTerrainTest {
             }
             if(at(garden,240).is(Blocks.WATER)) {
                 assertTrue(at(garden,239).is(Blocks.SMOOTH_QUARTZ));
-                for(var d:List.of(net.minecraft.core.Direction.NORTH,net.minecraft.core.Direction.SOUTH,net.minecraft.core.Direction.EAST,net.minecraft.core.Direction.WEST)) {
+                for(var d:List.of(Direction.NORTH,Direction.SOUTH,Direction.EAST,Direction.WEST)) {
                     var adjacent=new ArrayList<GensokyoOldHellTerrain.Span>();GensokyoPalaceGardens.column(adjacent,map,x+d.getStepX(),z+d.getStepZ());
                     assertFalse(at(adjacent,240).isAir(),"pool has no open edge");
                 }
@@ -476,7 +490,7 @@ class GensokyoOldHellTerrainTest {
             }
             var light = GensokyoOldHellTerrain.column(map, 3424 + 3 * side, 8631);
             assertTrue(at(light, 676).is(Blocks.LANTERN));
-            assertTrue(at(light, 676).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HANGING));
+            assertTrue(at(light, 676).getValue(BlockStateProperties.HANGING));
             assertTrue(at(light, 677).is(Blocks.IRON_CHAIN));
             assertTrue(at(light, 678).is(Blocks.DARK_OAK_LOG));
         }

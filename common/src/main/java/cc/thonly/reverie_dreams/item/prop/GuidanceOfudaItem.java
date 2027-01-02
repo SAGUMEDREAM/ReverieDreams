@@ -7,6 +7,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -17,7 +18,11 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
 
 /** A route is shared by binding a stack to an existing paper; no global waypoint registry. */
 public final class GuidanceOfudaItem extends BlockItem {
@@ -84,7 +89,7 @@ public final class GuidanceOfudaItem extends BlockItem {
         for (int i = 1; i <= Math.min(32, (int) (delta.length() * 2)); i++) {
             Vec3 point = start.add(step.scale(i));
             // Only this player sees their guidance trail.
-            if (player instanceof net.minecraft.server.level.ServerPlayer viewer)
+            if (player instanceof ServerPlayer viewer)
                 server.sendParticles(viewer, ParticleTypes.END_ROD, false, false, point.x, point.y, point.z, 1, 0, 0, 0, 0);
         }
         player.sendOverlayMessage(Component.translatable("message.reverie_dreams.ofuda.route", Math.round(delta.length())));

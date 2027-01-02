@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:gensokyo",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:palanquin"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.palanquin"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:oak_boat"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.palanquin"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

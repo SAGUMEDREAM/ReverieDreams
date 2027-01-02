@@ -9,8 +9,10 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.*;
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.GLOW_ORB;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.HIGHLIGHT_ORB;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.RICE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.speed;
 import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th17.Th17Spells.variants;
 
 /** Urumi, st02bs.ecl BossCard1–3. */

@@ -6,6 +6,9 @@ import cc.thonly.reverie_dreams.item.danmaku.CombatTechniqueItem;
 import cc.thonly.reverie_dreams.item.danmaku.SpellcardItem;
 import cc.thonly.reverie_dreams.item.prop.BombItem;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import cc.thonly.reverie_dreams.server.player.SpiritComponent;
+import cc.thonly.reverie_dreams.data.accessory.AccessoryCombat;
+import cc.thonly.reverie_dreams.data.accessory.KeepsakeCombat;
 import eu.pb4.trinkets.api.TrinketsApi;
 import cc.thonly.reverie_dreams.networking.payload.DanmakuCombatPacket;
 import cc.thonly.reverie_dreams.networking.payload.DanmakuCombatPacket.Effect;
@@ -18,6 +21,7 @@ import dev.architectury.networking.NetworkManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -146,7 +150,7 @@ public final class DanmakuCombat {
 
     private static void sync(ServerPlayer player, State s, int tick) {
         if (NetworkManager.canPlayerReceive(player, DanmakuCombatPacket.SYNC)) {
-            s.lastSpirit = s.resources.spirit();
+            s.lastSpirit = SpiritComponent.of(player).current();
             s.lastGrazes = s.resources.grazes();
             s.lastFlight = s.flightDisplay();
             s.lastSync = tick;
@@ -224,18 +228,24 @@ public final class DanmakuCombat {
             return;
         }
         Gate mobility = gate(player, s);
+        Vec3 direction = dashDirection(input.forward(), input.right(), player.getYRot());
+        if (direction != null && s.dash == null && target(player) != null
+                && (mobility == Gate.OPEN || mobility == Gate.AIR_SPENT) && KeepsakeCombat.blink(player, direction)) {
+            rules.action(player, DanmakuCombatRules.Action.DASH);
+            sync(player, s, now);
+            return;
+        }
         if (!canDash(now, s.ready, player.onGround(), mobility == Gate.AIR_SPENT, target(player) != null, mobility == Gate.OPEN)) {
             if (s.target != null) sync(player, s, now);
             return;
         }
-        Vec3 direction = dashDirection(input.forward(), input.right(), player.getYRot());
-        if (direction == null || !s.resources.spendDash()) return;
+        if (direction == null || !s.resources.spendDash(SpiritComponent.of(player))) return;
         s.airDashes = player.onGround() ? 0 : s.airDashes + 1;
         s.precise = false;
         s.ready = now + (tengu(player) ? 30 : COOLDOWN);
         s.dashTicks = DASH_TICKS;
         rules.action(player, DanmakuCombatRules.Action.DASH);
-        s.dash = direction;
+        s.dash = AccessoryCombat.dash(player, direction);
         sync(player, s, now);
     }
 
@@ -287,12 +297,12 @@ public final class DanmakuCombat {
         return s != null && maintainsLock(player, s.target) ? s.score : null;
     }
 
-    public static void damage(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source, float lost) {
+    public static void damage(LivingEntity victim, DamageSource source, float lost) {
         damage(victim, source, lost, 0);
     }
 
     /** Record every effective hit before death protection. Only the feedback is throttled. */
-    public static void damage(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source,
+    public static void damage(LivingEntity victim, DamageSource source,
                               float healthLost, float absorbed) {
         float lost = Math.max(0, healthLost) + Math.max(0, absorbed);
         if (!(lost > 0) || !Float.isFinite(lost)) return;
@@ -342,6 +352,7 @@ public final class DanmakuCombat {
             var duel = rules.score(player);
             if (duel != null && BombItem.hostile(player, bullet)) {
                 duel.graze();
+                AccessoryCombat.graze(player);
                 rules.action(player, DanmakuCombatRules.Action.GRAZE);
             }
             return;
@@ -349,13 +360,16 @@ public final class DanmakuCombat {
         if (BombItem.hostile(player, bullet)) {
             State state = STATES.get(player);
             boolean bell = TrinketsApi.getAttachment(player).isEquipped(RDItems.GRAZE_BELL.asItem(), true);
-            state.resources.graze(bell);
+            var spirit = SpiritComponent.of(player);
+            state.resources.graze(spirit, bell);
+            AccessoryCombat.graze(player);
             state.score.graze();
             rules.action(player, DanmakuCombatRules.Action.GRAZE);
             int remaining = state.dashTicks;
             if (state.dash != null && preciseWindow(remaining, state.precise)) {
                 state.precise = true;
-                state.resources.preciseDash(bell);
+                state.resources.preciseDash(spirit, bell);
+                AccessoryCombat.precise(player);
                 state.score.precise();
                 rules.action(player, DanmakuCombatRules.Action.PRECISE);
                 cue(player, Effect.PRECISE);
@@ -376,7 +390,7 @@ public final class DanmakuCombat {
                 && !player.noPhysics && !player.isInWater() && !player.isInLava() && !player.onGround();
         boolean grounded = player.onGround() && s.resources.remainingFlight() < DanmakuResources.FLIGHT_TICKS
                 && mobile(player) && !player.level().noBlockCollision(player, player.getBoundingBox().move(0, -0.05, 0));
-        if (s.resources.tick(grounded, allowed, input.jump())) {
+        if (s.resources.tick(SpiritComponent.of(player), grounded, allowed, input.jump())) {
             int forward = (input.forward() ? 1 : 0) - (input.backward() ? 1 : 0);
             int right = (input.right() ? 1 : 0) - (input.left() ? 1 : 0);
             Vec3 direction = dashDirection(forward, right, player.getYRot());
@@ -385,7 +399,7 @@ public final class DanmakuCombat {
             player.hurtMarked = true;
         }
         // Coalesce dense waves of grazes and flight updates to at most five per second.
-        if (s.target != null && now - s.lastSync >= 4 && (s.lastSpirit != s.resources.spirit()
+        if (s.target != null && now - s.lastSync >= 4 && (s.lastSpirit != SpiritComponent.of(player).current()
                 || s.lastGrazes != s.resources.grazes() || s.lastFlight != s.flightDisplay())) {
             sync(player, s, now);
         }

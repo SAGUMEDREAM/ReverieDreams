@@ -33,7 +33,9 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Comparator;
 import java.util.UUID;
 
-import static org.bukkit.persistence.PersistentDataType.*;
+import static org.bukkit.persistence.PersistentDataType.FLOAT;
+import static org.bukkit.persistence.PersistentDataType.INTEGER;
+import static org.bukkit.persistence.PersistentDataType.STRING;
 
 /** Persistent furnace, transient target and beam. See Common's BaguaFurnaceEntity. */
 final class DeployedFurnace {

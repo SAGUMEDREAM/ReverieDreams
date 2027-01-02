@@ -7,7 +7,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.*;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -30,17 +33,20 @@ public final class ArenaOpponentRenderer extends EntityRenderer<ArenaOpponent, A
     public static final class State extends EntityRenderState {
         private AvatarRenderState avatar;
         private boolean slim;
+        private boolean veiled;
     }
 
     @Override public State createRenderState() { return new State(); }
 
     @Override public void extractRenderState(ArenaOpponent entity, State state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
+        state.veiled = entity.veiled();
         state.slim = skinFor(entity).isSlim();
         state.avatar = (state.slim ? slim : wide).createRenderState(entity, partialTick);
     }
 
     @Override public void submit(State state, PoseStack poses, SubmitNodeCollector nodes, CameraRenderState camera) {
+        if (state.veiled) return;
         (state.slim ? slim : wide).submit(state.avatar, poses, nodes, camera);
     }
 

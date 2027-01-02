@@ -2,21 +2,18 @@ package cc.thonly.reverie_dreams.mixin.item;
 
 import cc.thonly.reverie_dreams.api.item.ItemStackExtension;
 import cc.thonly.reverie_dreams.api.item.callback.ItemEvent;
+import cc.thonly.reverie_dreams.entity.villager.AbstractSeller;
 import cc.thonly.reverie_dreams.entity.villager.TavernVillager;
 import cc.thonly.reverie_dreams.item.danmaku.BoundDanmaku;
 import cc.thonly.reverie_dreams.item.weapon.WeaponMaintenance;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.util.item.ItemTagMigration;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,7 +26,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -53,9 +49,6 @@ public abstract class ItemStackMixin<T> implements ItemStackExtension,
 
     @Shadow
     public abstract boolean isEmpty();
-
-    @Shadow
-    public abstract void consume(int amount, @Nullable LivingEntity entity);
 
     @Shadow
     public abstract DataComponentMap getComponents();
@@ -190,7 +183,9 @@ public abstract class ItemStackMixin<T> implements ItemStackExtension,
     }
 
     // Vanilla has applied enchantments, durability criteria and the new damage value at this point.
-    @Inject(method = "applyDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isBroken()Z"), cancellable = true)
+    // NeoForge delegates the ServerPlayer overload to a LivingEntity overload. Only one checks for breakage.
+    @Inject(method = "applyDamage*", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isBroken()Z"),
+            require = 1, allow = 1, cancellable = true)
     private void reverie_dreams$keepSpecialWeapon(CallbackInfo ci) {
         if (WeaponMaintenance.disabled((ItemStack) (Object) this)) ci.cancel();
     }
@@ -242,27 +237,7 @@ public abstract class ItemStackMixin<T> implements ItemStackExtension,
             return;
         }
         if (entity instanceof Villager villager && this.getItem() == Items.BARREL) {
-            if (user.level() instanceof ServerLevel world) {
-                BlockPos blockPos = entity.blockPosition();
-                Vec3 pos = villager.position();
-                Component name = villager.getName();
-                boolean hasCN = villager.hasCustomName();
-                villager.discard();
-                TavernVillager sellerVillager = new TavernVillager(villager.getVillagerData(), world);
-                sellerVillager.setPosRaw(pos.x(), pos.y(), pos.z());
-                if (hasCN) {
-                    sellerVillager.setCustomName(name);
-                }
-                world.addFreshEntity(sellerVillager);
-                world.playSound(null, blockPos, SoundEvents.ANVIL_FALL, SoundSource.PLAYERS);
-
-                this.consume(1, user);
-                user.swing(hand);
-
-                cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
-            } else {
-                cir.setReturnValue(InteractionResult.SUCCESS);
-            }
+            cir.setReturnValue(AbstractSeller.convert(villager, user, hand, (ItemStack) (Object) this, TavernVillager::new));
         }
     }
 

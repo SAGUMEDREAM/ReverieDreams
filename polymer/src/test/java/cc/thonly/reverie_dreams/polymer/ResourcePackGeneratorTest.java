@@ -7,14 +7,75 @@ import eu.pb4.polymer.resourcepack.api.WritableAsset;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 class ResourcePackGeneratorTest {
+    @Test void blockMipLevelsPreserveEveryTexelAndAspectRatio() throws Exception {
+        for (var name : new String[]{"flanny_wings", "bnuuy_ears"}) {
+            String path = "assets/reverie_dreams/textures/block/fumo/" + name + ".png";
+            var source = PackResource.of(Files.readAllBytes(Path.of("../common/src/main/resources", path)));
+            var original = source.asImage();
+            var result = VanillaPackResources.convert(path, source);
+            var actual = result.asImage();
+            assertEquals(0, (actual.getWidth() | actual.getHeight()) % 16);
+            int scale = actual.getWidth() / original.getWidth();
+            assertEquals(original.getHeight() * scale, actual.getHeight());
+            for (int y = 0; y < actual.getHeight(); y++) {
+                for (int x = 0; x < actual.getWidth(); x++) {
+                    assertEquals(original.getRGB(x / scale, y / scale), actual.getRGB(x, y));
+                }
+            }
+            assertSame(result, VanillaPackResources.convert(path, result));
+            assertThrows(UncheckedIOException.class, () -> VanillaPackResources.convert(path, PackResource.of(new byte[0])));
+        }
+    }
+
+    @Test void onlyInvisibleBilAnchorsReceiveDefaultParticles() {
+        var path = "assets/bil/models/item/example/hand.json";
+        var anchor = PackResource.fromString("{\"elements\":[]}");
+        var repaired = VanillaPackResources.convert(path, anchor);
+        assertEquals("minecraft:block/glass", repaired.asJson().getAsJsonObject()
+                .getAsJsonObject("textures").get("particle").getAsString());
+        assertSame(repaired, VanillaPackResources.convert(path, repaired));
+        for (String model : new String[]{"{\"parent\":\"example:hand\"}", "{\"elements\":[{}]}"}) {
+            var original = PackResource.fromString(model);
+            assertSame(original, VanillaPackResources.convert(path, original));
+        }
+        var unrelated = new UnreadableResource();
+        assertSame(unrelated, VanillaPackResources.convert("assets/other/models/item/example/hand.json", unrelated));
+    }
+
+    @Test void bilMissingFrameTimeUsesVanillaDefaultWithoutChangingOtherMetadata() {
+        var path = "assets/bil/textures/item/kappa_guard_02/kappa_guard_02.png.mcmeta";
+        var broken = PackResource.fromString("""
+                {"animation":{"frametime":0,"frames":[0,1]},"texture":{"blur":true}}
+                """);
+        var fixed = ResourcePackGenerator.fixBilFrameTime(path, broken);
+        assertEquals(JsonParser.parseString("""
+                {"animation":{"frames":[0,1]},"texture":{"blur":true}}
+                """), JsonParser.parseString(fixed.asString()));
+        assertSame(fixed, ResourcePackGenerator.fixBilFrameTime(path, fixed));
+        var animated = PackResource.fromString("{\"animation\":{\"frametime\":4}}");
+        assertSame(animated, ResourcePackGenerator.fixBilFrameTime(path, animated));
+        assertSame(broken, ResourcePackGenerator.fixBilFrameTime(path.replace("/bil/", "/other/"), broken));
+        var png = new UnreadableResource();
+        assertSame(png, ResourcePackGenerator.fixBilFrameTime(path.replace(".mcmeta", ""), png));
+    }
+
     @Test void skipsUnrelatedPayloadsAndExpandsMultiKeywordModelExactlyOnce() throws Exception {
         var resources = new LinkedHashMap<String, PackResource>();
         for (var path : new String[]{"assets/reverie_dreams/textures/block/wall.png",
@@ -30,7 +91,7 @@ class ResourcePackGeneratorTest {
         method.setAccessible(true);
         method.invoke(null, builder);
         assertTrue(written.containsKey(path));
-        var element = JsonParser.parseString(new String(written.get(path), java.nio.charset.StandardCharsets.UTF_8))
+        var element = JsonParser.parseString(new String(written.get(path), StandardCharsets.UTF_8))
                 .getAsJsonObject().getAsJsonArray("elements").get(0).getAsJsonObject();
         assertEquals(-0.08, element.getAsJsonArray("from").get(0).getAsDouble(), 0.000001);
         assertEquals(16.08, element.getAsJsonArray("to").get(0).getAsDouble(), 0.000001);

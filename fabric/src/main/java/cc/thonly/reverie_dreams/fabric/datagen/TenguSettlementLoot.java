@@ -12,7 +12,10 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import java.util.function.BiConsumer;
 
 import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.supplies;
-import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.*;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.bonus;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.book;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.cache;
 import static cc.thonly.reverie_dreams.fabric.datagen.VillageDailyLoot.handful;
 
 final class TenguSettlementLoot {

@@ -2,9 +2,11 @@ package cc.thonly.reverie_dreams.paper.food;
 
 import cc.thonly.reverie_dreams.paper.util.Ids;
 import com.google.gson.JsonParser;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.kyori.adventure.text.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
+import org.bukkit.Material;
 import org.bukkit.craftbukkit.entity.CraftLivingEntity;
 import org.bukkit.craftbukkit.potion.CraftPotionEffectType;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
@@ -112,13 +114,13 @@ public final class FoodConsumptionModule implements Listener {
         if (!Bukkit.isPrimaryThread()) throw new IllegalStateException("Food effects require the owning server thread");
         var custom = CraftEngineItems.getCustomItemId(consumed);
         String id = custom == null ? consumed.getType().getKey().toString() : custom.asString();
-        if (custom == null && consumed.getType() == org.bukkit.Material.MILK_BUCKET) {
+        if (custom == null && consumed.getType() == Material.MILK_BUCKET) {
             clearCustom(entity);
             setAlcohol(entity, AlcoholState.EMPTY);
         }
         var before = alcoholState(entity);
         var plan = rules.plan(id, override(consumed, FOOD_OVERRIDE), override(consumed, DRINK_OVERRIDE),
-                consumed.hasData(io.papermc.paper.datacomponent.DataComponentTypes.FOOD), before.protectionTicks() > 0,
+                consumed.hasData(DataComponentTypes.FOOD), before.protectionTicks() > 0,
                 ThreadLocalRandom.current());
         var cup = plan.drink() ? new BeverageConsumeContext(before) : null;
         for (var effect : plan.effects()) {

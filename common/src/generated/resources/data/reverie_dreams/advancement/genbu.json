@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:youkai_mountain",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:genbu"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.genbu"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:water_bucket"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.genbu"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -24,7 +24,10 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.world.level.block.state.BlockState;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DreamArchipelagoTest {
     private static final Path ROOT = Path.of(System.getProperty("reverie.dream.workspace", ".."));

@@ -1,13 +1,19 @@
 package cc.thonly.reverie_dreams.restaurant;
 
-import cc.thonly.reverie_dreams.data.*;
-import cc.thonly.reverie_dreams.entity.ai.work.*;
+import cc.thonly.reverie_dreams.data.CustomerBudget;
+import cc.thonly.reverie_dreams.data.CustomerEvaluation;
+import cc.thonly.reverie_dreams.entity.ai.work.CustomerQueue;
+import cc.thonly.reverie_dreams.entity.ai.work.WorkArea;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
-import org.junit.jupiter.api.*;
-import java.util.*;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import cc.thonly.reverie_dreams.data.npc.NPCRoleType;
 import java.io.IOException;
@@ -23,7 +29,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RestaurantRulesTest {
     @BeforeAll static void bootstrap() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }

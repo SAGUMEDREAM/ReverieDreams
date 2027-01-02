@@ -3,8 +3,12 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.junit.jupiter.api.Test;
-import java.util.*;
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoChunkIndexTest {
     @Test void indexedProtectionExactlyMatchesFullBoundsIncludingNegativeCoordinates() {

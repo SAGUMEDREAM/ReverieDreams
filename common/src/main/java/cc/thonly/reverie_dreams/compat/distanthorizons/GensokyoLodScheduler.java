@@ -4,7 +4,12 @@ import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoGenerationPriority;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoLodWorker;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.*;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 /** One in-flight LOD region, low priority, and no new dispatch during foreground loading. */

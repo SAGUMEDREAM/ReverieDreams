@@ -1,9 +1,9 @@
 package cc.thonly.reverie_dreams.world.moon.lunarcity;
 
 import cc.thonly.reverie_dreams.entity.LunarRabbit;
-import cc.thonly.reverie_dreams.entity.Lunarian;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import cc.thonly.reverie_dreams.server.dialog.NPCSpeech;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
 import cc.thonly.reverie_dreams.world.settlement.LunarRoutineGoal;
 import cc.thonly.reverie_dreams.world.settlement.SettlementTradeSession;
 import net.minecraft.network.chat.Component;
@@ -96,7 +96,7 @@ public final class LunarLife {
             NPCSpeech.sayTo(resident, listener, Component.translatable("entity.reverie_dreams.lunar_rabbit.secret." + hint));
         } else {
             var line = greeting.get();
-            if (player.isShiftKeyDown() || !cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype.talk(listener, resident, line))
+            if (player.isShiftKeyDown() || !ResidentPrototype.talk(listener, resident, line))
                 NPCSpeech.sayTo(resident, listener, line);
         }
         return InteractionResult.SUCCESS;

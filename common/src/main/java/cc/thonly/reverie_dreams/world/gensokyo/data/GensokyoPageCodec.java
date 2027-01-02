@@ -1,7 +1,16 @@
 package cc.thonly.reverie_dreams.world.gensokyo.data;
 
 import com.github.luben.zstd.Zstd;
-import java.io.*;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
+import java.io.DataOutputStream;
+import java.io.EOFException;
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.Arrays;
 import java.util.zip.CRC32C;
 
@@ -94,11 +103,11 @@ final class GensokyoPageCodec {
     private static final ThreadLocal<byte[]> SCRATCH = ThreadLocal.withInitial(() -> new byte[CELLS * 2]);
 
     private static final ThreadLocal<int[]> PALETTE = ThreadLocal.withInitial(() -> new int[256]);
-    private static final java.lang.invoke.VarHandle LITTLE_ENDIAN_LONG =
-            java.lang.invoke.MethodHandles.byteArrayViewVarHandle(long[].class, java.nio.ByteOrder.LITTLE_ENDIAN);
+    private static final VarHandle LITTLE_ENDIAN_LONG =
+            MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
 
     static Page decode(byte[] encoded) throws IOException {
-        var in = java.nio.ByteBuffer.wrap(encoded);
+        var in = ByteBuffer.wrap(encoded);
         var page = new Page();
         byte[] src = SCRATCH.get();
         if (inflate(in, src) != CELLS * 2) throw new IOException("Invalid height payload");
@@ -172,7 +181,7 @@ final class GensokyoPageCodec {
         out.write(data);
     }
 
-    private static int inflate(java.nio.ByteBuffer in, byte[] target) throws IOException {
+    private static int inflate(ByteBuffer in, byte[] target) throws IOException {
         if (in.remaining() < 4) throw new EOFException();
         int len = in.getInt();
         if (len <= 0 || len > in.remaining()) throw new IOException("Invalid Zstd frame");

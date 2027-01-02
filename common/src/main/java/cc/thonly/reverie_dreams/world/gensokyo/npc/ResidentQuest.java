@@ -13,7 +13,9 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -21,6 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 public record ResidentQuest(String title, boolean repeatable, Optional<Condition> acceptWhen, Condition objectives,
                             Optional<Condition> turnInWhen, List<Reward> rewards, List<Reward> costs,
@@ -64,7 +67,7 @@ public record ResidentQuest(String title, boolean repeatable, Optional<Condition
 
     private DataResult<ResidentQuest> validate() {
         var counts = new HashSet<Identifier>();
-        var errors = new java.util.ArrayList<String>();
+        var errors = new ArrayList<String>();
         int[] nodes = {0};
         Consumer<Condition> countNodes = rule -> nodes[0]++;
         acceptWhen.ifPresent(rule -> rule.visit(countNodes));
@@ -98,7 +101,7 @@ public record ResidentQuest(String title, boolean repeatable, Optional<Condition
         if (limits.stream().map(Limit::period).distinct().count() != limits.size()) errors.add("duplicate limit period");
         if (!repeatable && !limits.isEmpty()) errors.add("limits require a repeatable quest");
         if (costs.stream().map(Reward::item).distinct().count() != costs.size()) errors.add("duplicate cost item");
-        for (Reward reward : java.util.stream.Stream.concat(rewards.stream(), costs.stream()).toList()) {
+        for (Reward reward : Stream.concat(rewards.stream(), costs.stream()).toList()) {
             if (!BuiltInRegistries.ITEM.containsKey(reward.item()) || reward.item().equals(Identifier.withDefaultNamespace("air"))) {
                 errors.add("invalid reward item " + reward.item());
             }
@@ -109,12 +112,12 @@ public record ResidentQuest(String title, boolean repeatable, Optional<Condition
     }
 
     void validateRewardCapacity() {
-        var all = new java.util.ArrayList<>(rewards);
+        var all = new ArrayList<>(rewards);
         flow.ifPresent(value -> value.bonuses().forEach(bonus -> all.addAll(bonus.rewards())));
         long stacks = 0;
         for (var reward : all) {
             var item = BuiltInRegistries.ITEM.getValue(reward.item());
-            if (item == null || item == net.minecraft.world.item.Items.AIR) throw new IllegalArgumentException("unknown reward " + reward.item());
+            if (item == null || item == Items.AIR) throw new IllegalArgumentException("unknown reward " + reward.item());
             if (!item.builtInRegistryHolder().areComponentsBound()) return; // Initial resource reload precedes component binding.
             stacks += Math.ceilDiv(reward.amount(), item.getDefaultMaxStackSize());
         }
@@ -140,7 +143,7 @@ public record ResidentQuest(String title, boolean repeatable, Optional<Condition
     }
 
     List<Condition> allObjectives() {
-        var result = new java.util.ArrayList<Condition>();
+        var result = new ArrayList<Condition>();
         result.add(objectives);
         flow.ifPresent(value -> { value.stages().forEach(stage -> result.add(stage.objectives())); value.bonuses().forEach(bonus -> result.add(bonus.objectives())); });
         return result;

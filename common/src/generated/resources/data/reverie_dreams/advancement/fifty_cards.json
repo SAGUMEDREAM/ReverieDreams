@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:ten_cards",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:fifty_cards"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.fifty_cards"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.fifty_cards"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
+import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapValidator;
+import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.RegistryOps;
@@ -9,26 +11,34 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.chunk.*;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.PalettedContainer;
+import net.minecraft.world.level.chunk.PalettedContainerFactory;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.ticks.ProtoChunkTicks;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import java.util.Optional;
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.concurrent.CompletionException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoVerticalLayoutTest {
     @BeforeAll static void bootstrap() throws Exception { GensokyoOreGenerationTest.bootstrap(); }
     @Test void actualHeaderValidatorAcceptsBothLayoutsAndRejectsBrokenSectionBounds() {
-        var header=com.google.gson.JsonParser.parseString("{\"format_version\":1,\"map_version\":48,\"width\":16,\"depth\":16,\"min_y\":0,\"world_height\":1536,\"sea_level\":1024}").getAsJsonObject();
-        assertEquals(256,cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapValidator.validateHeader(header));
+        var header=JsonParser.parseString("{\"format_version\":1,\"map_version\":48,\"width\":16,\"depth\":16,\"min_y\":0,\"world_height\":1536,\"sea_level\":1024}").getAsJsonObject();
+        assertEquals(256,GensokyoMapValidator.validateHeader(header));
         header.addProperty("world_height",1280);header.addProperty("sea_level",640);
-        assertEquals(256,cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapValidator.validateHeader(header));
+        assertEquals(256,GensokyoMapValidator.validateHeader(header));
         for(int height:new int[]{0,1279,1552}) {
             header.addProperty("world_height",height);
-            assertThrows(IllegalStateException.class,()->cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapValidator.validateHeader(header));
+            assertThrows(IllegalStateException.class,()->GensokyoMapValidator.validateHeader(header));
         }
         header.addProperty("world_height",1280);header.addProperty("min_y",1);
-        assertThrows(IllegalStateException.class,()->cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapValidator.validateHeader(header));
+        assertThrows(IllegalStateException.class,()->GensokyoMapValidator.validateHeader(header));
     }
     static GensokyoChunkGenerator withMap(GensokyoMapData map,Optional<GensokyoVerticalLayout> layout) throws Exception {
         var generator=new GensokyoChunkGenerator(new FixedBiomeSource(GensokyoOreGenerationTest.plains),map.id(),layout);
@@ -41,7 +51,7 @@ class GensokyoVerticalLayoutTest {
         var error=assertThrows(IllegalStateException.class,changed::getGenDepth);
         assertTrue(error.getMessage().contains("Refusing mixed-height generation"));
         assertThrows(IllegalStateException.class,changed::getSeaLevel);
-        var async=assertThrows(java.util.concurrent.CompletionException.class,()->changed.prepareAuthoredStructures(null).join());
+        var async=assertThrows(CompletionException.class,()->changed.prepareAuthoredStructures(null).join());
         assertInstanceOf(IllegalStateException.class,async.getCause());
     }
     @Test void explicitSavedLayoutRoundTripsAndEachCoordinateFieldMustMatch() throws Exception {

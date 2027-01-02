@@ -1,7 +1,6 @@
 package cc.thonly.reverie_dreams.item.prop;
 
 import cc.thonly.reverie_dreams.world.RDBuiltInGameRules;
-import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.api.entity.LivingEntityDataModifier;
 import cc.thonly.reverie_dreams.registry.content.advancement.RDCriteriaTriggers;
 import cc.thonly.reverie_dreams.registry.content.sound.RDSoundEvents;

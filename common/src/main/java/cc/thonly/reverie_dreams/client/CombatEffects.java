@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.client;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions;
 import cc.thonly.reverie_dreams.entity.misc.BaseDanmakuEntity;
 import cc.thonly.reverie_dreams.networking.payload.CombatVisuals;
+import cc.thonly.reverie_dreams.networking.payload.DuelDrawing;
 import cc.thonly.reverie_dreams.registry.content.sound.RDSoundEvents;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ArenaOpponent;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -23,6 +24,17 @@ import java.util.ArrayDeque;
 /** Local feedback. Only the end card follows the player back out of an arena dimension. */
 public final class CombatEffects {
     private static LocalPlayer viewer;
+    private static DuelDrawing drawing;
+    private static int ttl;
+
+    public static void drawing(DuelDrawing packet) {
+        bind(Minecraft.getInstance().player);
+        if (viewer == null) return;
+        if (!packet.strokes().isEmpty()) {
+            drawing = packet;
+            ttl = 5;
+        } else if (drawing != null && drawing.boss() == packet.boss()) drawing = null;
+    }
     private static final ArrayDeque<Shockwave> waves = new ArrayDeque<>();
     private static final DustParticleOptions GOLD = new DustParticleOptions(0xffe6a2, .76f);
     private static final DustParticleOptions JADE = new DustParticleOptions(0x74d6cd, .66f);
@@ -41,6 +53,7 @@ public final class CombatEffects {
             resultTicks = 0;
         }
         viewer = player;
+        drawing = null;
         waves.clear();
         dash = shake = hit = hurt = density = 0;
         resetChains();
@@ -159,6 +172,7 @@ public final class CombatEffects {
     static void tick(Minecraft mc) {
         bind(mc.player);
         if (viewer == null || mc.isPaused()) return;
+        if (drawing != null && --ttl <= 0) drawing = null;
         if (dash > 0 && --dash == 0) burst(viewer, viewer.position().add(0, .1, 0), 4);
         if (shake > 0) shake--;
         if (hit > 0) hit--;
@@ -200,6 +214,9 @@ public final class CombatEffects {
     }
 
     static void submit(PoseStack poses, Vec3 camera, SubmitNodeCollector output, float partial) {
+        if (drawing != null && viewer != null && Minecraft.getInstance().player == viewer
+                && viewer.level().getEntity(drawing.boss()) instanceof ArenaOpponent)
+            DuelStrokes.submit(poses, output, camera, drawing);
         for (var w : waves) {
             float age = w.age + partial;
             if (age < 14) DanmakuSeal.ring(poses, output, w.wave.center().subtract(camera), age * 2.5f, 1 - age / 14, 0xff9f97);

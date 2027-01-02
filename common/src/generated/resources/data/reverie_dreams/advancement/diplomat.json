@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:hello",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:diplomat"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.diplomat"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:emerald_block"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.diplomat"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

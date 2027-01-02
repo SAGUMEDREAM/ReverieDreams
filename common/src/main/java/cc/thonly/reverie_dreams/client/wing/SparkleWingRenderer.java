@@ -8,7 +8,6 @@ import com.mojang.math.Axis;
 import eu.pb4.trinkets.api.TrinketsApi;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Entity;
@@ -120,7 +119,7 @@ public final class SparkleWingRenderer {
                 model.renderToBuffer(poses, buffers.getBuffer(model.renderType(WingRenderer.texture(wing))),
                         light, OverlayTexture.NO_OVERLAY);
                 WingParticles.emit(player, wing, model, frame, poses,
-                        (transform, particles) -> particles.render(transform.last(), buffers.getBuffer(RenderTypes.debugQuads())));
+                        (transform, particles) -> particles.render(transform.last(), buffers.getBuffer(WingParticles.layer())));
                 return true;
             } finally {
                 poses.popPose();

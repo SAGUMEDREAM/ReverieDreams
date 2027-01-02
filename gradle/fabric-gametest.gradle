@@ -72,6 +72,8 @@ def registerServer = { String name, def run, String phase ->
         description = restarting ? "Run the ${phase} phase of restartGameTest." :
                 'Run server GameTests matching -PgameTestFilter=<test path glob>.'
         dependsOn(restarting ? 'restartTestClasses' : 'gametestClasses')
+        // Include generated dimensions and registries in test launches, including cold custom worlds.
+        classpath += files(rootProject.file('common/src/generated/resources'))
         finalizedBy run.cleanup
         timeout = Duration.ofMinutes(20)
         maxHeapSize = '4G'

@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
@@ -28,7 +29,7 @@ final class GensokyoPreparation<T> {
                 } catch (InterruptedException failure) {
                     Thread.currentThread().interrupt();
                     future.completeExceptionally(failure);
-                } catch (java.util.concurrent.CancellationException failure) {
+                } catch (CancellationException failure) {
                     future.cancel(false);
                 }
             }

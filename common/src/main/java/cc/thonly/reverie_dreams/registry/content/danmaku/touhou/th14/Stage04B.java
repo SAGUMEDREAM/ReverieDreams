@@ -10,7 +10,14 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.NOTE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.ticks;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th14.Th14PatternSupport.timeline;
 
 /**
  * TH14 st04bs2.ecl (Yatsuhashi Tsukumo). Numbers are the ECL spell ids.

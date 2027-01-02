@@ -250,7 +250,6 @@ public interface ConfigLang {
         builder.add("config.jade.plugin_reverie_dreams.cupboard", "橱柜");
         builder.add("reverie_dreams.settings.title", "梦隐的幻想乡设置");
         builder.add("reverie_dreams.settings.client.batched_orbs", "弹幕高性能渲染");
-        DanmakuRenderLang.add(builder, "zh_cn");
         builder.add("reverie_dreams.fumo.audio.enabled", "音乐律动：%s");
         builder.add("reverie_dreams.fumo.audio.on", "开启");
         builder.add("reverie_dreams.fumo.audio.off", "关闭");

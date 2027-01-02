@@ -3,28 +3,44 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 import cc.thonly.reverie_dreams.mixin.accessor.StructureTemplateAccessor;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.world.settlement.tengu.StreetLamp;
+import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseLivingBlocks;
+import cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletAdventure;
 import cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletDisplayRewards;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
+import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapInstallState;
+import cc.thonly.reverie_dreams.world.gensokyo.update.StructureBlueprint;
+import cc.thonly.reverie_dreams.world.gensokyo.update.StructureRevision;
+import cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateService;
+import cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateTargets;
+import com.google.common.hash.Hashing;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.*;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.BlockAttachedEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -35,13 +51,25 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Fixed authored blocks finish in FEATURES, before lighting/FULL/client publication.
  */
-public final class GensokyoStructureGeneration implements cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateTargets {
+public final class GensokyoStructureGeneration implements StructureUpdateTargets {
     private static final Identifier SCARLET_MANSION_TEMPLATE = Identifier.parse("reverie_dreams:gensokyo/scarlet_devil_mansion");
     private static final Set<String> VILLAGE_PUBLIC_INFRASTRUCTURE = Set.of(
             "gensokyo/human_village_public_realm", "gensokyo/human_village_waterfront_realm",
@@ -54,7 +82,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
     private GensokyoChunkIndex<Plan> chunkPlans;
     private final ArrayDeque<Finalization> finalization = new ArrayDeque<>();
     private final Map<Plan, Integer> unfinished = new IdentityHashMap<>();
-    private final Map<TemplateKey, TemplateBlocks> templateBlocks = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<TemplateKey, TemplateBlocks> templateBlocks = new ConcurrentHashMap<>();
     private record Finalization(Plan plan, int x, int z) {}
     private final Map<TemplateKey, Integer> templateUseCounts = new HashMap<>();
     private record TemplateKey(Identifier id, String revision, float scale, Mirror mirror, Rotation rotation) {}
@@ -63,21 +91,21 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
     private GensokyoVillageDecorations villageDecorations;
     private GensokyoVillageDryingYard dryingYard;
     private GensokyoFarmlands farmlands;
-    private cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletAdventure adventure;
-    private cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateService updates;
+    private ScarletAdventure adventure;
+    private StructureUpdateService updates;
 
-    public cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateService updates() {
+    public StructureUpdateService updates() {
         if (updates == null)
-            updates = new cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateService(level, this);
+            updates = new StructureUpdateService(level, this);
         return updates;
     }
 
-    public CompletableFuture<cc.thonly.reverie_dreams.world.gensokyo.update.StructureBlueprint> blueprint(Identifier id) {
+    public CompletableFuture<StructureBlueprint> blueprint(Identifier id) {
         Plan plan = plans.stream().filter(p -> p.anchor.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("Unknown structure landmark: " + id));
         return plan.prepare().thenApply(plan::blueprint);
     }
 
-    public Optional<CompletableFuture<cc.thonly.reverie_dreams.world.gensokyo.update.StructureBlueprint>> preparedBlueprint(Identifier id) {
+    public Optional<CompletableFuture<StructureBlueprint>> preparedBlueprint(Identifier id) {
         Plan plan = plans.stream().filter(p -> p.anchor.id().equals(id)).findFirst().orElseThrow();
         var preparation = plan.prepared;
         return preparation == null ? Optional.empty() : Optional.of(preparation.future().thenApply(plan::blueprint));
@@ -107,7 +135,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
         return true;
     }
 
-    public void markUpdated(Identifier id, cc.thonly.reverie_dreams.world.gensokyo.update.StructureBlueprint revision) {
+    public void markUpdated(Identifier id, StructureBlueprint revision) {
         Plan plan = plans.stream().filter(p -> p.anchor.id().equals(id)).findFirst().orElseThrow();
         Set<Long> affected = new HashSet<>();
         if (revision != null)
@@ -134,12 +162,12 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
 
     public void tickAdventure() {
         if (adventure == null)
-            adventure = new cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletAdventure(level, mapData);
+            adventure = new ScarletAdventure(level, mapData);
         if (!updates().paused("reverie_dreams:scarlet_devil_mansion"))
             adventure.tick();
     }
 
-    public void adventureDeath(net.minecraft.world.entity.LivingEntity entity) {
+    public void adventureDeath(LivingEntity entity) {
         if (adventure != null)
             adventure.death(entity);
     }
@@ -235,7 +263,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
         return farmlands == null ? List.of() : farmlands.farmFields();
     }
 
-    public java.util.Optional<GensokyoFarmField> humanFarmField(int parcel) {
+    public Optional<GensokyoFarmField> humanFarmField(int parcel) {
         return this.humanFarmFields().stream().filter(field -> field.parcel() == parcel).findFirst();
     }
 
@@ -269,7 +297,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
             // Never publish an incomplete building or repaint a loaded legacy chunk.
             Piece piece = plan.preparation().join().get(chunk.getPos().pack());
             if (piece != null)
-                piece.write(chunk, false);
+                piece.write(chunk, false, RopewayEngineHouse.applies(mapData.id(), plan.anchor));
             GensokyoStructureChunkState.mark(chunk, plan.blocksKey());
             GensokyoStructureChunkState.mark(chunk, plan.revision.marker(plan.anchor.id().toString()));
         }
@@ -336,7 +364,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
             }
             if (!done) finalization.addLast(task);
             else if (unfinished.compute(plan, (ignored, count) -> count - 1) == 0)
-                level.getDataStorage().computeIfAbsent(cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapInstallState.TYPE)
+                level.getDataStorage().computeIfAbsent(GensokyoMapInstallState.TYPE)
                         .markInstalled(plan.anchor.id().toString());
         }
         return finalization.isEmpty();
@@ -395,7 +423,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
         final Rotation rotation;
         final BoundingBox bounds;
         final String key;
-        final cc.thonly.reverie_dreams.world.gensokyo.update.StructureRevision revision;
+        final StructureRevision revision;
         private volatile GensokyoPreparation<Map<Long, Piece>> prepared;
 
         Plan(GensokyoMapData.Anchor anchor) {
@@ -425,29 +453,29 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
                     }
             bounds = new BoundingBox(x0, y0, z0, x1, y1, z1);
             key = "fixed-v2:" + UUID.nameUUIDFromBytes((anchor.id() + "|" + anchor.template() + "|" + anchor.pos() + "|" + rotation + "|" + mirror + "|" + scale + "|" + anchor.integrity()).getBytes(StandardCharsets.UTF_8));
-            var sourceRevision = cc.thonly.reverie_dreams.world.gensokyo.update.StructureRevision.load(level, anchor.template());
-            String hash = com.google.common.hash.Hashing.sha256().hashString(sourceRevision.hash() + "|" + key, StandardCharsets.UTF_8).toString();
-            revision = new cc.thonly.reverie_dreams.world.gensokyo.update.StructureRevision(sourceRevision.version(), hash, sourceRevision.metadata());
+            var sourceRevision = StructureRevision.load(level, anchor.template());
+            String hash = Hashing.sha256().hashString(sourceRevision.hash() + "|" + key, StandardCharsets.UTF_8).toString();
+            revision = new StructureRevision(sourceRevision.version(), hash, sourceRevision.metadata());
         }
 
-        cc.thonly.reverie_dreams.world.gensokyo.update.StructureBlueprint blueprint(Map<Long, Piece> pieces) {
-            Map<Long, cc.thonly.reverie_dreams.world.gensokyo.update.StructureBlueprint.Slice> chunks = new LinkedHashMap<>();
-            List<cc.thonly.reverie_dreams.world.gensokyo.update.StructureBlueprint.Actor> actors = new ArrayList<>();
+        StructureBlueprint blueprint(Map<Long, Piece> pieces) {
+            Map<Long, StructureBlueprint.Slice> chunks = new LinkedHashMap<>();
+            List<StructureBlueprint.Actor> actors = new ArrayList<>();
             for (var entry : pieces.entrySet()) {
                 Piece p = entry.getValue();
-                chunks.put(entry.getKey(), new cc.thonly.reverie_dreams.world.gensokyo.update.StructureBlueprint.Slice(p.positions, p.states, p.blockEntities, p.terrainRepairs));
+                chunks.put(entry.getKey(), new StructureBlueprint.Slice(p.positions, p.states, p.blockEntities, p.terrainRepairs));
                 for (Decoration d : p.entities) {
                     CompoundTag tag = d.tag.copy();
                     tag.putString("reverie_structure_rotation", rotation.name());
                     tag.putString("reverie_structure_mirror", mirror.name());
-                    actors.add(new cc.thonly.reverie_dreams.world.gensokyo.update.StructureBlueprint.Actor(d.id, d.kind, d.pos, tag, d.uuid, d.legacyUuid));
+                    actors.add(new StructureBlueprint.Actor(d.id, d.kind, d.pos, tag, d.uuid, d.legacyUuid));
                 }
             }
-            Map<String, BlockPos> points = new HashMap<>(cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletAdventure.maintenancePoints(level, anchor));
+            Map<String, BlockPos> points = new HashMap<>(ScarletAdventure.maintenancePoints(level, anchor));
             for (var point : revision.metadata().functionPoints()) {
                 points.put(point.id(), transform(point.pos()));
             }
-            return new cc.thonly.reverie_dreams.world.gensokyo.update.StructureBlueprint(anchor.id().toString(), revision.version(), revision.hash(), bounds, Map.copyOf(chunks), List.copyOf(actors), Map.copyOf(points));
+            return new StructureBlueprint(anchor.id().toString(), revision.version(), revision.hash(), bounds, Map.copyOf(chunks), List.copyOf(actors), Map.copyOf(points));
         }
 
         BlockPos transform(BlockPos local) {
@@ -462,7 +490,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
             return key + ":blocks";
         }
 
-        cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateService updates() {
+        StructureUpdateService updates() {
             return GensokyoStructureGeneration.this.updates();
         }
 
@@ -531,17 +559,17 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
             TemplateBlocks base = templateUseCounts.getOrDefault(templateKey, 0) > 1
                     ? templateBlocks.computeIfAbsent(templateKey, ignored -> compileTemplate()) : compileTemplate();
             Map<Long, Builder> builders = new HashMap<>();
-            var addedChests = cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletAdventure.newTreasurePositions(level, anchor);
+            var addedChests = ScarletAdventure.newTreasurePositions(level, anchor);
             for (var info : base.blocks()) {
                 BlockPos pos = info.pos().offset(anchor.pos());
-                if (anchor.integrity() < 1 && RandomSource.create(net.minecraft.util.Mth.getSeed(pos) ^ level.getSeed()).nextFloat() > anchor.integrity())
+                if (anchor.integrity() < 1 && RandomSource.create(Mth.getSeed(pos) ^ level.getSeed()).nextFloat() > anchor.integrity())
                     continue;
                 long chunk = chunkKey(pos.getX() >> 4, pos.getZ() >> 4);
                 Builder builder = builders.computeIfAbsent(chunk, k -> new Builder());
                 int packed = (pos.getY() << 8) | ((pos.getZ() & 15) << 4) | (pos.getX() & 15);
                 builder.positions.add(packed);
                 CompoundTag sourceTag = info.nbt();
-                BlockState state = addedChests.contains(pos) ? net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState().mirror(mirror).rotate(rotation) : info.state();
+                BlockState state = addedChests.contains(pos) ? Blocks.CHEST.defaultBlockState().mirror(mirror).rotate(rotation) : info.state();
                 builder.states.add(state);
                 if (addedChests.contains(pos)) {
                     sourceTag = new CompoundTag();
@@ -604,13 +632,13 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
                 CompoundTag tag = info.nbt();
                 if (tag == null && anchor.scale() == 1 && anchor.template().getPath().startsWith("gensokyo/tengu_"))
                     state = TenguWorkshops.bench(anchor.template(), info.pos(), state);
-                if (state.is(net.minecraft.world.level.block.Blocks.JIGSAW)) {
+                if (state.is(Blocks.JIGSAW)) {
                     if (tag == null) throw new IllegalStateException("Jigsaw without final_state: " + anchor.template());
                     try {
-                        state = net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(
-                                level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK),
+                        state = BlockStateParser.parseForBlock(
+                                level.registryAccess().lookupOrThrow(Registries.BLOCK),
                                 tag.getStringOr("final_state", "minecraft:air"), false).blockState();
-                    } catch (com.mojang.brigadier.exceptions.CommandSyntaxException failure) {
+                    } catch (CommandSyntaxException failure) {
                         throw new IllegalStateException("Invalid jigsaw final_state in " + anchor.template(), failure);
                     }
                     tag = null;
@@ -624,7 +652,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
                 BlockPos hook = StructureTemplate.transform(new BlockPos(9, 10, 1), mirror, rotation, BlockPos.ZERO);
                 if (blocks.stream().noneMatch(b -> b.pos().equals(hook))
                         && blocks.stream().anyMatch(b -> b.pos().equals(hook.above())
-                        && b.state().is(net.minecraft.world.level.block.Blocks.STRIPPED_DARK_OAK_LOG))) {
+                        && b.state().is(Blocks.STRIPPED_DARK_OAK_LOG))) {
                     var chime = RDJapaneseLivingBlocks.WIND_CHIME.asBlock().defaultBlockState();
                     blocks.add(new StructureTemplate.StructureBlockInfo(hook, chime.mirror(mirror).rotate(rotation), null));
                 }
@@ -660,7 +688,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
     }
 
     private int[] metadataSize(Identifier template) {
-        return cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders.GENSOKYO_STRUCTURE_METADATA.get(template)
+        return BuiltInRegistryProviders.GENSOKYO_STRUCTURE_METADATA.get(template)
                 .map(entry -> entry.value().size())
                 .map(size -> new int[]{size.getX(), size.getY(), size.getZ()})
                 .orElse(null);
@@ -680,7 +708,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
 
     private record Piece(long chunkKey, int[] positions, BlockState[] states, Map<Integer, CompoundTag> blockEntities,
                          List<Decoration> entities, Set<Integer> terrainRepairs, List<HumanResidenceSpawns.Bed> beds) {
-        void write(ChunkAccess chunk, boolean repair) {
+        void write(ChunkAccess chunk, boolean repair, boolean engineHouse) {
             ChunkPos cp = chunk.getPos();
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
             for (int i = 0; i < positions.length; i++) {
@@ -692,6 +720,9 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
                     throw new IllegalStateException("Fixed template outside dimension height");
                 BlockState old = chunk.getBlockState(pos), state = states[i];
                 CompoundTag nbt = blockEntities.get(packed);
+                // Only adapt new terrain. The cached template and its versioned archive stay intact.
+                if (engineHouse && !repair && nbt == null)
+                    state = RopewayEngineHouse.fit(pos, state);
                 // Keep existing containers' inventories during an explicit repair.
                 if (repair && old.getBlock() == state.getBlock() && old.hasBlockEntity() && chunk.getBlockEntity(pos) != null)
                     continue;
@@ -707,7 +738,7 @@ public final class GensokyoStructureGeneration implements cc.thonly.reverie_drea
                     StreetLamp.schedule(chunk, pos, state);
                 if (nbt != null) {
                     if (repair && chunk instanceof LevelChunk full) {
-                        var entity = net.minecraft.world.level.block.entity.BlockEntity.loadStatic(pos, state, nbt.copy(), full.getLevel().registryAccess());
+                        var entity = BlockEntity.loadStatic(pos, state, nbt.copy(), full.getLevel().registryAccess());
                         if (entity == null)
                             throw new IllegalStateException("Invalid authored block entity at " + pos);
                         chunk.setBlockEntity(entity);

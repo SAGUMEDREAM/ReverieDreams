@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.world.settlement;
 
 import cc.thonly.reverie_dreams.entity.HumanEntity;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
+import cc.thonly.reverie_dreams.registry.content.skin.MobSkinTypes;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoStructureChunkState;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.HumanResidenceChildren;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.HumanResidenceSpawns;
@@ -9,6 +10,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.chunk.storage.SerializableChunkData;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import java.util.List;
@@ -25,6 +28,89 @@ import java.util.UUID;
 
 public final class HumanChildGameTest {
     private static void check(boolean value, String message) { if (!value) throw new AssertionError(message); }
+
+    @GameTest
+    public void onlyElderSkinsChangeForChildrenInEitherAssignmentOrder(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var human = RDEntityTypes.HUMAN.get().create(level, EntitySpawnReason.STRUCTURE);
+        var skins = MobSkinTypes.HUMAN_VARIANTS;
+        for (int variant = 0; variant < skins.size(); variant++) {
+            human.setChild(false);
+            human.setUUID(new UUID(0, variant));
+            human.setVariant(variant);
+            check(human.variant() == variant && human.getSkinType() == skins.get(variant), "adult variant " + variant);
+            human.setChild(true);
+            int selected = human.variant();
+            checkChildSkin(human);
+            check((selected != variant) == MobSkinTypes.HUMAN_ELDER_SKINS.contains(skins.get(variant)),
+                    "only elder variants should change: " + variant);
+            human.setVariant(variant);
+            checkChildSkin(human);
+            check(human.variant() == selected, "assignment order must not change the result: " + variant);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void oldChildSkinsAreRepairedOnceWithoutLosingOverrides(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var adult = RDEntityTypes.HUMAN.get().create(level, EntitySpawnReason.STRUCTURE);
+        int elder = MobSkinTypes.HUMAN_VARIANTS.indexOf(MobSkinTypes.HUMAN_RESIDENT_45_OLDBAND_TEA_FARMER);
+        adult.setUUID(new UUID(0, elder)); // The legacy UUID fallback also picks the elder.
+        adult.setVariant(elder);
+        var saved = save(level, adult);
+        var child = RDEntityTypes.HUMAN.get().create(level, EntitySpawnReason.LOAD);
+        saved.putBoolean("HumanChild", true);
+        child.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+        checkChildSkin(child);
+        int corrected = child.variant();
+        var repaired = save(level, child);
+        check(repaired.getIntOr("HumanVariant", -1) == corrected, "corrected global index is saved");
+        saved.remove("HumanVariant");
+        child.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+        checkChildSkin(child);
+        check(child.variant() == corrected, "legacy Skin-only save");
+        saved.remove("Skin");
+        saved.remove("DefaultSkinType");
+        child.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+        checkChildSkin(child);
+        check(child.variant() == corrected, "legacy UUID-only save");
+        child.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), save(level, adult)));
+        check(!child.isChild() && child.variant() == elder, "an adult snapshot keeps its elder appearance");
+        child.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), repaired));
+        checkChildSkin(child);
+        check(child.variant() == corrected && child.getUUID().equals(adult.getUUID()), "stable corrected save");
+
+        adult.setSkinType(MobSkinTypes.GHOST);
+        var custom = save(level, adult);
+        custom.putBoolean("HumanChild", true);
+        child.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), custom));
+        check(child.getSkinType() == MobSkinTypes.GHOST && child.variant() == corrected
+                && child.getDefaultSkinType() == MobSkinTypes.HUMAN_VARIANTS.get(corrected),
+                "explicit skin remains visible and its reset skin is safe");
+        child.setChild(false);
+        child.setVariant(elder);
+        int preferred = MobSkinTypes.HUMAN_VARIANTS.indexOf(MobSkinTypes.HUMAN_RESIDENT_16_JINBEI_BOY);
+        custom.putInt("HumanVariant", preferred);
+        child.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), custom));
+        check(child.getSkinType() == MobSkinTypes.GHOST && child.variant() == preferred
+                && child.getDefaultSkinType() == MobSkinTypes.HUMAN_RESIDENT_16_JINBEI_BOY,
+                "snapshot uses its own variant to repair the default, not the previous adult's");
+        helper.succeed();
+    }
+
+    private static CompoundTag save(ServerLevel level, HumanEntity human) {
+        var out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        check(human.save(out), "human saves");
+        return out.buildResult();
+    }
+
+    private static void checkChildSkin(HumanEntity child) {
+        var skin = MobSkinTypes.HUMAN_VARIANTS.get(child.variant());
+        check(child.isChild() && child.getSkinType() == skin && child.getDefaultSkinType() == skin,
+                "child skin and default agree with the global variant");
+        check(!MobSkinTypes.HUMAN_ELDER_SKINS.contains(skin), "child received " + skin.getId());
+    }
 
     @GameTest(setupTicks = 10)
     public void childStateSurvivesSaveWithoutChangingRegistrationOrAdultScale(GameTestHelper helper) {
@@ -41,9 +127,7 @@ public final class HumanChildGameTest {
         for (int i = 0; i < 5; i++) human.setChild(true);
         check(Math.abs(human.getScale() - .8 * HumanEntity.CHILD_SCALE_FACTOR) < .001, "idempotent multiplicative child scale preserves customized adult base");
         check(human.getAge() == 0 && !human.isBaby(), "childhood is independent of vanilla growing age and baby model");
-        var out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
-        check(human.save(out), "child saves");
-        var saved = out.buildResult();
+        var saved = save(level, human);
         var loaded = RDEntityTypes.HUMAN.get().create(level, EntitySpawnReason.LOAD);
         loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
         check(loaded.getType() == human.getType() && loaded.getUUID().equals(human.getUUID()), "same entity registration and stable identity");
@@ -122,6 +206,8 @@ public final class HumanChildGameTest {
             var child0 = (HumanEntity) level.getEntity(id0);
             var child1 = (HumanEntity) level.getEntity(id1);
             check(child0 != null && child1 != null && child0.isChild() && child1.isChild(), "two added children do not replace the adult");
+            checkChildSkin(child0);
+            checkChildSkin(child1);
             check(level.getEntity(adult.getUUID()) == adult && child0.getType() == adult.getType(), "same adult and same entity type");
             check(child0.family().guardians().equals(List.of(adult.getUUID())) && child0.residenceBed() == null, "actual guardian, no borrowed adult bed ownership");
             child0.snapTo(head.getX()+2.5, head.getY(), head.getZ()+2.5, 0, 0);
@@ -129,7 +215,7 @@ public final class HumanChildGameTest {
             child1.kill(level);
             check(HumanResidenceSpawns.place(level, chunk, bed)
                     && (level.getEntity(id1) == null || !level.getEntity(id1).isAlive()), "death never repopulates the child");
-            var serialized = net.minecraft.world.level.chunk.storage.SerializableChunkData.copyOf(level, chunk).write();
+            var serialized = SerializableChunkData.copyOf(level, chunk).write();
             var markerCount = serialized.getListOrEmpty("reverie_dreams:gensokyo_structures").stream()
                     .filter(t -> t.asString().orElse("").startsWith("human_child_v1:" + head.getX()+","+head.getY()+","+head.getZ()+":")).count();
             check(markerCount == 2, "real chunk serialization retains both permanent birth markers");

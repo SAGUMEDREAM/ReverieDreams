@@ -1,21 +1,31 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
+import cc.thonly.reverie_dreams.advancement.JourneyGoal;
+import cc.thonly.reverie_dreams.data.npc.NPCRoleType;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.ToIntFunction;
+import java.util.function.Function;
 
 final class ResidentQuestBook {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -87,9 +97,11 @@ final class ResidentQuestBook {
     }
 
     boolean accept(ServerPlayer player, Identifier questId, ResidentQuest quest) {
-        return canAccept(player, questId, quest)
+        boolean accepted = canAccept(player, questId, quest)
                 && save(player.getUUID(), load(player).withActive(questId, Map.of())
                 .journal(load(player).journal().attempt(questId, ResidentQuestJournal.Attempt.start(quest, server.overworld().getGameTime()))));
+        if (accepted) JourneyGoal.ACCEPT_QUEST.grant(player);
+        return accepted;
     }
 
     boolean abandon(ServerPlayer player, Identifier questId) {
@@ -153,7 +165,7 @@ final class ResidentQuestBook {
         try {
             var receipt = ((ResidentQuestReceipt) player).reverieDreams$questReceipt();
             if (!ResidentQuestSettlement.savePlayer(player, receipt)) return false;
-            var rewards = new java.util.ArrayList<>(quest.rewards());
+            var rewards = new ArrayList<>(quest.rewards());
             quest.flow().ifPresent(flow -> flow.bonuses().stream().filter(bonus -> bonus.objectives().test(Context.read(player, profile, profile.active().get(questId))))
                     .forEach(bonus -> rewards.addAll(bonus.rewards())));
             var settlement = ResidentQuestSettlement.plan(player, questId, quest.withRewards(rewards), stamp);
@@ -186,6 +198,7 @@ final class ResidentQuestBook {
             profile = load(player);
             var completed = profile.complete(settlement.quest(), settlement.stamp(), profile.trialCleared());
             completed = SettlementLife.reward(completed, settlement.quest());
+            completed = ResidentBonds.settled(completed, settlement);
             completed = advance(completed, Context.read(player, completed, Map.of()), ResidentQuest.Event.OBTAIN, count ->
                     settlement.gains().stream().filter(gain -> count.matches(BuiltInRegistries.ITEM.getValue(gain.item()).builtInRegistryHolder()))
                             .mapToInt(ResidentQuest.Reward::amount).sum(), null);
@@ -193,12 +206,13 @@ final class ResidentQuestBook {
                     Context.read(server, completed, Map.of()).day(), settlement.gains(), ResidentQuestCheck.Snapshot.capture(player)))));
             boolean stocked = SettlementLife.restock(server, settlement);
             if (!save(player.getUUID(), completed)) return suspend(player);
+            JourneyHistory.quests(player, completed);
             SettlementLife.finished(player, settlement, stocked);
             ResidentPrototype.resetInventoryObservation(player);
             var level = server.getLevel(settlement.origin().dimension());
             if (level != null) for (var drop : settlement.drops()) {
-                if (ResidentQuestSettlement.findDrop(level, net.minecraft.world.level.ChunkPos.containing(settlement.origin().pos()), drop.id())
-                        instanceof net.minecraft.world.entity.item.ItemEntity entity) ResidentQuestSettlement.release(entity);
+                if (ResidentQuestSettlement.findDrop(level, ChunkPos.containing(settlement.origin().pos()), drop.id())
+                        instanceof ItemEntity entity) ResidentQuestSettlement.release(entity);
             }
             return drainNotice(player, completed);
         } catch (IOException | RuntimeException failure) {
@@ -222,7 +236,7 @@ final class ResidentQuestBook {
         if (profile != null && server.getPlayerList().getPlayer(player) == null && !dirty.contains(player)) profiles.remove(player);
         return present;
     }
-    boolean grant(ServerPlayer player, Identifier claim, java.util.List<ResidentQuest.Reward> rewards) {
+    boolean grant(ServerPlayer player, Identifier claim, List<ResidentQuest.Reward> rewards) {
         var profile = load(player); if (profile == null) return false;
         if (profile.pending().isPresent()) return profile.pending().get().quest().equals(claim) && recover(player);
         if (profile.completed().containsKey(claim)) return true;
@@ -230,8 +244,8 @@ final class ResidentQuestBook {
         profile = load(player);
         try {
             if (!ResidentQuestSettlement.savePlayer(player, ((ResidentQuestReceipt) player).reverieDreams$questReceipt())) return false;
-            var quest = new ResidentQuest("共享奖励", false, Optional.empty(), new ResidentQuest.Group(ResidentQuest.Kind.ALL, java.util.List.of()), Optional.empty(),
-                    rewards, java.util.List.of(), Map.of(), java.util.List.of());
+            var quest = new ResidentQuest("共享奖励", false, Optional.empty(), new ResidentQuest.Group(ResidentQuest.Kind.ALL, List.of()), Optional.empty(),
+                    rewards, List.of(), Map.of(), List.of());
             quest.validateRewardCapacity();
             var context = Context.read(server, profile, Map.of());
             var settlement = ResidentQuestSettlement.plan(player, claim, quest, new ResidentQuestProfile.Stamp(Optional.of(context.day()), Optional.of(context.tick())));
@@ -248,7 +262,7 @@ final class ResidentQuestBook {
     }
 
     private static boolean suspend(ServerPlayer player) {
-        player.connection.disconnect(net.minecraft.network.chat.Component.literal("任务结算暂时无法保存，请重新连接以恢复。"));
+        player.connection.disconnect(Component.literal("任务结算暂时无法保存，请重新连接以恢复。"));
         return false;
     }
 
@@ -451,7 +465,7 @@ final class ResidentQuestBook {
         if (profile == null) return "档案无法读取，保留原数据。";
         if (quest == null) return "未知任务 " + id;
         var counts = profile.active().getOrDefault(id, Map.of()); var context = Context.read(player, profile, counts);
-        var lines = new java.util.ArrayList<String>();
+        var lines = new ArrayList<String>();
         lines.add(id + " · 接取 " + canAccept(player, id, quest) + " · 可交付 " + ready(player, id, quest));
         if (profile.pending().isPresent()) lines.add("存在待恢复结算");
         var attempt = profile.journal().attempts().get(id);
@@ -482,6 +496,50 @@ final class ResidentQuestBook {
             return true;
         } catch (IOException | RuntimeException failure) {
             LOGGER.error("Could not save resident quest progress for {}", id, failure);
+            return false;
+        }
+    }
+
+    void recordMeeting(ServerPlayer player, Identifier role) {
+        var profile = load(player);
+        var key = role.withPrefix("met/");
+        if (profile == null || profile.pending().isPresent() || profile.journal().facts().containsKey(key)
+                || profile.journal().facts().size() >= 4096) return;
+        save(player.getUUID(), profile.journal(profile.journal().fact(key, "1")));
+    }
+
+    boolean changeBond(ServerPlayer player, ResourceKey<NPCRoleType> role, Function<ResidentBond, Optional<ResidentBond>> operation) {
+        var profile = load(player);
+        if (profile == null || profile.pending().isPresent()) return false;
+        return operation.apply(profile.journal().bond(role))
+                .filter(next -> !next.equals(profile.journal().bond(role)))
+                .map(next -> save(player.getUUID(), profile.journal(profile.journal().bond(role, next)))).orElse(false);
+    }
+
+    boolean bondGift(ServerPlayer player, ResidentBonds.Profile character, ItemStack expected) {
+        player.closeContainer();
+        var profile = load(player);
+        if (profile == null) return false;
+        int value = ResidentBonds.giftValue(character, expected);
+        long day = Context.read(server, profile, Map.of()).day();
+        if (player.hasInfiniteMaterials() || profile.pending().isPresent() || value == 0
+                || profile.journal().bond(character.role()).gift(day, value).isEmpty()
+                || player.getMainHandItem().isEmpty()
+                || !ItemStack.isSameItemSameComponents(expected, player.getMainHandItem())
+                || !drainNotice(player, profile)) return false;
+        profile = load(player);
+        try {
+            if (!ResidentQuestSettlement.savePlayer(player, ((ResidentQuestReceipt) player).reverieDreams$questReceipt())) return false;
+            var quest = new ResidentQuest("relationship gift", true, Optional.empty(),
+                    new ResidentQuest.Group(ResidentQuest.Kind.ALL, List.of()), Optional.empty(),
+                    List.of(), List.of(), Map.of(), List.of());
+            var stamp = ResidentQuestProfile.Stamp.next(profile.completed().get(character.giftQuest()), day,
+                    server.overworld().getGameTime(), ResidentBonds.preference(value));
+            var settlement = ResidentQuestSettlement.plan(player, character.giftQuest(), quest, stamp)
+                    .consumingSlot(player.getInventory().getSelectedSlot(), expected);
+            return save(player.getUUID(), profile.prepare(settlement)) && recover(player);
+        } catch (IOException | RuntimeException failure) {
+            LOGGER.error("Could not prepare relationship gift for {} / {}", player.getUUID(), character.role(), failure);
             return false;
         }
     }

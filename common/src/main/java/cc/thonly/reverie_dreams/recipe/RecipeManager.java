@@ -8,10 +8,23 @@ import cc.thonly.reverie_dreams.api.recipe.callback.RecipeInjectCallback;
 import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.networking.payload.RecipeManagerSyncPacket;
 import cc.thonly.reverie_dreams.recipe.crafting.DanmakuDyeRecipe;
-import cc.thonly.reverie_dreams.recipe.entry.*;
-import cc.thonly.reverie_dreams.recipe.type.*;
+import cc.thonly.reverie_dreams.recipe.entry.BrewingBarrelRecipe;
+import cc.thonly.reverie_dreams.recipe.entry.DanmakuRecipe;
+import cc.thonly.reverie_dreams.recipe.entry.DanmakuShapeDrawRecipe;
+import cc.thonly.reverie_dreams.recipe.entry.GensokyoAltarRecipe;
+import cc.thonly.reverie_dreams.recipe.entry.KitchenRecipe;
+import cc.thonly.reverie_dreams.recipe.entry.StrengthTableRecipe;
+import cc.thonly.reverie_dreams.recipe.entry.WorkshopProcessRecipe;
+import cc.thonly.reverie_dreams.recipe.type.BrewingBarrelRecipeType;
+import cc.thonly.reverie_dreams.recipe.type.DanmakuRecipeType;
+import cc.thonly.reverie_dreams.recipe.type.DanmakuShapeDrawRecipeType;
+import cc.thonly.reverie_dreams.recipe.type.GensokyoAltarRecipeType;
+import cc.thonly.reverie_dreams.recipe.type.KitchenRecipeType;
+import cc.thonly.reverie_dreams.recipe.type.StrengthTableRecipeType;
+import cc.thonly.reverie_dreams.recipe.type.WorkshopProcessRecipeType;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.MCBuiltInRegistries;
+import cc.thonly.reverie_dreams.util.command.FilteredSuggestions;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.registry.registries.RegistrySupplier;
@@ -60,7 +73,7 @@ public class RecipeManager {
     public static <R extends BaseRecipe> SuggestionProvider<CommandSourceStack> getSuggestions(BaseRecipeType<R> type) {
         return (context, builder) -> {
             for (Identifier key : type.keys()) {
-                cc.thonly.reverie_dreams.util.command.FilteredSuggestions.resource(builder,key);
+                FilteredSuggestions.resource(builder,key);
             }
             return builder.buildFuture();
         };

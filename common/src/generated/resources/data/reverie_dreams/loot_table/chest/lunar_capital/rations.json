@@ -43,7 +43,7 @@
               "function": "minecraft:set_count"
             }
           ],
-          "name": "reverie_dreams:lunar_bullet_standard"
+          "name": "minecraft:gunpowder"
         }
       ],
       "rolls": 1.0

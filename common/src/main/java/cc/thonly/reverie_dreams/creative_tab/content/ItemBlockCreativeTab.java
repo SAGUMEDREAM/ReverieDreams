@@ -11,6 +11,7 @@ import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.effect.RDPotions;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDMedicineItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDWorkshopItems;
 import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import net.minecraft.core.Holder;
@@ -69,6 +70,7 @@ public class ItemBlockCreativeTab implements ItemGroupContentHelper {
                 RDBlocks.BLUE_ORB_BLOCK, RDBlocks.GREEN_ORB_BLOCK, RDBlocks.PURPLE_ORB_BLOCK,
                 RDBlocks.SILVER_ORE, RDBlocks.DEEPSLATE_SILVER_ORE, RDBlocks.SILVER_BLOCK,
                 RDBlocks.MAGIC_ICE_BLOCK, RDBlocks.DREAM_CRYSTAL_ORE,
+                RDBlocks.CLOUDSTONE, RDBlocks.CLOUDSTONE_BRICKS,
                 RDBlocks.MOON_IRON_ORE, RDBlocks.MOON_GOLD_ORE, RDBlocks.MOON_DIAMOND_ORE, RDBlocks.MOON_QUARTZ_ORE);
 
         display(remaining, output::accept, RDItems.UPGRADED_HEALTH, RDItems.BOMB);
@@ -76,12 +78,12 @@ public class ItemBlockCreativeTab implements ItemGroupContentHelper {
         // Concrete items use their own source; character-inspired adaptations use the character's debut.
         // PC-98 protagonists and Lotus Land Story.
         display(remaining, output::accept, RDItems.YIN_YANG_ORB, RDItems.HAKUREI_CANE, RDItems.EXORCISM_PAPER,
-                cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.WARD_OFUDA,
-                cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.SEALING_OFUDA,
-                cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.ALARM_OFUDA,
-                cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.PURIFYING_OFUDA,
-                cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.GUIDANCE_OFUDA,
-                cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems.REVEALING_OFUDA,
+                RDOfudaItems.WARD_OFUDA,
+                RDOfudaItems.SEALING_OFUDA,
+                RDOfudaItems.ALARM_OFUDA,
+                RDOfudaItems.PURIFYING_OFUDA,
+                RDOfudaItems.GUIDANCE_OFUDA,
+                RDOfudaItems.REVEALING_OFUDA,
                 RDItems.MAGIC_BROOM, RDItems.YUKA_FLOWER_UMBRELLA, RDItems.SUNFLOWER);
         // TH06: keep Sakuya's props, weapon and complete outfit together.
         display(remaining, output::accept, RDItems.TIME_STOP_CLOCK, RDItems.KNIFE,
@@ -105,7 +107,7 @@ public class ItemBlockCreativeTab implements ItemGroupContentHelper {
         // TH10, TH10.5, TH11, TH12 and TH12.5.
         display(remaining, output::accept, RDItems.TENGU_SHIELD, RDItems.WIND_BLESSING_CANE,
                 RDItems.SWORD_OF_HISOU, RDItems.SATORI_EYE, RDItems.KOISHI_HAT,
-                RDItems.TREASURE_HUNTING_ROD, RDItems.VAISRAVANAS_PAGODA, RDItems.NUE_TRIDENT,
+                RDItems.TREASURE_HUNTING_ROD, RDItems.KOGASA_UMBRELLA, RDItems.VAISRAVANAS_PAGODA, RDItems.NUE_TRIDENT,
                 RDItems.HIMEKAIDOU_HATATES_PHONE);
         // TH13, Symposium of Post-mysticism (2012) and TH14.
         // https://thwiki.cc/东方求闻口授/霍青娥

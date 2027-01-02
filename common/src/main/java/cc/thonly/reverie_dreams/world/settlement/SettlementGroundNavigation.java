@@ -13,6 +13,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
@@ -145,7 +146,7 @@ public final class SettlementGroundNavigation extends GroundPathNavigation {
     }
 
     @Override
-    protected double getGroundY(net.minecraft.world.phys.Vec3 target) {
+    protected double getGroundY(Vec3 target) {
         return this.mob instanceof HumanEntity ? HumanDoorPassage.floorLevel(this.level, BlockPos.containing(target)) : super.getGroundY(target);
     }
 

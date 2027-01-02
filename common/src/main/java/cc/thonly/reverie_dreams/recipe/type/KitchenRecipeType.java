@@ -4,30 +4,21 @@ import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.item.ItemComparatorView;
 import cc.thonly.reverie_dreams.recipe.BaseRecipeType;
+import cc.thonly.reverie_dreams.recipe.RecipeResourceLoader;
 import cc.thonly.reverie_dreams.recipe.entry.KitchenRecipe;
 import cc.thonly.reverie_dreams.registry.content.block.RDKitchenBlocks;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Dynamic;
-import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.block.Block;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import cc.thonly.reverie_dreams.recipe.RecipeResourceLoader;
+import java.util.Optional;
 
 @Slf4j
 public class KitchenRecipeType extends BaseRecipeType<KitchenRecipe> {
@@ -72,13 +63,39 @@ public class KitchenRecipeType extends BaseRecipeType<KitchenRecipe> {
     }
 
     public boolean isMatches(KitchenRecipe recipe, List<IngredientStack> inputs) {
-        List<IngredientStack> ingredients = recipe.getIngredients();
+        return ingredientCosts(recipe, inputs).isPresent();
+    }
 
-        return ingredients.stream().allMatch(ingredient ->
-                inputs.stream().anyMatch(input ->
-                        ItemComparatorView.of(ingredient).greaterThan(input)
-                )
-        );
+    /** Each ingredient occupies a distinct slot. Extra occupied slots supply one seasoning each. */
+    public static Optional<int[]> ingredientCosts(KitchenRecipe recipe, List<IngredientStack> inputs) {
+        if (recipe.getIngredients().isEmpty()) return Optional.empty();
+        return slotCosts(recipe.getIngredients(), inputs);
+    }
+
+    /** An empty local requirement is valid when the counter supplies the whole recipe. */
+    public static Optional<int[]> slotCosts(List<IngredientStack> ingredients, List<IngredientStack> inputs) {
+        if (ingredients.size() > inputs.size()) return Optional.empty();
+        int[] costs = new int[inputs.size()];
+        if (!assign(ingredients, inputs, costs, 0)) return Optional.empty();
+        for (int slot = 0; slot < costs.length; slot++) {
+            if (costs[slot] == 0 && !inputs.get(slot).isEmpty()) costs[slot] = 1;
+        }
+        return Optional.of(costs);
+    }
+
+    // Five input slots. Retry a different assignment if a later entry needs a specific component or count.
+    private static boolean assign(List<IngredientStack> ingredients, List<IngredientStack> inputs, int[] costs, int index) {
+        if (index == ingredients.size()) return true;
+        IngredientStack ingredient = ingredients.get(index);
+        if (ingredient.isEmpty() || ingredient.getCount() <= 0) return false;
+        ItemComparatorView required = ItemComparatorView.of(ingredient);
+        for (int slot = 0; slot < costs.length; slot++) {
+            if (costs[slot] != 0 || inputs.get(slot).isEmpty() || !required.greaterThan(inputs.get(slot))) continue;
+            costs[slot] = ingredient.getCount();
+            if (assign(ingredients, inputs, costs, index + 1)) return true;
+            costs[slot] = 0;
+        }
+        return false;
     }
 
     public List<KitchenRecipe> getMatches(TypeInstance type, List<IngredientStack> inputs) {
@@ -86,16 +103,7 @@ public class KitchenRecipeType extends BaseRecipeType<KitchenRecipe> {
         Map<Identifier, KitchenRecipe> registryView = this.getRecipeView(type);
 
         for (KitchenRecipe recipe : registryView.values()) {
-            List<IngredientStack> ingredients = recipe.getIngredients();
-            boolean allMatched = ingredients.stream().allMatch(ingredient ->
-                    inputs.stream().anyMatch(input ->
-                            {
-                                return ItemComparatorView.of(ingredient).greaterThan(input);
-                            }
-                    )
-            );
-
-            if (allMatched) {
+            if (isMatches(recipe, inputs)) {
                 matches.add(recipe);
             }
         }

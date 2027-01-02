@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Authored street parcels; native jigsaw chooses and fits a seeded home inside each one. */
 final class GensokyoVillageInfill {
@@ -75,7 +76,7 @@ final class GensokyoVillageInfill {
         // Empty/other maps must not acquire this village's authored parcels.
         if (!GensokyoVillageJigsaw.hasVillageLots(houses)) return houses;
         var result = new ArrayList<>(houses);
-        var occupied = houses.stream().map(a -> bounds(level, a)).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+        var occupied = houses.stream().map(a -> bounds(level, a)).collect(Collectors.toCollection(ArrayList::new));
         var protectedColumns = new HashSet<>(fixed);
         var landmarks = new ArrayList<BoundingBox>();
         for (var a : map.anchors()) {

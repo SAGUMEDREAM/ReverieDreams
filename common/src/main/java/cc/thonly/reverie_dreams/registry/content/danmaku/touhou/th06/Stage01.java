@@ -55,7 +55,7 @@ final class Stage01 {
         float[] starts = {-32.72727f, 32.72727f, -45f, 45f};
         float[] steps = {8.181818f, -8.181818f, 11.25f, -11.25f};
         int[] colors = {0x9366DF, 0x55CA78, 0x73C5FF, 0xDD597D};
-        List<DanmakuEmitter> emitters = new java.util.ArrayList<>();
+        List<DanmakuEmitter> emitters = new ArrayList<>();
         for (int pass = 0; pass < 2; pass++) {
             for (int arm = 0; arm < starts.length; arm++) {
                 for (int wave = 0; wave < 16; wave++) {

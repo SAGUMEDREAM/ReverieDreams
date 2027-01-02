@@ -1,15 +1,22 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
+import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrainTest.*;
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.ArrayList;
+
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrainTest.at;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrainTest.map;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OldCapitalQuaysideTest {
-    private static cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData streets;
+    private static GensokyoMapData streets;
 
     @BeforeAll static void setup() throws Exception {
         GensokyoOreGenerationTest.bootstrap();
@@ -51,7 +58,7 @@ class OldCapitalQuaysideTest {
     private static void checkPassage(int x, int z) {
         var spans = GensokyoOldHellTerrain.column(streets, x, z);
         String at = x + "," + z;
-        assertTrue(at(spans, 240).isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,
+        assertTrue(at(spans, 240).isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE,
                 BlockPos.ZERO), at);
         for (int y = 241; y <= 243; y++) assertTrue(at(spans, y).isAir(), at + " y=" + y);
     }
@@ -59,7 +66,7 @@ class OldCapitalQuaysideTest {
     @Test void quaysideFoundationsAndBellSupportAreContinuous() {
         var map = map(640);
         for (int x = 3710; x <= 3742; x++) for (int z = 7765; z <= 7788; z++) {
-            var added = new java.util.ArrayList<GensokyoOldHellTerrain.Span>();
+            var added = new ArrayList<GensokyoOldHellTerrain.Span>();
             OldCapitalQuayside.column(added, x, z, 240);
             if (added.isEmpty() || added.stream().noneMatch(s -> s.top() == 241)) continue;
             assertTrue(GensokyoOldCapitalLandscape.riverMargin(x, z) > 0);

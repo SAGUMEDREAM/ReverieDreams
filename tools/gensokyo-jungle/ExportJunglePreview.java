@@ -1,6 +1,10 @@
-import cc.thonly.reverie_dreams.world.gensokyo.tree.*;
-import com.google.gson.*;
-import java.nio.file.*;
+import cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoForestType;
+import cc.thonly.reverie_dreams.world.gensokyo.tree.GensokyoTreeShape;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Random;
 
 /** Geometry evidence only; never writes game assets or substitutes for Fabric datagen. */

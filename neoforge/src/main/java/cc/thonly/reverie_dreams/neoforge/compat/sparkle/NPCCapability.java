@@ -8,6 +8,7 @@ import com.micaftic.morpher.molang.parser.ParseException;
 import com.micaftic.morpher.molang.runtime.Struct;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -27,7 +28,7 @@ public class NPCCapability extends NPCAnimatable {
     public boolean isDisabled = false;
     private List<IValue> syncIValues = null;
 
-    public NPCCapability(net.minecraft.world.entity.LivingEntity entity) {
+    public NPCCapability(LivingEntity entity) {
         super(entity);
     }
 

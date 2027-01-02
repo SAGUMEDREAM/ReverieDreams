@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.understory;
 
+import cc.thonly.reverie_dreams.world.gensokyo.road.GensokyoRoadProtection;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
@@ -40,7 +41,7 @@ public final class MagicForestFungiFeature extends Feature<SimpleBlockConfigurat
                     for (int dz = -4; dz <= 4; dz++)
                         for (int dy = 0; dy <= 12; dy++) {
                             BlockPos p = root.offset(dx, dy, dz);
-                            if (!level.ensureCanWrite(p) || cc.thonly.reverie_dreams.world.gensokyo.road.GensokyoRoadProtection.reserved(level, p)
+                            if (!level.ensureCanWrite(p) || GensokyoRoadProtection.reserved(level, p)
                                     || !level.getFluidState(p).isEmpty()) return false;
                             BlockState current = level.getBlockState(p);
                             if (!current.isAir() && !current.canBeReplaced() && !current.is(BlockTags.LEAVES)) return false;

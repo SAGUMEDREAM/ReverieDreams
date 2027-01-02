@@ -6,7 +6,9 @@ import cc.thonly.reverie_dreams.data.npc.NPCWorkMode;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.impl.RegistryProvider;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 import cc.thonly.reverie_dreams.util.nbs.NotaUtils;
 
@@ -67,8 +69,8 @@ public class NPCWorkModes {
         return BuiltInRegistryProviders.NPC_WORK_MODE.getValue(id);
     }
 
-    public static boolean canAssign(NPCWorkMode mode, net.minecraft.world.level.Level level) {
-        return mode != CUSTOMER || level instanceof net.minecraft.server.level.ServerLevel serverLevel
+    public static boolean canAssign(NPCWorkMode mode, Level level) {
+        return mode != CUSTOMER || level instanceof ServerLevel serverLevel
                 && serverLevel.getGameRules().get(RDBuiltInGameRules.ALLOW_MANUAL_CUSTOMER_MODE.value());
     }
 

@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:fine_wine",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:drinker"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.drinker"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:glass_bottle"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.drinker"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

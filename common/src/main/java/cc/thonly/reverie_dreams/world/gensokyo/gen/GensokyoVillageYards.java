@@ -1,18 +1,29 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDJapaneseSet2Blocks;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
 import cc.thonly.reverie_dreams.world.region.Polygon2D;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 /** Complete small plots share the same reservations and atomic chunk writes as house furnishings. */
 final class GensokyoVillageYards {
@@ -104,7 +115,7 @@ final class GensokyoVillageYards {
         return List.copyOf(result);
     }
 
-    private static GensokyoVillageDecorations.Group pocket(net.minecraft.resources.Identifier owner,BlockPos origin,Direction facing,long seed) {
+    private static GensokyoVillageDecorations.Group pocket(Identifier owner,BlockPos origin,Direction facing,long seed) {
         var blocks=new LinkedHashMap<BlockPos,BlockState>();
         for(int x=0;x<3;x++)for(int z=0;z<4;z++)put(blocks,x,-1,z,Blocks.GRASS_BLOCK.defaultBlockState());
         for(int y=0;y<3;y++)put(blocks,1,y,1,Blocks.OAK_LOG.defaultBlockState());
@@ -112,8 +123,8 @@ final class GensokyoVillageYards {
         for(int x=0;x<3;x++)for(int z=0;z<3;z++)put(blocks,x,3,z,leaves);
         for(int x=0;x<3;x++)for(int z=0;z<3;z++)if(x==1||z==1)put(blocks,x,4,z,leaves);
         put(blocks,0,-1,3,Blocks.GRAVEL.defaultBlockState());put(blocks,1,-1,3,Blocks.GRAVEL.defaultBlockState());
-        put(blocks,0,0,3,work(cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind.SHOP_BENCH));
-        put(blocks,2,0,3,cc.thonly.reverie_dreams.registry.content.block.RDBlocks.ANDON.asBlock().defaultBlockState());
+        put(blocks,0,0,3,work(WorkshopKind.SHOP_BENCH));
+        put(blocks,2,0,3,RDBlocks.ANDON.asBlock().defaultBlockState());
         var props=blocks.entrySet().stream().map(e->new GensokyoVillageDecorations.Prop(origin.offset(e.getKey()),e.getValue())).toList();
         return GensokyoVillageDecorations.orient(owner,"yard_tree",origin,props,3,4,facing,(seed^origin.asLong())%2==0);
     }
@@ -183,20 +194,20 @@ final class GensokyoVillageYards {
                 }
                 put(blocks,1,0,d-2,Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON,3));
                 put(blocks,w-2,0,d-2,Blocks.COMPOSTER.defaultBlockState());
-                put(blocks,1,0,2,work(cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind.SHOP_BENCH));
-                put(blocks,w-2,0,2,work(cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind.INGREDIENT_BASKET));
+                put(blocks,1,0,2,work(WorkshopKind.SHOP_BENCH));
+                put(blocks,w-2,0,2,work(WorkshopKind.INGREDIENT_BASKET));
             }
             case "yard_work","yard_store" -> {
                 for(int x=1;x<w-1;x++)put(blocks,x,0,d-2,theme.equals("yard_work")?Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.X):Blocks.BARREL.defaultBlockState());
-                put(blocks,1,0,2,theme.equals("yard_work")?Blocks.CRAFTING_TABLE.defaultBlockState():work(cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind.MERCHANDISE_SHELF));
-                put(blocks,w-2,0,2,work(cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind.INGREDIENT_BASKET));
+                put(blocks,1,0,2,theme.equals("yard_work")?Blocks.CRAFTING_TABLE.defaultBlockState():work(WorkshopKind.MERCHANDISE_SHELF));
+                put(blocks,w-2,0,2,work(WorkshopKind.INGREDIENT_BASKET));
             }
             case "yard_reading","yard_tea","yard_rest","yard_flower" -> {
                 if(theme.equals("yard_tea"))put(blocks,1,1,1,RDBlocks.TEA_SET.asBlock().defaultBlockState());
-                var bench=work(cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind.SHOP_BENCH);
+                var bench=work(WorkshopKind.SHOP_BENCH);
                 for(int x=1;x<w-1;x++)put(blocks,x,0,d-2,bench);
-                put(blocks,1,0,1,theme.equals("yard_reading")?work(cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind.BOOK_BOX):theme.equals("yard_tea")?work(cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind.CONNECTED_COUNTER):Blocks.FLOWERING_AZALEA.defaultBlockState());
-                put(blocks,w-2,0,1,cc.thonly.reverie_dreams.registry.content.block.RDBlocks.ANDON.asBlock().defaultBlockState());
+                put(blocks,1,0,1,theme.equals("yard_reading")?work(WorkshopKind.BOOK_BOX):theme.equals("yard_tea")?work(WorkshopKind.CONNECTED_COUNTER):Blocks.FLOWERING_AZALEA.defaultBlockState());
+                put(blocks,w-2,0,1,RDBlocks.ANDON.asBlock().defaultBlockState());
                 if(theme.equals("yard_flower")) {
                     // Side beds leave the whole bench approach clear, including its end seats.
                     for(int x:new int[]{1,w-2})for(int z=1;z<=d-4;z++) {
@@ -230,6 +241,6 @@ final class GensokyoVillageYards {
         return new GensokyoVillageDecorations.Group(Identifier.parse("reverie_dreams:human_village_yard_"+s.x+"_"+s.z),theme,origin,s.width,s.depth,List.copyOf(props));
     }
     private static void put(Map<BlockPos,BlockState> blocks,int x,int y,int z,BlockState state){blocks.put(new BlockPos(x,y,z),state);}
-    private static BlockState work(cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind kind){return cc.thonly.reverie_dreams.registry.content.block.RDJapaneseSet2Blocks.get(kind).asBlock().defaultBlockState();}
+    private static BlockState work(WorkshopKind kind){return RDJapaneseSet2Blocks.get(kind).asBlock().defaultBlockState();}
     private static long column(int x,int z){return BlockPos.asLong(x,0,z);}
 }

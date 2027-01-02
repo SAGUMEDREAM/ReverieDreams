@@ -8,7 +8,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import org.junit.jupiter.api.AfterAll;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class YoumuSwordFeedbackTest {
     @Test void counterImmediatelyReplacesThePartialChargeBar() {

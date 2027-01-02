@@ -9,8 +9,10 @@ import cc.thonly.reverie_dreams.data.danmaku.DanmakuType;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
 import cc.thonly.reverie_dreams.item.base.RoleCard;
 import cc.thonly.reverie_dreams.item.base.ColoredSpawnEggItem;
+import cc.thonly.reverie_dreams.item.prop.GenbuDevice;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.content.item.Adornment;
+import cc.thonly.reverie_dreams.registry.content.item.Keepsake;
 import cc.thonly.reverie_dreams.registry.content.item.RDAquaticItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
@@ -21,8 +23,10 @@ import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDMedicineItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDTenguItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDWorkshopItems;
 import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
+import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.client.color.item.Constant;
 import net.minecraft.client.color.item.Dye;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -45,8 +49,8 @@ import net.minecraft.world.item.ItemDisplayContext;
 final class OrdinaryItemModels {
     private OrdinaryItemModels() {}
 
-    static void generateItemModels(ItemModelGenerators itemModelGenerator, net.fabricmc.loader.api.ModContainer modContainer) {
-        for (var type : cc.thonly.reverie_dreams.item.prop.GenbuDevice.Type.values()) {
+    static void generateItemModels(ItemModelGenerators itemModelGenerator, ModContainer modContainer) {
+        for (var type : GenbuDevice.Type.values()) {
             itemModelGenerator.generateFlatItem(RDGenbuItems.CATALOG.get(type).asItem(), ModelTemplates.FLAT_ITEM);
         }
         RDOfudaItems.ALL.forEach(item -> itemModelGenerator.generateFlatItem(item.asItem(), ModelTemplates.FLAT_ITEM));
@@ -120,9 +124,11 @@ final class OrdinaryItemModels {
         itemModelGenerator.generateFlatItem(WingAccessory.BLANK.asItem(), ModelTemplates.FLAT_ITEM);
         for (var wing : WingAccessory.ALL)
             itemModelGenerator.generateFlatItem(wing.item().asItem(), ModelTemplates.FLAT_ITEM);
+        for (var piece : Keepsake.ALL)
+            itemModelGenerator.generateFlatItem(piece.item.asItem(), ModelTemplates.FLAT_ITEM);
         for (var adornment : Adornment.ALL)
             itemModelGenerator.generateFlatItem(adornment.item.asItem(), ModelTemplates.FLAT_ITEM);
-        for (var item : cc.thonly.reverie_dreams.registry.content.item.RDTenguItems.ALL)
+        for (var item : RDTenguItems.ALL)
             itemModelGenerator.generateFlatItem(item.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.GRAZE_BELL.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.HAKUREI_RIBBON.asItem(), ModelTemplates.FLAT_ITEM);
@@ -132,6 +138,8 @@ final class OrdinaryItemModels {
                 ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(RDItems.DREAM_STEP.asItem())));
         itemModelGenerator.declareCustomModelItem(RDItems.TENGU_CAMERA.asItem());
         itemModelGenerator.declareCustomModelItem(RDItems.HIMEKAIDOU_HATATES_PHONE.asItem());
+        itemModelGenerator.generateFlatItem(RDItems.RAIJU_FANG.asItem(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(RDItems.CELESTIAL_PEACH.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.BAD_APPLE.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.SCARECROW.asItem(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.EXORCISM_PAPER.asItem(), ModelTemplates.FLAT_ITEM);
@@ -141,7 +149,7 @@ final class OrdinaryItemModels {
         SpellcardItemModels.generate(itemModelGenerator, modContainer);
         var techniqueModel = ModelTemplates.FLAT_ITEM.create(RDItems.COMBAT_TECHNIQUE.asItem(),
                 new TextureMapping().put(TextureSlot.LAYER0,
-                        new net.minecraft.client.resources.model.sprite.Material(Identifier.withDefaultNamespace("item/book"))),
+                        new Material(Identifier.withDefaultNamespace("item/book"))),
                 itemModelGenerator.modelOutput);
         itemModelGenerator.itemModelOutput.accept(RDItems.COMBAT_TECHNIQUE.asItem(),
                 ItemModelUtils.plainModel(techniqueModel));
@@ -182,7 +190,19 @@ final class OrdinaryItemModels {
 //        itemModelGenerator.generateFlatItem(RDItems.HAKUROKEN.asItem(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.PAPILIO_PATTERN_FAN.asItem(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.HORAI_DAMA_NO_EDA.asItem(), ModelTemplates.FLAT_ITEM);
-        itemModelGenerator.declareCustomModelItem(RDItems.YUKA_FLOWER_UMBRELLA.asItem());
+        itemModelGenerator.declareCustomModelItem(RDItems.KOGASA_UMBRELLA.asItem());
+        var kogasa = RDItems.KOGASA_UMBRELLA_OPEN.asItem();
+        var canopy = ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(kogasa));
+        var clasp = ItemModelUtils.plainModel(ReverieDreams.id("item/kogasa_umbrella_clasp"));
+        itemModelGenerator.itemModelOutput.accept(kogasa, ItemModelUtils.select(new DisplayContext(), canopy,
+                ItemModelUtils.when(ItemDisplayContext.NONE, ItemModelUtils.composite(canopy, clasp))));
+        var umbrella = RDItems.YUKA_FLOWER_UMBRELLA.asItem();
+        var folded = ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(umbrella));
+        var open = ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(umbrella, "_open"));
+        itemModelGenerator.itemModelOutput.accept(umbrella, ItemModelUtils.select(
+                new DisplayContext(),
+                ItemModelUtils.conditional(ItemModelUtils.isUsingItem(), open, folded),
+                ItemModelUtils.when(ItemDisplayContext.GUI, open)));
         itemModelGenerator.generateFlatItem(RDItems.IBUKIHO.asItem(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.SWORD_OF_HISOU.asItem(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModelGenerator.generateFlatItem(RDItems.MAPLE_LEAF_FAN.asItem(), ModelTemplates.FLAT_HANDHELD_ITEM);

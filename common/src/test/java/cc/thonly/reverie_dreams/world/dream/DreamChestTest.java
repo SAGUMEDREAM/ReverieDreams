@@ -4,11 +4,13 @@ import cc.thonly.reverie_dreams.world.dream.scene.DreamScene;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootTable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +18,10 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DreamChestTest {
     @BeforeAll static void bootstrap() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
@@ -32,7 +37,7 @@ class DreamChestTest {
     @Test void lootMarkersAreImmutableSnapshotsOfPositionsAndTables() {
         var blocks = fixture();
         var mutable = new BlockPos.MutableBlockPos();
-        var markers = new HashMap<BlockPos, net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable>>();
+        var markers = new HashMap<BlockPos, ResourceKey<LootTable>>();
         markers.put(mutable, DreamChestLoot.SUPPLY);
         var scene = new DreamScene("luggage", blocks, new BlockPos(0, 0, 1), Map.of(), markers);
         mutable.set(9, 9, 9);

@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.InputStreamReader;
@@ -36,7 +37,7 @@ final class AltarRecipes {
         var seen = new HashSet<String>();
         for (var value : root.getAsJsonArray("altarRecipeIds")) {
             String id = value.getAsString();
-            var key = org.bukkit.NamespacedKey.fromString(id);
+            var key = NamespacedKey.fromString(id);
             if (key == null || !Ids.MOD_ID.equals(key.getNamespace()) || key.getKey().contains("..") || !seen.add(id))
                 throw new IllegalArgumentException("Invalid or duplicate altar recipe " + id);
             JsonObject json = read("/migration/data/" + key.getNamespace() + "/gensokyo_altar_recipe/" + key.getKey() + ".json");

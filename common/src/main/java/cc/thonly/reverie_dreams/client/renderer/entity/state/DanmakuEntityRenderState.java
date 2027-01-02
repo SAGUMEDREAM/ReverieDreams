@@ -17,6 +17,8 @@ public class DanmakuEntityRenderState extends EntityRenderState {
     public boolean imminent;
     public Vec3 streak = Vec3.ZERO;
     public float halo;
+    public OrbSpriteCache.Face[] glowFaces;
+    public int glowAlpha;
     public boolean alignToFlight;
     public float flightRotation;
     public Quaternionf flightOrientation;

@@ -1,14 +1,11 @@
 package cc.thonly.reverie_dreams.effect;
 
 import cc.thonly.reverie_dreams.registry.content.effect.RDStatusEffects;
-import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 
-import java.util.Map;
 
 public class BackOfLifeEffect extends MobEffect {
 

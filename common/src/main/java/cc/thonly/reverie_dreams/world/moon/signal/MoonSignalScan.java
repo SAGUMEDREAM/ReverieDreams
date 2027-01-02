@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.world.moon.signal;
 
-import cc.thonly.reverie_dreams.world.gen.RDBuiltinStructureSets;
 import cc.thonly.reverie_dreams.world.gen.RDBuiltinStructures;
 import cc.thonly.reverie_dreams.world.moon.MoonChunkGenerator;
 import cc.thonly.reverie_dreams.world.moon.MoonTerrain;
@@ -14,7 +13,13 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Bounded, incremental structure-start lookup. Never generates full chunks just to locate a site.

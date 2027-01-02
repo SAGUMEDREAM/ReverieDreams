@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.api.proxy;
 
-import cc.thonly.reverie_dreams.ReverieDreams;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.world.entity.player.Player;
 

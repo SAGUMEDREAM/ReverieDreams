@@ -4,11 +4,13 @@ import cc.thonly.reverie_dreams.block.bundle.CropBlockBundle;
 import cc.thonly.reverie_dreams.block.bundle.WoodBundle;
 import cc.thonly.reverie_dreams.data.FumoType;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuType;
+import cc.thonly.reverie_dreams.fabric.datagen.WorkshopRecipeProvider;
 import cc.thonly.reverie_dreams.item.ItemTypeGroup;
 import cc.thonly.reverie_dreams.item.base.AlbumItem;
 import cc.thonly.reverie_dreams.item.base.ArmorItem;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.registry.content.FumoTypes;
+import cc.thonly.reverie_dreams.registry.content.block.RDGensokyoSaplings;
 import cc.thonly.reverie_dreams.registry.content.block.RDKitchenBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
@@ -17,9 +19,12 @@ import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.content.item.Adornment;
+import cc.thonly.reverie_dreams.registry.content.item.Keepsake;
+import cc.thonly.reverie_dreams.registry.content.item.RDTenguItems;
 import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import cc.thonly.reverie_dreams.registry.impl.RegistryProvider;
 import cc.thonly.reverie_dreams.registry.tag.RDItemTags;
+import eu.pb4.trinkets.api.DefaultTrinketSlotTags;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
@@ -51,7 +56,7 @@ public class ItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider wrapperLookup) {
-        valueLookupBuilder(cc.thonly.reverie_dreams.fabric.datagen.WorkshopRecipeProvider.FRESH_HERBS)
+        valueLookupBuilder(WorkshopRecipeProvider.FRESH_HERBS)
                 .add(Items.FERN, Items.DANDELION, Items.BLUE_ORCHID);
         valueLookupBuilder(RDItemTags.YOUKAI_MEAT).addOptionalTag(ItemTags.MEAT)
                 .addOptionalTag(cc.thonly.reverie_dreams.api.registry.tag.ConventionalItemTags.RAW_MEAT_FOODS)
@@ -81,7 +86,7 @@ public class ItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
         TagAppender<Item, Item> strippedWoods = valueLookupBuilder(ConventionalItemTags.STRIPPED_WOODS);
         TagAppender<Item, Item> planks = valueLookupBuilder(ItemTags.PLANKS);
         TagAppender<Item, Item> saplings = valueLookupBuilder(ItemTags.SAPLINGS);
-        cc.thonly.reverie_dreams.registry.content.block.RDGensokyoSaplings.SAPLINGS.values()
+        RDGensokyoSaplings.SAPLINGS.values()
                 .forEach(sapling -> saplings.add(sapling.asItem()));
         saplings.add(RDLandmarkBlocks.PURPLE_CHERRY_SAPLING.asItem());
         saplings.add(RDWoodBlocks.PLUM_SAPLING.asItem(), RDWoodBlocks.PINE_SAPLING.asItem(), RDWoodBlocks.CHESTNUT_SAPLING.asItem());
@@ -173,10 +178,19 @@ public class ItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
             var allowed = valueLookupBuilder(slot.allowed);
             Adornment.ALL.stream().filter(piece -> piece.slot == slot).forEach(piece -> allowed.add(piece.item.asItem()));
         }
-        valueLookupBuilder(eu.pb4.trinkets.api.DefaultTrinketSlotTags.CHEST_BACK)
-                .add(cc.thonly.reverie_dreams.registry.content.item.RDTenguItems.MANTLE.asItem());
-        valueLookupBuilder(eu.pb4.trinkets.api.DefaultTrinketSlotTags.CHEST_CAPE)
+        for (var slot : Keepsake.NEW_SLOTS) {
+            var allowed = valueLookupBuilder(slot.allowed);
+            Keepsake.ALL.stream().filter(piece -> piece.slot == slot).forEach(piece -> allowed.add(piece.item.asItem()));
+        }
+        var backs = valueLookupBuilder(DefaultTrinketSlotTags.CHEST_BACK)
+                .add(RDItems.KOGASA_UMBRELLA_OPEN.asItem())
+                .add(RDTenguItems.MANTLE.asItem());
+        var capes = valueLookupBuilder(DefaultTrinketSlotTags.CHEST_CAPE)
                 .add(RDItems.HAKUREI_RIBBON.asItem(), RDItems.TENGU_CHARM.asItem(), RDItems.GRAZE_BELL.asItem());
+        for (var piece : Keepsake.ALL) {
+            if (piece.slot == Keepsake.Slot.BACK) backs.add(piece.item.asItem());
+            if (piece.slot == Keepsake.Slot.CAPE) capes.add(piece.item.asItem());
+        }
         TagAppender<Item, Item> danmaku = valueLookupBuilder(RDItemTags.DANMAKU_ITEM);
         for (DanmakuType danmakuType : BuiltInRegistryProviders.DANMAKU_TYPE) {
             danmaku.add(danmakuType.getItemHolder().asItem());

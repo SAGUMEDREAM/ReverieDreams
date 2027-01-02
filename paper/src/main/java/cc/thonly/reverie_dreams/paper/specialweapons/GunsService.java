@@ -92,11 +92,11 @@ public final class GunsService implements Listener {
     private static final float MIN_RECOIL_MULTIPLIER = .02f;
     private static final float NAUSEA_RECOIL_MULTIPLIER = 1.3f;
     private static final String GROUP_PREFIX = "lunar_weapon/";
-    private static final java.util.List<SoundLayer> RIFLE_SOUNDS=List.of(new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_BLAST,.72f,1.65f),new SoundLayer(Sound.ITEM_CROSSBOW_SHOOT,.38f,1.45f));
-    private static final java.util.List<SoundLayer> PISTOL_SOUNDS=List.of(new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_BLAST,.50f,1.95f),new SoundLayer(Sound.ITEM_CROSSBOW_SHOOT,.25f,1.7f));
-    private static final java.util.List<SoundLayer> SHOTGUN_SOUNDS=List.of(new SoundLayer(Sound.ENTITY_GENERIC_EXPLODE,.75f,1.6f),new SoundLayer(Sound.ITEM_CROSSBOW_SHOOT,.5f,.75f));
-    private static final java.util.List<SoundLayer> SMG_SOUNDS=List.of(new SoundLayer(Sound.BLOCK_NOTE_BLOCK_HAT,.32f,1.15f),new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_BLAST,.18f,1.9f));
-    private static final java.util.List<SoundLayer> SNIPER_SOUNDS=List.of(new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST,1.2f,.85f),new SoundLayer(Sound.ITEM_TRIDENT_THROW,.3f,.65f),new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST_FAR,.4f,.8f));
+    private static final List<SoundLayer> RIFLE_SOUNDS=List.of(new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_BLAST,.72f,1.65f),new SoundLayer(Sound.ITEM_CROSSBOW_SHOOT,.38f,1.45f));
+    private static final List<SoundLayer> PISTOL_SOUNDS=List.of(new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_BLAST,.50f,1.95f),new SoundLayer(Sound.ITEM_CROSSBOW_SHOOT,.25f,1.7f));
+    private static final List<SoundLayer> SHOTGUN_SOUNDS=List.of(new SoundLayer(Sound.ENTITY_GENERIC_EXPLODE,.75f,1.6f),new SoundLayer(Sound.ITEM_CROSSBOW_SHOOT,.5f,.75f));
+    private static final List<SoundLayer> SMG_SOUNDS=List.of(new SoundLayer(Sound.BLOCK_NOTE_BLOCK_HAT,.32f,1.15f),new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_BLAST,.18f,1.9f));
+    private static final List<SoundLayer> SNIPER_SOUNDS=List.of(new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST,1.2f,.85f),new SoundLayer(Sound.ITEM_TRIDENT_THROW,.3f,.65f),new SoundLayer(Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST_FAR,.4f,.8f));
     private final LunarInput input = new LunarInput(this);
     private final JavaPlugin plugin;
     private final MagazineService magazines;

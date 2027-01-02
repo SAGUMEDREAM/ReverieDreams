@@ -3,6 +3,8 @@ package cc.thonly.pak;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -82,7 +84,7 @@ final class NativeLibrary {
                     Files.write(partial, binary, StandardOpenOption.TRUNCATE_EXISTING);
                 }
                 try { Files.move(partial, destination, StandardCopyOption.ATOMIC_MOVE); }
-                catch (java.nio.file.AtomicMoveNotSupportedException e) { Files.move(partial, destination); }
+                catch (AtomicMoveNotSupportedException e) { Files.move(partial, destination); }
                 return destination;
             } finally { Files.deleteIfExists(partial); }
         }
@@ -120,7 +122,7 @@ final class NativeLibrary {
             if (bytes.length > 4096) throw new IOException("Oversized PAK native descriptor");
             for (byte value : bytes) if (value < 0 || value == 0) throw new IOException("Invalid PAK native descriptor encoding");
             Map<String, String> fields = new HashMap<>();
-            for (String raw : new String(bytes, java.nio.charset.StandardCharsets.US_ASCII).split("\n")) {
+            for (String raw : new String(bytes, StandardCharsets.US_ASCII).split("\n")) {
                 String line = raw.strip();
                 if (line.isEmpty() || line.startsWith("#")) continue;
                 int equals = line.indexOf('=');

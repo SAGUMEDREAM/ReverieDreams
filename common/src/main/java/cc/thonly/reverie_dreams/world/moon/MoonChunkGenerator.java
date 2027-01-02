@@ -4,6 +4,7 @@ import cc.thonly.reverie_dreams.world.gen.RDBuiltinStructureSets;
 import cc.thonly.reverie_dreams.world.gen.RDBuiltinStructures;
 import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCapital;
 import cc.thonly.reverie_dreams.world.moon.field.LunarFoundations;
+import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCity;
 import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCitySiteState;
 import cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCoast;
 import com.mojang.datafixers.util.Pair;
@@ -18,6 +19,7 @@ import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -33,7 +35,10 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -52,12 +57,12 @@ public final class MoonChunkGenerator extends ChunkGenerator {
     private final MoonBiomeSource source;
     private final Holder<NoiseGeneratorSettings> settings;
     private final NoiseBasedChunkGenerator baseline;
-    private java.nio.file.Path worldRoot;
-    public void bindWorldRoot(java.nio.file.Path root) { worldRoot = root; }
+    private Path worldRoot;
+    public void bindWorldRoot(Path root) { worldRoot = root; }
 
     private volatile LunarCoast coast;
     /** Layouts two to four, kept for the worlds that already hold them. */
-    private volatile cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCity city;
+    private volatile LunarCity city;
     private volatile LunarCapital capital;
     public LunarCoast lunarCoast() { return coast; }
 
@@ -111,15 +116,15 @@ public final class MoonChunkGenerator extends ChunkGenerator {
             try {
                 coast = worldRoot == null ? LunarCoast.select(seed, spread)
                         : LunarCitySiteState.reserve(worldRoot, seed, LunarCoast.candidates(seed, spread));
-            } catch (java.io.IOException failure) {
-                org.slf4j.LoggerFactory.getLogger(MoonChunkGenerator.class).error("Could not preflight lunar city site", failure);
+            } catch (IOException failure) {
+                LoggerFactory.getLogger(MoonChunkGenerator.class).error("Could not preflight lunar city site", failure);
                 coast = null;
             }
             source.bindCoast(coast);
             boolean planned = coast != null && coast.layoutVersion() >= 5;
             capital = planned ? new LunarCapital(coast) : null;
-            city = coast == null || planned ? null : new cc.thonly.reverie_dreams.world.moon.lunarcity.LunarCity(coast);
-            if (coast == null) org.slf4j.LoggerFactory.getLogger(MoonChunkGenerator.class).warn("No compatible lunar coast candidate");
+            city = coast == null || planned ? null : new LunarCity(coast);
+            if (coast == null) LoggerFactory.getLogger(MoonChunkGenerator.class).warn("No compatible lunar coast candidate");
         }
         return super.createState(structures, random, seed);
     }
@@ -254,7 +259,7 @@ public final class MoonChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public void applyBiomeDecoration(net.minecraft.world.level.WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+    public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
         LunarFoundations.prepare(chunk, structures);
         super.applyBiomeDecoration(level,chunk,structures);
         if (city != null) city.place(level,chunk);

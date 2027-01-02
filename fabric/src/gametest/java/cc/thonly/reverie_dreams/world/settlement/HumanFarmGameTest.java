@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -58,7 +59,7 @@ public final class HumanFarmGameTest {
         level.setBlock(cropPos, mature, 3);
         var inventory = new SimpleContainer(24);
         inventory.setItem(0, new ItemStack(Items.WHEAT_SEEDS));
-        var drops = net.minecraft.world.level.block.Block.getDrops(mature, level, cropPos,
+        var drops = Block.getDrops(mature, level, cropPos,
                 level.getBlockEntity(cropPos), null, ItemStack.EMPTY);
         AtomicBoolean committed = new AtomicBoolean();
         var result = FarmTransaction.harvest(mature, young, new ItemStack(Items.WHEAT_SEEDS), inventory, drops,
@@ -102,7 +103,7 @@ public final class HumanFarmGameTest {
     @GameTest
     public void physicalFarmWorkCanPayWageWithoutDuplicatingVirtualCropStock(GameTestHelper helper) {
         var data = new HumanEconomyData();
-        var id = new java.util.UUID(0, 6016);
+        var id = new UUID(0, 6016);
         long now = 2400;
         var account = data.enroll(id, new BlockPos(0, 0, 0), now - HumanEconomyData.WORK_INTERVAL);
         int initialCoins = account.coins();

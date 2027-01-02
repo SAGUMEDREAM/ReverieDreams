@@ -4,9 +4,12 @@ import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.block.decor.BoardGameBlock;
 import cc.thonly.reverie_dreams.block.entity.BoardGameBlockEntity;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * Identical local transforms and model IDs for native rendering and Polymer display elements.
@@ -31,7 +34,16 @@ public final class BoardDisplays {
     public static List<Part> buildParts(BoardGameBlockEntity host) {
         if (host.game() == null)
             return List.of();
-        var board = host.game().position;
+        return buildParts(host, host.game().position, false);
+    }
+
+    public static List<Part> goPreview(BoardGameBlockEntity host, BoardPosition board) {
+        if (board.kind != BoardKind.GO) throw new IllegalArgumentException("Expected Go board");
+        // The existing go_second model is the black stone. Leave persistent games unchanged.
+        return buildParts(host, board, true);
+    }
+
+    private static List<Part> buildParts(BoardGameBlockEntity host, BoardPosition board, boolean blackFirst) {
         List<Part> parts = new ArrayList<>();
         float yaw = switch (host.facing()) {
             case EAST -> 90;
@@ -51,7 +63,8 @@ public final class BoardDisplays {
             if (board.at(square) != 0) {
                 double x = board.kind == BoardKind.CHESS ? (square % 8 - 3.5) * cell : (square % board.kind.width - (board.kind.width - 1) * .5) * cell;
                 double z = board.kind == BoardKind.CHESS ? (square / 8 - 3.5) * cell : (square / board.kind.width - (board.kind.height - 1) * .5) * cell;
-                String model = "board/piece/" + (board.kind == BoardKind.GO ? "go" : board.kind.name().toLowerCase(Locale.ROOT)) + "_" + (board.at(square) > 0 ? "first" : "second") + "_" + Math.abs(board.at(square));
+                boolean firstModel = (board.at(square) > 0) != blackFirst;
+                String model = "board/piece/" + (board.kind == BoardKind.GO ? "go" : board.kind.name().toLowerCase(Locale.ROOT)) + "_" + (firstModel ? "first" : "second") + "_" + Math.abs(board.at(square));
                 parts.add(new Part(model(model), .5 + x * cos - z * sin, base + 1.05 / 16 + scale * .5, .5 + x * sin + z * cos, scale, yaw + (board.at(square) < 0 ? 180 : 0)));
             }
         return parts;

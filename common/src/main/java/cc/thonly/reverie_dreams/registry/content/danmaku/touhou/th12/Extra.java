@@ -15,7 +15,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.PELLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.laser;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.ticks;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th12.Th12PatternSupport.timeline;
 
 /**
  * TH12 stage07.ecl (Nazrin midboss) and stage07boss.ecl (Houjuu Nue), Extra

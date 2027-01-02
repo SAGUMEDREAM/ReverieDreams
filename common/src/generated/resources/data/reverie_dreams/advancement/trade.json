@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:shiny_coins",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:trade"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.trade"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "reverie_dreams:copper_coin"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.trade"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

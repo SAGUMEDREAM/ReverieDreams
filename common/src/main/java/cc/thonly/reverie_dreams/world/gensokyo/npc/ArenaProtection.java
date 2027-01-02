@@ -2,6 +2,9 @@ package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
+import cc.thonly.reverie_dreams.world.dimension.RDBuiltInDimensions;
+import cc.thonly.reverie_dreams.world.netherworld.NetherworldBiomeSource;
+import cc.thonly.reverie_dreams.world.netherworld.NetherworldChunkGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -9,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -16,14 +20,19 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.LevelStem;
 
-import java.util.*;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.IntStream;
 
 /** Runtime-only worlds. Their terrain is generated normally, never pasted over an existing world. */
 public final class ArenaProtection {
-    private static final List<ResourceKey<Level>> FIELDS = java.util.stream.IntStream.range(0, ArenaPool.SIZE)
+    private static final List<ResourceKey<Level>> FIELDS = IntStream.range(0, ArenaPool.SIZE)
             .mapToObj(i -> RDBuiltinLevels.getOrCreateRegistryKey("boss_instance_" + i)).toList();
+    private static final List<ResourceKey<Level>> GARDENS = IntStream.range(0, ArenaPool.SIZE)
+            .mapToObj(i -> RDBuiltinLevels.getOrCreateRegistryKey("boss_netherworld_" + i)).toList();
     private static final ThreadLocal<BlockPos> WRITING = new ThreadLocal<>();
-    private static final Map<ServerLevel, Map<BlockPos, BlockState>> placements = new WeakHashMap<>();
 
     private ArenaProtection() {}
 
@@ -33,47 +42,48 @@ public final class ArenaProtection {
                 .filter(stem -> stem.generator() instanceof GensokyoChunkGenerator gen
                         && GensokyoChunkGenerator.DEFAULT_MAP.equals(gen.mapId()))
                 .findFirst().orElse(null);
-        if (base == null) return entries;
         var result = new LinkedHashSet<>(entries);
-        for (var key : FIELDS) {
-            var stem = ResourceKey.create(Registries.LEVEL_STEM, key.identifier());
-            if (entries.stream().anyMatch(e -> e.getKey().equals(stem)))
-                throw new IllegalStateException("Reserved boss dimension " + stem.identifier());
-            // Each generator owns its own per-level structures and generation state.
-            result.add(Map.entry(stem, new LevelStem(base.type(), new GensokyoChunkGenerator(
-                    base.generator().getBiomeSource(), GensokyoChunkGenerator.DEFAULT_MAP))));
+        if (base != null) {
+            for (var key : FIELDS) {
+                addInstance(result, key, new LevelStem(base.type(), new GensokyoChunkGenerator(
+                        base.generator().getBiomeSource(), GensokyoChunkGenerator.DEFAULT_MAP)));
+            }
+        }
+        for (var entry : entries) {
+            var stem = entry.getValue();
+            if (!entry.getKey().equals(RDBuiltInDimensions.NETHERWORLD)
+                    || !(stem.generator() instanceof NetherworldChunkGenerator generator)
+                    || !(generator.getBiomeSource() instanceof NetherworldBiomeSource biomes)) continue;
+            for (var key : GARDENS) {
+                addInstance(result, key, new LevelStem(stem.type(), new NetherworldChunkGenerator(biomes.copy())));
+            }
         }
         return result;
     }
 
+    private static void addInstance(Set<Map.Entry<ResourceKey<LevelStem>, LevelStem>> entries,
+                                    ResourceKey<Level> key, LevelStem value) {
+        var stem = ResourceKey.create(Registries.LEVEL_STEM, key.identifier());
+        if (entries.stream().anyMatch(e -> e.getKey().equals(stem)))
+            throw new IllegalStateException("Reserved boss dimension " + stem.identifier());
+        entries.add(Map.entry(stem, value));
+    }
+
     static ResourceKey<Level> field(int slot) { return FIELDS.get(slot); }
 
-    public static boolean isField(Level level) { return FIELDS.contains(level.dimension()); }
+    static ResourceKey<Level> field(int slot, BossSite.Terrain terrain) {
+        return switch (terrain) {
+            case GENSOKYO -> field(slot);
+            case NETHERWORLD -> GARDENS.get(slot);
+        };
+    }
+
+    public static boolean isField(Level level) {
+        return FIELDS.contains(level.dimension()) || GARDENS.contains(level.dimension());
+    }
 
     public static boolean isArena(Level level) {
         return level.dimension().equals(RDBuiltinLevels.NPC_PROTOTYPE_ARENA) || isField(level);
-    }
-
-    static void begin(ServerLevel level) {
-        if (placements.putIfAbsent(level, new LinkedHashMap<>()) != null)
-            throw new IllegalStateException("Concurrent boss field lease");
-    }
-
-    static void restore(ServerLevel level) {
-        var changes = placements.remove(level);
-        if (changes == null) return;
-        for (var entry : changes.entrySet())
-            place(level, entry.getKey(), entry.getValue(), ArenaConstruction.FLAGS);
-    }
-
-    static void supportCloudGap(ServerLevel level, BlockPos pos) {
-        var before = level.getBlockState(pos);
-        if (!before.getCollisionShape(level, pos).isEmpty()) return;
-        var changes = placements.get(level);
-        if (changes == null || before.hasBlockEntity())
-            throw new IllegalStateException("Cannot support cloud floor at " + pos);
-        changes.putIfAbsent(pos.immutable(), before);
-        place(level, pos, Blocks.BARRIER.defaultBlockState(), ArenaConstruction.FLAGS);
     }
 
     public static boolean container(BlockState state) {
@@ -86,7 +96,7 @@ public final class ArenaProtection {
     public static boolean blockedInteraction(ServerLevel level, BlockPos clicked, ItemStack stack) {
         if (!isArena(level)) return false;
         if (!isField(level)) return true;
-        if (stack.getItem() instanceof BlockItem || stack.getItem() instanceof net.minecraft.world.item.BucketItem)
+        if (stack.getItem() instanceof BlockItem || stack.getItem() instanceof BucketItem)
             return true;
         var state = level.getBlockState(clicked);
         return container(state) || state.getMenuProvider(level, clicked) != null;

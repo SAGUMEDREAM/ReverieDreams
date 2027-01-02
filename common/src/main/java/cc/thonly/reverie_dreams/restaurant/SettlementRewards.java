@@ -1,7 +1,6 @@
 package cc.thonly.reverie_dreams.restaurant;
 
-import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerFactory;
-import cc.thonly.reverie_dreams.util.advancements.SimpleTriggerKeys;
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
 import cc.thonly.reverie_dreams.util.item.ItemUtils;
 import cc.thonly.reverie_dreams.util.sound.SoundEventPlayUtils;
 import net.minecraft.server.level.ServerLevel;
@@ -26,7 +25,7 @@ public final class SettlementRewards {
         if (settlement.experience() > 0) {
             player.giveExperiencePoints(settlement.experience());
         }
-        SimpleTriggerFactory.create(SimpleTriggerKeys.WAITER).trigger(player);
+        JourneyEvents.order(player, source, settlement);
         playOutcome(player, settlement.outcome());
     }
 

@@ -41,11 +41,10 @@ public class RegistrySetBuilderMixin {
                 return;
             }
             RegistryProvider<T> cast = (RegistryProvider) registryProvider;
-            System.out.println(cast);
             Optional<HolderLookup.RegistryLookup<T>> value = Optional.ofNullable(cast);
             cir.setReturnValue(value);
         } catch (Exception e) {
-            log.error("Error: ", e);
+            log.error("Failed to resolve registry {}", key, e);
         }
     }
 }

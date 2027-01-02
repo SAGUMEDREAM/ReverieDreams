@@ -23,6 +23,7 @@ import org.bukkit.event.block.BlockGrowEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.Collection;
 import java.util.random.RandomGenerator;
 
 import static cc.thonly.reverie_dreams.smoke.SmokeProbe.matches;
@@ -234,7 +235,7 @@ final class RicePlayerChecks implements Listener {
         done.run();
     }
 
-    private java.util.Collection<Item> drops() {
+    private Collection<Item> drops() {
         return world.getNearbyEntitiesByType(Item.class, crop.getLocation().add(.5, .5, .5), 2.2);
     }
 

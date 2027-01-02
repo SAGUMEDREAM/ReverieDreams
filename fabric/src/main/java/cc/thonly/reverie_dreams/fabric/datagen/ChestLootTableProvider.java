@@ -3,12 +3,14 @@ package cc.thonly.reverie_dreams.fabric.datagen;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.world.gen.feature.DreamTrialRoom;
 import cc.thonly.reverie_dreams.world.dream.DreamChestLoot;
+import cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletChestLoot;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
@@ -57,7 +59,7 @@ public class ChestLootTableProvider extends SimpleFabricLootTableSubProvider {
         OldHellSupplyLoot.generate(output, registries);
         DreamChestLoot.generate(output, registries);
         NetherworldChestLoot.generate(output);
-        MagicForestHomeLoot.generateLoot(output);
+        MagicForestHomeLoot.generateLoot(output, registries);
         HouseOfEternityLoot.generate(output, registries);
         ThreeFairiesLoot.generate(output);
         LostHouseLoot.generate(output);
@@ -68,7 +70,7 @@ public class ChestLootTableProvider extends SimpleFabricLootTableSubProvider {
         MyourenTempleLoot.generate(output, registries);
         PalanquinShipLoot.generate(output, registries);
         MoriyaShrineLoot.generateLoot(output, registries);
-        cc.thonly.reverie_dreams.world.gensokyo.adventure.ScarletChestLoot.generate(output,registries);
+        ScarletChestLoot.generate(output,registries);
         ShrineSupplyLoot.generate(output, registries);
         ExplorationChestLoot.generate(output, registries);
         TenguSettlementLoot.generate(output, registries);
@@ -80,7 +82,7 @@ public class ChestLootTableProvider extends SimpleFabricLootTableSubProvider {
         HumanVillageLoot.generate(output, registries);
     }
 
-    static LootPool.Builder supplies(net.minecraft.world.level.ItemLike item, int min, int max) {
+    static LootPool.Builder supplies(ItemLike item, int min, int max) {
         return LootPool.lootPool().setRolls(ConstantValue.exactly(1))
                 .add(LootItem.lootTableItem(item).apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max))));
     }

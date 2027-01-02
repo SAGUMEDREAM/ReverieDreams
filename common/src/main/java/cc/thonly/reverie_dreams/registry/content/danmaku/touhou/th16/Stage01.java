@@ -4,16 +4,22 @@ import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuEmitter;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuFamiliar;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
+import cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BUTTERFLY;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.ticks;
 
 /** TH16 st01bs.ecl: Eternity Larva's stage-1 cards. */
 final class Stage01 {
@@ -53,7 +59,7 @@ final class Stage01 {
                     .withOrbit(3f, -1.6f, 120f).withDelay(ticks(180)).withDuration(ticks(1300)));
         }
         return new DanmakuPattern(emitters).withFamiliars(familiars)
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(1500), ticks(120), ticks(110)));
     }
 
@@ -72,7 +78,7 @@ final class Stage01 {
                         0, 240, hard ? 8 : 18).withAim(EmitAim.TARGET, 0, 0)))
                 .withOrbit(3.5f, 1.8f, 90f).withDelay(ticks(120)).withDuration(ticks(1300)));
         return new DanmakuPattern(emitters).withFamiliars(familiars)
-                .withTiming(new cc.thonly.reverie_dreams.data.danmaku.stg.SpellTiming(
+                .withTiming(new SpellTiming(
                         ticks(1500), ticks(120), ticks(100)));
     }
 }

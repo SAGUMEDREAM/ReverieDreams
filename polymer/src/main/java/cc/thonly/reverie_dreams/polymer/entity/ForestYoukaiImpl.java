@@ -7,7 +7,6 @@ import cc.thonly.reverie_dreams.polymer.entity.bridge.TickHolderEntity;
 import cc.thonly.reverie_dreams.polymer.entity.holder.ForestYoukaiHolder;
 import cc.thonly.reverie_dreams.polymer.helper.PolymerEntityHelper;
 import de.tomalbrc.bil.api.AnimatedEntity;
-import de.tomalbrc.bil.api.AnimatedEntityHolder;
 import de.tomalbrc.bil.core.model.Model;
 import eu.pb4.polymer.virtualentity.api.attachment.EntityAttachment;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;

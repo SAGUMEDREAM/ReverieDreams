@@ -9,6 +9,7 @@ import cc.thonly.reverie_dreams.world.dream.scene.DreamScene;
 import cc.thonly.reverie_dreams.world.dream.scene.DreamSanctuaryScene;
 import cc.thonly.reverie_dreams.world.dream.scene.DreamNightmareScene;
 import cc.thonly.reverie_dreams.world.dream.scene.IslandType;
+import cc.thonly.reverie_dreams.world.moon.travel.DreamCorridor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -260,7 +261,7 @@ public final class DreamArchipelagoLayout {
             }
             if (starter && sanctuary) {
                 var extended = new LinkedHashMap<>(original.blocks());
-                cc.thonly.reverie_dreams.world.moon.travel.DreamCorridor.build(extended);
+                DreamCorridor.build(extended);
                 original = new DreamScene(original.id(), extended, original.landing(), original.exits(), original.lootChests());
             }
             DreamScene scene = rotate(original, rotation);

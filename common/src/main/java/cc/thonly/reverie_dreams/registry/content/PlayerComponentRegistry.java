@@ -4,7 +4,11 @@ import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.api.player.PlayerComponent;
 import cc.thonly.reverie_dreams.api.player.PlayerComponentInitializer;
 import cc.thonly.reverie_dreams.api.player.PlayerComponentKey;
-import cc.thonly.reverie_dreams.server.player.*;
+import cc.thonly.reverie_dreams.server.player.BoundaryReturnComponent;
+import cc.thonly.reverie_dreams.server.player.FactionReputationComponent;
+import cc.thonly.reverie_dreams.server.player.FaithComponent;
+import cc.thonly.reverie_dreams.server.player.NameComponent;
+import cc.thonly.reverie_dreams.server.player.SpiritComponent;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.resources.Identifier;
@@ -103,6 +107,7 @@ public class PlayerComponentRegistry {
 
     public static void registerDefaultComponents() {
         register(ReverieDreams.id("name"), NameComponent.class, new NameComponent.NameComponentInitializer(), true);
+        register(ReverieDreams.id("spirit"), SpiritComponent.class, SpiritComponent.INITIALIZER);
         register(ReverieDreams.id("faith"), FaithComponent.class, new FaithComponent.FaithComponentInitializer());
         register(ReverieDreams.id("boundary_return"), BoundaryReturnComponent.class, new BoundaryReturnComponent.BoundaryReturnComponentInitializer());
         register(ReverieDreams.id("faction_reputation"), FactionReputationComponent.class, new FactionReputationComponent.FactionReputationComponentInitializer());

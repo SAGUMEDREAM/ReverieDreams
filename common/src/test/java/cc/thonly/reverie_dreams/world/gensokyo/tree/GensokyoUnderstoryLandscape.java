@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.world.gensokyo.tree;
 
-import cc.thonly.reverie_dreams.world.gensokyo.understory.*;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryBootstrap;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryConfiguration;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryFeature;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;

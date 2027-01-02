@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.mixin.client;
 
 import cc.thonly.reverie_dreams.client.DanmakuCombatClient;
+import cc.thonly.reverie_dreams.client.renderer.RopewayLines;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -15,5 +16,6 @@ public abstract class DanmakuLevelRendererMixin {
     @Inject(method = "submitEntities", at = @At("TAIL"))
     private void reverie_dreams$combatEffects(PoseStack poses, LevelRenderState level, SubmitNodeCollector output, CallbackInfo ci) {
         DanmakuCombatClient.submit(poses, level.cameraRenderState.pos, output);
+        RopewayLines.submit(poses, level.cameraRenderState, output);
     }
 }

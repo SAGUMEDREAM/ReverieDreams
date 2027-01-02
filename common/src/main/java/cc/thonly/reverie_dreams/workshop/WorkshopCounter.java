@@ -1,20 +1,27 @@
 package cc.thonly.reverie_dreams.workshop;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.block.entity.*;
-import cc.thonly.reverie_dreams.entity.ai.work.*;
+import cc.thonly.reverie_dreams.block.entity.RestaurantBlockEntity;
+import cc.thonly.reverie_dreams.block.entity.WorkshopStorageBlockEntity;
+import cc.thonly.reverie_dreams.entity.ai.work.WorkArea;
+import cc.thonly.reverie_dreams.entity.ai.work.WorkWorld;
 import cc.thonly.reverie_dreams.entity.npc.NPCSimpleEntity;
 import cc.thonly.reverie_dreams.gui.block.RestaurantGui;
 import cc.thonly.reverie_dreams.server.dialog.DialogBuilder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import java.lang.ref.WeakReference;
-import java.util.*;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.WeakHashMap;
 import cc.thonly.reverie_dreams.restaurant.RestaurantService;
 
 /** Restaurant identity and settlement remain owned by the existing restaurant system. */

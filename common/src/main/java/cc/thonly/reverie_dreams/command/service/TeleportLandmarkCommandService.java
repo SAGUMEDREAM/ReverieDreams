@@ -5,8 +5,8 @@ import cc.thonly.reverie_dreams.command.CommandService;
 import cc.thonly.reverie_dreams.data.gensokyo.GensokyoLandmark;
 import cc.thonly.reverie_dreams.registry.content.GensokyoLandmarkKeys;
 import cc.thonly.reverie_dreams.registry.content.GensokyoLandmarks;
+import cc.thonly.reverie_dreams.util.command.FilteredSuggestions;
 import cc.thonly.reverie_dreams.util.command.PermissionPredicates;
-import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -17,15 +17,19 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Relative;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.UUID;
@@ -35,6 +39,7 @@ import cc.thonly.reverie_dreams.server.DelayedTask;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkLoads;
 import net.minecraft.world.level.ChunkPos;
+import org.slf4j.LoggerFactory;
 
 /**
  * Teleports the executing player to a registered Gensokyo landmark.
@@ -57,7 +62,7 @@ public final class TeleportLandmarkCommandService implements CommandService {
         final ServerLevel target;
         final GensokyoLandmark landmark;
         final GensokyoChunkLoads loads;
-        final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> origin;
+        final ResourceKey<Level> origin;
         CompletableFuture<?> ready;
         final long deadline = System.nanoTime() + 120_000_000_000L;
         boolean closed;
@@ -81,20 +86,20 @@ public final class TeleportLandmarkCommandService implements CommandService {
                 perform(source, player, target, landmark);
             } catch (Exception failure) {
                 source.sendFailure(Component.translatable("command.touhou.teleport.failed"));
-                org.slf4j.LoggerFactory.getLogger(TeleportLandmarkCommandService.class).warn("Landmark loading failed", failure);
+                LoggerFactory.getLogger(TeleportLandmarkCommandService.class).warn("Landmark loading failed", failure);
             } finally { close(); }
         }
     }
 
-    public static void stopped(net.minecraft.server.MinecraftServer server) {
-        for (var request : java.util.List.copyOf(PENDING.values()))
+    public static void stopped(MinecraftServer server) {
+        for (var request : List.copyOf(PENDING.values()))
             if (request.source.getServer() == server) request.close();
     }
 
     private static final SuggestionProvider<CommandSourceStack> LANDMARK_SUGGESTIONS =
             (context, builder) -> {
                 for (Map.Entry<Identifier, GensokyoLandmark> entry : GensokyoLandmarks.sortedEntries()) {
-                    cc.thonly.reverie_dreams.util.command.FilteredSuggestions.resource(builder,entry.getKey());
+                    FilteredSuggestions.resource(builder,entry.getKey());
                 }
                 return builder.buildFuture();
             };

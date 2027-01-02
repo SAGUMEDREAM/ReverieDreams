@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.block.entity;
 
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
 import cc.thonly.reverie_dreams.entity.npc.NPCSimpleEntity;
 import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.recipe.RecipeManager;
@@ -15,6 +16,8 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.ContainerHelper;
@@ -36,7 +39,14 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
 
 @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public class BrewingBarrelBlockEntity extends BlockEntity {
@@ -128,6 +138,7 @@ public class BrewingBarrelBlockEntity extends BlockEntity {
         boolean reduced = false;
         if (livingEntity instanceof Player player) {
             ItemStack build = this.output.get().build();
+            if (player instanceof ServerPlayer serverPlayer) JourneyEvents.brewed(serverPlayer, build);
             if (!player.addItem(build)) {
                 player.drop(build, false);
             }
@@ -168,7 +179,7 @@ public class BrewingBarrelBlockEntity extends BlockEntity {
     }
 
     /** Commit a serving only after the receiving inventory has room for the whole bottle. */
-    public boolean bottleInto(java.util.function.Predicate<ItemStack> receiver) {
+    public boolean bottleInto(Predicate<ItemStack> receiver) {
         if (!hasOutput() || isBrewing() || !receiver.test(output.orElseThrow().build())) return false;
         if (--count == 0) clearOutput();
         else setChanged();
@@ -180,7 +191,7 @@ public class BrewingBarrelBlockEntity extends BlockEntity {
     }
 
     public boolean startMatchesBrewing(int exactSlots) {
-        if (this.isBrewing() || this.hasOutput()) {
+        if (!(level instanceof ServerLevel server) || this.isBrewing() || this.hasOutput()) {
             return false;
         }
 
@@ -208,10 +219,11 @@ public class BrewingBarrelBlockEntity extends BlockEntity {
         this.maxBrewingTick = Math.max(first.getCostTime(), 1);
         this.patch = this.buildComponentPatch(first);
 
-        for (ItemStack itemStack : this.inventory) {
-            if (!itemStack.isEmpty()) {
-                itemStack.shrink(1);
-            }
+        for (int slot = 0; slot < this.inventory.getContainerSize(); slot++) {
+            ItemStack stack = this.inventory.getItem(slot);
+            if (stack.isEmpty()) continue;
+            int amount = slot < first.getMaterials().size() ? first.getMaterials().get(slot).getCount() : 1;
+            CookingIngredients.consume(server, worldPosition, stack, amount);
         }
 
         this.setChanged();

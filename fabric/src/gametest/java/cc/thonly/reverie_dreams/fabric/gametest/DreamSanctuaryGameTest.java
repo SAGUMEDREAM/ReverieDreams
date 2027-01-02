@@ -19,7 +19,7 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -71,7 +71,7 @@ public final class DreamSanctuaryGameTest {
         var quick = h.makeMockServerPlayerInLevel();
         try {
             for (var player : new ServerPlayer[]{first, later, quick}) {
-                var stand = pos.relative(dream.getBlockState(pos).getValue(net.minecraft.world.level.block.ChestBlock.FACING));
+                var stand = pos.relative(dream.getBlockState(pos).getValue(ChestBlock.FACING));
                 player.teleportTo(dream, stand.getX() + .5, stand.getY(), stand.getZ() + .5,
                         EnumSet.noneOf(Relative.class), 0, 0, true);
                 player.setGameMode(GameType.SURVIVAL);

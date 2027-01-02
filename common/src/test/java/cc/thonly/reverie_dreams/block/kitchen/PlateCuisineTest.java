@@ -5,6 +5,7 @@ import cc.thonly.reverie_dreams.block.entity.PlateBlockEntity;
 import cc.thonly.reverie_dreams.event.block.PlateBlockEventHandlers;
 import cc.thonly.reverie_dreams.item.IngredientStack;
 import cc.thonly.reverie_dreams.registry.delegate.ItemDelegate;
+import cc.thonly.reverie_dreams.registry.tag.RDItemTags;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,6 +32,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -38,16 +40,26 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import sun.misc.Unsafe;
 
+import java.lang.classfile.ClassFile;
+import java.lang.classfile.ClassModel;
+import java.lang.classfile.instruction.InvokeInstruction;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.component.Consumable;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Calls the actual interaction handlers; fixtures replace world/network plumbing only. */
 class PlateCuisineTest {
@@ -69,7 +81,7 @@ class PlateCuisineTest {
         }
         food.builtInRegistryHolder().bindKey(ResourceKey.create(Registries.ITEM,Identifier.fromNamespaceAndPath("test","food")));
         // This synthetic holder never participates in the game's tag reload.
-        food.builtInRegistryHolder().tags = java.util.Set.of();
+        food.builtInRegistryHolder().tags = Set.of();
         food.builtInRegistryHolder().bindComponents(DataComponentMap.builder()
                 .set(DataComponents.MAX_STACK_SIZE,64)
                 .set(DataComponents.FOOD,new FoodProperties.Builder().nutrition(4).build())
@@ -98,7 +110,7 @@ class PlateCuisineTest {
         reconcileDrinkState(f.contents);
         assertEquals(1, f.world.blockWrites);
         var shape = plate.getShape(f.world.state, f.world, BlockPos.ZERO,
-                net.minecraft.world.phys.shapes.CollisionContext.empty());
+                CollisionContext.empty());
         assertEquals(1 / 16.0, shape.min(Direction.Axis.X));
         assertEquals(15 / 16.0, shape.max(Direction.Axis.X));
         assertEquals(1 / 16.0, shape.min(Direction.Axis.Z));
@@ -128,16 +140,16 @@ class PlateCuisineTest {
     }
 
     @Test void lifecycleRepairRunsFromTickerNotChunkAttachmentOrNbtLoading() throws Exception {
-        java.lang.classfile.ClassModel model;
+        ClassModel model;
         try (var bytes = PlateBlockEntity.class.getResourceAsStream("PlateBlockEntity.class")) {
             assertNotNull(bytes);
-            model = java.lang.classfile.ClassFile.of().parse(bytes.readAllBytes());
+            model = ClassFile.of().parse(bytes.readAllBytes());
         }
         for (String name : List.of("setLevel", "loadAdditional", "tick")) {
             var method = model.methods().stream().filter(m -> m.methodName().equalsString(name)).findFirst().orElseThrow();
             boolean repairs = false;
             for (var instruction : method.code().orElseThrow()) {
-                if (instruction instanceof java.lang.classfile.instruction.InvokeInstruction call
+                if (instruction instanceof InvokeInstruction call
                         && call.owner().equals(model.thisClass()) && call.name().equalsString("syncDrinkState"))
                     repairs = true;
             }
@@ -190,7 +202,7 @@ class PlateCuisineTest {
             var dish = new BlockHitResult(Vec3.atCenterOf(BlockPos.ZERO), Direction.UP, BlockPos.ZERO, false);
             assertTrue(PlateBlock.hitsDrink(state, BlockPos.ZERO, cup));
             assertFalse(PlateBlock.hitsDrink(state, BlockPos.ZERO, dish));
-            assertEquals(face.getClockWise(), plate.rotate(state, net.minecraft.world.level.block.Rotation.CLOCKWISE_90)
+            assertEquals(face.getClockWise(), plate.rotate(state, Rotation.CLOCKWISE_90)
                     .getValue(PlateBlock.FACING));
             f.contents.setDrink(IngredientStack.of(Items.APPLE));
             f.contents.setItem(IngredientStack.of(Items.STICK));
@@ -211,7 +223,7 @@ class PlateCuisineTest {
         var holder = food.builtInRegistryHolder();
         var previous = holder.tags;
         try {
-            holder.tags = java.util.Set.of(cc.thonly.reverie_dreams.registry.tag.RDItemTags.BEVERAGE);
+            holder.tags = Set.of(RDItemTags.BEVERAGE);
             var held = new ItemStack(food, 2);
             assertTrue(place(f, held, InteractionHand.MAIN_HAND).consumesAction());
             assertTrue(f.contents.getItem().isEmpty());

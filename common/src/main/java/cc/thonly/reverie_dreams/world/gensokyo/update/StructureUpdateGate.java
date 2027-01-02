@@ -1,7 +1,8 @@
 package cc.thonly.reverie_dreams.world.gensokyo.update;
 
+import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
-import com.google.gson.*;
+import com.google.gson.JsonObject;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -9,8 +10,12 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.LevelResource;
 
-import java.nio.file.*;
-import java.util.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
 
 /**
  * Publication gate, restored before levels/players load. Never alters a chunk's generation status.
@@ -70,7 +75,7 @@ public final class StructureUpdateGate {
         } catch (Exception e) {
             // Keep the rest of the server usable while preventing entry into an uncertain dimension.
             set(server, new UUID(0, 0), new BoundingBox(-30000000, -2048, -30000000, 30000000, 4096, 30000000));
-            cc.thonly.reverie_dreams.ReverieDreams.LOGGER.error("Damaged structure journal: Gensokyo entry is gated until the retained journal is repaired", e);
+            ReverieDreams.LOGGER.error("Damaged structure journal: Gensokyo entry is gated until the retained journal is repaired", e);
         }
     }
 }

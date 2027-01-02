@@ -10,11 +10,13 @@ import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 
+import java.util.List;
+
 import static net.minecraft.client.data.models.BlockModelGenerators.plainVariant;
 
 final class SulfurBlockStates {
     static void generate(BlockModelGenerators generator) {
-        for (var entry : java.util.List.of(RDSulfurBlocks.SULFUR, RDSulfurBlocks.POTENT_SULFUR)) {
+        for (var entry : List.of(RDSulfurBlocks.SULFUR, RDSulfurBlocks.POTENT_SULFUR)) {
             var block = entry.asBlock();
             var model = ModelTemplates.CUBE_ALL.create(block, TextureMapping.cube(block), generator.modelOutput);
             generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, plainVariant(model)));

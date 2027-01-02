@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Test;
 import java.util.HashSet;
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoJungleTest {
     @Test

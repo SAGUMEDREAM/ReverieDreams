@@ -10,15 +10,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.LecternMenu;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.ValueInput;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -66,7 +67,7 @@ public final class Newsstand {
         // One page cursor per reader. The lectern's take button operates directly on slot zero.
         reader.openMenu(new SimpleMenuProvider((id, inventory, player) ->
                 new LecternMenu(id, rack, new SimpleContainerData(1)) {
-                    @Override public boolean stillValid(net.minecraft.world.entity.player.Player p) {
+                    @Override public boolean stillValid(Player p) {
                         return super.stillValid(p) && book.equals(rack.getItem(0).get(DataComponents.WRITTEN_BOOK_CONTENT));
                     }
                     @Override public void setData(int slot, int page) {
@@ -104,7 +105,7 @@ public final class Newsstand {
         });
         for (var player : level.players()) {
             if (pos.closerToCenterThan(player.position(), 32) && cover.viewers.add(player.getUUID())) {
-                player.connection.send(new ClientboundMapItemDataPacket(map, image.scale, true, java.util.List.of(),
+                player.connection.send(new ClientboundMapItemDataPacket(map, image.scale, true, List.of(),
                         new MapItemSavedData.MapPatch(0, 0, 128, 128, image.colors.clone())));
             }
         }

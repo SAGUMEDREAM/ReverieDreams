@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.entity.villager;
 
 import cc.thonly.reverie_dreams.entity.YoukaiRabbit;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestEvents;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife;
 import cc.thonly.reverie_dreams.entity.variant.YoukaiRabbitTradeState;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
@@ -89,7 +90,7 @@ public final class YoukaiRabbitTradeGui extends MerchantGui {
         var entry = this.entries.get(offer);
         if (entry == null) return;
         for (int i = 0; i < count; i++) this.rabbit.completeTrade(this.customer, entry, this.day);
-        cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuestEvents.traded(this.customer, offer, count);
+        ResidentQuestEvents.traded(this.customer, offer, count);
     }
     @Override public void onTick() {
         if (!this.valid()) { this.close(); return; }

@@ -7,6 +7,8 @@ import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import java.util.Locale;
+
 /** Navigation pages contain no editable draft; each destination owns its save behavior. */
 final class ClientSettingsScreen extends SettingsMenuScreen {
     private ClientSettingsScreen(Screen parent) {
@@ -49,7 +51,7 @@ final class ClientSettingsScreen extends SettingsMenuScreen {
                         DanmakuRenderOptions.LockCamera.class, options.lockCamera())
                 .setDefaultValue(DanmakuRenderOptions.LockCamera.FREE)
                 .setEnumNameProvider(mode -> Component.translatable("reverie_dreams.combat.camera."
-                        + mode.name().toLowerCase(java.util.Locale.ROOT)))
+                        + mode.name().toLowerCase(Locale.ROOT)))
                 .setTooltip(Component.translatable("reverie_dreams.combat.camera.hint"))
                 .setSaveConsumer(value -> options.lockCamera = value).build());
         rendering.addEntry(entries.startBooleanToggle(Component.translatable("reverie_dreams.combat.motion"),

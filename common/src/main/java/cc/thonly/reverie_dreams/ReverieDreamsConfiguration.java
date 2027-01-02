@@ -43,7 +43,7 @@ public class ReverieDreamsConfiguration implements ConfigData {
     public int gensokyoStructureUnloadTimeoutTicks = 1200;
     @ConfigEntry.Category("gameplay")
     @ConfigEntry.Gui.Excluded
-    public java.util.List<String> gensokyoStructureUpdateExcluded = new java.util.ArrayList<>();
+    public List<String> gensokyoStructureUpdateExcluded = new ArrayList<>();
 
     @ConfigEntry.Category("gameplay")
     @ConfigEntry.Gui.Excluded

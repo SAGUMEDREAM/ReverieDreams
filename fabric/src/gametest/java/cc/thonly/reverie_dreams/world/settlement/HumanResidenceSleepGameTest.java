@@ -18,16 +18,18 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public final class HumanResidenceSleepGameTest {
     @GameTest(setupTicks = 5, maxTicks = 60)
     public void residentToolsCoverEveryProfession(GameTestHelper helper) {
         for (var job : HumanEconomyData.Profession.values()) {
             for (int i = 0; i < 3; i++) {
-                var id = new java.util.UUID(0, 256L * i + job.ordinal());
+                var id = new UUID(0, 256L * i + job.ordinal());
                 var tool = HumanEconomy.toolFor(job, id);
                 helper.assertTrue(tool != Items.AIR && tool == HumanEconomy.toolFor(job, id), "stable tool for " + job);
             }
@@ -50,13 +52,13 @@ public final class HumanResidenceSleepGameTest {
             level.setChunkForced((origin.getX() + x) >> 4, (origin.getZ() + z) >> 4, true);
         for (int x = 0; x <= 30; x++) for (int z = 0; z < 3; z++)
             level.setBlockAndUpdate(origin.offset(x, 0, z), Blocks.STONE.defaultBlockState());
-        var human = helper.spawn(RDEntityTypes.HUMAN.get(), new net.minecraft.world.phys.Vec3(97.5, 61, 1.5));
+        var human = helper.spawn(RDEntityTypes.HUMAN.get(), new Vec3(97.5, 61, 1.5));
         human.removeAllGoals(goal -> true);
         var nav = (SettlementGroundNavigation) human.getNavigation();
         nav.beginPilotControl();
         var start = new long[1];
         helper.startSequence().thenWaitUntil(() -> {
-            var result = nav.findResidencePath(level, java.util.List.of(origin.offset(28, 1, 1)), null);
+            var result = nav.findResidencePath(level, List.of(origin.offset(28, 1, 1)), null);
             helper.assertTrue(result.result() == SettlementGroundNavigation.StartResult.STARTED, "farm road available");
             nav.followFarmPath(result.path());
             human.showFarmTool(true);
@@ -107,7 +109,7 @@ public final class HumanResidenceSleepGameTest {
                     helper.assertTrue(HumanResidenceGoal.routine(human).isWorking(level.getOverworldClockTime()), "day resumes work");
                     helper.assertFalse(human.residenceActivity().contains("gathering"), "evening activity interrupted");
                     var fisher = RDEntityTypes.HUMAN.get().create(level, EntitySpawnReason.STRUCTURE);
-                    fisher.setUUID(new java.util.UUID(0, 65536 + HumanEconomyData.Profession.FISHER.ordinal()));
+                    fisher.setUUID(new UUID(0, 65536 + HumanEconomyData.Profession.FISHER.ordinal()));
                     fisher.snapTo(head.getX() + .5, head.getY(), head.getZ() + .5);
                     fisher.setResidenceBed(head);
                     fisher.setResidencePost(head, false);

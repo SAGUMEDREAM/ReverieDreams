@@ -26,11 +26,20 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.phys.Vec3;
 
+import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.registry.content.NPCWorkModes;
@@ -79,8 +88,8 @@ public final class NotaUtils {
 
     public static void playAt(Level world, BlockPos pos, String select) {
         if (world.isClientSide() || !world.hasChunkAt(pos) || !isAvailableSong(select)) return;
-        try (var in = new java.io.BufferedInputStream(Files.newInputStream(getFilePath(select),
-                java.nio.file.LinkOption.NOFOLLOW_LINKS))) {
+        try (var in = new BufferedInputStream(Files.newInputStream(getFilePath(select),
+                LinkOption.NOFOLLOW_LINKS))) {
             var song = NBSDecoderPlus.parse(in);
             if (song != null && song.getSpeed() > 0 && song.getLength() > 0 && song.getLength() < Short.MAX_VALUE)
                 playAt(world, pos, new Playlist(song));
@@ -243,7 +252,7 @@ public final class NotaUtils {
             return fileListCache;
         try (var stream = Files.list(PATH)) {
             fileListCache = stream
-                    .filter(path -> Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                    .filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
                     .filter(path -> path.getFileName().toString().toLowerCase().endsWith(".nbs"))
                     .map(path -> path.getFileName().toString())
                     .sorted(String.CASE_INSENSITIVE_ORDER)
@@ -261,9 +270,9 @@ public final class NotaUtils {
         try {
             Path root = PATH.toRealPath();
             Path file = PATH.resolve(filename);
-            return Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+            return Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)
                     && file.toRealPath().getParent().equals(root);
-        } catch (java.io.IOException | java.nio.file.InvalidPathException failure) {
+        } catch (IOException | InvalidPathException failure) {
             return false;
         }
     }

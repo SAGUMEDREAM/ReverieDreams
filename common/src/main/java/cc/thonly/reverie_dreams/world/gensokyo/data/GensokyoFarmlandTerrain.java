@@ -11,6 +11,7 @@ import java.io.OutputStream;
 import java.security.DigestOutputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Comparator;
 import java.util.HexFormat;
 
 /** A farm survey survives a uniform Y translation, but not changes to its terrain or roads. */
@@ -48,7 +49,7 @@ public final class GensokyoFarmlandTerrain {
 
     private static String surfaceKey(BlockState state) {
         var key = new StringBuilder(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
-        state.getProperties().stream().sorted(java.util.Comparator.comparing(Property::getName))
+        state.getProperties().stream().sorted(Comparator.comparing(Property::getName))
                 .forEach(property -> key.append(';').append(property.getName()).append('=').append(value(state, property)));
         return key.toString();
     }

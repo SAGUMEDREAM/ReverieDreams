@@ -20,6 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.bukkit.Color;
 import org.bukkit.Particle;
+import org.bukkit.entity.ItemDisplay.ItemDisplayTransform;
 import org.bukkit.util.Transformation;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
@@ -71,7 +72,7 @@ public final class DanmakuLaserEntity extends SpellDisplay {
         int color = cue.color() < 0 ? 0x7DDFFF : cue.color();
         tint = new Particle.DustOptions(Color.fromRGB(color), .65f);
         setItemStack(type.display(color));
-        display().setItemDisplayTransform(org.bukkit.entity.ItemDisplay.ItemDisplayTransform.NONE);
+        display().setItemDisplayTransform(ItemDisplayTransform.NONE);
         render();
     }
 

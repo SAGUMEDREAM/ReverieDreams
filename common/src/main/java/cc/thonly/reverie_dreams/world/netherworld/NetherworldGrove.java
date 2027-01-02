@@ -18,7 +18,14 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.*;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.CORE_RADIUS;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.Column;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.GARDEN_SEED;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.Region;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.SEA;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.distance;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.hash;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.sample;
 
 /** A plant belongs to its world-space cell. Neighbours evaluate the same root and clip its crown locally. */
 final class NetherworldGrove {

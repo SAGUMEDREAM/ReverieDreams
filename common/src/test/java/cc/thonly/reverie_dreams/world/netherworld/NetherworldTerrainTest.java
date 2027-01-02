@@ -4,8 +4,18 @@ import org.junit.jupiter.api.Test;
 
 import java.util.EnumSet;
 
-import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.CORE_RADIUS;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.Column;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.GARDEN;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.HEIGHT;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.LANDING;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.MIN_Y;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.Region;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.distance;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldTerrain.sample;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NetherworldTerrainTest {
     @Test

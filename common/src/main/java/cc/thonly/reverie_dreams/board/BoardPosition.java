@@ -1,6 +1,14 @@
 package cc.thonly.reverie_dreams.board;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.BitSet;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * Pure rules: coordinates never depend on a viewer's orientation. Positive pieces move first.

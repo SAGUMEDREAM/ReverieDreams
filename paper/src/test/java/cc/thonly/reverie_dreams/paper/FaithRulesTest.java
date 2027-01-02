@@ -3,7 +3,7 @@ package cc.thonly.reverie_dreams.paper;
 import cc.thonly.reverie_dreams.paper.storage.FaithRules;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class FaithRulesTest {
     @Test void sameGameDayRejectsWithoutDrawingRandomness() {

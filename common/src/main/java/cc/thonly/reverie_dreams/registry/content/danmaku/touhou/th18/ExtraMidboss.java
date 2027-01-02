@@ -14,7 +14,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.UP;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.ticks;
 
 /** Tsukasa's three Extra attacks in Japanese TH18 st07mbs.ecl. */
 final class ExtraMidboss {

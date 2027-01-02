@@ -1,33 +1,20 @@
 package cc.thonly.reverie_dreams.fabric.compat.sparkle;
 
-import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
-import com.micaftic.morpher.client.animation.AnimationTracker;
-import com.micaftic.morpher.client.animation.molang.MolangEventDispatcher;
-import com.micaftic.morpher.client.entity.IPreviewAnimatable;
+import cc.thonly.reverie_dreams.client.renderer.entity.NPCModelRendering;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity;
 import com.micaftic.morpher.client.entity.LivingAnimatable;
 import com.micaftic.morpher.client.model.ModelAssembly;
-import com.micaftic.morpher.core.compat.touhoulittlemaid.MaidCapability;
 import com.micaftic.morpher.geckolib3.core.event.predicate.AnimationEvent;
-import com.micaftic.morpher.geckolib3.core.molang.value.IValue;
 import com.micaftic.morpher.molang.runtime.Struct;
-import com.micaftic.morpher.resource.models.ModelProperties;
-import com.micaftic.morpher.util.data.OrderedStringMap;
-import it.unimi.dsi.fastutil.floats.FloatArrayList;
-import lombok.Getter;
-import lombok.Setter;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
 
-public abstract class NPCAnimatable extends LivingAnimatable<net.minecraft.world.entity.LivingEntity> {
+public abstract class NPCAnimatable extends LivingAnimatable<LivingEntity> {
 
-    public NPCAnimatable(net.minecraft.world.entity.LivingEntity entity) {
-        super(entity, !(entity instanceof cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity));
+    public NPCAnimatable(LivingEntity entity) {
+        super(entity, !(entity instanceof ResidentEntity));
     }
 
     @Override
@@ -61,11 +48,11 @@ public abstract class NPCAnimatable extends LivingAnimatable<net.minecraft.world
     }
 
     @Override protected void refreshModel() {
-        if (!(getEntity() instanceof cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity resident)) {
+        if (!(getEntity() instanceof ResidentEntity resident)) {
             super.refreshModel();
             return;
         }
-        ModelAssembly assembly = (ModelAssembly) cc.thonly.reverie_dreams.client.renderer.entity.NPCModelRendering.resourceModel(resident.ysmModel());
+        ModelAssembly assembly = (ModelAssembly) NPCModelRendering.resourceModel(resident.ysmModel());
         if (assembly == null) {
             if (modelAssembly != null) clearModel();
             return;

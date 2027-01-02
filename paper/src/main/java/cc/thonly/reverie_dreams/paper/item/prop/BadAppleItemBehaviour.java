@@ -14,9 +14,11 @@ import net.kyori.adventure.nbt.api.BinaryTagHolder;
 import net.kyori.adventure.text.Component;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.SoundCategory;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -77,7 +79,7 @@ public final class BadAppleItemBehaviour implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void use(PlayerInteractEvent event) {
         if (event.getAction().isRightClick() && apple(event.getItem()) && !canStart(event.getPlayer()))
-            event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+            event.setUseItemInHand(Event.Result.DENY);
     }
 
     // Recheck at the end of the 32-tick eating animation. A failed start must never consume the stack.
@@ -93,7 +95,7 @@ public final class BadAppleItemBehaviour implements Listener {
         active.put(player.getUniqueId(), new Playback(player));
         // Like DialogPlayer.start, begin sound at the supporting block and delay only the picture.
         var pos = ((CraftPlayer) player).getHandle().getOnPos();
-        player.getWorld().playSound(new org.bukkit.Location(player.getWorld(), pos.getX() + .5, pos.getY() + .5,
+        player.getWorld().playSound(new Location(player.getWorld(), pos.getX() + .5, pos.getY() + .5,
                 pos.getZ() + .5), SOUND, SoundCategory.PLAYERS, 1, 1);
         // The vanilla use_cooldown component applies 15 ticks when this event succeeds.
     }

@@ -1,6 +1,9 @@
 package cc.thonly.reverie_dreams.world.gensokyo.tree;
 
-import cc.thonly.reverie_dreams.world.gensokyo.rock.*;
+import cc.thonly.reverie_dreams.world.gensokyo.rock.GensokyoRockBootstrap;
+import cc.thonly.reverie_dreams.world.gensokyo.rock.GensokyoRockConfiguration;
+import cc.thonly.reverie_dreams.world.gensokyo.rock.GensokyoRockFeature;
+import cc.thonly.reverie_dreams.world.gensokyo.rock.GensokyoRockShape;
 import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryFeature;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
@@ -13,7 +16,10 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoRockTest {
     private static final BlockPos ORIGIN = new BlockPos(0, 64, 0);

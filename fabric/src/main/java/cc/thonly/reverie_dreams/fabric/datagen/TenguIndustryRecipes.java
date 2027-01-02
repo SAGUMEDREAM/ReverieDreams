@@ -8,8 +8,19 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
-import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.*;
-import static cc.thonly.reverie_dreams.registry.content.item.RDTenguItems.*;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.BELL;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.MAIL;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.NEWSSTAND;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.PRESS;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.RACK;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.SHOGI;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.VAT;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.VENT;
+import static cc.thonly.reverie_dreams.registry.content.item.RDTenguItems.ALBUM;
+import static cc.thonly.reverie_dreams.registry.content.item.RDTenguItems.GETA;
+import static cc.thonly.reverie_dreams.registry.content.item.RDTenguItems.KITE;
+import static cc.thonly.reverie_dreams.registry.content.item.RDTenguItems.MANTLE;
+import static cc.thonly.reverie_dreams.registry.content.item.RDTenguItems.SCOPE;
 
 final class TenguIndustryRecipes extends AbstractRecipeDefinitions {
     TenguIndustryRecipes(HolderLookup.Provider registries, RecipeOutput output) { super(registries, output); }

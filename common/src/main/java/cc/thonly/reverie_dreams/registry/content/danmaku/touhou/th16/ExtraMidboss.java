@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuEmitter;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
+import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
@@ -10,7 +11,14 @@ import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.extraCard;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.ticks;
 
 /** TH16 st07mbs.ecl: the two dancers (Nishida Satono and Teireida Mai) as Extra midboss. */
 final class ExtraMidboss {
@@ -55,9 +63,9 @@ final class ExtraMidboss {
     private static DanmakuPattern secondTyphoon() {
         var emitters = new ArrayList<DanmakuEmitter>();
         var typhoon = shot(BALL, 0.3f, RED, 180,
-                MotionSegment.split(ticks(16), new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+                MotionSegment.split(ticks(16), new MotionPayload(
                         BALL, LIME, 0.8f, 0.2f, 2, 120f, 110)),
-                MotionSegment.split(ticks(32), new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+                MotionSegment.split(ticks(32), new MotionPayload(
                         BALL, PINK, 0.8f, 0.24f, 2, 30f, 110)));
         for (int v = 0; v < 12; v++) {
             emitters.add(fire(EmitShape.ring(24, 0f, true), typhoon, 60 + v * 20, 0, 1)

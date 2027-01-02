@@ -1,0 +1,43 @@
+{
+  "attributes": {
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:firefly"
+        },
+        "probability": 0.001
+      }
+    ],
+    "minecraft:visual/fog_color": "#d3f2f3",
+    "minecraft:visual/sky_color": "#81bdf3",
+    "minecraft:visual/water_fog_color": "#46b4cb"
+  },
+  "carvers": [],
+  "downfall": 0.4,
+  "effects": {
+    "foliage_color": "#66aa76",
+    "grass_color": "#8ec786",
+    "water_color": "#46b4cb"
+  },
+  "features": [],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [
+      {
+        "type": "minecraft:salmon",
+        "maxCount": 4,
+        "minCount": 2,
+        "weight": 8
+      }
+    ],
+    "water_creature": []
+  },
+  "temperature": 0.65
+}

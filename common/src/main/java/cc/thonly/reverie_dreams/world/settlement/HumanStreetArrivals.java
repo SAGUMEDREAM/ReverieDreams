@@ -10,9 +10,12 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.AABB;
@@ -235,14 +238,14 @@ public final class HumanStreetArrivals {
             var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
             if (chunk == null) return false;
             var block = chunk.getBlockState(pos);
-            if (!block.getFluidState().isEmpty() || block.is(net.minecraft.tags.BlockTags.FIRE)
-                    || block.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
-                    || block.is(net.minecraft.world.level.block.Blocks.CACTUS)
-                    || block.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)
-                    || block.is(net.minecraft.world.level.block.Blocks.WITHER_ROSE)
-                    || block.is(net.minecraft.world.level.block.Blocks.POWDER_SNOW)
-                    || block.getBlock() instanceof net.minecraft.world.level.block.CampfireBlock
-                    && block.getValue(net.minecraft.world.level.block.CampfireBlock.LIT)) return false;
+            if (!block.getFluidState().isEmpty() || block.is(BlockTags.FIRE)
+                    || block.is(Blocks.MAGMA_BLOCK)
+                    || block.is(Blocks.CACTUS)
+                    || block.is(Blocks.SWEET_BERRY_BUSH)
+                    || block.is(Blocks.WITHER_ROSE)
+                    || block.is(Blocks.POWDER_SNOW)
+                    || block.getBlock() instanceof CampfireBlock
+                    && block.getValue(CampfireBlock.LIT)) return false;
         }
         return true;
     }

@@ -2,12 +2,14 @@ package cc.thonly.reverie_dreams.compat.distanthorizons;
 
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoLodSampler;
+import cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateLod;
 import com.seibel.distanthorizons.api.DhApi;
 import com.seibel.distanthorizons.api.interfaces.world.IDhApiLevelWrapper;
 import com.seibel.distanthorizons.api.methods.events.DhApiEventRegister;
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiLevelLoadEvent;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiEventParam;
 import com.seibel.distanthorizons.api.objects.DhApiResult;
+import com.seibel.distanthorizons.common.wrappers.world.ServerLevelWrapper;
 import com.seibel.distanthorizons.core.api.internal.SharedApi;
 import com.seibel.distanthorizons.core.file.fullDatafile.GeneratedFullDataSourceProvider;
 import com.seibel.distanthorizons.core.generation.queues.LodRequestModule;
@@ -41,9 +43,9 @@ public final class DistantHorizonsCompat {
             return;
         }
         bound = true;
-        cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateLod.register((level,chunk)->{
+        StructureUpdateLod.register((level,chunk)->{
             if(DhApi.Delayed.terrainRepo==null)return "UNAVAILABLE: DH terrain API is not ready";
-            var wrapper=com.seibel.distanthorizons.common.wrappers.world.ServerLevelWrapper.getWrapper(level);
+            var wrapper=ServerLevelWrapper.getWrapper(level);
             var refreshed=DhApi.Delayed.terrainRepo.overwriteChunkDataAsync(wrapper,new Object[]{chunk,level});
             return refreshed.success?"QUEUED":"FAILED: "+refreshed.message;
         });

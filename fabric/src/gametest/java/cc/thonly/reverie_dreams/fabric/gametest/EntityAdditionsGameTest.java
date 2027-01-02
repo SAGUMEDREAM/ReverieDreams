@@ -25,6 +25,8 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
+import java.util.List;
+
 public final class EntityAdditionsGameTest {
     @GameTest(maxTicks = 40)
     public void tengu_take_exorcism_damage_but_tamed_allies_do_not(GameTestHelper helper) {
@@ -95,7 +97,7 @@ public final class EntityAdditionsGameTest {
         helper.assertTrue(leather, "the leather pool must be present");
 
         var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
-        for (var key : java.util.List.of(Biomes.TAIGA, Biomes.SNOWY_TAIGA, Biomes.OLD_GROWTH_PINE_TAIGA,
+        for (var key : List.of(Biomes.TAIGA, Biomes.SNOWY_TAIGA, Biomes.OLD_GROWTH_PINE_TAIGA,
                 Biomes.OLD_GROWTH_SPRUCE_TAIGA, GensokyoForestBootstrap.biome(GensokyoForestType.TAIGA))) {
             var biome = biomes.getOrThrow(key).value();
             int wagyuWeight = weight(biome, RDEntityTypes.WAGYU.value());

@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
-import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.fabric.util.DataProviderHelper;
 import com.mojang.serialization.Codec;
 import net.minecraft.client.data.models.ItemModelOutput;

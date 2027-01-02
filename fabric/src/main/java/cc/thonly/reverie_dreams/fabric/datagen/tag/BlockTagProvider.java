@@ -3,8 +3,11 @@ package cc.thonly.reverie_dreams.fabric.datagen.tag;
 import cc.thonly.reverie_dreams.block.bundle.WoodBundle;
 import cc.thonly.reverie_dreams.data.FumoType;
 import cc.thonly.reverie_dreams.registry.content.FumoTypes;
+import cc.thonly.reverie_dreams.registry.content.block.RDGensokyoSaplings;
 import cc.thonly.reverie_dreams.registry.content.block.RDKitchenBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks;
+import cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDWoolBlocks;
 import cc.thonly.reverie_dreams.registry.delegate.BlockDelegate;
@@ -67,7 +70,7 @@ public class BlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         valueLookupBuilder(BlockTags.LEAVES).add(RDLandmarkBlocks.PURPLE_CHERRY_LEAVES.asBlock());
         valueLookupBuilder(BlockTags.SAPLINGS).add(RDLandmarkBlocks.PURPLE_CHERRY_SAPLING.asBlock());
         TagAppender<Block, Block> pickaxeMineables = valueLookupBuilder(BlockTags.MINEABLE_WITH_PICKAXE);
-        cc.thonly.reverie_dreams.registry.content.block.RDSulfurBlocks.ALL.forEach(block -> pickaxeMineables.add(block.asBlock()));
+        RDSulfurBlocks.ALL.forEach(block -> pickaxeMineables.add(block.asBlock()));
         for (var entry : RDJapaneseSet2Blocks.ALL) {
             String id = BuiltInRegistries.BLOCK.getKey(entry.asBlock()).getPath();
             if (id.startsWith("komainu_") || id.equals("suzuri") || id.equals("yagen") || id.equals("stone_mill") || id.equals("flower_vase"))
@@ -101,7 +104,7 @@ public class BlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
             shearsWool.add(slab, stairs);
             dampensVibrations.add(slab, stairs);
         }
-        cc.thonly.reverie_dreams.registry.content.block.RDGensokyoSaplings.SAPLINGS.values()
+        RDGensokyoSaplings.SAPLINGS.values()
                 .forEach(sapling -> saplings.add(sapling.asBlock()));
         saplings.add(RDWoodBlocks.PLUM_SAPLING.asBlock(), RDWoodBlocks.PINE_SAPLING.asBlock(), RDWoodBlocks.CHESTNUT_SAPLING.asBlock());
         Consumer<WoodBundle> woodBundleFunction = (bundle) -> {
@@ -142,6 +145,7 @@ public class BlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 RDBlocks.MOON_DIAMOND_ORE.asBlock()
         );
         pickaxeMineables.add(RDBlocks.SILVER_CHEST_BLOCK.chestBlock().asBlock());
+        pickaxeMineables.add(RDBlocks.CLOUDSTONE.asBlock(), RDBlocks.CLOUDSTONE_BRICKS.asBlock());
         pickaxeMineables.add(RDBlocks.ORB_ORE.asBlock(), RDBlocks.DEEPSLATE_ORB_ORE.asBlock());
         pickaxeMineables.add(RDBlocks.DREAM_CRYSTAL_ORE.asBlock());
         pickaxeMineables.add(RDBlocks.GENSOKYO_ALTAR.asBlock(), RDBlocks.REACTOR_BEACON.asBlock());
@@ -210,9 +214,9 @@ public class BlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         );
         shovelMineables.add(RDBlocks.DIRT_PATH_SLAB.asBlock());
         shovelMineables.add(RDBlocks.RAKED_GRAVEL.asBlock());
-        for (var entry : cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.STATIONS) axeMineables.add(entry.asBlock());
-        pickaxeMineables.add(cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.VENT.asBlock(),
-                cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.BELL.asBlock());
+        for (var entry : RDTenguBlocks.STATIONS) axeMineables.add(entry.asBlock());
+        pickaxeMineables.add(RDTenguBlocks.VENT.asBlock(),
+                RDTenguBlocks.BELL.asBlock());
         for (var entry : RDJapaneseLivingBlocks.ALL) {
             String name = entry.unwrapKey().orElseThrow().identifier().getPath();
             if (name.equals("shrine_bell") || name.equals("wind_chime") || name.equals("jizaikagi")) pickaxeMineables.add(entry.asBlock());

@@ -11,6 +11,8 @@ public final class DanmakuRenderOptions implements ConfigData {
 
     public boolean batchedOrbRendering = true;
     public boolean spriteRendering = true;
+    /** Strength of the emissive layer when using a shader pack, in percent. */
+    public int shaderGlow = 100;
     public enum LockCamera { FREE, SOFT, TRACK }
 
     public LockCamera lockCamera = LockCamera.FREE;

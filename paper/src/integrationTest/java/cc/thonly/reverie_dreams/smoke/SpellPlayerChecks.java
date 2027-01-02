@@ -11,6 +11,7 @@ import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
 import cc.thonly.reverie_dreams.registry.content.danmaku.soku.SokuMoves;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -74,7 +75,7 @@ final class SpellPlayerChecks {
             });
             return;
         }
-        var blank = net.momirealms.craftengine.bukkit.api.CraftEngineItems.byId(PatternItems.CARD).buildBukkitItem();
+        var blank = CraftEngineItems.byId(PatternItems.CARD).buildBukkitItem();
         actions.use(blank, 4, () -> {
             check(!service.combat().armed(player) && player.getCooldown(held()) == 0, "blank carrier not armed");
             clean();

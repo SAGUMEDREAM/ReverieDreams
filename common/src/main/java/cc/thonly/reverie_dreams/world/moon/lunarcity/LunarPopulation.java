@@ -11,6 +11,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -21,7 +22,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static cc.thonly.reverie_dreams.entity.Lunarian.Profession.*;
+import static cc.thonly.reverie_dreams.entity.Lunarian.Profession.ARCHIVIST;
+import static cc.thonly.reverie_dreams.entity.Lunarian.Profession.ASTRONOMER;
+import static cc.thonly.reverie_dreams.entity.Lunarian.Profession.CITIZEN;
+import static cc.thonly.reverie_dreams.entity.Lunarian.Profession.ENGINEER;
+import static cc.thonly.reverie_dreams.entity.Lunarian.Profession.OFFICIAL;
+import static cc.thonly.reverie_dreams.entity.Lunarian.Profession.PHYSICIAN;
 
 /** Add the civic population to loaded V5 streets, including existing worlds. Never infer death from absence. */
 public final class LunarPopulation extends SavedData {
@@ -129,6 +135,6 @@ public final class LunarPopulation extends SavedData {
                 || !level.getBlockState(pos.below()).isCollisionShapeFullBlock(level, pos.below())
                 || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) return false;
         var area = new AABB(pos).expandTowards(0, 1, 0);
-        return level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, area, e -> e.isAlive() && !e.isSpectator()).isEmpty();
+        return level.getEntitiesOfClass(Entity.class, area, e -> e.isAlive() && !e.isSpectator()).isEmpty();
     }
 }

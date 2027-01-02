@@ -1,7 +1,6 @@
 package cc.thonly.reverie_dreams.util.item;
 
 import cc.thonly.reverie_dreams.util.PlatformContext;
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
@@ -12,24 +11,22 @@ import net.minecraft.world.item.Items;
 
 @Slf4j
 public class ItemStackCheckUtils {
-    private static final Gson GSON = new Gson();
 
+    /** Explicit diagnostic for a fully initialized registry. */
     public static void test() {
         if (!PlatformContext.isFabric()) {
             return;
         }
         BuiltInRegistries.ITEM
                 .stream()
-                .parallel()
                 .filter(item -> item != Items.AIR)
                 .forEach(item -> {
                     try {
                         ItemStackTemplate template = new ItemStackTemplate(item);
                         DataResult<JsonElement> result = ItemStackTemplate.CODEC.encodeStart(JsonOps.INSTANCE, template);
-                        JsonElement element = result.getOrThrow();
-                        String json = GSON.toJson(element);
+                        result.getOrThrow();
                     } catch (Exception e) {
-                        log.error("Serialization error for dyeItem {}: {}", item, e.toString());
+                        log.error("Failed to encode item {}", BuiltInRegistries.ITEM.getKey(item), e);
                     }
                 });
     }

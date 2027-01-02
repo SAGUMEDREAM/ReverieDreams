@@ -21,7 +21,7 @@ public final class GensokyoLandmarkProvider extends AbstractGensokyoLandmarkProv
         this.add(GensokyoLandmarkKeys.LAKE_SUWAKO, LandmarkKind.WATER_REGION, 5319, 4780);
         this.add(GensokyoLandmarkKeys.MORIYA_SHRINE, LandmarkKind.SITE, 5576, 4808);
         this.add(GensokyoLandmarkKeys.NINE_HEAVEN_WATERFALL, LandmarkKind.WATERFALL, 5382, 4978);
-        this.add(GensokyoLandmarkKeys.TENJO_ROOF, LandmarkKind.UNCERTAIN_LABEL, 4112, 6272);
+        this.add(GensokyoLandmarkKeys.TENJO_ROOF, LandmarkKind.TERRAIN, 4112, 6272);
         this.add(GensokyoLandmarkKeys.RAINBOW_DRAGON_CAVE, LandmarkKind.ENTRANCE, 4368, 6048);
         this.add(GensokyoLandmarkKeys.SECRET_HEAVEN_CLIFF, LandmarkKind.TERRAIN, 4288, 6480);
         this.add(GensokyoLandmarkKeys.GIANT_TOAD_POND, LandmarkKind.WATER_REGION, 4704, 6832);

@@ -9,16 +9,17 @@ import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel;
 import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Element;
 import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Face;
-import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Rotation;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
+import com.google.gson.JsonElement;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -63,9 +64,9 @@ final class DreamBlockModels {
                         .generate(fading -> plainVariant(fading ? warning : deck))));
     }
 
-    private static com.google.gson.JsonElement mirrorDeck(Identifier texture) {
-        Map<net.minecraft.core.Direction, Face> faces = new EnumMap<>(net.minecraft.core.Direction.class);
-        for (var direction : net.minecraft.core.Direction.values()) {
+    private static JsonElement mirrorDeck(Identifier texture) {
+        Map<Direction, Face> faces = new EnumMap<>(Direction.class);
+        for (var direction : Direction.values()) {
             faces.put(direction, new Face("#deck", direction.getAxis().isHorizontal()
                     ? Optional.of(GeometryModel.coordinates(0, 0, 16, 4)) : Optional.empty(), 0, Optional.empty()));
         }

@@ -1,11 +1,17 @@
 package cc.thonly.reverie_dreams.client.wing;
 
+import cc.thonly.reverie_dreams.client.renderer.danmaku.IrisShaderStatus;
 import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ParticleStatus;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
@@ -14,16 +20,27 @@ import java.util.function.BiConsumer;
 /** A bounded, wing-local particle pass. No world particles survive a slot or skin change. */
 record WingParticles(WingAccessory wing, float time, float spread, int sign, int count)
         implements SubmitNodeCollector.CustomGeometryRenderer {
+    private static final Identifier GLITTER = Identifier.withDefaultNamespace("textures/particle/glitter_3.png");
     private static final int[] PRISM = {0xff466c, 0xff862f, 0xffd83c, 0x5ae29a, 0x35d8ff, 0x768aff, 0xd977ff};
     // Offsets below the branch hinge for the seven uneven crystal drops, in model pixels.
     private static final float[] DROPS = {5, 1.5f, 4.5f, 1, 5.5f, 1.5f, 4};
 
+    static RenderType layer() {
+        // Iris has no debug-quad program. Both mirrored fans need the two-sided entity pass.
+        return RenderTypes.entityTranslucentEmissive(GLITTER, false);
+    }
+
+    static ParticleStatus particleStatus(Minecraft mc) {
+        // Keep the solid wing in the shadow map, without casting shadows from its light effects.
+        if (IrisShaderStatus.active() && !IrisShaderStatus.colorPass()) return ParticleStatus.MINIMAL;
+        return mc.options.particles().get();
+    }
+
     static void emit(Player player, WingAccessory wing, WingModel model, WingModel.Frame frame, PoseStack poses,
                      BiConsumer<PoseStack, WingParticles> submit) {
         var mc = Minecraft.getInstance();
-        var setting = mc.options.particles().get();
-        if (setting == ParticleStatus.MINIMAL || mc.player == null || mc.player.distanceToSqr(player) > 32 * 32) return;
-        emit(wing, model, frame, poses, setting, frame.age() + (player.getId() & 63), submit);
+        if (mc.player == null || mc.player.distanceToSqr(player) > 32 * 32) return;
+        emit(wing, model, frame, poses, particleStatus(mc), frame.age() + (player.getId() & 63), submit);
     }
 
     static void emit(WingAccessory wing, WingModel model, WingModel.Frame frame, PoseStack poses,
@@ -271,6 +288,14 @@ record WingParticles(WingAccessory wing, float time, float spread, int sign, int
     }
 
     private static void vertex(PoseStack.Pose pose, VertexConsumer out, float x, float y, float z, int color) {
-        out.addVertex(pose, x, y, z).setColor(color);
+        vertex(pose, out, x, y, z, color, 0, 1);
+    }
+
+    static void vertex(PoseStack.Pose pose, VertexConsumer out, float x, float y, float z, int color,
+                       float normalX, float normalZ) {
+        // Sample the opaque white center. The geometry and vertex colors define the entire gradient.
+        out.addVertex(pose, x, y, z).setColor(color).setUv(.5f, .5f)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT)
+                .setNormal(pose, normalX, 0, normalZ);
     }
 }

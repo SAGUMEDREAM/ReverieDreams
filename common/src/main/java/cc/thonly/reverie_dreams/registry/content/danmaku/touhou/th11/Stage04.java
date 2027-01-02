@@ -9,7 +9,14 @@ import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.PELLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.ticks;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th11.Th11PatternSupport.timeline;
 
 /**
  * TH11 stage04.ecl. This file intentionally contains only the shared first card;

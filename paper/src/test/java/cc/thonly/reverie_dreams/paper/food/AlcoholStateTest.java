@@ -2,7 +2,7 @@ package cc.thonly.reverie_dreams.paper.food;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class AlcoholStateTest {
     @Test void stagesAndDurationCap() {

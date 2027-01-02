@@ -18,7 +18,7 @@ public enum ArenaCombatRules implements DanmakuCombatRules {
         if (target instanceof Player && ArenaProtection.isField(player.level())) return Target.DENY;
         if (!ArenaProtection.isArena(player.level()) || target.getType() != RDEntityTypes.NPC_PROTOTYPE_TARGET.get())
             return Target.DEFAULT;
-        return target instanceof ArenaOpponent actor && actor.decoy() ? Target.DENY : Target.ALLOW;
+        return target instanceof ArenaOpponent actor && (actor.decoy() || actor.inMatch()) ? Target.DENY : Target.ALLOW;
     }
 
     @Override

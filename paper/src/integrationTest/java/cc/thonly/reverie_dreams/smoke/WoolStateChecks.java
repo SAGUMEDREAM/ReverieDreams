@@ -9,6 +9,7 @@ import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import net.momirealms.craftengine.bukkit.block.entity.renderer.constant.ItemDisplayBlockEntityElementConfig;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
+import net.momirealms.craftengine.core.block.property.Property;
 import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
@@ -57,7 +58,7 @@ final class WoolStateChecks {
             for (var state : block.variantProvider().states()) {
                 var values = new TreeMap<String, String>();
                 state.propertyEntries().forEach((property, value) -> values.put(property.name(),
-                        net.momirealms.craftengine.core.block.property.Property.formatValue(property, value)));
+                        Property.formatValue(property, value)));
                 var carrier = (BlockState) state.visualBlockState().minecraftState();
                 var visual = new TreeMap<String, String>();
                 for (var prop : carrier.getProperties()) visual.put(prop.getName(), BuildingStateChecks.value(carrier, prop));

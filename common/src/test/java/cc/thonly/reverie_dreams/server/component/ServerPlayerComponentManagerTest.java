@@ -20,12 +20,18 @@ import org.junit.jupiter.api.io.TempDir;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ServerPlayerComponentManagerTest {
     @TempDir Path directory;
@@ -201,6 +207,38 @@ class ServerPlayerComponentManagerTest {
         manager.markDirty(id);
         manager.flushDirty();
         assertTrue(manager.getDirtyPlayers().contains(id));
+    }
+
+    @Test
+    void disconnectSavesOnlyTheDepartingPlayerAndWorldSavePreservesPendingSync() throws Exception {
+        var manager = manager();
+        UUID online = UUID.randomUUID();
+        UUID leaving = UUID.randomUUID();
+        add(manager, online, 7);
+        add(manager, leaving, 8);
+        manager.saveOnDisconnect(leaving);
+        assertEquals(8, savedValue(manager, leaving));
+        assertFalse(Files.exists(manager.withPath(online)));
+        assertEquals(Set.of(online), manager.getDirtyPlayers());
+
+        manager.saveAll();
+        assertEquals(7, savedValue(manager, online));
+        assertTrue(manager.getDirtyPlayers().isEmpty());
+        var sent = new ArrayList<UUID>();
+        manager.flushSync(sent::add);
+        manager.flushSync(sent::add);
+        assertEquals(List.of(online), sent);
+    }
+
+    @Test
+    void syncRetainsChangesMadeWhileSending() throws Exception {
+        var manager = manager();
+        UUID id = UUID.randomUUID();
+        manager.markDirty(id);
+        manager.flushSync(manager::markDirty);
+        var sent = new ArrayList<UUID>();
+        manager.flushSync(sent::add);
+        assertEquals(List.of(id), sent);
     }
 
     private ServerPlayerComponentManager manager() throws Exception {

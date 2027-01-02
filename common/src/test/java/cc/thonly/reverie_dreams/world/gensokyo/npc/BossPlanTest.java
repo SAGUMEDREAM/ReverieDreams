@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.data.danmaku.SpellScore;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.SharedConstants;
 import net.minecraft.resources.Identifier;
@@ -11,9 +12,21 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.StringJoiner;
+import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BossPlanTest {
     @BeforeAll static void init() {
@@ -98,7 +111,7 @@ class BossPlanTest {
             clock.close();
             assertEquals(BossTimeline.State.CLOSED, clock.tick(now, false));
         }
-        var score = new cc.thonly.reverie_dreams.data.danmaku.SpellScore();
+        var score = new SpellScore();
         score.phaseCleared();
         score.spellExpired();
         assertFalse(score.captured(true));
@@ -133,7 +146,7 @@ class BossPlanTest {
     }
 
     @Test void missedNormalCannotGiveFlawlessCreditOrCountAsAnExpiredSpell() {
-        var score = new cc.thonly.reverie_dreams.data.danmaku.SpellScore();
+        var score = new SpellScore();
         score.normalExpired();
         score.phaseCleared();
         assertEquals(1, score.expiredNormals());

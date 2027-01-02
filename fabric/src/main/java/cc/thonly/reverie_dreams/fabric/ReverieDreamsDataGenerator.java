@@ -1,7 +1,8 @@
 package cc.thonly.reverie_dreams.fabric;
 
 import cc.thonly.reverie_dreams.fabric.datagen.*;
-import cc.thonly.reverie_dreams.fabric.datagen.SimpChineseLangProvider;
+import cc.thonly.reverie_dreams.fabric.datagen.generator.ProviderOutputs;
+import cc.thonly.reverie_dreams.fabric.datagen.ResidentArchivesProvider;
 import cc.thonly.reverie_dreams.fabric.datagen.tag.*;
 import cc.thonly.reverie_dreams.registry.content.*;
 import cc.thonly.reverie_dreams.registry.content.painting.RDPaintingVariants;
@@ -9,6 +10,7 @@ import cc.thonly.reverie_dreams.registry.content.variant.RDCowVariants;
 import cc.thonly.reverie_dreams.registry.content.variant.RDPigVariants;
 import cc.thonly.reverie_dreams.registry.content.villager.RDTradeSets;
 import cc.thonly.reverie_dreams.registry.content.villager.RDVillagerTrades;
+import cc.thonly.reverie_dreams.util.BundledLanguage;
 import cc.thonly.reverie_dreams.world.dimension.*;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementRequest;
 import cc.thonly.reverie_dreams.world.gen.*;
@@ -36,18 +38,16 @@ public class ReverieDreamsDataGenerator implements DataGeneratorEntrypoint {
 //        }
 
         FabricDataGenerator.Pack pack = fabricDataGenerator.createPack();
-        var outputs = new cc.thonly.reverie_dreams.fabric.datagen.generator.ProviderOutputs();
-        // Existing translations are imported by LocalizedLangProvider; help text has one typed source.
-        outputs.add(pack, SimpChineseLangProvider::new);
-        for (String locale : java.util.List.of("en_us", "zh_tw", "ja_jp")) {
-            outputs.add(pack, (output, lookup) -> new cc.thonly.reverie_dreams.fabric.datagen.LocalizedLangProvider(output, lookup, locale));
+        var outputs = new ProviderOutputs();
+        for (var locale : BundledLanguage.values()) {
+            outputs.add(pack, (output, lookup) -> new LocalizedLangProvider(output, lookup, locale));
         }
         outputs.add(pack, DialogFontProvider::new);
         outputs.add(pack, RibbonSlotProvider::new);
         outputs.add(pack, ItemTagProvider::new);
         outputs.add(pack, BlockTagProvider::new);
         outputs.add(pack, BiomeTagProvider::new);
-        outputs.add(pack, cc.thonly.reverie_dreams.fabric.datagen.tag.WorldPresetTagProvider::new);
+        outputs.add(pack, WorldPresetTagProvider::new);
 //        outputs.add(pack, TestFoodPropertyTagProvider::new);
         outputs.add(pack, VillagerTradeTagProvider::new);
         outputs.add(pack, PointOfInterestTypeProvider::new);
@@ -84,6 +84,7 @@ public class ReverieDreamsDataGenerator implements DataGeneratorEntrypoint {
         outputs.add(pack, GensokyoLandmarkProvider::new);
         outputs.add(pack, output -> new ResidentPrototypeProvider(output));
         outputs.add(pack, ResidentCharactersProvider::new);
+        outputs.add(pack, ResidentArchivesProvider::new);
         for (var request : SettlementRequest.values())
             outputs.add(pack, output -> new SettlementRequestProvider(output, request));
         outputs.add(pack, output -> new ResidentPrototypeProvider(output, ResidentPrototypeProvider.GUIDE));
@@ -116,7 +117,7 @@ public class ReverieDreamsDataGenerator implements DataGeneratorEntrypoint {
         builder.add(Registries.TEMPLATE_POOL, RDBuiltinTemplatePools::bootstrap);
         builder.add(Registries.DIMENSION_TYPE, RDBuiltInDimensionTypes::bootstrap);
         builder.add(Registries.LEVEL_STEM, RDBuiltInDimensions::bootstrap);
-        builder.add(Registries.WORLD_PRESET, cc.thonly.reverie_dreams.world.dimension.RDBuiltinWorldPresets::bootstrap);
+        builder.add(Registries.WORLD_PRESET, RDBuiltinWorldPresets::bootstrap);
     }
 
     public static void disablePackOutput() {

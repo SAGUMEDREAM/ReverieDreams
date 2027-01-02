@@ -2,9 +2,12 @@ package cc.thonly.reverie_dreams.world.settlement;
 
 import cc.thonly.reverie_dreams.entity.Tengu;
 import cc.thonly.reverie_dreams.server.dialog.NPCSpeech;
+import cc.thonly.reverie_dreams.world.settlement.tengu.TenguWork;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 
@@ -60,7 +63,7 @@ public final class TenguSocialGoal extends Goal {
         var choices = new ArrayList<BlockPos>();
         for (var pos : BlockPos.withinManhattan(origin, 7, 2, 7)) {
             if (!level.isPositionEntityTicking(pos) || level.canSeeSky(pos.above())
-                    || level.isRainingAt(pos) || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)
+                    || level.isRainingAt(pos) || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
                     || !level.getBlockState(pos).getCollisionShape(level,pos).isEmpty()
                     || !level.getBlockState(pos.above()).getCollisionShape(level,pos.above()).isEmpty()
                     || !level.getFluidState(pos).isEmpty()) continue;
@@ -70,7 +73,7 @@ public final class TenguSocialGoal extends Goal {
         return choices;
     }
     static BlockPos gathering(Tengu tengu, TenguResidentData.Resident self, ServerLevel level) {
-        var seat = cc.thonly.reverie_dreams.world.settlement.tengu.TenguWork.meetingPlace(level, tengu);
+        var seat = TenguWork.meetingPlace(level, tengu);
         if (seat != null || self.slot().role() == TenguResidentData.Role.TAVERN) return seat;
         var state = level.getDataStorage().get(TenguResidentData.TYPE);
         if (state == null) return null;
@@ -129,7 +132,7 @@ public final class TenguSocialGoal extends Goal {
                         || !self.slot().building().equals(partner.slot().building()) || !tengu.hasLineOfSight(other)) continue;
                 lastSalute = shift;
                 tengu.getLookControl().setLookAt(other, 45, 35);
-                tengu.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                tengu.swing(InteractionHand.MAIN_HAND);
                 return;
             }
             return;

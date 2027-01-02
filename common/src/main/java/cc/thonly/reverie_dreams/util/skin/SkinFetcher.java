@@ -5,159 +5,151 @@ import cc.thonly.reverie_dreams.api.resource.AssetContainer;
 import cc.thonly.reverie_dreams.api.resource.ResourceLocatorApi;
 import cc.thonly.reverie_dreams.data.skin.SkinConfig;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.authlib.properties.Property;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.IoSupplier;
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 
 import javax.imageio.ImageIO;
-import javax.net.ssl.HttpsURLConnection;
 import java.awt.image.BufferedImage;
-import java.io.*;
-import java.net.HttpURLConnection;
-import java.net.URI;
-import java.net.URL;
-import java.net.URLConnection;
-import java.nio.charset.StandardCharsets;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.util.*;
+import java.util.Arrays;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 public class SkinFetcher {
-    private static final Set<Class<?>> SCAN_LIST = new HashSet<>(
-            Set.of(ReverieDreams.class)
-    );
-    static String PROPERTY_TEXTURES = "textures";
+    private static final Set<Class<?>> SCAN_LIST = new CopyOnWriteArraySet<>(Set.of(ReverieDreams.class));
+    private static final String GENERATE = "https://api.mineskin.org/v2/generate";
+    private static final OkHttpClient CLIENT = new OkHttpClient.Builder()
+            .connectTimeout(5, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .callTimeout(25, TimeUnit.SECONDS)
+            .build();
+    private static final ThreadPoolExecutor WORKER = new ThreadPoolExecutor(0, 1, 30, TimeUnit.SECONDS,
+            new ArrayBlockingQueue<>(512), Thread.ofPlatform().daemon().name("Reverie skin cache").factory());
 
     public static void registerScanClasses(Class<?>... classes) {
         SCAN_LIST.addAll(Arrays.asList(classes));
     }
 
+    /** Blocking compatibility entry point for callers outside the server thread. */
+    @Deprecated
     public static Optional<Property> getSkinFromNPCSkin(SkinConfig config) {
-        boolean useSlim = config.getType() == SkinConfig.ModelType.SLIM;
+        var server = ReverieDreams.getServer();
+        if (server != null && server.isSameThread()) {
+            throw new IllegalStateException("Use SkinFetcher.request on the server thread");
+        }
         Identifier id = BuiltInRegistryProviders.SKIN_CONFIG.getKey(config);
-        if (id == null)
-            return Optional.empty();
-        if (SkinFetcherCaches.MD5_CACHED.isEmpty()) {
-            SkinFetcherCaches.load();
-        }
-
-        String assetPath = "/assets/%s/textures/entity/player/skin/%s.png"
-                .formatted(id.getNamespace(), id.getPath());
-
-        boolean find = false;
-        try (AssetContainer globalAssetContainer = ResourceLocatorApi.createGlobalAssetContainer()) {
-            List<IoSupplier<InputStream>> allAssets = globalAssetContainer.getAllAssets(id.getNamespace(), "/textures/entity/player/skin/%s.png".formatted(id.getPath()));
-            for (IoSupplier<InputStream> allAsset : allAssets) {
-                try (InputStream in = allAsset.get()) {
-                    Path tempFile = Files.createTempFile("npcskin_", ".png");
-                    Files.copy(in, tempFile, StandardCopyOption.REPLACE_EXISTING);
-                    File skinFile = tempFile.toFile();
-
-                    String md5;
-                    try (InputStream md5In = new FileInputStream(skinFile)) {
-                        md5 = SkinFetcherCaches.getMD5FromInputStream(md5In);
-                    }
-
-                    SkinFetcherCaches.Entry entry = SkinFetcherCaches.MD5_CACHED.get(md5);
-                    if (entry != null) {
-                        return Optional.of(entry.property());
-                    }
-
-                    Optional<Property> skinFromFile = getSkinFromFile(skinFile, useSlim);
-                    if (skinFromFile.isPresent()) {
-                        SkinFetcherCaches.MD5_CACHED.put(md5, new SkinFetcherCaches.Entry(skinFromFile.get()));
-                        SkinFetcherCaches.save();
-                    }
-                    find = true;
-                    return skinFromFile;
-                } catch (IOException e) {
-                    log.error("Error: ", e);
-                    continue;
-                }
-            }
-        } catch (Exception e) {
-            log.error("Error: ", e);
-        }
-        if (!find) {
-            for (Class<?> aClass : SCAN_LIST) {
-                try (InputStream in = aClass.getResourceAsStream(assetPath)) {
-                    if (in == null)
-                        continue;
-
-                    Path tempFile = Files.createTempFile("npcskin_", ".png");
-                    Files.copy(in, tempFile, StandardCopyOption.REPLACE_EXISTING);
-                    File skinFile = tempFile.toFile();
-
-                    String md5;
-                    try (InputStream md5In = new FileInputStream(skinFile)) {
-                        md5 = SkinFetcherCaches.getMD5FromInputStream(md5In);
-                    }
-
-                    SkinFetcherCaches.Entry entry = SkinFetcherCaches.MD5_CACHED.get(md5);
-                    if (entry != null) {
-                        return Optional.of(entry.property());
-                    }
-
-                    Optional<Property> skinFromFile = getSkinFromFile(skinFile, useSlim);
-                    if (skinFromFile.isPresent()) {
-                        SkinFetcherCaches.MD5_CACHED.put(md5, new SkinFetcherCaches.Entry(skinFromFile.get()));
-                        SkinFetcherCaches.save();
-                    }
-                    return skinFromFile;
-                } catch (IOException e) {
-                    log.error("Can't load skin: {}", assetPath, e);
-                }
-            }
-            find = true;
-        }
-        try {
-            Optional<byte[]> decrypted = PakSkinAssets.decrypt(id.getPath());
-            if (decrypted.isPresent()) {
-                return uploadSkin(decrypted.get(), useSlim);
-            }
-        } catch (IOException | RuntimeException | LinkageError e) {
-            log.warn("Unable to read encrypted skin {}: {}", id, e.getMessage());
-        }
-        return Optional.empty();
+        return id == null ? Optional.empty() : loadSkin(id, config.getType() == SkinConfig.ModelType.SLIM);
     }
 
-    private static Optional<Property> uploadSkin(byte[] png, boolean useSlim) {
-        String md5 = SkinFetcherCaches.getMD5FromInputStream(new ByteArrayInputStream(png));
-        if (md5 != null) {
-            SkinFetcherCaches.Entry cached = SkinFetcherCaches.MD5_CACHED.get(md5);
-            if (cached != null) {
-                Arrays.fill(png, (byte) 0);
-                return Optional.of(cached.property());
+    public static CompletableFuture<Optional<Property>> request(SkinConfig config) {
+        // Snapshot registry data on the caller thread. The worker never reads a live registry.
+        Identifier id = BuiltInRegistryProviders.SKIN_CONFIG.getKey(config);
+        boolean slim = config.getType() == SkinConfig.ModelType.SLIM;
+        if (id == null) {
+            return CompletableFuture.completedFuture(Optional.empty());
+        }
+        try {
+            return CompletableFuture.supplyAsync(() -> loadSkin(id, slim), WORKER);
+        } catch (RejectedExecutionException busy) {
+            return CompletableFuture.failedFuture(busy);
+        }
+    }
+
+    private static Optional<Property> loadSkin(Identifier id, boolean slim) {
+        SkinFetcherCaches.load();
+        return readSkin(id).flatMap(bytes -> uploadSkin(bytes, slim));
+    }
+
+    // Close the resource pack and its streams before a potentially slow request.
+    private static Optional<byte[]> readSkin(Identifier id) {
+        String path = "textures/entity/player/skin/" + id.getPath() + ".png";
+        try (AssetContainer assets = ResourceLocatorApi.createGlobalAssetContainer()) {
+            for (IoSupplier<InputStream> asset : assets.getAllAssets(id.getNamespace(), path)) {
+                try (InputStream in = asset.get()) {
+                    return Optional.of(in.readAllBytes());
+                } catch (IOException failure) {
+                    log.warn("Cannot read skin resource {}", id, failure);
+                }
+            }
+        } catch (Exception failure) {
+            log.warn("Cannot open skin resources for {}", id, failure);
+        }
+
+        String assetPath = "/assets/" + id.getNamespace() + "/" + path;
+        for (Class<?> source : SCAN_LIST) {
+            try (InputStream in = source.getResourceAsStream(assetPath)) {
+                if (in != null) {
+                    return Optional.of(in.readAllBytes());
+                }
+            } catch (IOException failure) {
+                log.warn("Cannot read {} from {}", assetPath, source, failure);
             }
         }
-        Path tempFile = null;
         try {
-            tempFile = Files.createTempFile("npcskin_", ".png");
-            Files.write(tempFile, png);
-            Optional<Property> skin = getSkinFromFile(tempFile.toFile(), useSlim);
+            return PakSkinAssets.decrypt(id.getPath());
+        } catch (IOException | RuntimeException | LinkageError failure) {
+            log.warn("Cannot read encrypted skin {}", id, failure);
+            return Optional.empty();
+        }
+    }
+
+    static Optional<Property> uploadSkin(byte[] png, boolean slim) {
+        try {
+            String md5 = SkinFetcherCaches.getMD5FromInputStream(new ByteArrayInputStream(png));
+            if (md5 != null) {
+                SkinFetcherCaches.Entry cached = SkinFetcherCaches.MD5_CACHED.get(md5);
+                if (cached != null && isSignedTexture(cached.property())) {
+                    return Optional.of(cached.property());
+                }
+            }
+            Optional<Property> skin = generate(png, slim);
             if (skin.isPresent() && md5 != null) {
                 SkinFetcherCaches.MD5_CACHED.put(md5, new SkinFetcherCaches.Entry(skin.get()));
                 SkinFetcherCaches.save();
             }
             return skin;
-        } catch (IOException e) {
-            log.error("Error uploading decrypted skin", e);
+        } catch (IOException failure) {
+            log.error("Cannot upload skin", failure);
             return Optional.empty();
         } finally {
-            if (tempFile != null) {
-                try {
-                    Files.deleteIfExists(tempFile);
-                } catch (IOException e) {
-                    log.warn("Cannot delete temporary skin file {}", tempFile, e);
-                }
-            }
             Arrays.fill(png, (byte) 0);
         }
+    }
+
+    private static Optional<Property> generate(byte[] png, boolean slim) throws IOException {
+        BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));
+        if (image == null || image.getWidth() != 64 || (image.getHeight() != 64 && image.getHeight() != 32)) {
+            log.warn("Skin must be a 64x64 or 64x32 image");
+            return Optional.empty();
+        }
+        RequestBody body = new MultipartBody.Builder().setType(MultipartBody.FORM)
+                .addFormDataPart("variant", slim ? "slim" : "classic")
+                .addFormDataPart("file", "skin.png", RequestBody.create(png, MediaType.get("image/png")))
+                .build();
+        return getSkinFromReply(execute(new Request.Builder().url(GENERATE).post(body).build()));
     }
 
     /**
@@ -165,7 +157,7 @@ public class SkinFetcher {
      *
      * @param skinFilePath file path
      * @param useSlim      whether slim format should be used
-     * @return property containing skin value and signature if successful, otherwise null.
+     * @return signed texture property if available.
      */
     public static Optional<Property> getSkinFromFile(String skinFilePath, boolean useSlim) {
         log.debug("Fetching skin from file: " + skinFilePath);
@@ -180,73 +172,62 @@ public class SkinFetcher {
     }
 
     public static Optional<Property> getSkinFromFile(File skinFile, boolean useSlim) {
-        try (FileInputStream input = new FileInputStream(skinFile)) {
-            var fileType = input.read();
-            log.debug("Checking file type: " + fileType);
-            if (fileType == 137) {
-                // Check image dimensions
-                BufferedImage image = ImageIO.read(skinFile);
-                if (image.getWidth() != 64 || (image.getHeight() != 64 && image.getHeight() != 32)) {
-                    log.error("Image dimensions are not 64x64 or 32x64! The actual format is: {}x{}", image.getWidth(), image.getHeight());
-                    return Optional.empty();
-                }
-
-                try {
-                    String reply = urlRequest(URI.create("https://api.mineskin.org/v2/generate").toURL(), false, skinFile, null, useSlim ? "slim" : "classic");
-                    return getSkinFromReply(reply);
-                } catch (IOException e) {
-                    // Error uploading
-                    log.error("Error uploading", e);
-                }
-            }
-        } catch (IOException e) {
-            // Not an image
-            log.error("Not an image", e);
+        try {
+            return generate(Files.readAllBytes(skinFile.toPath()), useSlim);
+        } catch (IOException failure) {
+            log.error("Cannot upload skin {}", skinFile, failure);
+            return Optional.empty();
         }
-        return Optional.empty();
     }
 
     /**
      * Sets skin setting from the provided URL.
      *
      * @param skinUrl string url of the skin
-     * @return property containing skin value and signature if successful, otherwise null.
+     * @return signed texture property if available.
      */
     public static Optional<Property> fetchSkinByUrl(String skinUrl, boolean useSlim) {
         log.debug("Fetching skin from URL: " + skinUrl);
         try {
-            String reply = urlRequest(URI.create("https://api.mineskin.org/v2/generate").toURL(), false, null, skinUrl, useSlim ? "slim" : "classic");
-            return getSkinFromReply(reply);
-        } catch (IOException e) {
-            log.error(e.getMessage());
+            JsonObject fields = new JsonObject();
+            fields.addProperty("url", skinUrl);
+            fields.addProperty("variant", useSlim ? "slim" : "classic");
+            RequestBody body = RequestBody.create(fields.toString(), MediaType.get("application/json"));
+            return getSkinFromReply(execute(new Request.Builder().url(GENERATE).post(body).build()));
+        } catch (IOException failure) {
+            log.warn("Cannot fetch skin by URL", failure);
+            return Optional.empty();
         }
-        return Optional.empty();
     }
 
     /**
      * Sets skin by playername.
      *
      * @param playername name of the player who has the skin wanted
-     * @return property containing skin value and signature if successful, otherwise null.
+     * @return signed texture property if available.
      */
     public static Optional<Property> fetchSkinByName(String playername) {
         log.debug("Fetching Mojang skin of player: " + playername);
         try {
-            String reply = urlRequest(URI.create("https://api.mojang.com/users/profiles/minecraft/" + playername).toURL(), true, null);
-
-            if (reply == null || !reply.contains("id")) {
-                log.debug("Mojang skin not found, trying via proxy.");
-                reply = urlRequest(URI.create(String.format("http://skinsystem.ely.by/textures/signed/%s.png?proxy=true", playername)).toURL(), false, null);
-            } else {
-                String uuid = JsonParser.parseString(reply).getAsJsonObject().get("id").getAsString();
-                log.debug("Mojang skin found. UUID: " + uuid);
-                reply = urlRequest(URI.create("https://sessionserver.mojang.com/session/minecraft/profile/" + uuid + "?unsigned=false").toURL(), true, null);
+            Request lookup = new Request.Builder()
+                    .url("https://api.mojang.com/users/profiles/minecraft/" + playername).build();
+            String profile;
+            try (Response response = CLIENT.newCall(lookup).execute()) {
+                profile = response.code() == 404 || response.code() == 204 ? "" : readResponse(response);
             }
-            return getSkinFromReply(reply);
-        } catch (IOException e) {
-            log.error(e.getMessage());
+            JsonObject player = profile.isBlank() ? null : JsonParser.parseString(profile).getAsJsonObject();
+            if (player == null || !player.has("id")) {
+                // Preserve the existing alternative skin source for non-Mojang accounts.
+                return getSkinFromReply(execute(new Request.Builder()
+                        .url("https://skinsystem.ely.by/textures/signed/" + playername + ".png?proxy=true").build()));
+            }
+            String uuid = player.get("id").getAsString();
+            return getSkinFromReply(execute(new Request.Builder()
+                    .url("https://sessionserver.mojang.com/session/minecraft/profile/" + uuid + "?unsigned=false").build()));
+        } catch (IOException | RuntimeException failure) {
+            log.warn("Cannot fetch skin for {}", playername, failure);
+            return Optional.empty();
         }
-        return Optional.empty();
     }
 
     /**
@@ -254,131 +235,68 @@ public class SkinFetcher {
      * Used internally only.
      *
      * @param reply API reply
-     * @return property containing skin value and signature if successful, otherwise null.
+     * @return signed texture property if available.
      */
     protected static Optional<Property> getSkinFromReply(String reply) {
-        log.debug("Parsing skin reply: " + reply);
-        if (reply == null || reply.contains("error") || reply.isEmpty()) {
+        if (reply == null || reply.isBlank()) {
             return Optional.empty();
         }
-
-        String value = reply.split("\"value\":\"")[1].split("\"")[0];
-        String signature = reply.split("\"signature\":\"")[1].split("\"")[0];
-
-        return Optional.of(new Property(PROPERTY_TEXTURES, value, signature));
-    }
-
-    private static String urlRequest(URL url, boolean useGetMethod, File image) throws IOException {
-        return urlRequest(url, useGetMethod, image, null, "classic");
-    }
-
-    /**
-     * Gets reply from a skin website.
-     * Used internally only.
-     *
-     * @param url          url of the website
-     * @param useGetMethod whether to use GET method instead of POST
-     * @param image        image to upload, otherwise null
-     * @return reply from website as string
-     * @throws IOException IOException is thrown when connection fails for some reason.
-     */
-    private static String urlRequest(URL url, boolean useGetMethod, File image, String skinUrl, String variant) throws IOException {
-        URLConnection connection = url.openConnection();
-
-        String reply = null;
-
-        if (connection instanceof HttpsURLConnection httpsConnection) {
-            httpsConnection.setUseCaches(false);
-            httpsConnection.setDoOutput(true);
-            httpsConnection.setDoInput(true);
-            httpsConnection.setRequestMethod(useGetMethod ? "GET" : "POST");
-
-            if (image != null) {
-                // Do a POST request
-                String boundary = UUID.randomUUID().toString();
-                httpsConnection.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
-                httpsConnection.setRequestProperty("User-Agent", "User-Agent");
-                OutputStream outputStream = httpsConnection.getOutputStream();
-                PrintWriter writer = new PrintWriter(new OutputStreamWriter(outputStream, StandardCharsets.UTF_8), true);
-
-                final String LINE = "\r\n";
-                writer.append("--").append(boundary).append(LINE);
-                writer.append("Content-Disposition: form-data; name=\"file\"").append(LINE);
-                writer.append("Content-Type: text/plain; charset=UTF-8").append(LINE);
-                writer.append(LINE);
-                writer.append(image.getName()).append(LINE);
-                writer.flush();
-
-                writer.append("--").append(boundary).append(LINE);
-                writer.append("Content-Disposition: form-data; name=\"file\"; filename=\"").append(image.getName()).append("\"");
-                if (variant != null)
-                    writer.append("; variant=\"").append(variant).append("\"");
-                writer.append(LINE);
-                writer.append("Content-Type: image/png").append(LINE);
-                writer.append("Content-Transfer-Encoding: binary").append(LINE);
-                writer.append(LINE);
-                writer.flush();
-
-                byte[] fileBytes = Files.readAllBytes(image.toPath());
-                outputStream.write(fileBytes, 0, fileBytes.length);
-
-                outputStream.flush();
-                writer.append(LINE);
-                writer.flush();
-
-                writer.append("--").append(boundary).append("--").append(LINE);
-                writer.close();
+        try {
+            JsonObject root = JsonParser.parseString(reply).getAsJsonObject();
+            if (root.has("error") || root.has("errors") && !root.getAsJsonArray("errors").isEmpty()) {
+                return Optional.empty();
             }
-
-            if (skinUrl != null) {
-                // Do a POST request
-                httpsConnection.setRequestProperty("Content-Type", "application/json");
-                httpsConnection.setRequestProperty("User-Agent", "User-Agent");
-                OutputStream outputStream = httpsConnection.getOutputStream();
-                PrintWriter writer = new PrintWriter(new OutputStreamWriter(outputStream, StandardCharsets.UTF_8));
-
-                JsonObject json = new JsonObject();
-                json.addProperty("url", skinUrl);
-                json.addProperty("variant", variant);
-
-                writer.write(json.toString());
-                writer.flush();
-                writer.close();
+            if (root.has("skin")) {
+                root = root.getAsJsonObject("skin");
             }
-
-            if (httpsConnection.getResponseCode() == HttpURLConnection.HTTP_OK) {
-                reply = getContent(connection);
+            if (root.has("texture")) {
+                root = root.getAsJsonObject("texture");
             }
-            httpsConnection.disconnect();
-        } else {
-            reply = getContent(connection);
+            if (root.has("data")) {
+                root = root.getAsJsonObject("data");
+            }
+            if (root.has("properties")) {
+                for (JsonElement element : root.getAsJsonArray("properties")) {
+                    JsonObject property = element.getAsJsonObject();
+                    if (property.has("name") && "textures".equals(property.get("name").getAsString())) {
+                        return signedProperty(property);
+                    }
+                }
+                return Optional.empty();
+            }
+            return signedProperty(root);
+        } catch (RuntimeException failure) {
+            log.warn("Malformed skin service reply", failure);
+            return Optional.empty();
         }
-        return reply;
     }
 
-    /**
-     * Reads response from API.
-     * Used just to avoid duplicate code.
-     *
-     * @param connection connection where to take output stream from
-     * @return API reply as String
-     * @throws IOException exception when something went wrong
-     */
-    private static String getContent(URLConnection connection) throws IOException {
-        try (
-                InputStream is = connection.getInputStream();
-                InputStreamReader isr = new InputStreamReader(is);
-                Scanner scanner = new Scanner(isr)
-        ) {
-            StringBuilder reply = new StringBuilder();
-            while (scanner.hasNextLine()) {
-                String line = scanner.next();
-                if (line.trim().isEmpty())
-                    continue;
-                reply.append(line);
-            }
-
-            return reply.toString();
+    private static Optional<Property> signedProperty(JsonObject data) {
+        JsonElement value = data.get("value");
+        JsonElement signature = data.get("signature");
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()
+                || signature == null || !signature.isJsonPrimitive() || !signature.getAsJsonPrimitive().isString()) {
+            return Optional.empty();
         }
+        Property property = new Property("textures", value.getAsString(), signature.getAsString());
+        return isSignedTexture(property) ? Optional.of(property) : Optional.empty();
+    }
+
+    private static boolean isSignedTexture(Property property) {
+        return "textures".equals(property.name()) && !property.value().isBlank()
+                && property.signature() != null && !property.signature().isBlank();
+    }
+
+    private static String execute(Request request) throws IOException {
+        try (Response response = CLIENT.newCall(request).execute()) {
+            return readResponse(response);
+        }
+    }
+
+    private static String readResponse(Response response) throws IOException {
+        if (!response.isSuccessful() || response.body() == null) {
+            throw new IOException("Skin request to " + response.request().url().host() + " returned HTTP " + response.code());
+        }
+        return response.body().string();
     }
 }

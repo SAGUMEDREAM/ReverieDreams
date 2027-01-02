@@ -1,7 +1,9 @@
 package cc.thonly.reverie_dreams.registry.content.block;
 
 import cc.thonly.reverie_dreams.registry.delegate.BlockDelegate;
-import cc.thonly.reverie_dreams.world.settlement.tengu.*;
+import cc.thonly.reverie_dreams.world.settlement.tengu.SentryBell;
+import cc.thonly.reverie_dreams.world.settlement.tengu.TenguStation;
+import cc.thonly.reverie_dreams.world.settlement.tengu.WindVent;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import java.util.List;

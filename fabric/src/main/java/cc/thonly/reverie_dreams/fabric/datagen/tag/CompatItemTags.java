@@ -11,10 +11,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
-import java.util.*;
+import java.util.function.Function;
 
 final class CompatItemTags {
-    static void generate(java.util.function.Function<TagKey<Item>, TagAppender<Item, Item>> tags) {
+    static void generate(Function<TagKey<Item>, TagAppender<Item, Item>> tags) {
         TagAppender<Item, Item> onion = valueLookupCommon(tags, "crops/onion");
         TagAppender<Item, Item> tomatoCrop = valueLookupCommon(tags, "crops/tomato");
         TagAppender<Item, Item> cabbage = valueLookupCommon(tags, "crops/cabbage");
@@ -78,11 +78,11 @@ final class CompatItemTags {
         tags.apply(FarmersDelightCommonItemTags.FOODS_ONION).add(RDIngredientItems.ONION.asItem());
         }
 
-    private static TagAppender<Item, Item> valueLookupFarmerDelight(java.util.function.Function<TagKey<Item>, TagAppender<Item, Item>> tags, String name) {
+    private static TagAppender<Item, Item> valueLookupFarmerDelight(Function<TagKey<Item>, TagAppender<Item, Item>> tags, String name) {
         return tags.apply(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("farmersdelight", name)));
     }
 
-    private static TagAppender<Item, Item> valueLookupCommon(java.util.function.Function<TagKey<Item>, TagAppender<Item, Item>> tags, String name) {
+    private static TagAppender<Item, Item> valueLookupCommon(Function<TagKey<Item>, TagAppender<Item, Item>> tags, String name) {
         return tags.apply(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", name)));
     }
     private CompatItemTags() {}

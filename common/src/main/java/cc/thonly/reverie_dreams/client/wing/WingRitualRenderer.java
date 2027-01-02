@@ -7,7 +7,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.util.LightCoordsUtil;
@@ -47,7 +46,7 @@ public final class WingRitualRenderer {
     public void submit(WingAccessory wing, float time, PoseStack pose, SubmitNodeCollector submit) {
         if (time < GATHER) return;
         Minecraft mc = Minecraft.getInstance();
-        ParticleStatus particles = mc.options.particles().get();
+        ParticleStatus particles = WingParticles.particleStatus(mc);
         WingModel model = models.computeIfAbsent(wing, key -> WingModel.load(mc.getResourceManager(), key));
         float open = ease((time - REVEAL) / 10);
         float shrink = ease((GensokyoAltarBlockEntity.RITUAL_DURATION - time) / 9);
@@ -60,7 +59,7 @@ public final class WingRitualRenderer {
             pose.translate(.5, 1 + (HEIGHT - 1) * shrink + .42f * open * shrink, .5);
             if (particles != ParticleStatus.MINIMAL && time >= REVEAL && time < REVEAL + 16) {
                 var ring = new Burst((time - REVEAL) / 16, particles == ParticleStatus.ALL ? 32 : 16);
-                submit.submitCustomGeometry(pose, RenderTypes.debugQuads(), ring);
+                submit.submitCustomGeometry(pose, WingParticles.layer(), ring);
             }
             // Minecraft humanoid models use downward Y. Pivot at the wing mounts, not at the feet.
             pose.mulPose(Axis.YP.rotationDegrees(16 * Mth.sin(time * .13f)));
@@ -74,7 +73,7 @@ public final class WingRitualRenderer {
                 pose.popPose();
             }
             WingParticles.emit(wing, model, frame, pose, particles, time,
-                    (transform, effect) -> submit.submitCustomGeometry(transform, RenderTypes.debugQuads(), effect));
+                    (transform, effect) -> submit.submitCustomGeometry(transform, WingParticles.layer(), effect));
         } finally {
             pose.popPose();
         }
@@ -87,14 +86,15 @@ public final class WingRitualRenderer {
             float size = .17f * (1 - age);
             for (int i = 0; i < count; i++) {
                 float a = 2 * Mth.PI * i / count + age * .4f;
-                float x = radius * Mth.cos(a), z = radius * Mth.sin(a);
+                float nx = Mth.cos(a), nz = Mth.sin(a);
+                float x = radius * nx, z = radius * nz;
                 float y = .28f * Mth.sin(a * 4) * age;
-                float dx = size * Mth.sin(a), dz = -size * Mth.cos(a);
+                float dx = size * nz, dz = -size * nx;
                 int edge = i % 2 == 0 ? 0xebffa54c : 0xffffde78;
-                out.addVertex(pose, x, y + size * 1.7f, z).setColor(edge);
-                out.addVertex(pose, x + dx, y, z + dz).setColor(0xfffffff2);
-                out.addVertex(pose, x, y - size * 1.7f, z).setColor(edge);
-                out.addVertex(pose, x - dx, y, z - dz).setColor(0xfffffff2);
+                WingParticles.vertex(pose, out, x, y + size * 1.7f, z, edge, nx, nz);
+                WingParticles.vertex(pose, out, x + dx, y, z + dz, 0xfffffff2, nx, nz);
+                WingParticles.vertex(pose, out, x, y - size * 1.7f, z, edge, nx, nz);
+                WingParticles.vertex(pose, out, x - dx, y, z - dz, 0xfffffff2, nx, nz);
             }
         }
     }

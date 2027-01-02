@@ -2,7 +2,12 @@ package cc.thonly.reverie_dreams.compat.rei;
 
 import cc.thonly.reverie_dreams.block.cooking.AbstractKitchenwareBlock;
 import cc.thonly.reverie_dreams.compat.ItemViewItemInfo;
-import cc.thonly.reverie_dreams.compat.rei.category.*;
+import cc.thonly.reverie_dreams.compat.rei.category.BrewingBarrelRecipeCategory;
+import cc.thonly.reverie_dreams.compat.rei.category.DanmakuCraftingTableRecipeCategory;
+import cc.thonly.reverie_dreams.compat.rei.category.DanmakuShapeDrawRecipeCategory;
+import cc.thonly.reverie_dreams.compat.rei.category.GensokyoAltarRecipeCategory;
+import cc.thonly.reverie_dreams.compat.rei.category.KitchenRecipeCategory;
+import cc.thonly.reverie_dreams.compat.rei.category.StrengthTableRecipeCategory;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.util.item.REIItemUtils;

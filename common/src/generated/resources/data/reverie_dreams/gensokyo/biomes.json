@@ -321,6 +321,34 @@
       "id": "reverie_dreams:gensokyo_taiga"
     },
     {
+      "color": "#b1b851",
+      "id": "reverie_dreams:heaven/cloud_sea"
+    },
+    {
+      "color": "#77b851",
+      "id": "reverie_dreams:heaven/floating_rocks"
+    },
+    {
+      "color": "#b85551",
+      "id": "reverie_dreams:heaven/flower_meadow"
+    },
+    {
+      "color": "#51b8b5",
+      "id": "reverie_dreams:heaven/mirror_lake"
+    },
+    {
+      "color": "#51b8b1",
+      "id": "reverie_dreams:heaven/peach_grove"
+    },
+    {
+      "color": "#b8af51",
+      "id": "reverie_dreams:heaven/peaks"
+    },
+    {
+      "color": "#b87951",
+      "id": "reverie_dreams:heaven/thunderhead"
+    },
+    {
       "color": "#b87751",
       "id": "reverie_dreams:lunar_ocean"
     },

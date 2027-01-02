@@ -1,9 +1,20 @@
 package cc.thonly.reverie_dreams.compat.jei;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.block.cooking.*;
+import cc.thonly.reverie_dreams.block.cooking.AbstractKitchenwareBlock;
+import cc.thonly.reverie_dreams.block.cooking.CookingPot;
+import cc.thonly.reverie_dreams.block.cooking.CuttingBoard;
+import cc.thonly.reverie_dreams.block.cooking.FryingPan;
+import cc.thonly.reverie_dreams.block.cooking.Grill;
+import cc.thonly.reverie_dreams.block.cooking.Steamer;
 import cc.thonly.reverie_dreams.compat.ItemViewItemInfo;
-import cc.thonly.reverie_dreams.compat.jei.category.*;
+import cc.thonly.reverie_dreams.compat.jei.category.BaseKitchenRecipeCategory;
+import cc.thonly.reverie_dreams.compat.jei.category.BrewingBarrelRecipeCategory;
+import cc.thonly.reverie_dreams.compat.jei.category.DanmakuCraftingTableRecipeCategory;
+import cc.thonly.reverie_dreams.compat.jei.category.DanmakuShapeDrawRecipeCategory;
+import cc.thonly.reverie_dreams.compat.jei.category.GensokyoAltarRecipeCategory;
+import cc.thonly.reverie_dreams.compat.jei.category.StrengthTableRecipeCategory;
+import cc.thonly.reverie_dreams.compat.jei.category.WorkshopRecipeCategory;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuType;
 import cc.thonly.reverie_dreams.recipe.IClientRecipes;
 import cc.thonly.reverie_dreams.recipe.RecipeManager;

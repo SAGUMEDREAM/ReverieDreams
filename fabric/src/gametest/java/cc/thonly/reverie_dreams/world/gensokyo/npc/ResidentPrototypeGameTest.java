@@ -1,16 +1,23 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
+import cc.thonly.reverie_dreams.block.entity.KitchenwareBlockEntity;
 import cc.thonly.reverie_dreams.entity.KappaProfession;
 import cc.thonly.reverie_dreams.entity.misc.BaseDanmakuEntity;
-import cc.thonly.reverie_dreams.entity.HumanEntity;
 import cc.thonly.reverie_dreams.entity.LunarRabbit;
 import cc.thonly.reverie_dreams.entity.Tengu;
+import cc.thonly.reverie_dreams.world.dream.DreamArchipelagoLayout;
+import cc.thonly.reverie_dreams.world.dream.DreamTravel;
 import cc.thonly.reverie_dreams.world.settlement.HumanMarketData;
 import cc.thonly.reverie_dreams.world.settlement.TenguRelationsData;
 import cc.thonly.reverie_dreams.world.settlement.TenguResidentData;
 import cc.thonly.reverie_dreams.world.settlement.TenguResidents;
 import cc.thonly.reverie_dreams.world.settlement.TenguMarketData;
+import cc.thonly.reverie_dreams.registry.content.block.RDKitchenBlocks;
 import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.world.clock.ClockNetworkState;
+import net.minecraft.world.clock.WorldClocks;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.network.protocol.game.ServerboundSelectTradePacket;
 import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
@@ -20,13 +27,21 @@ import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentDefinition.Progress;
 import com.mojang.authlib.GameProfile;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
+import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.FrontAndTop;
 import net.minecraft.core.Holder;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
@@ -40,6 +55,8 @@ import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.MultiActionDialog;
 import net.minecraft.server.dialog.action.StaticAction;
@@ -55,34 +72,50 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.CrafterBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -270,6 +303,27 @@ public final class ResidentPrototypeGameTest {
         seller.discard();
     }
 
+    @GameTest(padding = 16)
+    public void tenguRequestMessages(GameTestHelper test) {
+        var level = test.getLevel();
+        var server = level.getServer();
+        var clock = level.dimensionType().defaultClock().orElseThrow();
+        long previous = level.getOverworldClockTime();
+        var player = connect(level, profile("TenguMessenger"));
+        var origin = test.absolutePos(new BlockPos(3, 2, 3));
+        buildFloor(level, origin);
+        try {
+            server.clockManager().setTotalTicks(clock, 6000);
+            player.snapTo(Vec3.atBottomCenterOf(origin.east()));
+            tenguRounds(test, player);
+        } finally {
+            server.clockManager().setTotalTicks(clock, previous);
+            ResidentPrototype.disconnect(player);
+            server.getPlayerList().remove(player);
+        }
+        test.succeed();
+    }
+
     private static void tenguRounds(GameTestHelper test, TestPlayer player) {
         var level = test.getLevel();
         var runtime = ResidentPrototype.get(level.getServer());
@@ -287,9 +341,19 @@ public final class ResidentPrototypeGameTest {
         var id = SettlementRequest.ROUNDS.id();
         ResidentPrototype.handle(player, settlementButton(player, guard, "request"));
         ResidentPrototype.handle(player, settlementButton(player, null, "accept"));
+        var newsroom = settlementButton(player, reporter, "tengu.message.reporter");
+        ResidentPrototype.handle(player, newsroom);
+        ResidentPrototype.handle(player, newsroom);
+        test.assertTrue(runtime.questProfile(player).active().get(id).get(SettlementRequest.REPORTER) == 1,
+                "dedicated message records once and replay is ignored");
         for (int i = 0; i < 2; i++) ResidentPrototype.handle(player, settlementButton(player, reporter, "talk"));
         test.assertFalse(runtime.questBook().ready(player, id, ResidentDefinition.allQuests().get(id)), "distinct roles required");
-        var message = settlementButton(player, shop, "talk");
+        test.assertTrue(player.dialog.actions().stream().noneMatch(button -> button.button().label().getContents().equals(
+                Component.translatable("dialog.reverie_dreams.settlement.tengu.message.reporter").getContents())),
+                "collected message is no longer offered");
+        SettlementDialog.openJournal(player);
+        test.assertTrue(player.dialog != null, "shared request instructions build in the journal");
+        var message = settlementButton(player, shop, "tengu.message.shopkeeper");
         var reputation = level.getDataStorage().computeIfAbsent(TenguRelationsData.TYPE);
         reputation.report(player.getUUID(), player.blockPosition(), level.getGameTime());
         ResidentPrototype.handle(player, message);
@@ -397,7 +461,7 @@ public final class ResidentPrototypeGameTest {
         var swimmer = test.spawn(RDEntityTypes.KAPPA.get(), base.north(3));
         swimmer.station(KappaProfession.SALVAGER, pool, 3);
         swimmer.setAirSupply(100);
-        var volley = new java.util.concurrent.atomic.AtomicBoolean();
+        var volley = new AtomicBoolean();
         test.onEachTick(() -> {
             if (!level.getEntitiesOfClass(BaseDanmakuEntity.class, guard.getBoundingBox().inflate(16),
                     bullet -> bullet.getOwner() == guard).isEmpty()) volley.set(true);
@@ -427,7 +491,7 @@ public final class ResidentPrototypeGameTest {
         level.setBlockAndUpdate(signal, Blocks.WAXED_COPPER_BULB.defaultBlockState());
         var mill = new GenbuWaterworks(clutch, intake, press, signal);
         level.setBlockAndUpdate(press, Blocks.CRAFTER.defaultBlockState().setValue(BlockStateProperties.ORIENTATION,
-                net.minecraft.core.FrontAndTop.SOUTH_UP));
+                FrontAndTop.SOUTH_UP));
         level.setBlockAndUpdate(press.south(), Blocks.BARREL.defaultBlockState());
         level.setBlockAndUpdate(press.above(), Blocks.STONE_BUTTON.defaultBlockState()
                 .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
@@ -469,7 +533,7 @@ public final class ResidentPrototypeGameTest {
         var pos = new BlockPos(3, 2, 3);
         var anchor = test.absolutePos(pos);
         var actor = test.spawn(RDEntityTypes.KAPPA.get(), pos);
-        var names = new java.util.HashSet<String>();
+        var names = new HashSet<String>();
         for (var job : KappaProfession.values()) {
             for (int style = 0; style < 4; style++) {
                 actor.station(job, anchor, style);
@@ -497,8 +561,8 @@ public final class ResidentPrototypeGameTest {
         for (var post : posts) roster.fill(post, UUID.randomUUID());
         var first = posts.getFirst();
         roster.fill(first, actor.getUUID());
-        var encoded = KappaSettlement.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, roster).getOrThrow();
-        var restored = KappaSettlement.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, encoded).getOrThrow();
+        var encoded = KappaSettlement.CODEC.encodeStart(NbtOps.INSTANCE, roster).getOrThrow();
+        var restored = KappaSettlement.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
         restored.release(UUID.randomUUID(), 0);
         test.assertTrue(posts.size() == 48 && posts.stream().noneMatch(post -> restored.due(post, 48000)),
                 "unloaded slots survive and strangers cannot release them");
@@ -804,12 +868,12 @@ public final class ResidentPrototypeGameTest {
         var origin = test.absolutePos(new BlockPos(2, 5, 2)); buildFloor(world, origin); actor.snapTo(origin.getCenter());
         var bounds = new ResidentQuestCheck.Box(origin.offset(-2, -2, -2), origin.offset(5, 2, 2));
         var step = new ResidentTaskActivity.Step(Identifier.parse("reverie_dreams:edge_checkpoint"), new ResidentQuestCheck.Box(origin.east(2), origin.east(2)), Optional.empty(), 0);
-        var pig = net.minecraft.resources.ResourceKey.create(Registries.ENTITY_TYPE, Identifier.parse("minecraft:pig"));
+        var pig = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.parse("minecraft:pig"));
         var id = Identifier.parse("reverie_dreams:edge_activity");
         try {
             var protect = new ResidentTaskActivity.Definition(ResidentQuest.Event.PROTECT, world.dimension(), bounds, List.of(step), 1000, Optional.of(pig), Optional.empty());
             test.assertTrue(service.start(actor, id, protect), "protection spawns an independent task actor");
-            var target = world.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(origin).inflate(5), entity -> entity.entityTags().contains("resident_activity_actor")).getFirst();
+            var target = world.getEntitiesOfClass(Mob.class, new AABB(origin).inflate(5), entity -> entity.entityTags().contains("resident_activity_actor")).getFirst();
             target.setHealth(0); service.sample();
             test.assertTrue(!service.running(actor.getUUID()) && "target_dead".equals(service.lastResult(actor.getUUID())) && target.isRemoved(), "target death fails protection and removes the owned actor");
             var transport = new ResidentTaskActivity.Definition(ResidentQuest.Event.TRANSPORT, world.dimension(), bounds, List.of(step), 1000, Optional.empty(),
@@ -828,7 +892,7 @@ public final class ResidentPrototypeGameTest {
             var escort = new ResidentTaskActivity.Definition(ResidentQuest.Event.ESCORT, world.dimension(), bounds, List.of(step), 1000, Optional.of(pig), Optional.empty());
             test.assertTrue(service.start(actor, id, escort), "escort starts with its own actor"); actor.snapTo(origin.east(2).getCenter()); service.sample();
             test.assertTrue(service.running(actor.getUUID()), "player arrival alone cannot complete escort");
-            var escorted = world.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(origin).inflate(6), entity -> entity.entityTags().contains("resident_activity_actor")).getFirst();
+            var escorted = world.getEntitiesOfClass(Mob.class, new AABB(origin).inflate(6), entity -> entity.entityTags().contains("resident_activity_actor")).getFirst();
             escorted.snapTo(origin.east(2).getCenter()); service.sample(); service.sample();
             test.assertTrue("win".equals(service.lastResult(actor.getUUID())) && escorted.isRemoved(), "escort completes only when both arrive, then removes its actor");
         } finally { service.disconnect(actor); world.getServer().getPlayerList().remove(actor); }
@@ -876,7 +940,7 @@ public final class ResidentPrototypeGameTest {
         var zombie = Identifier.parse("minecraft:zombie");
         var quest = new ResidentQuest("共享测试", false, Optional.empty(), count("shared_kills", ResidentQuest.Event.KILL, "minecraft:zombie", 2), Optional.empty(),
                 List.of(new ResidentQuest.Reward(Identifier.parse("minecraft:emerald"), 2)), List.of(), Map.of(), List.of());
-        var clock = server.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK).getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+        var clock = server.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK).getOrThrow(WorldClocks.OVERWORLD);
         long previous = server.overworld().getOverworldClockTime();
         try {
             installQuests(original, Map.of(questId, quest));
@@ -943,7 +1007,7 @@ public final class ResidentPrototypeGameTest {
         var world = test.getLevel(); var server = world.getServer(); var original = server.getResourceManager();
         var identity = new GameProfile(UUID.nameUUIDFromBytes("resident-shared-restart".getBytes(StandardCharsets.UTF_8)), "SharedRestart");
         var questId = Identifier.parse("reverie_dreams:restart_shared_quest"); var activity = Identifier.parse("reverie_dreams:restart_shared");
-        var path = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("restart-shared-id.json");
+        var path = server.getWorldPath(LevelResource.ROOT).resolve("restart-shared-id.json");
         var quest = new ResidentQuest("合作重启", false, Optional.empty(), count("restart_shared_kill", ResidentQuest.Event.KILL, "minecraft:zombie", 1), Optional.empty(),
                 List.of(new ResidentQuest.Reward(Identifier.parse("minecraft:emerald"), 2)), List.of(), Map.of(), List.of());
         TestPlayer actor = null;
@@ -960,9 +1024,9 @@ public final class ResidentPrototypeGameTest {
                 test.assertTrue(ResidentQuestSettlement.savePlayer(actor, ((ResidentQuestReceipt) (Object) actor).reverieDreams$questReceipt()), "player baseline saved before the pending grant");
                 var profile = runtime.questProfile(actor); server.getPlayerList().remove(actor); actor = null;
                 ResidentFiles.write(ResidentFiles.progress(server, identity.id()), ResidentQuestProfile.CODEC, profile.prepare(pending), server.registryAccess().createSerializationContext(JsonOps.INSTANCE));
-                ResidentFiles.write(path, net.minecraft.core.UUIDUtil.STRING_CODEC, round);
+                ResidentFiles.write(path, UUIDUtil.STRING_CODEC, round);
             } else {
-                var round = ResidentFiles.read(path, net.minecraft.core.UUIDUtil.STRING_CODEC).orElseThrow();
+                var round = ResidentFiles.read(path, UUIDUtil.STRING_CODEC).orElseThrow();
                 test.assertTrue(actor.getInventory().countItem(Items.EMERALD) == 2 && shared.claim(actor, round) && !shared.claim(actor, round), "second JVM recovers the reserved grant and refuses a duplicate");
                 test.assertTrue(actor.getInventory().countItem(Items.EMERALD) == 2 && Boolean.TRUE.equals(shared.round(round).claims().get(actor.getUUID()))
                         && runtime.questProfile(actor).pending().isEmpty() && runtime.questProfile(actor).completed().keySet().stream().noneMatch(id -> id.getPath().startsWith("shared_claim/")),
@@ -1106,7 +1170,7 @@ public final class ResidentPrototypeGameTest {
         var hostPos = test.absolutePos(new BlockPos(2, 5, 2)); var recorderPos = hostPos.east(18);
         buildFloor(world, hostPos); buildFloor(world, recorderPos);
         var source = ResidentDefinition.get(hostRole); test.assertTrue(source != null && source.story().isPresent(), "generated story fixture loaded");
-        var activities = new java.util.HashMap<Identifier, ResidentTaskActivity.Definition>();
+        var activities = new HashMap<Identifier, ResidentTaskActivity.Definition>();
         source.activities().forEach((id, activity) -> activities.put(id, new ResidentTaskActivity.Definition(activity.kind(), world.dimension(), activity.bounds(),
                 activity.steps(), activity.timeout(), activity.actor(), activity.cargo(), activity.relative())));
         var definition = new ResidentDefinition(source.name(), source.walkRadius(), source.visitOffset(), source.reward(), source.dialogue(), source.trial(),
@@ -1133,7 +1197,7 @@ public final class ResidentPrototypeGameTest {
                         for (int x : List.of(2, 4)) {
                             var block = actor.blockPosition().east(x).below(); world.setBlock(block, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
                             actor.gameMode.useItemOn(actor, world, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
-                                    new net.minecraft.world.phys.BlockHitResult(block.getCenter(), net.minecraft.core.Direction.UP, block, false));
+                                    new BlockHitResult(block.getCenter(), Direction.UP, block, false));
                         }
                         runtime.taskActivities().sample();
                         test.assertTrue(runtime.questProfile(actor).journal().attempts().get(questId).stage().equals(Identifier.parse("reverie_dreams:story/report")), "physical block interactions advance scenario to report");
@@ -1151,18 +1215,18 @@ public final class ResidentPrototypeGameTest {
     @GameTest(maxTicks = 1200)
     public void taskScaleKeepsArchivesSeparateAndCacheBounded(GameTestHelper test) {
         var world = test.getLevel(); var original = world.getServer().getResourceManager();
-        var definitions = new java.util.LinkedHashMap<Identifier, ResidentQuest>();
+        var definitions = new LinkedHashMap<Identifier, ResidentQuest>();
         for (int index = 0; index < 500; index++) definitions.put(Identifier.parse("reverie_dreams:scale/quest_" + index),
                 new ResidentQuest("规模委托 " + index, true, Optional.empty(), count("scale_kills_" + index, ResidentQuest.Event.KILL, "minecraft:zombie", 1000000),
                         Optional.empty(), List.of(), List.of(), Map.of(), List.of()));
-        var actors = new java.util.ArrayList<TestPlayer>(); var book = new ResidentQuestBook(world.getServer());
-        var measurements = new java.util.HashMap<String, Double>();
+        var actors = new ArrayList<TestPlayer>(); var book = new ResidentQuestBook(world.getServer());
+        var measurements = new HashMap<String, Double>();
         try {
             long started = System.nanoTime(); installQuests(original, definitions);
             measurements.put("definition_load_ms", (System.nanoTime() - started) / 1000000.0);
-            var history = new java.util.HashMap<Identifier, ResidentQuestProfile.Stamp>();
+            var history = new HashMap<Identifier, ResidentQuestProfile.Stamp>();
             for (int index = 0; index < 1000; index++) history.put(Identifier.parse("reverie_dreams:history/quest_" + index), new ResidentQuestProfile.Stamp(Optional.of(0L), Optional.of(0L)));
-            var active = new java.util.HashMap<Identifier, Map<Identifier, Integer>>(); var attempts = new java.util.HashMap<Identifier, ResidentQuestJournal.Attempt>();
+            var active = new HashMap<Identifier, Map<Identifier, Integer>>(); var attempts = new HashMap<Identifier, ResidentQuestJournal.Attempt>();
             definitions.entrySet().stream().limit(20).forEach(entry -> { active.put(entry.getKey(), Map.of()); attempts.put(entry.getKey(), ResidentQuestJournal.Attempt.start(entry.getValue(), world.getGameTime())); });
             var profile = new ResidentQuestProfile(active, history, false, Map.of(), Optional.empty(), new ResidentQuestJournal(Map.of(), attempts));
             long maxBytes = 0;
@@ -1173,7 +1237,7 @@ public final class ResidentPrototypeGameTest {
             }
             started = System.nanoTime(); actors.forEach(book::load);
             measurements.put("cold_load_50_ms", (System.nanoTime() - started) / 1000000.0);
-            var timings = new java.util.ArrayList<Long>();
+            var timings = new ArrayList<Long>();
             for (int repeat = 0; repeat < 20; repeat++) for (var actor : actors) {
                 long before = System.nanoTime(); book.record(actor, null, ResidentQuest.Event.KILL, goal -> 1); timings.add(System.nanoTime() - before);
             }
@@ -1189,8 +1253,8 @@ public final class ResidentPrototypeGameTest {
             test.assertTrue(book.cachedProfiles() == 0 && maxBytes < 262144, "offline cache releases and 1000 summaries stay below 256 KiB per independent archive");
             measurements.put("max_archive_bytes", (double) maxBytes); measurements.put("players", 50.0); measurements.put("definitions", 500.0);
             measurements.put("active_per_player", 20.0); measurements.put("summaries_per_player", 1000.0);
-            com.mojang.logging.LogUtils.getLogger().info("RESIDENT_SCALE {}", com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
-                    com.mojang.serialization.Codec.DOUBLE).encodeStart(JsonOps.INSTANCE, measurements).getOrThrow());
+            LogUtils.getLogger().info("RESIDENT_SCALE {}", Codec.unboundedMap(Codec.STRING,
+                    Codec.DOUBLE).encodeStart(JsonOps.INSTANCE, measurements).getOrThrow());
         } catch (IOException failure) { throw new RuntimeException(failure); }
         finally { ResidentDefinition.reload(original); for (var actor : actors) world.getServer().getPlayerList().remove(actor); }
         test.succeed();
@@ -1231,7 +1295,7 @@ public final class ResidentPrototypeGameTest {
 
     private static void installQuests(ResourceManager original, Map<Identifier, ResidentQuest> additions) {
         var definition = ResidentDefinition.prototype();
-        var quests = new java.util.HashMap<>(definition.quests()); quests.putAll(additions);
+        var quests = new HashMap<>(definition.quests()); quests.putAll(additions);
         var combined = new ResidentDefinition(definition.name(), definition.walkRadius(), definition.visitOffset(), definition.reward(),
                 definition.dialogue(), definition.trial(), quests, definition.access());
         installDefinition(original, combined);
@@ -1318,12 +1382,12 @@ public final class ResidentPrototypeGameTest {
             actor.getInventory().add(crafted);
             test.assertTrue(progress(runtime, actor, id, "crafted") == 4, "actual vanilla crafting counts the produced amount once");
 
-            var villager = EntityType.VILLAGER.create(world, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+            var villager = EntityType.VILLAGER.create(world, EntitySpawnReason.MOB_SUMMONED);
             villager.setPos(actor.position()); world.addFreshEntity(villager); villager.setTradingPlayer(actor);
-            var offer = new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.EMERALD, 2),
+            var offer = new MerchantOffer(new ItemCost(Items.EMERALD, 2),
                     new ItemStack(Items.DIAMOND), 8, 0, 0);
             villager.getOffers().clear(); villager.getOffers().add(offer);
-            var merchant = new net.minecraft.world.inventory.MerchantMenu(4, actor.getInventory(), villager);
+            var merchant = new MerchantMenu(4, actor.getInventory(), villager);
             actor.containerMenu = merchant;
             merchant.getSlot(0).set(new ItemStack(Items.EMERALD, 2));
             test.assertTrue(merchant.getSlot(2).getItem().is(Items.DIAMOND) && progress(runtime, actor, id, "bought") == 0,
@@ -1340,22 +1404,22 @@ public final class ResidentPrototypeGameTest {
             world.setBlock(cropPosition.below(), Blocks.FARMLAND.defaultBlockState(), Block.UPDATE_CLIENTS);
             world.setBlock(cropPosition, Blocks.WHEAT.defaultBlockState(), Block.UPDATE_CLIENTS);
             test.assertTrue(actor.gameMode.destroyBlock(cropPosition) && progress(runtime, actor, id, "harvested") == 0, "immature crop is excluded");
-            world.setBlock(cropPosition, ((net.minecraft.world.level.block.CropBlock) Blocks.WHEAT).getStateForAge(7), Block.UPDATE_CLIENTS);
+            world.setBlock(cropPosition, ((CropBlock) Blocks.WHEAT).getStateForAge(7), Block.UPDATE_CLIENTS);
             test.assertTrue(actor.gameMode.destroyBlock(cropPosition) && progress(runtime, actor, id, "harvested") == 1, "mature crop harvest has player attribution");
 
             var kitchenPosition = position.west(3);
-            world.setBlock(kitchenPosition, cc.thonly.reverie_dreams.registry.content.block.RDKitchenBlocks.MYSTIA_COOKING_POT.get().defaultBlockState(), Block.UPDATE_CLIENTS);
-            var kitchen = (cc.thonly.reverie_dreams.block.entity.KitchenwareBlockEntity) world.getBlockEntity(kitchenPosition);
+            world.setBlock(kitchenPosition, RDKitchenBlocks.MYSTIA_COOKING_POT.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+            var kitchen = (KitchenwareBlockEntity) world.getBlockEntity(kitchenPosition);
             kitchen.setOutput(new ItemStack(Items.APPLE), 0.0); kitchen.setQuestCooker(actor.getUUID());
             test.assertTrue(progress(runtime, actor, id, "cooked") == 0, "starting cooking does not count as output");
-            cc.thonly.reverie_dreams.block.entity.KitchenwareBlockEntity.tick(world, kitchenPosition, kitchen.getBlockState(), kitchen);
+            KitchenwareBlockEntity.tick(world, kitchenPosition, kitchen.getBlockState(), kitchen);
             test.assertTrue(progress(runtime, actor, id, "cooked") == 1, "actual kitchen output counts once");
-            cc.thonly.reverie_dreams.block.entity.KitchenwareBlockEntity.tick(world, kitchenPosition, kitchen.getBlockState(), kitchen);
+            KitchenwareBlockEntity.tick(world, kitchenPosition, kitchen.getBlockState(), kitchen);
             test.assertTrue(progress(runtime, actor, id, "cooked") == 1, "completed cooking does not repeat next tick");
 
             var dream = world.getServer().getLevel(RDBuiltinLevels.DREAM_WORLD);
-            var landing = cc.thonly.reverie_dreams.world.dream.DreamArchipelagoLayout.stationLanding(0, 0);
-            var plan = cc.thonly.reverie_dreams.world.dream.DreamArchipelagoLayout.clusterBlocks();
+            var landing = DreamArchipelagoLayout.stationLanding(0, 0);
+            var plan = DreamArchipelagoLayout.clusterBlocks();
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
                 var floor = landing.offset(dx, -1, dz);
                 dream.setBlock(floor, plan.get(floor), Block.UPDATE_CLIENTS);
@@ -1363,11 +1427,11 @@ public final class ResidentPrototypeGameTest {
                 dream.setBlock(floor.above(2), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
             var head = position.south();
-            var bed = Blocks.RED_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.SOUTH);
-            world.setBlock(position, bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT), Block.UPDATE_CLIENTS);
-            world.setBlock(head, bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD), Block.UPDATE_CLIENTS);
-            test.assertTrue(cc.thonly.reverie_dreams.world.dream.DreamTravel.enter(actor, head)
-                    && cc.thonly.reverie_dreams.world.dream.DreamTravel.wake(actor), "native dream travel succeeds in both directions");
+            var bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
+            world.setBlock(position, bed.setValue(BedBlock.PART, BedPart.FOOT), Block.UPDATE_CLIENTS);
+            world.setBlock(head, bed.setValue(BedBlock.PART, BedPart.HEAD), Block.UPDATE_CLIENTS);
+            test.assertTrue(DreamTravel.enter(actor, head)
+                    && DreamTravel.wake(actor), "native dream travel succeeds in both directions");
             test.assertTrue(progress(runtime, actor, id, "dream_enter") == 1 && progress(runtime, actor, id, "dream_exit") == 1,
                     "only completed dream travel reports enter/exit events");
             ResidentPrototype.disconnect(actor); ResidentPrototype.join(actor);
@@ -1467,7 +1531,7 @@ public final class ResidentPrototypeGameTest {
         for (int index = 0; index < 10; index++) {
             var group = new JsonObject();
             group.addProperty("type", "all");
-            var children = new com.google.gson.JsonArray();
+            var children = new JsonArray();
             children.add(objective);
             group.add("children", children);
             objective = group;
@@ -1496,8 +1560,8 @@ public final class ResidentPrototypeGameTest {
     public void periodicLimitsUseTheSharedGameClock(GameTestHelper test) {
         var world = test.getLevel();
         var server = world.getServer();
-        var clock = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
-                .getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+        var clock = server.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK)
+                .getOrThrow(WorldClocks.OVERWORLD);
         long previous = server.overworld().getOverworldClockTime();
         var player = connect(world, profile("Periods"));
         var book = new ResidentQuestBook(server);
@@ -1781,7 +1845,7 @@ public final class ResidentPrototypeGameTest {
         test.assertTrue(pool.preview(a, one, true) && !pool.preview(a, one, true), "one pending build per player");
         test.assertTrue(pool.preview(b, one, false) && pool.start(c, trial), "tester allow-list and a different live trial");
         test.assertTrue(a.level() == world && pool.occupied() == 3, "do not teleport into unfinished terrain");
-        var oldFloor = new java.util.concurrent.atomic.AtomicReference<BlockPos>();
+        var oldFloor = new AtomicReference<BlockPos>();
         test.startSequence()
                 .thenWaitUntil(() -> test.assertTrue(a.level() == arena && b.level() == arena && c.level() == arena, "three maps ready"))
                 .thenExecute(() -> {
@@ -1802,7 +1866,7 @@ public final class ResidentPrototypeGameTest {
                     ResidentPrototype.disconnect(a);
                     server.getPlayerList().remove(a);
                     test.assertTrue(pool.occupied() == 2 && pool.leave(c), "disconnect releases ownership immediately");
-                    var clock = world.registryAccess().getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+                    var clock = world.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
                     var expected = server.clockManager().createFullSyncPacket().clockUpdates().get(clock);
                     test.assertTrue(expected != null && expected.equals(night.received), "ordinary world clock restored on return");
                     test.assertTrue(pool.preview(c, one, true) && c.level() == arena && c.blockPosition().below().equals(floor),
@@ -1965,7 +2029,7 @@ public final class ResidentPrototypeGameTest {
                     "same-game-day completion suppresses repeat acceptance");
 
             second.connection.handleCustomClickAction(open(second, entity, "接取 系统采集测试"));
-            var zombie = new net.minecraft.world.entity.monster.zombie.Zombie(EntityType.ZOMBIE, world);
+            var zombie = new Zombie(EntityType.ZOMBIE, world);
             zombie.snapTo(second.position().add(1, 0, 0));
             world.addFreshEntity(zombie);
             zombie.hurtServer(world, world.damageSources().playerAttack(second), 1000);
@@ -2078,8 +2142,8 @@ public final class ResidentPrototypeGameTest {
             player.getInventory().setItem(0, new ItemStack(Items.APPLE, 4));
             var sword = new ItemStack(Items.DIAMOND_SWORD);
             sword.enchant(world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
-                    .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS), 3);
-            sword.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("recovery component probe"));
+                    .getOrThrow(Enchantments.SHARPNESS), 3);
+            sword.set(DataComponents.CUSTOM_NAME, Component.literal("recovery component probe"));
             player.getInventory().setItem(35, sword.copy());
             try {
                 var beforeReceipt = ((ResidentQuestReceipt) (Object) player).reverieDreams$questReceipt();
@@ -2108,7 +2172,7 @@ public final class ResidentPrototypeGameTest {
                     test.assertTrue(drop.position().equals(frozen), "pending reward cannot move out of its durable chunk");
                     drop.setDeltaMovement(0, 0, 0);
                     var hopper = new SimpleContainer(5);
-                    test.assertTrue(!net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(hopper, drop)
+                    test.assertTrue(!HopperBlockEntity.addItem(hopper, drop)
                                     && hopper.isEmpty(), "hopper cannot steal uncommitted delivery");
                     drop.playerTouch(player);
                     test.assertTrue(drop.isAlive(), "player cannot consume an uncommitted delivery");
@@ -2152,16 +2216,16 @@ public final class ResidentPrototypeGameTest {
     }
 
     private static final class ArenaConnection extends Connection {
-        net.minecraft.world.clock.ClockNetworkState received;
+        ClockNetworkState received;
         long time = -1;
         float rain = -1;
 
         ArenaConnection() { super(PacketFlow.SERVERBOUND); }
 
-        @Override public void send(Packet<?> packet, io.netty.channel.ChannelFutureListener listener, boolean flush) {
+        @Override public void send(Packet<?> packet, ChannelFutureListener listener, boolean flush) {
             if (packet instanceof ClientboundSetTimePacket update) {
                 update.clockUpdates().forEach((clock, state) -> {
-                    if (clock.is(net.minecraft.world.clock.WorldClocks.OVERWORLD)) {
+                    if (clock.is(WorldClocks.OVERWORLD)) {
                         received = state;
                         time = state.rate() == 0 ? state.totalTicks() : -1;
                     }
@@ -2206,7 +2270,7 @@ public final class ResidentPrototypeGameTest {
                 .findFirst().map(ResidentPrototypeGameTest::click).orElseThrow(() -> new IllegalStateException("Missing button " + label));
     }
 
-    private static ServerboundCustomClickActionPacket click(net.minecraft.server.dialog.ActionButton button) {
+    private static ServerboundCustomClickActionPacket click(ActionButton button) {
         var action = (StaticAction) button.action().orElseThrow();
         var click = (ClickEvent.Custom) action.createAction(Map.of()).orElseThrow();
         return new ServerboundCustomClickActionPacket(click.id(), click.payload());
@@ -2226,7 +2290,7 @@ public final class ResidentPrototypeGameTest {
 
         @Override
         public Map<Identifier, Resource> listResources(String directory, Predicate<Identifier> filter) {
-            var resources = new java.util.HashMap<>(original.listResources(directory, filter));
+            var resources = new HashMap<>(original.listResources(directory, filter));
             if (path.getPath().startsWith(directory + "/") && filter.test(path)) resources.put(path, resource);
             return resources;
         }

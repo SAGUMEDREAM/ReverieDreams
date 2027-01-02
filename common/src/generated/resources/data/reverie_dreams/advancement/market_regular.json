@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:compare",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:market_regular"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.market_regular"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:emerald_block"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.market_regular"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

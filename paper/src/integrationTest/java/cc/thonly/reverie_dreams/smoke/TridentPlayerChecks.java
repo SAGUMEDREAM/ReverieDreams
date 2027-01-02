@@ -29,8 +29,16 @@ import org.bukkit.util.Vector;
 import java.util.List;
 
 import static cc.thonly.reverie_dreams.paper.specialweapons.SpecialWeaponsModule.id;
-import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.*;
-import static io.papermc.paper.datacomponent.DataComponentTypes.*;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.damage;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.item;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.max;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.plan;
+import static io.papermc.paper.datacomponent.DataComponentTypes.CONSUMABLE;
+import static io.papermc.paper.datacomponent.DataComponentTypes.DAMAGE;
+import static io.papermc.paper.datacomponent.DataComponentTypes.KINETIC_WEAPON;
+import static io.papermc.paper.datacomponent.DataComponentTypes.MINIMUM_ATTACK_CHARGE;
+import static io.papermc.paper.datacomponent.DataComponentTypes.PIERCING_WEAPON;
+import static io.papermc.paper.datacomponent.DataComponentTypes.WEAPON;
 
 final class TridentPlayerChecks implements Listener {
     private static final String GUNGNIR = "reverie_dreams:gungnir";

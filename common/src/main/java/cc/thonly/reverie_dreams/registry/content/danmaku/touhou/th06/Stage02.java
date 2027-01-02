@@ -49,7 +49,7 @@ final class Stage02 {
     // Sub31: EX0 at script frames 205/415. Only this cast's bullets are whitened/stopped/restarted.
     private static DanmakuPattern perfectFreeze(boolean hard) {
         int[] colors = {0x79C1FF, 0xAB8AFF, 0x7DE8AA, 0xF29ABB, 0xFDBB64};
-        List<DanmakuEmitter> emitters = new java.util.ArrayList<>();
+        List<DanmakuEmitter> emitters = new ArrayList<>();
         for (int wave = 0; wave < 30; wave++) {
             int tick = 40 + SpellTiming.framesToTicks((wave + 1) * 5);
             emitters.add(volley(EmitShape.ring(hard ? 10 : 7, 0, true),
@@ -70,7 +70,7 @@ final class Stage02 {
 
     // Sub32 / EX1: one point within 128 x 96 playfield units per volley; 12 volleys per 120 frames.
     private static DanmakuPattern diamondBlizzard(boolean hard) {
-        List<DanmakuEmitter> emitters = new java.util.ArrayList<>();
+        List<DanmakuEmitter> emitters = new ArrayList<>();
         for (int wave = 1; wave <= 12; wave++) {
             emitters.add(volley(EmitShape.ring(hard ? 14 : 10, 0, true), bullet(ARROWHEAD, 2f, 85)
                     .withColor(0x90D4FF), 40 + SpellTiming.framesToTicks(wave * 10), EmitAim.FIXED)
@@ -84,7 +84,7 @@ final class Stage02 {
      * 单列三速度层 6.5/4.5/2.5 px/f；NHL 每 40 tick 补 5 路自机狙扇。ECL Sub29 L614-676。
      */
     private static DanmakuPattern icicleFall() {
-        List<DanmakuEmitter> emitters = new java.util.ArrayList<>();
+        List<DanmakuEmitter> emitters = new ArrayList<>();
         for (int pass = 0; pass < 2; pass++) {
             for (int k = 0; k < 11; k++) {
                 int delay = pass * 105 + k * 9;

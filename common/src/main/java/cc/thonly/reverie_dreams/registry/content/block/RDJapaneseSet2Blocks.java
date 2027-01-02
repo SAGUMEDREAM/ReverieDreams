@@ -1,6 +1,14 @@
 package cc.thonly.reverie_dreams.registry.content.block;
 
-import cc.thonly.reverie_dreams.block.decor.workshop.*;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopBenchBlock;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopBridgeBlock;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopCounterBlock;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopDecorBlock;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopDeskBlock;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopRackBlock;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopStationBlock;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopStorageBlock;
 import cc.thonly.reverie_dreams.registry.delegate.BlockDelegate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;

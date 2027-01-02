@@ -6,7 +6,9 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Step;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Strike;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Volley;
 
 /** Owned by one non-spell bar. No scheduled callbacks survive a change of target or bar. */
 final class BossSequence {

@@ -14,14 +14,18 @@ import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BoundDanmakuTest {
     @BeforeAll
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        for (var item : java.util.List.of(Items.BOW, Items.PAPER, Items.ARROW, Items.AIR)) {
+        for (var item : List.of(Items.BOW, Items.PAPER, Items.ARROW, Items.AIR)) {
             var holder = item.builtInRegistryHolder();
             if (!holder.areComponentsBound()) {
                 holder.bindComponents(DataComponentMap.builder()

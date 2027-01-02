@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
+import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -12,7 +13,13 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoWorldLayoutGuardTest {
     @TempDir Path directory;
@@ -69,7 +76,7 @@ class GensokyoWorldLayoutGuardTest {
             "region/c.0.0.mcc","region/r.0.0.mcr"})
     void unmarkedChunkStoresStillProtectHistoricalLayout(String relative) throws Exception {
         var content=new byte[]{41,42,43};
-        for(var dimension:java.util.List.of(cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels.GENSOKYO,Level.OVERWORLD)) {
+        for(var dimension:List.of(RDBuiltinLevels.GENSOKYO,Level.OVERWORLD)) {
             var file=DimensionType.getStorageFolder(dimension,directory).resolve(relative);
             Files.createDirectories(file.getParent());Files.write(file,content);
             try(var storage=storage()) {

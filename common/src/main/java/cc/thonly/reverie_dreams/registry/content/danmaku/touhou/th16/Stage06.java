@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuEmitter;
 import cc.thonly.reverie_dreams.data.danmaku.stg.DanmakuPattern;
 import cc.thonly.reverie_dreams.data.danmaku.stg.EmitAim;
+import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import cc.thonly.reverie_dreams.data.danmaku.stg.shape.EmitShape;
 import cc.thonly.reverie_dreams.registry.content.danmaku.touhou.TouhouSpell;
@@ -11,7 +12,18 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BUBBLE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.BULLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.FIREBALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.PELLET;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.STAR;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.card;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.shot;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.sweep;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th16.Th16PatternSupport.ticks;
 
 /**
  * TH16 st06bs.ecl: Matara Okina's finale. The four 裏-season cards and the four 7200f survival
@@ -58,7 +70,7 @@ final class Stage06 {
     private static DanmakuPattern secretHalo(boolean hard) {
         var emitters = new ArrayList<DanmakuEmitter>();
         var halo = shot(STAR, 0.15f, VIOLET, 200,
-                MotionSegment.split(ticks(16), new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+                MotionSegment.split(ticks(16), new MotionPayload(
                         STAR, WHITE, 0.8f, 0.12f, 6, 360f, 100)));
         for (int v = 0; v < 10; v++) {
             emitters.add(fire(EmitShape.ring(hard ? 3 : 2, 0f, true), halo, 120 + v * 24, 0, 1)
@@ -70,7 +82,7 @@ final class Stage06 {
     private static DanmakuPattern secretHalo() {
         var emitters = new ArrayList<DanmakuEmitter>();
         var halo = shot(STAR, 0.18f, VIOLET, 210,
-                MotionSegment.split(ticks(14), new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+                MotionSegment.split(ticks(14), new MotionPayload(
                         STAR, WHITE, 0.8f, 0.14f, 8, 360f, 100)));
         for (int v = 0; v < 12; v++) {
             emitters.add(fire(EmitShape.ring(4, 0f, true), halo, 120 + v * 20, 0, 1)
@@ -130,7 +142,7 @@ final class Stage06 {
         var emitters = new ArrayList<DanmakuEmitter>();
         var petal = shot(BULLET, 0.1f, CYAN, 240,
                 MotionSegment.setSpeed(ticks(120), 0.3f),
-                MotionSegment.split(ticks(16), new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+                MotionSegment.split(ticks(16), new MotionPayload(
                         BULLET, CYAN, 0.85f, 0.12f, hard ? 2 : 1, 30f, 120)));
         for (int v = 0; v < (hard ? 12 : 8); v++) {
             float x = (v % 4 - 1.5f) * 3.5f;
@@ -146,7 +158,7 @@ final class Stage06 {
         var emitters = new ArrayList<DanmakuEmitter>();
         var rain = shot(BALL, 0.2f, color, 240);
         var halo = shot(STAR, 0.14f, PURPLE, 200,
-                MotionSegment.split(ticks(16), new cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionPayload(
+                MotionSegment.split(ticks(16), new MotionPayload(
                         STAR, color, 0.8f, 0.12f, 4, 360f, 100)));
         for (int v = 0; v < 30; v++) {
             var cue = fire(EmitShape.ring(4, 0f, true), rain, v * 6, 0, 1).withAim(EmitAim.TARGET, 0, 0);

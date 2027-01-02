@@ -9,8 +9,12 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.*;
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.ARROW;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.BLADE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.SCALE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.curve;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.pause;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.speed;
 import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th17.Th17Spells.variants;
 
 /** Mayumi, st05bs.ecl BossCard1–4; the last card reuses the three formations. */

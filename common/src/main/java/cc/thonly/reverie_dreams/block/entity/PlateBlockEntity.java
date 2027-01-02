@@ -5,6 +5,7 @@ import cc.thonly.reverie_dreams.block.kitchen.PlateBlock;
 import cc.thonly.reverie_dreams.proxy.ByModsPlatformProxy;
 import cc.thonly.reverie_dreams.registry.content.block.entity.RDBlockEntityTypes;
 import com.mojang.logging.LogUtils;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
@@ -33,12 +34,12 @@ import net.minecraft.world.level.block.Block;
 public class PlateBlockEntity extends BlockEntity {
     private IngredientStack item = IngredientStack.empty();
     private IngredientStack drink = IngredientStack.empty();
-    @Getter(lombok.AccessLevel.NONE)
-    @Setter(lombok.AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
     private boolean drinkStateNeedsSync;
-    @Setter(lombok.AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
     private @Nullable UUID restaurantBell;
-    @Setter(lombok.AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
     private @Nullable UUID preparedFor;
     private float yaw = 0;
 

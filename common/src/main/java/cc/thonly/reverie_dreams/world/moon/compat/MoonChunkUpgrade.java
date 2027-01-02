@@ -2,7 +2,10 @@ package cc.thonly.reverie_dreams.world.moon.compat;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 
-import net.minecraft.nbt.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 
 import java.util.HashSet;
 import java.util.Set;

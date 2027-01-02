@@ -4,13 +4,16 @@ import cc.thonly.reverie_dreams.block.entity.ReactorBeaconBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.blockentity.*;
+import net.minecraft.client.renderer.blockentity.BeaconRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BeaconRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 public final class ReactorBeaconRenderer implements BlockEntityRenderer<ReactorBeaconBlockEntity, BeaconRenderState> {
     @Override public BeaconRenderState createRenderState() { return new BeaconRenderState(); }
@@ -21,7 +24,7 @@ public final class ReactorBeaconRenderer implements BlockEntityRenderer<ReactorB
         state.animationTime = Math.floorMod(beacon.getLevel().getGameTime(), 40) + partial;
         state.sections = beacon.getBlockState().getValue(BlockStateProperties.ENABLED)
                 ? beacon.segments().stream().map(s -> new BeaconRenderState.Section(s.color(), s.height())).toList()
-                : java.util.List.of();
+                : List.of();
     }
 
     @Override public void submit(BeaconRenderState state, PoseStack poses, SubmitNodeCollector nodes, CameraRenderState camera) {

@@ -27,9 +27,12 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -411,7 +414,7 @@ public abstract class Tengu extends BaseNPCLikeEntity implements GeoEntity, Frie
     }
 
     @Override
-    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         var resident = TenguResidents.resident(this);
         boolean accepted = super.hurtServer(level, source, amount);
         if (accepted && resident != null) TenguSecurity.hurt(this, resident, source);
@@ -419,13 +422,13 @@ public abstract class Tengu extends BaseNPCLikeEntity implements GeoEntity, Frie
     }
 
     @Override
-    public void die(net.minecraft.world.damagesource.DamageSource source) {
+    public void die(DamageSource source) {
         super.die(source);
         if (this.dead) TenguResidents.died(this);
     }
 
     @Override
-    public void remove(net.minecraft.world.entity.Entity.RemovalReason reason) {
+    public void remove(Entity.RemovalReason reason) {
         if (!this.level().isClientSide()) this.settlementTradeSession.close();
         super.remove(reason);
     }

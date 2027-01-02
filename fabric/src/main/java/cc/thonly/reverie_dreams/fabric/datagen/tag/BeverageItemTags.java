@@ -6,10 +6,10 @@ import net.minecraft.data.tags.TagAppender;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
-import java.util.*;
+import java.util.function.Function;
 
 final class BeverageItemTags {
-    static void generate(java.util.function.Function<TagKey<Item>, TagAppender<Item, Item>> tags) {
+    static void generate(Function<TagKey<Item>, TagAppender<Item, Item>> tags) {
         TagAppender<Item, Item> dlc0 = tags.apply(RDItemTags.DLC0);
         TagAppender<Item, Item> dlc1 = tags.apply(RDItemTags.DLC1);
         TagAppender<Item, Item> dlc2 = tags.apply(RDItemTags.DLC2);

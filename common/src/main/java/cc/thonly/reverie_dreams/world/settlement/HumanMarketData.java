@@ -8,6 +8,7 @@ import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -75,7 +76,7 @@ public final class HumanMarketData extends SavedData {
         if (sold <= 0) return false;
         var uses = new LinkedHashMap<>(expected.uses());
         uses.put(product, Math.max(0, sold - batches));
-        var receipts = new java.util.HashSet<>(expected.deliveries());
+        var receipts = new HashSet<>(expected.deliveries());
         receipts.add(receipt);
         days.put(resident, new Day(day, expected.profession(), expected.rare(), uses, receipts));
         setDirty();

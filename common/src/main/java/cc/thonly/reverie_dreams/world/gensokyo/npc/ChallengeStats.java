@@ -4,10 +4,14 @@ import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.entity.misc.DanmakuLaserEntity;
 import cc.thonly.reverie_dreams.item.weapon.LunarBulletDamageSource;
 import cc.thonly.reverie_dreams.registry.content.RDDamageTypes;
+import cc.thonly.reverie_dreams.registry.content.item.RDItems;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import java.util.ArrayList;
@@ -126,13 +130,31 @@ public final class ChallengeStats {
         }
     }
 
+    private boolean woreArmor;
+    private int initialLives;
+    private boolean usedLife;
+
+    private static int livesUsed(ServerPlayer player) {
+        return player.getStats().getValue(Stats.ITEM_USED.get(
+                RDItems.UPGRADED_HEALTH.asItem()));
+    }
+
+    void observeEquipment(ServerPlayer player) {
+        if (!woreArmor) for (var slot : EquipmentSlot.values()) {
+            if (slot.isArmor() && !player.getItemBySlot(slot).isEmpty()) woreArmor = true;
+        }
+        usedLife |= livesUsed(player) > initialLives;
+    }
+
     ChallengeStats(ServerPlayer player) {
         this(player.getMaxHealth(), player.getArmorValue(), player.getAttributeValue(Attributes.ARMOR_TOUGHNESS),
                 player.experienceLevel);
-        for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+        initialLives = livesUsed(player);
+        observeEquipment(player);
+        for (var slot : EquipmentSlot.values()) {
             var stack = player.getItemBySlot(slot);
             if (stack.isEmpty()) continue;
-            var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+            var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
             loadout.add("gear/" + slot.getName() + "/" + id.getNamespace() + "/" + id.getPath());
         }
     }
@@ -209,6 +231,8 @@ public final class ChallengeStats {
             put(out, "duel_peak_us", peakNanos / 1000.0);
         }
         if (samples > 0) put(out, "server_mspt", serverNanos / 1_000_000.0 / samples);
+        put(out, "wore_armor", woreArmor ? 1 : 0);
+        put(out, "used_life", usedLife ? 1 : 0);
         put(out, "start_armor", armor);
         put(out, "start_toughness", toughness);
         put(out, "start_experience_level", experience);

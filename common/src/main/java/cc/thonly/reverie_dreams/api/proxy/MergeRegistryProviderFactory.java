@@ -6,7 +6,6 @@ import net.minecraft.resources.ResourceKey;
 
 import java.util.List;
 import java.util.function.BiFunction;
-import java.util.function.Function;
 
 @SuppressWarnings("rawtypes")
 public interface MergeRegistryProviderFactory extends BiFunction<ResourceKey<? extends Registry<?>>, List<Registry>, MergeRegistry<?>> {

@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.settlement;
 
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
 import cc.thonly.reverie_dreams.entity.HumanEntity;
 import cc.thonly.reverie_dreams.entity.MoonbowMerchant;
 import cc.thonly.reverie_dreams.entity.Tengu;
@@ -111,6 +112,7 @@ public final class SettlementTradeSession {
             }
             if (source instanceof SettlementTradeSource.Village && resident instanceof HumanEntity human) {
                 human.economy().cancelVisit();
+                JourneyEvents.shop(player, resident);
             }
             resident.getNavigation().stop();
             return true;

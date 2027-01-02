@@ -10,6 +10,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 import java.util.Map;
@@ -76,7 +77,7 @@ final class BossRoster {
         return entry != null && entry.trial().challenge().equals(id) ? entry : null;
     }
 
-    static int list(net.minecraft.server.level.ServerPlayer player, int page) {
+    static int list(ServerPlayer player, int page) {
         int size = 7;
         int pages = Math.ceilDiv(ALL.size(), size);
         if (page > pages) {

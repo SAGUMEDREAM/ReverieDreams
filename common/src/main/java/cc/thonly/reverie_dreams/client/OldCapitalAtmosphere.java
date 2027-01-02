@@ -1,10 +1,15 @@
 package cc.thonly.reverie_dreams.client;
 
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
-import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.FogType;
+import org.joml.Vector3f;
 
 /** Keep the surface sky out of Old Hell's chambers when their roofs exceed view distance. */
 public final class OldCapitalAtmosphere {
@@ -33,9 +38,9 @@ public final class OldCapitalAtmosphere {
             else if (GensokyoOldHellTerrain.inCapitalSpace(pos.x,pos.y,pos.z,client.level.getSeaLevel())) {
                 // The clear pass and distance fog share this colour. At the cavern scale
                 // a near-black clear behind a night-lit wall makes unloaded space look cut out.
-                float vision=client.getCameraEntity() instanceof net.minecraft.world.entity.LivingEntity living
-                        && living.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION)
-                        ? net.minecraft.client.renderer.GameRenderer.getNightVisionScale(living,0) : 0;
+                float vision=client.getCameraEntity() instanceof LivingEntity living
+                        && living.hasEffect(MobEffects.NIGHT_VISION)
+                        ? GameRenderer.getNightVisionScale(living,0) : 0;
                 fog.color.set(.065f+.15f*vision,.055f+.14f*vision,.076f+.15f*vision,1f);
                 float end=Math.min(fog.renderDistanceEnd,client.options.getEffectiveRenderDistance()*16f-8);
                 if (end>12) {
@@ -47,9 +52,9 @@ public final class OldCapitalAtmosphere {
         float heat=underground?GensokyoOldHellTerrain.prisonWarmth(camera.pos.x,camera.pos.y,camera.pos.z,client.level.getSeaLevel()):0;
         if(heat>0||hadHeatGlow) {
             // Restore the current environment attribute on exit, including real water/lava and other dimensions.
-            int rgb=client.gameRenderer.getMainCamera().attributeProbe().getValue(net.minecraft.world.attribute.EnvironmentAttributes.AMBIENT_LIGHT_COLOR,1f);
-            var base=net.minecraft.util.ARGB.vector3fFromRGB24(rgb);
-            state.lightmapRenderState.ambientColor=new org.joml.Vector3f(Math.max(base.x(),.11f*heat),Math.max(base.y(),.065f*heat),Math.max(base.z(),.04f*heat));
+            int rgb=client.gameRenderer.getMainCamera().attributeProbe().getValue(EnvironmentAttributes.AMBIENT_LIGHT_COLOR,1f);
+            var base=ARGB.vector3fFromRGB24(rgb);
+            state.lightmapRenderState.ambientColor=new Vector3f(Math.max(base.x(),.11f*heat),Math.max(base.y(),.065f*heat),Math.max(base.z(),.04f*heat));
             state.lightmapRenderState.needsUpdate=true;
         }
         hadHeatGlow=heat>0;

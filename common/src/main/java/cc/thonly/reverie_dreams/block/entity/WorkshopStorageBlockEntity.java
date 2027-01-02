@@ -1,8 +1,12 @@
 package cc.thonly.reverie_dreams.block.entity;
 
-import cc.thonly.reverie_dreams.block.decor.workshop.*;
-import cc.thonly.reverie_dreams.workshop.*;
-import net.minecraft.core.*;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopKind;
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopStorageBlock;
+import cc.thonly.reverie_dreams.workshop.FurnitureSounds;
+import cc.thonly.reverie_dreams.workshop.WorkshopDisplayHost;
+import cc.thonly.reverie_dreams.workshop.WorkshopItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -11,9 +15,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.*;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
 
 /**
  * Keeps the existing living_storage ID, slots and dyeItem format for old worlds.

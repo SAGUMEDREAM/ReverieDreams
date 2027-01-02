@@ -19,7 +19,9 @@ import org.joml.Matrix4f;
 
 import java.util.UUID;
 
-import static org.bukkit.persistence.PersistentDataType.*;
+import static org.bukkit.persistence.PersistentDataType.BYTE_ARRAY;
+import static org.bukkit.persistence.PersistentDataType.INTEGER;
+import static org.bukkit.persistence.PersistentDataType.STRING;
 
 /** The carrier owns the original stack. The visible holder is disposable and never contains the stack. */
 final class BroomRide {

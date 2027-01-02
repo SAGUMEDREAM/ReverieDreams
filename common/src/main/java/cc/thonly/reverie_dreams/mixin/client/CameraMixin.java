@@ -1,10 +1,12 @@
 package cc.thonly.reverie_dreams.mixin.client;
 
+import cc.thonly.reverie_dreams.client.DanmakuCombatClient;
 import cc.thonly.reverie_dreams.client.camera.STGCameraController;
 import cc.thonly.reverie_dreams.client.camera.ReporterCapture;
 import cc.thonly.reverie_dreams.client.CombatEffects;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -58,7 +60,7 @@ public abstract class CameraMixin {
         STGCameraController controller = STGCameraController.Instance.get();
         Minecraft minecraft = Minecraft.getInstance();
         Entity player = minecraft.player;
-        if (player == null || minecraft.getCameraEntity() != player || !cc.thonly.reverie_dreams.client.DanmakuCombatClient.active()) return;
+        if (player == null || minecraft.getCameraEntity() != player || !DanmakuCombatClient.active()) return;
         float shake = CombatEffects.shake(partialTicks);
         if (shake != 0) this.setRotation(yRot(), xRot() + shake);
         float blend = controller.blend(partialTicks);
@@ -80,7 +82,7 @@ public abstract class CameraMixin {
         if (length < .15) return;
         Vec3 eye = start.add(offset.normalize().scale(length));
         this.setPosition(eye.x, eye.y, eye.z);
-        this.setRotation(net.minecraft.util.Mth.rotLerp(blend, yRot(), yaw),
+        this.setRotation(Mth.rotLerp(blend, yRot(), yaw),
                 xRot() + (52 + shake - xRot()) * blend);
     }
 }

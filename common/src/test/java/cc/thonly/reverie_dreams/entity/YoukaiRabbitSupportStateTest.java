@@ -3,7 +3,8 @@ package cc.thonly.reverie_dreams.entity;
 import cc.thonly.reverie_dreams.entity.variant.YoukaiRabbitSupportState;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class YoukaiRabbitSupportStateTest {
     @Test void groupNeverSummonsAndDoesNotConsumeALaterLoneCall() {

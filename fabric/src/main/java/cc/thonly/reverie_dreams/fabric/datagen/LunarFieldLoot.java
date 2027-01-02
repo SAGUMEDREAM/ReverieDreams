@@ -37,8 +37,8 @@ final class LunarFieldLoot {
                 Items.GHAST_TEAR, RDItems.LUNAR_POWER_CELL));
         out.accept(getKey("lunar_field/containment"), cache(Items.PRISMARINE_CRYSTALS, 5,
                 Items.GOLDEN_CARROT, Items.SEA_LANTERN, Items.SPONGE, Items.HEART_OF_THE_SEA));
-        out.accept(getKey("lunar_field/armory"), cache(RDItems.LUNAR_BULLET_STANDARD, 16,
-                RDItems.LUNAR_TYPE_1_MAGAZINE, RDItems.LUNAR_TYPE_2_MAGAZINE, RDItems.LUNAR_BULLET_PELLET, RDItems.LUNAR_TYPE_2_PISTOL));
+        out.accept(getKey("lunar_field/armory"), cache(Items.GUNPOWDER, 10,
+                RDItems.LUNAR_TYPE_1_MAGAZINE, RDItems.LUNAR_TYPE_2_MAGAZINE, RDItems.LUNAR_TYPE_3_MAGAZINE, RDItems.LUNAR_TYPE_2_PISTOL));
         out.accept(getKey("lunar_field/excavation"), cache(Items.RAW_IRON, 7,
                 Items.QUARTZ, Items.RAW_GOLD, Items.AMETHYST_SHARD, Items.DIAMOND));
         out.accept(getKey("lunar_field/vault"), cache(Items.PACKED_ICE, 8, Items.BLUE_ICE,

@@ -1,7 +1,11 @@
 package cc.thonly.reverie_dreams.data.danmaku;
 
+import cc.thonly.reverie_dreams.server.player.SpiritComponent;
+
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpellScoreTest {
     @Test void failedOrAssistedRunsNeverCapture() {
@@ -45,13 +49,14 @@ class SpellScoreTest {
 
     @Test void bellAndStandardRecoveryRespectCap() {
         for (boolean bell : new boolean[]{true, false}) {
+            var spirit = new SpiritComponent();
             var resources = new DanmakuResources();
-            assertTrue(resources.spendDash());
-            resources.graze(bell);
-            resources.preciseDash(bell);
-            assertEquals(bell ? 99 : 92, resources.spirit());
-            resources.preciseDash(bell);
-            assertEquals(100, resources.spirit());
+            assertTrue(resources.spendDash(spirit));
+            resources.graze(spirit, bell);
+            resources.preciseDash(spirit, bell);
+            assertEquals(bell ? 99 : 92, spirit.current());
+            resources.preciseDash(spirit, bell);
+            assertEquals(100, spirit.current());
         }
     }
 }

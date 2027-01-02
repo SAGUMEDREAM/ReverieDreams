@@ -39,7 +39,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-import static cc.thonly.reverie_dreams.world.netherworld.NetherworldVisit.*;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldVisit.LIGHTS;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldVisit.SEAL;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldVisit.SUPPER;
+import static cc.thonly.reverie_dreams.world.netherworld.NetherworldVisit.night;
 
 /** Personal garden routes and bounded encounters in already loaded wilderness. */
 final class NetherworldSpirits {

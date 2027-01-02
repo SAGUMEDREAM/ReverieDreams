@@ -2,18 +2,34 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.phys.AABB;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 
 /** Small communal livestock holdings reuse reserved yards; no buildings or streets are moved. */
 public final class GensokyoVillageLivestock {
@@ -32,7 +48,7 @@ public final class GensokyoVillageLivestock {
 
     GensokyoVillageLivestock(ServerLevel level,List<GensokyoVillageDecorations.Group> yards,List<GensokyoVillageCourtyards.Planned> homes){
         this.level=level;
-        var protectedYards=new HashSet<net.minecraft.resources.Identifier>();homes.forEach(p->protectedYards.add(p.site().yard()));
+        var protectedYards=new HashSet<Identifier>();homes.forEach(p->protectedYards.add(p.site().yard()));
         var candidates=new ArrayList<>(yards.stream().filter(g->!protectedYards.contains(g.house())&&!g.theme().equals("yard_tree")&&Math.min(g.width(),g.depth())>=5).toList());
         candidates.sort(Comparator.comparingLong(g->RandomSupport.mixStafford13(level.getSeed()^g.origin().asLong())));
         var selected=new ArrayList<Planned>();

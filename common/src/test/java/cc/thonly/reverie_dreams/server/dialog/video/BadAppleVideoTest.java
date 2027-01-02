@@ -7,7 +7,10 @@ import java.io.IOException;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.fail;
 
 class BadAppleVideoTest {
     @Test

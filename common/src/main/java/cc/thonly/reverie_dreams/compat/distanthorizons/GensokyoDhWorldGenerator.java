@@ -28,9 +28,11 @@ import net.minecraft.world.level.biome.Biome;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 
 /**
@@ -170,8 +172,8 @@ public final class GensokyoDhWorldGenerator implements IDhApiWorldGenerator {
         for (int firstZ = 0; firstZ < width; firstZ += strip) {
             for (int columnX = 0; columnX < width; columnX++) {
                 if ((columnX & 7) == 0 && sampler.generationPriority().busy())
-                    java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);
-                if (Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException("LOD cancelled");
+                    LockSupport.parkNanos(1_000_000L);
+                if (Thread.currentThread().isInterrupted()) throw new CancellationException("LOD cancelled");
                 int blockX = minX + (columnX << detailLevel) + columnCenterOffset;
                 for (int columnZ = firstZ; columnZ < Math.min(width, firstZ + strip); columnZ++) {
                     int blockZ = minZ + (columnZ << detailLevel) + columnCenterOffset;

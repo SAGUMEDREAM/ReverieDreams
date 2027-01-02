@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
+import cc.thonly.reverie_dreams.mixin.accessor.BlockModelGeneratorsAccessor;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
@@ -10,7 +11,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-import static net.minecraft.client.data.models.BlockModelGenerators.*;
+import static net.minecraft.client.data.models.BlockModelGenerators.Y_ROT_180;
+import static net.minecraft.client.data.models.BlockModelGenerators.Y_ROT_270;
+import static net.minecraft.client.data.models.BlockModelGenerators.Y_ROT_90;
+import static net.minecraft.client.data.models.BlockModelGenerators.plainVariant;
 
 final class BlockModelReferences {
     private BlockModelReferences() {}
@@ -27,7 +31,7 @@ final class BlockModelReferences {
     static void horizontal(BlockModelGenerators generator, Block block) {
         generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block,
                         plainVariant(ModelLocationUtils.getModelLocation(block)))
-                .with(cc.thonly.reverie_dreams.mixin.accessor.BlockModelGeneratorsAccessor.getRotationHorizontalFacing()));
+                .with(BlockModelGeneratorsAccessor.getRotationHorizontalFacing()));
     }
 
     static void horizontal(BlockModelGenerators generator, Block block, Identifier model) {

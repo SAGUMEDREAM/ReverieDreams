@@ -2,7 +2,12 @@ package cc.thonly.reverie_dreams.compat.jei;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.recipe.RecipeManager;
-import cc.thonly.reverie_dreams.recipe.entry.*;
+import cc.thonly.reverie_dreams.recipe.entry.BrewingBarrelRecipe;
+import cc.thonly.reverie_dreams.recipe.entry.DanmakuRecipe;
+import cc.thonly.reverie_dreams.recipe.entry.DanmakuShapeDrawRecipe;
+import cc.thonly.reverie_dreams.recipe.entry.GensokyoAltarRecipe;
+import cc.thonly.reverie_dreams.recipe.entry.KitchenRecipe;
+import cc.thonly.reverie_dreams.recipe.entry.StrengthTableRecipe;
 import mezz.jei.api.recipe.types.IRecipeType;
 import cc.thonly.reverie_dreams.recipe.entry.WorkshopProcessRecipe;
 

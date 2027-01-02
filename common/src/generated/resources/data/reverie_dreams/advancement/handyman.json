@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:helper",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:handyman"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.handyman"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.handyman"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

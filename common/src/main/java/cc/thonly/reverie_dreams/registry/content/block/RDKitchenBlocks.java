@@ -1,6 +1,10 @@
 package cc.thonly.reverie_dreams.registry.content.block;
 
-import cc.thonly.reverie_dreams.block.cooking.*;
+import cc.thonly.reverie_dreams.block.cooking.CookingPot;
+import cc.thonly.reverie_dreams.block.cooking.CuttingBoard;
+import cc.thonly.reverie_dreams.block.cooking.FryingPan;
+import cc.thonly.reverie_dreams.block.cooking.Grill;
+import cc.thonly.reverie_dreams.block.cooking.Steamer;
 import cc.thonly.reverie_dreams.block.KitchenBlockType;
 import cc.thonly.reverie_dreams.registry.delegate.BlockDelegate;
 import net.minecraft.world.level.block.SoundType;

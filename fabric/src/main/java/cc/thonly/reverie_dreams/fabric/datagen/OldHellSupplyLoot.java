@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDWorkshopItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
@@ -9,7 +10,8 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.function.BiConsumer;
 
-import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.*;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.getKey;
+import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.supplies;
 
 final class OldHellSupplyLoot {
     static final ResourceKey<LootTable> PALACE_STORES = getKey("gensokyo/chireiden/palace_stores");
@@ -29,7 +31,7 @@ final class OldHellSupplyLoot {
                 .withPool(supplies(RDBeverageItems.GREEN_TEA,1,2)));
         output.accept(getKey("gensokyo/old_capital_workshop"),LootTable.lootTable()
                 .withPool(supplies(Items.WHEAT,3,6))
-                .withPool(supplies(cc.thonly.reverie_dreams.registry.content.item.RDWorkshopItems.DRIED_HERBS,2,4))
+                .withPool(supplies(RDWorkshopItems.DRIED_HERBS,2,4))
                 .withPool(supplies(Items.PAPER,2,4)));
         output.accept(getKey("gensokyo/old_capital_storehouse"),LootTable.lootTable()
                 .withPool(supplies(Items.COAL,3,6)).withPool(supplies(Items.COPPER_INGOT,2,4))

@@ -4,7 +4,7 @@ import cc.thonly.reverie_dreams.ai.npc.NPCWorldTools;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.Test;
 import java.util.Map;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NPCTaskEventToolsTest {
     @Test void roleAndWorkSuggestionToolsAreReadOnlyEvenDuringBackgroundAnalysis() {

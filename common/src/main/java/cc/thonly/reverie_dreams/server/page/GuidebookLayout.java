@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.server.page;
 
 import cc.thonly.reverie_dreams.server.page.GuidebookCanvas.Link;
+import cc.thonly.reverie_dreams.util.BundledLanguage;
 import net.minecraft.locale.Language;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -46,10 +47,7 @@ final class GuidebookLayout {
     }
 
     static List<List<Line>> sheets(Identifier id, String language, List<Link> links) {
-        String locale = switch (language) {
-            case "zh_cn", "zh_tw", "ja_jp" -> language;
-            default -> "en_us";
-        };
+        String locale = BundledLanguage.forCode(language).code();
         var entries = LANGUAGES.computeIfAbsent(locale, GuidebookLayout::load);
         var blocks = new ArrayList<List<Line>>();
         String content = entries.get(id.toLanguageKey() + ".content");

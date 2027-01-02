@@ -1,9 +1,11 @@
 package cc.thonly.reverie_dreams.block.decor.shrine;
 
+import cc.thonly.reverie_dreams.advancement.JourneyTravel;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -57,6 +59,8 @@ public class SaisenBakoBlock extends ShrineBlock {
             int offerings = state.getValue(OFFERINGS);
             if (offerings < OFFERINGS.getPossibleValues().size() - 1) {
                 level.setBlock(pos, state.setValue(OFFERINGS, offerings + 1), Block.UPDATE_ALL);
+                if (player instanceof ServerPlayer donor && stack.is(RDItems.COPPER_COIN.asItem()))
+                    JourneyTravel.offering(donor);
                 if (!player.hasInfiniteMaterials()) {
                     stack.consume(1, player);
                 }

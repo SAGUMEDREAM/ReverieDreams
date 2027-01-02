@@ -24,7 +24,11 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Random;
 
-import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.*;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.damage;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.item;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.max;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.plan;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.upgraded;
 
 /** Player inventory, levels, native damage and loopback use packets in a disposable world. */
 final class WeaponPlayerChecks {

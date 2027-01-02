@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.server.dialog.music;
 
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
 import cc.thonly.reverie_dreams.block.entity.MusicBlockEntity;
 import cc.thonly.reverie_dreams.item.prop.MusicalInstrumentItem;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
@@ -324,6 +325,7 @@ public final class MusicSelectionDialog {
                 false
         );
         SimpleTriggerFactory.create(SimpleTriggerKeys.USE_MUSICAL_INSTRUMENTS).trigger(player);
+        JourneyEvents.perform(player, stack);
         return 1;
     }
 

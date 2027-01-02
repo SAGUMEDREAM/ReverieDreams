@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:welcome_to_the_moon_tour",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:lunar_material"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.lunar_material"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "reverie_dreams:lunar_signal_crystal"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.lunar_material"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

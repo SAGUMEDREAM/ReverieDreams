@@ -2,9 +2,15 @@ package cc.thonly.reverie_dreams.compat.distanthorizons;
 
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoGenerationPriority;
 import org.junit.jupiter.api.Test;
-import java.util.concurrent.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoLodSchedulerTest {
     @Test void foregroundLoadingDefersLodWithoutOccupyingItsExecutor() throws Exception {

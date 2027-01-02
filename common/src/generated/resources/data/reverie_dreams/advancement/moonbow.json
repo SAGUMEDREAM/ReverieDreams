@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:youkai_mountain",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:moonbow"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.moonbow"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:amethyst_shard"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.moonbow"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

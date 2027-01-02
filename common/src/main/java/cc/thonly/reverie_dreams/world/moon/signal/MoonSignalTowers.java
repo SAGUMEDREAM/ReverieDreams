@@ -6,6 +6,7 @@ import cc.thonly.reverie_dreams.server.CustomClickActionRegistry;
 import cc.thonly.reverie_dreams.server.dialog.DialogBuilder;
 import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gen.RDBuiltinStructures;
+import cc.thonly.reverie_dreams.world.moon.field.LunarSite;
 import dev.architectury.event.events.common.InteractionEvent;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.TickEvent;
@@ -33,7 +34,11 @@ import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Natural lunar signal stations. All inventory, scan and navigation actions are server-authoritative.
@@ -155,7 +160,7 @@ public final class MoonSignalTowers {
                         common.addTextBody(text("coordinates", text("target." + target.kind()),
                                 target.pos().getX(), target.pos().getZ(), (int) Math.sqrt(MoonSignalScan.horizontalDistanceSquared(session.pos, target.pos()))), 320);
                     if (tower.scannedAt() >= 0)
-                        for (var site : cc.thonly.reverie_dreams.world.moon.field.LunarSite.values()) {
+                        for (var site : LunarSite.values()) {
                             String kind = site.signal;
                             if (kind == null) continue;
                             if (tower.targets().stream().noneMatch(target -> target.kind().equals(kind)))

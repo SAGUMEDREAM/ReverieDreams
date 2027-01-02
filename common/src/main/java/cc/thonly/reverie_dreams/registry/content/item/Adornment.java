@@ -8,7 +8,7 @@ import net.minecraft.world.item.Item;
 
 import java.util.List;
 
-/** A pair of horns or a whole fan of tails occupies one vanity slot. */
+/** A pair of horns or a whole fan of tails occupies one slot. */
 public enum Adornment {
     STAR("star_oni_horn", Slot.HORNS),
     KNOTTED("knotted_oni_horns", Slot.HORNS),
@@ -53,6 +53,10 @@ public enum Adornment {
 
     public String hintKey() {
         return "item.reverie_dreams." + item.getId().getPath() + ".hint";
+    }
+
+    public String descriptionKey() {
+        return "item.reverie_dreams." + item.getId().getPath() + ".description";
     }
 
     public static void initialize() {}

@@ -19,7 +19,13 @@ import org.bukkit.util.Vector;
 import java.util.Collection;
 import java.util.UUID;
 
-import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.*;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.GROUND_SKIMMER;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.INTERCEPT_SHOT;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.NEEDLE_PIERCE;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.PROXIMITY_SEED;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.SHORT_GUIDANCE;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.STAR_FORK;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.WALL_RICOCHET;
 
 /** Short-lived state, deliberately excluded from saves just like BaseDanmakuEntity.shouldBeSaved(). */
 final class PlayerFlight extends ShotFlight {

@@ -1,8 +1,18 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
-import cc.thonly.reverie_dreams.armor.*;
+import cc.thonly.reverie_dreams.armor.CrownOfTheUnderworldArmorMaterial;
+import cc.thonly.reverie_dreams.armor.DreamArmorMaterial;
+import cc.thonly.reverie_dreams.armor.EarphoneArmorMaterial;
+import cc.thonly.reverie_dreams.armor.KoishiHatArmorMaterial;
+import cc.thonly.reverie_dreams.armor.LowGravityBootArmorMaterial;
+import cc.thonly.reverie_dreams.armor.MagicIceArmorMaterial;
+import cc.thonly.reverie_dreams.armor.MaidArmorMaterial;
+import cc.thonly.reverie_dreams.armor.OniMaskArmorMaterial;
+import cc.thonly.reverie_dreams.armor.SilverArmorMaterial;
+import cc.thonly.reverie_dreams.armor.WaterproofArmorMaterial;
 import cc.thonly.reverie_dreams.fabric.datagen.generator.AbstractEquipmentAssetProvider;
+import cc.thonly.reverie_dreams.item.AncientIronEquipment;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.HolderLookup;
@@ -20,7 +30,7 @@ public class EquipmentAssetProvider extends AbstractEquipmentAssetProvider {
 
     @Override
     protected void bootstrap(BiConsumer<ResourceKey<EquipmentAsset>, EquipmentClientInfo> consumer) {
-        consumer.accept(cc.thonly.reverie_dreams.item.AncientIronEquipment.ASSET, createHumanoidOnlyModel(ReverieDreams.id("ancient_iron")));
+        consumer.accept(AncientIronEquipment.ASSET, createHumanoidOnlyModel(ReverieDreams.id("ancient_iron")));
         consumer.accept(EarphoneArmorMaterial.REGISTRY_KEY, createHumanoidAndHorseModel(ReverieDreams.id("earphone")));
         consumer.accept(KoishiHatArmorMaterial.REGISTRY_KEY, createHumanoidAndHorseModel(ReverieDreams.id("koishi_hat")));
         consumer.accept(OniMaskArmorMaterial.REGISTRY_KEY, createHumanoidAndHorseModel(ReverieDreams.id("oni_mask")));

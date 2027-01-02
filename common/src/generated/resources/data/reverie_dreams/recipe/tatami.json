@@ -5,8 +5,8 @@
     "X": "minecraft:wheat"
   },
   "pattern": [
-    "XX",
-    "XX"
+    "XXX",
+    " X "
   ],
   "result": {
     "count": 2,

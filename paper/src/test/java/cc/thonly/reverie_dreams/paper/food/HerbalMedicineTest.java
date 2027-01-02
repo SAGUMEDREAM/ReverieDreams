@@ -2,10 +2,19 @@ package cc.thonly.reverie_dreams.paper.food;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.paper.food.HerbalMedicine.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static cc.thonly.reverie_dreams.paper.food.HerbalMedicine.ANTIDOTE;
+import static cc.thonly.reverie_dreams.paper.food.HerbalMedicine.CLARITY;
+import static cc.thonly.reverie_dreams.paper.food.HerbalMedicine.COOLING;
+import static cc.thonly.reverie_dreams.paper.food.HerbalMedicine.DIVING;
+import static cc.thonly.reverie_dreams.paper.food.HerbalMedicine.SALVE;
+import static cc.thonly.reverie_dreams.paper.food.HerbalMedicine.WARMING;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 class HerbalMedicineTest {
     @Test void idsDurationsAndTwoTopicalMedicines() {
@@ -31,7 +40,7 @@ class HerbalMedicineTest {
     }
 
     @Test void salveRestoresFourHealthAndDivingDoesNotRefillAir() {
-        var pulses = new java.util.ArrayList<Integer>();
+        var pulses = new ArrayList<Integer>();
         for (int time = SALVE.ticks(); time >= 0; --time) if (HerbalMedicine.recovers(time)) pulses.add(time);
         assertEquals(List.of(160, 120, 80, 40), pulses);
         int air = 300;

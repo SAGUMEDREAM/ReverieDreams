@@ -2,10 +2,12 @@ package cc.thonly.reverie_dreams.world.settlement;
 
 import cc.thonly.reverie_dreams.entity.HumanEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 
 import java.util.EnumSet;
 
@@ -92,7 +94,7 @@ public final class HumanStreetRestGoal extends Goal {
         // A full standing footprint keeps the prone body away from edges, walls and damaging blocks.
         for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-1, 0, -1), feet.offset(1, 0, 1))) {
             if (!level.isPositionEntityTicking(pos) || !level.hasChunkAt(pos.below())
-                    || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)
+                    || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
                     || !level.getFluidState(pos.below()).isEmpty()) return false;
             for (int y = 0; y < 2; y++) {
                 BlockPos body = pos.above(y);
@@ -100,7 +102,7 @@ public final class HumanStreetRestGoal extends Goal {
                 if (!state.getCollisionShape(level, body).isEmpty() || !state.getFluidState().isEmpty())
                     return false;
             }
-            if (net.minecraft.world.level.pathfinder.WalkNodeEvaluator.getPathTypeStatic(human, pos) != PathType.WALKABLE)
+            if (WalkNodeEvaluator.getPathTypeStatic(human, pos) != PathType.WALKABLE)
                 return false;
         }
         return true;

@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:scarlet_mansion",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:mansion_blast"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.mansion_blast"
+        }
+      ],
+      "text": ""
+    },
+    "hidden": true,
+    "icon": {
+      "id": "minecraft:tnt"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.mansion_blast"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

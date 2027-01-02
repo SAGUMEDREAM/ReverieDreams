@@ -30,11 +30,17 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 
 import static cc.thonly.reverie_dreams.paper.specialweapons.SpecialWeaponsModule.id;
-import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.*;
-import static io.papermc.paper.datacomponent.DataComponentTypes.*;
-import static org.bukkit.persistence.PersistentDataType.*;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.damage;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.item;
+import static cc.thonly.reverie_dreams.smoke.WeaponMaintenanceChecks.max;
+import static io.papermc.paper.datacomponent.DataComponentTypes.CONSUMABLE;
+import static io.papermc.paper.datacomponent.DataComponentTypes.DAMAGE;
+import static org.bukkit.persistence.PersistentDataType.FLOAT;
+import static org.bukkit.persistence.PersistentDataType.INTEGER;
+import static org.bukkit.persistence.PersistentDataType.STRING;
 
 final class BaguaPlayerChecks implements Listener {
     private static final String FURNACE = "reverie_dreams:bagua_furnace";
@@ -314,7 +320,7 @@ final class BaguaPlayerChecks implements Listener {
         });
     }
 
-    private void waitFor(int ticks, java.util.function.BooleanSupplier condition, Runnable after) {
+    private void waitFor(int ticks, BooleanSupplier condition, Runnable after) {
         if (condition.getAsBoolean()) after.run();
         else if (ticks <= 0) throw new AssertionError("Bagua remote chunk timeout");
         else tests.next(1, () -> waitFor(ticks - 1, condition, after));

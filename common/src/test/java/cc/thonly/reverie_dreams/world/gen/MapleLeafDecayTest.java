@@ -41,7 +41,10 @@ import java.util.Map;
 import java.util.function.Predicate;
 import java.util.jar.JarFile;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 class MapleLeafDecayTest {
     private static final List<String> SPECIES = List.of("iroha", "itaya", "hauchiwa");

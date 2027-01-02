@@ -4,8 +4,12 @@ import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.item.danmaku.SpellcardItem;
 import cc.thonly.reverie_dreams.registry.content.ItemColor;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
-import cc.thonly.reverie_dreams.registry.content.item.*;
+import cc.thonly.reverie_dreams.registry.content.item.RDBeverageItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDCuisineItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDIngredientItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDMedicineItems;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -18,7 +22,18 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import static cc.thonly.reverie_dreams.registry.content.item.RDItems.*;
+import static cc.thonly.reverie_dreams.registry.content.item.RDItems.BOMB;
+import static cc.thonly.reverie_dreams.registry.content.item.RDItems.COPPER_COIN;
+import static cc.thonly.reverie_dreams.registry.content.item.RDItems.DANMAKU_CORE;
+import static cc.thonly.reverie_dreams.registry.content.item.RDItems.GAP_BALL;
+import static cc.thonly.reverie_dreams.registry.content.item.RDItems.GOLD_COIN;
+import static cc.thonly.reverie_dreams.registry.content.item.RDItems.GRAZE_BELL;
+import static cc.thonly.reverie_dreams.registry.content.item.RDItems.LUNAR_TYPE_1_MAGAZINE;
+import static cc.thonly.reverie_dreams.registry.content.item.RDItems.LUNAR_TYPE_5_MAGAZINE;
+import static cc.thonly.reverie_dreams.registry.content.item.RDItems.SILVER_COIN;
+import static cc.thonly.reverie_dreams.registry.content.item.RDItems.TENGU_CHARM;
+import static cc.thonly.reverie_dreams.registry.content.item.RDItems.UPGRADED_HEALTH;
+import static cc.thonly.reverie_dreams.registry.content.item.RDItems.UPGRADED_HEALTH_FRAGMENT;
 
 /** The four counter inventories are independent from the residents' equipment. */
 public final class MoonbowShop {
@@ -87,6 +102,26 @@ public final class MoonbowShop {
     private static final Codec<Map<String, Integer>> SALES = Codec.unboundedMap(Codec.STRING, Codec.intRange(0, 64));
     private final Map<String, Integer> sold = new HashMap<>();
     private long day = Long.MIN_VALUE;
+
+    /** A replacement inherits the day's sales, not its predecessor's entity or combat state. */
+    public record Stock(long day, Map<String, Integer> sold) {
+        public static final Codec<Stock> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.LONG.fieldOf("day").forGetter(Stock::day),
+                SALES.fieldOf("sold").forGetter(Stock::sold)
+        ).apply(instance, Stock::new));
+
+        public Stock {
+            sold = Map.copyOf(sold);
+        }
+    }
+
+    public Stock stock() { return new Stock(day, sold); }
+
+    public void restore(Stock stock) {
+        day = stock.day();
+        sold.clear();
+        sold.putAll(stock.sold());
+    }
 
     // Use the same saved day as the quota, even if an operator moves the clock backwards.
     List<Offer> offers(ServerLevel level, Stall stall, boolean bookseller) {

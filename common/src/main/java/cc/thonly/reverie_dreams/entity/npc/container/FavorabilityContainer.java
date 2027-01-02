@@ -7,6 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import lombok.Getter;
 import net.minecraft.resources.Identifier;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -39,6 +40,7 @@ public class FavorabilityContainer {
     }
 
     public double normalizedValue(double number) {
+        if (!Double.isFinite(number)) return DEFAULT_VALUE;
         return Math.min(
                 MAX_VALUE,
                 Math.max(number, MIN_VALUE)
@@ -113,7 +115,7 @@ public class FavorabilityContainer {
         public static final Codec<FavorabilityEntry> CODEC =
                 RecordCodecBuilder.create(
                         instance -> instance.group(
-                                Codec.STRING.xmap(UUID::fromString, UUID::toString).fieldOf("uuid").forGetter(FavorabilityEntry::uuid),
+                                UUIDUtil.STRING_CODEC.fieldOf("uuid").forGetter(FavorabilityEntry::uuid),
                                 Codec.DOUBLE.fieldOf("value").forGetter(FavorabilityEntry::value)
                         ).apply(instance, FavorabilityEntry::new)
                 );

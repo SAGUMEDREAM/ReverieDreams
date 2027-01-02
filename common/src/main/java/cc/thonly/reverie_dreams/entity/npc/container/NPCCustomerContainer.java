@@ -490,7 +490,7 @@ public class NPCCustomerContainer {
             SoundEventPlayUtils.playUISound(player, 1.0f, 1.0f);
             this.tellOrder(player);
             player.swing(hand);
-            return NPCInteractResult.PASS;
+            return NPCInteractResult.SUCCESS;
         }
 
         if (this.isSubmitFullStack()) {
@@ -501,7 +501,7 @@ public class NPCCustomerContainer {
         if ((this.isFood(stack) && this.submitFood.isEmpty() && !restaurantOrder.allows(BuiltInRegistries.ITEM.getKey(stack.getItem()), false))
                 || (this.isBeverage(stack) && this.submitBeverage.isEmpty() && !restaurantOrder.allows(BuiltInRegistries.ITEM.getKey(stack.getItem()), true))) {
             this.tell(player, Component.translatable("restaurant.reverie_dreams.off_menu"));
-            return NPCInteractResult.PASS;
+            return NPCInteractResult.FAIL;
         }
         boolean submitItem = false;
 
@@ -524,7 +524,7 @@ public class NPCCustomerContainer {
         }
 
         if (!submitItem) {
-            return NPCInteractResult.PASS;
+            return isFood(stack) || isBeverage(stack) ? NPCInteractResult.FAIL : NPCInteractResult.PASS;
         }
 
         if (this.isSubmitFullStack()) {
@@ -533,7 +533,7 @@ public class NPCCustomerContainer {
             return NPCInteractResult.SUCCESS;
         }
 
-        return NPCInteractResult.PASS;
+        return NPCInteractResult.SUCCESS;
     }
 
     /**
@@ -703,6 +703,12 @@ public class NPCCustomerContainer {
     public Customer getCustomer() {
         RoleType roleType = this.npc.getRoleType();
         return roleType.getCustomer();
+    }
+
+    public boolean waitingFor(ItemStack dish) {
+        if (!canSubmitOrder() || !submitFood.isEmpty() || !isFood(dish)
+                || !restaurantOrder.allows(BuiltInRegistries.ITEM.getKey(dish.getItem()), false)) return false;
+        return fixedFood ? dish.is(fixedRequiredFood) : foodPreference(dish) > 0;
     }
 
     private boolean canSubmitOrder() {

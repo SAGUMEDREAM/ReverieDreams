@@ -10,6 +10,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 import java.util.List;
+import java.util.function.Function;
 
 /** Street reservation families; native jigsaw chooses a house before seeded plot packing. */
 public final class HumanVillagePools {
@@ -50,7 +51,7 @@ public final class HumanVillagePools {
                 default -> throw new IllegalStateException(lot.name());
             };
             context.register(buildings, new StructureTemplatePool(empty, members.stream()
-                    .<Pair<java.util.function.Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>, Integer>>map(member -> Pair.of(StructurePoolElement.single("reverie_dreams:gensokyo/human_village_" + member.getFirst()), member.getSecond()))
+                    .<Pair<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>, Integer>>map(member -> Pair.of(StructurePoolElement.single("reverie_dreams:gensokyo/human_village_" + member.getFirst()), member.getSecond()))
                     .toList(), StructureTemplatePool.Projection.RIGID));
             context.register(lot.start(), new StructureTemplatePool(empty,
                     List.of(Pair.of(StructurePoolElement.single("reverie_dreams:gensokyo/human_village_socket_" + lot.name()), 1)),

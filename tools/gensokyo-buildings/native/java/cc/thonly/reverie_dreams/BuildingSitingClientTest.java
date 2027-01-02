@@ -2,11 +2,17 @@ package cc.thonly.reverie_dreams;
 
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapInstallState;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
-import com.google.gson.*;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
-import net.fabricmc.fabric.api.client.gametest.v1.context.*;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -15,8 +21,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
-import java.nio.file.*;
-import java.util.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /** Real integrated-server installation and gate/road walking, in a disposable world. */
 @SuppressWarnings("UnstableApiUsage")
@@ -56,7 +68,7 @@ public final class BuildingSitingClientTest implements FabricClientGameTest {
                 world.getServer().runOnServer(server->{var level=server.getLevel(dimension);
                     for(JsonElement element:samples.getAsJsonArray("building")){
                         JsonObject q=element.getAsJsonObject();JsonArray a=q.getAsJsonArray("pos");var pos=new BlockPos(a.get(0).getAsInt(),a.get(1).getAsInt(),a.get(2).getAsInt());
-                        String expected=q.get("block").getAsString();String actual=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString();
+                        String expected=q.get("block").getAsString();String actual=BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString();
                         check(actual.equals(expected),"mansion source block "+expected+" at "+pos);
                         if(q.has("block_entity"))check(level.getBlockEntity(pos)!=null,"block entity retained at "+pos);
                     }

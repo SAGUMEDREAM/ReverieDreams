@@ -1,8 +1,11 @@
 package cc.thonly.reverie_dreams.entity.npc.work;
 
+import cc.thonly.reverie_dreams.entity.HumanEntity;
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.entity.npc.NPCSimpleEntity;
+import cc.thonly.reverie_dreams.inventory.NPCWorkInventory;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
@@ -89,9 +92,9 @@ public final class NPCProduction {
         Capture capture = CAPTURE.get();
         if (capture != null && entity instanceof ItemEntity item && entity.level() == capture.npc.level()) {
             item(capture.npc, capture.skill, item.getItem());
-            if (capture.npc instanceof cc.thonly.reverie_dreams.entity.HumanEntity
-                    && capture.skill.equals("human_shear") && item.getItem().is(net.minecraft.tags.ItemTags.WOOL)) {
-                cc.thonly.reverie_dreams.inventory.NPCWorkInventory.insert(capture.npc.getInventory(), item.getItem());
+            if (capture.npc instanceof HumanEntity
+                    && capture.skill.equals("human_shear") && item.getItem().is(ItemTags.WOOL)) {
+                NPCWorkInventory.insert(capture.npc.getInventory(), item.getItem());
                 if (item.getItem().isEmpty()) item.discard();
             }
         }

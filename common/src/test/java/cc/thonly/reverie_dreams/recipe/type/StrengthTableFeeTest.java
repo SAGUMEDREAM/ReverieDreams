@@ -16,16 +16,21 @@ import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 class StrengthTableFeeTest {
     @BeforeAll
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        for (var item : java.util.List.of(Items.STICK, Items.PAPER, Items.AIR)) {
+        for (var item : List.of(Items.STICK, Items.PAPER, Items.AIR)) {
             var holder = item.builtInRegistryHolder();
             if (!holder.areComponentsBound()) {
                 holder.bindComponents(DataComponentMap.builder().set(DataComponents.MAX_STACK_SIZE, 64).build());
@@ -73,7 +78,7 @@ class StrengthTableFeeTest {
             int count = DanmakuStrengthening.quantity(rank);
             var material = new ItemStack(Items.PAPER, count - 1);
             var balance = new AtomicInteger(rank);
-            var op = new Upgrade(new IngredientStack(subject), UpgradeStatus.READY, Fee.DAMAGE, rank, count, java.util.List.of());
+            var op = new Upgrade(new IngredientStack(subject), UpgradeStatus.READY, Fee.DAMAGE, rank, count, List.of());
             assertFalse(op.consume(subject, material, rank, false, delta -> fail()));
             material = new ItemStack(Items.PAPER, count + 1);
             assertFalse(op.consume(subject, material, rank - 1, false, delta -> fail()));

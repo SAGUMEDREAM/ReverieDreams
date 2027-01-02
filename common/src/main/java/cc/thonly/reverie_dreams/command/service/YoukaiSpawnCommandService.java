@@ -19,6 +19,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.gamerules.GameRules;
 
+import java.util.Locale;
+
 /** Read-only snapshots. A weight share is never presented as a measured encounter rate. */
 public final class YoukaiSpawnCommandService implements CommandService {
     @Override public LiteralArgumentBuilder<CommandSourceStack> build() {
@@ -68,10 +70,10 @@ public final class YoukaiSpawnCommandService implements CommandService {
             var rejection = LandEntitySpawnRules.forestYoukaiRejection(type, level, pos);
             source.sendSuccess(() -> Component.translatable("command.touhou.youkai.local", LandEntitySpawnRules.forestYoukaiCount(level, pos),
                     LandEntitySpawnRules.FOREST_YOUKAI_LOCAL_LIMIT,
-                    Component.translatable("command.touhou.youkai.reason." + rejection.name().toLowerCase(java.util.Locale.ROOT))), false);
+                    Component.translatable("command.touhou.youkai.reason." + rejection.name().toLowerCase(Locale.ROOT))), false);
         } else if (type == RDEntityTypes.GOBLIN.value()) {
             var rejection = LandEntitySpawnRules.goblinRejection(type, level, pos);
-            source.sendSuccess(() -> Component.translatable("command.touhou.youkai.reason." + rejection.name().toLowerCase(java.util.Locale.ROOT)), false);
+            source.sendSuccess(() -> Component.translatable("command.touhou.youkai.reason." + rejection.name().toLowerCase(Locale.ROOT)), false);
         } else {
             boolean accepted = SpawnPlacements.checkSpawnRules(type, level, EntitySpawnReason.NATURAL, pos, RandomSource.create(0));
             source.sendSuccess(() -> Component.translatable("command.touhou.youkai.probe", accepted), false);
@@ -80,7 +82,7 @@ public final class YoukaiSpawnCommandService implements CommandService {
         var nearest = level.getNearestPlayer(pos.getX() + .5, pos.getY(), pos.getZ() + .5, -1, false);
         double distance = nearest == null ? -1 : Math.sqrt(nearest.distanceToSqr(pos.getX() + .5, pos.getY(), pos.getZ() + .5));
         source.sendSuccess(() -> Component.translatable("command.touhou.youkai.context", region,
-                level.getGameRules().get(GameRules.SPAWN_MOBS), String.format(java.util.Locale.ROOT, "%.1f", distance)), false);
+                level.getGameRules().get(GameRules.SPAWN_MOBS), String.format(Locale.ROOT, "%.1f", distance)), false);
         source.sendSuccess(() -> Component.translatable("command.touhou.youkai.caveat"), false);
         return 1;
     }

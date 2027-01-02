@@ -1,7 +1,12 @@
 package cc.thonly.reverie_dreams.block.base;
 
 import cc.thonly.reverie_dreams.block.BlockTypeGroup;
+import cc.thonly.reverie_dreams.registry.content.block.RDWoodBlocks;
+import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.delegate.ItemDelegate;
+import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
+import cc.thonly.reverie_dreams.world.heaven.HeavenBiomes;
+import cc.thonly.reverie_dreams.world.heaven.HeavenTerrain.Region;
 import com.mojang.serialization.MapCodec;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
@@ -82,7 +87,6 @@ public class FruitLeavesBlock extends LeavesBlock implements BonemealableBlock {
 
         if (!world.isClientSide() && world instanceof ServerLevel serverWorld) {
             Integer age = state.getValue(AGE_PROPERTY);
-            RandomSource random = world.getRandom();
             if (age >= MAX_AGE) {
                 world.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0f, 0.8f + world.getRandom().nextFloat() * 0.4f);
 
@@ -115,7 +119,7 @@ public class FruitLeavesBlock extends LeavesBlock implements BonemealableBlock {
                         pos.getX() + 0.5,
                         resultY + 0.3,
                         pos.getZ() + 0.5,
-                        new ItemStack(this.output.asItem(), random.nextIntBetweenInclusive(1, 3))
+                        harvest(serverWorld, pos)
                 );
 
                 drop.setPickUpDelay(10);
@@ -127,6 +131,15 @@ public class FruitLeavesBlock extends LeavesBlock implements BonemealableBlock {
             }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private ItemStack harvest(ServerLevel level, BlockPos pos) {
+        if (this == RDWoodBlocks.PEACH_FRUIT_LEAVES.asBlock()
+                && level.dimension().equals(RDBuiltinLevels.HEAVEN)
+                && level.getBiome(pos).is(HeavenBiomes.key(Region.PEACH_GROVE))) {
+            return new ItemStack(RDItems.CELESTIAL_PEACH.asItem());
+        }
+        return new ItemStack(output.asItem(), level.getRandom().nextIntBetweenInclusive(1, 3));
     }
 
     @Override
@@ -163,11 +176,14 @@ public class FruitLeavesBlock extends LeavesBlock implements BonemealableBlock {
 
     @Override
     public void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
-        super.randomTick(state, world, pos, random);
-        float f;
-        int i;
-        if (world.getRawBrightness(pos, 0) >= 9 && (i = this.getAge(state)) < MAX_AGE && random.nextInt((int) (25.0f / (f = getAvailableMoisture(this, world, pos))) + 1) == 0) {
-            world.setBlock(pos, this.withAge(i + 1), Block.UPDATE_CLIENTS);
+        if (decaying(state)) {
+            super.randomTick(state, world, pos, random);
+            return;
+        }
+        int age = getAge(state);
+        if (age < MAX_AGE && world.getRawBrightness(pos, 0) >= 9
+                && random.nextInt((int) (25.0f / getAvailableMoisture(this, world, pos)) + 1) == 0) {
+            world.setBlock(pos, state.setValue(AGE_PROPERTY, age + 1), Block.UPDATE_CLIENTS);
         }
     }
 

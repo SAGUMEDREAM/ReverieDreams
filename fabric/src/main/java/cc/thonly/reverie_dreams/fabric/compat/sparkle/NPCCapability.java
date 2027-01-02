@@ -7,6 +7,7 @@ import com.micaftic.morpher.molang.parser.ParseException;
 import com.micaftic.morpher.molang.runtime.Struct;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -19,7 +20,7 @@ public class NPCCapability extends NPCAnimatable {
     private static final Map<UUID, NPCCapability> CACHE = new ConcurrentHashMap<>();
     private @Nullable Struct serverVars;
 
-    public NPCCapability(net.minecraft.world.entity.LivingEntity entity) {
+    public NPCCapability(LivingEntity entity) {
         super(entity);
     }
 

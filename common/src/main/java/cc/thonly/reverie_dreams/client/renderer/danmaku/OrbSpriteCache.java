@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.core.component.DataComponents;
@@ -26,6 +27,8 @@ import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.HashMap;
 
@@ -43,18 +46,30 @@ public final class OrbSpriteCache {
             DanmakuTypes.LIGHT_ORB.getItemHolder().asItem(), new Entry("light_orb")
     );
     private final Map<Item, Entry> billboards = new HashMap<>();
+    private final Map<Item, Entry> flatSprites = new HashMap<>();
 
     /** Keeps the complete baked mesh, including extrusion visible near the edge of the screen. */
     @Nullable
     public Sprite resolveBillboard(ItemStack stack, ItemModelResolver resolver) {
-        if (billboards.isEmpty()) {
+        return resolveProjectile(stack, resolver, billboards, ItemDisplayContext.FIXED);
+    }
+
+    @Nullable
+    public Sprite resolveFlat(ItemStack stack, ItemModelResolver resolver) {
+        return resolveProjectile(stack, resolver, flatSprites, ItemDisplayContext.GUI);
+    }
+
+    @Nullable
+    private Sprite resolveProjectile(ItemStack stack, ItemModelResolver resolver, Map<Item, Entry> sprites,
+                                     ItemDisplayContext context) {
+        if (sprites.isEmpty()) {
             for (var type : BuiltInRegistryProviders.DANMAKU_TYPE.values()) {
                 if (ReverieDreams.MOD_ID.equals(type.getId().getNamespace())) {
-                    billboards.put(type.getItemHolder().asItem(), new Entry(type.getId().getPath(), false));
+                    sprites.put(type.getItemHolder().asItem(), new Entry(type.getId().getPath(), false, context));
                 }
             }
         }
-        return resolve(stack, resolver, billboards.get(stack.getItem()));
+        return resolve(stack, resolver, sprites.get(stack.getItem()));
     }
 
     @Nullable
@@ -76,18 +91,20 @@ public final class OrbSpriteCache {
             if (!entry.isOverridden(client.getResourceManager())) {
                 ItemStack sample = stack.getItem().getDefaultInstance();
                 sample.remove(DataComponents.DYED_COLOR);
-                entry.plain = capture(resolver, sample, entry.id, false, entry.frontOnly);
+                entry.plain = capture(resolver, sample, entry, false);
                 sample.set(DataComponents.DYED_COLOR, new DyedItemColor(TEST_DYE));
-                entry.dyed = capture(resolver, sample, entry.id, true, entry.frontOnly);
+                entry.dyed = capture(resolver, sample, entry, true);
             }
         }
         return stack.has(DataComponents.DYED_COLOR) ? entry.dyed : entry.plain;
     }
 
     @Nullable
-    private static Sprite capture(ItemModelResolver resolver, ItemStack sample, Identifier id, boolean dyed, boolean frontOnly) {
+    private static Sprite capture(ItemModelResolver resolver, ItemStack sample, Entry entry, boolean dyed) {
+        Identifier id = entry.id;
+        boolean frontOnly = entry.frontOnly;
         CapturedItem output = new CapturedItem();
-        resolver.updateForTopItem(output, sample, ItemDisplayContext.FIXED, null, null, 0);
+        resolver.updateForTopItem(output, sample, entry.context, null, null, 0);
         // Atlas animation changes texels; the baked geometry and UVs remain fixed.
         if (output.layerCount != 1 || output.special) {
             return null;
@@ -138,13 +155,19 @@ public final class OrbSpriteCache {
         if (frontFaces != (dyed ? 2 : 1) || faces.getFirst().dyed || (dyed && !faces.getLast().dyed)) {
             return null;
         }
-        var groups = new java.util.LinkedHashMap<RenderType, ArrayList<Face>>();
+        var groups = new LinkedHashMap<RenderType, ArrayList<Face>>();
         for (Face face : faces) groups.computeIfAbsent(face.renderType(), ignored -> new ArrayList<>()).add(face);
         Part[] parts = groups.entrySet().stream().map(e -> new Part(e.getKey(), e.getValue().toArray(Face[]::new))).toArray(Part[]::new);
         return new Sprite(faces.toArray(Face[]::new), textures.toArray(TextureAtlasSprite[]::new), parts);
     }
 
-    public record Sprite(Face[] faces, TextureAtlasSprite[] textures, Part[] parts) {
+    public record Sprite(Face[] faces, TextureAtlasSprite[] textures, Part[] parts, Face[] glowFaces) {
+        public Sprite(Face[] faces, TextureAtlasSprite[] textures, Part[] parts) {
+            // Only replay the two textured sides. Extruded pixel edges stay on the original mesh.
+            this(faces, textures, parts, Arrays.stream(faces)
+                    .filter(face -> Math.abs(face.normalZ()) >= .999f).toArray(Face[]::new));
+        }
+
         public boolean supportsInstancing() {
             return parts.length == 1 && parts[0].renderType() == Sheets.cutoutItemSheet();
         }
@@ -160,17 +183,19 @@ public final class OrbSpriteCache {
     private static final class Entry {
         final Identifier id;
         final boolean frontOnly;
+        final ItemDisplayContext context;
         ItemModel baked;
         Sprite plain;
         Sprite dyed;
 
         Entry(String path) {
-            this(path, true);
+            this(path, true, ItemDisplayContext.FIXED);
         }
 
-        Entry(String path, boolean frontOnly) {
+        Entry(String path, boolean frontOnly, ItemDisplayContext context) {
             this.id = ReverieDreams.id("danmaku/" + path);
             this.frontOnly = frontOnly;
+            this.context = context;
         }
 
         boolean isOverridden(ResourceManager resources) {
@@ -194,7 +219,7 @@ public final class OrbSpriteCache {
             }
 
             @Override
-            public <T> void setupSpecialModel(net.minecraft.client.renderer.special.SpecialModelRenderer<T> renderer, @Nullable T argument) {
+            public <T> void setupSpecialModel(SpecialModelRenderer<T> renderer, @Nullable T argument) {
                 CapturedItem.this.special = true;
             }
         };

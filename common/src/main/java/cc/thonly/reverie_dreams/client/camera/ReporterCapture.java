@@ -6,6 +6,7 @@ import cc.thonly.reverie_dreams.networking.payload.ReporterPhotoPacket;
 import cc.thonly.reverie_dreams.networking.payload.ScreenshotMapPacket;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import dev.architectury.networking.NetworkManager;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -58,7 +59,7 @@ public final class ReporterCapture {
         var target = new TextureTarget("Tengu reporter", 512, 512, true);
         try {
             active = new Lens(target, eye, yaw, pitch, fov);
-            camera.update(net.minecraft.client.DeltaTracker.ONE);
+            camera.update(DeltaTracker.ONE);
             if (camera.position().distanceToSqr(eye) > .0001 || mc.getMainRenderTarget() != target
                     || Math.abs(Mth.wrapDegrees(camera.yRot() - yaw)) > .1F || Math.abs(camera.xRot() - pitch) > .1F) return;
             mc.levelRenderer.update(camera);

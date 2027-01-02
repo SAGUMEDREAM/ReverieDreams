@@ -1,9 +1,11 @@
 package cc.thonly.reverie_dreams.entity;
 
+import cc.thonly.reverie_dreams.data.skin.SkinType;
 import cc.thonly.reverie_dreams.world.settlement.FarmHousehold;
 import cc.thonly.reverie_dreams.world.settlement.HumanFamily;
 import cc.thonly.reverie_dreams.world.settlement.HumanChildGoal;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
@@ -25,11 +27,14 @@ import cc.thonly.reverie_dreams.world.settlement.SettlementGroundNavigation;
 import cc.thonly.reverie_dreams.world.settlement.SettlementPilotData;
 import cc.thonly.reverie_dreams.world.settlement.SettlementTradeSession;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife;
 import cc.thonly.reverie_dreams.util.item.ItemUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -57,6 +62,8 @@ import net.minecraft.world.item.Items;
 import cc.thonly.reverie_dreams.world.settlement.HumanEconomyData;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
+
 public final class HumanEntity extends BaseNPCLikeEntity implements SettlementTradeSession.Merchant {
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(HumanEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<ItemStack> WORK_TOOL = SynchedEntityData.defineId(HumanEntity.class, EntityDataSerializers.ITEM_STACK);
@@ -67,10 +74,17 @@ public final class HumanEntity extends BaseNPCLikeEntity implements SettlementTr
 
     public boolean isChild() { return this.entityData.get(CHILD); }
     public @Nullable HumanFamily family() { return this.family; }
-    public void setFamily(HumanFamily family) { this.family = java.util.Objects.requireNonNull(family); this.setPersistenceRequired(); }
+    public void setFamily(HumanFamily family) { this.family = Objects.requireNonNull(family); this.setPersistenceRequired(); }
 
     /** Independent of vanilla baby age: uniform body/eye/collision scale, permanently a child. */
     public void setChild(boolean child) {
+        this.setChildState(child);
+        if (child && MobSkinTypes.HUMAN_ELDER_SKINS.contains(MobSkinTypes.HUMAN_VARIANTS.get(this.variant()))) {
+            this.applyVariant(this.variant(), true);
+        }
+    }
+
+    private void setChildState(boolean child) {
         this.entityData.set(CHILD, child);
         if (!this.level().isClientSide()) {
             var scale = this.getAttribute(Attributes.SCALE);
@@ -108,7 +122,7 @@ public final class HumanEntity extends BaseNPCLikeEntity implements SettlementTr
     }
 
     public boolean showsFarmTool() {
-        return this.workTool().is(net.minecraft.tags.ItemTags.HOES);
+        return this.workTool().is(ItemTags.HOES);
     }
 
     private void setWorkTool(Item item) {
@@ -156,10 +170,21 @@ public final class HumanEntity extends BaseNPCLikeEntity implements SettlementTr
     public int variant() { return this.entityData.get(VARIANT); }
 
     public void setVariant(int variant) {
+        this.applyVariant(variant, false);
+    }
+
+    private void applyVariant(int variant, boolean preserveCustomSkin) {
         int normalized = Math.clamp(variant, 0, MobSkinTypes.HUMAN_VARIANTS.size() - 1);
+        if (this.isChild()) normalized = MobSkinTypes.childVariant(normalized, this.getUUID());
         this.entityData.set(VARIANT, normalized);
-        this.setSkinType(MobSkinTypes.HUMAN_VARIANTS.get(normalized));
-        this.setDefaultSkinType(this.getSkinType());
+        var skin = MobSkinTypes.HUMAN_VARIANTS.get(normalized);
+        if (!preserveCustomSkin || this.getSkinType() == MobSkinTypes.DEFAULT
+                || MobSkinTypes.HUMAN_VARIANTS.contains(this.getSkinType())) {
+            this.setSkinType(skin);
+            this.setDefaultSkinType(skin);
+        } else if (this.isChild() && MobSkinTypes.HUMAN_ELDER_SKINS.contains(this.getDefaultSkinType())) {
+            this.setDefaultSkinType(skin);
+        }
         this.variantInitialized = true;
     }
 
@@ -210,27 +235,24 @@ public final class HumanEntity extends BaseNPCLikeEntity implements SettlementTr
     @Override
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
+        // A snapshot can replace an existing entity's age and variant together. Ignore its previous index.
+        this.setChildState(input.getBooleanOr("HumanChild", false));
         var saved = input.getInt("HumanVariant");
         if (saved.isPresent()) {
-            // Keep an explicitly customized Skin while restoring the appearance index.
-            var skin = this.getSkinType();
-            var defaultSkin = this.getDefaultSkinType();
-            this.setVariant(saved.get());
-            if (!MobSkinTypes.HUMAN_VARIANTS.contains(skin) && skin != MobSkinTypes.DEFAULT) {
-                this.setSkinType(skin);
-                this.setDefaultSkinType(defaultSkin);
-            }
+            this.applyVariant(saved.get(), true);
         } else {
-            int index = MobSkinTypes.HUMAN_VARIANTS.indexOf(this.getSkinType());
-            if (index >= 0 || this.getSkinType() == MobSkinTypes.DEFAULT) {
-                boolean explicitSkin = input.read("Skin", cc.thonly.reverie_dreams.data.skin.SkinType.MERGED_CODEC).isPresent();
+            var skin = this.getSkinType();
+            int index = MobSkinTypes.HUMAN_VARIANTS.indexOf(skin);
+            if (index >= 0 || skin == MobSkinTypes.DEFAULT) {
+                boolean explicitSkin = input.read("Skin", SkinType.MERGED_CODEC).isPresent();
                 this.setVariant(explicitSkin && index >= 0 ? index : Math.floorMod(this.getUUID().hashCode(), MobSkinTypes.HUMAN_VARIANTS.size()));
+            } else if (this.isChild() && MobSkinTypes.HUMAN_ELDER_SKINS.contains(this.getDefaultSkinType())) {
+                this.applyVariant(MobSkinTypes.HUMAN_VARIANTS.indexOf(this.getDefaultSkinType()), true);
             } else {
                 this.variantInitialized = true;
             }
         }
         this.family = input.read("HumanFamily", HumanFamily.CODEC).orElse(null);
-        this.setChild(input.getBooleanOr("HumanChild", false));
         this.residenceBed = input.read("ResidenceBed", BlockPos.CODEC).orElse(null);
         this.residencePost = input.read("ResidencePost", BlockPos.CODEC).orElse(null);
         this.residencePostWorkstation = input.getBooleanOr("ResidencePostWorkstation", false);
@@ -338,9 +360,9 @@ public final class HumanEntity extends BaseNPCLikeEntity implements SettlementTr
         super.remove(reason);
     }
 
-    @Override public boolean hurtServer(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount) {
+    @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean damaged = super.hurtServer(level, source, amount);
-        if (damaged && amount > 0) cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife.hurt(this, source);
+        if (damaged && amount > 0) SettlementLife.hurt(this, source);
         if (damaged && source.getEntity() instanceof HumanEntity attacker) {
             var data = HumanEconomy.existing(level);
             if (data != null) data.conflict(this.getUUID(), attacker.getUUID(), level.getGameTime());
@@ -358,7 +380,7 @@ public final class HumanEntity extends BaseNPCLikeEntity implements SettlementTr
         }
         if (hand == InteractionHand.MAIN_HAND && !ItemUtils.shouldPass(player, hand)
                 && player instanceof ServerPlayer customer && ResidentPrototype.talk(customer, this,
-                    net.minecraft.network.chat.Component.translatable("dialog.reverie_dreams.settlement.human"))) {
+                    Component.translatable("dialog.reverie_dreams.settlement.human"))) {
             return InteractionResult.SUCCESS_SERVER;
         }
         return super.mobInteract(player, hand);

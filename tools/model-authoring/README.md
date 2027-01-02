@@ -19,3 +19,15 @@ node tools/model-authoring/export-models.mjs --port=9437 --family=home
 贴图和模型 ID 保持现有值。原稿恢复与格式验证不代表现有美术获得用户验收，也不授权自动修改碰撞或游戏规则。
 
 女性天狗职业服装原稿见 [`tengu/README.md`](tengu/README.md) 与该目录的 `sources.json`。这是独立的实体几何导出清单，不使用上面的方块/物品 `sources.mjs` 或 `AuthoredModels` Provider；运行时复用现有女性天狗骨骼动画。
+
+## 天界生物的 Polymer 模型
+
+原生几何、动画或贴图更新后，在仓库根目录执行以下命令。第一条重新导出 15 份 BIL 模型和 [来源清单](heaven-fauna-sources.json)，后两条只检查。三种锦鲤共用一份几何和动画，各自保留贴图。
+
+```sh
+python -B tools/model-authoring/import-forest-youkai.py --heaven
+python -B tools/model-authoring/import-forest-youkai.py --heaven --check
+python -B tools/model-authoring/test_forest_youkai.py
+```
+
+转换器从 Common 的 `geckolib` 和 `textures/entity/heaven` 读取原稿，写到 `polymer/src/main/resources/model/reverie_dreams/heaven`。省略 `--heaven` 会选择森林妖怪。

@@ -5,6 +5,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -118,7 +119,7 @@ final class ProbeActions {
         clickAt(stack, target, face, offHand, null, ticks, after);
     }
 
-    void clickAt(ItemStack stack, Block target, int face, boolean offHand, org.bukkit.util.Vector cursor, int ticks, Runnable after) {
+    void clickAt(ItemStack stack, Block target, int face, boolean offHand, Vector cursor, int ticks, Runnable after) {
         var command = new JsonObject();
         command.addProperty("action", "block");
         command.addProperty("offHand", offHand);

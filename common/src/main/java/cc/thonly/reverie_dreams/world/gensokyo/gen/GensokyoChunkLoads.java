@@ -1,9 +1,14 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.world.gensokyo.update.StructureUpdateTickets;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-import java.util.*;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
 
 /** Main-thread, reference-counted loading tickets shared by travel and bounded pre-generation. */
@@ -46,7 +51,7 @@ public final class GensokyoChunkLoads implements AutoCloseable {
         priority.end();
     }
 
-    public static void stopped(net.minecraft.server.MinecraftServer server) {
+    public static void stopped(MinecraftServer server) {
         REFERENCES.keySet().removeIf(level -> level.getServer() == server);
     }
 }

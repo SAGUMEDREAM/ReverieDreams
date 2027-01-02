@@ -13,7 +13,8 @@ import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 
 import java.util.List;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 class GensokyoJunglePaletteTest {
     @BeforeAll

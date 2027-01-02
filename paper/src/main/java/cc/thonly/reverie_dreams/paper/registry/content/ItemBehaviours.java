@@ -1,6 +1,12 @@
 package cc.thonly.reverie_dreams.paper.registry.content;
 
-import cc.thonly.reverie_dreams.paper.item.armor.*;
+import cc.thonly.reverie_dreams.paper.item.armor.CrownOfTheUnderworldItemBehaviour;
+import cc.thonly.reverie_dreams.paper.item.armor.DreamArmorItemBehaviour;
+import cc.thonly.reverie_dreams.paper.item.armor.EarphoneItemBehaviour;
+import cc.thonly.reverie_dreams.paper.item.armor.KoishiHatItemBehaviour;
+import cc.thonly.reverie_dreams.paper.item.armor.LowGravityBootItemBehaviour;
+import cc.thonly.reverie_dreams.paper.item.armor.SilverArmorItemBehaviour;
+import cc.thonly.reverie_dreams.paper.item.armor.WaterproofArmorItemBehaviour;
 import net.momirealms.craftengine.core.item.behavior.ItemBehaviorType;
 import net.momirealms.craftengine.core.item.behavior.ItemBehaviors;
 

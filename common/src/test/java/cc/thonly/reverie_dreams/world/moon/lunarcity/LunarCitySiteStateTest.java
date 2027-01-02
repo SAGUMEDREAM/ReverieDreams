@@ -1,6 +1,9 @@
 package cc.thonly.reverie_dreams.world.moon.lunarcity;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import cc.thonly.reverie_dreams.world.moon.compat.MoonSaveUpgrade;
 
@@ -13,6 +16,7 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 
 class LunarCitySiteStateTest {
     @TempDir Path world;
@@ -21,7 +25,7 @@ class LunarCitySiteStateTest {
     private final LunarCoast alternate = new LunarCoast(site.seed(), 8000, 8000, 0, new int[0], new int[0]);
 
     private LunarCoast reserve(LunarCoast... sites) throws IOException {
-        return LunarCitySiteState.reserve(world, site.seed(), java.util.Arrays.stream(sites));
+        return LunarCitySiteState.reserve(world, site.seed(), Arrays.stream(sites));
     }
 
     @Test

@@ -1,8 +1,11 @@
 package cc.thonly.reverie_dreams.mixin.entity;
 
 import cc.thonly.reverie_dreams.api.entity.ExperienceOrbEntityDataModifier;
+import cc.thonly.reverie_dreams.data.accessory.AccessoryEffects;
 import cc.thonly.reverie_dreams.entity.npc.NPCSimpleEntity;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -20,6 +23,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Optional;
@@ -36,6 +40,13 @@ public abstract class ExperienceOrbMixin extends Entity implements ExperienceOrb
 
     @Unique
     private NPCSimpleEntity npcTarget;
+
+    @ModifyArg(method = "playerTouch", index = 0,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;giveExperiencePoints(I)V"))
+    private int reverieDreams$hakutaku(int points, @Local(argsOnly = true) Player player) {
+        return player instanceof ServerPlayer serverPlayer
+                ? AccessoryEffects.experience(serverPlayer, points) : points;
+    }
 
     public ExperienceOrbMixin(EntityType<?> type, Level world) {
         super(type, world);

@@ -6,15 +6,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.GrindstoneBlock;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.Half;
-import net.minecraft.world.level.block.state.properties.SlabType;
 
 import java.util.List;
+import java.util.function.IntUnaryOperator;
 
 import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.Span;
 import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.rockHash;
@@ -191,7 +190,7 @@ public final class FormerHellGrounds {
     private static BlockState shaft() { return Blocks.POLISHED_BASALT.defaultBlockState(); }
 
     /** The way down and the broken pier. Runs after the road, whose rail opens at the landing. */
-    static void walks(List<Span> spans,int x,int z,int sea,java.util.function.IntUnaryOperator footing) {
+    static void walks(List<Span> spans,int x,int z,int sea,IntUnaryOperator footing) {
         int along=x-STAIR_X+1,side=Math.abs(z-STAIR_Z);
         if (x>=STAIR_X-9 && x<STAIR_X && z>=STAIR_Z-5 && z<=STAIR_Z+3 || along>=1 && along<=STEPS && side<=3) {
             boolean landing=along<1;

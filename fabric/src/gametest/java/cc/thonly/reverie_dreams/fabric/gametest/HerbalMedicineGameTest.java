@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.fabric.gametest;
 import cc.thonly.reverie_dreams.item.medicine.HerbalMedicineItem;
 import cc.thonly.reverie_dreams.registry.content.item.RDMedicineItems;
 import cc.thonly.reverie_dreams.registry.content.effect.RDMedicineEffects;
+import com.mojang.serialization.JsonOps;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.core.BlockPos;
@@ -12,6 +13,10 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+
+import java.util.List;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 public final class HerbalMedicineGameTest {
     @GameTest(maxTicks = 200)
@@ -44,7 +49,7 @@ public final class HerbalMedicineGameTest {
         var antidote = new ItemStack(RDMedicineItems.ANTIDOTE_POWDER.asItem(), 2);
         antidote.getItem().finishUsingItem(antidote, helper.getLevel(), player);
         helper.assertTrue(antidote.getCount() == 2, "creative dose preserved");
-        var ops = helper.getLevel().registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+        var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
         for (var effect : RDMedicineEffects.ALL) {
             var instance = new MobEffectInstance(effect.builtInHolder(), 100);
             var encoded = MobEffectInstance.CODEC.encodeStart(ops, instance).getOrThrow();
@@ -86,7 +91,7 @@ public final class HerbalMedicineGameTest {
         diving.getItem().finishUsingItem(diving, helper.getLevel(), mob);
         helper.assertTrue(mob.hasEffect(RDMedicineEffects.BREATH_RESERVE.builtInHolder()) && !mob.hasEffect(MobEffects.WATER_BREATHING), "diving uses limited breath reserve");
         for (var item : RDMedicineItems.ALL) helper.assertTrue(item.asItem().getDefaultMaxStackSize() == 16, "medicine stack limit");
-        for (var source : java.util.List.of(helper.getLevel().damageSources().onFire(), helper.getLevel().damageSources().lava())) {
+        for (var source : List.of(helper.getLevel().damageSources().onFire(), helper.getLevel().damageSources().lava())) {
             var exposed = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(2, 2, 1));
             var salve = new ItemStack(RDMedicineItems.COOLING_SALVE.asItem());
             salve.getItem().finishUsingItem(salve, helper.getLevel(), exposed);
@@ -107,8 +112,8 @@ public final class HerbalMedicineGameTest {
         helper.runAfterDelay(45, () -> {
             helper.assertTrue(dose.getCount() == 1 && mob.hasEffect(RDMedicineEffects.BREATH_RESERVE.builtInHolder()), "actual world use ticks complete and consume once");
             for (int x = 0; x < 3; x++) for (int y = 1; y < 5; y++) for (int z = 0; z < 3; z++)
-                helper.setBlock(x, y, z, net.minecraft.world.level.block.Blocks.WATER);
-            mob.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5)));
+                helper.setBlock(x, y, z, Blocks.WATER);
+            mob.setPos(helper.absoluteVec(new Vec3(1.5, 2, 1.5)));
         });
         helper.runAfterDelay(50, () -> mob.setAirSupply(200));
         helper.runAfterDelay(90, () -> {

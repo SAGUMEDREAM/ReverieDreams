@@ -1,10 +1,19 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import org.junit.jupiter.api.Test;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.Blocks;
 import java.util.Arrays;
 import java.util.ArrayList;
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GensokyoFarmlandsTest {
     @Test void fallowProvenancePreservesSeededAllocationButOrdinaryGrassDoesNotCount() {
@@ -44,7 +53,7 @@ class GensokyoFarmlandsTest {
         assertTrue(crops.containsAll(areas), "each patrol target must be a real crop position");
         for (var crop : crops) assertTrue(areas.stream().anyMatch(area ->
                 Math.abs(area.getX() - crop.getX()) <= 7 && Math.abs(area.getZ() - crop.getZ()) <= 7));
-        assertEquals(java.util.List.of(new BlockPos(-20, 65, 37)), built.get(1));
+        assertEquals(List.of(new BlockPos(-20, 65, 37)), built.get(1));
         assertThrows(UnsupportedOperationException.class, () -> areas.add(BlockPos.ZERO));
         assertThrows(UnsupportedOperationException.class, () -> built.clear());
     }
@@ -82,14 +91,14 @@ class GensokyoFarmlandsTest {
     }
 
     @Test void aLaneKeepsItsCentreAndItsBridgeLanding() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
         byte[] k = new byte[81];
         Arrays.fill(k, (byte) 5);
         k[39] = k[40] = k[41] = 3;
         var m = new GensokyoFarmMargins(9, k, new short[81]);
-        assertNotEquals(net.minecraft.world.level.block.Blocks.GRASS_BLOCK, m.ground(40, 4, 4));
+        assertNotEquals(Blocks.GRASS_BLOCK, m.ground(40, 4, 4));
         k[30] = 4;
-        assertNotEquals(net.minecraft.world.level.block.Blocks.GRASS_BLOCK, m.ground(39, 3, 4));
+        assertNotEquals(Blocks.GRASS_BLOCK, m.ground(39, 3, 4));
     }
 }

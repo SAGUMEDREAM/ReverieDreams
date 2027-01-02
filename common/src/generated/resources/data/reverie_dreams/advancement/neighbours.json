@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:hello",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:neighbours"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.neighbours"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:oak_hanging_sign"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.neighbours"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

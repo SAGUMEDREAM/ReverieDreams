@@ -5,7 +5,10 @@ import cc.thonly.reverie_dreams.item.weapon.LunarWeaponType;
 import org.junit.jupiter.api.Test;
 import java.util.EnumMap;
 import java.util.EnumSet;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RabbitUnitLoadoutTest {
     @Test void everySpawnSlotMatchesTheDeclaredMixWithSwordShieldAndAllFiveGuns(){

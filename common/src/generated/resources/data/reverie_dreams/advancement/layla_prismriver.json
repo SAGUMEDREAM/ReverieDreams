@@ -1,5 +1,5 @@
 {
-  "parent": "reverie_dreams:gensokyo_altar_crafting",
+  "parent": "reverie_dreams:journey",
   "criteria": {
     "get_musical_instruments": {
       "conditions": {

@@ -25,7 +25,17 @@ import org.joml.Vector3f;
 import java.util.HashMap;
 import java.util.Map;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.AERIAL;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.AXLE;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.BELT;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.CLUTCH;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.HOOK;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.PRESS;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.STORE;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.TOWER;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.installed;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.matches;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.powered;
 
 /** Local display parts have no server IDs, saved entities, collisions or per-frame network traffic. */
 public final class GenbuMachinery {

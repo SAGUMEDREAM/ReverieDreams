@@ -3,7 +3,8 @@ package cc.thonly.reverie_dreams.openai;
 import cc.thonly.reverie_dreams.entity.npc.work.NPCWorkFeedback;
 
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NPCWorkFeedbackTest {
     @Test void unavailableFacilitiesSuppliesAndSpaceAreBlockers() {

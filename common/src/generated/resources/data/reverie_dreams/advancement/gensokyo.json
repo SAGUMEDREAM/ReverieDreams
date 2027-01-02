@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:abandoned_shrine",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:gensokyo"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.gensokyo"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.gensokyo"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

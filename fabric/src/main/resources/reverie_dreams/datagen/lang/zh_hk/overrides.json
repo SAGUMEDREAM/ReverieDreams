@@ -1,0 +1,10 @@
+{
+  "command.touhou.about.version": "版本：%s",
+  "dialog.reverie_dreams.record_player.resume": "一般音訊會保留播放進度，直播串流則會接回實時內容（須在本機設定中允許網絡播放）。",
+  "item.reverie_dreams.decoration.radio_network": "請在「模組設定 → 網絡電台」中開啟（預設關閉，320k 串流每小時約耗用 144 MB 數據）。",
+  "reverie_dreams.radio.disabled": "網絡播放已關閉，不會耗用電台數據流量",
+  "reverie_dreams.radio.disabled_hint": "唱片機已啟動，請到模組設定 → 個人設定 → 網絡電台，開啟本機播放。",
+  "reverie_dreams.radio.enabled": "允許網絡播放：%s",
+  "reverie_dreams.radio.playing": "正在播放網絡音訊",
+  "reverie_dreams.radio.title": "網絡電台"
+}

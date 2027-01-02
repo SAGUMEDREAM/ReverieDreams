@@ -1,0 +1,44 @@
+{
+  "core": {
+    "count": 1,
+    "id": "minecraft:diamond_sword"
+  },
+  "output": {
+    "count": 1,
+    "id": "reverie_dreams:kogasa_umbrella"
+  },
+  "slots": [
+    {
+      "count": 4,
+      "id": "minecraft:purple_wool"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:ender_eye"
+    },
+    {
+      "count": 4,
+      "id": "minecraft:purple_wool"
+    },
+    {
+      "count": 2,
+      "id": "minecraft:bamboo"
+    },
+    {
+      "count": 2,
+      "id": "minecraft:red_carpet"
+    },
+    {
+      "count": 12,
+      "id": "reverie_dreams:point"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:gold_ingot"
+    },
+    {
+      "count": 12,
+      "id": "reverie_dreams:power"
+    }
+  ]
+}

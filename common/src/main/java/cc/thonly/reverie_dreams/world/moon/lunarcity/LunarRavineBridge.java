@@ -2,13 +2,15 @@ package cc.thonly.reverie_dreams.world.moon.lunarcity;
 
 import cc.thonly.reverie_dreams.world.moon.MoonCaves;
 
+import java.util.ArrayList;
+
 /**
  * Survey a real lunar carver crossing perpendicular to an avenue. Keep its banks clear of
  * buildings.
  */
 public record LunarRavineBridge(int u, int v, int first, int last) {
     static LunarRavineBridge survey(LunarCoast coast, int[] avenues) {
-        var rows = new java.util.ArrayList<Integer>();
+        var rows = new ArrayList<Integer>();
         for (int road : avenues) rows.add(road);
         // If a through street misses the local ravines, survey the outer orchards.
         for (int dz = 232; dz <= 280; dz += 8) {

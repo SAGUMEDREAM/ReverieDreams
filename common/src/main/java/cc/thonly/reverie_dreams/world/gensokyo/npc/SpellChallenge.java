@@ -111,10 +111,12 @@ final class SpellChallenge {
                     deadline = now + PREPARE_TICKS;
                 }
                 // The legacy training room also supports its original immediate lock start.
-                if (now < deadline && (duel.field() || DanmakuCombat.target(player) != opponent)) {
+                if (now < deadline && (duel.field() || DanmakuCombat.target(player) != opponent)
+                        && !duel.prepare(now - readyAt, PREPARE_TICKS)) {
                     int left = deadline - now;
                     bar.setProgress(left / (float) PREPARE_TICKS);
-                    bar.setName(Component.empty().append(opponent.getName()).append("  ·  准备  " + Math.ceilDiv(left, 20)));
+                    bar.setName(Component.empty().append(opponent.getName()).append("  ·  准备  " + Math.ceilDiv(left, 20))
+                            .append("  ·  全员潜行跳过"));
                     return null;
                 }
                 started = true;

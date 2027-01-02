@@ -12,7 +12,11 @@ import net.neoforged.neoforge.registries.callback.RegistryCallback;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import org.jspecify.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
 
 @SuppressWarnings({"LombokGetterMayBeUsed", "unchecked", "unused", "LombokSetterMayBeUsed"})
 public class NeoRegistryProvider<T> extends RegistryProvider<T> {

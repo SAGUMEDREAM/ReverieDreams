@@ -10,8 +10,13 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.*;
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.ARROW;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.BALL;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.KUNAI;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.NEEDLE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.RICE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.pause;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.speed;
 import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th17.Th17Spells.variants;
 
 /** Keiki, st06bs.ecl BossCard1–7. The first three cards sculpt squares, circles and straight lines. */

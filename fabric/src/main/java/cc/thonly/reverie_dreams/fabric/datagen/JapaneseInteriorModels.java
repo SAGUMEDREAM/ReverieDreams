@@ -3,16 +3,13 @@ package cc.thonly.reverie_dreams.fabric.datagen;
 import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel;
 import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Element;
 import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Face;
-import cc.thonly.reverie_dreams.fabric.datagen.model.GeometryModel.Rotation;
 
 
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.block.decor.ChabudaiBlock;
 import cc.thonly.reverie_dreams.block.decor.TatamiBlock;
 import cc.thonly.reverie_dreams.block.decor.TeaSetBlock;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.blockstates.ConditionBuilder;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;

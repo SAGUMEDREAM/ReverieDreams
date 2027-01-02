@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.paper.danmaku;
 
+import net.minecraft.world.entity.TamableAnimal;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
 import org.bukkit.craftbukkit.entity.CraftLivingEntity;
@@ -12,7 +13,12 @@ import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.*;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.GROUND_SKIMMER;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.INTERCEPT_SHOT;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.LOB_SHOT;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.PLUNGE_SHOT;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.PROXIMITY_SEED;
+import static cc.thonly.reverie_dreams.paper.danmaku.PlayerTrajectoryType.SHORT_GUIDANCE;
 
 /** Server-side automatic aim and target filters shared with the two seeking templates. */
 final class TrajectoryAim {
@@ -82,7 +88,7 @@ final class TrajectoryAim {
         var viewer = ((CraftPlayer) player).getHandle();
         var entity = ((CraftLivingEntity) target).getHandle();
         return !entity.isInvisibleTo(viewer) && entity.isPickable() && entity.isAttackable()
-                && !(entity instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isTame())
+                && !(entity instanceof TamableAnimal pet && pet.isTame())
                 && viewer.canAttack(entity) && !service.allied(player, target) && !DanmakuTargets.friendly(player, target);
     }
 

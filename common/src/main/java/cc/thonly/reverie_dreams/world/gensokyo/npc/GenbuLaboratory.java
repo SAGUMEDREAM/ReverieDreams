@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
-import cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -12,7 +11,13 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeverBlock;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.CLOAK;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.RANGE;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.RESEARCH;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.SCAN;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.installed;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.matches;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.GenbuPlant.powered;
 
 /** A non-damaging ballistic demonstration. No projectiles, griefing or hits outside the lane. */
 final class GenbuLaboratory {

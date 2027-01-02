@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:old_capital",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:chireiden"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.chireiden"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.chireiden"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -11,7 +11,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-import java.util.Objects;
 
 import cc.thonly.reverie_dreams.block.redstone.RedstoneSettings;
 

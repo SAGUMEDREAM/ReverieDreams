@@ -2,9 +2,11 @@ package cc.thonly.reverie_dreams.registry.content;
 
 import cc.thonly.reverie_dreams.component.tooltip.InitTooltips;
 import cc.thonly.reverie_dreams.registry.content.item.Adornment;
+import cc.thonly.reverie_dreams.registry.content.item.Keepsake;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDMedicineItems;
 import cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems;
+import cc.thonly.reverie_dreams.registry.content.item.RDTenguItems;
 import cc.thonly.reverie_dreams.registry.content.item.WingAccessory;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.content.block.RDBambooBlocks;
@@ -64,6 +66,9 @@ public class ItemPropDescriptionConsts {
     public static final String TENGU_CHARM_DESCRIPTION = "item.reverie_dreams.tengu_charm.description";
     public static final String GRAZE_BELL_DESCRIPTION = "item.reverie_dreams.graze_bell.description";
     public static final String HAKUREI_RIBBON_DESCRIPTION = "item.reverie_dreams.hakurei_ribbon.description";
+    public static final String HAGOROMO_DESCRIPTION = "item.reverie_dreams.tengu_hagoromo.description";
+    public static final String HAGOROMO_HINT = "item.reverie_dreams.tengu_hagoromo.hint";
+    public static final String WING_BLANK_DESCRIPTION = "item.reverie_dreams.wing_blank.description";
     public static final String DREAM_STEP_DESCRIPTION = "item.reverie_dreams.dream_step.description";
     public static final String DIRECTED_DREAM_STEP_DESCRIPTION = "item.reverie_dreams.directed_dream_step.description";
     public static final String NIGHTMARE_CRYSTAL_DESCRIPTION = "item.reverie_dreams.nightmare_crystal.description";
@@ -150,8 +155,10 @@ public class ItemPropDescriptionConsts {
     public static final String HORAI_DAMA_NO_EDA_DESCRIPTION_0 = "item.reverie_dreams.horai-dama_no_eda.description.0";
     public static final String HORAI_DAMA_NO_EDA_DESCRIPTION_1 = "item.reverie_dreams.horai-dama_no_eda.description.1";
 
+    public static final String KOGASA_UMBRELLA_DESCRIPTION = "item.reverie_dreams.kogasa_umbrella.description";
     public static final String YUKA_FLOWER_UMBRELLA_DESCRIPTION_0 = "item.reverie_dreams.yuka_flower_umbrella.description";
     public static final String YUKA_FLOWER_UMBRELLA_DESCRIPTION_1 = "item.reverie_dreams.yuka_flower_umbrella.description.1";
+    public static final String YUKA_FLOWER_UMBRELLA_DESCRIPTION_2 = "item.reverie_dreams.yuka_flower_umbrella.description.2";
 
     public static final String MAPLE_LEAF_FAN_DESCRIPTION_0 = "item.reverie_dreams.maple_leaf_fan.description.0";
 
@@ -331,16 +338,25 @@ public class ItemPropDescriptionConsts {
         addItemForDetail(RDItems.TENGU_CHARM.asItem(), TENGU_CHARM_DESCRIPTION);
         addItemForDetail(RDItems.GRAZE_BELL.asItem(), GRAZE_BELL_DESCRIPTION);
         addItemForDetail(RDItems.HAKUREI_RIBBON.asItem(), HAKUREI_RIBBON_DESCRIPTION);
+        addItemForDetail(RDTenguItems.MANTLE.asItem(), List.of(HAGOROMO_DESCRIPTION, HAGOROMO_HINT));
+        addItemForDetail(WingAccessory.BLANK.asItem(), WING_BLANK_DESCRIPTION);
         for (var wing : WingAccessory.ALL) {
-            addItemForDetail(wing.item().asItem(), WingAccessory.DESCRIPTION);
+            addItemForDetail(wing.item().asItem(), List.of(wing.descriptionKey(), WingAccessory.DESCRIPTION));
+        }
+        for (var piece : Keepsake.ALL) {
+            addItemForDetail(piece.item.asItem(), List.of(piece.key("description"), piece.key("hint")));
         }
         for (var piece : Adornment.ALL) {
-            addItemForDetail(piece.item.asItem(), List.of(piece.slot.descriptionKey(), piece.hintKey()));
+            addItemForDetail(piece.item.asItem(), List.of(piece.descriptionKey(), piece.hintKey()));
         }
         addItemForDetail(RDItems.DREAM_STEP.asItem(), DREAM_STEP_DESCRIPTION);
         addItemForDetail(RDItems.DIRECTED_DREAM_STEP.asItem(), DIRECTED_DREAM_STEP_DESCRIPTION);
         addItemForDetail(RDItems.NIGHTMARE_CRYSTAL.asItem(), NIGHTMARE_CRYSTAL_DESCRIPTION);
         addItemForDetail(RDBlocks.FOOTSTEP_MOSS.asItem(), FOOTSTEP_MOSS_DESCRIPTION);
+        for (var device : RDBlocks.REDSTONE_DEVICES) {
+            String key = device.asBlock().getDescriptionId();
+            addItemForDetail(device.asItem(), List.of(key + ".description", key + ".hint"));
+        }
         addItemForDetail(RDItems.DREAM_PILLOW.asItem(), List.of(
                 DREAM_PILLOW_DESCRIPTION_0,
                 DREAM_PILLOW_DESCRIPTION_1
@@ -436,9 +452,12 @@ public class ItemPropDescriptionConsts {
                 HORAI_DAMA_NO_EDA_DESCRIPTION_0,
                 HORAI_DAMA_NO_EDA_DESCRIPTION_1
         ));
+        addItemForDetail(RDItems.KOGASA_UMBRELLA.asItem(), KOGASA_UMBRELLA_DESCRIPTION);
+        addItemForDetail(RDItems.KOGASA_UMBRELLA_OPEN.asItem(), KOGASA_UMBRELLA_DESCRIPTION);
         addItemForDetail(RDItems.YUKA_FLOWER_UMBRELLA.asItem(), List.of(
                 YUKA_FLOWER_UMBRELLA_DESCRIPTION_0,
-                YUKA_FLOWER_UMBRELLA_DESCRIPTION_1
+                YUKA_FLOWER_UMBRELLA_DESCRIPTION_1,
+                YUKA_FLOWER_UMBRELLA_DESCRIPTION_2
         ));
         addItemForDetail(RDItems.MAPLE_LEAF_FAN.asItem(), MAPLE_LEAF_FAN_DESCRIPTION_0);
         addItemForDetail(RDItems.IBUKIHO.asItem(), List.of(

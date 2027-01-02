@@ -38,6 +38,11 @@ public final class NetherworldBiomeSource extends BiomeSource {
         palette.putAll(biomes);
     }
 
+    /** Instance generators share registry holders but never their mutable seed. */
+    public NetherworldBiomeSource copy() {
+        return new NetherworldBiomeSource(palette);
+    }
+
     void bindSeed(long seed) {
         this.seed = seed;
     }

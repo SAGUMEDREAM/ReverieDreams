@@ -5,8 +5,8 @@
     "B": "minecraft:brick"
   },
   "pattern": [
-    "BB",
-    "BB"
+    "BB ",
+    " BB"
   ],
   "result": {
     "count": 4,

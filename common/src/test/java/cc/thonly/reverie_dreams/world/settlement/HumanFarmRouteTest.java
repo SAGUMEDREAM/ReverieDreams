@@ -4,7 +4,11 @@ import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
 import java.util.HashMap;
 import java.util.Map;
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.function.IntBinaryOperator;
+import java.util.stream.IntStream;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HumanFarmRouteTest {
     private static long key(int x,int z){return BlockPos.asLong(x,0,z);}
@@ -26,7 +30,7 @@ class HumanFarmRouteTest {
                 new BlockPos(0,65,0),new BlockPos(8,69,0));finish(search);assertTrue(search.route().isEmpty());
     }
     @Test void interruptedLegResumesOnTheNearSideOfTheGate() {
-        var road = java.util.stream.IntStream.rangeClosed(0, 40)
+        var road = IntStream.rangeClosed(0, 40)
                 .mapToObj(x -> new BlockPos(x, 65, 0)).toList();
         assertEquals(0, HumanFarmRoute.resumeIndex(road, 0, 24, new BlockPos(-6, 65, 0)));
         assertEquals(9, HumanFarmRoute.resumeIndex(road, 0, 24, road.get(6)));
@@ -39,7 +43,7 @@ class HumanFarmRouteTest {
         assertTrue(search.done());assertTrue(search.route().isEmpty());
     }
     @Test void gradedRoadIsDeterministicAndConnectsFinalFieldApproach(){
-        java.util.function.IntBinaryOperator road=(x,z)->z==0&&x>=0&&x<=60?64+x/8:Short.MIN_VALUE;
+        IntBinaryOperator road=(x,z)->z==0&&x>=0&&x<=60?64+x/8:Short.MIN_VALUE;
         var from=new BlockPos(0,65,0);var destination=new BlockPos(60,72,20);
         var a=new HumanFarmRoute.Search(road,from,destination);var b=new HumanFarmRoute.Search(road,from,destination);finish(a);finish(b);
         assertEquals(a.route(),b.route());assertEquals(destination,a.route().getLast());

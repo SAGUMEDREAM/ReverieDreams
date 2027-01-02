@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public final class HumanFutonCommuteGameTest {
@@ -50,10 +52,10 @@ public final class HumanFutonCommuteGameTest {
                     : door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), Block.UPDATE_ALL);
             level.setBlock(origin.offset(4, 2, 8), room == 0 ? Blocks.AIR.defaultBlockState()
                     : door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
-            var bed = RDJapaneseLivingBlocks.FUTON.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.NORTH);
+            var bed = RDJapaneseLivingBlocks.FUTON.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
             BlockPos head = origin.offset(3, 1, 2);
-            level.setBlock(head, bed.setValue(net.minecraft.world.level.block.BedBlock.PART, BedPart.HEAD), Block.UPDATE_ALL);
-            level.setBlock(head.south(), bed.setValue(net.minecraft.world.level.block.BedBlock.PART, BedPart.FOOT), Block.UPDATE_ALL);
+            level.setBlock(head, bed.setValue(BedBlock.PART, BedPart.HEAD), Block.UPDATE_ALL);
+            level.setBlock(head.south(), bed.setValue(BedBlock.PART, BedPart.FOOT), Block.UPDATE_ALL);
             if (room == 1) level.setBlock(origin.offset(4, 1, 11), Blocks.CRAFTING_TABLE.defaultBlockState(), Block.UPDATE_ALL);
             var human = RDEntityTypes.HUMAN.get().create(level, EntitySpawnReason.STRUCTURE);
             double surface = level.getBlockState(head).getCollisionShape(level, head).max(Direction.Axis.Y);
@@ -132,7 +134,7 @@ public final class HumanFutonCommuteGameTest {
                                 "resident " + i + " physically returns to its own bed at night: " + human.residenceActivity());
                     }
                 }).thenExecute(() -> {
-                    java.util.Arrays.fill(departed, false);
+                    Arrays.fill(departed, false);
                     level.getServer().clockManager().setTotalTicks(clock, 30000);
                 })
                 .thenWaitUntil(() -> {

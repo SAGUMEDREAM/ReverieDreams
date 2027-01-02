@@ -2,8 +2,19 @@ package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.DuelPatterns.*;
-import static java.lang.Math.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.DuelPatterns.Book;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.DuelPatterns.bend;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.DuelPatterns.drop;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.DuelPatterns.hold;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.DuelPatterns.push;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.DuelPatterns.shot;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.DuelPatterns.speed;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.DuelPatterns.straight;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.DuelPatterns.turn;
+import static java.lang.Math.PI;
+import static java.lang.Math.abs;
+import static java.lang.Math.cos;
+import static java.lang.Math.sin;
 
 final class SpringCards {
     private SpringCards() {}

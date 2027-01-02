@@ -2,14 +2,20 @@ package cc.thonly.reverie_dreams.paper.specialweapons;
 
 import com.google.gson.JsonParser;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.util.Vector;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WeaponMaintenanceTest {
     @Test void includesAllLunarTypesWithoutClaimingAnotherNamespace() {
@@ -56,7 +62,7 @@ class WeaponMaintenanceTest {
             String recipe = type == LunarWeaponType.RIFLE ? "reverie_dreams:magazine" : type.magazineId();
             var modifiers = config.getMapList("recipes." + recipe + ".result.post_processors");
             assertEquals(1, modifiers.size(), recipe);
-            var data = (java.util.Map<?, ?>) modifiers.getFirst().get("data");
+            var data = (Map<?, ?>) modifiers.getFirst().get("data");
             var lore = (List<?>) data.get("lore");
             assertTrue(lore.contains("<!i><lang:item.tooltip.magazine.rounds:0:" + type.capacity() + ">"), recipe);
             assertEquals(1200, items.getInt(prefix + "minecraft:max_damage"));
@@ -213,16 +219,16 @@ class WeaponMaintenanceTest {
     }
 
     @Test void parasolOnlyProtectsAgainstMovingShotsWithinItsFrontArc() {
-        var front = new org.bukkit.util.Vector(0, 0, 1);
-        var back = new org.bukkit.util.Vector(0, 0, -1);
-        var side = new org.bukkit.util.Vector(1, 0, .1);
+        var front = new Vector(0, 0, 1);
+        var back = new Vector(0, 0, -1);
+        var side = new Vector(1, 0, .1);
         assertTrue(GuardWeapons.approaching(front, front, back));
         assertFalse(GuardWeapons.approaching(front, back, front));
         assertFalse(GuardWeapons.approaching(front, side, back));
         assertFalse(GuardWeapons.approaching(front, front, front));
-        assertFalse(GuardWeapons.approaching(front, front, new org.bukkit.util.Vector()));
-        assertFalse(GuardWeapons.approaching(front, front, new org.bukkit.util.Vector(1, 0, 0)));
-        assertFalse(GuardWeapons.approaching(front, new org.bukkit.util.Vector(0, 0, .001), back));
+        assertFalse(GuardWeapons.approaching(front, front, new Vector()));
+        assertFalse(GuardWeapons.approaching(front, front, new Vector(1, 0, 0)));
+        assertFalse(GuardWeapons.approaching(front, new Vector(0, 0, .001), back));
     }
 
     @Test void customRepairInputsMatchCurrentModTags() throws IOException {

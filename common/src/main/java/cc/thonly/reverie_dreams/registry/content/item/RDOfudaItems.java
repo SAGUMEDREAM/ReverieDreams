@@ -7,9 +7,11 @@ import cc.thonly.reverie_dreams.registry.MCBuiltInRegistries;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import cc.thonly.reverie_dreams.registry.delegate.BlockDelegate;
 import cc.thonly.reverie_dreams.registry.delegate.ItemDelegate;
+import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import java.util.List;
@@ -31,7 +33,7 @@ public final class RDOfudaItems {
     }
 
     private static BlockDelegate placed(String id, PlacedOfudaBlock.Kind kind) {
-        dev.architectury.registry.registries.RegistrySupplier<net.minecraft.world.level.block.Block> supplier = MCBuiltInRegistries.BLOCK.register(id, () -> new PlacedOfudaBlock(kind,
+        RegistrySupplier<Block> supplier = MCBuiltInRegistries.BLOCK.register(id, () -> new PlacedOfudaBlock(kind,
                 BlockBehaviour.Properties.of().setId(RDBlocks.keyOf(id)).noCollision().noOcclusion()
                         .instabreak().sound(SoundType.GRASS)));
         var block = BlockDelegate.of(supplier);

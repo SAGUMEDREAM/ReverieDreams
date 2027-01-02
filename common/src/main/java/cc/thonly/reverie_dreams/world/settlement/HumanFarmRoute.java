@@ -3,7 +3,16 @@ package cc.thonly.reverie_dreams.world.settlement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.PriorityQueue;
+import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.function.IntBinaryOperator;
 
 /** Incremental planning over authored road metadata. Never loads or changes a world chunk. */

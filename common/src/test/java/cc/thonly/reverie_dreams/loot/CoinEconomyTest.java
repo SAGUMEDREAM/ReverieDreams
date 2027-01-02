@@ -3,7 +3,9 @@ package cc.thonly.reverie_dreams.loot;
 import cc.thonly.reverie_dreams.util.item.CoinValues;
 import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CoinEconomyTest {
     @Test void exchangeValuesStayCompatibleWithExistingWallets() {

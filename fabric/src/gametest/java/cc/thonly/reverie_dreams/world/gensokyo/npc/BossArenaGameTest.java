@@ -1,9 +1,11 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
 import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
 import cc.thonly.reverie_dreams.data.danmaku.DanmakuCombat;
+import cc.thonly.reverie_dreams.data.danmaku.SpellScore;
 import cc.thonly.reverie_dreams.networking.payload.DanmakuCombatPacket;
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
 import cc.thonly.reverie_dreams.registry.content.item.RDItems;
@@ -12,6 +14,7 @@ import com.mojang.authlib.GameProfile;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.fabric.impl.networking.RegistrationPayload;
 import net.fabricmc.fabric.impl.networking.server.ServerNetworkingImpl;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
@@ -20,18 +23,32 @@ import net.minecraft.network.protocol.game.ClientboundSetBorderSizePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.Vec3;
 
 public final class BossArenaGameTest {
     @GameTest(maxTicks = 180)
@@ -49,12 +66,12 @@ public final class BossArenaGameTest {
         test.runAfterDelay(20, () -> {
             var target = player.level().getEntitiesOfClass(ArenaOpponent.class, player.getBoundingBox().inflate(16),
                     e -> pool.ownsTarget(player, e)).getFirst();
-            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
             player.setYRot(player.getYRot() + 12);
             DanmakuCombat.handle(player, new DanmakuCombatPacket(DanmakuCombatPacket.Action.TOGGLE_LOCK, 0, 0));
             test.assertTrue(DanmakuCombat.target(player) == target, "off-axis boss acquired");
             var score = DanmakuCombat.score(player);
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
             test.runAfterDelay(25, () -> {
                 test.assertTrue(!DanmakuCombat.armed(player) && DanmakuCombat.maintainsLock(player, target),
                         "sword retains selection without shooter permissions");
@@ -73,7 +90,7 @@ public final class BossArenaGameTest {
         var level = player.level();
         // Keep the entire lane above the GameTest structure's barrier shell.
         var base = test.absolutePos(new BlockPos(1, 24, 1));
-        var start = net.minecraft.world.phys.Vec3.atBottomCenterOf(base);
+        var start = Vec3.atBottomCenterOf(base);
         player.setPos(start.add(8, 0, 0));
         player.invulnerableTime = 0;
         var boss = new ArenaOpponent(RDEntityTypes.NPC_PROTOTYPE_TARGET.get(), level);
@@ -139,7 +156,7 @@ public final class BossArenaGameTest {
         player.setNoGravity(true);
         // All emitter positions must be in an entity-ticking chunk, even at the edge of the test grid.
         var chunk = player.chunkPosition();
-        var origin = new net.minecraft.world.phys.Vec3(chunk.getMinBlockX() + 8, player.getY() + 3,
+        var origin = new Vec3(chunk.getMinBlockX() + 8, player.getY() + 3,
                 chunk.getMinBlockZ() + 5);
         player.snapTo(origin.add(0, 0, 6));
         var entries = List.copyOf(BossRoster.entries().values());
@@ -149,12 +166,12 @@ public final class BossArenaGameTest {
             test.runAfterDelay(delay++, () -> {
                 test.assertTrue(player.level().isPositionEntityTicking(BlockPos.containing(origin)),
                         "inactive probe chunk for " + entry.id());
-                var boss = cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes
-                        .NPC_PROTOTYPE_TARGET.get().create(player.level(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+                var boss = RDEntityTypes
+                        .NPC_PROTOTYPE_TARGET.get().create(player.level(), EntitySpawnReason.MOB_SUMMONED);
                 boss.prepare(player, entry);
                 var source = player.damageSources().playerAttack(player);
                 test.assertTrue(boss.getHurtSound(source) == null, "no armor stand hit " + entry.id());
-                var seen = new java.util.HashSet<net.minecraft.resources.Identifier>();
+                var seen = new HashSet<Identifier>();
                 for (var tier : List.of(BossPlan.Difficulty.NORMAL, BossPlan.Difficulty.HARD)) {
                     var current = tier == BossPlan.Difficulty.NORMAL ? plan : BossPlan.build(entry, tier);
                     for (int i = 0; i < current.bars().size(); i++) {
@@ -167,7 +184,7 @@ public final class BossArenaGameTest {
                         var stats = new ChallengeStats(20, 0, 0, 1);
                         stats.startPhase(0, bar.ticks(), bar.hp(), bar.spell());
                         var attacks = new BossAttacks(current, boss, player, flight, i, entry.newBrain(),
-                                new cc.thonly.reverie_dreams.data.danmaku.SpellScore(), stats);
+                                new SpellScore(), stats);
                         try {
                             for (int age = 0; age < 96; age++) attacks.tick(age);
                             test.assertTrue(attacks.emitted() > 0 && attacks.live() <= 96,
@@ -190,9 +207,10 @@ public final class BossArenaGameTest {
         test.assertTrue(source != null && source.getChunkSource().getGenerator() instanceof GensokyoChunkGenerator,
                 "GameTest must load Gensokyo as a dimension or overworld");
         var data = ((GensokyoChunkGenerator) source.getChunkSource().getGenerator()).mapData();
-        var positions = new java.util.HashSet<BlockPos>();
+        var positions = new HashSet<BlockPos>();
         for (var id : BossRoster.entries().keySet()) {
-            var pos = BossSite.of(id).resolve(data);
+            var site = BossSite.of(id);
+            var pos = site.resolve(test.getLevel().getServer().getLevel(ArenaProtection.field(0, site.terrain())));
             test.assertTrue(positions.add(pos), "duplicate source position " + id);
             test.assertTrue(pos.getY() - 25 >= data.minY()
                     && pos.getY() + 42 < data.minY() + data.worldHeight(), "source height " + id);
@@ -208,8 +226,8 @@ public final class BossArenaGameTest {
         var pool = new ArenaPool();
         var site = BossSite.of("reimu");
         var scene = new ArenaPool.Scene(site.map(), null, site);
-        var worlds = new java.util.HashSet<net.minecraft.server.level.ServerLevel>();
-        var borders = new java.util.HashSet<net.minecraft.world.level.border.WorldBorder>();
+        var worlds = new HashSet<ServerLevel>();
+        var borders = new HashSet<WorldBorder>();
         borders.add(source.getWorldBorder());
         borders.add(test.getLevel().getWorldBorder());
         for (int i = 0; i < ArenaPool.SIZE; i++) {
@@ -226,55 +244,71 @@ public final class BossArenaGameTest {
     }
 
     @GameTest(maxTicks = 4200)
-    public void youmuCloudFloorCoversTheBorderAndRestoresOnRelease(GameTestHelper test) {
+    public void netherworldCourtsAreFlatAndPrivate(GameTestHelper test) throws IOException {
+        var server = test.getLevel().getServer();
+        var source = server.getLevel(RDBuiltinLevels.NETHERWORLD);
+        test.assertTrue(source != null, "real Netherworld must exist");
         var pool = new ArenaPool();
-        // Keep the first slots free for simultaneous combat fixtures in other pools.
-        for (int i = 1; i < ArenaPool.SIZE; i++) pool.acquire(UUID.randomUUID(), null);
-        var site = BossSite.of("youmu");
-        var lease = pool.acquire(UUID.randomUUID(), new ArenaPool.Scene(site.map(), null, site));
-        var field = test.getLevel().getServer().getLevel(lease.dimension());
+        for (int i = 0; i < ArenaPool.SIZE - 3; i++) pool.acquire(UUID.randomUUID(), null);
+        var leases = new ArrayList<ArenaPool.Lease>();
+        var worlds = new HashSet<ServerLevel>();
         try {
-            var build = pool.prepare(field, lease);
-            // The test server runs thousands of ticks before asynchronous terrain can finish.
-            loadFieldChunks(field, BossRoster.require("youmu"));
-            verifyCloudFloor(test, pool, lease, build);
-        } catch (IOException error) {
-            pool.release(field, lease);
-            throw new IllegalStateException(error);
-        }
-    }
-
-    private static void verifyCloudFloor(GameTestHelper test, ArenaPool pool, ArenaPool.Lease lease, ArenaConstruction build) {
-        var field = test.getLevel().getServer().getLevel(lease.dimension());
-        var center = lease.center();
-        int half = BossSite.HALF;
-        var original = new java.util.HashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>();
-        try {
-            for (var pos : BlockPos.betweenClosed(center.offset(-half, -1, -half), center.offset(half - 1, -1, half - 1)))
-                original.put(pos.immutable(), field.getBlockState(pos));
-            test.assertTrue(original.get(center.below()).isAir(), "regression fixture must include a gap");
-            for (int tick = 0; !build.step(field, 16384, 4_000_000L); tick++)
-                test.assertTrue(tick < 3600 && build.progress() <= 100, "cloud floor preparation");
-            pool.ready(lease);
-            test.assertTrue(lease.spawn().getY() == center.getY() && lease.target().getY() == center.getY(),
-                    "both fighters must start on the cloud plane");
-            for (var entry : original.entrySet()) {
-                var pos = entry.getKey();
-                var state = field.getBlockState(pos);
-                if (entry.getValue().getCollisionShape(field, pos).isEmpty())
-                    test.assertTrue(state.is(Blocks.BARRIER), "missing cloud support at " + pos);
-                else test.assertTrue(state == entry.getValue(), "changed scenery at " + pos);
-            }
-            for (var pos : BlockPos.betweenClosed(lease.target(), lease.spawn())) {
-                var feet = net.minecraft.world.phys.Vec3.atBottomCenterOf(pos);
-                var box = net.minecraft.world.entity.EntityType.PLAYER.getDimensions().makeBoundingBox(feet);
-                test.assertTrue(field.noCollision(box) && !field.noCollision(box.move(0, -0.01, 0)),
-                        "player must stand at " + pos);
+            for (String id : List.of("youmu", "yuyuko", "yakumo_yukai")) {
+                var site = BossSite.of(id);
+                var lease = pool.acquire(UUID.randomUUID(), new ArenaPool.Scene(site.map(), null, site));
+                leases.add(lease);
+                var field = server.getLevel(lease.dimension());
+                test.assertTrue(field != null && worlds.add(field) && field != source && ArenaProtection.isField(field)
+                        && field.getWorldBorder() != source.getWorldBorder() && field.getChunkSource().getGenerator()
+                        != source.getChunkSource().getGenerator(), "independent garden " + id);
+                var build = pool.prepare(field, lease);
+                loadFieldChunks(field, BossRoster.require(id));
+                for (int tick = 0; !build.step(field, 16384, 4_000_000L); tick++)
+                    test.assertTrue(tick < 3600 && build.progress() <= 100, "court preparation " + id);
+                pool.ready(lease);
+                var center = lease.center();
+                int half = site.radius();
+                test.assertTrue(center.equals(site.resolve(source)) && field.getWorldBorder().getSize() == site.width()
+                        && lease.bounds().getXsize() == site.width() && lease.bounds().getZsize() == site.width()
+                        && lease.spawn().equals(center.relative(site.facing().getOpposite(), 6))
+                        && lease.target().equals(center.relative(site.facing(), 6)), "court geometry " + id);
+                test.assertTrue(field.getBlockState(center.below()).equals(source.getBlockState(center.below())),
+                        "native ground " + id);
+                for (var pos : BlockPos.betweenClosed(center.offset(-half, 0, -half), center.offset(half - 1, 0, half - 1))) {
+                    var feet = Vec3.atBottomCenterOf(pos);
+                    var box = EntityType.PLAYER.getDimensions().makeBoundingBox(feet);
+                    test.assertTrue(lease.bounds().contains(feet) && field.getWorldBorder().isWithinBounds(feet)
+                            && field.noCollision(box) && !field.noCollision(box.move(0, -.01, 0))
+                            && !field.getBlockState(pos.below()).is(Blocks.BARRIER), id + " walkable at " + pos);
+                }
+                test.assertTrue(!lease.bounds().contains(center.below().getCenter()), "fall recovery " + id);
             }
         } finally {
-            pool.release(field, lease);
+            for (var lease : leases) pool.release(server.getLevel(lease.dimension()), lease);
         }
-        original.forEach((pos, state) -> test.assertTrue(field.getBlockState(pos) == state, "not restored at " + pos));
+        var client = ChallengeCombatGameTest.connectClient(test, new GameProfile(UUID.randomUUID(), "GardenEntry"), 0);
+        var arena = ResidentPrototype.get(server).arena();
+        var role = BossRoster.require("youmu");
+        test.assertTrue(arena.challenge(client.player(), role), "start Youmu through NPC challenge");
+        loadFieldChunks(server.getLevel(ArenaProtection.field(0, role.site().terrain())), role);
+        awaitGardenEntry(test, client, arena, role);
+    }
+
+    private static void awaitGardenEntry(GameTestHelper test, ChallengeCombatGameTest.Client client,
+                                         ResidentArena arena, BossRoster.Entry role) {
+        var player = client.player();
+        if (!ArenaProtection.isField(player.level())) {
+            test.assertTrue(arena.busy(player), "garden reservation");
+            test.runAfterDelay(1, () -> awaitGardenEntry(test, client, arena, role));
+            return;
+        }
+        checkBorder(test, client, role);
+        var center = role.site().resolve(player.level());
+        test.assertTrue(player.blockPosition().equals(center.relative(role.site().facing().getOpposite(), 6)),
+                "Youmu player spawn");
+        player.hasChangedDimension();
+        player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+        test.assertTrue(arena.leave(player) && player.level() == test.getLevel(), "return from garden");
         test.succeed();
     }
 
@@ -325,7 +359,7 @@ public final class BossArenaGameTest {
                 "players can answer invitations and read reports without bypassing NPCs");
         test.assertTrue(pool.challenge(player, entry) && pool.leave(player), "public solo reservation and cancel");
         server.getPlayerList().op(player.nameAndId(),
-                Optional.of(net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER), Optional.empty());
+                Optional.of(LevelBasedPermissionSet.GAMEMASTER), Optional.empty());
         try {
             test.assertTrue(BossMenu.canManage(player), "fixture has the GM permission");
             test.assertTrue(pool.warmup(player, entry), "warmup accepted");
@@ -353,7 +387,7 @@ public final class BossArenaGameTest {
             var player = ChallengeCombatGameTest.connect(test, "FieldPreview", 0);
             var role = BossRoster.require("reimu");
             server.getPlayerList().op(player.nameAndId(),
-                    Optional.of(net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER), Optional.empty());
+                    Optional.of(LevelBasedPermissionSet.GAMEMASTER), Optional.empty());
             var home = player.blockPosition();
             test.assertTrue(arena.warmup(player, role), "warmup accepted");
             loadFieldChunks(server.getLevel(ArenaProtection.field(0)), role);
@@ -467,7 +501,7 @@ public final class BossArenaGameTest {
             var score = DanmakuCombat.score(player);
             test.assertTrue(!target.isInvulnerable() && DanmakuCombat.target(player) == null && score != null,
                     "duel starts without a lock");
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
             float before = target.getHealth();
             test.assertTrue(target.hurtServer(player.level(), player.damageSources().playerAttack(player), 6)
                     && target.getHealth() < before, "non-danmaku hit");
@@ -475,7 +509,7 @@ public final class BossArenaGameTest {
             player.setItemInHand(InteractionHand.MAIN_HAND, RDItems.TRUMPET_GUN.createStack());
             lock(test, pool, player);
             test.assertTrue(score == DanmakuCombat.score(player) && score.bombs() == 1, "lock cannot reset the attempt");
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.BOW));
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
             test.runAfterDelay(5, () -> {
                 test.assertTrue(pool.ownsTarget(player, target) && DanmakuCombat.target(player) == null
                         && score == DanmakuCombat.score(player) && !score.captured(true), "swap keeps score");
@@ -540,8 +574,8 @@ public final class BossArenaGameTest {
         y.setPos(start);
         test.runAfterDelay(6, () -> {
             test.assertTrue(!x.isInvulnerable() && !y.isInvulnerable(), "two open bars");
-            var summon = cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes
-                    .NPC_PROTOTYPE_TARGET.get().create(a.level(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+            var summon = RDEntityTypes
+                    .NPC_PROTOTYPE_TARGET.get().create(a.level(), EntitySpawnReason.MOB_SUMMONED);
             summon.setPos(x.position().add(1, 0, 1));
             summon.summon(x, BossRoster.entries().get("alice"), 0);
             test.assertTrue(a.level().addFreshEntity(summon), "decoy spawned");
@@ -561,8 +595,8 @@ public final class BossArenaGameTest {
             test.assertTrue(!x.hurtServer(a.level(), b.damageSources().playerAttack(b), 1000), "reject foreign attacker");
             test.assertTrue(x.hurtServer(a.level(), a.damageSources().playerAttack(a), 1000)
                     && !x.broken() && x.barHealth() == 1, "one burst cannot skip the opener");
-            a.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                    net.minecraft.world.effect.MobEffects.RESISTANCE, 1650, 4));
+            a.addEffect(new MobEffectInstance(
+                    MobEffects.RESISTANCE, 1650, 4));
         });
         test.runAfterDelay(38, () -> test.assertTrue(
                 x.hurtServer(a.level(), a.damageSources().playerAttack(a), 1000) && x.broken(), "A first break"));
@@ -623,7 +657,7 @@ public final class BossArenaGameTest {
             test.assertTrue(arena.challenge(player, role), "NPC starts beast path");
         } else {
             server.getPlayerList().op(player.nameAndId(),
-                    Optional.of(net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER), Optional.empty());
+                    Optional.of(LevelBasedPermissionSet.GAMEMASTER), Optional.empty());
             test.assertTrue(arena.stage(player, role, tier, false), "start beast path on Hard");
         }
         loadFieldChunks(server.getLevel(ArenaProtection.field(0)), role);
@@ -638,8 +672,8 @@ public final class BossArenaGameTest {
         }
         player.hasChangedDimension();
         player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
-        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                net.minecraft.world.effect.MobEffects.RESISTANCE, 1800, 4));
+        player.addEffect(new MobEffectInstance(
+                MobEffects.RESISTANCE, 1800, 4));
         var field = player.level();
         var targets = field.getEntitiesOfClass(ArenaOpponent.class, player.getBoundingBox().inflate(32),
                 e -> arena.ownsTarget(player, e));
@@ -824,13 +858,13 @@ public final class BossArenaGameTest {
     private static ChallengeCombatGameTest.Client fieldClient(GameTestHelper test, int index) {
         var client = ChallengeCombatGameTest.connectClient(test, new GameProfile(UUID.randomUUID(), "Border" + index), index * 2);
         var member = client.player();
-        member.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(250);
+        member.getAttribute(Attributes.MAX_HEALTH).setBaseValue(250);
         member.setHealth(250);
         return client;
     }
 
     private static void awaitField(GameTestHelper test, ResidentArena arena, List<ChallengeCombatGameTest.Client> clients,
-                                   BossRoster.Entry role, java.util.function.Consumer<ArenaOpponent> ready) {
+                                   BossRoster.Entry role, Consumer<ArenaOpponent> ready) {
         var leader = clients.getFirst().player();
         if (!ArenaProtection.isField(leader.level())) {
             test.assertTrue(arena.busy(leader), "field reservation retained");
@@ -851,10 +885,10 @@ public final class BossArenaGameTest {
 
     private static void checkBorder(GameTestHelper test, ChallengeCombatGameTest.Client client, BossRoster.Entry role) {
         var level = client.player().level();
-        var center = role.site().resolve(((GensokyoChunkGenerator) level.getChunkSource().getGenerator()).mapData());
+        var center = role.site().resolve(level);
         var border = level.getWorldBorder();
         test.assertTrue(border.getCenterX() == center.getX() && border.getCenterZ() == center.getZ()
-                && border.getSize() == BossSite.WIDTH && border.isWithinBounds(client.player().position()),
+                && border.getSize() == role.site().width() && border.isWithinBounds(client.player().position()),
                 "correct server border for " + role.id());
         ClientboundInitializeBorderPacket last = null;
         for (var packet : client.channel().outboundMessages()) {
@@ -863,7 +897,7 @@ public final class BossArenaGameTest {
                     "another field must not send border changes to " + role.id());
         }
         test.assertTrue(last != null && last.getNewCenterX() == center.getX() && last.getNewCenterZ() == center.getZ()
-                && last.getNewSize() == BossSite.WIDTH, "correct client border for " + role.id());
+                && last.getNewSize() == role.site().width(), "correct client border for " + role.id());
     }
 
     @GameTest(padding = 20, maxTicks = 4200)
@@ -872,13 +906,13 @@ public final class BossArenaGameTest {
         test.runAfterDelay(100, () -> {
             var server = test.getLevel().getServer();
             var arena = ResidentPrototype.get(server).arena();
-            var group = new java.util.ArrayList<ServerPlayer>();
+            var group = new ArrayList<ServerPlayer>();
             for (int i = 0; i < BossParty.LIMIT; i++) {
                 var member = ChallengeCombatGameTest.connect(test, "Party" + i, i * 2);
                 group.add(member);
                 ServerNetworkingImpl.getAddon(member.connection).handle(new RegistrationPayload(
                         RegistrationPayload.REGISTER, List.of(DanmakuCombatPacket.SYNC.id())));
-                member.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(250);
+                member.getAttribute(Attributes.MAX_HEALTH).setBaseValue(250);
                 member.setHealth(250);
             }
             var role = BossRoster.entries().get("reimu");
@@ -890,14 +924,29 @@ public final class BossArenaGameTest {
             test.assertTrue(!arena.challenge(group.getLast(), role), "no double reservation");
             test.assertTrue(arena.leave(group.getLast()) && arena.occupied() == before, "cancel entire pending load");
             test.assertTrue(arena.startParty(group, role, tier), "requeue");
-            loadFieldChunks(server.getLevel(ArenaProtection.field(0)), role);
+            loadReservedField(test, role);
             awaitParty(test, arena, group, BossTuning.field(role, tier));
         });
     }
 
+    // Concurrent trials can occupy slot zero. prepare() sets the border in the leased dimension.
+    static void loadReservedField(GameTestHelper test, BossRoster.Entry role) {
+        boolean found = false;
+        for (int slot = 0; slot < ArenaPool.SIZE; slot++) {
+            var field = test.getLevel().getServer().getLevel(ArenaProtection.field(slot, role.site().terrain()));
+            var border = field.getWorldBorder();
+            if (border.getSize() != role.site().width()) continue;
+            var center = role.site().resolve(field);
+            if (border.getCenterX() != center.getX() || border.getCenterZ() != center.getZ()) continue;
+            loadFieldChunks(field, role);
+            found = true;
+        }
+        test.assertTrue(found, "field reservation for " + role.id());
+    }
+
     // GameTest runs uncapped. Wait for the ticketed chunks before the entry deadline.
-    private static void loadFieldChunks(net.minecraft.server.level.ServerLevel field, BossRoster.Entry role) {
-        var center = role.site().resolve(((GensokyoChunkGenerator) field.getChunkSource().getGenerator()).mapData());
+    private static void loadFieldChunks(ServerLevel field, BossRoster.Entry role) {
+        var center = role.site().resolve(field);
         for (int dx = -BossSite.CHUNK_RADIUS; dx <= BossSite.CHUNK_RADIUS; dx++)
             for (int dz = -BossSite.CHUNK_RADIUS; dz <= BossSite.CHUNK_RADIUS; dz++)
                 field.getChunkAt(center.offset(dx * 16, 0, dz * 16));
@@ -913,8 +962,8 @@ public final class BossArenaGameTest {
         var field = leader.level();
         var boss = field.getEntitiesOfClass(ArenaOpponent.class, leader.getBoundingBox().inflate(32),
                 e -> arena.ownsTarget(leader, e)).getFirst();
-        var positions = new java.util.HashSet<BlockPos>();
-        var scores = new java.util.HashSet<cc.thonly.reverie_dreams.data.danmaku.SpellScore>();
+        var positions = new HashSet<BlockPos>();
+        var scores = new HashSet<SpellScore>();
         for (var member : group) {
             member.hasChangedDimension();
             member.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
@@ -968,7 +1017,7 @@ public final class BossArenaGameTest {
                 RegistrationPayload.REGISTER, List.of(DanmakuCombatPacket.SYNC.id())));
         var target = player.level().getEntitiesOfClass(ArenaOpponent.class, player.getBoundingBox().inflate(16),
                 e -> pool.ownsTarget(player, e)).getFirst();
-        player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
         DanmakuCombat.handle(player, new DanmakuCombatPacket(DanmakuCombatPacket.Action.TOGGLE_LOCK, 0, 0));
         test.assertTrue(DanmakuCombat.target(player) == target, "private lock " + player.getScoreboardName());
         return target;

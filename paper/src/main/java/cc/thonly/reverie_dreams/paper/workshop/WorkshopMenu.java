@@ -14,8 +14,10 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /** One player and one page per read-only catalogue. The backing slots are ghost buttons. */
 final class WorkshopMenu implements InventoryHolder {
@@ -125,8 +127,8 @@ final class WorkshopMenu implements InventoryHolder {
     }
 
     private static List<ItemStack> choices(WorkshopRecipes.Recipe recipe) {
-        return recipe.inputs().stream().map(key -> WorkshopModule.build(key, 1)).filter(java.util.Objects::nonNull)
-                .sorted(java.util.Comparator.comparingInt(item -> item.getType().ordinal())).toList();
+        return recipe.inputs().stream().map(key -> WorkshopModule.build(key, 1)).filter(Objects::nonNull)
+                .sorted(Comparator.comparingInt(item -> item.getType().ordinal())).toList();
     }
 
     private void drying(int base, WorkshopRecipes.Recipe recipe) {

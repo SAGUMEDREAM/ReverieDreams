@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:busy",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:crowded"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.crowded"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "reverie_dreams:silver_coin"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.crowded"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -2,7 +2,8 @@ package cc.thonly.reverie_dreams.entity.ai.goal.work;
 
 import cc.thonly.reverie_dreams.block.kitchen.ChairBlock;
 import cc.thonly.reverie_dreams.entity.SeatEntity;
-import cc.thonly.reverie_dreams.entity.ai.work.*;
+import cc.thonly.reverie_dreams.entity.ai.work.CustomerQueue;
+import cc.thonly.reverie_dreams.entity.ai.work.ScheduledWorkGoal;
 import cc.thonly.reverie_dreams.registry.content.NPCWorkModes;
 import cc.thonly.reverie_dreams.registry.content.block.RDBlocks;
 import net.minecraft.core.BlockPos;

@@ -6,7 +6,15 @@ import cc.thonly.reverie_dreams.server.nota.model.Note;
 import cc.thonly.reverie_dreams.server.nota.model.Song;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.*;
+import java.io.BufferedInputStream;
+import java.io.DataInputStream;
+import java.io.EOFException;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -266,7 +274,7 @@ public class NBSDecoder {
         if (length < 0 || length > 1_048_576) throw new IOException("Invalid NBS string length: " + length);
         byte[] bytes = new byte[length];
         dataInputStream.readFully(bytes);
-        return new String(bytes, java.nio.charset.StandardCharsets.UTF_8).replace('\r', ' ');
+        return new String(bytes, StandardCharsets.UTF_8).replace('\r', ' ');
     }
 
 }

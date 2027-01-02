@@ -3,10 +3,11 @@ package cc.thonly.reverie_dreams.block.restaurant;
 import cc.thonly.reverie_dreams.block.entity.RestaurantBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.*;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.shapes.*;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class MystiaBellBlock extends RestaurantBlock {
     public static final MapCodec<MystiaBellBlock> CODEC = simpleCodec(MystiaBellBlock::new);

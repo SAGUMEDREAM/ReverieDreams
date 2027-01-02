@@ -2,7 +2,10 @@ package cc.thonly.reverie_dreams.fabric.window;
 
 import lombok.AllArgsConstructor;
 
-import javax.swing.*;
+import javax.swing.JDialog;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
 @AllArgsConstructor
 public class SwingNoticeWindow {

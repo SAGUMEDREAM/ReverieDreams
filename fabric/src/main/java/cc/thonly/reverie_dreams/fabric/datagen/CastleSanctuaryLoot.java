@@ -11,8 +11,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 import static cc.thonly.reverie_dreams.fabric.datagen.ChestLootTableProvider.supplies;
-import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.*;
-import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.*;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.bonus;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.book;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.cache;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.CACHE;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.SUPPLY;
+import static cc.thonly.reverie_dreams.fabric.datagen.GensokyoWonderLoot.Tier.TREASURY;
 
 /** Authored themed rewards; table IDs stay compatible with existing structure containers. */
 final class CastleSanctuaryLoot {

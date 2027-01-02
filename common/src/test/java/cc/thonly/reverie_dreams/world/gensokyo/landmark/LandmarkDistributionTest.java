@@ -1,7 +1,8 @@
 package cc.thonly.reverie_dreams.world.gensokyo.landmark;
 
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LandmarkDistributionTest {
     @Test void densitiesStayBoundedAndTheSunflowerCoreIsDenserThanTheMeadow() {

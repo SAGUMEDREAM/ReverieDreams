@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.neoforge.mixin;
 
-import dev.architectury.platform.Platform;
 import net.neoforged.fml.loading.FMLLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;

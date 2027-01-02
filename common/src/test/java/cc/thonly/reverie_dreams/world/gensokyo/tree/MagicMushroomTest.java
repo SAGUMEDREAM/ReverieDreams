@@ -1,6 +1,10 @@
 package cc.thonly.reverie_dreams.world.gensokyo.tree;
 
-import cc.thonly.reverie_dreams.world.gensokyo.understory.*;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryBootstrap;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.GensokyoUnderstoryConfiguration;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.MagicForestFungiFeature;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.MagicHugeMushroomFeature;
+import cc.thonly.reverie_dreams.world.gensokyo.understory.MagicMushroomBootstrap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -9,14 +13,19 @@ import cc.thonly.reverie_dreams.block.MagicMushroomCapBlock;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HugeMushroomBlock;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import java.util.Optional;
 import java.util.List;
 import net.minecraft.world.level.levelgen.feature.AbstractHugeMushroomFeature;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MagicMushroomTest {
     private static final BlockPos ORIGIN = new BlockPos(0, 64, 0);
@@ -135,10 +144,10 @@ class MagicMushroomTest {
     }
 
     private static boolean placeGroundFungi(GensokyoTreeFeatureTest.MemoryWorld world,
-            net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?> configured, int seed) {
+            ConfiguredFeature<?, ?> configured, int seed) {
         return ((MagicForestFungiFeature) configured.feature()).place(new FeaturePlaceContext<>(Optional.empty(),
                 world.level, null, RandomSource.create(seed), ORIGIN,
-                (net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration) configured.config()));
+                (SimpleBlockConfiguration) configured.config()));
     }
 
 

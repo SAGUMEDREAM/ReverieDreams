@@ -11,8 +11,11 @@ import net.minecraft.network.chat.TextColor;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
-import java.util.*;
-import java.util.concurrent.CompletableFuture;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 public class ImageToTextScanner {
     private static final Map<Class<?>, ImageToTextScanner> INSTANCES = new Object2ObjectOpenHashMap<>();
@@ -34,10 +37,7 @@ public class ImageToTextScanner {
     }
 
     public static void bootstrap() {
-        CompletableFuture.runAsync(() -> {
-            ImageToTextScanner instance = ImageToTextScanner.createInstance(ReverieDreams.class);
-            DEFAULT_FACTORY.onLoad(instance);
-        });
+        DEFAULT_FACTORY.onLoad(createInstance(ReverieDreams.class));
     }
 
     public static String ofNamespace(String namespace, String filename) {

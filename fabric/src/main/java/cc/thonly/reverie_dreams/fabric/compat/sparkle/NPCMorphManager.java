@@ -1,6 +1,5 @@
 package cc.thonly.reverie_dreams.fabric.compat.sparkle;
 
-import cc.thonly.reverie_dreams.entity.npc.AbstractNPCEntity;
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.fabric.compat.sparkle.NPCAnimatable;
 

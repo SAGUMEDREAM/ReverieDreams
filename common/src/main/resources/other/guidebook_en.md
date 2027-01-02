@@ -11,26 +11,17 @@
 1. [Welcome & Overview](#1-welcome--overview)
 2. [Basics](#2-basics)
     - 2.1 [Getting Started](#21-getting-started)
-    - 2.2 [Gensokyo Altar Setup](#22-gensokyo-altar-setup)
-    - 2.3 [Danmaku Guide](#23-danmaku-guide)
-    - 2.4 [Fumo Plushies](#24-fumo-plushies)
+    - 2.2 [Altar and Accessories](#22-altar-and-accessories)
+    - 2.3 [Danmaku and Challenges](#23-danmaku-and-challenges)
+    - 2.4 [Daily Life and Decoration](#24-daily-life-and-decoration)
     - 2.5 [Role Partners](#25-role-partners)
     - 2.6 [Mystia's Izakaya (Touhou Cooking)](#26-mystias-izakaya-touhou-cooking)
-    - 2.7 [Gensokyo, Dreams and the Moon](#27-gensokyo-dreams-and-the-moon)
+    - 2.7 [Gensokyo and Other Realms](#27-gensokyo-and-other-realms)
     - 2.8 [Workshop and Herb Drying](#28-workshop-and-herb-drying)
-3. [Story — Exploration Records](#3-story--exploration-records)
-    - 3.1 [Outer Shrine](#31-outer-shrine)
-    - 3.2 [Mini Bar](#32-mini-bar)
-    - 3.3 [Abandoned Altar](#33-abandoned-altar)
-    - 3.4 [Abandoned Torii](#34-abandoned-torii)
-    - 3.5 [Cherry Blossom Mound](#35-cherry-blossom-mound)
-    - 3.6 [Bamboo Forest BBQ Stall](#36-bamboo-forest-bbq-stall)
-    - 3.7 [Bamboo Forest Hut](#37-bamboo-forest-hut)
-    - 3.8 [Nether Hot Spring](#38-nether-hot-spring)
-4. [Other](#4-other)
-    - 4.1 [Compatibility](#41-compatibility)
-    - 4.2 [Troubleshooting](#42-troubleshooting)
-5. [Sources and Permissions](#5-sources-and-permissions)
+3. [Other](#3-other)
+    - 3.1 [Compatibility](#31-compatibility)
+    - 3.2 [Troubleshooting](#32-troubleshooting)
+4. [Sources and Permissions](#4-sources-and-permissions)
 
 ---
 
@@ -53,7 +44,7 @@ Right-click the guide to open it. If you left it at home, type `/touhou guideboo
 
 #### Save a few slots
 
-Set aside 18 Power, 18 Point and 4 Danmaku Cores. With 4 Red Dye and a blueprint, you have everything you need for the red Small Orb in the third chapter of the in-game guide.
+Set aside 18 Power, 18 Point and 4 Danmaku Cores. With 4 Red Dye and a blueprint, you have everything you need for the red Small Orb in section 2.3.
 
 #### Take a copper ingot for the road
 
@@ -65,7 +56,7 @@ Hover over a ribbon to read the chapter name. Click to jump there. The gold-edge
 
 Left your book at home? Type `/touhou guidebook` to read it. To make a spare, surround a book with 8 Power on a crafting table.
 
-### 2.2 Gensokyo Altar Setup
+### 2.2 Altar and Accessories
 
 #### Mark the center
 
@@ -95,7 +86,35 @@ Close the menu and sneak-right-click the altar empty-handed. Reopen it and take 
 
 Read the outer slots left to right, row by row. Skip the center and count empty spaces. Surplus core items go back into your inventory or land at your feet if it's full.
 
-### 2.3 Danmaku Guide
+#### The Oni Iron Bar and Lost Tools
+
+##### Forge an Oni Iron Bar
+
+Oni have a one-in-ten chance to drop an Iron Rod. Fill the Gensokyo Altar left to right. Top row, 4 Oni Horns, 32 Power, 12 Silver Ingots. Middle, 4 gold blocks, the rod, 8 iron blocks. Bottom, 16 blaze powder, 8 magma cream, 1 netherite ingot. Close the menu. Sneak and right-click empty-handed.
+
+##### Look for tools and ore
+
+Secret chests in the Scarlet Devil Mansion have a three-in-ten chance to hold an Ancient Iron Axe, Shovel or Hoe. Mine Dream Crystal Ore for one to three fragments. Silk Touch preserves the ore. Smelt or blast it for one fragment.
+
+##### Enchant a peach
+
+Surround a Peach with eight gold nuggets for Powerful I.
+
+#### Wings and Accessories
+
+##### Make a Wing Blank
+
+Fill the crafting table’s middle column with string, leather and string from top to bottom. In each outer column, place two feathers above an iron nugget. You cannot wear the blank yet.
+
+##### At the Gensokyo Altar
+
+Center the blank between two stacks of 4 black dye. Place a Speed Feather between two Fairy Dust above it, and 8 Power between two feathers below. Close the menu, sneak and right-click the altar empty-handed. Reopen it and take the wings from the center.
+
+##### Find the right slot
+
+Equip Crow Tengu’s Gale Wings in the Wings slot for faster movement and longer dashes. You still can’t fly. Put the Old Capital Star Horn in Horns and the Patroller’s White Wolf Tail in Tails.
+
+### 2.3 Danmaku and Challenges
 
 #### Draw a red Small Orb
 
@@ -135,11 +154,25 @@ Swapping patterns returns the old template. Use milk to remove it. Put a weapon 
 
 Right-click a Spell Card to release its pattern. Spend a Bomb to turn nearby enemy bullets into Point.
 
+#### Lock On, Graze and Guard
+
+##### Pick a target
+
+Hold danmaku, aim at an enemy and Alt + left-click to lock on. Repeat on another enemy to switch, or on the same target to release. Check the on-screen prompts for shared keys that need Alt.
+
+##### Slip between shots
+
+Sneak for fine movement. Each near miss restores 2 spirit. Hold a direction and press R to dash for 20 spirit. Aim for a gap, as you can still get hit. Press B to use a Bomb from your inventory or V to switch camera views.
+
+##### Return fire
+
+Face the shots and hold right-click with a Flower Parasol. The first 0.25 seconds reflect danmaku. Each block builds one charge. At six, sneak-right-click to fire three volleys. Hold the parasol in sunlight to repair it.
+
 #### Reloading & Aiming
 
 ##### Fill a magazine
 
-Craft a matching empty magazine with 1 Power Block and 5 Gunpowder in any arrangement. Keep the full magazine in your inventory. Hold your lunar gun, sneak and tap right-click to reload.
+Craft an empty magazine with 1 Power Block. Add 3 Gunpowder for the Lunar Type-2 Pistol or 5 for the other four guns, in any arrangement. Keep the loaded magazine in your inventory. With the matching gun in hand, sneak and tap right-click to reload.
 
 ##### Aim down the sights
 
@@ -153,21 +186,87 @@ The Trumpet Gun fires up to three shots for 1 Power each. Even a single Power wi
 
 Face the attack and raise the Tengu Shield early. Blocking starts about 0.35 seconds after you hold right-click.
 
-### 2.4 Fumo Plushies
+#### Challenges and Spectating
+
+##### Challenge Reimu
+
+Stand beside Reimu and right-click her. Choose Challenge, then Solo challenge. In the arena, hold a danmaku weapon. Hold Alt and left-click to lock on. Right-click to fire. Empty every health bar before time runs out.
+
+##### Bring friends
+
+Gather within 12 blocks of the leader before they select Party challenge. Click Join party in chat. Once 2 to 4 players are ready, the leader clicks Start. Stay close and start within 60 seconds.
+
+##### Watch a duel
+
+Enter `/touhou challenge versus default reimu marisa` to watch Reimu duel Marisa. Spectators earn no challenge rewards. Use `/touhou challenge leave` to leave early.
+
+### 2.4 Daily Life and Decoration
 
 #### Room on the shelf
 
 Trade with a Fumo seller for a doll. Turn slightly before placing it to pick one of sixteen directions. Right-click to hear its sound.
 
-#### A new merchant
+#### Invite a merchant
 
-Use a Fumo Sales License on a villager to make them a Fumo seller. This spends the license and replaces their trades. Pick someone you haven't traded with yet.
+Find an awake adult villager between trades. Unleash them and let them dismount. Right-click with a Fumo Sales License for a Fumo Merchant or a vanilla Barrel for a Tavern Owner.
+
+Sneak-right-click with a shovel to bring the villager back. New recruits keep their old offers, experience and inventory when they return.
+
+#### Make a wish
+
+Right-click a Prayer Box with copper, silver or gold coins in your main hand. Each prayer that raises Faith costs 1 to 3 coins, once per game day. At 200 Faith you keep both your coins and today's prayer.
+
+#### Take a Photo Home
+
+##### Pack two Empty Photos
+
+Craft two Empty Photos with rows of glass panes, paper and iron nuggets, in that order from top to bottom. Keep both in your inventory. For a selfie, switch to front-facing third person.
+
+##### Center your subject
+
+With the Tengu Camera, sneak and right-click to widen the view or sneak and left-click a block to zoom in. Stop sneaking and right-click to shoot once per second. Keep holding the camera until the square photo arrives. In Survival each print costs one Empty Photo and one durability.
+
+##### Clear enemy bullets
+
+Right-click Himekaidou Hatate's Phone. The flash clears enemy bullets and briefly blinds and highlights non-allies. You’re blinded briefly too, with 3 seconds of Night Vision. Each flash costs one durability and no photos. Wait 6 seconds between flashes.
+
+#### Print Your Own Bunbunmaru News
+
+##### Make two sheets
+
+Place a Paper Vat beside water. Put one bamboo or sugar cane in either upper row. After five seconds, move both Wet Washi from the bottom row to the upper rows of a Paper Drying Rack. Sunlight speeds drying. Rain pauses it.
+
+##### Go to press
+
+Place your signed book, one paper and one ink sac in the upper rows of a Tengu Printing Press. Collect the issue below after three seconds. Keep the original.
+
+##### Subscribe
+
+Place your Tengu Mailbox within 128 blocks of a news shop's mailbox in the Tengu Settlement. Right-click with paper to subscribe or cancel. Leave Copper Coins in the upper rows and space below. Pay two on delivery when today's issue and a courier are available.
+
+#### From Stepping Stones to Zabuton
+
+##### Floors and roofs
+
+Lay three wheat across a row and one below the middle for two Tatami. For a Tatami Corner, put one above the left end instead. Two diagonally touching stone blocks make Stepping Stones. For Kawara Tiles, lay two rows of two bricks, shifting the lower row one space right.
+
+##### Doors and curtains
+
+For a Fusuma Door, fill the left column with Iroha Maple Planks. Put paper, paper, plank down the next column. For Noren, surround a top-center string with eight matching red, blue, green, brown, black or white wool.
+
+##### Move the string
+
+Center it for colored Zabuton. Use bottom-center with white wool for plain Zabuton. Four matching logs or stripped logs in a square yield three wood blocks.
 
 ### 2.5 Role Partners
 
+#### Make a Scarlet Devil Mansion card
+
+Place a Blank Character Card in the center of the Gensokyo Altar. From left to right, put 14 Point, 15 Point and 12 Soul Sand across the top. Put 16 Point left of the card and 18 Power on its right. Fill the bottom with 12 Netherrack, 19 Power and 20 Power. Close the menu, sneak-right-click empty-handed and collect the group card.
+
 #### Bring cake
 
-Use a character card on a block and click a name to summon someone. A group card lets you choose. Offer cake to an unclaimed companion. Each try costs one cake and has a four-in-ten chance of success.
+Use the group card on a block and choose a name. Offer cake to an unclaimed companion. Each try costs one cake and has a four-in-ten chance of success.
 
 #### Meet at the field
 
@@ -177,9 +276,23 @@ Walk to the field together. Switch to Working there, then pick Farming Crops. Ch
 
 #### Travelling together
 
-Use a blank Soul Card on your companion to carry them with you. Right-click a block to let them out.
+Use a blank Soul Card on your companion. The original owner can use the card on a block to release them with the same health. If the space is too tight, you keep the card. Try an open spot.
 
-If they fall, recover their Character Archive Card. Place it in the altar's center with 2 diamonds in each outer slot. Activate the altar. The original owner can use the restored card on a block to bring them back.
+If they fall, put their Character Archive Card in the center of the altar with 2 diamonds in each outer slot. Activate the altar. The original owner can use the restored card on a block to bring them back at full health.
+
+#### Bonds and Gifts
+
+##### Meet eight friends
+
+Reimu, Marisa, Cirno, Sakuya, Youmu, Alice, Sanae and Yukari each have a separate bond. Hold Green Tea in your main hand, right-click Reimu at the shrine and choose Talk. Select Give the held item for 4 points and Catch up for 2 more, each once daily.
+
+##### Ask a favor
+
+Select Hear a memory at 20 points. At 60, choose Ask a favor once daily. Reimu grants 60 seconds of Absorption.
+
+##### Reimu's Peace Charm
+
+At 120 points, fill the Gensokyo Altar row by row. Place paper between Fairy Dust, an Omamori between red dye and a gold nugget, then 8 Power between string. Close the menu, sneak and right-click the altar empty-handed. From 180 points on, new charms bear an inscription.
 
 #### Fields, Flocks & Hives
 
@@ -243,6 +356,10 @@ Try a pot, fryer, grill or steamer for other dishes. Click a dish to start cooki
 
 Save a favorite combination in a Quick Recipe Book to use again when you've gathered the ingredients.
 
+#### Two of one ingredient?
+
+Put one in each of two slots. To draw supplies from a Connecting Shop Counter, set the cookware on top and leave one slot free per missing ingredient. Hover over the dish to check what the counter will supply.
+
 #### A Second Harvest
 
 ##### Start small
@@ -261,7 +378,7 @@ Set a farming work point near the field. Leave matching seeds and room for the h
 
 ##### Split the sugar
 
-Right-click the Brewing Barrel. Put one sugar in each of two slots. Close it and sneak-right-click the barrel empty-handed. Stay nearby for three seconds and listen for the chime.
+Right-click the Brewing Barrel. Starting at the top left, place one sugar in each of the first two slots. Close it and sneak-right-click the barrel empty-handed. Stay nearby for three seconds and listen for the chime.
 
 ##### Bring nine bottles
 
@@ -269,9 +386,27 @@ Right-click with glass bottles to fill one at a time. Ramune fills nine bottles,
 
 ##### A second round
 
-Each occupied slot contributes one item per batch. For several rounds of Ramune, use two stacks of sugar and start the barrel again after bottling.
+Each slot holds one item. After bottling, refill the first two slots with one sugar each and sneak-right-click with an empty hand.
+
+#### Cooking from the Counter
+
+##### Try a rice ball
+
+Sneak and right-click a Connecting Shop Counter with an empty hand. Choose Open Stock and add kelp. Place a Cutting Board on top. Open it, hover over Rice ball to check ingredients, then click to cook. Counters sharing an edge on the same level can turn corners.
+
+##### Leave room for seasoning
+
+If an ingredient appears twice, use separate slots or stock one stack in the counter. Add seasoning by hand. Leave one slot free per missing entry. A saved Quick Recipe Book works here too.
+
+##### Collect your meal
+
+Reopen the board. Pick up empty bottles and buckets nearby. For automatic collection, place cookware directly on a hopper and add ingredients by hand.
 
 #### Night Sparrow Café
+
+##### Start with a book and a bell
+
+Pick up a book to unlock the Menu Book recipe. Place three paper above a row of book, leather, book. Pick up a bell to unlock the Night Sparrow Bell. Put the bell in the center and fill the top and bottom rows with planks.
 
 ##### Tonight's menu
 
@@ -299,6 +434,10 @@ Match the dish and drink to the requested traits. Check the finished food before
 
 If the guest names either item or you've already served one, finish the order yourself.
 
+##### A familiar face
+
+Serve the same guest three times for the regular guest advancement. Check your advancements again when you reach 10 and 50 completed orders.
+
 #### A Cook and a Server
 
 ##### Walk the route
@@ -313,7 +452,7 @@ Take one companion to the stove, switch to Working and choose Cook. Do the same 
 
 Leave a fresh order with two taste preferences to the pair. The cook plates the food and the server delivers the meal and drink. Empty plate? Check the ingredients. A dish waiting too long? Check the aisle.
 
-### 2.7 Gensokyo, Dreams and the Moon
+### 2.7 Gensokyo and Other Realms
 
 #### Through the torii
 
@@ -327,6 +466,10 @@ Sneak-right-click a bed in the Overworld or Gensokyo with a Dream Pillow. Sleep 
 
 Find the silver ring in Misty Lake on a full moon night. Stay underwater inside it for three seconds to reach the lunar sea. Missed the moon? Cross a bridge in the Dream World or ask about a rocket at Eientei.
 
+#### Above the clouds
+
+Ride the ropeway from Village Gate to Moriya Shrine. For Heaven, look for an updraft on the summit of Youkai Mountain. For a banquet at Hakugyokurou, pack some food and follow the Gensokyo Compass to the Netherworld Barrier (Aerial).
+
 #### From Hakurei to the Markets
 
 ##### The way back
@@ -336,6 +479,8 @@ Use the statue at Hakurei Shrine empty-handed to open the gate for free. If it's
 Once you've crossed in person, use a Boundary Ofuda on a block. One opens a two-way gap for three minutes. It leads to Hakurei Shrine from outside and back from Gensokyo.
 
 A Gap Ball takes you to dimensions you have visited. Right-click the air to choose a destination, then a block to open the gap.
+
+Leave two blocks of headroom for the gap. A Gap Ball cancels the trip if it cannot find dry, solid footing near the destination.
 
 ##### Follow the compass
 
@@ -347,11 +492,63 @@ At Genbu Ravine's west market, use 4 cucumbers on the guild lectern for the day'
 
 Look for Bunbunmaru News at the Tengu Settlement shop. Two Copper Coins buy a copy when it's in stock. Right-click to read.
 
+#### Errands on Youkai Mountain
+
+##### Tengu Settlement
+
+Accept a guard’s request. Ask a reporter and a shopkeeper for news, then report back.
+
+##### Genbu Ravine
+
+Give a kappa a cucumber daily for one standing point. Power the mill, switch on the basement firing range and wait beside its lever. After the trial, at three points, use an amethyst shard on the research lectern. Order a Kappa Water Cannon at the west market.
+
+##### Rainbow Dragon Cave
+
+Right-click the entrance lodestone empty-handed. Head downhill and west. Tap all three samples, then go north. Right-click the hollow sample on the east wall empty-handed, then with a pickaxe. Open the copper valve beyond the east gate empty-handed. Right-click the lodestone empty-handed to choose a jewel, then sneak and right-click to claim it.
+
+#### Riding the Moriya Ropeway
+
+##### From Village Gate to Moriya Shrine
+
+Right-click the copper seal to call a gondola. Click again when it stops to board. Sneak to stand up during the ride and right-click the cabin to sit down again. At Moriya Shrine, take the north exit onto the shrine path.
+
+##### Build a short line
+
+Over an open valley in Gensokyo, place two Chiseled Copper blocks 32 blocks apart east to west at the same height. Leave two air blocks above each. Face north at both stops and right-click each with a lead. Keep the route four blocks north of them clear.
+
+Once the route is clear, carry four iron chains and right-click the second stop with a minecart. Right-click the copper empty-handed to board.
+
+#### An Updraft to Heaven
+
+##### Remember the way back
+
+Select Youkai Mountain Summit on your Gensokyo Compass. At the peak, step into the ring of rising clouds. Keep your feet on the ground and sneak for two seconds to reach Heaven. To return, walk four blocks north of where you landed and sneak in the clouds for two seconds.
+
+##### A treat for Peach Hares
+
+In the Celestial Peach Grove, right-click leaves bearing ripe fruit with an empty hand. Pick up a Celestial Peach and eat it for 20 seconds of Resistance. Hold one to lure two adult Peach Hares, then feed each a peach to breed them.
+
+Look for Mirror Koi in Mirror Lake. Watch for Raiju in the Thunderheads.
+
+#### A Feast at Hakugyokurou
+
+##### Cross the barrier
+
+Pack some food and select Netherworld Barrier (Aerial) on your Gensokyo Compass. Dismount on the cloud terrace. Right-click the barrier in the gateway and climb the steps to Hakugyokurou.
+
+##### Invite three guests
+
+Right-click three Yukimi Lanterns. Look east inside the gate, west of the bridge on the north shore, then beside the steps at the east entrance. At night, hold food in your main hand and sneak while right-clicking the glowing blue tea set in the east hall. Take your Cherry Blossom Pudding and follow the north gallery to the old cherry tree. Right-click the Gohei there.
+
+##### Follow the wisp home
+
+Sneak and right-click any of those lanterns empty-handed. Follow the wisp downstairs and right-click the barrier.
+
 #### Beyond Huai'an Station
 
 ##### Back to your own bed
 
-Sleep in a dream bed to wake beside the bed you came from. There's one at the station. Once you've slept in a dream bed, use a Dream Shuttle on later visits to return to the last one you slept in. Go through and sleep there to leave.
+Sleep in a dream bed to wake beside the bed you came from. There's one at the station. Once you've slept in a dream bed, use a Dream Shuttle on later visits to return to the last one you slept in. To wake without a bed, equip Doremy's Dream Cushion on your back. Stay out of combat for ten seconds, stand still and sneak-right-click the solid block underfoot with an empty main hand.
 
 If your bed is gone or blocked, you wake at your Overworld spawn or, if that's blocked, at world spawn. If both are blocked, you stay in the dream. A fatal hit here wakes you with your items, experience and three hearts.
 
@@ -385,6 +582,24 @@ Duck behind a wall when you see soul particles. The guard draws for about 1.5 se
 
 The cache holds two Nightmare Crystals and two amethyst shards. There's another crystal in the hidden loft. Put an amethyst shard, a Dream Step and a Nightmare Crystal into a smithing table from left to right. The Directed Dream Step turns sideways momentum toward your aim and keeps its wear and enchantments.
 
+##### Clues and companions
+
+Use the station lectern empty-handed or open the upper sanctuary chest to find a reef. If a companion took the Dream Step, crouch and use the original chest empty-handed to claim yours once. Crouch and play the lit crystals from high to low for Speed.
+
+##### Across the bridges
+
+Touch both stone lamps in the bamboo grove. Touch the tea table and stay for three seconds. Step on all three patches of memory moss and follow the echo across the pond. Use an empty hand.
+
+##### Outer islands
+
+In the inverted shrine, descend the central stairs, stand on the yellow tile and look up at the bell. In the endless gallery, sneak over the cyan tiles below the full moon. Take the wooden stairs to the pavilion for a Dream Shuttle.
+
+Sneak on the orange tile inside the sleeper car for two seconds. Repeat in the car at your destination before logging out to return. Crouch with a dream shard to coax seeds from a starfly.
+
+##### Nightmare craft
+
+Open the sealed court's central chest. Hold a spool, step, mirror or cocoon with a Nightmare Crystal in your off hand. Crouch and use a smithing table to infuse it. Crouch and use a cocoon on the station lodestone to invite Doremy to a duel.
+
 #### Three Ways to the Moon
 
 ##### By water
@@ -395,15 +610,25 @@ On a full moon night, stay submerged for three seconds inside the silver ring ne
 
 In the Suspended Sanctuary northwest of Huai'an Station, right-click the sea lanterns in order. Start in the secret room, then visit the terrace and the bridgehead. Sneak for a second under the arch at the far end to reach the outskirts of the Lunar Capital. Sneak for a second in the landing ring to return.
 
+In older worlds without a bridge, light all three lanterns and sneak in the ring on the upper landing.
+
 ##### A rocket from Eientei
 
 Give paper to Eirin, a Lunar Signal Coil to Reisen and a Lunar Power Cell to Eirin for the plans. Build a Lunar Rocket. Place it in the Overworld or Gensokyo, use gunpowder to fuel it, board empty-handed and press jump. Keep another gunpowder for the return.
+
+Launch from solid ground with at least 33 clear blocks above the rocket.
 
 ##### Signal towers
 
 Find the lodestone console in a tower's maintenance room. Install a Lunar Power Cell, a Lunar Signal Coil and two Lunar Calibration Crystals in that order. Take the compass.
 
 Start a scan and reopen the console after a short wait. Hold the compass in your main hand to choose a lab, supply site or containment facility. Try another tower if the area is quiet.
+
+##### Ten stops for the harbor survey
+
+Right-click the reception lectern on the quay empty-handed. Check back for a signal tower bearing. Inspect the chests deep in the supply ruins, research institute and containment facility. Check barrels in the mine, crashed ship, rabbit garrison and overrun garrison. Both garrisons count separately.
+
+Find lodestones at the ice vault, sunken ruins and purified grove. Report to the lectern after four types for a Type-2 Pistol and all ten for a Type-5 Sniper Rifle.
 
 ### 2.8 Workshop and Herb Drying
 
@@ -421,376 +646,9 @@ Right-click empty-handed and hover over the status icon for progress. Sneak-righ
 
 ---
 
-## 3. Story — Exploration Records
+## 3. Other
 
-### 3.1 Outer Shrine
-
-**【Exploration Record #01】**
-
-I discovered this shrine around dusk.
-
-It's not conspicuous. No approach lanterns, no row of torii gates — just a clearing in the woods, standing there abruptly. Unmarked on any map, surrounded by no signage, as if it was never meant to be found.
-
-But strangely enough — it doesn't look abandoned. The stone steps have been cleaned, moss growing only at the edges. The water basin still holds traces of yet-to-evaporate water. The offertory box before the main hall is unlocked, its wood grain polished shiny from repeated touching.
-
-It seems… someone still lives here.
-
----
-
-**【Exploration Record #02】**
-
-I met the old man on the second morning.
-
-When he emerged from behind the side hall, I barely heard his footsteps. Simply dressed, moving slowly but not sluggishly.
-
-He glanced at me — no surprise, no questions. Just nodded, then continued what he had been doing: sweeping fallen leaves.
-
-I tried to talk to him.
-
-He didn't say much. His answers were simple, almost as if he was deliberately avoiding certain topics.
-
-> "Has it always been like this?"
-> "More or less."
-> "Is there anyone else?"
-> "No."
-> "You're alone?"
-> "Mm."
-
-The conversation ended there. He had no intention of continuing.
-
----
-
-**【Exploration Record #03】**
-
-I started paying attention to the shrine's details.
-
-The offerings on the altar were simple — mostly ordinary food, occasionally some less common items. The ash in the incense burner was neatly arranged, suggesting the incense had never truly stopped.
-
-The side hall stored old items. Mostly broken utensils, faded fabrics, and some objects whose purpose I could no longer identify. They were well-preserved — not like abandoned things, but more like things deliberately kept.
-
-I asked the old man about their origins. He glanced at them but didn't answer. Just said:
-
-> "What's meant to stay, stays."
-
----
-
-**【Exploration Record #04】**
-
-Time flows strangely here.
-
-Not stagnant, not accelerated. More like… stretched.
-
-The days are quiet, almost no sound from the outside world. No lights at night, only the occasional wind passing through. But no matter when I come, the shrine maintains a state of "just having been tended to."
-
-I tried arriving earlier. The old man was already sweeping. I tried leaving later. He was still there.
-
-It seems he is always here.
-
----
-
-**【Exploration Record #05】**
-
-I asked him why he stays.
-
-He paused in his work, thought for a while.
-
-> "Someone has to be here."
-> "Why you?"
-> "Just happened to be me."
-
-His tone was calm, as if stating the most ordinary thing.
-
-Then I asked: "What if no one ever comes again?"
-
-He didn't answer immediately. After a moment, he leaned his broom aside and said:
-
-> "It would be the same."
-
----
-
-**【Exploration Record #06】**
-
-As I left, I looked back once.
-
-The shrine stood there, quietly. The old man was no longer in sight — I don't know which side hall he had returned to.
-
-But I knew — this place will not become ruins.
-
-At least, not while that person is still here.
-
-Record ends here.
-
----
-
-### 3.2 Mini Bar
-
-**【Record: An Unnamed Bar】**
-
-This place isn't marked anywhere.
-
-I stumbled upon it by night. I was just walking along a path when I spotted a dim yellow light in the distance. I assumed it was an ordinary house. On closer approach, I realized it was a very small bar. No sign at the door. The windows were half-shuttered, warm light spilling out along with snatches of conversation.
-
-The bell rang as I pushed the door open.
-
----
-
-**【Record: Inside the Bar】**
-
-The space was even smaller than I'd imagined. The counter took up most of it, with a few tables scattered around.
-
-Not many customers. No one was being loud. Some whispered in conversation, others simply drank in silence. The atmosphere wasn't lively, but it wasn't cold either.
-
-The kind of place where — once you sit down, you're tacitly allowed to stay.
-
----
-
-**【Record: The Drinks】**
-
-The liquor here is special.
-
-The menu listed names I couldn't understand, with no recipes indicated. I ordered one at random, and the flavor was surprisingly complex. Not simply "good" — more like… carrying an indescribable feeling.
-
-Some drinks lifted your spirits. Others made you unconsciously quiet down.
-
-I tried asking about the drinks' origins.
-
-The answer I got was:
-
-> "Just some ordinary recipes."
-
----
-
-**【Record: The Owner】**
-
-The owner stood behind the counter the whole time.
-
-Hard to tell his age. His tone was casual, but you always felt he knew more than he let on.
-
-Whenever I mentioned certain rumors, he'd pause for a moment, then smile and change the subject.
-
-> "These names don't sound like things from around here."
-> "You've been to many places?"
-> "You could say that."
-> "And these drinks?"
-> "Picked them up along the way too."
-
-He said it all so lightly. But I wasn't sure if it was the truth.
-
----
-
-**【Record: Details】**
-
-There were decorations on the walls.
-
-Some were ordinary drinking vessels. Others looked like they didn't belong in a place like this. I tried to study one of them a little longer.
-
-The owner noticed.
-
-> "Don't mind those. Just old things."
-
----
-
-**【Record: Leaving】**
-
-I didn't stay long.
-
-When I left, the owner didn't try to keep me. Just nodded, as he would to anyone leaving. The moment the door closed, the light was sealed behind me.
-
-When I looked back — the lamp seemed dimmer than before.
-
-I didn't go back in to check.
-
----
-
-**【Afterword】**
-
-Later, I tried to find this place again.
-
-I couldn't.
-
----
-
-### 3.3 Abandoned Altar
-
-**【Exploration Record: Unmarked Ruins】**
-
-I found it in an area almost devoid of human traces.
-
-At first, it was just an unusually flat stretch of ground. Too orderly compared to the surrounding wilderness. Following the trail forward, I came upon this altar.
-
----
-
-**【Structural Observation】**
-
-It was clearly man-made.
-
-The stone arrangement followed an obvious pattern, with a central area meant for placing items. The surrounding structures weren't randomly piled either — more like a construction designed for ceremonial purposes.
-
-But now — everything has been abandoned.
-
-Dust covers the surface, almost entirely obscuring the original colors. Vines creep along the edges, tightly gripping parts of the structure. Some areas even show signs of minor damage.
-
-It hasn't been used in a very long time.
-
----
-
-**【Remains】**
-
-There's still a chest next to the altar.
-
-Not locked.
-
-The contents aren't neatly arranged, but neither have they been completely ransacked. Some materials have rotted or lost their use, but others are still identifiable — even usable.
-
-These items seem to have been left in a hurry. Not stored deliberately — more like… there wasn't time to take them.
-
----
-
-**【Preliminary Assessment】**
-
-Based on the structure and the remnants, this altar was originally meant to serve some function.
-
-But now, it's no longer active.
-
-I tried placing some materials back in position. No reaction. Perhaps key steps are missing, or… specific conditions are required.
-
----
-
-**【Record】**
-
-Before leaving, I surveyed the surroundings again.
-
-No other obvious traces. No footprints, no signs of recent activity.
-
-Just forgotten, like this.
-
----
-
-**【Conclusion】**
-
-This altar might still be reactivated.
-
-But as of now, I don't have enough information to do so.
-
-I decided to leave, for now.
-
-(Record interrupted)
-
----
-
-### 3.4 Abandoned Torii
-
-**【Brief Record】**
-
-A solitary torii gate was discovered in an open field.
-
-Its structure is aged, covered in vines and signs of weathering. The original colors are almost entirely obscured, leaving only a mottled outline.
-
-No shrine around it, no paths leading to it. Not even signs that any other structures once existed nearby.
-
-It just stands here, alone.
-
-Like a boundary — left behind.
-
----
-
-### 3.5 Cherry Blossom Mound
-
-**【Exploration Record】**
-
-I paused for a moment beneath a cherry blossom mound.
-
-It was much quieter here than its surroundings. When the wind passed, it carried tiny petals, but soon settled back into stillness. The ground showed no clear signs of disturbance — it seemed no one had visited in a long time.
-
-But it wasn't "empty."
-
-A faint trace of spiritual energy lingered in the air — weak, yet steadily present. Not something newly generated, but more like an accumulation left behind over a long period.
-
-I tried to find its source.
-
-No obvious devices or structures. No identifiable ritual traces. The spiritual energy seemed dispersed throughout the environment — clinging to the soil, tree roots, even the fallen petals.
-
-Perhaps this isn't something "currently happening." It's more like… something once existed here.
-
-The exact cause cannot be confirmed at this time. Recorded here for future investigation.
-
----
-
-### 3.6 Bamboo Forest BBQ Stall
-
-**【Exploration Record】**
-
-I found this place while lost.
-
-Deep in the bamboo forest, no one should stay for long. Directions are easily confused, paths are unstable. But in a place like this, a small BBQ stall appeared.
-
-The setup was simple. Wooden racks, charcoal tools, neatly arranged ingredients. Everything looked like it was in normal use.
-
-The problem was — there was no one here.
-
-No footsteps, no traces of departure. The charcoal had gone out, but the smell of recent use still lingered. The ingredients on the counter were perfectly fresh, as if just prepared.
-
-I didn't stay long.
-
----
-
-**【Supplementary Record】**
-
-Over the following days, I tried approaching this area again at night.
-
-From a distance, I could see a faint glow — like someone lighting charcoal.
-
-But when I actually got close —
-
-It was still empty.
-
-The stall remained in the same state, as if it "opens for business" every night.
-
-Its mode of operation remains unconfirmed.
-
----
-
-### 3.7 Bamboo Forest Hut
-
-**【Exploration Record】**
-
-A small hut was discovered deep in the bamboo forest.
-
-Seen from afar, a faint light emanated from inside. In this environment where one can easily lose their way, such a light source stood out conspicuously. Outside the hut was a small pond — the water surface calm, with a few lotus leaves growing on it in good condition, as if carefully tended. But there were no clear signs of activity nearby.
-
-The path leading here had become blurred. Fallen leaves and new vegetation covered everything, making the original road nearly indistinguishable.
-
-Yet, the place didn't feel abandoned. Whether it was the plants in the pond or the light persisting from within the hut, everything maintained a subtle sense of "vitality."
-
-I didn't enter the hut. I observed only from the outside before leaving.
-
-This place seems to be continuously maintained by some means.
-
----
-
-### 3.8 Nether Hot Spring
-
-**【Exploration Record】**
-
-A hot spring was discovered in a low-lying area.
-
-Steam continuously rose from the water's surface, the temperature noticeably higher than the surrounding environment. The spring water wasn't murky — on the contrary, it was remarkably clear. At first glance, it appeared to be an ordinary natural hot spring.
-
-Until I noticed the arrangement around it.
-
-Several candles were scattered around the spring's edge. Some had burned out completely, leaving only solidified wax; others were still burning slowly. The flames were unsteady, flickering under the interference of the steam, yet never going out.
-
-Not a single trace of anyone was found.
-
-These candles didn't seem randomly placed — more like… traces deliberately left behind.
-
-I didn't stay any longer.
-
----
-
-## 4. Other
-
-### 4.1 Compatibility
+### 3.1 Compatibility
 
 #### Where do I make this?
 
@@ -804,7 +662,7 @@ Fabric servers with the Polymer extension accept vanilla clients. Accept the ser
 
 The YSM integration adds companion appearances. The crank integration adds a job for turning a crank.
 
-### 4.2 Troubleshooting
+### 3.2 Troubleshooting
 
 #### The gate stayed shut
 
@@ -824,11 +682,11 @@ Sneak-right-click the bell to check the linked menu. List both a dish and a drin
 
 #### The next batch won't start
 
-Try filling one more bottle. Once the barrel is empty, split the two sugar between slots and sneak-right-click empty-handed.
+Try filling one more bottle. Once the barrel is empty, follow the recipe from the top left. For Ramune, put one sugar in each of the first two slots and sneak-right-click empty-handed.
 
 ---
 
-## 5. Sources and Permissions
+## 4. Sources and Permissions
 
 ### Fumo models
 

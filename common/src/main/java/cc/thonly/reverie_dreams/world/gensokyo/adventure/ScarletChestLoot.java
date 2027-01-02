@@ -16,12 +16,17 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.storage.loot.*;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
-import net.minecraft.world.level.storage.loot.functions.*;
+import net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunction;
+import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
+import net.minecraft.world.level.storage.loot.functions.SetEnchantmentsFunction;
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.providers.number.*;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 
 import java.util.function.BiConsumer;
@@ -61,6 +66,10 @@ public final class ScarletChestLoot {
                         .add(stack(Items.SPECTRAL_ARROW, 3, 5))));
 
         output.accept(key("secret"), base(4, 9)
+                .withPool(once().when(LootItemRandomChanceCondition.randomChance(.30F))
+                        .add(LootItem.lootTableItem(AncientIronEquipment.AXE))
+                        .add(LootItem.lootTableItem(AncientIronEquipment.SHOVEL))
+                        .add(LootItem.lootTableItem(AncientIronEquipment.HOE)))
                 .withPool(once().when(LootItemRandomChanceCondition.randomChance(.4F)).add(enchantedBook(registry, 10, 18)))
                 .withPool(once()
                         .add(LootItem.lootTableItem(AncientIronEquipment.SPEAR))

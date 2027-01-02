@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:plush_town",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:plush_family"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.plush_family"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:chest"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.plush_family"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

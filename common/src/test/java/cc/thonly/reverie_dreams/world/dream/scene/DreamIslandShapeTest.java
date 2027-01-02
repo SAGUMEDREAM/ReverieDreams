@@ -2,7 +2,8 @@ package cc.thonly.reverie_dreams.world.dream.scene;
 
 import org.junit.jupiter.api.Test;
 import java.util.HashSet;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DreamIslandShapeTest {
     private static final String[] IDS = {"huaian_station", "bamboo_memory", "tea_garden_memory",

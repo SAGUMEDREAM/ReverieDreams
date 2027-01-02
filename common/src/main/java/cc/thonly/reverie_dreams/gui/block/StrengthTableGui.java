@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.gui.block;
 
+import cc.thonly.reverie_dreams.advancement.JourneyEvents;
 import cc.thonly.reverie_dreams.recipe.view.StrengthTablePreview;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.block.entity.StrengthenTableBlockEntity;
@@ -171,6 +172,7 @@ public class StrengthTableGui extends SimpleGui implements GuiCommon {
         }
         inventory.setChanged();
         this.blockEntity.setChanged();
+        ItemStack upgraded = result.copy();
         player.getInventory().placeItemBackInInventory(result);
         for (var returned : upgrade.returns()) {
             player.getInventory().placeItemBackInInventory(returned.copy());
@@ -180,6 +182,7 @@ public class StrengthTableGui extends SimpleGui implements GuiCommon {
             case SPEED, COUNT, DAMAGE, RAPID, PRECISION, TEMPLATE, BIND -> SimpleTriggerFactory.create(SimpleTriggerKeys.DANMAKU_UPGRADE).trigger(player);
             default -> { }
         }
+        JourneyEvents.upgraded(player, upgrade.fee(), upgraded);
         SoundEventPlayUtils.playUISound(player, SoundEvents.ANVIL_USE, 1.0f, 1.0f);
     }
 

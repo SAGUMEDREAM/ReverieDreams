@@ -10,7 +10,10 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.UP;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.fire;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.loop;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th18.Th18PatternSupport.shot;
 
 /** Japanese TH18 st01bs.ecl, BossCard1 and BossCard2. */
 final class Stage01 {

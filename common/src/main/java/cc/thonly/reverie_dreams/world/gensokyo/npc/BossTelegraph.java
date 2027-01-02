@@ -7,7 +7,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Blow;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossCombo.Strike;
 
 /** The preview uses the same locked points as the subsequent attack. No client-side damage prediction. */
 final class BossTelegraph {

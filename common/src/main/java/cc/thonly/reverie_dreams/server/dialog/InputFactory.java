@@ -2,7 +2,11 @@ package cc.thonly.reverie_dreams.server.dialog;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.dialog.Input;
-import net.minecraft.server.dialog.input.*;
+import net.minecraft.server.dialog.input.BooleanInput;
+import net.minecraft.server.dialog.input.InputControl;
+import net.minecraft.server.dialog.input.NumberRangeInput;
+import net.minecraft.server.dialog.input.SingleOptionInput;
+import net.minecraft.server.dialog.input.TextInput;
 
 import java.util.List;
 import java.util.Optional;

@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.item.prop;
 
 import cc.thonly.reverie_dreams.world.dream.DreamStepState;
 import cc.thonly.reverie_dreams.world.dream.DreamRewards;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -112,7 +113,7 @@ public class DreamStepItem extends Item {
         Vec3 path = origin.subtract(player.position());
         var landing = player.getBoundingBox().move(path);
         if (!level.getWorldBorder().isWithinBounds(landing)
-                || !level.isLoaded(net.minecraft.core.BlockPos.containing(origin))
+                || !level.isLoaded(BlockPos.containing(origin))
                 || !level.noBlockCollision(player, player.getBoundingBox().expandTowards(path))
                 || level.containsAnyLiquid(landing)) {
             player.sendOverlayMessage(Component.translatable("message.reverie_dreams.dream.echo_blocked"));

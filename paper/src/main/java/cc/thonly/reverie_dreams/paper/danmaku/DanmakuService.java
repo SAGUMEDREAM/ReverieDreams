@@ -11,6 +11,7 @@ import org.bukkit.event.world.WorldUnloadEvent;
 
 import cc.thonly.reverie_dreams.paper.ReverieDreamsPlugin;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
@@ -39,7 +40,9 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemBreakEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
+import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.event.world.EntitiesUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -56,12 +59,15 @@ import org.joml.Vector3f;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import java.util.Objects;
 import org.bukkit.Material;
 import org.bukkit.block.data.Waterlogged;
@@ -232,7 +238,7 @@ public final class DanmakuService implements Listener {
             source.setDirection(direction);
             spawned = launch(player, hand, held, source, source.getPitch(), source.getYaw());
         } catch (RuntimeException malformed) {
-            if (!(malformed instanceof IllegalArgumentException || malformed instanceof com.google.gson.JsonParseException
+            if (!(malformed instanceof IllegalArgumentException || malformed instanceof JsonParseException
                     || malformed instanceof IllegalStateException)) throw malformed;
             return new FireResult(malformed.getMessage() != null && malformed.getMessage().startsWith("Trajectory")
                     ? FireStatus.UNSUPPORTED_TRAJECTORY : FireStatus.INVALID_PROPERTIES, List.of(), 0);
@@ -577,7 +583,7 @@ public final class DanmakuService implements Listener {
         return key==null?null:RegistryAccess.registryAccess().getRegistry(RegistryKey.DAMAGE_TYPE).get(key);
     }
     /** Item displays carry no native velocity. Resolve one tracked round without scanning every world. */
-    public boolean dispel(UUID id, UUID defender, java.util.function.Predicate<Vector> incoming) {
+    public boolean dispel(UUID id, UUID defender, Predicate<Vector> incoming) {
         thread();
         Bullet bullet = bullets.get(id);
         if (bullet == null || defender.equals(bullet.owner) || !incoming.test(bullet.base.clone())) return false;
@@ -655,10 +661,10 @@ public final class DanmakuService implements Listener {
         grazes.quit(event.getPlayer().getUniqueId());
         combat.quit(event.getPlayer());
     }
-    @EventHandler(ignoreCancelled = true) public void switchSlot(org.bukkit.event.player.PlayerItemHeldEvent event) {
+    @EventHandler(ignoreCancelled = true) public void switchSlot(PlayerItemHeldEvent event) {
         casts.cancel(event.getPlayer().getUniqueId());
     }
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void swap(org.bukkit.event.player.PlayerSwapHandItemsEvent event) {
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void swap(PlayerSwapHandItemsEvent event) {
         casts.cancel(event.getPlayer().getUniqueId());
     }
     private static void thread() {if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Danmaku requires the Paper main thread");}
@@ -670,10 +676,10 @@ public final class DanmakuService implements Listener {
         final LaunchSpec explicit;
         Vector base;int age,bounces,ownerDeadTicks;double roll;float pitch,yaw;
         // Common stores graze marks on the living projectile only, never in its serialized state.
-        java.util.Set<UUID> grazers;
+        Set<UUID> grazers;
 
         boolean markGrazed(UUID viewer) {
-            if (grazers == null) grazers = new java.util.HashSet<>();
+            if (grazers == null) grazers = new HashSet<>();
             return grazers.add(viewer);
         }
 

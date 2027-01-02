@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.client.compat.sparklemodern;
 
 import cc.thonly.reverie_dreams.client.renderer.entity.state.NPCAvatarRenderState;
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity;
 
 import com.micaftic.morpher.client.ClientModelManager;
 import com.micaftic.morpher.client.renderer.SubmitRenderContext;
@@ -18,6 +19,7 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
@@ -57,7 +59,7 @@ public class SparkleClient {
         return renderer;
     }
 
-    private static NPCAnimatable animatable(net.minecraft.world.entity.LivingEntity entity) {
+    private static NPCAnimatable animatable(LivingEntity entity) {
         ResourceKey<Level> dimension = entity.level().dimension();
         int entityId = entity.getId();
 
@@ -76,7 +78,7 @@ public class SparkleClient {
         return current;
     }
 
-    public static void remove(net.minecraft.world.entity.LivingEntity entity) {
+    public static void remove(LivingEntity entity) {
         ResourceKey<Level> dimension = entity.level().dimension();
 
         Map<Integer, NPCAnimatable> entities = ANIMATABLES.get(dimension);
@@ -99,7 +101,7 @@ public class SparkleClient {
             while (iterator.hasNext()) {
                 var entry = iterator.next();
                 var entity = entry.getValue().getEntity();
-                if (entity instanceof cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity
+                if (entity instanceof ResidentEntity
                         && (all || level == null || entity.level() != level || entity.isRemoved()
                         || level.getEntity(entry.getKey()) != entity)) {
                     entry.getValue().resetModel();
@@ -128,7 +130,7 @@ public class SparkleClient {
         }
 
         Entity entity = level.getEntity(renderState.id);
-        if (!(entity instanceof net.minecraft.world.entity.LivingEntity npc) || !(npc instanceof BaseNPCLikeEntity || npc instanceof cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity)) {
+        if (!(entity instanceof LivingEntity npc) || !(npc instanceof BaseNPCLikeEntity || npc instanceof ResidentEntity)) {
             return false;
         }
 
@@ -150,7 +152,7 @@ public class SparkleClient {
             return false;
         }
 
-        if (!(npc instanceof cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentEntity)) ClientModelManager.markModelUsed(modelId);
+        if (!(npc instanceof ResidentEntity)) ClientModelManager.markModelUsed(modelId);
 
         Minecraft minecraft = Minecraft.getInstance();
         MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();

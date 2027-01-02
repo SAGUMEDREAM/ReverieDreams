@@ -2,6 +2,7 @@ package cc.thonly.reverie_dreams.client.renderer.danmaku;
 
 import cc.thonly.reverie_dreams.client.renderer.entity.state.DanmakuEntityRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
@@ -23,7 +24,7 @@ public final class CachedDanmakuRenderer {
         int tint = dye == null ? white : white & (0xff000000 | dye.rgb());
         int light = state.lightCoords;
         for (var part : sprite.parts()) {
-            var type = state.opacity < 255 ? net.minecraft.client.renderer.Sheets.translucentItemSheet() : part.renderType();
+            var type = state.opacity < 255 ? Sheets.translucentItemSheet() : part.renderType();
             collector.submitCustomGeometry(matrices, type, (pose, consumer) -> {
                 Vector3f normal = new Vector3f(), vertex = new Vector3f();
                 for (var face : part.faces()) {

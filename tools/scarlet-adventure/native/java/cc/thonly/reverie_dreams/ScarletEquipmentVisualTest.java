@@ -3,10 +3,15 @@ package cc.thonly.reverie_dreams;
 import cc.thonly.reverie_dreams.item.AncientIronEquipment;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.item.*;
-import java.nio.file.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 /** Small daylight comparison, separate from the already-passed adventure integration test. */
 @SuppressWarnings("UnstableApiUsage")
@@ -29,7 +34,8 @@ public final class ScarletEquipmentVisualTest implements FabricClientGameTest {
                     stand.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(ancient?AncientIronEquipment.SPEAR:Items.NETHERITE_SPEAR));
                     stand.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(ancient?AncientIronEquipment.SWORD:Items.NETHERITE_SWORD));level.addFreshEntity(stand);
                 }
-                player.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(AncientIronEquipment.SPEAR));player.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(AncientIronEquipment.PICKAXE));
+                player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(AncientIronEquipment.SPEAR.asItem()));
+                player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(AncientIronEquipment.PICKAXE.asItem()));
             });server.runCommand("tp @p .5 200 -5.5 0 0");context.waitTicks(40);
             Files.copy(context.takeScreenshot("ancient-iron-front"),out.resolve("screenshots/equipment-front-native.png"),StandardCopyOption.REPLACE_EXISTING);
             server.runCommand("tp @p .5 200 6.5 180 0");context.waitTicks(30);

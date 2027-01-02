@@ -10,7 +10,7 @@ import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Mapping API test only: does not start a Polymer server or export a resource pack. */
 class LevatinPolymerModelTest {

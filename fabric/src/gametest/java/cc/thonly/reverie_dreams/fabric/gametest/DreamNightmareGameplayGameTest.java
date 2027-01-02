@@ -28,6 +28,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
@@ -205,8 +206,8 @@ public final class DreamNightmareGameplayGameTest {
         h.assertTrue(g.attackTick()==0&&g.home().equals(home),"leaving eighteen blocks ends engagement without chasing");
     }
     private static int arrows(ServerLevel level,AABB box){return level.getEntitiesOfClass(AbstractArrow.class,box,a->!a.isRemoved()).size();}
-    private static int contents(ChestBlockEntity chest,net.minecraft.world.item.Item item){int n=0;for(int i=0;i<chest.getContainerSize();i++)if(chest.getItem(i).is(item))n+=chest.getItem(i).getCount();return n;}
-    private static int count(ServerPlayer p,net.minecraft.world.item.Item item){int n=0;for(int i=0;i<p.getInventory().getContainerSize();i++)if(p.getInventory().getItem(i).is(item))n+=p.getInventory().getItem(i).getCount();return n;}
+    private static int contents(ChestBlockEntity chest,Item item){int n=0;for(int i=0;i<chest.getContainerSize();i++)if(chest.getItem(i).is(item))n+=chest.getItem(i).getCount();return n;}
+    private static int count(ServerPlayer p,Item item){int n=0;for(int i=0;i<p.getInventory().getContainerSize();i++)if(p.getInventory().getItem(i).is(item))n+=p.getInventory().getItem(i).getCount();return n;}
     private static void touch(ServerLevel level,ServerPlayer player,BlockPos pos){level.getBlockState(pos).useWithoutItem(level,player,new BlockHitResult(Vec3.atCenterOf(pos),Direction.UP,pos,false));}
     private static void travel(ServerPlayer player,ServerLevel level,BlockPos pos){player.teleportTo(level,pos.getX()+.5,pos.getY(),pos.getZ()+.5,EnumSet.noneOf(Relative.class),0,0,true);}
 }

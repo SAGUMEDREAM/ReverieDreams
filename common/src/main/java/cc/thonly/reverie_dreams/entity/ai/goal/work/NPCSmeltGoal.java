@@ -1,6 +1,8 @@
 package cc.thonly.reverie_dreams.entity.ai.goal.work;
 
-import cc.thonly.reverie_dreams.entity.ai.work.*;
+import cc.thonly.reverie_dreams.entity.ai.work.FurnaceTransfer;
+import cc.thonly.reverie_dreams.entity.ai.work.ScheduledWorkGoal;
+import cc.thonly.reverie_dreams.entity.ai.work.WorkWorld;
 import cc.thonly.reverie_dreams.entity.npc.BaseNPCLikeEntity;
 import cc.thonly.reverie_dreams.inventory.NPCWorkInventory;
 import cc.thonly.reverie_dreams.inventory.storage.StorageTransfer;
@@ -11,7 +13,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
-import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BlastFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.SmokerBlockEntity;
 
 import java.util.Comparator;
 import java.util.List;

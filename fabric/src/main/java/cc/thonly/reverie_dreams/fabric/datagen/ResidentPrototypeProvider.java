@@ -6,6 +6,7 @@ import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentDefinition;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentDefinition.Dialogue;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentDefinition.Progress;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentDefinition.Trial;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuest;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.data.PackOutput;
@@ -52,9 +53,9 @@ public final class ResidentPrototypeProvider extends AbstractCodecProvider<Resid
         for (var progress : Progress.values()) nodes.put(progress, new Dialogue(
                 guide ? "这里可以领取跨角色登记测试。请把登记结果交给记录员。" : "我负责接收跨角色登记。",
                 progress == Progress.AVAILABLE || progress == Progress.READY ? Optional.of("查看委托") : Optional.empty()));
-        var handoff = new cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuest("跨角色登记", false, Optional.empty(),
-                new cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuest.Count(Identifier.parse("reverie_dreams:meet_recorder"),
-                        cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentQuest.Event.INTERACT, RECORDER, false, 1),
+        var handoff = new ResidentQuest("跨角色登记", false, Optional.empty(),
+                new ResidentQuest.Count(Identifier.parse("reverie_dreams:meet_recorder"),
+                        ResidentQuest.Event.INTERACT, RECORDER, false, 1),
                 Optional.empty(), List.of(), List.of(), Map.of(), List.of());
         return new ResidentDefinition(guide ? "原型引导员" : "原型记录员", 1, new BlockPos(4, 0, 0), "登记已完成。", nodes, Optional.empty(),
                 guide ? Map.of(HANDOFF, handoff) : Map.of(), Optional.of(new ResidentDefinition.Access(

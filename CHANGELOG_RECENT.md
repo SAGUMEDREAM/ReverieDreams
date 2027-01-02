@@ -1,139 +1,48 @@
-## Gensokyo
+## Through the torii
 
-* Added a 12,800 脳 10,240 Gensokyo map with its own terrain, biomes, roads, rivers, caves, and landmarks.
-* Added the Gensokyo world preset.
-* Added and expanded locations across the Human Village, Old Hell, the Lunar Capital, and other parts of Gensokyo.
-* Added residences for the Aki sisters and Eternity Larva.
-* Adjusted landmark placement, foundations, entrances, and connecting paths.
-* Added streetlights, resting spots, shared spaces, residential courtyards, and small stalls to the Human Village.
-* Added stables, livestock pens, a chicken coop, and hay storage.
-* Added fixed Touhou NPCs at landmarks, with dialogue, activity boundaries, and a configuration option to disable them.
-* Added independent NPC portraits and expanded the character roster.
-* Fixed NPC station recovery after unloading or removal.
-* Reduced small mushroom density in the Magic Forest.
-* Adjusted wild boar, mushroom, bee, UFO, ice elemental, and aquatic mob spawning.
-* Added Zstd chunk compression for Gensokyo. Existing vanilla chunks remain readable; compressed chunks require the mod to load.
-* Fixed Zstd chunk saving with C2ME.
+Offer a copper ingot or a Copper Coin to the Boundary Statue beside a ruined torii in the Overworld. When the bell rings, you have 30 seconds to walk through to Hakurei Shrine.
 
-## Dream World & Moon
+The new **Gensokyo** world preset lets you start there, too. The map spans **12,800 × 10,240 blocks**. Pick a landmark on your Gensokyo Compass and follow the needle.
 
-* Expanded the Dream World with new terrain, islands, ruins, crystal reefs, and exploration rewards.
-* Added dream travel items for reaching distant areas and returning to visited locations.
-* Added nightmare areas, sealed grounds, guardians, and nightmare crystal progression.
-* Updated dream materials, crystals, plants, and item textures.
-* Adjusted fairy spawning in the Dream World.
-* Reworked the Moon sky with a separate Sun and Earth, regional star brightness, and lunar-ocean sky effects.
+**Looking for a route or recipe?** Type `/touhou guidebook` to browse 38 topics across nine chapters.
 
-## Residents & NPCs
+## Pick your first trip
 
-* Added residents tied to generated homes, with beds, daily routines, daytime outings, and nighttime rest.
-* Added professions, hunger, food purchases, household supplies, and trade between residents.
-* Resident wallets and supplies are separate from player coins and inventories.
-* Added player trading with residents, daily stock, purchase limits, and occasional rare goods.
-* Added shopkeepers and bookshops with real stock and coin storage.
-* Added hauling between assigned supply chests and shops, including recovery for interrupted deliveries.
-* Added street resident replacement and recovery.
-* Added farming routines, crop harvesting and replanting, and work sounds.
-* Added nighttime wandering and outdoor rest for residents without a home.
-* Improved navigation through doors, gates, and stairs, including leaving upstairs bedrooms and returning home.
-* Added a data-driven NPC quest system with dialogue conditions, stages, rewards, shared objectives, teams, and rotating activities. Story content is still being added.
-* Added AI world actions for observing, following, waiting, moving, and working.
-* Added persistent AI skill tasks for farming, fishing, shearing, breeding, smelting, sorting chests, and harvesting honey.
-* Skill tasks pause when their owner is offline, too far away, or in another dimension, and resume when the owner returns.
-* Improved NPC ownership checks, saved tasks, companion following, and customer preference menus.
-* Fairies can now fly freely, hover while idle, and land when sitting or leashed.
-* Improved maid fairy aiming and fixed knife projectiles not firing.
+* **Youkai Mountain** — Ride the Moriya Ropeway from Village Gate. Your first ascent earns a Safe Travels Charm. You can build your own ropeways, too.
+* **Genbu Ravine** — Help the kappa with their research to unlock the Pressure Jetpack and Optical Camouflage. Bring cucumbers!
+* **Heaven** — Catch the updraft at the summit of Youkai Mountain. Pick Celestial Peaches, watch Cloud Cranes and look out for Raiju.
+* **The Netherworld** — Light three lanterns at Hakugyokurou, join the evening feast and find eight signs of spring.
+* **The Dream World** — Sneak and right-click a bed with a Dream Pillow, then go to sleep. Explore floating ruins, cross crystal reefs and slip past nightmare guardians.
+* **The Moon** — Dive through the silver ring in Misty Lake under a full moon, solve the three-lamp puzzle in the Dream World or launch a Lunar Rocket. Survey four types of lunar sites for a pistol and all ten for a sniper rifle.
 
-## Blocks & Decoration
+## Challenge Reimu or watch her duel Marisa
 
-* Added Iroha Maple and Itaya Maple trees, including saplings and complete wood sets.
-* Added natural forest generation for both maple species.
-* Fixed maple leaves decaying while still attached to a tree.
-* Added missing pressure plates for the existing wood sets.
-* Reworked lemon wood and fruit leaf textures.
-* Added Japanese building and decoration blocks, including tatami, shoji, fusuma, roof tiles, lanterns, low tables, kotatsu, tea sets, and storage furniture.
-* Updated furniture models, textures, collision shapes, and placement.
-* Added support for placing zabuton on slabs and bed surfaces while keeping the correct seat height.
-* Fixed zabuton interaction, removal, and piston movement on Polymer.
-* Added dream crystal ore to the shared ore tag.
+* Right-click Reimu and choose **Challenge**. Fight solo or with up to three friends. Capture spell cards and earn seals for first clears and flawless runs.
+* To watch a duel, try `/touhou challenge versus default reimu marisa`.
+* Hold a danmaku weapon and press **Alt + left-click** to lock on. Sneak to weave between shots, graze bullets to recover spirit and press **R** while moving to dash.
+* All 27 craftable danmaku types last four times as long. The Strengthening Table lets you combine up to ten levels of upgrades and bind danmaku to weapons or tools.
+* Reflect shots with the Flower Parasol, counterattack with Youmu's paired swords or take aim with one of five Lunar guns.
 
-## Weapons & Equipment
+## Settle into village life
 
-* Added separate thrown entities for Nue's Trident and Gungnir, preserving their enchantments and return behavior.
-* Fixed Gungnir's thrown model position and direction.
-* Nue's Trident now increases sprinting speed in water.
-* Throwing Knives now fire a tighter five-knife spread, with increased damage and speed and bonus damage against undead.
-* Reworked the Flower Parasol: right-click briefly grants Speed and Resistance, reflects frontal projectiles, and clears danmaku.
-* Added an altar recipe for Power of Nature and strengthened its bubble volleys.
-* Fixed Power of Nature ignoring cooldown and durability costs.
-* Reworked Vaisravana's Pagoda with aimed golden lasers and a sneak-use area attack that also buffs nearby allies.
-* Strengthened the Jeweled Branch of Hourai's fireballs.
-* Added a falling melee attack and new hit effects to the Magic Broom.
-* Wind-Blessing Gohei now has a higher wind-charge chance in rain and a sneak-use ritual that buffs nearby friendly creatures.
-* Reworked the Treasure Hunting Rod with visible ore outlines, vein detection, distance feedback, and markers that disappear when ore is mined.
-* Reworked the deployed Bagua Furnace into a charging laser turret with alternating fan volleys.
-* Added the Oni Iron Bar and Oni Mask. The mask weakens nearby hostile mobs and prevents oni from attacking the wearer on sight.
-* Oni horns can now repair iron bars and oni masks.
-* Reworked Exorcism Paper into a stackable thrown purification item, with increased recipe output.
-* Adjusted equipment tiers, altar recipes, special weapons, and enchantment availability.
-* Shortened oni melee reach and added attack windup and recovery.
-* Reduced Iron Bar knockback to prevent repeated airborne hits.
-* Added five Lunar weapon types: rifle, pistol, shotgun, submachine gun, and sniper rifle, each with matching magazines.
-* Added aiming, recoil, reload behavior, distinct gun sounds, and experience-based damage bonuses to Lunar weapons.
-* Reworked Rokanken and Hakuroken with charged dashes, sword waves, parries, purification, and dual-wield counters.
-* Fixed sword charging being interrupted by client state and gave the two swords independent cooldowns.
-* Added six ofuda types for home protection, sealing, warning, cleansing, guidance, and revealing youkai.
-* Updated Lunar Type 4 and Type 5 weapon models and UV mapping.
-* Updated dream item textures.
+* Farmers share the fields, shops restock daily and residents head home at night.
+* Bring Reimu green tea or catch up with Marisa. Daily chats and gifts deepen your bonds with eight characters and unlock favors and keepsake recipes.
+* Open a café with rice balls and Ramune on the menu. Your companions can cook and wait tables. Cookware on a Connecting Shop Counter draws ingredients from adjoining counters.
+* Lay tatami, put a kotatsu by the window and have Bunbunmaru News delivered to your mailbox. You can also make your own paper and print a newspaper.
+* Mix and match 12 pairs of wings, four sets of horns, eight tails and 24 keepsakes. Kogasa's Umbrella doubles as a weapon and a back accessory.
 
-## Danmaku & Combat
+## Recipes and fixes
 
-* Added graze detection and sound feedback.
-* Added target locking with Alt + left-click while holding a supported danmaku weapon.
-* Added directional dashing with R and focused movement while sneaking. Dashing does not grant invulnerability.
-* Added per-type danmaku hitboxes, durability, and cooldowns, and adjusted projectile damage and speed.
-* Added configurable trajectory templates, including fan, view-aligned ring, and horizontal ring patterns.
-* Trajectory settings now carry over through loot templates and the Strengthening Table.
-* Fixed trajectory height, rotation, spread, and firing direction.
-* Added a 64-projectile limit per item use, also applied to NPC danmaku attacks.
-* Fixed Note danmaku reflection.
-* Updated projectile facing and star danmaku rotation.
-* Added client settings for danmaku display.
-* Fixed invalid targets and several projectile null errors.
+* **Four wheat, three recipes.** A square makes flour, a T makes tatami and an L makes a tatami corner.
+* **Curtains or cushions?** Fill the grid with eight wool blocks of the same color and one string. Put the string at the top center for noren, in the middle for colored cushions or at the bottom center with white wool for plain cushions.
+* Hunt oni for Iron Rods and search the Scarlet Devil Mansion's secret chests for Ancient Iron tools.
+* Companions keep their health when you use a Soul Card. If there's no room to summon them, you keep the card.
+* A successful Tengu Camera shot in Survival costs one Empty Photo and one point of durability. Prayer Boxes only take coins when your Faith increases.
+* Fixed disappearing and duplicated dishes, lost items in full cupboards and double charges at Silver Chests.
+* JEI, REI, RRV and Polydex now show Strengthening Table costs and returns. Trinkets Updated works on Fabric and NeoForge.
 
-## Recipes, Trading & Drops
+## Playing on an existing save
 
-* Extended priest trades through level 5, increased Exorcism Paper rewards, and added oni horn purchases.
-* Rebalanced monster coin drops, extra materials, and selected exploration chests.
-* Adjusted resident prices, buyback limits, and rare goods.
-* Added a chance to obtain grapes by breaking vines with a hoe.
-* Added recipes for turning crop products back into seeds.
-* Fixed altar recipes consuming the wrong material counts.
-* Fixed the Danmaku Crafting Table rejecting valid ingredients.
-* Fixed items becoming stuck in filtered inventory slots.
-* Fixed the Owner Stick, milk effects, Rokanken, and Blessed Spiritual Log interactions.
-* Fixed Silver Chests charging twice.
-* Fixed missing loot tables and several default role selection errors.
-
-## Compatibility & Other Fixes
-
-* Added Trinkets Updated support for Fabric and NeoForge, with the Polymer compatibility patch included in the Polymer module.
-* Fixed a client crash when rendering NPC held items with Bendable Cuboids and Player Animation Library.
-* Merged duplicate Reimu and Chimata Fumo entries while keeping aliases for old items and placed blocks.
-* Reorganized creative tabs, kitchenware, and decoration items.
-* Added Shift-to-expand item descriptions.
-* Updated translations and rewrote the Gensokyo Altar guide.
-* Fixed the Sprawling Earth music disc not playing.
-* Fixed boats sinking when entering higher water.
-
-## Map Tools
-
-* Added a browser-based Gensokyo map editor for terrain, biomes, surfaces, landmarks, and protected areas.
-* Added change previews, validation, save, undo, import, and synchronization tools.
-* Added CLI and MCP access for map authoring.
-
-## Notes
-
-* New buildings, streetlights, and village decorations appear in newly generated chunks; existing areas are not automatically rebuilt.
-* Resident routines, farming commutes, and the new combat controls are still being refined.
-* Quest tools are available, but this update does not include a complete story campaign.
+* Look for new buildings, streetlights and decorations in newly generated areas.
+* Recruit a Fumo Merchant or Tavern Owner in 1.0.0 and you can restore their old trades, experience and inventory by switching them back.
+* Zstd compression is off by default. If you enable it, keep the mod installed to load those Gensokyo chunks.

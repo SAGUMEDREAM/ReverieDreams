@@ -4,15 +4,46 @@ import cc.thonly.reverie_dreams.world.settlement.tengu.TenguStationEntity;
 import cc.thonly.reverie_dreams.world.settlement.tengu.StreetLamp;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.LeafLitterBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.*;
-import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.*;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.MAIL;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.NEWSSTAND;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.PRESS;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.RACK;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.SHOGI;
+import static cc.thonly.reverie_dreams.registry.content.block.RDTenguBlocks.VAT;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.BODY;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.EAVES;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.FREE;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.KEEP;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.KERB;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.MIN_X;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.MIN_Z;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.PATH;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.PAVED;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.RUBBLE;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.Role;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.STAIR_N;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.WIDTH;
+import static cc.thonly.reverie_dreams.world.gensokyo.gen.TenguSettlementPlan.inside;
 
 /** Bind the existing workshop benches before rotation. Never replace an authored inventory. */
 final class TenguWorkshops {
@@ -52,7 +83,7 @@ final class TenguWorkshops {
     }
 
     private static boolean prop(BlockState state, String path) {
-        var key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        var key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         return key.getNamespace().equals("reverie_dreams") && key.getPath().equals(path);
     }
 
@@ -100,7 +131,7 @@ final class TenguWorkshops {
             }
             var box = new TenguStationEntity(pos, state);
             box.initializeDepot(planted, false, shop.startsWith("tengu_paper"));
-            if (shop.equals("tengu_kura")) box.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PAPER, 16));
+            if (shop.equals("tengu_kura")) box.setItem(0, new ItemStack(Items.PAPER, 16));
             box.address(destination);
             chunk.setBlockEntity(box);
         }

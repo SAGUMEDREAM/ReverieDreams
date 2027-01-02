@@ -10,6 +10,7 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.data.worldgen.Pools;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -74,7 +75,7 @@ public class RDBuiltinStructures {
         // A registry identity for maps and /locate. MoonChunkGenerator already places the
         // city chunk by chunk. No structure set or second set of pieces should place it.
         context.register(LUNAR_CITY, new JigsawStructure(theMoon.build(),
-                structurePoolLookup.getOrThrow(net.minecraft.data.worldgen.Pools.EMPTY), 0,
+                structurePoolLookup.getOrThrow(Pools.EMPTY), 0,
                 ConstantHeight.of(VerticalAnchor.absolute(0)), false, Heightmap.Types.WORLD_SURFACE_WG));
         overworld.generationStep(GenerationStep.Decoration.SURFACE_STRUCTURES)
                 .terrainAdapation(TerrainAdjustment.BEARD_THIN);

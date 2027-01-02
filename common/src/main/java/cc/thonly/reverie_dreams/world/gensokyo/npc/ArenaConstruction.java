@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
 import cc.thonly.reverie_dreams.mixin.accessor.StructureTemplateAccessor;
+import com.google.common.collect.Iterables;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
@@ -8,6 +9,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
@@ -20,7 +23,7 @@ final class ArenaConstruction {
     private final Iterator<BlockPos> oldSections;
     private final List<StructureTemplate.StructureBlockInfo> blocks;
     private final Iterator<BlockPos> shell;
-    private Iterator<BlockPos> clearing = java.util.Collections.emptyIterator();
+    private Iterator<BlockPos> clearing = Collections.emptyIterator();
     private int cursor;
     int progress() {
         if (lease.field() != null) return lease.field().progress();
@@ -40,7 +43,7 @@ final class ArenaConstruction {
             corner = BlockPos.ZERO;
             size = Vec3i.ZERO;
             blocks = List.of();
-            oldSections = shell = java.util.Collections.emptyIterator();
+            oldSections = shell = Collections.emptyIterator();
             return;
         }
         var scene = lease.scene();
@@ -48,19 +51,19 @@ final class ArenaConstruction {
         corner = center.subtract(scene.map().center());
         size = scene.template().getSize();
         blocks = ((StructureTemplateAccessor) scene.template()).reverie$getPalettes().getFirst().blocks();
-        oldSections = oldRadius == 0 ? java.util.Collections.emptyIterator() : BlockPos.betweenClosed(
+        oldSections = oldRadius == 0 ? Collections.emptyIterator() : BlockPos.betweenClosed(
                 (center.getX() - oldRadius) >> 4, (center.getY() - 127) >> 4, (center.getZ() - oldRadius) >> 4,
                 (center.getX() + oldRadius) >> 4, (center.getY() + 127) >> 4, (center.getZ() + oldRadius) >> 4).iterator();
         int hi = scene.map().radius() + 1, lo = -hi, top = scene.map().height();
         // Six faces only. Skip the empty half-million-block interior and consume mutable positions lazily.
-        var faces = new java.util.ArrayList<Iterable<BlockPos>>(6);
+        var faces = new ArrayList<Iterable<BlockPos>>(6);
         faces.add(BlockPos.betweenClosed(center.offset(lo, -1, lo), center.offset(hi, -1, hi)));
         faces.add(BlockPos.betweenClosed(center.offset(lo, top, lo), center.offset(hi, top, hi)));
         for (int side : new int[]{lo, hi}) {
             faces.add(BlockPos.betweenClosed(center.offset(side, 0, lo), center.offset(side, top - 1, hi)));
             faces.add(BlockPos.betweenClosed(center.offset(lo + 1, 0, side), center.offset(hi - 1, top - 1, side)));
         }
-        shell = com.google.common.collect.Iterables.concat(faces).iterator();
+        shell = Iterables.concat(faces).iterator();
     }
 
     boolean step(ServerLevel level, int budget, long nanos) {

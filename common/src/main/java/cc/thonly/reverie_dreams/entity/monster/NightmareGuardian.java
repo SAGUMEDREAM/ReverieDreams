@@ -20,6 +20,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Comparator;
 import java.util.UUID;
 
 /** A stationary local sentry. Cover cancels a volley; leaving its home radius ends the encounter. */
@@ -54,7 +55,7 @@ public final class NightmareGuardian extends Skeleton {
                 &&p.distanceToSqr(home.getCenter())<=18*18 && distanceToSqr(p)<=18*18
                 && (attackTick == 0 || p.getUUID().equals(markedPlayer))
                 && getSensing().hasLineOfSight(p))
-                .min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+                .min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
         if(target==null) {
             attackTick=0;stopUsingItem();setAggressive(false);return;
         }

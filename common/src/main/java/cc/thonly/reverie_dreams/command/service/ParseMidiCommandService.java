@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.command.service;
 
 import cc.thonly.reverie_dreams.command.CommandService;
+import cc.thonly.reverie_dreams.util.command.FilteredSuggestions;
 import cc.thonly.reverie_dreams.util.command.PermissionPredicates;
 import cc.thonly.reverie_dreams.util.nbs.Midi2Nbs;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -38,12 +39,12 @@ public final class ParseMidiCommandService implements CommandService {
                             .filter(ParseMidiCommandService::isMidiFile)
                             .map(path -> path.getFileName().toString())
                             .sorted(String.CASE_INSENSITIVE_ORDER)
-                            .forEach(value -> cc.thonly.reverie_dreams.util.command.FilteredSuggestions.file(builder,value));
+                            .forEach(value -> FilteredSuggestions.file(builder,value));
                 } catch (IOException e) {
                     log.error("Failed to list MIDI files", e);
                 }
 
-                cc.thonly.reverie_dreams.util.command.FilteredSuggestions.value(builder,"*");
+                FilteredSuggestions.value(builder,"*");
                 return builder.buildFuture();
             };
 

@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:netherworld",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:hakugyokurou"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.hakugyokurou"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:cherry_sapling"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.hakugyokurou"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

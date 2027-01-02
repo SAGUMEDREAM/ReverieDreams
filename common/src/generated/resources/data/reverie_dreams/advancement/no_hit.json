@@ -1,0 +1,39 @@
+{
+  "parent": "reverie_dreams:first_win",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:no_hit"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.no_hit"
+        }
+      ],
+      "text": ""
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.no_hit"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

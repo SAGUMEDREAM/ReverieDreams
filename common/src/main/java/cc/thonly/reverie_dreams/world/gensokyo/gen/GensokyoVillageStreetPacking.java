@@ -2,17 +2,28 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import cc.thonly.reverie_dreams.mixin.accessor.StructureTemplateAccessor;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
+import cc.thonly.reverie_dreams.world.region.Polygon2D;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.templatesystem.*;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /** Fit the remaining street frontages before furnishing the yards. Planning runs once per level. */
 final class GensokyoVillageStreetPacking {
@@ -107,7 +118,7 @@ final class GensokyoVillageStreetPacking {
 
     // Earlier lots may have filled a gap since the initial street scan.
     private static boolean clearApproach(Front f, Set<Long> blocked,
-            cc.thonly.reverie_dreams.world.region.Polygon2D village, GensokyoMapData map) {
+            Polygon2D village, GensokyoMapData map) {
         for (int step = 1; step < f.distance; step++) {
             int x = f.x + step * f.outward.getStepX();
             int z = f.z + step * f.outward.getStepZ();

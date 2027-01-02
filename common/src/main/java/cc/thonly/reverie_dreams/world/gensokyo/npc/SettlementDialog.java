@@ -21,6 +21,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
@@ -29,6 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -47,7 +49,7 @@ final class SettlementDialog {
     enum Choice {
         TRADE("trade"), CHAT("talk"), DIRECTIONS("directions"), OFFER("request"), PROGRESS("progress"),
         READY("submit"), ACCEPT("accept"), SUBMIT("submit"), DROP("abandon"), CONFIRM("abandon"),
-        JOURNAL("journal"), EXTRA(null), BUY("buy"), BACK(null);
+        JOURNAL("journal"), EXTRA(null), BUY("buy"), MESSAGE(null), BACK(null);
 
         final String label;
         Choice(String label) { this.label = label; }
@@ -86,10 +88,23 @@ final class SettlementDialog {
                 ? SettlementRequest.SOYBEANS : null;
     }
 
+    boolean hasOffer(ServerPlayer player, Mob mob, ResidentQuestProfile profile) {
+        var speaker = identify(player, mob, true);
+        if (speaker == null) return false;
+        if (state(player, speaker) == State.AVAILABLE) return true;
+        return SettlementOccasion.offers(player, mob, speaker, profile).stream()
+                .anyMatch(extra -> state(player, speaker.with(extra)) == State.AVAILABLE);
+    }
+
     private static Speaker identify(ServerPlayer player, Mob mob) {
+        return identify(player, mob, false);
+    }
+
+    private static Speaker identify(ServerPlayer player, Mob mob, boolean preview) {
         if (!player.isAlive() || player.isSpectator() || !mob.isAlive() || mob.isSleeping() || mob.getTarget() != null
                 || mob.isOnFire() || mob.hurtTime > 0 || player.level() != mob.level()
-                || player.level().getEntity(mob.getUUID()) != mob || !player.isWithinEntityInteractionRange(mob, 0)
+                || player.level().getEntity(mob.getUUID()) != mob
+                || (preview ? player.distanceToSqr(mob) > 144 : !player.isWithinEntityInteractionRange(mob, 0))
                 || !player.hasLineOfSight(mob)) return null;
         if (mob instanceof Kappa kappa && kappa.canTalk(player))
             return new Speaker("kappa", false, kappa.job().request);
@@ -104,7 +119,7 @@ final class SettlementDialog {
         }
         if (mob instanceof Tengu tengu) {
             var local = TenguResidents.resident(tengu);
-            if (local == null || TenguSecurity.refuses(tengu, player)) return null;
+            if (local == null || !TenguSecurity.canTalk(tengu, player)) return null;
             var role = local.slot().role();
             var request = switch (role) {
                 case REPORTER -> SettlementRequest.NEWSPRINT;
@@ -215,6 +230,7 @@ final class SettlementDialog {
         var lines = new ArrayList<Component>();
         for (var request : active) {
             lines.add(Component.translatable(request.key()));
+            if (tenguRequestLines(lines, player, request)) continue;
             needs(lines, player, request);
             lines.add(switch (request) {
                 case SOYBEANS -> text("human.hint");
@@ -235,6 +251,66 @@ final class SettlementDialog {
             });
         }
         return lines;
+    }
+
+    static TenguResidentData.Role requestRole(SettlementRequest request) {
+        return switch (request) {
+            case NEWSPRINT -> TenguResidentData.Role.REPORTER;
+            case ROUNDS -> TenguResidentData.Role.GUARD;
+            case WINE -> TenguResidentData.Role.TAVERN;
+            case PAPER -> TenguResidentData.Role.SHOPKEEPER;
+            default -> null;
+        };
+    }
+
+    /** Details and the journal use the same instructions, live counts and rewards. */
+    private static boolean tenguRequestLines(List<Component> lines, ServerPlayer player, SettlementRequest request) {
+        var role = requestRole(request);
+        if (role == null) return false;
+        var quest = ResidentDefinition.allQuests().get(request.id());
+        String name = request.name().toLowerCase(Locale.ROOT);
+        var roleName = Component.translatable(role.translationKey());
+        lines.add(text("issuer", roleName));
+        lines.add(text("tengu." + name + ".instructions"));
+        needs(lines, player, request);
+        lines.add(text("return_to", roleName));
+        for (var reward : quest.rewards()) lines.add(text("reward", item(reward), reward.amount()));
+        lines.add(text(request == SettlementRequest.WINE ? "tengu.wine.availability"
+                : request == SettlementRequest.PAPER ? "tengu.paper.availability" : "tengu.daily"));
+        var profile = ResidentPrototype.get(player.level().getServer()).questProfile(player);
+        if (profile.active().containsKey(request.id()) && ResidentPrototype.get(player.level().getServer()).questBook().ready(player, request.id(), quest))
+            lines.add(text("ready_return", roleName).copy().withStyle(ChatFormatting.GREEN));
+        return true;
+    }
+
+    static Identifier messageTarget(TenguResidentData.Role role) {
+        return switch (role) {
+            case REPORTER -> SettlementRequest.REPORTER;
+            case SHOPKEEPER -> SettlementRequest.SHOPKEEPER;
+            default -> null;
+        };
+    }
+
+    static boolean needsMessage(ResidentQuestProfile profile, TenguResidentData.Role role) {
+        var target = messageTarget(role);
+        var progress = profile == null ? null : profile.active().get(SettlementRequest.ROUNDS.id());
+        return target != null && progress != null && profile.pending().isEmpty() && progress.getOrDefault(target, 0) < 1;
+    }
+
+    private void collectMessage(ServerPlayer player, Tengu tengu, boolean explicit) {
+        var role = TenguResidents.resident(tengu).slot().role();
+        var target = messageTarget(role);
+        if (target == null) return;
+        boolean missing = needsMessage(book.load(player), role);
+        if (explicit && !missing) return;
+        if (explicit) NPCSpeech.sayTo(tengu, player, text("tengu.message." + role.getSerializedName() + ".reply"));
+        ResidentQuestEvents.report(player, ResidentQuest.Event.DIALOGUE, target, 1);
+        if (!missing) return;
+        var profile = book.load(player);
+        var quest = ResidentDefinition.allQuests().get(SettlementRequest.ROUNDS.id());
+        if (profile.active().containsKey(SettlementRequest.ROUNDS.id()) && book.ready(player, SettlementRequest.ROUNDS.id(), quest))
+            player.sendSystemMessage(text("ready_return", Component.translatable(TenguResidentData.Role.GUARD.translationKey())));
+        else player.sendSystemMessage(text("tengu.message.received", Component.translatable(role.translationKey())));
     }
 
     static void openJournal(ServerPlayer player) {
@@ -284,6 +360,8 @@ final class SettlementDialog {
         var options = new ArrayList<>(choices(page, speaker.merchant && !refused, state, hints, !active.isEmpty()));
         var extras = new HashMap<Integer, SettlementRequest>();
         if (page == Page.HOME) {
+            if (mob instanceof Tengu tengu && needsMessage(profile, TenguResidents.resident(tengu).slot().role()))
+                options.add(options.indexOf(Choice.CHAT), Choice.MESSAGE);
             for (var extra : SettlementOccasion.offers(player, mob, speaker, profile)) {
                 if (state(player, speaker.with(extra)) == State.NONE) continue;
                 extras.put(options.size(), extra);
@@ -316,6 +394,7 @@ final class SettlementDialog {
                 yield name;
             }
             case DETAILS -> {
+                if (tenguRequestLines(lines, player, selected)) yield Component.translatable(selected.key());
                 if (selected == SettlementRequest.WATCH) lines.add(text("watch.hint"));
                 if (selected == SettlementRequest.DRILL) lines.add(text("drill.hint"));
                 if (selected == SettlementRequest.WINE) lines.add(text("wine.hint"));
@@ -359,13 +438,14 @@ final class SettlementDialog {
             var label = switch (choice) {
                 case BACK -> ChallengeText.message("menu.back");
                 case EXTRA -> Component.translatable(extras.get(i).key());
+                case MESSAGE -> text("tengu.message." + TenguResidents.resident((Tengu) mob).slot().role().getSerializedName());
                 default -> text(choice.label);
             };
             var color = switch (choice) {
                 case DROP, CONFIRM -> ChatFormatting.RED;
                 case TRADE, BUY, OFFER, EXTRA -> ChatFormatting.GOLD;
                 case READY, SUBMIT, ACCEPT -> ChatFormatting.GREEN;
-                case CHAT, DIRECTIONS -> ChatFormatting.AQUA;
+                case CHAT, DIRECTIONS, MESSAGE -> ChatFormatting.AQUA;
                 default -> ChatFormatting.WHITE;
             };
             layout.choice(label.copy().withStyle(color), tag);
@@ -413,15 +493,17 @@ final class SettlementDialog {
                 if (mob instanceof LunarRabbit rabbit) SettlementOccasion.checkIn(player, rabbit);
                 if (mob instanceof Tengu tengu) {
                     TenguResidents.chat(tengu, player);
-                    var role = TenguResidents.resident(tengu).slot().role();
-                    if (role == TenguResidentData.Role.REPORTER || role == TenguResidentData.Role.SHOPKEEPER)
-                        ResidentQuestEvents.report(player, ResidentQuest.Event.DIALOGUE,
-                                role == TenguResidentData.Role.REPORTER ? SettlementRequest.REPORTER : SettlementRequest.SHOPKEEPER, 1);
+                    collectMessage(player, tengu, false);
                 }
                 else if (mob instanceof Kappa kappa) NPCSpeech.sayTo(mob, player, Component.translatable(kappa.job().label() + ".talk"));
                 else NPCSpeech.sayTo(mob, player, mob instanceof LunarResident ? menu.greeting : text(speaker.community + ".talk"));
             }
-            case DIRECTIONS -> NPCSpeech.sayTo(mob, player, text(speaker.community + ".hint"));
+            case MESSAGE -> {
+                if (mob instanceof Tengu tengu) collectMessage(player, tengu, true);
+            }
+            case DIRECTIONS -> NPCSpeech.sayTo(mob, player, text(mob instanceof Tengu tengu
+                    ? "tengu.directions." + TenguResidents.resident(tengu).slot().role().getSerializedName()
+                    : speaker.community + ".hint"));
             case JOURNAL -> show(player, mob, speaker, menu.greeting, Page.JOURNAL);
             case BACK -> show(player, mob, speaker, menu.greeting, Page.HOME);
             case OFFER, PROGRESS, READY -> show(player, mob, speaker, menu.greeting, Page.DETAILS);

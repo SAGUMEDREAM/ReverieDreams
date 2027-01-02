@@ -11,8 +11,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 import java.util.ArrayList;
 import java.util.ArrayDeque;
@@ -21,6 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.BiPredicate;
 
 import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain.Span;
@@ -30,9 +34,9 @@ import static cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoOldHellTerrain
 final class GensokyoOldCapitalLandscape {
     private record Point(int x, int z) {}
     private record Green(int x, int z, int rx, int rz) {}
-    private record HouseLots(GensokyoMapData map, GensokyoChunkIndex<BoundingBox> bounds, java.util.Set<Long> doors,
+    private record HouseLots(GensokyoMapData map, GensokyoChunkIndex<BoundingBox> bounds, Set<Long> doors,
                              Map<Long,OldCapitalFrontage.Tile> frontage, Map<Long,OldCapitalFrontage.Yard> yards,
-                             java.util.Set<Long> lanes, Map<Long,List<Span>> trees, Map<Long,List<Span>> festival) {}
+                             Set<Long> lanes, Map<Long,List<Span>> trees, Map<Long,List<Span>> festival) {}
     record Planting(int x, int z, int ground, GensokyoTreeProfile profile, Block log, Block leaves) {}
     private static final List<Point> RIVER = List.of(
             new Point(3768,7809), new Point(3740,7807), new Point(3714,7800), new Point(3680,7796),
@@ -51,7 +55,7 @@ final class GensokyoOldCapitalLandscape {
             new Green(3818,7978,59,21), new Green(3657,8042,101,16), new Green(3800,8047,54,16),
             new Green(3888,8042,24,14), new Green(3976,8038,40,14), new Green(4019,7930,8,100));
     private static final GensokyoChunkIndex<BoundingBox> NO_LOTS = new GensokyoChunkIndex<>(List.of(),box->box);
-    private static final Map<Long,List<Span>> PREVIEW_TREES = cityTrees(NO_LOTS,java.util.Set.of());
+    private static final Map<Long,List<Span>> PREVIEW_TREES = cityTrees(NO_LOTS,Set.of());
     private static volatile HouseLots houseLots;
 
     private GensokyoOldCapitalLandscape() {}
@@ -211,12 +215,12 @@ final class GensokyoOldCapitalLandscape {
                     .orElseThrow(() -> new IllegalStateException("Missing capital house dimensions: "+anchor.template()))
                     .value().size();
             bounds.add(GensokyoNaturalCaves.templateBounds(anchor,size));
-            var rotation=net.minecraft.world.level.block.Rotation.valueOf(anchor.rotation());
-            var mirror=net.minecraft.world.level.block.Mirror.valueOf(anchor.mirror());
+            var rotation=Rotation.valueOf(anchor.rotation());
+            var mirror=Mirror.valueOf(anchor.mirror());
             int doorway=size.getX()<=9 ? 1 : 2;
             for (int offset=-doorway; offset<=doorway; offset++) for (int depth=-20; depth<=4; depth++) {
                 var local=new BlockPos(size.getX()/2+offset,0,depth);
-                var door=net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.transform(local,mirror,rotation,BlockPos.ZERO).offset(anchor.pos());
+                var door=StructureTemplate.transform(local,mirror,rotation,BlockPos.ZERO).offset(anchor.pos());
                 doors.add(BlockPos.asLong(door.getX(),0,door.getZ()));
             }
             // The short counters open through their rear wall. A perpendicular lot's
@@ -224,7 +228,7 @@ final class GensokyoOldCapitalLandscape {
             if (size.getX()<=15) {
                 for (int dx=-1;dx<=1;dx++) for (int dz=0;dz<OldCapitalRows.rearPath(size);dz++) {
                     var local=new BlockPos(size.getX()/2+dx,0,size.getZ()+dz);
-                    var exit=net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate
+                    var exit=StructureTemplate
                             .transform(local,mirror,rotation,BlockPos.ZERO).offset(anchor.pos());
                     rearPassages.add(BlockPos.asLong(exit.getX(),0,exit.getZ()));
                 }
@@ -247,7 +251,7 @@ final class GensokyoOldCapitalLandscape {
         var trees=cityTrees(index,cleared);
         var festival=bounds.isEmpty() ? Map.<Long,List<Span>>of() : OldCapitalFestival.plan(
                 bounds,doors,rearPassages,lanes,trees.keySet(),yards,OldCapitalFestival.Materials.registered());
-        return houseLots=new HouseLots(map,index,java.util.Set.copyOf(doors),Map.copyOf(frontage),Map.copyOf(yards),lanes,trees,festival);
+        return houseLots=new HouseLots(map,index,Set.copyOf(doors),Map.copyOf(frontage),Map.copyOf(yards),lanes,trees,festival);
     }
 
     static boolean doorApproach(GensokyoMapData map,int x,int z) {
@@ -322,7 +326,7 @@ final class GensokyoOldCapitalLandscape {
         return Math.clamp((weight+.23*rockNoise(x,z,10,677)-.18)*2.2,0,1);
     }
 
-    private static Map<Long,List<Span>> cityTrees(GensokyoChunkIndex<BoundingBox> lots, java.util.Set<Long> frontage) {
+    private static Map<Long,List<Span>> cityTrees(GensokyoChunkIndex<BoundingBox> lots, Set<Long> frontage) {
         var plantings = new ArrayList<Planting>();
         for (Point point : List.of(new Point(3734,7830),new Point(3755,7838),new Point(3768,7828),
                 new Point(3733,7848),new Point(3765,7851),new Point(3758,7874),new Point(3753,7906),

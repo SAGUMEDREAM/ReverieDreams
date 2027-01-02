@@ -15,12 +15,18 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
-import net.minecraft.world.level.levelgen.placement.*;
+import net.minecraft.world.level.levelgen.placement.BiomeFilter;
+import net.minecraft.world.level.levelgen.placement.CountPlacement;
+import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.placement.PlacementModifier;
+import net.minecraft.world.level.levelgen.placement.RarityFilter;
 
 import java.util.List;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.feature.configurations.RandomBooleanFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
 
 public final class MagicMushroomBootstrap {
     public static final ResourceKey<ConfiguredFeature<?, ?>> HUGE_BLUE = GensokyoForestBootstrap.configured("gensokyo/huge_blue_mushroom");
@@ -62,11 +68,11 @@ public final class MagicMushroomBootstrap {
     }
 
     public static void fungi(BootstrapContext<ConfiguredFeature<?, ?>> context,
-                             Feature<net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration> feature) {
+                             Feature<SimpleBlockConfiguration> feature) {
         for (String name : FUNGI) {
             var block = BuiltInRegistries.BLOCK.getValue(Identifier.parse((name.startsWith("blue") || name.startsWith("purple") ? ReverieDreams.MOD_ID : "minecraft") + ":" + name));
             context.register(GensokyoForestBootstrap.configured("gensokyo/fungi/" + name), new ConfiguredFeature<>(feature,
-                    new net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration(BlockStateProvider.simple(block))));
+                    new SimpleBlockConfiguration(BlockStateProvider.simple(block))));
         }
     }
 

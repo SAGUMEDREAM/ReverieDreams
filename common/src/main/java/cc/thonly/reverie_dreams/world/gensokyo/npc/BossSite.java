@@ -3,6 +3,9 @@ package cc.thonly.reverie_dreams.world.gensokyo.npc;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.registry.BuiltInRegistryProviders;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData;
+import cc.thonly.reverie_dreams.world.gensokyo.gen.GensokyoChunkGenerator;
+import cc.thonly.reverie_dreams.world.netherworld.NetherworldChunkGenerator;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Mirror;
@@ -14,7 +17,29 @@ import java.util.Optional;
 
 /** Anchor offsets are template-local. Landmark offsets and viewing directions use the map axes. */
 record BossSite(String role, String title, String location, boolean anchored, BlockPos offset,
-                Direction facing, int time, boolean rain) {
+                Direction facing, int time, boolean rain, Terrain terrain, int radius) {
+    enum Terrain { GENSOKYO, NETHERWORLD }
+
+    BossSite(String role, String title, String location, boolean anchored, BlockPos offset,
+             Direction facing, int time, boolean rain) {
+        this(role, title, location, anchored, offset, facing, time, rain, Terrain.GENSOKYO, HALF);
+    }
+
+    static BossSite netherworld(String role, String title, String garden, BlockPos feet, Direction facing,
+                                int time, int radius) {
+        if (radius < 10 || radius > 24) throw new IllegalArgumentException("Invalid garden radius " + radius);
+        return new BossSite(role, title, garden, false, feet, facing, time, false, Terrain.NETHERWORLD, radius);
+    }
+
+    int width() { return radius * 2; }
+
+    BlockPos resolve(ServerLevel level) {
+        var generator = level.getChunkSource().getGenerator();
+        if (terrain == Terrain.NETHERWORLD && generator instanceof NetherworldChunkGenerator) return offset;
+        if (terrain == Terrain.GENSOKYO && generator instanceof GensokyoChunkGenerator gen) return resolve(gen.mapData());
+        throw new IllegalStateException("Wrong terrain for " + role + " in " + level.dimension());
+    }
+
     static final int WIDTH = 128;
     static final int HALF = WIDTH / 2;
     static final int CHUNK_RADIUS = 2; // Preload only the landing area, normal view distance loads the rest.
@@ -28,9 +53,9 @@ record BossSite(String role, String title, String location, boolean anchored, Bl
     }
 
     ChallengeArenaMap map() {
-        return new ChallengeArenaMap(ReverieDreams.id("boss_stage/" + role), new BlockPos(HALF, 1, HALF),
+        return new ChallengeArenaMap(ReverieDreams.id("boss_stage/" + role), new BlockPos(radius, 1, radius),
                 BlockPos.ZERO.relative(facing.getOpposite(), 6), BlockPos.ZERO.relative(facing, 6),
-                HALF, 32, ChallengeArenaMap.Access.PREVIEW, List.of(), Optional.of(time), Optional.of(rain));
+                radius, 32, ChallengeArenaMap.Access.PREVIEW, List.of(), Optional.of(time), Optional.of(rain));
     }
 
     // Some settlements are fitted to a seed after the base map loads. Use the actual lot
@@ -43,6 +68,7 @@ record BossSite(String role, String title, String location, boolean anchored, Bl
     }
 
     BlockPos resolve(GensokyoMapData data) {
+        if (terrain != Terrain.GENSOKYO) throw new IllegalArgumentException("Not a Gensokyo site: " + role);
         Lot lot = switch (role) {
             case "kawasiro_nitori" -> new Lot("genbu_boardwalk", new BlockPos(36, 8, 15));
             case "aya" -> new Lot("tengu_press_1", new BlockPos(17, 8, 1));

@@ -49,6 +49,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.InteractionHand;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 @Setter
 @Getter
 public class PlateBlock extends BaseEntityBlock {
@@ -71,7 +74,7 @@ public class PlateBlock extends BaseEntityBlock {
         private final String name;
         public final int dropPixels;
         final VoxelShape shape;
-        private final java.util.Map<Direction, VoxelShape> settings = new java.util.EnumMap<>(Direction.class);
+        private final Map<Direction, VoxelShape> settings = new EnumMap<>(Direction.class);
 
         Support(String name, int dropPixels) {
             this.name = name;

@@ -1,17 +1,24 @@
 package cc.thonly.reverie_dreams.ai.npc;
 
+import cc.thonly.reverie_dreams.ReverieDreams;
+import cc.thonly.reverie_dreams.util.BundledLanguage;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.Item;
 
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
-
-import cc.thonly.reverie_dreams.ReverieDreams;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Server-side names from packaged language files and reloadable, curated data-pack aliases.
@@ -26,13 +33,17 @@ public final class NPCItemNames {
         Map<String, Set<String>> loaded = new HashMap<>();
         Set<String> namespaces = new TreeSet<>();
         BuiltInRegistries.ITEM.keySet().forEach(id -> namespaces.add(id.getNamespace()));
-        for (String namespace : namespaces)
-            for (String language : List.of("en_us", "zh_cn", "zh_tw", "ja_jp")) {
-                try (var stream = NPCItemNames.class.getClassLoader().getResourceAsStream("assets/" + namespace + "/lang/" + language + ".json")) {
-                    if (stream != null)
-                        add(loaded, JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject());
-                } catch (Exception ignored) { /* Optional third-party language files may be absent. */ }
+        for (String namespace : namespaces) {
+            for (var language : BundledLanguage.values()) {
+                String path = "/assets/" + namespace + "/lang/" + language.code() + ".json";
+                try (var stream = NPCItemNames.class.getResourceAsStream(path)) {
+                    if (stream == null) continue; // Other namespaces may ship only a subset of languages.
+                    add(loaded, JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject());
+                } catch (IOException | JsonParseException | IllegalStateException exception) {
+                    ReverieDreams.LOGGER.warn("Cannot load NPC item names from {}", path, exception);
+                }
             }
+        }
         for (var resource : resources.listResources("npc_item_names", id -> id.getPath().endsWith(".json")).entrySet()) {
             try (var reader = new InputStreamReader(resource.getValue().open(), StandardCharsets.UTF_8)) {
                 add(loaded, JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("names"));

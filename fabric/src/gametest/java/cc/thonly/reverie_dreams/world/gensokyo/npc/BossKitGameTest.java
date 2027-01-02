@@ -17,7 +17,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.*;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.BUTTERFLY;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.DELAY;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.DRAIN;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.ELEMENT;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.FLANK;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.ICE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.KNIVES;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.LANCE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.LASER;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.MIRAGE;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.PORTAL;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.RING;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.THREAD;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.TRAP;
+import static cc.thonly.reverie_dreams.world.gensokyo.npc.BossKit.Skill.WIND;
 
 public final class BossKitGameTest {
     private record Fixture(ArenaOpponent actor, BossAttacks attacks, BossFlight flight,

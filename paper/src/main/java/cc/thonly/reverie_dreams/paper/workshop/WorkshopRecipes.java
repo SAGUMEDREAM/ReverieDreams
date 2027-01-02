@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -56,7 +57,7 @@ final class WorkshopRecipes {
     }
 
     static Map<String, Recipe> index(List<Recipe> recipes) {
-        var result = new java.util.HashMap<String, Recipe>();
+        var result = new HashMap<String, Recipe>();
         recipes.stream().sorted(Comparator.comparing((Recipe r) -> r.ingredient.startsWith("#"))
                         .thenComparing(Recipe::id))
                 .forEach(recipe -> recipe.inputs.forEach(input -> result.putIfAbsent(input, recipe)));

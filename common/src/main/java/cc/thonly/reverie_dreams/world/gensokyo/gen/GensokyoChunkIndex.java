@@ -2,7 +2,9 @@ package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.function.Function;
 
 /** Immutable broad phase; callers still test the complete authored bounds. */

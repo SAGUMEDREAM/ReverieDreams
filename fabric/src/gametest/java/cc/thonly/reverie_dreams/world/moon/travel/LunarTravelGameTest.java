@@ -10,8 +10,12 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -90,7 +94,7 @@ public class LunarTravelGameTest {
             p.giveExperienceLevels(7);
             int xp = p.experienceLevel;
             p.hasChangedDimension();
-            p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+            p.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
             p.getAbilities().invulnerable = false;
             p.invulnerableTime = 0;
             h.assertTrue(p.hurtServer(dream, dream.damageSources().generic(), 200), "lethal hit accepted");
@@ -101,9 +105,9 @@ public class LunarTravelGameTest {
             fly(p, craft);
             h.assertTrue(p.level() == moon, "rocket outbound");
             p.hasChangedDimension();
-            p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+            p.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
             // The first visit creates chunks synchronously. Entity tracking starts on subsequent ticks.
-            moon.getChunkSource().addTicketWithRadius(net.minecraft.server.level.TicketType.PORTAL, p.chunkPosition(), 3);
+            moon.getChunkSource().addTicketWithRadius(TicketType.PORTAL, p.chunkPosition(), 3);
             h.runAfterDelay(65, () -> {
                 try {
                     var parked = moon.getEntitiesOfClass(LunarLander.class, p.getBoundingBox().inflate(8));
@@ -124,7 +128,7 @@ public class LunarTravelGameTest {
         }
     }
 
-    private static void walk(GameTestHelper h, ServerPlayer player, net.minecraft.server.level.ServerLevel level,
+    private static void walk(GameTestHelper h, ServerPlayer player, ServerLevel level,
                              BlockPos from, BlockPos to) {
         var start = Vec3.atBottomCenterOf(from);
         var end = Vec3.atBottomCenterOf(to);
@@ -133,12 +137,12 @@ public class LunarTravelGameTest {
         h.assertTrue(!level.isEmptyBlock(from.below()) && !level.isEmptyBlock(to.below()), "bridge supports " + from + " to " + to);
         LunarRoutes.move(player, level, start, 0);
         player.hasChangedDimension();
-        player.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+        player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
         player.noPhysics = false;
         player.setOnGround(true);
         var step = end.subtract(start).normalize().scale(1.0 / 16).add(0, -.15, 0);
         for (int i = 0; i < 192; i++) {
-            player.move(net.minecraft.world.entity.MoverType.SELF, step);
+            player.move(MoverType.SELF, step);
             h.assertTrue(Math.abs(player.getY() - start.y) < .001, "bridge floor at " + player.position());
         }
         h.assertTrue(player.position().distanceToSqr(end) < .001, "bridge blocked at " + player.position());
@@ -175,11 +179,11 @@ public class LunarTravelGameTest {
         }).thenSucceed();
     }
 
-    private static void dive(ServerPlayer p, net.minecraft.server.level.ServerLevel level, BlockPos center) {
+    private static void dive(ServerPlayer p, ServerLevel level, BlockPos center) {
         for (int x : new int[]{-2,2}) for (int z : new int[]{-2,2}) level.getChunkAt(center.offset(x,0,z));
         LunarRoutes.move(p, level, Vec3.atBottomCenterOf(center.below(2)), 0);
         p.hasChangedDimension();
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+        p.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
         p.baseTick();
         p.baseTick();
         p.setPortalCooldown(0);

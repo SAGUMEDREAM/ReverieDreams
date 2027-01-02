@@ -4,9 +4,11 @@ import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife;
 import cc.thonly.reverie_dreams.world.gensokyo.npc.GenbuWorks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.Vec3;
@@ -40,7 +42,7 @@ final class KappaRoutine {
         revealUntil = self.tickCount + 100;
         if (cloaked) {
             cloaked = false;
-            self.setInvisible(self.hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY));
+            self.setInvisible(self.hasEffect(MobEffects.INVISIBILITY));
         }
     }
 
@@ -54,7 +56,7 @@ final class KappaRoutine {
         var period = self.job().period(level.getOverworldClockTime());
         var home = self.post();
         var nav = self.getNavigation();
-        if (home != null && !home.closerToCenterThan(self.position(), 19)) {
+        if (home != null && !home.closerToCenterThan(self.position(), self.caveWorker() ? 4 : 19)) {
             self.rest(false);
             reveal();
             if (level.hasChunkAt(home)) walk(home, 1.1);
@@ -158,7 +160,7 @@ final class KappaRoutine {
         }
         if (nav.isDone() && self.tickCount >= nextMove) {
             nextMove = self.tickCount + 70 + self.getRandom().nextInt(60);
-            int radius = self.job() == KappaProfession.GUARD ? 10 : 4;
+            int radius = self.caveWorker() ? 2 : self.job() == KappaProfession.GUARD ? 10 : 4;
             var pos = DefaultRandomPos.getPos(self, radius, 3);
             if (pos != null) nav.moveTo(pos.x, pos.y, pos.z, .85);
         }
@@ -175,6 +177,8 @@ final class KappaRoutine {
     }
 
     private boolean water(ServerLevel level, boolean dive) {
+        // Behind the falls, both the curtain and the nursery tank are sealed behind glass.
+        if (self.caveWorker()) return false;
         var rng = self.getRandom();
         BlockPos start = self.blockPosition();
         for (int n = 0; n < 30; n++) {
@@ -194,7 +198,7 @@ final class KappaRoutine {
         return false;
     }
 
-    private void particles(ServerLevel level, net.minecraft.core.particles.SimpleParticleType kind) {
+    private void particles(ServerLevel level, SimpleParticleType kind) {
         Vec3 p = self.getEyePosition().add(self.getLookAngle().scale(.48));
         level.sendParticles(kind, p.x, p.y-.35, p.z, 3, .14,.15,.14,.015);
     }

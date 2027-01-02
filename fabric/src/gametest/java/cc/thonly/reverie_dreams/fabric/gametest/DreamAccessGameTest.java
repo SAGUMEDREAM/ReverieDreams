@@ -11,9 +11,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ScaffoldingBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 
 public final class DreamAccessGameTest {
     @GameTest(maxTicks = 300)
@@ -25,7 +27,7 @@ public final class DreamAccessGameTest {
             h.assertTrue(accesses.size() == 2, "only two starter connections");
             var chunks = new HashSet<BlockPos>();
             blocks.keySet().forEach(pos -> chunks.add(new BlockPos(pos.getX() >> 4, 0, pos.getZ() >> 4)));
-            var collected = new HashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>();
+            var collected = new HashMap<BlockPos, BlockState>();
             for (var chunk : chunks) {
                 DreamAccessLayout.forEachBlockInChunk(seed, chunk.getX(), chunk.getZ(), (pos, state) -> {
                     h.assertTrue(pos.getX() >> 4 == chunk.getX() && pos.getZ() >> 4 == chunk.getZ(), "no neighbor chunk writes");
@@ -71,7 +73,7 @@ public final class DreamAccessGameTest {
         }
         BlockPos from = actual.getFirst().gridLanding(), to = actual.getLast().gridLanding();
         int lineX = Math.round(to.getX() / 16.0f) * 16;
-        var corners = java.util.List.of(from, new BlockPos(from.getX(), 64, -128),
+        var corners = List.of(from, new BlockPos(from.getX(), 64, -128),
                 new BlockPos(lineX, 64, -128), new BlockPos(lineX, 64, to.getZ()), to);
         for (int i = 1; i < corners.size(); i++) {
             BlockPos start = corners.get(i - 1), end = corners.get(i);

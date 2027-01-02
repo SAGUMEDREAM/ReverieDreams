@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.world.gensokyo.gen;
 
+import cc.thonly.reverie_dreams.block.decor.living.FutonBlock;
 import cc.thonly.reverie_dreams.world.gensokyo.data.GensokyoMapData.Anchor;
 import cc.thonly.reverie_dreams.world.settlement.FarmHousehold;
 import cc.thonly.reverie_dreams.world.settlement.HumanEconomyData;
@@ -20,8 +21,17 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import java.nio.file.Path;
-import java.util.*;
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FarmHouseholdTest {
     @BeforeAll static void bootstrap() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
@@ -66,7 +76,7 @@ class FarmHouseholdTest {
                 var state=palette.getCompoundOrEmpty(raw.getIntOr("state",-1));
                 var name=state.getStringOr("Name","");
                 if(!name.endsWith("_bed") && !name.equals("reverie_dreams:futon"))continue;
-                assertTrue(BedBlock.class.isAssignableFrom(cc.thonly.reverie_dreams.block.decor.living.FutonBlock.class));
+                assertTrue(BedBlock.class.isAssignableFrom(FutonBlock.class));
                 var block=name.equals("reverie_dreams:futon") ? Blocks.BLUE_BED : BuiltInRegistries.BLOCK.getValue(Identifier.parse(name));
                 var props=state.getCompoundOrEmpty("Properties");
                 var bed=block.defaultBlockState().setValue(BedBlock.FACING,Direction.byName(props.getStringOr("facing","north")))

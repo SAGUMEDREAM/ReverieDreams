@@ -19,7 +19,10 @@ import org.bukkit.util.Vector;
 
 import java.util.List;
 
-import static cc.thonly.reverie_dreams.paper.specialweapons.LunarWeaponType.*;
+import static cc.thonly.reverie_dreams.paper.specialweapons.LunarWeaponType.PISTOL;
+import static cc.thonly.reverie_dreams.paper.specialweapons.LunarWeaponType.RIFLE;
+import static cc.thonly.reverie_dreams.paper.specialweapons.LunarWeaponType.SMG;
+import static cc.thonly.reverie_dreams.paper.specialweapons.LunarWeaponType.SNIPER;
 
 /** Uses only vanilla input packets for starting, scoping, firing, releasing and changing slots. */
 final class LunarPlayerChecks {

@@ -7,6 +7,7 @@ import cc.thonly.reverie_dreams.paper.danmaku.DanmakuService;
 import cc.thonly.reverie_dreams.paper.specialweapons.LunarWeaponType;
 import cc.thonly.reverie_dreams.paper.specialweapons.MagazineService;
 import cc.thonly.reverie_dreams.paper.specialweapons.SpecialWeaponsModule;
+import com.google.gson.JsonParser;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -24,6 +25,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
@@ -127,7 +129,7 @@ final class WeaponsSmokeChecks {
             UUID id=UUID.fromString(saved.getString("explicit_resume"));
             var restored=bullets.snapshots().stream().filter(value->value.id().equals(id)).findFirst().orElseThrow();
             var entity=(ItemDisplay)Bukkit.getEntity(id);
-            var data=com.google.gson.JsonParser.parseString(entity.getPersistentDataContainer().get(
+            var data=JsonParser.parseString(entity.getPersistentDataContainer().get(
                     new NamespacedKey("reverie_dreams","danmaku_projectile"),PersistentDataType.STRING)).getAsJsonObject();
             check.accept(entity.getItemStack().getType()==Material.COPPER_NUGGET && restored.properties().speed()==6
                             && restored.age()>0 && restored.age()<200
@@ -137,7 +139,7 @@ final class WeaponsSmokeChecks {
             UUID lunarId=UUID.fromString(saved.getString("lunar_resume"));
             var lunar=bullets.snapshots().stream().filter(value->value.id().equals(lunarId)).findFirst().orElseThrow();
             var lunarEntity=(ItemDisplay)Bukkit.getEntity(lunarId);
-            var lunarData=com.google.gson.JsonParser.parseString(lunarEntity.getPersistentDataContainer().get(
+            var lunarData=JsonParser.parseString(lunarEntity.getPersistentDataContainer().get(
                     new NamespacedKey("reverie_dreams","danmaku_projectile"),PersistentDataType.STRING)).getAsJsonObject();
             check.accept(lunar.duration()==30 && lunar.age()<30
                             && CraftEngineItems.getCustomItemId(lunarEntity.getItemStack()).asString().equals("reverie_dreams:lunar_bullet_standard")
@@ -200,7 +202,7 @@ final class WeaponsSmokeChecks {
         group.hit(subject); // Model a prior successful hit without changing the saved target's baseline health.
         var blade = CraftEngineItems.byId("reverie_dreams:holder/knife_display").buildBukkitItem();
         var slow = new DanmakuService.LaunchSpec(properties.withDamage(2), .01f, 0, 0, false);
-        var pair = new java.util.ArrayList<String>();
+        var pair = new ArrayList<String>();
         for (int i = 0; i < 2; i++) {
             var knifeId = DanmakuModule.service().launchOne(null, blade, new Location(world, 519.5, 224.5, 10.5),
                     0, 0, slow, group);

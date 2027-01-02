@@ -58,7 +58,7 @@ final class Stage06 {
      * 相位 +5.625°/环）。原 4 帧一环降频至每环 20 tick。ECL Sub32(d6) L930-970。
      */
     private static DanmakuPattern crimsonNetherworld() {
-        List<DanmakuEmitter> emitters = new java.util.ArrayList<>();
+        List<DanmakuEmitter> emitters = new ArrayList<>();
         int[] counts = {24, 24, 16, 16};
         float[] speeds = {1.8f, 1.8f, 2.2f, 2.2f};
         for (int i = 0; i < 4; i++) {

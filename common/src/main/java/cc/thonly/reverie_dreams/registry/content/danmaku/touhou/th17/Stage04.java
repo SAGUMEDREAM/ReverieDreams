@@ -9,8 +9,11 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.*;
-import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.*;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.NEEDLE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.RED_FLAME;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclBulletSprite.SCALE;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.curve;
+import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.EclSpellTimeline.speed;
 import static cc.thonly.reverie_dreams.registry.content.danmaku.touhou.th17.Th17Spells.variants;
 
 /** Yachie, st04bs.ecl BossCard1–3. */

@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:enter_dream",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:wake_up"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.wake_up"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:white_bed"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.wake_up"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

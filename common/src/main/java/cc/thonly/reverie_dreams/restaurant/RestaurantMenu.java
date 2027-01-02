@@ -1,7 +1,9 @@
 package cc.thonly.reverie_dreams.restaurant;
 
 import net.minecraft.resources.Identifier;
-import java.util.*;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
 
 /** Menu entries are configuration, never inventories or customer definitions. */

@@ -1,11 +1,16 @@
 package cc.thonly.reverie_dreams.fabric.datagen;
 
-import net.minecraft.nbt.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.IntStream;
 
 /** Repeat or remove complete timber bays, preserving the front connector and roof end caps. */
@@ -94,7 +99,7 @@ final class HumanVillageVariantTemplates {
     /** Narrow bays can remove the original beds; retain a complete bed in a clear interior column. */
     private static void retainSleepingSpace(CompoundTag source, ListTag blocks, int width) {
         var palette = source.getListOrEmpty("palette");
-        java.util.function.Function<CompoundTag, String> name = block -> palette.getCompoundOrEmpty(block.getIntOr("state", 0)).getStringOr("Name", "");
+        Function<CompoundTag, String> name = block -> palette.getCompoundOrEmpty(block.getIntOr("state", 0)).getStringOr("Name", "");
         if (blocks.stream().map(b -> (CompoundTag)b).anyMatch(b -> name.apply(b).endsWith("_bed"))) return;
         var beds = source.getListOrEmpty("blocks").stream().map(b -> (CompoundTag)b).filter(b -> name.apply(b).endsWith("_bed")).toList();
         if (beds.isEmpty()) return;

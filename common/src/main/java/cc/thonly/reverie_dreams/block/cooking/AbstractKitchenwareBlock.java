@@ -1,5 +1,6 @@
 package cc.thonly.reverie_dreams.block.cooking;
 
+import cc.thonly.reverie_dreams.block.decor.workshop.WorkshopCounterBlock;
 import cc.thonly.reverie_dreams.block.entity.KitchenwareBlockEntity;
 import cc.thonly.reverie_dreams.gui.block.KitchenBlockGui;
 import cc.thonly.reverie_dreams.item.prop.FastRecipeBook;
@@ -17,14 +18,20 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -78,13 +85,10 @@ public class AbstractKitchenwareBlock extends BaseEntityBlock {
     protected boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
         BlockPos belowPos = pos.below();
         BlockState belowState = world.getBlockState(belowPos);
-        boolean pass = false;
-        BlockState downBlockState = world.getBlockState(pos.below());
-        Block upBlock = downBlockState.getBlock();
-        if (upBlock instanceof HopperBlock || upBlock instanceof FenceBlock || upBlock instanceof WallBlock || upBlock instanceof LeavesBlock) {
-            pass = true;
-        }
-        return pass || belowState.isFaceSturdy(world, belowPos, Direction.UP);
+        Block support = belowState.getBlock();
+        return support instanceof WorkshopCounterBlock || support instanceof HopperBlock
+                || support instanceof FenceBlock || support instanceof WallBlock || support instanceof LeavesBlock
+                || belowState.isFaceSturdy(world, belowPos, Direction.UP);
     }
 
     @Override
@@ -121,25 +125,6 @@ public class AbstractKitchenwareBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS_SERVER;
         }
         return InteractionResult.SUCCESS;
-    }
-
-    @Override
-    public BlockState playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
-        if (!world.isClientSide() && world instanceof ServerLevel serverWorld) {
-            BlockEntity blockEntity = world.getBlockEntity(pos);
-            if (blockEntity instanceof KitchenwareBlockEntity kitchenwareBlockEntity) {
-                SimpleContainer inventory = kitchenwareBlockEntity.getInventory();
-                for (int i = 0; i < inventory.getContainerSize(); i++) {
-                    ItemStack stack = inventory.getItem(i);
-                    if (stack.isEmpty()) {
-                        continue;
-                    }
-                    ItemEntity itemEntity = new ItemEntity(serverWorld, pos.getX(), pos.getY(), pos.getZ(), stack);
-                    serverWorld.addFreshEntity(itemEntity);
-                }
-            }
-        }
-        return super.playerWillDestroy(world, pos, state, player);
     }
 
     public boolean isWillBeFailure(Level world) {

@@ -2,9 +2,12 @@ package cc.thonly.reverie_dreams.fabric.gametest;
 
 import cc.thonly.reverie_dreams.block.entity.PlacedOfudaBlockEntity;
 import cc.thonly.reverie_dreams.block.props.PlacedOfudaBlock;
-import cc.thonly.reverie_dreams.item.prop.*;
+import cc.thonly.reverie_dreams.item.prop.GuidanceOfudaItem;
+import cc.thonly.reverie_dreams.item.prop.OfudaEffects;
 import cc.thonly.reverie_dreams.registry.content.effect.RDStatusEffects;
 import cc.thonly.reverie_dreams.registry.content.item.RDOfudaItems;
+import cc.thonly.reverie_dreams.registry.delegate.BlockDelegate;
+import com.mojang.serialization.JsonOps;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,7 +17,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
@@ -31,7 +33,7 @@ public final class OfudaGameTest {
         return player;
     }
     private PlacedOfudaBlockEntity paper(GameTestHelper helper, BlockPos relative,
-            cc.thonly.reverie_dreams.registry.delegate.BlockDelegate type, ServerPlayer owner) {
+            BlockDelegate type, ServerPlayer owner) {
         helper.setBlock(relative.below(), Blocks.STONE);
         helper.setBlock(relative, type.defaultBlockState());
         var entity = (PlacedOfudaBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(relative));
@@ -99,7 +101,7 @@ public final class OfudaGameTest {
         helper.assertTrue(!OfudaEffects.seal(helper.getLevel(), boss, owner), "vanilla Wither effect immunity is respected");
         helper.assertTrue(!boss.hasEffect(RDStatusEffects.SEALED.builtInHolder()) && !boss.hasEffect(MobEffects.SLOWNESS), "immune boss receives no forced effects");
         boss.discard();
-        var ops = helper.getLevel().registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+        var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
         var effect = new MobEffectInstance(RDStatusEffects.SEALED.builtInHolder(), 60);
         var serialized = MobEffectInstance.CODEC.encodeStart(ops, effect).getOrThrow();
         helper.assertTrue(MobEffectInstance.CODEC.parse(ops, serialized).getOrThrow().is(RDStatusEffects.SEALED.builtInHolder()), "formal registered effect survives serialization");

@@ -20,6 +20,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 import java.util.UUID;
@@ -156,7 +157,7 @@ public class DanmakuFamiliarEntity extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_OWNER_UUID, "");
-        builder.define(DATA_OFFSET, new org.joml.Vector3f(0f, 0f, 0f));
+        builder.define(DATA_OFFSET, new Vector3f(0f, 0f, 0f));
         builder.define(DATA_ORBIT_RADIUS, 0f);
         builder.define(DATA_ORBIT_SPEED, 0f);
         builder.define(DATA_ORBIT_START, 0f);
@@ -189,7 +190,7 @@ public class DanmakuFamiliarEntity extends Entity {
     }
 
     public void setFamiliarOffset(Vec3 offset) {
-        this.entityData.set(DATA_OFFSET, new org.joml.Vector3f((float) offset.x, (float) offset.y, (float) offset.z));
+        this.entityData.set(DATA_OFFSET, new Vector3f((float) offset.x, (float) offset.y, (float) offset.z));
     }
 
     public float getOrbitRadius() {

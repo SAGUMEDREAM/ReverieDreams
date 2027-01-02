@@ -37,10 +37,20 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ConversionParams;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -50,6 +60,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import cc.thonly.reverie_dreams.world.LandEntitySpawnRules;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype;
+import cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife;
 
 public final class YoukaiRabbit extends PathfinderMob implements GeoEntity, FriendlyFaction {
     public static final EntityDataAccessor<Boolean> FEMALE = SynchedEntityData.defineId(YoukaiRabbit.class, EntityDataSerializers.BOOLEAN);
@@ -263,7 +275,7 @@ public final class YoukaiRabbit extends PathfinderMob implements GeoEntity, Frie
     }
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean accepted = super.hurtServer(level, source, amount);
-        if (accepted && amount > 0 && !this.support.isReinforcement()) cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife.hurt(this, source);
+        if (accepted && amount > 0 && !this.support.isReinforcement()) SettlementLife.hurt(this, source);
         if (accepted) this.closeTrading();
         if (accepted && this.isAlive() && source.getEntity() instanceof LivingEntity attacker
                 && this.canAttack(attacker) && !this.isAlliedTo(attacker)
@@ -318,13 +330,13 @@ public final class YoukaiRabbit extends PathfinderMob implements GeoEntity, Frie
         if (this.level().isClientSide()) return InteractionResult.SUCCESS;
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;
         if (!this.canTradeWith(serverPlayer)) { this.message(player, "busy"); return InteractionResult.SUCCESS_SERVER; }
-        cc.thonly.reverie_dreams.world.gensokyo.npc.ResidentPrototype.talk(serverPlayer, this,
+        ResidentPrototype.talk(serverPlayer, this,
                 Component.translatable("dialog.reverie_dreams.settlement.rabbit"));
         return InteractionResult.SUCCESS_SERVER;
     }
 
     public void openTrade(ServerPlayer serverPlayer) {
-        if (cc.thonly.reverie_dreams.world.gensokyo.npc.SettlementLife.refuses(serverPlayer, this)) {
+        if (SettlementLife.refuses(serverPlayer, this)) {
             serverPlayer.sendSystemMessage(Component.translatable("dialog.reverie_dreams.settlement.refused"), true);
             return;
         }

@@ -2,9 +2,12 @@ package cc.thonly.reverie_dreams.world.moon.lunarcity;
 
 import cc.thonly.reverie_dreams.world.moon.compat.MoonSaveUpgrade;
 
+import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.stream.Stream;
 
 /** Save the first preflight decision, before the first coastal chunk is written. */
@@ -57,7 +60,7 @@ public final class LunarCitySiteState {
                 if (!Files.exists(region)) continue;
                 try (var in =
                         new DataInputStream(
-                                new java.io.BufferedInputStream(Files.newInputStream(region)))) {
+                                new BufferedInputStream(Files.newInputStream(region)))) {
                     for (int index = 0; index < 1024; index++) {
                         int cx = rx * 32 + index % 32, cz = rz * 32 + index / 32;
                         if (in.readInt() != 0

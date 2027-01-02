@@ -1,0 +1,38 @@
+{
+  "parent": "reverie_dreams:fumofumo",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "trigger": "reverie_dreams:heroines"
+      },
+      "trigger": "reverie_dreams:simple_trigger"
+    }
+  },
+  "display": {
+    "description": {
+      "extra": [
+        {
+          "translate": "description.reverie_dreams.heroines"
+        }
+      ],
+      "text": ""
+    },
+    "icon": {
+      "id": "minecraft:black_wool"
+    },
+    "title": {
+      "extra": [
+        {
+          "translate": "title.reverie_dreams.heroines"
+        }
+      ],
+      "text": ""
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

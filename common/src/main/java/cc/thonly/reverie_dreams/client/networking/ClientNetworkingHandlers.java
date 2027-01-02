@@ -1,12 +1,19 @@
 package cc.thonly.reverie_dreams.client.networking;
 
-import cc.thonly.reverie_dreams.api.player.PlayerComponentManager;
 import cc.thonly.reverie_dreams.client.component.ClientPlayerComponentManager;
 import cc.thonly.reverie_dreams.client.scope.LunarWeaponPoseClient;
 import cc.thonly.reverie_dreams.client.util.PhotoScreenshotHelper;
 import cc.thonly.reverie_dreams.item.prop.TenguCameraItem;
 import cc.thonly.reverie_dreams.mixin.accessor.EntityAccessor;
-import cc.thonly.reverie_dreams.networking.payload.*;
+import cc.thonly.reverie_dreams.networking.payload.CustomRegistrySyncPacket;
+import cc.thonly.reverie_dreams.networking.payload.LunarReloadPosePacket;
+import cc.thonly.reverie_dreams.networking.payload.LunarShotPosePacket;
+import cc.thonly.reverie_dreams.networking.payload.PlayerComponentUpdatePacket;
+import cc.thonly.reverie_dreams.networking.payload.RecipeManagerSyncPacket;
+import cc.thonly.reverie_dreams.networking.payload.ScreenshotMapPacket;
+import cc.thonly.reverie_dreams.networking.payload.StartScreenshotPacket;
+import cc.thonly.reverie_dreams.networking.payload.SyncEntityPacket;
+import cc.thonly.reverie_dreams.networking.payload.TimeFieldPacket;
 import cc.thonly.reverie_dreams.recipe.BaseRecipe;
 import cc.thonly.reverie_dreams.recipe.BaseRecipeType;
 import cc.thonly.reverie_dreams.recipe.RecipeManager;
@@ -15,14 +22,15 @@ import cc.thonly.reverie_dreams.registry.RegistryTagSet;
 import cc.thonly.reverie_dreams.registry.content.component.RDDataComponentTypes;
 import cc.thonly.reverie_dreams.registry.impl.RegistryProvider;
 import cc.thonly.reverie_dreams.registry.impl.RegistrySyncer;
-import cc.thonly.reverie_dreams.api.player.PlayerComponent;
 import cc.thonly.reverie_dreams.util.PlatformContext;
 import cc.thonly.reverie_dreams.util.item.ItemUtils;
+import cc.thonly.reverie_dreams.world.time.TimeFields;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.architectury.networking.NetworkManager;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import lombok.extern.slf4j.Slf4j;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
@@ -44,8 +52,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
 
 @SuppressWarnings({"resource", "rawtypes"})
 @Slf4j
@@ -55,10 +61,10 @@ public class ClientNetworkingHandlers {
     public static void onTimeField(TimeFieldPacket packet) {
         var level = Minecraft.getInstance().level;
         if (level == null || !level.dimension().identifier().equals(packet.dimension())) return;
-        var fields = cc.thonly.reverie_dreams.world.time.TimeFields.fields(level);
+        var fields = TimeFields.fields(level);
         fields.removeIf(f -> f.center().equals(packet.center()) || f.end() <= level.getGameTime());
         if (packet.end() > level.getGameTime())
-            fields.add(new cc.thonly.reverie_dreams.world.time.TimeFields.Field(packet.center(), null, packet.start(), packet.end()));
+            fields.add(new TimeFields.Field(packet.center(), null, packet.start(), packet.end()));
     }
 
     public static void onReceive() {
@@ -200,12 +206,21 @@ public class ClientNetworkingHandlers {
         }
         ItemStack stack = ItemUtils.getHandItem(player, itemStack -> itemStack.getItem() instanceof TenguCameraItem);
         int fov = stack.getOrDefault(RDDataComponentTypes.FOV.value(), 75);
-        CompletableFuture<NativeImage> future = PhotoScreenshotHelper.getClientImage();
-        future.thenAccept(clientImage -> {
-            NativeImage resizedImage = PhotoScreenshotHelper.resizeImage(clientImage);
-            NativeImage rescaledImage = PhotoScreenshotHelper.rescaleImage(resizedImage, fov);
-            byte[] imageBytes = PhotoScreenshotHelper.getImageBytes(rescaledImage);
-            NetworkManager.sendToServer(new ScreenshotMapPacket(packet.sessionId(), imageBytes));
+        boolean selfie = mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT;
+        var connection = mc.getConnection();
+        PhotoScreenshotHelper.getClientImage().thenAccept(clientImage -> {
+            try (clientImage) {
+                if (connection == null || mc.getConnection() != connection || mc.player != localPlayer) {
+                    return;
+                }
+                try (NativeImage scaled = PhotoScreenshotHelper.rescaleImage(clientImage, fov)) {
+                    byte[] pixels = PhotoScreenshotHelper.getImageBytes(scaled);
+                    NetworkManager.sendToServer(new ScreenshotMapPacket(packet.sessionId(), pixels, selfie));
+                }
+            }
+        }).exceptionally(failure -> {
+            log.error("Failed to capture camera photo for session {}", packet.sessionId(), failure);
+            return null;
         });
     }
 

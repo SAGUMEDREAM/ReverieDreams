@@ -1,6 +1,7 @@
 package cc.thonly.reverie_dreams.client.renderer.entity;
 
 import cc.thonly.reverie_dreams.client.DanmakuCombatClient;
+import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuGlow;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuRenderOptions;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.DanmakuInstancedRenderer;
 import cc.thonly.reverie_dreams.client.renderer.danmaku.OrbSpriteCache;
@@ -14,6 +15,7 @@ import cc.thonly.reverie_dreams.item.weapon.LunarBulletVisuals;
 import cc.thonly.reverie_dreams.item.weapon.PapilioPatternFan;
 import cc.thonly.reverie_dreams.data.danmaku.stg.motion.MotionSegment;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import cc.thonly.reverie_dreams.registry.content.danmaku.DanmakuTypes;
@@ -32,6 +34,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
+import org.joml.Vector3f;
 
 public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEntityRenderState> {
     protected static final float MIN_DISTANCE = 2;
@@ -67,6 +70,8 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
         state.orbSprite = null;
         state.orbFrame = null;
         state.instanceSprite = null;
+        state.glowFaces = null;
+        state.glowAlpha = 0;
         state.cachedSprite = null;
         state.instanceFrame = null;
         state.itemStack = entity.getItemStack();
@@ -76,7 +81,7 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
             extractPapilioTrail(entity, state);
         }
         state.scale = state.properties.scale() * 0.85f;
-        var player = net.minecraft.client.Minecraft.getInstance().player;
+        var player = Minecraft.getInstance().player;
         var shooter = entity.getOwner();
         boolean friendly = player != null && shooter != null && (shooter == player || player.isAlliedTo(shooter));
         var options = DanmakuRenderOptions.current();
@@ -132,25 +137,35 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
         }
         if (!state.itemStack.isEmpty()) {
             state.display = true;
-            if (state.tile && state.scale > 0 && entity.getType() == RDEntityTypes.DANMAKU.value()
-                    && (DanmakuInstancedRenderer.enabled() || state.opacity < 255)) {
-                var sprite = this.orbSprites.resolveBillboard(state.itemStack, this.itemModelResolver);
+            boolean projectile = state.scale > 0 && entity.getType() == RDEntityTypes.DANMAKU.value()
+                    && !LunarBulletVisuals.isBullet(state.itemStack);
+            boolean billboard = projectile && state.tile;
+            boolean instanced = billboard && DanmakuInstancedRenderer.enabled();
+            boolean shaders = projectile && IrisShaderStatus.active();
+            boolean glow = shaders && options.shaderGlow > 0 && IrisShaderStatus.colorPass();
+            if (instanced || glow || (billboard && state.opacity < 255)) {
+                var sprite = state.tile ? this.orbSprites.resolveBillboard(state.itemStack, this.itemModelResolver)
+                        : this.orbSprites.resolveFlat(state.itemStack, this.itemModelResolver);
                 if (sprite != null) {
-                    if (state.opacity < 255 && !IrisShaderStatus.active()) {
+                    if (glow) {
+                        state.glowFaces = sprite.glowFaces();
+                        state.glowAlpha = DanmakuGlow.alpha(options.shaderGlow, state.opacity);
+                    }
+                    if (state.opacity < 255 && !shaders) {
                         state.cachedSprite = sprite;
                         return;
                     }
-                    if (sprite.supportsInstancing() && DanmakuInstancedRenderer.enabled()) {
+                    if (sprite.supportsInstancing() && instanced) {
                         state.instanceSprite = sprite;
                         return;
                     }
-                    if (!IrisShaderStatus.active()) {
+                    if (!shaders) {
                         state.cachedSprite = sprite;
                         return;
                     }
                 }
             }
-            if (state.tile && state.scale > 0 && entity.getType() == RDEntityTypes.DANMAKU.value()
+            if (billboard && !shaders
                     && DanmakuRenderOptions.batchOrbs() && !state.alignToFlight && !state.yinYang
                     && !isType(state, DanmakuTypes.STAR)) {
                 state.orbSprite = this.orbSprites.resolve(state.itemStack, this.itemModelResolver);
@@ -182,7 +197,9 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
         if (state.instanceFrame != null && state.outlineColor == 0) {
             this.modifyPoseStack(state, matrices);
             boolean accepted = state.instanceFrame.append(state, matrices.last());
+            if (accepted) DanmakuGlow.submit(state, matrices, nodeCollector);
             if (accepted && edge > 0) {
+                // The narrow side marker is a visibility aid, not another light source.
                 sidePose(matrices, edge);
                 state.instanceFrame.append(state, matrices.last());
             }
@@ -220,6 +237,7 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
             this.modifyPoseStackFlat(state, matrices);
         }
         state.itemRenderState.submit(matrices, nodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+        DanmakuGlow.submit(state, matrices, nodeCollector);
         if (edge > 0) {
             sidePose(matrices, edge);
             state.itemRenderState.submit(matrices, nodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
@@ -230,7 +248,7 @@ public class DanmakuLikeRenderer extends EntityRenderer<DanmakuEntity, DanmakuEn
     // The existing face keeps its world-space attitude. A narrow orthogonal face fills
     // only the grazing angles. Both faces have the same +Y flight axis, tip and centre.
     private static float edgeWidth(DanmakuEntityRenderState state, Vec3 eye) {
-        var normal = state.flightOrientation.transformPositiveZ(new org.joml.Vector3f());
+        var normal = state.flightOrientation.transformPositiveZ(new Vector3f());
         double dx = eye.x - state.x, dy = eye.y - state.y - .25 * state.scale, dz = eye.z - state.z;
         double depth = dx * normal.x + dy * normal.y + dz * normal.z;
         double distance2 = dx * dx + dy * dy + dz * dz;

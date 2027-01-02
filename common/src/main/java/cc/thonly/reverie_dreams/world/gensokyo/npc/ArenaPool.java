@@ -1,13 +1,16 @@
 package cc.thonly.reverie_dreams.world.gensokyo.npc;
 
 import cc.thonly.reverie_dreams.registry.content.entity.RDEntityTypes;
+import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -49,9 +52,9 @@ final class ArenaPool {
             this(slot, session, scene, scene != null && scene.site() != null ? new BossStageCopy(scene.site()) : null);
         }
 
-        net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension() {
-            return field == null ? cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels.NPC_PROTOTYPE_ARENA
-                    : ArenaProtection.field(slot);
+        ResourceKey<Level> dimension() {
+            return field == null ? RDBuiltinLevels.NPC_PROTOTYPE_ARENA
+                    : ArenaProtection.field(slot, scene.site().terrain());
         }
 
         BlockPos center() {
@@ -164,7 +167,6 @@ final class ArenaPool {
         owners[lease.slot] = null;
         if (level == null || lease.center() == null || !lease.dimension().equals(level.dimension())) return;
         try {
-            if (lease.field != null) ArenaProtection.restore(level);
             cleanEntities(level, lease);
             if (lease.scene == null) platform(level, lease.center(), false);
         } finally {

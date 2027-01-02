@@ -12,6 +12,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Cow;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
@@ -26,6 +27,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.util.Vector;
 
 import java.util.List;
 import java.util.UUID;
@@ -242,7 +244,7 @@ final class FanPlayerChecks implements Listener {
         check(shots().size() == 1 && shots().getFirst().serverTick() == startTick + 2
                 && inventory.getItem(5).getAmount() == 2 && damage(inventory.getItemInMainHand()) == 1,
                 "first successful pulse costs one of each");
-        check(player.teleport(home.clone().add(1, 0, 0).setDirection(new org.bukkit.util.Vector(-1, 0, 0))),
+        check(player.teleport(home.clone().add(1, 0, 0).setDirection(new Vector(-1, 0, 0))),
                 "turn and move between pulses");
         tests.next(4, () -> {
             var burst = shots();
@@ -341,7 +343,7 @@ final class FanPlayerChecks implements Listener {
 
     private void sunflower() {
         target = cow(2);
-        target.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).setBaseValue(80);
+        target.getAttribute(Attribute.MAX_HEALTH).setBaseValue(80);
         target.setHealth(80);
         target.setMaximumNoDamageTicks(0);
         inventory.setItemInMainHand(item("sunflower"));

@@ -3,6 +3,7 @@ package cc.thonly.reverie_dreams.world.gensokyo.npc;
 import cc.thonly.reverie_dreams.ReverieDreams;
 import cc.thonly.reverie_dreams.item.prop.GenbuDevice.Type;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
@@ -12,6 +13,7 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 
 /** Independent from the v1 slot map. A missing file starts with the guild's opening inventory. */
@@ -25,8 +27,8 @@ final class GenbuIndustry extends SavedData {
                 Codec.intRange(0, 2).fieldOf("research").forGetter(Member::tier),
                 Codec.intRange(0, 3).fieldOf("trials").forGetter(Member::trials),
                 Codec.STRING.comapFlatMap(id -> {
-                    for (Type type : Type.values()) if (id.equals(type.id())) return com.mojang.serialization.DataResult.success(type);
-                    return com.mojang.serialization.DataResult.<Type>error(() -> "Unknown Genbu device " + id);
+                    for (Type type : Type.values()) if (id.equals(type.id())) return DataResult.success(type);
+                    return DataResult.<Type>error(() -> "Unknown Genbu device " + id);
                 }, Type::id).fieldOf("order").forGetter(Member::order),
                 Codec.LONG.fieldOf("filled").forGetter(Member::filled)).apply(i, Member::new));
 
@@ -110,7 +112,7 @@ final class GenbuIndustry extends SavedData {
             if (t >= 18000 && t < 19200) return MIDNIGHT;
             if (t < 1000 || t >= 13000 || (t-1000) % 4000 >= 1200) return QUIET;
             long window = Math.floorDiv(clock, 24000) * 3 + (t-1000)/4000;
-            return DAY[new java.util.Random(seed ^ window * 0x9e3779b97f4a7c15L).nextInt(DAY.length)];
+            return DAY[new Random(seed ^ window * 0x9e3779b97f4a7c15L).nextInt(DAY.length)];
         }
 
         int price(Type order) { return order.price - (this == EXHIBITION ? 2 : 0); }

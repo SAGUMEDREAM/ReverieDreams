@@ -18,6 +18,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.type.Slab;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
@@ -31,6 +32,7 @@ import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
+import org.joml.Vector3f;
 
 import java.util.Collection;
 import java.util.UUID;
@@ -89,7 +91,7 @@ final class PlatePlayerChecks implements Listener {
             var offset = renderer.translation();
             var right = face.counterClockWise();
             double x = paired ? -2.5 / 16 : 0;
-            var axis = renderer.rotation().transform(new org.joml.Vector3f(-1, 0, 0));
+            var axis = renderer.rotation().transform(new Vector3f(-1, 0, 0));
             check(raw.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()
                     && renderer.itemId().asString().equals(NS + "plated_cuisine/plate")
                     && near(offset.x, right.stepX() * x) && near(offset.z, right.stepZ() * x) && near(offset.y, dy)
@@ -201,8 +203,8 @@ final class PlatePlayerChecks implements Listener {
             check(held().getAmount() == 4 && p.dish().equals(ItemStack.of(Material.BREAD))
                     && near(display(lower, "plated_food/minecraft/bread").getY(), lower.getY()), "creative bread at lower height");
             var below = lower.getRelative(BlockFace.DOWN);
-            var slab = (org.bukkit.block.data.type.Slab) below.getBlockData();
-            slab.setType(org.bukkit.block.data.type.Slab.Type.DOUBLE);
+            var slab = (Slab) below.getBlockData();
+            slab.setType(Slab.Type.DOUBLE);
             below.setBlockData(slab, true);
             checks.next(5, () -> {
                 check(plate(lower) == p && support(lower).equals("floor") && p.dish().getType() == Material.BREAD

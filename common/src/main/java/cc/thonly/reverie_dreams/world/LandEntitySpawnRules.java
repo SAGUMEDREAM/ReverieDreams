@@ -1,7 +1,6 @@
 package cc.thonly.reverie_dreams.world;
 
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
-import cc.thonly.reverie_dreams.ReverieDreams;
 // import cc.thonly.reverie_dreams.entity.Ghost;
 import cc.thonly.reverie_dreams.entity.ForestYoukai;
 import cc.thonly.reverie_dreams.entity.Tengu;
@@ -21,12 +20,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -67,7 +70,7 @@ public final class LandEntitySpawnRules {
     public static Rejection forestYoukaiRejection(EntityType<?> type, ServerLevelAccessor level, BlockPos pos) {
         var dimension = level.getLevel().dimension();
         boolean gensokyo = GensokyoWorlds.isGensokyo(level.getLevel());
-        if (!gensokyo && !dimension.equals(net.minecraft.world.level.Level.OVERWORLD))
+        if (!gensokyo && !dimension.equals(Level.OVERWORLD))
             return Rejection.DIMENSION;
         var biome = level.getBiome(pos);
         if (gensokyo && (biome.is(RDBuiltinBiomes.MAPLE_FOREST) || biome.is(GensokyoForestType.MAPLE_FOREST.biomeKey())))

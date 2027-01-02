@@ -3,7 +3,6 @@ package cc.thonly.reverie_dreams.world.settlement;
 import cc.thonly.reverie_dreams.world.gensokyo.GensokyoWorlds;
 import cc.thonly.reverie_dreams.entity.HumanEntity;
 import cc.thonly.reverie_dreams.entity.WhiteWolfTengu;
-import cc.thonly.reverie_dreams.world.dimension.RDBuiltinLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;

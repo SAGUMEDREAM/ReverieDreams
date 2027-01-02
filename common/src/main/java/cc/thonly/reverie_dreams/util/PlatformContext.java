@@ -7,7 +7,7 @@ import dev.architectury.platform.Platform;
 import dev.architectury.utils.Env;
 import net.minecraft.world.level.block.Block;
 
-import java.awt.*;
+import java.awt.GraphicsEnvironment;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -47,7 +47,7 @@ public class PlatformContext {
     public static String SYSTEM_LANGUAGE = null;
     public static boolean IS_DATAGEN_MODE =
             System.getProperty("fabric-api.datagen.output-dir") != null;
-    public static String LATEST_VERSION = null;
+    public static volatile String LATEST_VERSION = null;
 
 
     static {
